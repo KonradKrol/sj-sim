@@ -11,6 +11,13 @@ static QJsonObject smallBalanceConfig(){auto c=BalanceLab::initialConfig();c["co
 static void balanceProfileCompatibilityRegressions(){
     QString error;
     check(BalanceLab::validateProfile(BalanceRuntime::defaults(),error),qPrintable(error));
+    const auto metres=[](double k){return BalanceRuntime::gameCapture(k)["flight.qualityMetresAtK120"].toDouble();};
+    const double normal=metres(95);
+    check(std::abs(metres(120)-normal*1.22)<1e-9,"large hills widen differences in distance");
+    check(metres(105)>normal && metres(105)<metres(120),"the extra spread fades in between normal and large hills");
+    check(metres(160)>normal && metres(160)<metres(120),"the extra spread fades out before flying hills");
+    check(metres(200)==normal,"normal and flying hills stay outside the extra spread");
+    check(BalanceLab::validateProfile(BalanceRuntime::gameCapture(120),error),qPrintable(error));
     check(BalanceLab::validateProfile({{"generator.global.spatialScale",.95}},error),qPrintable(error));
     for(int i=0;i<5;++i)check(BalanceLab::validateProfile({{QString("quality.competitionPenalty.%1").arg(i),2.5}},error),"retired perk coefficients remain readable");
     for(const auto &bad:QVector<QJsonObject>{{{"generator.global.spatialScale",-.01}},{{"generator.global.spatialScale",3.01}},{{"quality.competitionPenalty.0",-1}},{{"quality.competitionPenalty.5",1}},{{"quality.unknown",1}}})
