@@ -1363,7 +1363,7 @@
         },
         {
             "country": "FIN",
-            "gatePoints": 9.54,
+            "gatePoints": 5.43,
             "headwindPoints": 11.7,
             "hs": 142,
             "id": "919c55c6-01d1-4124-9002-3a0125bebae2",
@@ -1375,7 +1375,7 @@
                 0,
                 3,
                 1,
-                1
+                2
             ],
             "pointsAtK": 60,
             "pointsPerMetre": 1.8,
