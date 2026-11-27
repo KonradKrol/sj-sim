@@ -152,7 +152,16 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
         if(!ui->pushButton_jump->isEnabled()){setAutomaticPlayback(false);return;}
         on_pushButton_jump_clicked();
     });
-    if(manager && manager->getCompetitionInfo()){auto *info=manager->getCompetitionInfo();if(info->getResultsReference().getResultsReference().isEmpty())info->simulationModelRevision=SimulationV2::modelRevision;if(!info->simulationBalance)info->simulationBalance=BalanceRuntime::gameCapture();simulator.setSimulationBalanceProfile(*info->simulationBalance);}
+    if(manager && manager->getCompetitionInfo()) {
+        auto *info=manager->getCompetitionInfo();
+        if(info->getResultsReference().getResultsReference().isEmpty())
+            info->simulationModelRevision=SimulationV2::modelRevision;
+        if(!info->simulationBalance) {
+            const auto *hill=info->getHill();
+            info->simulationBalance=BalanceRuntime::gameCapture(hill?hill->getKPoint():0);
+        }
+        simulator.setSimulationBalanceProfile(*info->simulationBalance);
+    }
     if(manager && manager->getCompetitionInfo() && manager->getCompetitionInfo()->getHill() && manager->getCompetitionInfo()->getHill()->getSimulationProfile())
         ui->spinBox_actualGate->setRange(0,200);
 
@@ -2585,7 +2594,7 @@ double CompetitionManagerWindow::currentPotential(Jumper *jumper) const {
     if(property("dayFormSeed").isValid())day=property("dayFormSeed").toULongLong();
     try {
         return SimulationV2::jumperPotential(*jumper,*event->getHill(),
-            Playground::engineParameters(event->simulationBalance?*event->simulationBalance:BalanceRuntime::gameCapture()),
+            Playground::engineParameters(event->simulationBalance?*event->simulationBalance:BalanceRuntime::gameCapture(event->getHill()->getKPoint())),
             simulationWeather.get(),manager->getActualGate(),SimulationV2::EventKind::Competition,day,simulationSeconds);
     } catch(const std::exception &) {const auto profile=jumper->getSimulationProfile();return profile?profile->overall+(profile->form-50)*.3:0;}
 }

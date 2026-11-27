@@ -1840,7 +1840,9 @@ int CompetitionConfigWindow::suggestedGate() {
     case CompetitionInfo::Qualifications:event=SimulationV2::EventKind::Qualification;break;
     default:break;
     }
-    const auto balance=Playground::engineParameters(BalanceRuntime::gameCapture());
+    const auto snapshot=seasonCompetition && seasonCompetition->simulationBalance
+        ? *seasonCompetition->simulationBalance : BalanceRuntime::gameCapture(hill.getKPoint());
+    const auto balance=Playground::engineParameters(snapshot);
     const SimulationV2::QualityModel quality(balance.quality,SimulationV2::HillSkillCurve(balance.skillAnchors,balance.curveExtension));
     Jumper *best=nullptr;double strength=-std::numeric_limits<double>::infinity();
     for(auto *jumper:jumpers)if(jumper) {
@@ -1856,6 +1858,7 @@ int CompetitionConfigWindow::suggestedGate() {
     const auto settings=windsGeneratorSettingsEditor->getWindsGenerationSettingsFromInputs();QVector<Wind> winds;
     for(const auto &setting:settings){Wind wind;wind.setDirection(setting.getBaseDirection());wind.setStrength(setting.getBaseWindStrength());winds.append(wind);}
     JumpManipulator manipulation;JumpSimulator simulator;
+    simulator.setSimulationBalanceProfile(snapshot);
     simulator.setJumper(best);simulator.setHill(&hill);simulator.setCompetitionRules(&rules);simulator.setManipulator(&manipulation);
     simulator.setWinds(winds);simulator.setInrunSnow(inrunSnowGeneratorSettingsEditor->getBase());simulator.setSimulationEvent(event);
     if(weatherSetup)simulator.setSimulationWeather(weatherSetup->field(),std::make_shared<SimulationV2::FieldWindMeasurement>(hill.getKPoint(),rules));
@@ -1963,7 +1966,10 @@ double CompetitionConfigWindow::currentPotential(Jumper *jumper) {
     }
     const auto type=seasonCompetition?seasonCompetition->getSerieType():CompetitionInfo::Competition;
     const auto event=type==CompetitionInfo::Training?SimulationV2::EventKind::Training:type==CompetitionInfo::TrialRound?SimulationV2::EventKind::Trial:type==CompetitionInfo::Qualifications?SimulationV2::EventKind::Qualification:SimulationV2::EventKind::Competition;
-    return SimulationV2::jumperPotential(*jumper,configuredHill(),Playground::engineParameters(BalanceRuntime::gameCapture()),
+    const auto hill=configuredHill();
+    const auto snapshot=seasonCompetition && seasonCompetition->simulationBalance
+        ? *seasonCompetition->simulationBalance : BalanceRuntime::gameCapture(hill.getKPoint());
+    return SimulationV2::jumperPotential(*jumper,hill,Playground::engineParameters(snapshot),
         weatherSetup?weatherSetup->field().get():nullptr,ui->spinBox_startGate->value(),event,day);
     } catch(const std::exception &) {
         const auto profile=jumper->getSimulationProfile();return profile?profile->overall+(profile->form-50)*.3:0;

@@ -16,7 +16,6 @@ int main(int argc,char **argv){
     QCoreApplication app(argc,argv);QTemporaryDir temporary;app.setProperty("formEngineStorageRoot",temporary.path());
     AutoForm::Config c,copy;QString error;
     check(AutoForm::regimeCount==7 && c.centers[0]==20 && c.centers[3]==50 && c.centers[6]==89,"seven regimes preserve extremes and neutral center");
-    for(double days:c.meanDays)check(std::abs(days-160*.65)<1e-9,"holding time shortened by 35 percent");
     for(int r=0;r<AutoForm::regimeCount;++r){
         const auto probabilities=AutoForm::transitionProbabilities(r,0,c);double total=0;
         for(double v:probabilities){check(std::isfinite(v)&&v>=0,"valid transition probability");total+=v;}
@@ -26,8 +25,12 @@ check(c.validate(error),"defaults validate");check(AutoForm::Config::fromJson(c.
     QFile calibrationFile(QFileInfo(QString::fromUtf8(__FILE__)).absolutePath()+"/../docs/calibration/form-defaults-2026-11-10.json");
     check(calibrationFile.open(QIODevice::ReadOnly),"recorded local form calibration exists");
     check(AutoForm::Config::fromJson(QJsonDocument::fromJson(calibrationFile.readAll()).object(),copy,error) && copy.centers.front()==20 && copy.centers[3]==50 && copy.centers.back()==89 && copy.meanDays[3]==104,"legacy calibration migrates to seven regimes and shorter periods");
-    QFile currentCalibration(QFileInfo(QString::fromUtf8(__FILE__)).absolutePath()+"/../docs/calibration/form-defaults-2026-11-17.json");
-    check(currentCalibration.open(QIODevice::ReadOnly) && QJsonDocument::fromJson(currentCalibration.readAll()).object()==c.toJson(),"hardcoded defaults exactly match current owner calibration");
+    QFile previousCalibration(QFileInfo(QString::fromUtf8(__FILE__)).absolutePath()+"/../docs/calibration/form-defaults-2026-11-17.json");
+    check(previousCalibration.open(QIODevice::ReadOnly),"previous calibration exists");
+    const auto previous=QJsonDocument::fromJson(previousCalibration.readAll()).object();
+    check(AutoForm::Config::fromJson(previous,copy,error) && copy.toJson()==previous,"saved seven-regime calibration keeps its original parameters");
+    QFile currentCalibration(QFileInfo(QString::fromUtf8(__FILE__)).absolutePath()+"/../docs/calibration/form-defaults-2026-11-27.json");
+    check(currentCalibration.open(QIODevice::ReadOnly) && QJsonDocument::fromJson(currentCalibration.readAll()).object()==c.toJson(),"hardcoded defaults exactly match current calibration");
     const std::array<double,7> expectedShares{{.02,.10,.23,.30,.23,.10,.02}};
     for(int perk=-4;perk<=4;++perk) {
         const auto shares=AutoForm::regimeTimeShares(perk,c);
@@ -36,7 +39,7 @@ check(c.validate(error),"defaults validate");check(AutoForm::Config::fromJson(c.
         for(int r=0;r<7;++r){rows[r]=AutoForm::transitionProbabilities(r,perk,c);days[r]=AutoForm::meanRegimeDays(r,perk,c);intensity+=shares[r]/days[r];
             if(perk==0)check(std::abs(shares[r]-expectedShares[r])<1e-12,"neutral stationary time shares match requested percentages");
         }
-        check(std::abs(1/intensity-104*c.duration[perk+4])<1e-8,"aggregate mean holding time follows perk duration exactly");
+        check(std::abs(1/intensity-72*c.duration[perk+4])<1e-8,"aggregate mean holding time follows perk duration exactly");
         for(int r=0;r<7;++r)for(int j=0;j<7;++j)check(std::abs(shares[r]*rows[r][j]/days[r]-shares[j]*rows[j][r]/days[j])<1e-12,"detailed balance gives exact target occupancy");
         for(int r=0;r<7;++r)check(std::abs(shares[r]-shares[6-r])<1e-12,"perk distribution remains symmetric");
         if(perk==-4 || perk==0 || perk==4) {

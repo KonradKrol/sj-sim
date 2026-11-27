@@ -48,7 +48,7 @@ QJsonObject capture(){QMutexLocker guard(&lock);load();
         QMetaObject::invokeMethod(QCoreApplication::instance(),[message]{if(BalanceRuntime::lastError()!=message)return;QMessageBox::warning(nullptr,QObject::tr("Błąd profilu balansu"),message+"\n\n"+QObject::tr("Używany jest standardowy balans. Plik pozostał bez zmian. W laboratorium możesz przywrócić standardowy profil lub wczytać własny."));},Qt::QueuedConnection);
     }
     auto values=defaults();const auto overrides=cached["values"].toObject();for(auto i=overrides.begin();i!=overrides.end();++i)values[i.key()]=i.value();return values;}
-QJsonObject gameCapture(){
+QJsonObject gameCapture(double hillK){
     auto values=capture();QSettings settings;
     const auto level=[&](const char *name){return std::clamp(settings.value(QString("simulation/simple/")+name,2).toInt(),0,4);};
     const double scales[]{.6,.8,1,1.25,1.55};
@@ -58,7 +58,12 @@ QJsonObject gameCapture(){
     // "Standardowe" różnice w odległościach odpowiadają dawnemu poziomowi "Duże" (x1.2 względem
     // surowego profilu); pozostałe poziomy zachowują dotychczasowe proporcje względem standardu.
     const double distanceScales[]{.72,.96,1.2,1.44,1.68};
-    multiply("flight.qualityMetresAtK120",distanceScales[level("distanceSpread")],.55594);
+    // Wzmocnienie dotyczy LH. Stopniowo wchodzi od K100 i zanika przed skoczniami do lotów.
+    // W zapisie konkursu pozostaje gotowy współczynnik, więc starszy silnik również może go odczytać.
+    const double largeHillWeight=std::clamp(std::min((hillK-100)/10,(180-hillK)/35),0.,1.);
+    const double distanceScale=distanceScales[level("distanceSpread")]*(1+.22*largeHillWeight);
+    const QString distanceKey="flight.qualityMetresAtK120";
+    values[distanceKey]=std::clamp(values.value(distanceKey).toDouble(.55594)*distanceScale,0.,10.);
     const double forms[]{.35,.65,1,1.4,1.9};const double form=forms[level("form")];
     if(form!=1){values["quality.overallWeight"]=1-std::clamp((1-values["quality.overallWeight"].toDouble(.77175))*form,.02,.8);multiply("quality.formHillAmplitude",form);values["quality.formHillAmplitude"]=std::min(1.0,values["quality.formHillAmplitude"].toDouble());}
     const int landing=level("landing");
