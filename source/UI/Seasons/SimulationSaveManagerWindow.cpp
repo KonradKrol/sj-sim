@@ -1,6 +1,8 @@
 #include "../../global/AppPaths.h"
 #include "../../global/UserDataPaths.h"
 #include "../../seasons/SeasonChronology.h"
+#include "../../form-engine/DailyForm.h"
+#include <algorithm>
 #include <stdexcept>
 #include <QCryptographicHash>
 #include "../../seasons/CalendarDateValidation.h"
@@ -60,6 +62,34 @@
 #include <QApplication>
 #include <QTabWidget>
 #include <memory>
+
+namespace {
+void recordNonStarterForms(CompetitionInfo &event,SimulationSave &save,const QVariant &daySeed)
+{
+    QSet<Jumper *> jumpersWithForm;
+    for(auto &result:event.getResultsReference().getResultsReference()){
+        const auto &jumps=result.getJumpsReference();
+        if(std::any_of(jumps.cbegin(),jumps.cend(),[](const JumpData &jump){
+            return !jump.getDNS() && jump.getJumperForm()>=1 && jump.getJumperForm()<=100;
+        }))jumpersWithForm.insert(result.getJumper());
+    }
+    const auto &session=save.formEngine();
+    event.nonStarterForms.clear();
+    for(auto *athlete:save.getJumpersReference()){
+        if(!athlete || jumpersWithForm.contains(athlete))continue;
+        const auto profile=athlete->getSimulationProfile();
+        if(!profile)continue;
+        const auto id=athlete->getIDStr();
+        CompetitionInfo::FormSnapshot snapshot{profile->form,-1,{}};
+        if(session.enabled && daySeed.isValid()){
+            const auto state=session.states.constFind(id);
+            if(state!=session.states.cend())snapshot.regime=state->regime;
+        }
+        if(daySeed.isValid())snapshot.bonus=AutoForm::dailyForm(snapshot.form,daySeed.toULongLong(),id)-snapshot.form;
+        event.nonStarterForms.insert(id,snapshot);
+    }
+}
+}
 
 SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, QWidget *parent) :
     QDialog(parent),
@@ -1378,6 +1408,9 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
                 simulationSave->updateNextCompetitionIndex();fillNextCompetitionInformations();
                 markSeasonChanged();return;
             }
+            if(type==CompetitionRules::Individual && competition->getSerieType()==CompetitionInfo::Competition
+                && simulationSave->getEngineVersion()==2)
+                recordNonStarterForms(*competition,*simulationSave,managerWindow->property("dayFormSeed"));
             simulationSave->getActualSeason()->markStarted();
             formCheckpoint.commit();if(!batchSimulation)refreshProfileDrafts();
             {

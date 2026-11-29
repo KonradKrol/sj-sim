@@ -8,9 +8,10 @@ Pane {
     property var tables: []
     property int selectedIndex: -1
     property string selectedKey: ""
-    readonly property string pickerLabels: JSON.stringify(tables.map(function(table){return table.label}))
+    readonly property var availableTables: diagnosticRows.length ? tables : tables.filter(function(table){return table.hasJumperResult})
+    readonly property string pickerLabels: JSON.stringify(availableTables.map(function(table){return table.label}))
     property int hoverIndex: -1
-    readonly property var active: tables.length ? tables[Math.max(0,Math.min(tables.length-1,selectedIndex))] : null
+    readonly property var active: availableTables.length ? availableTables[Math.max(0,Math.min(availableTables.length-1,selectedIndex))] : null
     readonly property var hoveredCompetition: active && hoverIndex>=0 && hoverIndex<active.competitions.length ? active.competitions[hoverIndex] : null
     readonly property real cellWidth: Theme.dp(28)
     readonly property real gridSpacing: -1
@@ -69,11 +70,11 @@ Pane {
         var index=Math.floor(x/columnStep)
         return index>=0 && index<active.competitions.length ? index : -1
     }
-    onTablesChanged: {
-        if(!tables.length) {selectedIndex=-1;hoverIndex=-1;selectedKey="";return}
+    onAvailableTablesChanged: {
+        if(!availableTables.length) {selectedIndex=-1;hoverIndex=-1;return}
         var index=0
-        for(var i=0;i<tables.length;++i) if(tables[i].key===selectedKey) {index=i;break}
-        selectedKey=tables[index].key
+        for(var i=0;i<availableTables.length;++i) if(availableTables[i].key===selectedKey) {index=i;break}
+        selectedKey=availableTables[index].key
         selectedIndex=index
         if(picker) picker.currentIndex=index
     }
@@ -98,7 +99,7 @@ Pane {
             SChoice {
                 id: picker
                 objectName: "athleteStatisticsSeason"
-                visible: root.tables.length>1
+                visible: root.availableTables.length>1
                 Layout.preferredWidth: Theme.dp(250)
                 Layout.maximumWidth: root.width*0.62
                 Layout.minimumWidth: 0
@@ -106,21 +107,21 @@ Pane {
                 currentIndex: root.selectedIndex
                 Accessible.name: qsTr("Kalendarz")
                 onActivated: function(index) {
-                    if(index<0 || index>=root.tables.length)return
-                    root.selectedKey=root.tables[index].key
+                    if(index<0 || index>=root.availableTables.length)return
+                    root.selectedKey=root.availableTables[index].key
                     root.selectedIndex=index
                 }
             }
         }
         Label {
-            visible: !root.tables.length
+            visible: !root.availableTables.length
             text: qsTr("Brak rozegranych konkursów.")
             color: Theme.muted
             font.pointSize: Theme.caption
         }
         Item {
             id: tableArea
-            visible: root.tables.length>0
+            visible: root.availableTables.length>0
             Layout.fillWidth: true
             implicitHeight: viewport.implicitHeight
             Column {
@@ -337,6 +338,13 @@ Pane {
                     color: Theme.muted
                     font.pointSize: Theme.caption
                     wrapMode: Text.WordWrap
+                }
+                Label {
+                    Layout.fillWidth: true
+                    visible: root.diagnosticRows.length>0 && !!root.hoveredCompetition && root.hoveredCompetition.formFromOtherEvent
+                    text: qsTr("Forma z innego startu tego dnia")
+                    color: Theme.muted
+                    font.pointSize: Theme.caption
                 }
                 Label { Layout.fillWidth: true; text: root.active ? root.active.label : ""; color: Theme.muted; font.pointSize: Theme.caption*0.9; wrapMode: Text.WordWrap }
             }
