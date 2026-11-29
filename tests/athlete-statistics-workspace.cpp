@@ -106,11 +106,36 @@ int main(int argc,char **argv)
             auto *event=new CompetitionInfo(hill);
             event->setRules(rules);
             event->setPlayed(true);
+            event->setScheduledDate(QDate(year,12,1).addDays(i));
+            if(year==2027 && (i==1 || i==5)){
+                if(i==1)event->nonStarterForms.insert(athlete->getIDStr(),{74,5,-3});
+                events.append(event);
+                continue;
+            }
+            if(year==2027 && i==2){
+                auto *qualification=new CompetitionInfo(hill);
+                qualification->setRules(rules);
+                qualification->setSerieType(CompetitionInfo::Qualifications);
+                qualification->setScheduledDate(event->getScheduledDate());
+                qualification->setPlayed(true);
+                JumpData qualifierJump(athlete,hill);
+                qualifierJump.setCompetition(qualification);
+                qualifierJump.setJumperForm(55);
+                qualifierJump.setSimulationV2Data({{"dailyFormBonus",4},{"formRegime",2}});
+                qualification->getResultsReference().addJump(athlete,qualifierJump);
+                event->setAdvancementCompetition(qualification);
+                events.append(qualification);
+                events.append(event);
+                continue;
+            }
             JumpData jump(athlete,hill);
             jump.setCompetition(event);
             jump.setDistance(100);
             jump.setPoints(100);
-            if(year==2027) {
+            if(year==2027 && i==3){
+                jump.setDNS(true);
+                event->nonStarterForms.insert(athlete->getIDStr(),{62,3,0});
+            }else if(year==2027) {
                 jump.setJumperForm(85);
                 jump.setSimulationV2Data({{"dailyFormBonus",-15},{"formRegime",0}});
             } else {
@@ -154,6 +179,18 @@ int main(int argc,char **argv)
     check(form && form->property("text").toString()=="MX","base form uses the saved correction and abbreviates 100");
     check(regime && regime->property("text").toString()=="0","zero is a valid saved regime");
     check(bonus && bonus->property("text").toString()=="-15","daily bonus retains the sign");
+    const auto checkFormRow=[&](int index,const QString &base,const QString &regimeValue,const QString &day){
+        const auto valueAt=[&](const QString &metric){
+            const auto *cell=findItem(table,"athleteDiagnostic-"+metric+"-"+QString::number(index));
+            return cell ? cell->property("text").toString() : QString();
+        };
+        check(valueAt("form")==base && valueAt("formRegime")==regimeValue && valueAt("formBonus")==day,
+              "diagnostics use the available form record for each non-starter");
+    };
+    checkFormRow(1,"74","5","-3");
+    checkFormRow(2,"51","2","4");
+    checkFormRow(3,"62","3","0");
+    checkFormRow(5,QStringLiteral("–"),QStringLiteral("–"),QStringLiteral("–"));
     check(table->property("cellWidth")==columnWidth && table->property("tableWidth")==tableWidth,
           "revealing diagnostics preserves the column widths");
     auto *formHeader=findItem(table,"athleteResultRow-form");

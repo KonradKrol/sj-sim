@@ -1,5 +1,6 @@
 #include "../balance/BalanceLabModel.h"
 #include "CompetitionInfo.h"
+#include "../form-engine/FormEngine.h"
 
 #include "../simulator/Hill.h"
 #include "../global/IdentifiableObjectsStorage.h"
@@ -353,6 +354,16 @@ QJsonObject CompetitionInfo::getJsonObject(CompetitionInfo &competition)
     object.insert("id", competition.getIDStr());
     object.insert("simulation-model-revision",competition.simulationModelRevision);
     if(competition.simulationBalance)object.insert("simulation-balance",*competition.simulationBalance);
+    if(!competition.nonStarterForms.isEmpty()) {
+        QJsonObject forms;
+        for(auto it=competition.nonStarterForms.cbegin();it!=competition.nonStarterForms.cend();++it) {
+            QJsonObject entry{{"form",it->form}};
+            if(it->regime>=0)entry["regime"]=it->regime;
+            if(it->bonus)entry["bonus"]=*it->bonus;
+            forms.insert(it.key(),entry);
+        }
+        object.insert("non-starter-forms",forms);
+    }
     if(competition.getHill() != nullptr)
         object.insert("hill-id", competition.getHill()->getIDStr());
     object.insert("results", CompetitionResults::getJsonObject(competition.getResultsReference()));
@@ -424,6 +435,17 @@ CompetitionInfo CompetitionInfo::getFromJson(const QJsonObject &json, Identifiab
     CompetitionInfo comp;
     comp.simulationModelRevision=json.value("simulation-model-revision").toInt(0);
     if(json["simulation-balance"].isObject()){QString error;if(BalanceLab::validateProfile(json["simulation-balance"].toObject(),error))comp.simulationBalance=json["simulation-balance"].toObject();}
+    const auto forms=json.value("non-starter-forms").toObject();
+    for(auto it=forms.constBegin();it!=forms.constEnd();++it) {
+        const auto entry=it.value().toObject();
+        const int form=entry.value("form").toInt();
+        if(form<1 || form>100)continue;
+        const int regime=entry.value("regime").toInt(-1);
+        CompetitionInfo::FormSnapshot snapshot{form,regime>=0 && regime<AutoForm::regimeCount ? regime : -1,{}};
+        const int bonus=entry.value("bonus").toInt(100);
+        if(bonus>=1-form && bonus<=100-form)snapshot.bonus=bonus;
+        comp.nonStarterForms.insert(it.key(),snapshot);
+    }
     QJsonArray teamsArray = json.value("teams").toArray();
     for(auto val : teamsArray)
     {

@@ -24,6 +24,12 @@ class Classification;
 class CompetitionInfo : public Identifiable
 {
 public:
+    struct FormSnapshot {
+        int form=0;
+        int regime=-1;
+        std::optional<int> bonus;
+    };
+    QHash<QString,FormSnapshot> nonStarterForms;
     std::optional<QJsonObject> simulationBalance;
     int simulationModelRevision=SimulationV2::modelRevision;
     CompetitionInfo(Hill * hill = nullptr);
