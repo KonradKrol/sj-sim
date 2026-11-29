@@ -861,6 +861,7 @@ QVariantMap JumperStatsWindow::report() const {
                         {"status",status},
                         {"form",form},
                         {"formRegime",formRegime},
+                        {"formRegimeName",formRegime.isValid() ? AutoForm::regimeName(formRegime.toInt()) : QString()},
                         {"formBonus",formBonus},
                         {"points",points},
                         {"pointsText",points>0 ? numberText(points) : QString()},

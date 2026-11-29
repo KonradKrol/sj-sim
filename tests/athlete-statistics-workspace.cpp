@@ -48,6 +48,15 @@ static void click(QQuickWidget *view,QQuickItem *item)
     QApplication::sendEvent(view,&release);
 }
 
+static void hover(QQuickWidget *view,QQuickItem *item)
+{
+    check(item,"hover target exists");
+    const auto point=item->mapToScene(item->boundingRect().center());
+    QMouseEvent move(QEvent::MouseMove,point,Qt::NoButton,Qt::NoButton,Qt::NoModifier);
+    QApplication::sendEvent(view,&move);
+    wait(60);
+}
+
 static void toggleDiagnostics(QQuickWidget *view)
 {
     view->window()->activateWindow();
@@ -89,24 +98,29 @@ int main(int argc,char **argv)
     QVector<Season> seasons;
     for(int year : {2026,2027}){
         auto *calendar=new SeasonCalendar("Zima");
-        auto *event=new CompetitionInfo(hill);
         CompetitionRules rules;
         rules.setRounds({RoundInfo(1,true)});
-        event->setRules(rules);
-        event->setPlayed(true);
-        JumpData jump(athlete,hill);
-        jump.setCompetition(event);
-        jump.setDistance(100);
-        jump.setPoints(100);
-        if(year==2027) {
-            jump.setJumperForm(85);
-            jump.setSimulationV2Data({{"dailyFormBonus",-15},{"formRegime",0}});
-        } else {
-            jump.setJumperForm(67);
+        QVector<CompetitionInfo *> events;
+        const int count=year==2027 ? 40 : 1;
+        for(int i=0;i<count;++i) {
+            auto *event=new CompetitionInfo(hill);
+            event->setRules(rules);
+            event->setPlayed(true);
+            JumpData jump(athlete,hill);
+            jump.setCompetition(event);
+            jump.setDistance(100);
+            jump.setPoints(100);
+            if(year==2027) {
+                jump.setJumperForm(85);
+                jump.setSimulationV2Data({{"dailyFormBonus",-15},{"formRegime",0}});
+            } else {
+                jump.setJumperForm(67);
+            }
+            event->getResultsReference().addJump(athlete,jump);
+            event->getResultsReference().sortInDescendingOrder();
+            events.append(event);
         }
-        event->getResultsReference().addJump(athlete,jump);
-        event->getResultsReference().sortInDescendingOrder();
-        calendar->setCompetitions({event});
+        calendar->setCompetitions(events);
         Season season;
         season.setSeasonNumber(year);
         season.setCalendars({calendar});
@@ -131,7 +145,8 @@ int main(int argc,char **argv)
     check(table,"statistics table exists");
     const auto columnWidth=table->property("cellWidth");
     const auto tableWidth=table->property("tableWidth");
-    check(!findItem(table,"athleteDiagnostic-form-0"),"diagnostics are hidden by default");
+    check(!findItem(table,"athleteDiagnostic-form-0") && !findItem(table,"athleteResultRow-form"),
+          "diagnostic rows and headings are hidden by default");
     toggleDiagnostics(view);
     auto *form=findItem(table,"athleteDiagnostic-form-0");
     auto *regime=findItem(table,"athleteDiagnostic-formRegime-0");
@@ -141,9 +156,34 @@ int main(int argc,char **argv)
     check(bonus && bonus->property("text").toString()=="-15","daily bonus retains the sign");
     check(table->property("cellWidth")==columnWidth && table->property("tableWidth")==tableWidth,
           "revealing diagnostics preserves the column widths");
+    auto *formHeader=findItem(table,"athleteResultRow-form");
+    auto *regimeHeader=findItem(table,"athleteResultRow-formRegime");
+    auto *bonusHeader=findItem(table,"athleteResultRow-formBonus");
+    check(formHeader && formHeader->isVisible() && formHeader->property("text").toString()=="Forma bazowa"
+          && regimeHeader && regimeHeader->isVisible() && regimeHeader->property("text").toString()==QStringLiteral("Reżim formy")
+          && bonusHeader && bonusHeader->isVisible() && bonusHeader->property("text").toString()=="Bonus dnia",
+          "diagnostic rows have visible headings");
+    for(const auto &row:{qMakePair(formHeader,form),qMakePair(regimeHeader,regime),qMakePair(bonusHeader,bonus)}) {
+        const auto headerY=row.first->mapToScene(row.first->boundingRect().center()).y();
+        const auto cellY=row.second->mapToScene(row.second->boundingRect().center()).y();
+        check(qAbs(headerY-cellY)<1,"each heading aligns with the values in its row");
+    }
+    auto *viewport=findItem(table,"athleteResultsViewport");
+    check(viewport && viewport->width()<tableWidth.toDouble(),"calendar overflows horizontally");
+    auto *flickable=viewport->property("contentItem").value<QObject *>();
+    const auto headerBeforeScroll=formHeader->mapToScene({});
+    const auto cellBeforeScroll=form->mapToScene({});
+    check(flickable && flickable->setProperty("contentX",60),"scroll calendar to the right");
+    wait(40);
+    check(formHeader->mapToScene({})==headerBeforeScroll && form->mapToScene({}).x()<cellBeforeScroll.x()-50,
+          "row headings remain visible while contest columns scroll");
+    hover(view,findItem(table,"athleteDiagnostic-formRegime-4"));
+    check(table->property("hoverIndex").toInt()==4,"hover identifies the contest after scrolling");
+    check(table->property("regimeLine").toString()==QStringLiteral("Reżim 0 · Głęboki kryzys"),"tooltip names the recorded regime");
     toggleDiagnostics(view);
     check(!findItem(table,"athleteDiagnostic-form-0") && !findItem(table,"athleteDiagnostic-formRegime-0")
-          && !findItem(table,"athleteDiagnostic-formBonus-0"),"turning diagnostics off removes all three rows");
+          && !findItem(table,"athleteDiagnostic-formBonus-0") && !findItem(table,"athleteResultRow-form")
+          && table->property("regimeLine").toString().isEmpty(),"turning diagnostics off removes rows, headings and tooltip detail");
     click(view,picker);
     wait(450);
     check(picker && picker==findItem(view->rootObject(),"athleteStatisticsSeason"),"periodic refresh keeps the selector alive");
@@ -164,5 +204,8 @@ int main(int argc,char **argv)
     check(regime && regime->property("text").toString()==QString::fromUtf8("–")
           && bonus && bonus->property("text").toString()==QString::fromUtf8("–"),
           "older jumps without metadata have no inferred regime or bonus");
-    qInfo()<<"PASS: statistics season selection, diagnostic shortcuts, compact cells and historical form";
+    hover(view,regime);
+    check(table->property("hoverIndex").toInt()==0,"hover identifies the older contest");
+    check(table->property("regimeLine").toString()==QStringLiteral("Brak zapisanego reżimu formy"),"tooltip explains the missing regime");
+    qInfo()<<"PASS: statistics season selection, diagnostics, fixed row labels and historical form";
 }
