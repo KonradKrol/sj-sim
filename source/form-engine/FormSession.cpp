@@ -1,7 +1,6 @@
 #include "FormSession.h"
 #include "../simulator/Jumper.h"
 #include <QCryptographicHash>
-#include <QJsonArray>
 #include <QRandomGenerator>
 #include <QObject>
 #include <QSet>
@@ -15,13 +14,7 @@ namespace AutoForm {
 Session::Session():seed(QRandomGenerator::system()->generate64()),config(defaultConfig().withVariability(QSettings().value("simulation/simple/seasonFormVariability",2).toInt())){}
 QJsonObject Session::toJson() const {
     QJsonObject stored;for(auto it=states.cbegin();it!=states.cend();++it)stored[it.key()]=it.value().toJson();
-    QJsonObject json{{"version",version},{"enabled",enabled},{"anchorPending",anchorPending},{"seed",QString::number(seed)},{"config",config.toJson()},{"states",stored}};
-    if(!pendingSteeringLocks.isEmpty()) {
-        auto locked=QStringList(pendingSteeringLocks.values());
-        locked.sort();
-        json["pendingSteeringLocks"]=QJsonArray::fromStringList(locked);
-    }
-    return json;
+    return {{"version",version},{"enabled",enabled},{"anchorPending",anchorPending},{"seed",QString::number(seed)},{"config",config.toJson()},{"states",stored}};
 }
 bool Session::fromJson(const QJsonObject &json,Session &out,QString &error){
     if(json["version"].toDouble()!=version || !json["enabled"].isBool() || !json["anchorPending"].isBool() || !json["states"].isObject()){error=QObject::tr("Nieprawidłowe dane automatycznej formy.");return false;}
@@ -30,20 +23,18 @@ bool Session::fromJson(const QJsonObject &json,Session &out,QString &error){
     candidate.enabled=json["enabled"].toBool();candidate.anchorPending=json["anchorPending"].toBool();
     const auto states=json["states"].toObject();if(states.size()>10000){error=QObject::tr("Zbyt wiele stanów automatycznej formy.");return false;}
     for(auto it=states.begin();it!=states.end();++it){State state;if(it.key().isEmpty() || !it.value().isObject() || !State::fromJson(it.value().toObject(),state,error))return false;candidate.states.insert(it.key(),state);}
-    const auto pending=json.value("pendingSteeringLocks");
-    if(!pending.isUndefined()) {
-        if(!pending.isArray() || pending.toArray().size()>10000){error=QObject::tr("Nieprawidłowa blokada zmiany formy.");return false;}
-        for(const auto &id:pending.toArray()) {
-            if(!id.isString() || id.toString().isEmpty()){error=QObject::tr("Nieprawidłowa blokada zmiany formy.");return false;}
-            candidate.pendingSteeringLocks.insert(id.toString());
-        }
-    }
     out=candidate;error.clear();return true;
 }
 bool Session::setEnabled(bool value,bool dates,QString &error){
     if(value && !dates){error=QObject::tr("Automatyczna forma wymaga dat wydarzeń.");return false;}
     if(value!=enabled){enabled=value;anchorPending=true;}
     error.clear();return true;
+}
+State Session::initialState(const QString &id,const AthleteProfile &profile,QDate date) const {
+    const auto bytes=QCryptographicHash::hash(id.toUtf8(),QCryptographicHash::Sha256);
+    quint64 stream=0;
+    for(int i=0;i<8;++i)stream=(stream<<8)|quint8(bytes[i]);
+    return initialize(profile.form,date,SimulationV2::deriveSeed(seed,stream),config,profile.perks[3]);
 }
 bool Session::update(QDate date,const QVector<Jumper *> &athletes,bool dates,QString &error){
     if(!enabled || !dates){if(!dates)anchorPending=true;return true;}
@@ -53,12 +44,8 @@ bool Session::update(QDate date,const QVector<Jumper *> &athletes,bool dates,QSt
         for(auto *athlete:athletes){
             if(!athlete || !athlete->getSimulationProfile()){error=QObject::tr("Automatyczna forma wymaga nowych profili zawodników.");return false;}
             const auto profile=athlete->getSimulationProfile();const auto key=athlete->getIDStr();active.insert(key);
-            if(!candidate.contains(key)){
-                const auto bytes=QCryptographicHash::hash(key.toUtf8(),QCryptographicHash::Sha256);quint64 stream=0;for(int i=0;i<8;++i)stream=(stream<<8)|quint8(bytes[i]);
-                candidate.insert(key,initialize(profile->form,date,SimulationV2::deriveSeed(seed,stream),config,profile->perks[3]));
-            }
+            if(!candidate.contains(key))candidate.insert(key,initialState(key,*profile,date));
             auto &state=candidate[key];
-            if(pendingSteeringLocks.contains(key))state.steeringLocked=true;
             if(anchorPending){state.date=date;if(state.displayed()!=profile->form)state.form=profile->form;}
             // Switching calendars never rewinds an already processed form timeline.
             if(date>state.date)advance(state,date,profile->perks.size()>3?profile->perks[3]:0,config);
@@ -67,9 +54,9 @@ bool Session::update(QDate date,const QVector<Jumper *> &athletes,bool dates,QSt
     }catch(const std::exception &exception){error=QString::fromUtf8(exception.what());return false;}
     for(auto it=candidate.begin();it!=candidate.end();)if(!active.contains(it.key()))it=candidate.erase(it);else ++it;
     for(const auto &update:updates){auto profile=*update.first->getSimulationProfile();profile.form=update.second;if(!update.first->setSimulationProfile(profile,error))return false;}
-    states=std::move(candidate);pendingSteeringLocks.clear();anchorPending=false;error.clear();return true;
+    states=std::move(candidate);anchorPending=false;error.clear();return true;
 }
-bool Session::steer(Jumper &athlete,int action,int value,QString &error){
+bool Session::steer(Jumper &athlete,int action,int value,QString &error,QDate upcomingDate){
     error.clear();
     if(!athlete.getSimulationProfile()){error=QObject::tr("Szybka zmiana formy wymaga nowego profilu zawodnika.");return false;}
     if(action<0 || action>6){error=QObject::tr("Nieznana zmiana formy.");return false;}
@@ -77,16 +64,21 @@ bool Session::steer(Jumper &athlete,int action,int value,QString &error){
     auto profile=*athlete.getSimulationProfile();
     const int perk=std::clamp(profile.perks[3],-4,4);
     const auto key=athlete.getIDStr();
-    auto it=states.find(key);
-    const bool active=enabled && it!=states.end();
+    const auto it=states.constFind(key);
+    const bool active=enabled && (it!=states.cend() || action!=4);
     if(action!=4 && !enabled){error=QObject::tr("Włącz automatyczną formę, aby użyć tej akcji.");return false;}
-    if(action!=4 && it==states.end()){error=QObject::tr("Forma tego zawodnika nie została jeszcze wyliczona.");return false;}
-    if(enabled && ((active && it->steeringLocked) || pendingSteeringLocks.contains(key))) {
-        error=QObject::tr("Kolejna zmiana będzie dostępna po dziennym przeliczeniu formy.");
-        return false;
+    State next;
+    if(active){
+        if(it!=states.cend())next=it.value();
+        else {
+            QDate date;
+            for(const auto &state:qAsConst(states))date=qMax(date,state.date);
+            if(!date.isValid())date=upcomingDate.isValid()?upcomingDate:QDate::currentDate();
+            next=initialState(key,profile,date);
+        }
+        if(anchorPending && next.displayed()!=profile.form)next.form=profile.form;
     }
-    if((action==0 && it->regime==regimeCount-1) || (action==1 && it->regime==0)){error=QObject::tr("Ta zmiana nie jest teraz dostępna.");return false;}
-    State next=it==states.end()?State{}:it.value();
+    if((action==0 && next.regime==regimeCount-1) || (action==1 && next.regime==0)){error=QObject::tr("Ta zmiana nie jest teraz dostępna.");return false;}
     if(action==4){
         profile.form=value;
         if(active){
@@ -126,8 +118,10 @@ bool Session::steer(Jumper &athlete,int action,int value,QString &error){
     }
     next.visited|=1<<next.regime;
     if(!athlete.setSimulationProfile(profile,error))return false;
-    if(active){next.steeringLocked=true;it.value()=next;}
-    else if(enabled)pendingSteeringLocks.insert(key);
+    if(active){
+        if(states.isEmpty())anchorPending=true;
+        states.insert(key,next);
+    }
     return true;
 }
 QVariantMap Session::diagnostic(const Jumper &athlete) const {
@@ -150,7 +144,7 @@ QVariantMap Session::diagnostic(const Jumper &athlete) const {
     add(model,QObject::tr("Długość okresów"),number(config.duration[p])+"×",QObject::tr("Mnożnik średniego czasu między zmianami okresu."));
     add(model,QObject::tr("Zachowanie starej bazy"),number(config.entryInertia*100,1)+" %");
     add(random,QObject::tr("Seed rozgrywki"),QString::number(seed));
-    if(it==states.cend())return {{"automatic",enabled},{"pending",true},{"steeringLocked",pendingSteeringLocks.contains(athlete.getIDStr())},{"rows",rows}};
+    if(it==states.cend())return {{"automatic",enabled},{"pending",true},{"rows",rows}};
     const auto &state=it.value();
     add(status,QObject::tr("Dokładne F procesu"),number(state.form),QObject::tr("Ostatni przeliczony stan. Po ręcznej zmianie przy wyłączonej autoformie może różnić się od profilu."));
     add(status,QObject::tr("Baza μ"),number(state.base));
@@ -169,7 +163,7 @@ QVariantMap Session::diagnostic(const Jumper &athlete) const {
     const auto probabilities=transitionProbabilities(state.regime,perk,config);
     for(int r=0;r<regimeCount;++r)if(r!=state.regime)add(QObject::tr("Następna zmiana okresu"),regimeName(r),number(probabilities[r]*100,2)+" %",QObject::tr("Szansa przy najbliższej zmianie okresu, nie w każdym dniu."));
     add(random,QObject::tr("Stan RNG"),QString::number(state.randomState));
-    return {{"automatic",enabled},{"pending",false},{"steeringLocked",state.steeringLocked},{"regimeIndex",state.regime},{"form",state.form},{"base",state.base},{"regime",regimeName(state.regime)},{"date",state.date.toString("dd.MM.yyyy")},{"transitions",state.transitions},{"rows",rows}};
+    return {{"automatic",enabled},{"pending",false},{"regimeIndex",state.regime},{"form",state.form},{"base",state.base},{"regime",regimeName(state.regime)},{"date",state.date.toString("dd.MM.yyyy")},{"transitions",state.transitions},{"rows",rows}};
 }
 Checkpoint::Checkpoint(Session &session,const QVector<Jumper *> &entries):live(session),before(session),athletes(entries){for(auto *athlete:athletes)if(athlete && athlete->getSimulationProfile())forms.insert(athlete->getIDStr(),athlete->getSimulationProfile()->form);}
 Checkpoint::~Checkpoint(){restore();}

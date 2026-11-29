@@ -7,8 +7,7 @@ RowLayout {
     id: root
     property var backend
     readonly property var diagnostic: backend ? backend.profile.formDiagnostic || {} : {}
-    readonly property bool automatic: !!(backend && backend.profile.formLocked && !diagnostic.pending)
-    readonly property bool locked: !!(backend && backend.profile.formLocked && diagnostic.steeringLocked)
+    readonly property bool automatic: !!(backend && backend.profile.formLocked)
     spacing: Theme.dp(6)
     SButton {
         id: trigger
@@ -61,7 +60,7 @@ RowLayout {
                         padding: Theme.dp(9)
                         hoverEnabled: true
                         readonly property bool atLimit: modelData.action===0 ? root.diagnostic.regimeIndex===6 : modelData.action===1 && root.diagnostic.regimeIndex===0
-                        enabled: root.automatic && !atLimit && !root.locked
+                        enabled: root.automatic && !atLimit
                         opacity: enabled ? 1 : .4
                         Accessible.name: modelData.label
                         background: Rectangle {
@@ -78,19 +77,10 @@ RowLayout {
                     }
                 }
             }
-            Label {
-                visible: root.locked
-                text: qsTr("Dostępne po następnym dziennym przeliczeniu formy.")
-                color: Theme.muted
-                font.pointSize: Theme.caption
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-            }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
             SButton {
                 objectName: "athleteFormAction-4"
                 visible: !menu.exact
-                enabled: !root.locked
                 Layout.fillWidth: true
                 text: qsTr("Ustal precyzyjnie") + "…"
                 dense: true
@@ -98,7 +88,6 @@ RowLayout {
             }
             ColumnLayout {
                 visible: menu.exact
-                enabled: !root.locked
                 Layout.fillWidth: true
                 spacing: Theme.dp(5)
                 Label { text: qsTr("Forma · zakres 1–100"); color: Theme.muted; font.pointSize: Theme.caption }
@@ -116,7 +105,7 @@ RowLayout {
                     SButton {
                         id: apply
                         text: qsTr("Ustaw"); primary: true; dense: true
-                        enabled: !root.locked && exactValue.acceptableInput
+                        enabled: exactValue.acceptableInput
                         onClicked: {root.backend.steerForm(4,Number(exactValue.text));menu.close()}
                     }
                 }

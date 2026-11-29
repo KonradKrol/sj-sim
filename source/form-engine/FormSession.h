@@ -1,9 +1,9 @@
 #pragma once
 #include "FormEngine.h"
 #include <QHash>
-#include <QSet>
 #include <QVector>
 class Jumper;
+struct AthleteProfile;
 
 namespace AutoForm {
 struct Session {
@@ -18,10 +18,9 @@ struct Session {
     bool update(QDate,const QVector<Jumper *> &,bool datesEnabled,QString &);
     QVariantMap diagnostic(const Jumper &) const;
     // 0/1 gradual rise/fall, 2/3 crisis/peak, 4 exact (1–100), 5/6 immediate rise/fall.
-    bool steer(Jumper &,int action,int value,QString &error);
+    bool steer(Jumper &,int action,int value,QString &error,QDate upcomingDate={});
 private:
-    // Exact edits can precede the first dated event, when no State exists yet.
-    QSet<QString> pendingSteeringLocks;
+    State initialState(const QString &id,const AthleteProfile &,QDate) const;
 };
 class Checkpoint {
     Session &live;
