@@ -1588,6 +1588,12 @@ void QuickBridge::selectWindSector(int editorId,int sector) {
 
 void QuickAppearance::setWindSectors(bool value){if(value==m_windSectors)return;m_windSectors=value;QSettings().setValue("quickUi/windSectors",value);emit changed();}
 void QuickAppearance::setWindDiagnostics(bool value){if(value==m_windDiagnostics)return;m_windDiagnostics=value;QSettings().setValue("quickUi/windDiagnostics",value);emit changed();}
+void QuickAppearance::setFormDiagnostics(bool value)
+{
+    if(value==m_formDiagnostics)return;
+    m_formDiagnostics=value;
+    emit formDiagnosticsChanged();
+}
 
 void QuickBridge::suggestRaceGate(bool undo){if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window.data())){try{window->suggestCurrentGate(undo);}catch(const std::exception &error){QMessageBox::warning(m_window,tr("Belka"),tr("Nie udało się dobrać belki: %1").arg(QString::fromUtf8(error.what())));}refresh();}}
 

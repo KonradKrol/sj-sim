@@ -24,6 +24,7 @@ class QuickAppearance : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool windSectors READ windSectors WRITE setWindSectors NOTIFY changed)
     Q_PROPERTY(bool windDiagnostics READ windDiagnostics WRITE setWindDiagnostics NOTIFY changed)
+    Q_PROPERTY(bool formDiagnostics READ formDiagnostics WRITE setFormDiagnostics NOTIFY formDiagnosticsChanged)
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY changed)
     Q_PROPERTY(int colorTheme READ colorTheme WRITE setColorTheme NOTIFY changed)
     Q_PROPERTY(bool compactUi READ compactUi WRITE setCompactUi NOTIFY changed)
@@ -36,8 +37,10 @@ public:
     explicit QuickAppearance(QObject *parent = nullptr);
     bool windSectors() const { return m_windSectors; }
     bool windDiagnostics() const { return m_windDiagnostics; }
+    bool formDiagnostics() const { return m_formDiagnostics; }
     void setWindSectors(bool value);
     void setWindDiagnostics(bool value);
+    void setFormDiagnostics(bool value);
     bool dark() const { return m_dark; }
     int colorTheme() const { return m_colorTheme; }
     void setColorTheme(int value);
@@ -54,8 +57,10 @@ public:
     void setTextScale(qreal value);
 signals:
     void changed();
+    void formDiagnosticsChanged();
 private:
     bool m_windSectors=true,m_windDiagnostics=false;
+    bool m_formDiagnostics=false;
     bool m_dark, m_reducedMotion, m_compactUi;
     qreal m_textScale,m_uiScale;
     int m_teamResultsMode=0;

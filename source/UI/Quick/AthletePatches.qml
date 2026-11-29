@@ -9,11 +9,11 @@ Control {
     readonly property bool automaticForm: !!screen.backend.profile.formLocked
     // Settings → Symulacja → "Ukryj formę zawodników" hides the form in the season until the player peeks.
     readonly property bool formHidden: !!screen.backend.profile.formHidden
-    property bool diagnosticsVisible: false
+    readonly property bool diagnosticsVisible: appearance ? appearance.formDiagnostics : false
     Shortcut {
         sequence: "Ctrl+Alt+["
-        enabled: screen.visible && Object.keys(screen.backend.profile.formDiagnostic || {}).length>0
-        onActivated: screen.diagnosticsVisible=!screen.diagnosticsVisible
+        enabled: screen.visible && !!appearance && Object.keys(screen.backend.profile.formDiagnostic || {}).length>0
+        onActivated: appearance.formDiagnostics=!appearance.formDiagnostics
     }
     AthleteDesign { id: conceptPalette; variant: 1 }
     padding: Theme.dp(10)

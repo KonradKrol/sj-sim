@@ -1983,7 +1983,20 @@ JumpData CompetitionManagerWindow::simulateCurrentJump(bool skip)
     }
     setupSimulator();simulator.setSimulationSkip(skip);simulator.simulateJump();simulator.setSimulationSkip(false);
     if(simulationWeather)simulationSeconds+=30;
-    return simulator.getJumpData();
+    auto jump=simulator.getJumpData();
+    auto *seasonWindow=qobject_cast<SimulationSaveManagerWindow *>(parentWidget());
+    auto *save=seasonWindow ? seasonWindow->getSimulationSave() : nullptr;
+    if(save && save->getActualSeason() && save->getActualSeason()->getDatesEnabled()
+        && save->formEngine().enabled && !jump.getDNS() && jump.getJumper() && !jump.getSimulationV2Data().isEmpty()) {
+        const auto &states=save->formEngine().states;
+        const auto state=states.constFind(jump.getJumper()->getIDStr());
+        if(state!=states.cend()) {
+            auto data=jump.getSimulationV2Data();
+            data["formRegime"]=state->regime;
+            jump.setSimulationV2Data(data);
+        }
+    }
+    return jump;
 }
 
 void CompetitionManagerWindow::setupSimulator()
