@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QDebug>
 #include <QEventLoop>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPointer>
 #include <QQuickItem>
@@ -47,6 +48,19 @@ static void click(QQuickWidget *view,QQuickItem *item)
     QApplication::sendEvent(view,&release);
 }
 
+static void toggleDiagnostics(QQuickWidget *view)
+{
+    view->window()->activateWindow();
+    view->setFocus();
+    wait(40);
+    const auto modifiers=Qt::ControlModifier|Qt::AltModifier;
+    QKeyEvent press(QEvent::KeyPress,Qt::Key_BracketLeft,modifiers);
+    QKeyEvent release(QEvent::KeyRelease,Qt::Key_BracketLeft,modifiers);
+    QApplication::sendEvent(view,&press);
+    QApplication::sendEvent(view,&release);
+    wait(60);
+}
+
 int main(int argc,char **argv)
 {
     QApplication app(argc,argv);
@@ -84,6 +98,12 @@ int main(int argc,char **argv)
         jump.setCompetition(event);
         jump.setDistance(100);
         jump.setPoints(100);
+        if(year==2027) {
+            jump.setJumperForm(85);
+            jump.setSimulationV2Data({{"dailyFormBonus",-15},{"formRegime",0}});
+        } else {
+            jump.setJumperForm(67);
+        }
         event->getResultsReference().addJump(athlete,jump);
         event->getResultsReference().sortInDescendingOrder();
         calendar->setCompetitions({event});
@@ -107,6 +127,23 @@ int main(int argc,char **argv)
     auto *view=bridge->view();
     QPointer<QQuickItem> picker=findItem(view->rootObject(),"athleteStatisticsSeason");
     check(picker && picker->isVisible() && picker->property("count").toInt()==2,"both season choices exist");
+    auto *table=findItem(view->rootObject(),"athleteResultsTable");
+    check(table,"statistics table exists");
+    const auto columnWidth=table->property("cellWidth");
+    const auto tableWidth=table->property("tableWidth");
+    check(!findItem(table,"athleteDiagnostic-form-0"),"diagnostics are hidden by default");
+    toggleDiagnostics(view);
+    auto *form=findItem(table,"athleteDiagnostic-form-0");
+    auto *regime=findItem(table,"athleteDiagnostic-formRegime-0");
+    auto *bonus=findItem(table,"athleteDiagnostic-formBonus-0");
+    check(form && form->property("text").toString()=="MX","base form uses the saved correction and abbreviates 100");
+    check(regime && regime->property("text").toString()=="0","zero is a valid saved regime");
+    check(bonus && bonus->property("text").toString()=="-15","daily bonus retains the sign");
+    check(table->property("cellWidth")==columnWidth && table->property("tableWidth")==tableWidth,
+          "revealing diagnostics preserves the column widths");
+    toggleDiagnostics(view);
+    check(!findItem(table,"athleteDiagnostic-form-0") && !findItem(table,"athleteDiagnostic-formRegime-0")
+          && !findItem(table,"athleteDiagnostic-formBonus-0"),"turning diagnostics off removes all three rows");
     click(view,picker);
     wait(450);
     check(picker && picker==findItem(view->rootObject(),"athleteStatisticsSeason"),"periodic refresh keeps the selector alive");
@@ -119,5 +156,13 @@ int main(int argc,char **argv)
     wait(450);
     check(picker && picker->property("currentIndex").toInt()==1,"the selected season survives periodic refresh");
     check(!popup->property("visible").toBool(),"the popup closes after selecting a season");
-    qInfo()<<"PASS: statistics season dropdown opens and selects through real mouse input during refresh";
+    toggleDiagnostics(view);
+    form=findItem(table,"athleteDiagnostic-form-0");
+    regime=findItem(table,"athleteDiagnostic-formRegime-0");
+    bonus=findItem(table,"athleteDiagnostic-formBonus-0");
+    check(form && form->property("text").toString()=="67","older jumps display the form recorded in the result");
+    check(regime && regime->property("text").toString()==QString::fromUtf8("–")
+          && bonus && bonus->property("text").toString()==QString::fromUtf8("–"),
+          "older jumps without metadata have no inferred regime or bonus");
+    qInfo()<<"PASS: statistics season selection, diagnostic shortcuts, compact cells and historical form";
 }

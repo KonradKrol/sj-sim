@@ -811,9 +811,19 @@ QVariantMap JumperStatsWindow::report() const {
                     if(!competition->getPlayed() && results.isEmpty())continue;
                     CompetitionSingleResult *result=competition->getResultsReference().getResultOfIndividualJumper(jumper);
                     bool disqualified=false, didNotStart=false;
+                    QVariant form, formRegime, formBonus;
                     if(result) for(const auto &jump:result->getJumpsReference()) {
-                        if(jump.getDSQ()){disqualified=true;break;}
-                        if(jump.getDNS())didNotStart=true;
+                        disqualified|=jump.getDSQ();
+                        didNotStart|=jump.getDNS();
+                        if(form.isValid() || jump.getDNS())continue;
+                        const auto &metadata=jump.getSimulationV2Data();
+                        const auto bonus=metadata.value("dailyFormBonus");
+                        const double value=jump.getJumperForm()-bonus.toDouble();
+                        if(value<1 || value>100 || !qIsFinite(value))continue;
+                        form=qRound(value);
+                        if(bonus.isDouble())formBonus=qRound(bonus.toDouble());
+                        const int regime=metadata.value("formRegime").toInt(-1);
+                        if(regime>=0 && regime<AutoForm::regimeCount)formRegime=regime;
                     }
                     const bool hasResult=result && result->getPosition()>0 && !disqualified && !didNotStart;
                     if(hasResult || disqualified)hasJumperResult=true;
@@ -849,6 +859,9 @@ QVariantMap JumperStatsWindow::report() const {
                         {"positionText",positionText},
                         {"background",background},
                         {"status",status},
+                        {"form",form},
+                        {"formRegime",formRegime},
+                        {"formBonus",formBonus},
                         {"points",points},
                         {"pointsText",points>0 ? numberText(points) : QString()},
                         {"hill",hill ? hill->getName() : QString()},

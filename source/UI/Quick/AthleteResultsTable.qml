@@ -17,11 +17,18 @@ Pane {
     readonly property real seasonHeight: Theme.dp(18)
     readonly property real headerHeight: Theme.dp(18)
     readonly property real resultHeight: Theme.dp(22)
+    readonly property real diagnosticHeight: Math.max(Theme.dp(16), Theme.captionMetrics.height+Theme.dp(2))
+    readonly property var diagnosticRows: appearance && appearance.formDiagnostics ? [
+        {key: "form", label: qsTr("Forma bazowa")},
+        {key: "formRegime", label: qsTr("Reżim")},
+        {key: "formBonus", label: qsTr("Bonus formy dnia")}
+    ] : []
     readonly property real tableWidth: active ? active.competitions.length*cellWidth+totalWidth : 0
     readonly property real scrolled: viewport.contentItem ? viewport.contentItem.contentX : 0
     readonly property color tableBorder: "#A2A9B1"
     readonly property color tableInk: "#202122"
     readonly property color tableMuted: "#54595D"
+    readonly property var formColors: ["#FFD8DF","#FFE6D6","#FFF1C9","#EDF0F2","#E7F2D8","#CFEEDF","#D8E7FF","#FFE9A3"]
     readonly property string resultLine: {
         if(!hoveredCompetition) return ""
         if(hoveredCompetition.status) return hoveredCompetition.status
@@ -36,6 +43,19 @@ Pane {
         if(position>=11 && position<=30) return "#DFFFDF"
         if(position>=31) return "#CFCFFF"
         return "#BFBFBF"
+    }
+    function diagnosticColor(key, value) {
+        if(typeof value !== "number") return "#F9F9F9"
+        if(key === "formRegime") return formColors[value]
+        if(key === "formBonus") return formColors[value < 0 ? 0 : value > 0 ? 5 : 3]
+        const band = value < 20 ? 0 : value < 35 ? 1 : value < 45 ? 2 : value < 56 ? 3
+                   : value < 70 ? 4 : value < 85 ? 5 : value < 95 ? 6 : 7
+        return formColors[band]
+    }
+    Shortcut {
+        sequence: "Ctrl+Alt+["
+        enabled: root.visible && !!appearance
+        onActivated: appearance.formDiagnostics=!appearance.formDiagnostics
     }
     function columnAt(x) {
         if(!active) return -1
@@ -95,7 +115,8 @@ Pane {
             id: viewport
             visible: root.tables.length>0
             Layout.fillWidth: true
-            implicitHeight: root.seasonHeight+root.headerHeight+root.resultHeight+Theme.dp(12)
+            implicitHeight: root.seasonHeight+root.headerHeight+root.resultHeight
+                            +root.diagnosticRows.length*root.diagnosticHeight+Theme.dp(12)
             contentWidth: tableContent.width
             contentHeight: tableContent.height
             clip: true
@@ -174,6 +195,50 @@ Pane {
                         width: root.totalWidth; height: root.resultHeight
                         color: "#F9F9F9"; border.color: root.tableBorder
                         Label { anchors.centerIn: parent; text: root.active ? root.active.totalText : ""; color: root.tableInk; font.family: Theme.mono; font.pointSize: Theme.caption; font.bold: true }
+                    }
+                }
+                Repeater {
+                    model: root.diagnosticRows
+                    Row {
+                        id: diagnosticRow
+                        required property var modelData
+                        readonly property string metric: modelData.key
+                        readonly property string metricLabel: modelData.label
+                        width: tableContent.width
+                        spacing: -1
+                        Repeater {
+                            model: root.active ? root.active.competitions : []
+                            Rectangle {
+                                id: diagnosticCell
+                                required property var modelData
+                                required property int index
+                                readonly property var value: modelData[diagnosticRow.metric]
+                                width: root.cellWidth; height: root.diagnosticHeight
+                                color: root.diagnosticColor(diagnosticRow.metric,value)
+                                border.color: root.hoverIndex===index ? Theme.accent : root.tableBorder
+                                border.width: root.hoverIndex===index ? 1.5 : 1
+                                Label {
+                                    objectName: "athleteDiagnostic-"+diagnosticRow.metric+"-"+diagnosticCell.index
+                                    anchors.left: parent.left; anchors.right: parent.right
+                                    anchors.margins: Theme.dp(1)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: typeof diagnosticCell.value !== "number" ? "–"
+                                          : diagnosticRow.metric === "form" && diagnosticCell.value === 100 ? "MX"
+                                          : String(diagnosticCell.value)
+                                    color: root.tableInk
+                                    font.family: Theme.mono
+                                    font.pointSize: Theme.caption
+                                    fontSizeMode: Text.HorizontalFit
+                                    minimumPointSize: Theme.caption*0.6
+                                    Accessible.name: diagnosticRow.metricLabel+" "+text
+                                }
+                            }
+                        }
+                        Rectangle {
+                            width: root.totalWidth; height: root.diagnosticHeight
+                            color: "#F9F9F9"; border.color: root.tableBorder
+                        }
                     }
                 }
             }
