@@ -1,6 +1,7 @@
 #include "../source/form-engine/FormSession.h"
 #include "../source/simulator/Jumper.h"
 #include <QApplication>
+#include <QJsonArray>
 #include <algorithm>
 #include <iostream>
 #include <cmath>
@@ -11,20 +12,18 @@ int main(int argc,char **argv){
  AutoForm::Session session;session.config=AutoForm::Config{};session.enabled=true;session.anchorPending=false;
  AutoForm::State initial;initial.form=50;initial.base=50;initial.regime=3;initial.visited=8;initial.remainingDays=100;initial.date=QDate(2026,11,23);initial.randomState=42;
  const auto key=athlete.getIDStr();session.states[key]=initial;
- check(session.steer(athlete,0,0,error),"gradual rise succeeds");auto &state=session.states[key];check(state.regime==4 && state.form==50 && state.steeringLocked,"gradual changes target, not immediate form");
- for(int first=0;first<=6;++first){
-  session.states[key]=initial;
-  check(session.steer(athlete,first,first==4?73:0,error),"each action can be the first");
-  const auto locked=state.toJson();const int form=athlete.getSimulationProfile()->form;
-  for(int next=0;next<=6;++next)
-   check(!session.steer(athlete,next,next==4?71:0,error) && state.toJson()==locked
-         && athlete.getSimulationProfile()->form==form,"all actions are blocked without changes");
- }
- AutoForm::Session loaded;check(AutoForm::Session::fromJson(session.toJson(),loaded,error) && loaded.states[key].steeringLocked,"lock survives save/load");
- AutoForm::advance(state,state.date,0,session.config);check(state.steeringLocked,"same-day recalculation keeps the lock");
- const auto previousTransitions=state.transitions;
- AutoForm::advance(state,state.date.addDays(1),0,session.config);
- check(!state.steeringLocked && state.transitions==previousTransitions,"first daily update unlocks all actions without a regime transition");
+ check(session.steer(athlete,0,0,error),"gradual rise succeeds");
+ check(session.states[key].regime==4 && session.states[key].form==50,"gradual changes the target");
+ check(session.steer(athlete,0,0,error) && session.states[key].regime==5,"a second gradual rise can follow on the same day");
+ check(session.steer(athlete,4,73,error) && session.steer(athlete,4,71,error) && athlete.getSimulationProfile()->form==71
+       && session.states[key].date==initial.date,"precise changes can follow each other without advancing time");
+ auto legacy=session.toJson();
+ auto legacyState=session.states[key].toJson();
+ legacyState["gradualSteeringLocked"]=true;
+ legacy["states"]=QJsonObject{{key,legacyState}};
+ legacy["pendingSteeringLocks"]=QJsonArray{key};
+ AutoForm::Session loaded;
+ check(AutoForm::Session::fromJson(legacy,loaded,error) && loaded.steer(athlete,1,0,error),"old saves load with actions available");
  session.states[key]=initial;check(session.steer(athlete,2,0,error),"crisis succeeds");check(session.states[key].regime==0 && athlete.getSimulationProfile()->form==12,"crisis is immediate");
  session.states[key]=initial;check(session.steer(athlete,3,0,error),"peak succeeds");check(session.states[key].regime==6 && athlete.getSimulationProfile()->form==98,"peak is immediate");
  session.states[key]=initial;check(session.steer(athlete,4,73,error) && athlete.getSimulationProfile()->form==73,"exact value applied");const auto before=session.toJson();check(!session.steer(athlete,4,101,error) && before==session.toJson() && athlete.getSimulationProfile()->form==73,"invalid exact value is atomic");
@@ -51,12 +50,16 @@ int main(int argc,char **argv){
   }
   check(seen[1]&&seen[2]&&seen[3],"shocks still draw one, two or three steps");
  }
- session.states.clear();
- check(session.steer(athlete,4,60,error) && !session.steer(athlete,4,70,error),"precise edit locks before the first event");
  AutoForm::Session pending;
- check(AutoForm::Session::fromJson(session.toJson(),pending,error) && !pending.steer(athlete,4,70,error),"pending lock survives reload");
- check(pending.update(initial.date,{&athlete},true,error) && pending.states[key].steeringLocked,
-       "first event carries the lock into the athlete state");
+ check(pending.setEnabled(true,true,error),"enable automatic form for a new season");
+ check(pending.steer(athlete,4,60,error) && pending.steer(athlete,4,70,error) && pending.states.isEmpty(),
+       "precise changes work before the first event");
+ check(pending.steer(athlete,3,0,error,initial.date) && pending.steer(athlete,2,0,error,initial.date)
+       && athlete.getSimulationProfile()->form==12 && pending.states[key].regime==0,"quick actions initialize form before the first event");
+ AutoForm::Session restored;
+ check(AutoForm::Session::fromJson(pending.toJson(),restored,error)
+       && restored.update(initial.date.addDays(8),{&athlete},true,error) && athlete.getSimulationProfile()->form==12
+       && restored.states[key].regime==0,"editing and saving before the first event preserves the change if the date moves");
  session.enabled=false;check(session.steer(athlete,4,1,error) && athlete.getSimulationProfile()->form==1,"exact works without automatic form");check(!session.steer(athlete,5,0,error),"dynamic action requires automatic form");
- std::cout<<"PASS: all-action lock, persistence, daily unlock, exact bounds, and reduced upward shock\n";
+ std::cout<<"PASS: repeat form actions, pre-season initialization, legacy saves, exact bounds, and reduced upward shock\n";
 }

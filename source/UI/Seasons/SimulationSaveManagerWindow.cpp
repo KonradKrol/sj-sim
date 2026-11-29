@@ -238,7 +238,9 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
         const int row=simulationSave->getJumpersReference().indexOf(editedAthlete);
         if(row<0)return;
         QString error;
-        if(!simulationSave->formEngine().steer(*editedAthlete,action,value,error)){QMessageBox::warning(this,tr("Zmiana formy"),error);return;}
+        const auto *next=simulationSave->getNextCompetition();
+        const QDate nextDate=next ? next->getScheduledDate() : QDate();
+        if(!simulationSave->formEngine().steer(*editedAthlete,action,value,error,nextDate)){QMessageBox::warning(this,tr("Zmiana formy"),error);return;}
         markSeasonChanged();
         refreshProfileDrafts();
         emit jumpersListView->getListModel()->dataChanged(jumpersListView->getListModel()->index(row),jumpersListView->getListModel()->index(row));
