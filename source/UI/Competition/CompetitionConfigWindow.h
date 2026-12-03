@@ -27,6 +27,7 @@ class HillEditorWidget;
 class WindsGeneratorSettingsEditorWidget;
 class CompetitionRulesEditorWidget;
 class CompetitionStartListDisplayWidget;
+class QTimer;
 
 namespace Ui {
 class SingleCompetitionConfigWindow;
@@ -128,9 +129,9 @@ private:
     SimulationV2::CatalogSnapshot snapshot;
     SimulationProfileDraft *hillDraft=nullptr;
     SimulationWeatherSetup *weatherSetup=nullptr;
+    QTimer *gateSuggestionTimer=nullptr;
     QComboBox *athletePack=nullptr,*hillPack=nullptr,*rulesPack=nullptr;
     QLabel *catalogStatus=nullptr;
-    Hill widgetHill;
     bool ready=false,filling=false;
     QVector<Jumper *> sourceJumpers,importedJumpers;
     QString importNotice;
@@ -142,7 +143,7 @@ private:
     void selectCanonicalHill(int);
     void selectCanonicalRules(int);
     void updateCanonicalReadiness();
-    void updateCanonicalGateSuggestion();
+    void updateCanonicalGateSuggestion(bool apply=false);
     void refreshCanonicalRoster();
     void persistCanonicalRecords(const Hill &);
 

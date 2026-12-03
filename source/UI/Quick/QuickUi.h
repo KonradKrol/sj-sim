@@ -233,6 +233,12 @@ private:
     QHash<QObject *,QVector<WindGenerationSettings>> m_windUndo;
     QHash<QObject *,QuickCalendar *> m_calendars;
     QHash<QWidget *,QuickRoster *> m_rosters;
+    struct SeasonProfileRows {
+        QVariantList rows;
+        quint64 revision=0;
+    };
+    QHash<QAbstractItemModel *,SeasonProfileRows> m_seasonProfileRows;
+    quint64 m_seasonProfileRevision=0;
     QVariantList m_actions;
     QVariantMap m_context;
     QVariantMap m_jumpSummary;

@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <QVariantMap>
+#include <optional>
 
 // A session-local copy, exposing the same editing contract as the profile studios.
 // Never writes the authoring pack or modifies a running session's source catalog.
@@ -20,7 +21,7 @@ public:
     void load(const Jumper &,const QString &directory);
     void load(const Hill &);
     void clear();
-    void setFormDiagnostic(const QVariantMap &value) {formDiagnostic=value;emit uiChanged();}
+    void setFormDiagnostic(const QVariantMap &value);
     Jumper configuredJumper() const {return athlete;}
     Hill configuredHill() const {return hill;}
     bool valid() const;
@@ -48,7 +49,10 @@ private:
     QString directory,error;
     bool loaded=false;
     QVariantMap formDiagnostic;
+    mutable std::optional<QVariantMap> m_profileView;
+    mutable std::optional<QVariantList> m_countries;
     bool m_changePending=false;
+    void refreshView();
     void notifyChanged();
     bool apply(const QJsonObject &);
 };

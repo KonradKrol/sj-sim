@@ -18,6 +18,7 @@
 #include "../../global/GlobalDatabase.h"
 #include "../../global/GlobalSimulationSettings.h"
 #include "../../global/CountryFlagsManager.h"
+#include "../../global/AppPaths.h"
 #include "../../competitions/CompetitionManagers/IndividualCompetitionManager.h"
 #include "../../competitions/CompetitionManagers/TeamCompetitionManager.h"
 #include "../../competitions/CompetitionResults.h"
@@ -601,14 +602,14 @@ CompetitionConfigWindow::CompetitionConfigWindow(short type, QWidget *parent, Si
     showCompleter();connect(competitionRulesEditor,&CompetitionRulesEditorWidget::competitionTypeChanged,this,showCompleter);
     connect(completeTeams,&QPushButton::clicked,this,[this]{autoCompleteTeams();});
     if(automaticGateEnabled())on_pushButton_autoGate_clicked();
-    connect(ui->comboBox_existingHill, qOverload<int>(&QComboBox::currentIndexChanged),
+    if(!usesCanonicalCatalog())connect(ui->comboBox_existingHill, qOverload<int>(&QComboBox::currentIndexChanged),
             this, [this]{if(automaticGateEnabled())on_pushButton_autoGate_clicked();});
     updateResponsiveLayout(width());
     ResponsiveWindowUtils::manageWindowGeometry(this, "CompetitionConfigWindow");
     if(usesCanonicalCatalog())setupCanonicalCatalog();
     else if(type==SeasonCompetition && simulationSave && simulationSave->getEngineVersion()==2
             && seasonCompetition && seasonCompetition->getHill() && seasonCompetition->getHill()->getSimulationProfile()) {
-        setupWeather();if(automaticGateEnabled())on_pushButton_autoGate_clicked();updateCanonicalGateSuggestion();
+        setupWeather();updateCanonicalGateSuggestion(automaticGateEnabled());
     }
 }
 
@@ -752,8 +753,8 @@ void CompetitionConfigWindow::setupCanonicalCatalog()
     connect(rulesPack,QOverload<int>::of(&QComboBox::currentIndexChanged),this,[this]{if(!filling)selectCanonicalPack(DataPack::Rules);});
     connect(hillDraft,&SimulationProfileDraft::changed,this,[this]{
         if(hillDraft->valid()) {
-            widgetHill=hillDraft->configuredHill();hillEditor->setHill(&widgetHill);hillEditor->fillHillInputs();
-            weatherSetup->setHill(*widgetHill.getSimulationProfile());
+            const auto hill=hillDraft->configuredHill();
+            weatherSetup->setHill(*hill.getSimulationProfile());
         } else weatherSetup->clearHill();
         updateCanonicalReadiness();
     });
@@ -770,14 +771,14 @@ void CompetitionConfigWindow::setupWeather()
     ui->toolBox->addItem(createWeatherSetupEditor(weatherSetup,this),tr("Warunki"));
     for(auto *widget:QList<QWidget *>{ui->label_jumpsImportance,ui->doubleSpinBox_jumpsImportance,ui->comboBox_jumpsImportancePreset})widget->hide();
     ui->spinBox_startGate->setMaximum(200);
-    auto *gateTimer=new QTimer(this);gateTimer->setSingleShot(true);gateTimer->setInterval(40);
-    connect(weatherSetup,&SimulationWeatherSetup::changed,gateTimer,QOverload<>::of(&QTimer::start));
-    connect(gateTimer,&QTimer::timeout,this,&CompetitionConfigWindow::updateCanonicalGateSuggestion);
-    connect(ui->spinBox_startGate,QOverload<int>::of(&QSpinBox::valueChanged),gateTimer,QOverload<>::of(&QTimer::start));
-    connect(competitionRulesEditor,&CompetitionRulesEditorWidget::KORoundChanged,gateTimer,QOverload<>::of(&QTimer::start));
-    connect(competitionRulesEditor,&CompetitionRulesEditorWidget::competitionTypeChanged,gateTimer,QOverload<>::of(&QTimer::start));
-    connect(competitionRulesEditor,&CompetitionRulesEditorWidget::jumpersCountInTeamChanged,gateTimer,QOverload<>::of(&QTimer::start));
-    for(auto *input:competitionRulesEditor->findChildren<QCheckBox *>())connect(input,&QCheckBox::toggled,gateTimer,QOverload<>::of(&QTimer::start));
+    gateSuggestionTimer=new QTimer(this);gateSuggestionTimer->setSingleShot(true);gateSuggestionTimer->setInterval(40);
+    connect(weatherSetup,&SimulationWeatherSetup::changed,gateSuggestionTimer,QOverload<>::of(&QTimer::start));
+    connect(gateSuggestionTimer,&QTimer::timeout,this,[this]{updateCanonicalGateSuggestion();});
+    connect(ui->spinBox_startGate,QOverload<int>::of(&QSpinBox::valueChanged),gateSuggestionTimer,QOverload<>::of(&QTimer::start));
+    connect(competitionRulesEditor,&CompetitionRulesEditorWidget::KORoundChanged,gateSuggestionTimer,QOverload<>::of(&QTimer::start));
+    connect(competitionRulesEditor,&CompetitionRulesEditorWidget::competitionTypeChanged,gateSuggestionTimer,QOverload<>::of(&QTimer::start));
+    connect(competitionRulesEditor,&CompetitionRulesEditorWidget::jumpersCountInTeamChanged,gateSuggestionTimer,QOverload<>::of(&QTimer::start));
+    for(auto *input:competitionRulesEditor->findChildren<QCheckBox *>())connect(input,&QCheckBox::toggled,gateSuggestionTimer,QOverload<>::of(&QTimer::start));
     if(type==SeasonCompetition && seasonCompetition && seasonCompetition->getHill()) {
         const auto *season=simulationSave->getActualSeason();
         weatherSetup->setDate(season && season->getDatesEnabled()?seasonCompetition->getScheduledDate():QDate());
@@ -805,7 +806,7 @@ void CompetitionConfigWindow::loadCanonicalCatalog()
         rulesPack->setCurrentIndex(rulesPack->findData(snapshot.active.value(2)));
         filling=false;ready=true;
         selectCanonicalPack(DataPack::Jumpers);selectCanonicalPack(DataPack::Hills);selectCanonicalPack(DataPack::Rules);
-        if(automaticGateEnabled())on_pushButton_autoGate_clicked();updateCanonicalReadiness();
+        updateCanonicalGateSuggestion(automaticGateEnabled());
     });
     watcher->setFuture(QtConcurrent::run([=]{return service.load(packs,maximum,active);}));
 }
@@ -826,7 +827,21 @@ void CompetitionConfigWindow::selectCanonicalPack(DataPack::Kind kind)
     } else {
         auto *items=kind==DataPack::Hills?ui->comboBox_existingHill:existingCompetitionRulesComboBox;items->clear();
         if(selected) {
-            if(kind==DataPack::Hills)for(const auto &hill:selected->data.hills)items->addItem(QIcon(CountryFlagsManager::getFlagPixmap(hill.getCountryCode().toLower())),hill.getName()+" HS"+QString::number(hill.getHSPoint()));
+            if(kind==DataPack::Hills){
+                QHash<QString,QIcon> icons;
+                QStringList sources;
+                QHash<QString,QString> flags;
+                for(const auto &hill:selected->data.hills){
+                    const auto country=hill.getCountryCode();
+                    if(!icons.contains(country)){
+                        icons.insert(country,QIcon(CountryFlagsManager::getFlagPixmap(country)));
+                        flags.insert(country,AppPaths::flagUrl(country));
+                    }
+                    items->addItem(icons.value(country),hill.getName()+" HS"+QString::number(hill.getHSPoint()));
+                    sources.append(flags.value(country));
+                }
+                items->setProperty("quickOptionImageSources",sources);
+            }
             else {for(const auto &rules:selected->data.rules)items->addItem(rules.getName());items->setCurrentIndex(qMax(0,selected->data.defaultRule("competition")));}
         }
     }
@@ -843,7 +858,7 @@ void CompetitionConfigWindow::selectCanonicalHill(int index)
     if(index<0 && ui->comboBox_existingHill->count()){ui->comboBox_existingHill->setCurrentIndex(0);return;}
     if(pack && index>=0 && index<pack->data.hills.size())hillDraft->load(pack->data.hills[index]);
     else hillDraft->clear();
-    if(automaticGateEnabled())on_pushButton_autoGate_clicked();
+    updateCanonicalGateSuggestion(automaticGateEnabled());
 }
 
 void CompetitionConfigWindow::selectCanonicalRules(int index)
@@ -879,12 +894,14 @@ void CompetitionConfigWindow::updateCanonicalReadiness()
     messages.removeDuplicates();
     findChild<QPushButton *>("pushButton_catalogDetails")->hide();
     catalogStatus->setText(messages.join('\n'));catalogStatus->setVisible(!messages.isEmpty());
-    updateCanonicalGateSuggestion();
+    if(gateSuggestionTimer)gateSuggestionTimer->start();
 }
 
-void CompetitionConfigWindow::updateCanonicalGateSuggestion()
+void CompetitionConfigWindow::updateCanonicalGateSuggestion(bool apply)
 {
     const int gate=suggestedGate();setProperty("suggestedGate",gate);
+    if(apply && gate>=0)ui->spinBox_startGate->setValue(gate);
+    if(gateSuggestionTimer)gateSuggestionTimer->stop();
     auto *label=findChild<QLabel *>("label_suggestedGate");if(!label)return;
     const int delta=gate-ui->spinBox_startGate->value();
     label->setText(gate<0?tr("Sugerowana belka: —"):tr("Sugerowana belka: %1 (%2%3)").arg(gate).arg(delta>0?"+":"").arg(delta));
@@ -1181,7 +1198,7 @@ bool CompetitionConfigWindow::validateSimulationInputs()
 
     if(getType() == SingleCompetition)
     {
-        const Hill hill = hillEditor->getHillFromWidgetInput();
+        const Hill hill = configuredHill();
         if(hill.getKPoint() <= 0 || hill.getHSPoint() <= 0 || hill.getHSPoint() < hill.getKPoint())
         {
             QMessageBox::warning(this, tr("Nieprawidłowa skocznia"),
@@ -1853,12 +1870,17 @@ int CompetitionConfigWindow::suggestedGate() {
     }
     if(!best)return -1;
     CompetitionRules rules=type==SeasonCompetition?seasonCompetition->getRules():competitionRulesEditor->getCompetitionRulesFromWidgetInputs();
-    const auto settings=windsGeneratorSettingsEditor->getWindsGenerationSettingsFromInputs();QVector<Wind> winds;
-    for(const auto &setting:settings){Wind wind;wind.setDirection(setting.getBaseDirection());wind.setStrength(setting.getBaseWindStrength());winds.append(wind);}
     JumpManipulator manipulation;JumpSimulator simulator;
     simulator.setJumper(best);simulator.setHill(&hill);simulator.setCompetitionRules(&rules);simulator.setManipulator(&manipulation);
-    simulator.setWinds(winds);simulator.setInrunSnow(inrunSnowGeneratorSettingsEditor->getBase());simulator.setSimulationEvent(event);
-    if(weatherSetup)simulator.setSimulationWeather(weatherSetup->field(),std::make_shared<SimulationV2::FieldWindMeasurement>(hill.getKPoint(),rules));
+    simulator.setSimulationEvent(event);
+    if(weatherSetup){
+        simulator.setSimulationWeather(weatherSetup->field(),std::make_shared<SimulationV2::FieldWindMeasurement>(hill.getKPoint(),rules));
+    }else{
+        QVector<Wind> winds;
+        const auto settings=windsGeneratorSettingsEditor->getWindsGenerationSettingsFromInputs();
+        for(const auto &setting:settings){Wind wind;wind.setDirection(setting.getBaseDirection());wind.setStrength(setting.getBaseWindStrength());winds.append(wind);}
+        simulator.setWinds(winds);simulator.setInrunSnow(inrunSnowGeneratorSettingsEditor->getBase());
+    }
     int low=0,high=hillProfile?std::min(200,ui->spinBox_startGate->maximum()):ui->spinBox_startGate->maximum();
     while(low<high) {
         const int middle=(low+high+1)/2;simulator.setGate(middle);simulator.setCompetitionStartGate(middle);
@@ -1869,6 +1891,7 @@ int CompetitionConfigWindow::suggestedGate() {
 }
 void CompetitionConfigWindow::on_pushButton_autoGate_clicked()
 {
+    if(weatherSetup){updateCanonicalGateSuggestion(true);return;}
     const int gate = suggestedGate();
     if (gate >= 0)
         ui->spinBox_startGate->setValue(gate);
