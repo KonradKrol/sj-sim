@@ -27,6 +27,7 @@ Control {
     property string query: ""
     property string pack: ""
     property string selectedId: ""
+    property var visibleIndices: []
     property int dropTarget: -1
     property string draggedId: ""
     signal activated()
@@ -34,14 +35,18 @@ Control {
     padding: 1
     background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: rows.activeFocus ? Theme.accent : Theme.divider }
     function sync(reset) {
-        var previousY=rows.contentY
-        if(season && (!backend.available || backend.hill))return;
+        if(!backend || (season && (!backend.available || backend.hill)))return
         var newPack=backend.packDirectory
-        if(pack!==newPack){pack=newPack;query="";reset=true}
-        var source=backend.profiles, next=[], needle=query.trim().toLocaleLowerCase()
+        if(pack!==newPack){
+            pack=newPack
+            if(query.length){query="";return}
+            reset=true
+        }
+        var source=backend.profiles, next=[], indices=[], needle=query.trim().toLocaleLowerCase()
         for(var i=0;i<source.length;++i){
             var p=source[i]
             if(needle.length && (p.label+" "+p.country).toLocaleLowerCase().indexOf(needle)<0)continue
+            indices[p.index]=next.length
             next.push({profileId:p.id,profileIndex:p.index,label:p.label,country:p.country,flag:p.flag,overall:p.overall})
         }
         var prefix=0,suffix=0
@@ -50,18 +55,23 @@ Control {
         var removeCount=entries.count-prefix-suffix
         if(removeCount)entries.remove(prefix,removeCount)
         for(var n=prefix;n<next.length-suffix;++n)entries.insert(n,next[n])
-        var current=-1
         for(var r=0;r<next.length;++r){
             var old=entries.get(r), value=next[r]
             if(old.profileIndex!==value.profileIndex || old.label!==value.label || old.country!==value.country || old.flag!==value.flag || old.overall!==value.overall)entries.set(r,value)
-            if(value.profileIndex===backend.selectedIndex)current=r
         }
+        visibleIndices=indices
+        syncSelection(reset)
+    }
+    function syncSelection(reset) {
+        var index=visibleIndices[backend.selectedIndex], current=index===undefined ? -1 : index
         rows.currentIndex=current
-        var id=current>=0 ? next[current].profileId : "", reveal=selectedId!==id
+        var id=current>=0 ? entries.get(current).profileId : "", reveal=selectedId!==id
         selectedId=id
-        if(!reset && !reveal && !removeCount && next.length===entries.count){rows.forceLayout();rows.contentY=Math.max(rows.originY,Math.min(rows.originY+Math.max(0,rows.contentHeight-rows.height),previousY))}
         if(reset)rows.positionViewAtBeginning()
-        else if(!season && reveal && current>=0)Qt.callLater(function(){if(rows.currentIndex>=0)rows.positionViewAtIndex(rows.currentIndex,ListView.Contain)})
+        else if(!season && reveal && current>=0)Qt.callLater(revealSelection)
+    }
+    function revealSelection() {
+        if(rows.currentIndex>=0)rows.positionViewAtIndex(rows.currentIndex,ListView.Contain)
     }
     function choose(index,openEditor) {
         if(index<0 || index>=entries.count)return
@@ -92,7 +102,11 @@ Control {
         if(state.contentY!==undefined){viewportRestoreY=state.contentY;viewportRestorePending=true;Qt.callLater(restoreViewport)}
     }
 
-    Connections { target: library.backend; function onUiChanged(){library.sync(false)} }
+    Connections {
+        target: library.backend
+        function onProfilesChanged(){if(!library.season)library.sync(false)}
+        function onUiChanged(){if(library.season)library.sync(false);else library.syncSelection(false)}
+    }
     ListModel { id: entries }
     contentItem: ColumnLayout {
         spacing: 0
@@ -121,6 +135,7 @@ Control {
             objectName: "athleteList"
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
             model: entries; clip: true; activeFocusOnTab: true
+            reuseItems: library.draggedId===""
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             Accessible.role: Accessible.List; Accessible.name: qsTr("Skoczkowie")

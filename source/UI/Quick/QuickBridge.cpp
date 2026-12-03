@@ -307,7 +307,7 @@ QVariantList QuickBridge::widgetChildren(QWidget *widget) {
         if(auto *entry=node(child)) children.append(QVariant::fromValue(entry));
     return children;
 }
-QuickNode *QuickBridge::node(QWidget *widget,bool force) {
+QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
     if(webhookControl(widget))return nullptr;
     if(!widget || (widget->isHidden() && !force) || qobject_cast<QQuickWidget *>(widget)) return nullptr;
     if(!force && widget->property("quickMenuOnly").toBool()) return nullptr;
@@ -432,7 +432,7 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force) {
         QStringList options; QVariantList enabled;
         for(int i=0;i<tabs->count();++i) { options<<tabs->tabText(i).remove('&'); enabled<<tabs->isTabEnabled(i); }
         data["kind"]="tabs"; data["options"]=options; data["optionEnabled"]=enabled; data["value"]=tabs->currentIndex();
-        if(auto *child=node(tabs->currentWidget(),true)) children.append(QVariant::fromValue(child));
+        if(includeTabPage)if(auto *child=node(tabs->currentWidget(),true)) children.append(QVariant::fromValue(child));
     } else if(auto *box=qobject_cast<QToolBox *>(widget)) {
         QStringList options; QVariantList enabled;
         for(int i=0;i<box->count();++i) { options<<box->itemText(i).remove('&'); enabled<<box->isItemEnabled(i); }
@@ -586,7 +586,9 @@ void QuickBridge::refresh() {
     if(auto *stats=qobject_cast<JumperStatsWindow *>(m_window.data())) {
         m_root->update({{"kind","athleteStats"},{"backend",QVariant::fromValue<QObject *>(stats)}});
     } else if(!m_home) {
-        auto *root=qobject_cast<SimulationSaveManagerWindow *>(m_window.data())?nullptr:layoutNode(m_content->layout());
+        const bool customTabs=qobject_cast<SimulationSaveManagerWindow *>(m_window.data()) ||
+            profile()=="DatabaseEditorWindow";
+        auto *root=customTabs?nullptr:layoutNode(m_content->layout());
         compose(root);
     }
     for(auto named=m_named.cbegin();named!=m_named.cend();++named) if(named.value()) node(named.value(),true);
@@ -1118,8 +1120,23 @@ void QuickBridge::compose(QuickNode *base) {
     }
     if(profile()=="DatabaseEditorWindow") {
         auto *source=m_content->findChild<QTabWidget *>("tabWidget_main");
-        if(source)if(auto *content=catalog(source->currentWidget(),source->currentIndex()<2 ? field("pushButton_sortByCountries") : QVariant())){
-            auto *tabs=node(source,true);m_root->update(tabs->values(),{QVariant::fromValue(content)});return;
+        if(source && source->currentWidget()){
+            const auto page=source->currentWidget()->objectName();
+            const auto studioKey=page=="tab_jumpers"?"athleteStudio":page=="tab_hills"?"hillStudio":nullptr;
+            const auto studio=studioKey?m_window->property(studioKey):QVariant();
+            QuickNode *content=nullptr;
+            if(studio.value<QObject *>()){
+                // The Quick studios supply their own list and editor. The hidden
+                // widget counterparts do not need to be traversed or adapted.
+                content=identity(source->currentWidget());
+                content->update({{"kind","catalog"},{studioKey,studio}});
+            }else{
+                content=catalog(source->currentWidget(),source->currentIndex()<2?field("pushButton_sortByCountries"):QVariant());
+            }
+            if(content){
+                auto *tabs=node(source,true,false);
+                m_root->update(tabs->values(),{QVariant::fromValue(content)});return;
+            }
         }
     }
     if(qobject_cast<QInputDialog *>(m_window) || qobject_cast<QProgressDialog *>(m_window)) {

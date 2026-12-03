@@ -5,36 +5,43 @@
 #include <QVariantList>
 #include <QVector>
 #include <QJsonArray>
+#include <optional>
 
 class AthleteStudioController : public QObject {
     Q_OBJECT
-    Q_PROPERTY(QVariantList packs READ packs NOTIFY uiChanged)
-    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY uiChanged)
+    Q_PROPERTY(QVariantList packs READ packs NOTIFY packsChanged)
+    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY profilesChanged)
     Q_PROPERTY(QVariantMap profile READ profile NOTIFY uiChanged)
     Q_PROPERTY(QVariantList selectedPerks READ selectedPerks NOTIFY perksChanged)
     Q_PROPERTY(QVariantList countries READ countries CONSTANT)
     Q_PROPERTY(QVariantList legacyPacks READ legacyPacks CONSTANT)
-    Q_PROPERTY(QString packName READ packName NOTIFY uiChanged)
-    Q_PROPERTY(QString packDirectory READ packDirectory NOTIFY uiChanged)
-    Q_PROPERTY(int packIndex READ packIndex NOTIFY uiChanged)
+    Q_PROPERTY(QString packName READ packName NOTIFY packsChanged)
+    Q_PROPERTY(QString packDirectory READ packDirectory NOTIFY packsChanged)
+    Q_PROPERTY(int packIndex READ packIndex NOTIFY packsChanged)
     Q_PROPERTY(int selectedIndex READ selectedIndex NOTIFY uiChanged)
     Q_PROPERTY(QString message READ message NOTIFY statusChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY historyChanged)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
-    QString m_root,m_message,m_lastPhoto;
+    enum class Refresh { Perks, Profile, List, Packs };
+    QString m_root,m_message;
+    mutable QString m_lastPhoto;
+    mutable std::optional<QVariantMap> m_profileView;
+    mutable std::optional<QVariantList> m_listView;
     mutable QVariantList m_countryOptions;
     QVector<QJsonObject> m_packs;
     QVector<QJsonObject> m_undo,m_redo;
     int m_pack=0,m_selected=-1;
     bool m_changePending=false;
-    void notifyChanged();
-    bool commit(const QJsonObject &next,int selection,const QString &message={},bool perksOnly=false);
+    Refresh m_pendingRefresh=Refresh::Profile;
+    void notifyChanged(Refresh refresh=Refresh::Profile);
+    bool commit(const QJsonObject &next,int selection,const QString &message={},Refresh refresh=Refresh::List);
     bool persist(const QJsonObject &pack,QString &error) const;
     QString directory(const QJsonObject &pack) const;
     void status(const QString &message);
     QJsonObject currentPack() const;
     bool readPack(const QString &file,QJsonObject &pack,QString &error) const;
     QString resolvedPhotoPath() const;
+    QString photoUrl() const;
 public:
     explicit AthleteStudioController(QObject *parent=nullptr,const QString &root={});
     QVariantList packs() const;
@@ -55,7 +62,7 @@ public:
     Q_INVOKABLE void selectPack(int index);
     Q_INVOKABLE void move(int from,int to);
     Q_INVOKABLE void sortByCountry();
-    void invalidateText(){notifyChanged();}
+    void invalidateText(){notifyChanged(Refresh::Packs);}
     Q_INVOKABLE void renamePack(const QString &name);
     Q_INVOKABLE void createPack();
     Q_INVOKABLE void select(int index);
@@ -78,6 +85,8 @@ public:
 signals:
     void changed();
     void uiChanged();
+    void profilesChanged();
+    void packsChanged();
     void perksChanged();
     void historyChanged();
     void statusChanged();

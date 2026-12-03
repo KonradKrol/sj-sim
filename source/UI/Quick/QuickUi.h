@@ -207,7 +207,7 @@ signals:
     void focusChanged();
     void resultViewOptionsRequested(int field,qreal x,qreal y,qreal width);
 private:
-    QuickNode *node(QWidget *widget, bool force = false);
+    QuickNode *node(QWidget *widget, bool force = false, bool includeTabPage = true);
     QuickNode *layoutNode(QLayout *layout);
     QuickNode *identity(QObject *object);
     QVariantList childNodes(QLayout *layout);
