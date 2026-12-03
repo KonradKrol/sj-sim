@@ -488,7 +488,15 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
     } else if(auto *spin=qobject_cast<QDoubleSpinBox *>(widget)) {
         data["kind"]="number"; data["value"]=spin->value(); data["minimum"]=spin->minimum(); data["maximum"]=spin->maximum(); data["step"]=spin->singleStep(); data["decimals"]=spin->decimals(); data["suffix"]=spin->suffix(); data["prefix"]=spin->prefix(); data["enabled"]=spin->isEnabled()&&!spin->isReadOnly();
     } else if(auto *combo=qobject_cast<QComboBox *>(widget)) {
-        QStringList options,images;QVariantList enabled; for(int i=0;i<combo->count();++i) { options<<combo->itemText(i);images<<quickDecoration(QVariant::fromValue(combo->itemIcon(i)));enabled.append(bool(combo->model()->flags(combo->model()->index(i,combo->modelColumn(),combo->rootModelIndex()))&Qt::ItemIsEnabled)); }
+        QStringList options,images=combo->property("quickOptionImageSources").toStringList();
+        const bool resolveIcons=images.size()!=combo->count();
+        if(resolveIcons)images.clear();
+        QVariantList enabled;
+        for(int i=0;i<combo->count();++i){
+            options.append(combo->itemText(i));
+            if(resolveIcons)images.append(quickDecoration(QVariant::fromValue(combo->itemIcon(i))));
+            enabled.append(bool(combo->model()->flags(combo->model()->index(i,combo->modelColumn(),combo->rootModelIndex()))&Qt::ItemIsEnabled));
+        }
         data["optionEnabled"]=enabled;
         data["optionImages"]=images;
         const bool athleteOrHill = QStringList{"comboBox_existingHill","comboBox_existingJumper","comboBox_hill","comboBox_hillFilter"}.contains(widget->objectName());
@@ -587,6 +595,7 @@ void QuickBridge::refresh() {
         m_root->update({{"kind","athleteStats"},{"backend",QVariant::fromValue<QObject *>(stats)}});
     } else if(!m_home) {
         const bool customTabs=qobject_cast<SimulationSaveManagerWindow *>(m_window.data()) ||
+            qobject_cast<CompetitionConfigWindow *>(m_window.data()) ||
             profile()=="DatabaseEditorWindow";
         auto *root=customTabs?nullptr:layoutNode(m_content->layout());
         compose(root);
@@ -1069,16 +1078,42 @@ void QuickBridge::compose(QuickNode *base) {
         for(auto *button:page->findChildren<QPushButton *>())if(button->isVisibleTo(page)&&!container->isAncestorOf(button)&&(!nativeEditor||!nativeEditor->isAncestorOf(button)))actions.append(QVariant::fromValue(node(button,true)));
         auto *season=qobject_cast<SimulationSaveManagerWindow *>(m_window);
         const QVariant rosterBackend=SimulationSave::activeRosterFeatureEnabled() && season && container->getType()==DatabaseItemsListView::JumpersListsItems ? QVariant::fromValue(static_cast<QObject *>(season)) : QVariant();
-        QVariantList seasonProfiles;
+        SeasonProfileRows seasonProfiles;
         const bool seasonLibrary=season && (container->getType()==DatabaseItemsListView::SeasonJumpersItems || container->getType()==DatabaseItemsListView::SeasonHillsItems);
-        if(seasonLibrary) {
-            auto flag=[](const QString &country){return AppPaths::flagUrl(country);};
-            auto *save=season->getSimulationSave();
-            if(container->getType()==DatabaseItemsListView::SeasonJumpersItems){int index=0;for(auto *actor:save->getJumpersReference()){
-                const auto profile=actor->getSimulationProfile();seasonProfiles.append(QVariantMap{{"id",actor->getIDStr()},{"index",index++},{"label",actor->getNameAndSurname()},{"country",actor->getCountryCode()},{"flag",flag(actor->getCountryCode())},{"overall",profile?profile->overall:0}});
-            }}else if(container->getType()==DatabaseItemsListView::SeasonHillsItems){int index=0;for(auto *hill:save->getHillsReference())seasonProfiles.append(QVariantMap{{"id",hill->getIDStr()},{"index",index++},{"label",hill->getName()},{"country",hill->getCountryCode()},{"flag",flag(hill->getCountryCode())},{"hs",hill->getHSPoint()}});}
+        if(auto *model=view->model();seasonLibrary && model) {
+            if(!m_seasonProfileRows.contains(model)){
+                const auto invalidate=[this,model]{m_seasonProfileRows[model].revision=0;};
+                connect(model,&QAbstractItemModel::dataChanged,this,invalidate);
+                connect(model,&QAbstractItemModel::modelReset,this,invalidate);
+                connect(model,&QAbstractItemModel::layoutChanged,this,invalidate);
+                connect(model,&QAbstractItemModel::rowsInserted,this,invalidate);
+                connect(model,&QAbstractItemModel::rowsRemoved,this,invalidate);
+                connect(model,&QAbstractItemModel::rowsMoved,this,invalidate);
+                connect(model,&QObject::destroyed,this,[this,model]{m_seasonProfileRows.remove(model);});
+            }
+            auto &cached=m_seasonProfileRows[model];
+            if(!cached.revision){
+                cached.rows.clear();
+                QHash<QString,QString> flags;
+                const auto flag=[&flags](const QString &country) {
+                    if(!flags.contains(country))flags.insert(country,AppPaths::flagUrl(country));
+                    return flags.value(country);
+                };
+                auto *save=season->getSimulationSave();
+                int index=0;
+                if(container->getType()==DatabaseItemsListView::SeasonJumpersItems){
+                    for(auto *actor:save->getJumpersReference()){
+                        const auto profile=actor->getSimulationProfile();
+                        cached.rows.append(QVariantMap{{"id",actor->getIDStr()},{"index",index++},{"label",actor->getNameAndSurname()},{"country",actor->getCountryCode()},{"flag",flag(actor->getCountryCode())},{"overall",profile?profile->overall:0}});
+                    }
+                }else{
+                    for(auto *hill:save->getHillsReference())cached.rows.append(QVariantMap{{"id",hill->getIDStr()},{"index",index++},{"label",hill->getName()},{"country",hill->getCountryCode()},{"flag",flag(hill->getCountryCode())},{"hs",hill->getHSPoint()}});
+                }
+                cached.revision=++m_seasonProfileRevision;
+            }
+            seasonProfiles=cached;
         }
-        entry->update({{"kind","catalog"},{"seasonLibrary",seasonLibrary},{"seasonHill",container->getType()==DatabaseItemsListView::SeasonHillsItems},{"seasonBackend",QVariant::fromValue<QObject *>(season)},{"seasonSelectedId",seasonLibrary?season->selectedSeasonProfileId(container->getType()==DatabaseItemsListView::SeasonHillsItems):QString()},{"seasonProfiles",seasonProfiles},{"rosterBackend",rosterBackend},{"athleteStudio",profile()=="DatabaseEditorWindow" && page->objectName()=="tab_jumpers"?m_window->property("athleteStudio"):QVariant()},{"hillStudio",profile()=="DatabaseEditorWindow" && page->objectName()=="tab_hills"?m_window->property("hillStudio"):QVariant()},{"singleClickEdit",view->property("quickSingleClickEdit").toBool() || (profile()=="DatabaseEditorWindow" && view->model() && QList<QByteArray>{"JumpersListModel","CompetitionRulesListModel","PointsForPlacesPresetsListModel"}.contains(view->model()->metaObject()->className()))},{"actionsRow",actions},{"list",QVariant::fromValue(node(view,true))},{"editor",QVariant::fromValue(editor)},{"toolbar",toolbar},{"editRequest",entry->property("editRequest").toInt()}});
+        entry->update({{"kind","catalog"},{"seasonLibrary",seasonLibrary},{"seasonHill",container->getType()==DatabaseItemsListView::SeasonHillsItems},{"seasonBackend",QVariant::fromValue<QObject *>(season)},{"seasonSelectedId",seasonLibrary?season->selectedSeasonProfileId(container->getType()==DatabaseItemsListView::SeasonHillsItems):QString()},{"seasonProfiles",seasonProfiles.rows},{"seasonProfileRevision",seasonProfiles.revision},{"rosterBackend",rosterBackend},{"singleClickEdit",view->property("quickSingleClickEdit").toBool() || (profile()=="DatabaseEditorWindow" && view->model() && QList<QByteArray>{"JumpersListModel","CompetitionRulesListModel","PointsForPlacesPresetsListModel"}.contains(view->model()->metaObject()->className()))},{"actionsRow",actions},{"list",seasonLibrary?QVariant():QVariant::fromValue(node(view,true))},{"editor",QVariant::fromValue(editor)},{"toolbar",toolbar},{"editRequest",entry->property("editRequest").toInt()}});
         return entry;
     };
     if(m_window->property("jumpDraft").isValid()) {
@@ -1239,6 +1274,30 @@ void QuickBridge::compose(QuickNode *base) {
     if(profile()=="SimulationSaveManagerWindow") {
         auto *source=m_content->findChild<QTabWidget *>("toolBox");
         if(source) {
+            QStringList labels{tr("Przegląd")};
+            QVariantList sourceIndexes{-1},pages{QVariant()};
+            for(int i=0;i<source->count();++i) {
+                if(i==4 && source->widget(i)->findChild<ClassificationEditorWidget *>())continue;
+                sourceIndexes.append(i);
+                labels.append(source->tabText(i).remove('&'));
+                pages.append(QVariant());
+            }
+            auto *existing=m_groups.value("season-pages");
+            const int index=existing?qBound(0,existing->property("quickTabIndex").toInt(),int(pages.size())-1):0;
+            if(index>0) {
+                auto *page=source->widget(sourceIndexes[index].toInt());
+                page->setProperty("quickExposePage",true);
+                auto *calendar=sourceIndexes[index].toInt()==3?page->findChild<CalendarEditorWidget *>():nullptr;
+                if(calendar){
+                    if(m_root->values().value("value").toInt()!=index)
+                        if(auto *backend=m_calendars.value(calendar))backend->invalidateHillChoices();
+                    pages[index]=QVariant::fromValue(node(calendar,true));
+                }
+                else if(auto *content=catalog(page))pages[index]=QVariant::fromValue(content);
+                else pages[index]=QVariant::fromValue(node(page,true));
+                auto *tabs=sectionTabs("season-pages",labels,pages);tabs->setProperty("quickSourceIndexes",sourceIndexes);
+                m_root->update(tabs->values(),tabs->children());return;
+            }
             QVariantList tools;
             for(const auto &name:{"pushButton","pushButton_saveAsCopy","pushButton_repairDatabase","pushButton_cancelNextCompetition"})
                 if(auto *button=m_content->findChild<QPushButton *>(name))
@@ -1326,29 +1385,23 @@ void QuickBridge::compose(QuickNode *base) {
             rosterChoice->update({{"kind","seasonRosterChoice"},{"backend",QVariant::fromValue(static_cast<QObject *>(season))},{"navigateOnSelection",true}});
             if(SimulationSave::activeRosterFeatureEnabled())overview.prepend(QVariant::fromValue(rosterChoice));
             overview.append(QVariant::fromValue(autosave));
-            QVariantList pages{group("season-overview",QString(),{
-                group("season-next",QString(),overview),group("season-standings",standingsTitle,standings)},"sections")};
-            QStringList labels{tr("Przegląd")};
-            QVariantList sourceIndexes{-1};
-            for(int i=0;i<source->count();++i) {
-                auto *page=source->widget(i);page->setProperty("quickExposePage",true);
-                if(i==4 && page->findChild<ClassificationEditorWidget *>())continue;sourceIndexes.append(i);
-                if(i==3 && page->findChild<CalendarEditorWidget *>())pages.append(QVariant::fromValue(node(page->findChild<CalendarEditorWidget *>(),true)));
-                else if(auto *content=catalog(page))pages.append(QVariant::fromValue(content));
-                else pages.append(QVariant::fromValue(node(page,true)));
-                labels.append(source->tabText(i).remove('&'));
-            }
+            pages[0]=group("season-overview",QString(),{
+                group("season-next",QString(),overview),group("season-standings",standingsTitle,standings)},"sections");
             auto *tabs=sectionTabs("season-pages",labels,pages);tabs->setProperty("quickSourceIndexes",sourceIndexes);
             if(!source->property("quickSeasonConnected").toBool()) {
                 source->setProperty("quickSeasonConnected",true);
                 connect(season,&SimulationSaveManagerWindow::rosterWorkspaceRequested,this,[this,tabs](int index){tabs->setProperty("quickTabIndex",tabs->property("quickSourceIndexes").toList().indexOf(index));deferRefresh();});
-                connect(qobject_cast<SimulationSaveManagerWindow *>(m_window),&SimulationSaveManagerWindow::calendarRequested,this,[this,tabs](bool create,bool addCompetition){
+                connect(season,&SimulationSaveManagerWindow::calendarRequested,this,[this,tabs,source](bool create,bool addCompetition){
                     tabs->setProperty("quickTabIndex",tabs->property("quickSourceIndexes").toList().indexOf(3));
-                    if(create)for(auto *backend:m_calendars) {backend->catalogAction("add");break;}
-                    if(addCompetition)for(auto it=m_calendars.cbegin();it!=m_calendars.cend();++it) {
-                        const int before=it.value()->events().size();it.value()->add();
-                        if(it.value()->events().size()>before)it.key()->setProperty("quickEditRequest",it.key()->property("quickEditRequest").toInt()+1);
-                        break;
+                    if(create || addCompetition)if(auto *page=source->widget(3))if(auto *calendar=page->findChild<CalendarEditorWidget *>()){
+                        node(calendar,true);
+                        if(auto *backend=m_calendars.value(calendar)){
+                            if(create)backend->catalogAction("add");
+                            if(addCompetition){
+                                const int before=backend->events().size();backend->add();
+                                if(backend->events().size()>before)calendar->setProperty("quickEditRequest",calendar->property("quickEditRequest").toInt()+1);
+                            }
+                        }
                     }
                     deferRefresh();
                 });
@@ -1392,6 +1445,7 @@ void QuickBridge::compose(QuickNode *base) {
         plan.append(group("competition-parameters",QString(),parameters,"form"));
         QVariantList top{group("plan",tr("Plan symulacji"),plan)};
         QVariant teamCard;
+        QuickNode *preparationRoster=nullptr;
         if(auto *list=m_content->findChild<QWidget *>("scrollArea_startList")) {
             for(auto *combo:list->findChildren<QComboBox *>())combo->setProperty("quickMenuOnly",true);
             for(auto *label:list->findChildren<QLabel *>())if(label->objectName()=="label_3" || label->objectName().contains("classification",Qt::CaseInsensitive))label->hide();
@@ -1423,28 +1477,27 @@ void QuickBridge::compose(QuickNode *base) {
             }
             auto *tools=m_groups.value("start-list-actions");
             if(!tools){tools=new QuickNode(this);m_groups.insert("start-list-actions",tools);}
-            auto *toolsRoster=rosterNode(configuration);
-            tools->update({{"kind","rosterTools"},{"backend",toolsRoster->values().value("backend")}});
+            preparationRoster=rosterNode(configuration);
+            tools->update({{"kind","rosterTools"},{"backend",preparationRoster->values().value("backend")}});
             if(m_rosters.value(configuration)->teams())toolbar.append(QVariant::fromValue(tools));
             if(!toolbar.isEmpty())content.append(group("start-list-toolbar",QString(),toolbar,"row"));
             if(auto *note=m_content->findChild<QLabel *>("teamSquadPolicy");note && !note->isHidden())content.prepend(QVariant::fromValue(node(note,true)));
-            auto *roster=rosterNode(configuration);
             if(!m_rosters.value(configuration)->active()){content.append(QVariant::fromValue(node(list,true)));teamCard=group("start-list",tr("Lista startowa"),content);top.append(teamCard);}
             else {
                 auto *summary=m_groups.value("roster-summary");if(!summary){summary=new QuickNode(this);m_groups.insert("roster-summary",summary);}
-                summary->update({{"kind","rosterSummary"},{"backend",roster->values().value("backend")}});
+                summary->update({{"kind","rosterSummary"},{"backend",preparationRoster->values().value("backend")}});
                 top.append(QVariant::fromValue(summary));
             }
         }
         QVariantList detail;
         QStringList labels{tr("Przygotowanie")};
-        if(m_rosters.value(configuration) && m_rosters.value(configuration)->teams() && teamCard.isValid()) {
+        if(preparationRoster && m_rosters.value(configuration)->teams() && teamCard.isValid()) {
             auto *page=m_groups.value("team-roster-workspace");if(!page){page=new QuickNode(this);m_groups.insert("team-roster-workspace",page);}
-            page->update({{"kind","teamRoster"},{"backend",rosterNode(configuration)->values().value("backend")},{"card",teamCard},{"locked",configuration->teamSquadsLocked()}});
+            page->update({{"kind","teamRoster"},{"backend",preparationRoster->values().value("backend")},{"card",teamCard},{"locked",configuration->teamSquadsLocked()}});
             detail.append(QVariant::fromValue(page));labels.append(tr("Składy"));
         }
-        if(m_rosters.value(configuration) && m_rosters.value(configuration)->active()) {
-            detail.append(QVariant::fromValue(rosterNode(configuration)));labels.append(tr("Lista startowa"));
+        if(preparationRoster && m_rosters.value(configuration)->active()) {
+            detail.append(QVariant::fromValue(preparationRoster));labels.append(tr("Lista startowa"));
             QVariantList advanced;
             if(auto *list=m_content->findChild<QWidget *>("scrollArea_startList")) {
                 for(const auto &name:{"pushButton_loadJumpers","pushButton_byOtherComp","pushButton_defaultStartListOrder","pushButton_sortStartListByCountries","pushButton_orderByJumpersList"})if(auto *button=list->findChild<QPushButton *>(name);button&&!button->isHidden())advanced.append(QVariant::fromValue(node(button,true)));
