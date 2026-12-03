@@ -17,10 +17,16 @@ SimulationProfileDraft::SimulationProfileDraft(DataPack::Kind kind,QObject *pare
 void SimulationProfileDraft::load(const Jumper &value,const QString &root) {athlete=originalAthlete=value;directory=root;loaded=kind==DataPack::Jumpers && bool(value.getSimulationProfile());error.clear();notifyChanged();}
 void SimulationProfileDraft::load(const Hill &value) {hill=originalHill=value;loaded=kind==DataPack::Hills && bool(value.getSimulationProfile());error.clear();notifyChanged();}
 void SimulationProfileDraft::clear() {loaded=false;directory.clear();error.clear();notifyChanged();}
+void SimulationProfileDraft::setFormDiagnostic(const QVariantMap &value) {
+    if(formDiagnostic==value)return;
+    formDiagnostic=value;
+    refreshView();
+}
 bool SimulationProfileDraft::valid() const {return loaded;}
 double SimulationProfileDraft::realHs() const {return loaded && kind==DataPack::Hills?hill.getSimulationProfile()->realHs():0;}
 QVariantMap SimulationProfileDraft::profile() const {
     if(!loaded)return {};
+    if(m_profileView)return *m_profileView;
     auto values=kind==DataPack::Jumpers?athlete.getSimulationProfile()->toJson().toVariantMap():hill.getSimulationProfile()->toJson().toVariantMap();
     values["flag"]=flag(values["country"].toString());
     if(kind==DataPack::Jumpers) {
@@ -30,16 +36,19 @@ QVariantMap SimulationProfileDraft::profile() const {
         const auto path=athlete.getImageFilePath();values["photo"]=path.isEmpty()?QString():QUrl::fromLocalFile(path).toString();values["photoAvailable"]=!path.isEmpty();
         if(values["photoPath"].toString().isEmpty())values["photoPath"]=values["portrait"];
     }
-    return values;
+    m_profileView=std::move(values);
+    return *m_profileView;
 }
 QVariantList SimulationProfileDraft::selectedPerks() const {return profile().value("perks").toList();}
 QVariantList SimulationProfileDraft::countries() const {
+    if(m_countries)return *m_countries;
     QVariantList values;QSet<QString> seen;
     for(const auto &country:GlobalDatabase::get()->getCountries()) {
         const auto code=CountryCodes::toFis(country.getAlpha3());if(code.size()!=3 || seen.contains(code))continue;seen.insert(code);
         values.append(QVariantMap{{"code",code},{"name",country.getName()+" · "+code},{"flag",flag(code)}});
     }
-    return values;
+    m_countries=std::move(values);
+    return *m_countries;
 }
 bool SimulationProfileDraft::apply(const QJsonObject &json) {
     if(kind==DataPack::Jumpers && formDiagnostic.value("automatic").toBool() && json["form"].toInt()!=athlete.getSimulationProfile()->form){error=tr("Wyłącz automatyczną formę, aby zmienić ją ręcznie.");notifyChanged();return false;}
@@ -75,12 +84,18 @@ void SimulationProfileDraft::choosePhoto() {
 void SimulationProfileDraft::clearPhoto() {setValue("photoPath",QString());}
 void SimulationProfileDraft::openPackFolder() {if(!directory.isEmpty())QDesktopServices::openUrl(QUrl::fromLocalFile(directory));}
 
-void SimulationProfileDraft::notifyChanged()
+void SimulationProfileDraft::refreshView()
 {
-    // Synchronize domain observers now; refresh QML after its input callback.
+    m_profileView.reset();
     if(!m_changePending) {
         m_changePending=true;
         QTimer::singleShot(0,this,[this]{m_changePending=false;emit uiChanged();});
     }
+}
+
+void SimulationProfileDraft::notifyChanged()
+{
+    // Synchronize domain observers now; refresh QML after its input callback.
+    refreshView();
     emit changed();
 }

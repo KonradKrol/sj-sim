@@ -29,7 +29,10 @@ ColumnLayout {
         id: seasonLibrary
         readonly property bool available: !!catalog.fields.seasonLibrary
         readonly property bool hill: !!catalog.fields.seasonHill
-        readonly property var profiles: catalog.fields.seasonProfiles || []
+        readonly property var profileRevision: catalog.fields.seasonProfileRevision || 0
+        property var profiles: []
+        onProfileRevisionChanged: profiles = catalog.fields.seasonProfiles || []
+        Component.onCompleted: profiles = catalog.fields.seasonProfiles || []
         readonly property int selectedIndex: {
             var selected=catalog.fields.seasonSelectedId || ""
             for(var i=0;i<profiles.length;++i)if(profiles[i].id===selected)return profiles[i].index
@@ -50,7 +53,7 @@ ColumnLayout {
         function remove() {}
         function move(from,to) {}
         function sortByCountry() {}
-        onProfilesChanged: Qt.callLater(function(){seasonLibrary.uiChanged()})
+        onProfilesChanged: if(hill)Qt.callLater(function(){seasonLibrary.uiChanged()})
         onSelectedIndexChanged: Qt.callLater(function(){seasonLibrary.uiChanged()})
     }
     spacing: Theme.compact ? 4 : 8

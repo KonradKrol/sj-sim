@@ -51,6 +51,10 @@ public:
             }
         }
     }
+    void setSelected(int row,const QVariant &entry) {
+        m_rows[row]=entry;
+        emit dataChanged(index(row,0),index(row,0),{Qt::UserRole+1});
+    }
 private:
     QVariantList m_rows;
 };
@@ -109,15 +113,29 @@ bool QuickCalendar::referencedByHistory(CompetitionInfo *event) const {
 QAbstractItemModel *QuickCalendar::eventModel() const { return m_eventModel; }
 QString QuickCalendar::hillFlag(Hill *hill) const {
     if(!hill)return {};
-    const auto path=AppPaths::flagFile(hill->getCountryCode());
-    return QFile::exists(path)?QUrl::fromLocalFile(path).toString():QString();
+    const auto country=hill->getCountryCode();
+    const auto existing=m_flagsByCountry.constFind(country);
+    if(existing!=m_flagsByCountry.cend())return existing.value();
+    const auto path=AppPaths::flagFile(country);
+    const auto flag=QFile::exists(path)?QUrl::fromLocalFile(path).toString():QString();
+    m_flagsByCountry.insert(country,flag);
+    return flag;
 }
 QStringList QuickCalendar::hillFlags() const {
+    if(m_hillFlags)return *m_hillFlags;
     QStringList result;
     if(m_editor)for(auto *hill:*m_editor->getModel()->getHillsList())result.append(hillFlag(hill));
-    return result;
+    m_hillFlags=std::move(result);
+    return *m_hillFlags;
 }
-QStringList QuickCalendar::hills() const { QStringList result;if(m_editor)for(auto *hill:*m_editor->getModel()->getHillsList())result.append(hill->getName()+" HS"+QString::number(hill->getHSPoint()));return result; }
+QStringList QuickCalendar::hills() const {
+    if(m_hillNames)return *m_hillNames;
+    QStringList result;
+    if(m_editor)for(auto *hill:*m_editor->getModel()->getHillsList())result.append(hill->getName()+" HS"+QString::number(hill->getHSPoint()));
+    m_hillNames=std::move(result);
+    return *m_hillNames;
+}
+void QuickCalendar::invalidateHillChoices(){m_flagsByCountry.clear();m_hillFlags.reset();m_hillNames.reset();}
 QStringList QuickCalendar::rules() const { QStringList result{tr("Zasady własne")};if(m_editor)for(const auto &rules:*m_editor->getModel()->getRulesList())result.append(rules.getName());return result; }
 QStringList QuickCalendar::auxiliaryRules() const { auto result=rules();result.prepend(tr("Takie jak konkurs"));return result; }
 void QuickCalendar::setRulesTarget(int target) { commitPendingRules(); if(target<0||target>2||target==m_rulesTarget)return;m_rulesTarget=target;resetCustomRules();emit changed(); }
@@ -175,12 +193,9 @@ void QuickCalendar::sync() {
     m_live.clear();if(m_calendar)for(auto *event:m_calendar->getCompetitionsReference())m_live.insert(event);
     refresh();loadClass();
 }
-void QuickCalendar::refresh() {
-    discardDatePlan();discardWeekend();
+void QuickCalendar::refreshEvents(const QVector<CompetitionInfo *> &all) {
+    invalidateHillChoices();
     m_liveClasses.clear();if(m_calendar)for(auto *entry:m_calendar->getClassificationsReference())m_liveClasses.insert(entry);
-    const auto all=mains();QStringList existing;for(auto *event:all)existing.append(event->getIDStr());
-    for(int i=m_selected.size()-1;i>=0;--i)if(!existing.contains(m_selected[i]))m_selected.removeAt(i);
-    if(m_selected.isEmpty() && !all.isEmpty() && m_selection.isEmpty()){auto *first=all.first();for(auto *event:all)if(!locked(event)){first=event;break;}m_selected.append(first->getIDStr());}
     CompetitionInfo *next=nullptr;
     for(QWidget *owner=m_editor.data();owner;owner=owner->parentWidget())if(auto *manager=qobject_cast<SimulationSaveManagerWindow *>(owner)) {
         if(manager->getSimulationSave()->getActualSeason()->getActualCalendar()==m_calendar)next=manager->getSimulationSave()->getNextCompetition();
@@ -188,7 +203,7 @@ void QuickCalendar::refresh() {
     }
     QHash<CompetitionInfo *,QStringList> dependants;
     for(int i=0;i<all.size();++i)if(auto *source=all[i]->getPendingAdvancementCompetition())dependants[source].append(QString::number(i+1));
-    const auto chosen=selected();m_events.clear();
+    m_events.clear();
     for(int i=0;i<all.size();++i){auto *event=all[i];const auto hill=event->getHill();
         const auto dependencies=dependants.value(event);
         auto *pending=event->getPendingAdvancementCompetition();
@@ -213,6 +228,24 @@ void QuickCalendar::refresh() {
             {"preparing",preparing},{"preparationPhase",phase},{"preparationDone",prepared},{"preparationCount",preparationCount},{"trainings",event->getTrainingsReference().size()},{"trial",event->getTrialRound()!=nullptr},{"locked",locked(event)},{"played",event->getPlayed()},{"cancelled",event->getCancelled()},{"selected",m_selected.contains(event->getIDStr())}});
     }
     m_eventModel->sync(m_events);
+}
+void QuickCalendar::refresh(bool selectionOnly) {
+    discardDatePlan();discardWeekend();
+    const auto all=mains();QStringList existing;for(auto *event:all)existing.append(event->getIDStr());
+    for(int i=m_selected.size()-1;i>=0;--i)if(!existing.contains(m_selected[i]))m_selected.removeAt(i);
+    if(m_selected.isEmpty() && !all.isEmpty() && m_selection.isEmpty()){auto *first=all.first();for(auto *event:all)if(!locked(event)){first=event;break;}m_selected.append(first->getIDStr());}
+    const auto chosen=selected();
+    if(selectionOnly && m_events.size()==all.size()){
+        const QSet<QString> selectedIds(m_selected.cbegin(),m_selected.cend());
+        for(int i=0;i<all.size();++i){
+            const bool isSelected=selectedIds.contains(existing[i]);
+            auto row=m_events[i].toMap();
+            if(row.value("selected").toBool()==isSelected)continue;
+            row["selected"]=isSelected;
+            m_events[i]=row;
+            m_eventModel->setSelected(i,m_events[i]);
+        }
+    }else refreshEvents(all);
     m_selection={{"id",chosen.size()==1?chosen.first()->getIDStr():QString()},{"flag",chosen.size()==1?hillFlag(chosen.first()->getHill()):QString()},{"count",chosen.size()},{"locked",!editable()},{"title",chosen.size()==1?m_events.value(all.indexOf(chosen.first())).toMap().value("title"):tr("%1 konkursów").arg(chosen.size())}};
     m_selection["rulesEditable"]=futureEventSettingsEditable();
     auto common=[&](const QString &key,const std::function<QVariant(CompetitionInfo *)> &read){
@@ -255,9 +288,18 @@ void QuickCalendar::refresh() {
         return label;
     };
     m_advancementOptions={nullptr};m_advancementLabels=QStringList{tr("Brak")};
-    auto newestFirst=all;std::reverse(newestFirst.begin(),newestFirst.end());
-    for(auto *target:newestFirst){bool allowed=!chosen.isEmpty();for(auto *event:chosen)if(all.indexOf(target)>=all.indexOf(event)||target->getRules().getCompetitionType()!=event->getRules().getCompetitionType())allowed=false;
-        if(allowed){m_advancementOptions.append(target);m_advancementLabels.append(eventLabel(target));}}
+    QStringList sortNames,sortIds,sortFlags,classNames,classIds;
+    if(!chosen.isEmpty()) {
+        const auto type=chosen.first()->getRules().getCompetitionType();
+        const bool sameType=std::all_of(chosen.cbegin(),chosen.cend(),[type](auto *event){return event->getRules().getCompetitionType()==type;});
+        for(int i=sameType?all.indexOf(chosen.first())-1:-1;i>=0;--i) {
+            auto *source=all[i];
+            if(source->getRules().getCompetitionType()!=type)continue;
+            const auto label=eventLabel(source);
+            m_advancementOptions.append(source);m_advancementLabels.append(label);
+            sortNames.append(label);sortIds.append(source->getIDStr());sortFlags.append(hillFlag(source->getHill()));
+        }
+    }
     if(chosen.size()==1)if(auto *source=chosen.first()->getPendingAdvancementCompetition();source && all.contains(source) && source->getRules().getCompetitionType()==chosen.first()->getRules().getCompetitionType() && !m_advancementOptions.contains(source)) {m_advancementOptions.append(source);m_advancementLabels.append(eventLabel(source)+" — "+tr("oczekuje"));}
     QStringList qualificationFlags;for(auto *event:m_advancementOptions)qualificationFlags.append(event?hillFlag(event->getHill()):QString());
     m_selection["qualificationFlags"]=qualificationFlags;
@@ -270,8 +312,6 @@ void QuickCalendar::refresh() {
     common("sortMode", [&](auto *e){return e->startListSortMode;});
     common("sortCompetition", [&](auto *e){return e->startListSortCompetitionId;});
     common("sortClassification", [&](auto *e){return e->startListSortClassificationId;});
-    QStringList sortNames,sortIds,sortFlags,classNames,classIds;
-    for(int i=all.size()-1;i>=0;--i){auto *source=all[i];bool allowed=!chosen.isEmpty();for(auto *event:chosen)if(i>=all.indexOf(event)||source->getRules().getCompetitionType()!=event->getRules().getCompetitionType())allowed=false;if(allowed){sortNames.append(eventLabel(source));sortIds.append(source->getIDStr());sortFlags.append(hillFlag(source->getHill()));}}
     for(int i=1;i<m_advancementClasses.size();++i){classNames.append(m_advancementClassLabels[i]);classIds.append(m_advancementClasses[i]->getIDStr());}
     m_selection["sortCompetitionFlags"]=sortFlags;
     m_selection["sortCompetitionNames"]=sortNames;m_selection["sortCompetitionIds"]=sortIds;
@@ -287,10 +327,10 @@ void QuickCalendar::select(const QString &id,int modifiers) {
         m_selected.clear();for(int i=qMin(anchor,row);i<=qMax(anchor,row);++i)m_selected.append(all[i]->getIDStr());
     }else if(modifiers & Qt::ControlModifier){if(m_selected.contains(id))m_selected.removeAll(id);else m_selected.append(id);}else m_selected=QStringList{id};
     if(m_editor->getTableView()->selectionModel())m_editor->getTableView()->selectionModel()->setCurrentIndex(m_editor->getModel()->index(row,0),QItemSelectionModel::ClearAndSelect|QItemSelectionModel::Rows);
-    m_message.clear();m_error.clear();refresh();
+    m_message.clear();m_error.clear();refresh(true);
 }
-void QuickCalendar::clearSelection() {commitPendingRules();sync();m_selected.clear();refresh();}
-void QuickCalendar::selectAll(bool futureOnly) {commitPendingRules(); sync();m_selected.clear();for(auto *event:mains())if(!futureOnly||!locked(event))m_selected.append(event->getIDStr());refresh(); }
+void QuickCalendar::clearSelection() {commitPendingRules();sync();m_selected.clear();refresh(true);}
+void QuickCalendar::selectAll(bool futureOnly) {commitPendingRules(); sync();m_selected.clear();for(auto *event:mains())if(!futureOnly||!locked(event))m_selected.append(event->getIDStr());refresh(true); }
 QuickCalendar::Snapshot QuickCalendar::capture() const {
     Snapshot value;value.owner=m_calendar;if(auto *list=calendarList())value.calendars=*list->getCalendars();for(QWidget *owner=m_editor.data();owner;owner=owner->parentWidget())if(auto *manager=qobject_cast<SimulationSaveManagerWindow *>(owner))value.active=manager->getSimulationSave()->getActualSeason()->getActualCalendar();value.selected=m_selected;value.classId=m_classId;value.boundary=m_editor?m_editor->getModel()->getDontModifyBefore():0;if(!m_calendar)return value;value.order=m_calendar->getCompetitionsReference();value.name=m_calendar->getName();value.rosterId=m_calendar->jumpersListId();value.defaults=m_calendar->defaultRules;value.classes=m_calendar->getClassificationsReference();for(auto *entry:value.classes)value.classStates.insert(entry,*entry);
     for(auto *e:value.order){State s;s.date=e->getScheduledDate();s.played=e->getPlayed();s.cancelled=e->getCancelled();s.sortMode=e->startListSortMode;s.sortCompetition=e->startListSortCompetitionId;s.sortClassification=e->startListSortClassificationId;s.hill=e->getHill();s.rules=e->getRules();s.type=e->getSerieType();s.importance=e->getJumpsImportance();s.trainings=e->getTrainings();s.trial=e->getTrialRound();s.advancement=e->getAdvancementCompetition();s.pending=e->getPendingAdvancementCompetition();s.classification=e->getAdvancementClassification();s.classifications=e->getClassifications();s.scoring=e->getClassificationScoring();value.states.insert(e,s);}return value;

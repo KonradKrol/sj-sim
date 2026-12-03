@@ -104,8 +104,8 @@ Control {
 
     Connections {
         target: library.backend
-        function onProfilesChanged(){if(!library.season)library.sync(false)}
-        function onUiChanged(){if(library.season)library.sync(false);else library.syncSelection(false)}
+        function onProfilesChanged(){library.sync(false)}
+        function onUiChanged(){if(!library.season || (library.backend.available && !library.backend.hill))library.syncSelection(false)}
     }
     ListModel { id: entries }
     contentItem: ColumnLayout {
