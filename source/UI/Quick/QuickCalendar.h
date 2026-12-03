@@ -7,6 +7,7 @@
 #include <QSet>
 #include <functional>
 #include <memory>
+#include <optional>
 #include "../../competitions/CompetitionInfo.h"
 #include "../../seasons/Classification.h"
 
@@ -88,6 +89,7 @@ public:
     QVariantList events() const { return m_events; }
     QAbstractItemModel *eventModel() const;
     QStringList hillFlags() const;
+    void invalidateHillChoices();
     QVariantMap selection() const { return m_selection; }
     QStringList hills() const;
     QStringList rules() const;
@@ -171,6 +173,8 @@ private:
     QVector<CompetitionInfo *> m_advancementOptions;
     QVariantList m_events,m_classifications;
     QuickCalendarEvents *m_eventModel=nullptr;
+    mutable QHash<QString,QString> m_flagsByCountry;
+    mutable std::optional<QStringList> m_hillFlags,m_hillNames;
     QString hillFlag(Hill *hill) const;
     QVariantList m_datePlan,m_weekendPreview;
     struct WeekendPlan {QString calendar,hill,rules;QDate friday;CompetitionRules definition;bool saturdayQualification=false,sharedSunday=false;} m_weekendPlan;
@@ -194,7 +198,8 @@ private:
     bool canRestore(const Snapshot &snapshot) const;
     void restore(const Snapshot &snapshot);
     void collectRetired();
-    void refresh();
+    void refresh(bool selectionOnly=false);
+    void refreshEvents(const QVector<CompetitionInfo *> &events);
     void setOrder(const QVector<CompetitionInfo *> &events);
     void fail(const QString &message);
     CompetitionInfo *clone(CompetitionInfo *event);

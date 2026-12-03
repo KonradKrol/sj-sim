@@ -11,7 +11,8 @@ ComboBox {
     property var optionImages: []
     property string searchPlaceholder: qsTr("Szukaj…")
     property string emptySearchText: qsTr("Brak wyników")
-    readonly property var matches: {
+    readonly property var matches: popup.visible ? filterOptions() : []
+    function filterOptions() {
         var entries = []
         var source = model
         var query = search.text.trim().toLocaleLowerCase()
@@ -22,8 +23,9 @@ ComboBox {
         return entries
     }
     function chooseMatch() {
-        if (choices.currentIndex < 0 || choices.currentIndex >= matches.length) return
-        var index = matches[choices.currentIndex].sourceIndex
+        var options=popup.visible ? matches : filterOptions()
+        if (choices.currentIndex < 0 || choices.currentIndex >= options.length) return
+        var index = options[choices.currentIndex].sourceIndex
         if (optionEnabled.length>index && !optionEnabled[index]) return
         navigation.setChoiceIndex(control,index)
         popup.returnFocusOnClose=true
@@ -112,7 +114,7 @@ ComboBox {
         objectName: "choicePopup"
         readonly property real above: Math.max(0,control.mapToItem(Overlay.overlay,0,0).y-8)
         readonly property real below: Math.max(0,(control.Window.window ? control.Window.window.height : 600)-control.mapToItem(Overlay.overlay,0,control.height).y-8)
-        readonly property int optionCount: control.searchable ? control.matches.length : control.count
+        readonly property int optionCount: control.searchable && visible ? control.matches.length : control.count
         readonly property real desired: Math.min(Theme.dp(360),optionCount*control.optionHeight+(control.searchable ? search.implicitHeight+4+(optionCount ? 0 : emptyResult.implicitHeight+4) : 0)+topPadding+bottomPadding)
         y: below >= desired || below >= above ? control.height+4 : -height-4
         margins: 8
@@ -163,7 +165,7 @@ ComboBox {
             }
             Label {
                 id: emptyResult
-                visible: control.searchable && control.matches.length === 0
+                visible: control.searchable && control.popup.visible && control.matches.length === 0
                 Layout.fillWidth: true
                 text: control.emptySearchText
                 color: Theme.muted; font.pointSize: Theme.caption
