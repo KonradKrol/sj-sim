@@ -6,6 +6,8 @@
 #include <QVector>
 #include <optional>
 
+namespace SimulationV2 { struct ProfilePackListing; }
+
 class HillStudioController : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList packs READ packs NOTIFY uiChanged)
@@ -37,6 +39,7 @@ class HillStudioController : public QObject {
     void status(const QString &message);
 public:
     explicit HillStudioController(QObject *parent=nullptr,const QString &root={});
+    HillStudioController(QObject *parent,const QString &root,const SimulationV2::ProfilePackListing &loaded);
     QVariantList packs()const;
     QVariantList profiles()const;
     QVariantMap profile()const;
