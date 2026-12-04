@@ -112,7 +112,9 @@ ColumnLayout {
             required property real hs
             required property int index
             objectName: "hillListRow-"+profileIndex
-            width: rows.width; implicitHeight: Math.max(Theme.dp(42),contentItem.implicitHeight+Theme.dp(14)); padding: Theme.dp(7); rightPadding: library.season?Theme.dp(7):Theme.dp(50)
+            width: rows.width
+            implicitHeight: Math.max(Theme.dp(42),Math.max(Theme.bodyMetrics.height,Theme.dp(16))+Theme.dp(14))
+            padding: Theme.dp(7); rightPadding: library.season?Theme.dp(7):Theme.dp(50)
             checked: library.backend.selectedIndex===profileIndex; hoverEnabled: true
             Accessible.role: Accessible.ListItem; Accessible.selected: checked; Accessible.name: label+", "+country+", HS"+hs
             background: Rectangle { color: row.checked?Theme.selection:row.hovered?Theme.raised:Theme.surface; radius: Theme.dp(5); border.width: row.activeFocus?2:0; border.color: Theme.accent; Behavior on color { ColorAnimation { duration: Theme.motion } } }
