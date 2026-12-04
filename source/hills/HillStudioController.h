@@ -6,7 +6,7 @@
 #include <QVector>
 #include <optional>
 
-namespace SimulationV2 { struct ProfilePackListing; }
+namespace SimulationV2 { struct ProfilePackListing; class ProfilePackWriteQueue; }
 
 class HillStudioController : public QObject {
     Q_OBJECT
@@ -31,9 +31,10 @@ class HillStudioController : public QObject {
     int m_pack=0,m_selected=-1;
     bool m_changePending=false;
     bool m_rowsChanged=false;
+    SimulationV2::ProfilePackWriteQueue *m_writeQueue=nullptr;
     void notifyChanged(bool rowsChanged=true);
     QJsonObject currentPack()const;
-    bool persist(const QJsonObject &pack,QString &error,bool validate=true)const;
+    bool persist(const QJsonObject &pack,QString &error,bool validate=true,bool immediate=false)const;
     bool commit(const QJsonObject &pack,int selection,const QString &message={},bool perksOnly=false);
     bool validatePack(const QJsonObject &pack,QString &error)const;
     void status(const QString &message);
@@ -50,7 +51,8 @@ public:
     int packIndex()const{return m_pack;}
     int selectedIndex()const{return m_selected;}
     QString packName()const;
-    QString message()const{return m_message;}
+    QString message()const;
+    void setWriteQueue(SimulationV2::ProfilePackWriteQueue *queue);
     bool canUndo()const{return !m_undo.isEmpty();}
     bool canRedo()const{return !m_redo.isEmpty();}
     Q_INVOKABLE void selectPack(int index);

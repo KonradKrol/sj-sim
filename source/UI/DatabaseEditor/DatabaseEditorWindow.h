@@ -13,6 +13,7 @@ class QComboBox;
 class QLineEdit;
 class QSpinBox;
 class QWidget;
+namespace SimulationV2 { class ProfilePackWriteQueue; }
 
 class QCloseEvent;
 
@@ -41,6 +42,7 @@ class DatabaseEditorWindow : public QDialog
 
 public:
     Q_INVOKABLE bool prepareResourceImport();
+    Q_INVOKABLE bool savePendingProfileEdits();
     Q_INVOKABLE void finishResourceImport(const QStringList &installed);
     Q_INVOKABLE void finishResourceRemoval(const QStringList &removed);
 
@@ -74,7 +76,9 @@ private slots:
 
 private:
     struct Preparation;
-    explicit DatabaseEditorWindow(const Preparation &preparation,QWidget *parent=nullptr);
+    explicit DatabaseEditorWindow(const Preparation &preparation,QWidget *parent=nullptr,bool backgroundWrites=false);
+    SimulationV2::ProfilePackWriteQueue *profileWrites=nullptr;
+    bool finishProfileWrites(bool save);
     GlobalDatabase::PackState originalPacks;
     QMap<QString,QByteArray> originalPackFiles;
     bool packFilesCaptured=false;
