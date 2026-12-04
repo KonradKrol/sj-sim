@@ -45,6 +45,7 @@ public:
     Q_INVOKABLE void finishResourceRemoval(const QStringList &removed);
 
     explicit DatabaseEditorWindow(QWidget *parent = nullptr);
+    static void openModal(QWidget *owner);
     ~DatabaseEditorWindow();
     void reject() override;
 
@@ -72,11 +73,11 @@ private slots:
     void on_pushButton_sortByCountries_clicked();
 
 private:
+    struct Preparation;
+    explicit DatabaseEditorWindow(const Preparation &preparation,QWidget *parent=nullptr);
     GlobalDatabase::PackState originalPacks;
     QMap<QString,QByteArray> originalPackFiles;
     bool packFilesCaptured=false;
-    QStringList packFiles() const;
-    bool capturePackFiles();
     bool restorePackFiles();
     QComboBox *packChoice;
     QLineEdit *packName;
