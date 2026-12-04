@@ -105,9 +105,13 @@ DatabaseEditorWindow::Preparation DatabaseEditorWindow::Preparation::read(const 
     Preparation result;
     result.athleteRoot=paths.catalog.athletes;
     result.hillRoot=paths.catalog.hills;
-    result.athletes=ProfilePackRepository(ProfilePackKind::Athletes,result.athleteRoot).load();
-    result.hills=ProfilePackRepository(ProfilePackKind::Hills,result.hillRoot).load();
+    result.athletes=ProfilePackRepository(ProfilePackKind::Athletes,result.athleteRoot).load(true);
+    result.hills=ProfilePackRepository(ProfilePackKind::Hills,result.hillRoot).load(true);
     for(const auto &path:packFiles(paths)){
+        const auto athlete=result.athletes.manifests.constFind(path);
+        if(athlete!=result.athletes.manifests.cend()){result.files.insert(path,athlete.value());continue;}
+        const auto hill=result.hills.manifests.constFind(path);
+        if(hill!=result.hills.manifests.cend()){result.files.insert(path,hill.value());continue;}
         QFile file(path);
         if(!file.open(QIODevice::ReadOnly))return result;
         const auto data=file.readAll();

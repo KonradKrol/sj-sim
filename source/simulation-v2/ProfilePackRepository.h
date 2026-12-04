@@ -2,6 +2,7 @@
 
 #include "ProfileMigration.h"
 #include <QJsonObject>
+#include <QMap>
 #include <QStringList>
 
 namespace SimulationV2 {
@@ -12,6 +13,7 @@ struct ProfilePackListing {
     QVector<QJsonObject> packs;
     QStringList issues;
     bool needsPerkConversion=false;
+    QMap<QString,QByteArray> manifests;
 };
 
 // Canonical authoring-file persistence shared by studios and the game catalog.
@@ -19,7 +21,7 @@ struct ProfilePackListing {
 class ProfilePackRepository {
 public:
     ProfilePackRepository(ProfilePackKind, QString root);
-    ProfilePackListing load() const;
+    ProfilePackListing load(bool includeManifests=false) const;
     bool read(const QString &file, QJsonObject &, QString &error) const;
     bool save(const QJsonObject &, QString &error, bool validateProfiles=true) const;
     bool validate(const QJsonObject &, QString &error) const;
@@ -32,6 +34,7 @@ public:
 private:
     ProfilePackKind kind;
     QString root;
+    bool readManifest(const QString &path,QJsonObject &pack,QString &error,QByteArray &bytes) const;
     bool validateEnvelope(const QJsonObject &, QString &error) const;
     bool convertPerkLevels(QJsonObject &, bool &changed, QString &error) const;
 };

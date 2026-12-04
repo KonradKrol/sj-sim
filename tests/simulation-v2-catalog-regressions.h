@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../source/simulation-v2/SimulationCatalog.h"
+#include <QSaveFile>
 
 static void simulationV2CatalogRegressions()
 {
@@ -52,6 +53,21 @@ static void simulationV2CatalogRegressions()
     QJsonObject ready{{"format","sj-sim-athlete-pack"},{"version",1},{"id",QUuid::createUuid().toString(QUuid::WithoutBraces)},
         {"name","Ready pack"},{"profiles",QJsonArray{athlete.toJson()}}};
     QString error;check(athleteStore.save(ready,error),"ready authoring data fixture");
+    const auto manifest=athleteStore.filePath(ready);
+    QFile originalManifest(manifest);
+    check(originalManifest.open(QIODevice::ReadOnly),"read original authoring bytes");
+    const auto originalBytes=originalManifest.readAll();
+    originalManifest.close();
+    check(athleteStore.load(true).manifests.value(manifest)==originalBytes,"warm catalog retains exact bytes for editor discard");
+    auto externallyChanged=ready;
+    externallyChanged["name"]="Other pack";
+    const auto replacement=QJsonDocument(externallyChanged).toJson();
+    check(replacement.size()==originalBytes.size(),"replacement manifest has the same size");
+    QSaveFile externalEdit(manifest);
+    check(externalEdit.open(QIODevice::WriteOnly) && externalEdit.write(replacement)==replacement.size() && externalEdit.commit(),"external edit replaces the authoring manifest");
+    const auto afterExternalEdit=athleteStore.load(true);
+    check(afterExternalEdit.packs.value(0)["name"]=="Other pack" && afterExternalEdit.manifests.value(manifest)==replacement,"replacement invalidates cached profile data and rollback bytes");
+    check(athleteStore.save(ready,error) && athleteStore.load().packs.value(0)["name"]=="Ready pack","saving authoring data invalidates cached manifest contents");
     QImage portrait(4,4,QImage::Format_ARGB32);portrait.fill(Qt::blue);
     check(portrait.save(athleteStore.packDirectory(ready)+"/portrait.png"),"ready pack-owned photo fixture");
     DataPack oldAthletes;oldAthletes.name="Legacy athletes";oldAthletes.jumpers.append(GlobalDatabase::get()->getGlobalJumpers().first());oldAthletes.jumpers[0].setImageName({});
