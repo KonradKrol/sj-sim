@@ -16,7 +16,7 @@ static void hillStudioRegressions(MainWindow &main){
     {Hill value;check(value.setSimulationProfile(hill,error),"hill draft fixture");SimulationProfileDraft draft(DataPack::Hills);draft.load(value);draft.setValue("headwindPoints",13);check(draft.profile()["tailwindPoints"].toDouble()==19.5,"season hill draft derives tailwind points");draft.setValue("tailwindPoints",1);check(draft.profile()["tailwindPoints"].toDouble()==19.5,"season hill draft rejects direct tailwind edits");}
     for(int pair=0;pair<4;++pair)for(int value=-4;value<=4;++value){hill.perks[pair]=value;check(HillProfile::fromJson(hill.toJson(),decoded,error) && decoded.perks[pair]==value,"all hill perk sides and strengths round trip");hill.perks[pair]=0;}
     auto threePairs=hill.toJson();threePairs["perks"]=QJsonArray{2,-1,3};check(HillProfile::fromJson(threePairs,decoded,error) && decoded.id==hill.id && decoded.perks[0]==2 && decoded.perks[1]==-1 && decoded.perks[2]==3 && decoded.perks[3]==0,"old three-pair profile preserves identity and perks with neutral direction");
-    check(decoded.toJson()["perks"].toArray().size()==4,"new saves include fourth hill perk");
+    check(decoded.toJson()["perks"].toArray().size()==5 && decoded.perks[4]==0,"new saves include all five hill perk pairs");
     hill.perks[3]=4;check(qAbs(hill.headwindProbability()-.94)<1e-9,"headwind preference tier IV");hill.perks[3]=-4;check(qAbs(hill.headwindProbability()-.06)<1e-9,"tailwind preference tier IV");hill.perks[3]=0;
     hill.hs=225;hill.perks[1]=4;check(qAbs(hill.realHs()-247.5)<.01,"forgiving flying hill extends landing threshold independently of HS");hill.hs=140;hill.perks[1]=-1;check(qAbs(hill.realHs()-138.425)<.01,"demanding hill can become difficult before HS");
     hill.perks[0]=4;check(hill.takeoffBias()>.5,"fourth-tier takeoff preference is pronounced");hill.perks[0]=-4;check(hill.takeoffBias()<-.5,"opposite hill preference rewards flight");hill.perks[2]=4;check(hill.windVariability()>2,"lottery extreme tier IV has a pronounced domain effect");hill.perks[2]=-4;check(hill.windVariability()<.5,"stability extreme tier IV suppresses variation");
@@ -27,6 +27,12 @@ static void hillStudioRegressions(MainWindow &main){
         check(order.profile()["id"]==selected && order.selectedIndex()==0 && order.profiles()[2].toMap()["label"]=="First","hill reorder preserves edited identity");
         HillStudioController restored(nullptr,storage.path()+"/order");check(restored.profiles()[2].toMap()["label"]=="First","hill reordered positions persist");
         order.undo();check(order.selectedIndex()==1 && order.profiles()[0].toMap()["label"]=="First","hill reorder can be undone");order.redo();check(order.profiles()[2].toMap()["label"]=="First","hill reorder can be redone");
+        QCoreApplication::processEvents();
+        QSignalSpy listRefresh(&order,&HillStudioController::profilesChanged);
+        order.select(2);QCoreApplication::processEvents();
+        check(listRefresh.isEmpty() && order.profile()["label"]=="First","selecting a hill updates the editor without refreshing the list");
+        order.setValue("name","Renamed");QCoreApplication::processEvents();
+        check(listRefresh.count()==1 && order.profiles()[2].toMap()["label"]=="Renamed","changing a hill name refreshes the list");
     }
     HillStudioController backend(nullptr,storage.path()+"/library");const auto legacy=GlobalDatabase::get()->packsSnapshot();
     backend.add();QSignalSpy broadHillUpdates(&backend,&HillStudioController::changed),hillPerkUpdates(&backend,&HillStudioController::perksChanged);

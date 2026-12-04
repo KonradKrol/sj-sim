@@ -53,7 +53,6 @@ ColumnLayout {
         function remove() {}
         function move(from,to) {}
         function sortByCountry() {}
-        onProfilesChanged: if(hill)Qt.callLater(function(){seasonLibrary.uiChanged()})
         onSelectedIndexChanged: Qt.callLater(function(){seasonLibrary.uiChanged()})
     }
     spacing: Theme.compact ? 4 : 8
