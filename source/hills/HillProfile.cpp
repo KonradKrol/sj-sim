@@ -22,7 +22,8 @@ bool HillProfile::fromJson(const QJsonObject &json,HillProfile &profile,QString 
     if(QUuid(p.id).isNull() || QUuid(p.id).toString(QUuid::WithoutBraces)!=p.id)return fail(QObject::tr("Nieprawidłowy identyfikator skoczni."));
     for(const auto *key:{"name","country","sourceId"})if(!json[key].isString())return fail(QObject::tr("Nieprawidłowe dane skoczni."));
     p.name=json["name"].toString();p.country=json["country"].toString();p.sourceId=json["sourceId"].toString();
-    if(p.name.size()>100 || !QRegularExpression("^[A-Z]{3}$").match(p.country).hasMatch())return fail(QObject::tr("Sprawdź nazwę skoczni i trzyliterowy kod kraju."));
+    static const QRegularExpression countryCode(QStringLiteral("^[A-Z]{3}$"));
+    if(p.name.size()>100 || !countryCode.match(p.country).hasMatch())return fail(QObject::tr("Sprawdź nazwę skoczni i trzyliterowy kod kraju."));
     const auto number=[&](const char *key,double lo,double hi,double &value){value=json[key].toDouble(-1);return json[key].isDouble() && std::isfinite(value) && value>=lo && value<=hi;};
     if(!number("k",1,400,p.k) || !number("hs",p.k,500,p.hs) || !number("record",0,1000,p.record))return fail(QObject::tr("Punkt K musi być dodatni, HS nie mniejszy od K, a rekord w zakresie 0–1000 m."));
     if(!number("gatePoints",0,100,p.gatePoints) || !number("headwindPoints",0,100,p.headwindPoints) || !number("tailwindPoints",0,100,p.tailwindPoints))return fail(QObject::tr("Punktacja skoczni jest poza zakresem."));

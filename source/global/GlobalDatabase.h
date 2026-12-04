@@ -19,6 +19,7 @@
 #include <QStringList>
 #include <QSet>
 #include <QtConcurrent>
+#include <array>
 
 class GlobalDatabase : public IdentifiableObjectsStorage
 {
@@ -44,6 +45,11 @@ private:
     QSet<QString> invalidCalendarPresetPaths;
 
 public:
+    struct PackState {
+        QVector<DataPack> packs;
+        std::array<QString,3> active;
+    };
+
     GlobalDatabase(GlobalDatabase &) = delete;
     static GlobalDatabase * get();
 
@@ -54,6 +60,8 @@ public:
     DataPack *activePack(DataPack::Kind kind);
     bool selectPack(const QString &id);
     QString addPack(DataPack pack);
+    PackState packState();
+    void restorePackState(const PackState &state);
     QJsonObject packsSnapshot();
     bool restorePacks(const QJsonObject &snapshot, QString &error);
     bool loadPacks();

@@ -38,7 +38,6 @@
 #include <QSignalBlocker>
 #include <QFormLayout>
 #include <QStandardPaths>
-#include <QDirIterator>
 
 namespace
 {
@@ -64,7 +63,7 @@ DatabaseEditorWindow::DatabaseEditorWindow(QWidget *parent) :
 
     setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(new AthleteStudioController(this))));
     setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(new HillStudioController(this))));
-    originalPacks = GlobalDatabase::get()->packsSnapshot();
+    originalPacks = GlobalDatabase::get()->packState();
     packFilesCaptured=capturePackFiles();
     tempGlobalJumpers = GlobalDatabase::get()->getGlobalJumpers();
     tempGlobalHills = GlobalDatabase::get()->getGlobalHills();
@@ -252,10 +251,15 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
             QMessageBox::critical(this, tr("Paczki"), tr("Nie udało się zapisać paczek. Zmiany pozostają w edytorze."));
             event->ignore(); return;
         }
-        GlobalDatabase::get()->writeJumpers();
-        GlobalDatabase::get()->writeHills();
-        GlobalDatabase::get()->writeCompetitionsRules();
-        GlobalDatabase::get()->writePointsForPlacesPresets();
+        const auto points=GlobalDatabase::get()->getGlobalPointsForPlacesPresets();
+        const bool samePoints=std::equal(points.cbegin(),points.cend(),
+            tempGlobalPointsForPlacesPresets.cbegin(),tempGlobalPointsForPlacesPresets.cend(),
+            [](const PointsForPlacesPreset &left,const PointsForPlacesPreset &right){
+                return left.getName()==right.getName() && left.getPointsForPlaces()==right.getPointsForPlaces();
+            });
+        if(!samePoints && !GlobalDatabase::get()->writePointsForPlacesPresets()) {
+            event->ignore();return;
+        }
         event->accept();
     }
     else if(button == QMessageBox::Cancel)
@@ -270,11 +274,7 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
         }
         setProperty("loadingPackEditor",true);
         resetPackEditors();
-        QString error;
-        if(!GlobalDatabase::get()->restorePacks(originalPacks, error)) {
-            setProperty("loadingPackEditor",false);
-            QMessageBox::critical(this,tr("Paczki"),error);event->ignore();return;
-        }
+        GlobalDatabase::get()->restorePackState(originalPacks);
         GlobalDatabase::get()->setGlobalJumpers(tempGlobalJumpers);
         GlobalDatabase::get()->setGlobalHills(tempGlobalHills);
         GlobalDatabase::get()->setGlobalCompetitionsRules(tempGlobalCompetitionRules);
@@ -291,9 +291,15 @@ QStringList DatabaseEditorWindow::packFiles() const
 {
     QStringList paths;
     const auto pathsForPacks=SimulationV2::CatalogPaths::defaults();
-    for(const auto &folder:{pathsForPacks.athletes,pathsForPacks.hills,UserDataPaths::path("Packs/Rules"),QDir(UserDataPaths::path("Packs/Points")).absolutePath()}) {
-        QDirIterator files(folder,{"*.json"},QDir::Files|QDir::NoSymLinks,QDirIterator::Subdirectories);
-        while(files.hasNext())paths.append(files.next());
+    const QDir athletes(pathsForPacks.athletes);
+    for(const auto &folder:athletes.entryList(QDir::Dirs|QDir::NoDotAndDotDot|QDir::NoSymLinks)){
+        const QFileInfo file(athletes.filePath(folder+"/pack.json"));
+        if(file.isFile() && !file.isSymLink())paths.append(file.absoluteFilePath());
+    }
+    for(const auto &folder:{pathsForPacks.hills,UserDataPaths::path("Packs/Rules"),UserDataPaths::path("Packs/Points")}) {
+        const QDir directory(folder);
+        for(const auto &file:directory.entryList({"*.json"},QDir::Files|QDir::NoSymLinks))
+            paths.append(directory.absoluteFilePath(file));
     }
     if(QFileInfo::exists(pathsForPacks.selection))paths.append(pathsForPacks.selection);
 
@@ -313,6 +319,12 @@ bool DatabaseEditorWindow::capturePackFiles()
 bool DatabaseEditorWindow::restorePackFiles()
 {
     for(auto it=originalPackFiles.cbegin();it!=originalPackFiles.cend();++it) {
+        QFile existing(it.key());
+        if(existing.open(QIODevice::ReadOnly) && existing.size()==it.value().size()){
+            const auto bytes=existing.readAll();
+            if(existing.error()==QFile::NoError && bytes==it.value())continue;
+        }
+        existing.close();
         if(!QDir().mkpath(QFileInfo(it.key()).absolutePath()))return false;
         QSaveFile file(it.key());
         if(!file.open(QIODevice::WriteOnly) || file.write(it.value())!=it.value().size() || !file.commit())return false;
@@ -645,23 +657,24 @@ void DatabaseEditorWindow::finishResourceRemoval(const QStringList &removed){
             if(it.key()==full || (kind=="Athletes" && it.key().startsWith(full+"/")))it=originalPackFiles.erase(it);else ++it;
         }
     }
-    QJsonArray retained;for(const auto &entry:originalPacks["packs"].toArray())if(!deletedIds.contains(entry.toObject()["id"].toString()))retained.append(entry);
-    auto active=originalPacks["active"].toArray();
-    for(int kind=0;kind<3;++kind)if(deletedIds.contains(active[kind].toString())){
+    auto &retained=originalPacks.packs;
+    retained.erase(std::remove_if(retained.begin(),retained.end(),[&](const DataPack &pack){return deletedIds.contains(pack.id);}),retained.end());
+    auto &active=originalPacks.active;
+    for(int kind=0;kind<3;++kind)if(deletedIds.contains(active[kind])){
         DataPack replacement;replacement.kind=DataPack::Kind(kind);replacement.id.clear();
-        for(const auto &entry:retained){DataPack candidate;QString error;if(DataPack::fromJson(entry.toObject(),candidate,error) && int(candidate.kind)==kind){replacement=candidate;break;}}
+        for(const auto &candidate:retained)if(int(candidate.kind)==kind){replacement=candidate;break;}
         active[kind]=replacement.id;
         if(kind==0)tempGlobalJumpers=replacement.jumpers;
         else if(kind==1)tempGlobalHills=replacement.hills;
         else tempGlobalCompetitionRules=replacement.rules;
     }
-    originalPacks["packs"]=retained;originalPacks["active"]=active;
     tempGlobalPointsForPlacesPresets.erase(std::remove_if(tempGlobalPointsForPlacesPresets.begin(),tempGlobalPointsForPlacesPresets.end(),[&](const PointsForPlacesPreset &preset){return deletedPoints.contains(preset.getName());}),tempGlobalPointsForPlacesPresets.end());
     const auto selection=SimulationV2::CatalogPaths::defaults().selection;
     if(originalPackFiles.contains(selection)){
         auto catalog=QJsonDocument::fromJson(originalPackFiles.value(selection)).object();QJsonArray order;
         for(const auto &entry:catalog["order"].toArray())if(!deletedIds.contains(entry.toString().section('/',1)))order.append(entry);
-        catalog["order"]=order;catalog["active"]=active;originalPackFiles[selection]=QJsonDocument(catalog).toJson();
+        QJsonArray activeIds;for(const auto &id:active)activeIds.append(id);
+        catalog["order"]=order;catalog["active"]=activeIds;originalPackFiles[selection]=QJsonDocument(catalog).toJson();
     }
     finishResourceImport({});
 }
@@ -680,17 +693,15 @@ void DatabaseEditorWindow::finishResourceImport(const QStringList &installed){
         for(const auto &path:paths)if(!originalPackFiles.contains(path)){QFile input(path);if(input.open(QIODevice::ReadOnly))originalPackFiles.insert(path,input.readAll());}
         if(kind=="Points")for(const auto &preset:db->getGlobalPointsForPlacesPresets())if(preset.getName()==QFileInfo(file).completeBaseName())tempGlobalPointsForPlacesPresets.append(preset);
     }
-    auto originals=originalPacks["packs"].toArray();auto active=originalPacks["active"].toArray();
     for(const auto &pack:db->getPacks())if(newIds.contains(pack.id)){
-        originals.append(pack.toJson());
-        if(active[int(pack.kind)].toString().isEmpty()){
-            active[int(pack.kind)]=pack.id;
+        originalPacks.packs.append(pack);
+        if(originalPacks.active[int(pack.kind)].isEmpty()){
+            originalPacks.active[int(pack.kind)]=pack.id;
             if(pack.kind==DataPack::Jumpers)tempGlobalJumpers=pack.jumpers;
             else if(pack.kind==DataPack::Hills)tempGlobalHills=pack.hills;
             else tempGlobalCompetitionRules=pack.rules;
         }
     }
-    originalPacks["packs"]=originals;originalPacks["active"]=active;
     for(auto *list:{jumpersListView,hillsListView,competitionRulesListView,pointsForPlacesPresetsListView})list->setupListModel();refreshPackControls();
     for(const auto *name:{"athleteStudio","hillStudio"})if(auto *studio=property(name).value<QObject *>())QMetaObject::invokeMethod(studio,"reloadPacks");
 }
