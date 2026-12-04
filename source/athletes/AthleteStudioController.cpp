@@ -105,8 +105,21 @@ QJsonObject AthleteStudioController::currentPack()const{return m_packs.value(m_p
 QString AthleteStudioController::packName()const{return currentPack()["name"].toString();}
 QVariantList AthleteStudioController::selectedPerks()const {const auto entries=currentPack()["profiles"].toArray();return m_selected>=0 && m_selected<entries.size()?entries[m_selected].toObject()["perks"].toArray().toVariantList():QVariantList();}
 void AthleteStudioController::status(const QString &message){if(m_message==message)return;m_message=message;emit statusChanged();}
-bool AthleteStudioController::persist(const QJsonObject &pack,QString &error)const{
-    return SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Athletes,m_root).save(pack,error,false);
+QString AthleteStudioController::message() const
+{
+    const auto writeError=m_writeQueue?m_writeQueue->error(SimulationV2::ProfilePackKind::Athletes):QString();
+    if(!writeError.isEmpty())return writeError;
+    if(m_writeQueue && m_writeQueue->saving(SimulationV2::ProfilePackKind::Athletes))return tr("Zapisywanie paczki…");
+    return m_message;
+}
+void AthleteStudioController::setWriteQueue(SimulationV2::ProfilePackWriteQueue *queue)
+{
+    m_writeQueue=queue;
+    connect(queue,&SimulationV2::ProfilePackWriteQueue::statusChanged,this,&AthleteStudioController::statusChanged);
+}
+bool AthleteStudioController::persist(const QJsonObject &pack,QString &error,bool immediate)const{
+    const SimulationV2::ProfilePackRepository repository(SimulationV2::ProfilePackKind::Athletes,m_root);
+    return m_writeQueue && !immediate?m_writeQueue->enqueue(repository,pack,error,false):repository.save(pack,error,false);
 }
 bool AthleteStudioController::commit(const QJsonObject &next,int selection,const QString &message,Refresh refresh){
     const auto previous=currentPack();
@@ -197,7 +210,7 @@ QVariantList AthleteStudioController::legacyPacks()const{QVariantList values;for
 QVariantList AthleteStudioController::legacyAthletes(int pack)const{int index=0;for(const auto &p:GlobalDatabase::get()->getPacks())if(p.kind==DataPack::Jumpers){if(index++!=pack)continue;QVariantList values;for(int i=0;i<p.jumpers.size();++i)values.append(QVariantMap{{"name",p.jumpers[i].getNameAndSurname()},{"index",i}});return values;}return {};}
 void AthleteStudioController::selectPack(int index){if(index<0 || index>=m_packs.size() || index==m_pack)return;m_pack=index;m_selected=currentPack()["profiles"].toArray().isEmpty()?-1:0;m_undo.clear();m_redo.clear();m_message.clear();notifyChanged(Refresh::Packs);}
 void AthleteStudioController::renamePack(const QString &name){if(name.trimmed().isEmpty() || name.size()>100){status(tr("Nazwa paczki musi mieć od 1 do 100 znaków."));return;}auto next=currentPack();next["name"]=name.trimmed();commit(next,m_selected,{},Refresh::Packs);}
-void AthleteStudioController::createPack(){auto next=emptyPack(tr("Nowa paczka %1").arg(m_packs.size()+1));QString error;if(!persist(next,error)){status(error);return;}m_packs.append(next);m_pack=m_packs.size()-1;m_selected=-1;m_undo.clear();m_redo.clear();m_message=tr("Utworzono paczkę");notifyChanged(Refresh::Packs);}
+void AthleteStudioController::createPack(){auto next=emptyPack(tr("Nowa paczka %1").arg(m_packs.size()+1));QString error;if(!persist(next,error,true)){status(error);return;}m_packs.append(next);m_pack=m_packs.size()-1;m_selected=-1;m_undo.clear();m_redo.clear();m_message=tr("Utworzono paczkę");notifyChanged(Refresh::Packs);}
 void AthleteStudioController::select(int index){if(index<0 || index>=currentPack()["profiles"].toArray().size() || index==m_selected)return;m_selected=index;m_message.clear();notifyChanged();}
 void AthleteStudioController::move(int from,int to){
     auto next=currentPack();auto entries=next["profiles"].toArray();
@@ -250,7 +263,14 @@ bool AthleteStudioController::setPhoto(const QString &file) {
     entries[m_selected]=checked.toJson();next["profiles"]=entries;return commit(next,m_selected,{},Refresh::Profile);
 }
 void AthleteStudioController::choosePhoto(){const auto file=QFileDialog::getOpenFileName(qobject_cast<QWidget *>(parent()),tr("Zdjęcie z folderu paczki"),packDirectory(),tr("Zdjęcia (*.png *.jpg *.jpeg *.webp)"));if(!file.isEmpty())setPhoto(file);}
-void AthleteStudioController::openPackFolder(){QString error;if(!persist(currentPack(),error)){status(error);return;}if(!QDesktopServices::openUrl(QUrl::fromLocalFile(packDirectory())))status(tr("Nie udało się otworzyć folderu paczki: %1").arg(packDirectory()));}
+void AthleteStudioController::openPackFolder(){
+    const auto folder=packDirectory();
+    if(!QFileInfo::exists(QDir(folder).filePath("pack.json"))){
+        if(m_writeQueue && !QDir().mkpath(folder)){status(tr("Nie można utworzyć folderu paczki."));return;}
+        QString error;if(!persist(currentPack(),error)){status(error);return;}
+    }
+    if(!QDesktopServices::openUrl(QUrl::fromLocalFile(folder)))status(tr("Nie udało się otworzyć folderu paczki: %1").arg(folder));
+}
 
 void AthleteStudioController::clearPhoto(){setPhoto({});}
 bool AthleteStudioController::readPack(const QString &file,QJsonObject &pack,QString &error)const{
@@ -267,7 +287,7 @@ bool AthleteStudioController::exportTo(const QString &destination){
 bool AthleteStudioController::importFrom(const QString &file){
     QJsonObject pack;QString error;if(!readPack(file,pack,error)){status(error);return false;}pack["id"]=uuid();const auto target=directory(pack);
     if(!QDir().mkpath(target)){status(tr("Nie udało się utworzyć folderu paczki."));return false;}
-    if(!copyReferencedPhotos(pack,QFileInfo(file).absolutePath(),target,error) || !persist(pack,error)){QDir(target).removeRecursively();status(error);return false;}
+    if(!copyReferencedPhotos(pack,QFileInfo(file).absolutePath(),target,error) || !persist(pack,error,true)){QDir(target).removeRecursively();status(error);return false;}
     m_packs.append(pack);m_pack=m_packs.size()-1;m_selected=pack["profiles"].toArray().isEmpty()?-1:0;m_undo.clear();m_redo.clear();
     const int missing=missingPhotos(pack,QFileInfo(file).absolutePath());
     m_message=missing ? tr("Wczytano kopię paczki. Brakuje zdjęć: %1; skoczkowie pozostają dostępni.").arg(missing) : tr("Wczytano kopię paczki wraz ze zdjęciami.");

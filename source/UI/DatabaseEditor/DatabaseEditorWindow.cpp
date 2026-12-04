@@ -128,7 +128,7 @@ void DatabaseEditorWindow::openModal(QWidget *owner)
     const auto preparation=waitForFiles(owner,tr("Wczytywanie paczek…"),[paths]{
         return Preparation::read(paths);
     });
-    DatabaseEditorWindow editor(preparation);
+    DatabaseEditorWindow editor(preparation,nullptr,true);
     editor.exec();
 }
 
@@ -136,7 +136,7 @@ DatabaseEditorWindow::DatabaseEditorWindow(QWidget *parent) :
     DatabaseEditorWindow(Preparation::read(),parent)
 {}
 
-DatabaseEditorWindow::DatabaseEditorWindow(const Preparation &preparation,QWidget *parent) :
+DatabaseEditorWindow::DatabaseEditorWindow(const Preparation &preparation,QWidget *parent,bool backgroundWrites) :
     QDialog(parent),
     ui(new Ui::DatabaseEditorWindow),
     packChoice(nullptr),
@@ -151,8 +151,15 @@ DatabaseEditorWindow::DatabaseEditorWindow(const Preparation &preparation,QWidge
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->tabWidget_main->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(new AthleteStudioController(this,preparation.athleteRoot,preparation.athletes))));
-    setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(new HillStudioController(this,preparation.hillRoot,preparation.hills))));
+    auto *athletes=new AthleteStudioController(this,preparation.athleteRoot,preparation.athletes);
+    auto *hills=new HillStudioController(this,preparation.hillRoot,preparation.hills);
+    if(backgroundWrites){
+        profileWrites=new SimulationV2::ProfilePackWriteQueue(this);
+        athletes->setWriteQueue(profileWrites);
+        hills->setWriteQueue(profileWrites);
+    }
+    setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(athletes)));
+    setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(hills)));
     originalPacks = GlobalDatabase::get()->packState();
     originalPackFiles=preparation.files;
     packFilesCaptured=preparation.captured;
@@ -337,7 +344,7 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
     button = message.question(this, tr("Wyjście z edytora bazy danych"), tr("Czy zapisać zmiany w bazie danych?"), QMessageBox::StandardButton::No | QMessageBox::StandardButton::Cancel | QMessageBox::StandardButton::Yes, QMessageBox::StandardButton::Yes);
     if(button == QMessageBox::Yes)
     {
-        if (!saveOpenEditors()) { event->ignore(); return; }
+        if (!saveOpenEditors() || !savePendingProfileEdits()) { event->ignore(); return; }
         if (!GlobalDatabase::get()->writePacks()) {
             QMessageBox::critical(this, tr("Paczki"), tr("Nie udało się zapisać paczek. Zmiany pozostają w edytorze."));
             event->ignore(); return;
@@ -359,7 +366,7 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
     }
     else if(button == QMessageBox::No)
     {
-        if(!packFilesCaptured || !restorePackFiles()) {
+        if(!packFilesCaptured || !finishProfileWrites(false) || !restorePackFiles()) {
             QMessageBox::critical(this,tr("Paczki"),tr("Nie udało się przywrócić plików paczek. Edytor pozostanie otwarty."));
             event->ignore();return;
         }
@@ -377,6 +384,32 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
 }
 
 void DatabaseEditorWindow::reject(){close();}
+
+bool DatabaseEditorWindow::savePendingProfileEdits()
+{
+    return finishProfileWrites(true);
+}
+
+bool DatabaseEditorWindow::finishProfileWrites(bool save)
+{
+    if(!profileWrites)return true;
+    if(save)profileWrites->retryFailed();
+    if(profileWrites->busy()){
+        QEventLoop wait;
+        QProgressDialog progress(tr("Zapisywanie paczek…"),QString(),0,0,this);
+        progress.setCancelButton(nullptr);
+        progress.setWindowFlag(Qt::WindowCloseButtonHint,false);
+        progress.setWindowModality(Qt::WindowModal);
+        connect(profileWrites,&SimulationV2::ProfilePackWriteQueue::idle,&wait,&QEventLoop::quit);
+        QTimer::singleShot(200,&progress,[&]{if(profileWrites->busy())progress.show();});
+        wait.exec(QEventLoop::ExcludeUserInputEvents);
+        if(profileWrites->busy())return false;
+    }
+    const auto error=profileWrites->error();
+    if(!save || error.isEmpty())return true;
+    QMessageBox::warning(this,tr("Zapis paczek"),error);
+    return false;
+}
 
 bool DatabaseEditorWindow::restorePackFiles()
 {
@@ -709,7 +742,7 @@ bool DatabaseEditorWindow::saveOpenEditors()
     return true;
 }
 
-bool DatabaseEditorWindow::prepareResourceImport(){if(!saveOpenEditors())return false;resetPackEditors();return GlobalDatabase::get()->writePacks()&&GlobalDatabase::get()->writePointsForPlacesPresets();}
+bool DatabaseEditorWindow::prepareResourceImport(){if(!saveOpenEditors() || !savePendingProfileEdits())return false;resetPackEditors();return GlobalDatabase::get()->writePacks()&&GlobalDatabase::get()->writePointsForPlacesPresets();}
 void DatabaseEditorWindow::finishResourceRemoval(const QStringList &removed){
     QSet<QString> deletedIds,deletedPoints;
     for(const auto &key:removed){
