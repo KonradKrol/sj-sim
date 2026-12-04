@@ -27,11 +27,17 @@ QJsonObject emptyPack(const QString &name){return {{"format","sj-sim-hill-pack"}
 bool writeJson(const QString &file,const QJsonObject &pack){QSaveFile out(file);const auto bytes=QJsonDocument(pack).toJson(QJsonDocument::Indented);return bytes.size()<=20*1024*1024 && out.open(QIODevice::WriteOnly) && out.write(bytes)==bytes.size() && out.commit();}
 QString title(const QJsonObject &p){return p["name"].toString().trimmed().isEmpty()?QObject::tr("Nowa skocznia"):p["name"].toString();}
 }
-HillStudioController::HillStudioController(QObject *parent,const QString &root):QObject(parent),m_root(root.isEmpty()?SimulationV2::CatalogPaths::defaults().hills:root){
+HillStudioController::HillStudioController(QObject *parent,const QString &root)
+    : HillStudioController(parent,root,SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,
+        root.isEmpty()?SimulationV2::CatalogPaths::defaults().hills:root).load())
+{}
+
+HillStudioController::HillStudioController(QObject *parent,const QString &root,const SimulationV2::ProfilePackListing &loaded)
+    : QObject(parent),m_root(root.isEmpty()?SimulationV2::CatalogPaths::defaults().hills:root)
+{
     connect(this,&HillStudioController::changed,this,&HillStudioController::perksChanged);
     connect(this,&HillStudioController::changed,this,&HillStudioController::historyChanged);
     connect(this,&HillStudioController::changed,this,&HillStudioController::statusChanged);
-    const auto loaded=SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,m_root).load();
     m_packs=loaded.packs;m_message=loaded.issues.join('\n');
     if(m_packs.isEmpty())m_packs.append(emptyPack(tr("Moje skocznie")));
     if(!currentPack()["profiles"].toArray().isEmpty())m_selected=0;

@@ -6,6 +6,7 @@
 #include "../../athletes/AthleteStudioController.h"
 #include "../../hills/HillStudioController.h"
 #include "../../simulation-v2/SimulationCatalog.h"
+#include "../../simulation-v2/ProfilePackRepository.h"
 #include "ui_DatabaseEditorWindow.h"
 
 #include "../../global/GlobalDatabase.h"
@@ -38,15 +39,100 @@
 #include <QSignalBlocker>
 #include <QFormLayout>
 #include <QStandardPaths>
+#include <QEventLoop>
+#include <QFutureWatcher>
+#include <QProgressDialog>
+#include <QtConcurrentRun>
+#include <type_traits>
 
 namespace
 {
 // Keep detail inputs comfortable to scan on ultrawide displays. The surrounding
 // scroll area still shrinks normally on smaller windows.
 constexpr int editorMaximumWidth = 900;
+
+struct PackPaths {
+    SimulationV2::CatalogPaths catalog=SimulationV2::CatalogPaths::defaults();
+    QString rules=UserDataPaths::path("Packs/Rules");
+    QString points=UserDataPaths::path("Packs/Points");
+};
+
+QStringList packFiles(const PackPaths &locations)
+{
+    QStringList paths;
+    const QDir athletes(locations.catalog.athletes);
+    for(const auto &folder:athletes.entryList(QDir::Dirs|QDir::NoDotAndDotDot|QDir::NoSymLinks)){
+        const QFileInfo file(athletes.filePath(folder+"/pack.json"));
+        if(file.isFile() && !file.isSymLink())paths.append(file.absoluteFilePath());
+    }
+    for(const auto &folder:{locations.catalog.hills,locations.rules,locations.points}){
+        const QDir directory(folder);
+        for(const auto &file:directory.entryList({"*.json"},QDir::Files|QDir::NoSymLinks))
+            paths.append(directory.absoluteFilePath(file));
+    }
+    if(QFileInfo::exists(locations.catalog.selection))paths.append(locations.catalog.selection);
+    return paths;
+}
+
+template<typename Operation>
+auto waitForFiles(QWidget *owner,const QString &description,Operation operation)
+{
+    QFutureWatcher<std::invoke_result_t<Operation>> watcher;
+    QEventLoop wait;
+    QProgressDialog progress(description,QString(),0,0,owner);
+    progress.setCancelButton(nullptr);
+    progress.setWindowFlag(Qt::WindowCloseButtonHint,false);
+    progress.setWindowModality(Qt::WindowModal);
+    QObject::connect(&watcher,&QFutureWatcherBase::finished,&wait,&QEventLoop::quit);
+    QTimer::singleShot(200,&progress,[&]{if(!watcher.isFinished())progress.show();});
+    watcher.setFuture(QtConcurrent::run(std::move(operation)));
+    if(!watcher.isFinished())wait.exec(QEventLoop::ExcludeUserInputEvents);
+    return watcher.result();
+}
+}
+
+struct DatabaseEditorWindow::Preparation {
+    QString athleteRoot,hillRoot;
+    SimulationV2::ProfilePackListing athletes,hills;
+    QMap<QString,QByteArray> files;
+    bool captured=false;
+    static Preparation read(const PackPaths &paths={});
+};
+
+DatabaseEditorWindow::Preparation DatabaseEditorWindow::Preparation::read(const PackPaths &paths)
+{
+    using namespace SimulationV2;
+    Preparation result;
+    result.athleteRoot=paths.catalog.athletes;
+    result.hillRoot=paths.catalog.hills;
+    result.athletes=ProfilePackRepository(ProfilePackKind::Athletes,result.athleteRoot).load();
+    result.hills=ProfilePackRepository(ProfilePackKind::Hills,result.hillRoot).load();
+    for(const auto &path:packFiles(paths)){
+        QFile file(path);
+        if(!file.open(QIODevice::ReadOnly))return result;
+        const auto data=file.readAll();
+        if(file.error()!=QFile::NoError)return result;
+        result.files.insert(path,data);
+    }
+    result.captured=true;
+    return result;
+}
+
+void DatabaseEditorWindow::openModal(QWidget *owner)
+{
+    const PackPaths paths;
+    const auto preparation=waitForFiles(owner,tr("Wczytywanie paczek…"),[paths]{
+        return Preparation::read(paths);
+    });
+    DatabaseEditorWindow editor(preparation);
+    editor.exec();
 }
 
 DatabaseEditorWindow::DatabaseEditorWindow(QWidget *parent) :
+    DatabaseEditorWindow(Preparation::read(),parent)
+{}
+
+DatabaseEditorWindow::DatabaseEditorWindow(const Preparation &preparation,QWidget *parent) :
     QDialog(parent),
     ui(new Ui::DatabaseEditorWindow),
     packChoice(nullptr),
@@ -61,10 +147,11 @@ DatabaseEditorWindow::DatabaseEditorWindow(QWidget *parent) :
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->tabWidget_main->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(new AthleteStudioController(this))));
-    setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(new HillStudioController(this))));
+    setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(new AthleteStudioController(this,preparation.athleteRoot,preparation.athletes))));
+    setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(new HillStudioController(this,preparation.hillRoot,preparation.hills))));
     originalPacks = GlobalDatabase::get()->packState();
-    packFilesCaptured=capturePackFiles();
+    originalPackFiles=preparation.files;
+    packFilesCaptured=preparation.captured;
     tempGlobalJumpers = GlobalDatabase::get()->getGlobalJumpers();
     tempGlobalHills = GlobalDatabase::get()->getGlobalHills();
     tempGlobalCompetitionRules = GlobalDatabase::get()->getGlobalCompetitionsRules();
@@ -287,50 +374,24 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
 
 void DatabaseEditorWindow::reject(){close();}
 
-QStringList DatabaseEditorWindow::packFiles() const
-{
-    QStringList paths;
-    const auto pathsForPacks=SimulationV2::CatalogPaths::defaults();
-    const QDir athletes(pathsForPacks.athletes);
-    for(const auto &folder:athletes.entryList(QDir::Dirs|QDir::NoDotAndDotDot|QDir::NoSymLinks)){
-        const QFileInfo file(athletes.filePath(folder+"/pack.json"));
-        if(file.isFile() && !file.isSymLink())paths.append(file.absoluteFilePath());
-    }
-    for(const auto &folder:{pathsForPacks.hills,UserDataPaths::path("Packs/Rules"),UserDataPaths::path("Packs/Points")}) {
-        const QDir directory(folder);
-        for(const auto &file:directory.entryList({"*.json"},QDir::Files|QDir::NoSymLinks))
-            paths.append(directory.absoluteFilePath(file));
-    }
-    if(QFileInfo::exists(pathsForPacks.selection))paths.append(pathsForPacks.selection);
-
-    return paths;
-}
-
-bool DatabaseEditorWindow::capturePackFiles()
-{
-    for(const auto &path:packFiles()) {
-        QFile file(path);if(!file.open(QIODevice::ReadOnly))return false;
-        const auto data=file.readAll();if(file.error()!=QFile::NoError)return false;
-        originalPackFiles.insert(path,data);
-    }
-    return true;
-}
-
 bool DatabaseEditorWindow::restorePackFiles()
 {
-    for(auto it=originalPackFiles.cbegin();it!=originalPackFiles.cend();++it) {
-        QFile existing(it.key());
-        if(existing.open(QIODevice::ReadOnly) && existing.size()==it.value().size()){
-            const auto bytes=existing.readAll();
-            if(existing.error()==QFile::NoError && bytes==it.value())continue;
+    const PackPaths paths;
+    return waitForFiles(this,tr("Przywracanie paczek…"),[paths,originals=originalPackFiles]{
+        for(auto it=originals.cbegin();it!=originals.cend();++it) {
+            QFile existing(it.key());
+            if(existing.open(QIODevice::ReadOnly) && existing.size()==it.value().size()){
+                const auto bytes=existing.readAll();
+                if(existing.error()==QFile::NoError && bytes==it.value())continue;
+            }
+            existing.close();
+            if(!QDir().mkpath(QFileInfo(it.key()).absolutePath()))return false;
+            QSaveFile file(it.key());
+            if(!file.open(QIODevice::WriteOnly) || file.write(it.value())!=it.value().size() || !file.commit())return false;
         }
-        existing.close();
-        if(!QDir().mkpath(QFileInfo(it.key()).absolutePath()))return false;
-        QSaveFile file(it.key());
-        if(!file.open(QIODevice::WriteOnly) || file.write(it.value())!=it.value().size() || !file.commit())return false;
-    }
-    for(const auto &path:packFiles())if(!originalPackFiles.contains(path) && !QFile::remove(path))return false;
-    return true;
+        for(const auto &path:packFiles(paths))if(!originals.contains(path) && !QFile::remove(path))return false;
+        return true;
+    });
 }
 
 void DatabaseEditorWindow::onJumpersListViewDoubleClicked(const QModelIndex &index)

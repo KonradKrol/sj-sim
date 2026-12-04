@@ -23,6 +23,8 @@
 #include <QMessageBox>
 #include <QRegularExpression>
 #include <QWidget>
+#include <QFutureWatcher>
+#include <QtConcurrentRun>
 #include <cmath>
 #include <algorithm>
 
@@ -40,6 +42,11 @@ bool insidePack(const QString &file,const QString &folder){
 #endif
 }
 QString photoReference(const QJsonObject &profile){const auto path=profile["photoPath"].toString();return path.isEmpty()?profile["portrait"].toString():path;}
+QString availablePhoto(const QString &path,const QString &directory)
+{
+    if(path.isEmpty() || !QFileInfo(path).isFile() || !insidePack(path,directory))return {};
+    return QUrl::fromLocalFile(path).toString();
+}
 int missingPhotos(const QJsonObject &pack,const QString &folder) {
     QSet<QString> missing;
     for(const auto &entry:pack["profiles"].toArray()) {
@@ -61,22 +68,36 @@ bool copyReferencedPhotos(const QJsonObject &pack,const QString &source,const QS
 }
 
 }
-AthleteStudioController::AthleteStudioController(QObject *parent,const QString &root):QObject(parent),m_root(root.isEmpty()?SimulationV2::CatalogPaths::defaults().athletes:root){
+AthleteStudioController::AthleteStudioController(QObject *parent,const QString &root)
+    : AthleteStudioController(parent,root,SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Athletes,
+        root.isEmpty()?SimulationV2::CatalogPaths::defaults().athletes:root).load(),false)
+{}
+
+AthleteStudioController::AthleteStudioController(QObject *parent,const QString &root,
+    const SimulationV2::ProfilePackListing &loaded,bool resolvePhotosInBackground)
+    : QObject(parent),m_root(root.isEmpty()?SimulationV2::CatalogPaths::defaults().athletes:root)
+{
     connect(this,&AthleteStudioController::changed,this,&AthleteStudioController::perksChanged);
     connect(this,&AthleteStudioController::changed,this,&AthleteStudioController::historyChanged);
     connect(this,&AthleteStudioController::changed,this,&AthleteStudioController::statusChanged);
-    const auto loaded=SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Athletes,m_root).load();
     m_packs=loaded.packs;m_message=loaded.issues.join('\n');
     if(m_packs.isEmpty())m_packs.append(emptyPack(tr("Moi skoczkowie")));
     if(!currentPack()["profiles"].toArray().isEmpty())m_selected=0;
-    m_lastPhoto=photoUrl();
+    if(resolvePhotosInBackground){
+        m_photoWatcher=new QFutureWatcher<QString>(this);
+        connect(m_photoWatcher,&QFutureWatcherBase::finished,this,[this]{
+            const auto checked=m_photoInFlight;
+            m_photoInFlight.clear();
+            if(checked!=m_photoRequested){refreshPhoto(true);return;}
+            const auto photo=m_photoWatcher->result();
+            if(photo==m_lastPhoto)return;
+            m_lastPhoto=photo;
+            notifyChanged();
+        });
+        refreshPhoto(false);
+    }else m_lastPhoto=photoUrl();
     auto *photoWatch=new QTimer(this);photoWatch->setInterval(1000);
-    connect(photoWatch,&QTimer::timeout,this,[this]{
-        const auto photo=photoUrl();
-        if(photo==m_lastPhoto)return;
-        m_lastPhoto=photo;
-        notifyChanged();
-    });
+    connect(photoWatch,&QTimer::timeout,this,[this]{refreshPhoto(true);});
     photoWatch->start();
 }
 QString AthleteStudioController::directory(const QJsonObject &pack)const{return m_root+"/"+pack["id"].toString();}
@@ -137,16 +158,37 @@ QString AthleteStudioController::resolvedPhotoPath() const {
     const auto relative=photoReference(entries[m_selected].toObject());return relative.isEmpty()?QString():QDir(packDirectory()).absoluteFilePath(relative);
 }
 QString AthleteStudioController::photoUrl() const {
+    return availablePhoto(resolvedPhotoPath(),packDirectory());
+}
+void AthleteStudioController::refreshPhoto(bool periodic)
+{
+    if(!m_photoWatcher){
+        const auto photo=photoUrl();
+        if(photo==m_lastPhoto)return;
+        m_lastPhoto=photo;
+        notifyChanged();
+        return;
+    }
+
     const auto path=resolvedPhotoPath();
-    if(path.isEmpty() || !QFileInfo(path).isFile() || !insidePack(path,packDirectory()))return {};
-    return QUrl::fromLocalFile(path).toString();
+    if(path==m_photoRequested && !periodic)return;
+    if(path!=m_photoRequested){
+        m_photoRequested=path;
+        m_lastPhoto.clear();
+    }
+    if(path.isEmpty() || !m_photoInFlight.isEmpty())return;
+
+    m_photoInFlight=path;
+    m_photoWatcher->setFuture(QtConcurrent::run([path,directory=packDirectory()]{
+        return availablePhoto(path,directory);
+    }));
 }
 QVariantMap AthleteStudioController::profile()const {
     if(m_profileView)return *m_profileView;
     const auto entries=currentPack()["profiles"].toArray();if(m_selected<0 || m_selected>=entries.size())return {};
     const auto object=entries[m_selected].toObject();auto p=object.toVariantMap();p["label"]=title(object);
     p["flag"]=AppPaths::flagUrl(p["country"].toString());
-    const auto photo=photoUrl();m_lastPhoto=photo;
+    const auto photo=m_photoWatcher?m_lastPhoto:photoUrl();m_lastPhoto=photo;
     if(p["photoPath"].toString().isEmpty() && !object["portrait"].toString().isEmpty())p["photoPath"]=object["portrait"].toString();
     p["photo"]=photo;p["photoAvailable"]=!photo.isEmpty();m_profileView=std::move(p);return *m_profileView;
 }
@@ -237,6 +279,7 @@ void AthleteStudioController::importPack(){const auto file=QFileDialog::getOpenF
 
 void AthleteStudioController::notifyChanged(Refresh refresh)
 {
+    if(m_photoWatcher)refreshPhoto(false);
     m_profileView.reset();
     if(refresh>=Refresh::List)m_listView.reset();
     m_pendingRefresh=std::max(m_pendingRefresh,refresh);

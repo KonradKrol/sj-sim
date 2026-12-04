@@ -145,11 +145,7 @@ void MainWindow::on_pushButton_singleCompetition_clicked()
 
 void MainWindow::on_pushButton_databaseEdit_clicked()
 {
-    DatabaseEditorWindow databaseEditor;
-    databaseEditor.setModal(true);
-    if(databaseEditor.exec() == QDialog::Accepted)
-    {
-    }
+    DatabaseEditorWindow::openModal(this);
 }
 
 
