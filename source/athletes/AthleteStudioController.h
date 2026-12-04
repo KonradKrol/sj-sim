@@ -7,6 +7,9 @@
 #include <QJsonArray>
 #include <optional>
 
+namespace SimulationV2 { struct ProfilePackListing; }
+template<typename T> class QFutureWatcher;
+
 class AthleteStudioController : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList packs READ packs NOTIFY packsChanged)
@@ -25,6 +28,8 @@ class AthleteStudioController : public QObject {
     enum class Refresh { Perks, Profile, List, Packs };
     QString m_root,m_message;
     mutable QString m_lastPhoto;
+    QString m_photoRequested,m_photoInFlight;
+    QFutureWatcher<QString> *m_photoWatcher=nullptr;
     mutable std::optional<QVariantMap> m_profileView;
     mutable std::optional<QVariantList> m_listView;
     mutable QVariantList m_countryOptions;
@@ -42,8 +47,11 @@ class AthleteStudioController : public QObject {
     bool readPack(const QString &file,QJsonObject &pack,QString &error) const;
     QString resolvedPhotoPath() const;
     QString photoUrl() const;
+    void refreshPhoto(bool periodic);
 public:
     explicit AthleteStudioController(QObject *parent=nullptr,const QString &root={});
+    AthleteStudioController(QObject *parent,const QString &root,const SimulationV2::ProfilePackListing &loaded,
+                            bool resolvePhotosInBackground=true);
     QVariantList packs() const;
     QVariantList profiles() const;
     QVariantMap profile() const;
