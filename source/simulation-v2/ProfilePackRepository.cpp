@@ -9,6 +9,7 @@
 #include "../global/JsonImportError.h"
 #include <QLockFile>
 #include <QSaveFile>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QUuid>
@@ -53,7 +54,20 @@ bool ProfilePackRepository::validateEnvelope(const QJsonObject &pack,QString &er
 bool ProfilePackRepository::validate(const QJsonObject &pack,QString &error) const
 {
     if(!validateEnvelope(pack,error))return false;
-    DataPack parsed;return DataPack::fromJson(pack,parsed,error);
+    if(kind==ProfilePackKind::Hills){
+        DataPack parsed;
+        return DataPack::fromJson(pack,parsed,error);
+    }
+    QSet<QString> ids;
+    for(const auto &entry:pack["profiles"].toArray()){
+        if(!entry.isObject()){error=QObject::tr("Nieprawidłowy profil w paczce.");return false;}
+        AthleteProfile profile;
+        if(!AthleteProfile::fromJson(entry.toObject(),profile,error))return false;
+        if(ids.contains(profile.id)){error=QObject::tr("Powtórzony identyfikator profilu w paczce.");return false;}
+        ids.insert(profile.id);
+    }
+    error.clear();
+    return true;
 }
 
 QString ProfilePackRepository::packDirectory(const QJsonObject &pack) const
