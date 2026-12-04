@@ -36,14 +36,21 @@ ColumnLayout {
             if(query.length){query="";return}
         }
         var needle=query.toLocaleLowerCase()
-        var next=backend.profiles.filter(function(p){return typeof p.hs === "number" && isFinite(p.hs) && (!needle || (p.label+" "+p.country).toLocaleLowerCase().indexOf(needle)>=0)})
+        var next=backend.profiles.filter(function(p){return typeof p.hs === "number" && isFinite(p.hs) && (!needle || (p.label+" "+p.country).toLocaleLowerCase().indexOf(needle)>=0)}).map(function(p){
+            return {profileId:p.id,profileIndex:p.index,label:p.label,country:p.country,flag:p.flag,hs:p.hs}
+        })
         var prefix=0,suffix=0
-        while(prefix<entries.count && prefix<next.length && entries.get(prefix).profileId===next[prefix].id)++prefix
-        while(suffix<entries.count-prefix && suffix<next.length-prefix && entries.get(entries.count-1-suffix).profileId===next[next.length-1-suffix].id)++suffix
+        while(prefix<entries.count && prefix<next.length && entries.get(prefix).profileId===next[prefix].profileId)++prefix
+        while(suffix<entries.count-prefix && suffix<next.length-prefix && entries.get(entries.count-1-suffix).profileId===next[next.length-1-suffix].profileId)++suffix
         if(entries.count-prefix-suffix)entries.remove(prefix,entries.count-prefix-suffix)
-        for(var i=prefix;i<next.length-suffix;++i)entries.insert(i,{profileId:next[i].id,profileIndex:next[i].index,label:next[i].label,country:next[i].country,flag:next[i].flag,hs:next[i].hs})
+        if(!suffix && prefix<next.length)entries.append(next.slice(prefix))
+        else for(var i=prefix;i<next.length-suffix;++i)entries.insert(i,next[i])
         var indices=[]
-        for(var r=0;r<next.length;++r){var old=entries.get(r), value=next[r];if(old.profileIndex!==value.index || old.label!==value.label || old.country!==value.country || old.flag!==value.flag || old.hs!==value.hs)entries.set(r,{profileId:value.id,profileIndex:value.index,label:value.label,country:value.country,flag:value.flag,hs:value.hs});indices[value.index]=r}
+        for(var r=0;r<next.length;++r){
+            var old=entries.get(r), value=next[r]
+            if(old.profileIndex!==value.profileIndex || old.label!==value.label || old.country!==value.country || old.flag!==value.flag || old.hs!==value.hs)entries.set(r,value)
+            indices[value.profileIndex]=r
+        }
         visibleIndices=indices
         syncSelection()
     }
@@ -87,6 +94,7 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
         clip: true; boundsBehavior: Flickable.StopAtBounds; activeFocusOnTab: true
         model: entries
+        reuseItems: reorderTarget<0
         ScrollBar.vertical: ScrollBar {}
         Accessible.role: Accessible.List; Accessible.name: qsTr("Skocznie")
         keyNavigationEnabled: false
@@ -110,7 +118,7 @@ ColumnLayout {
             background: Rectangle { color: row.checked?Theme.selection:row.hovered?Theme.raised:Theme.surface; radius: Theme.dp(5); border.width: row.activeFocus?2:0; border.color: Theme.accent; Behavior on color { ColorAnimation { duration: Theme.motion } } }
             contentItem: RowLayout {
                 spacing: Theme.dp(7)
-                Image { objectName: "hillListFlag-"+row.profileIndex; source: row.flag; sourceSize.width: 48; sourceSize.height: 32; Layout.preferredWidth: Theme.dp(24); Layout.preferredHeight: Theme.dp(16); fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
+                Image { objectName: "hillListFlag-"+row.profileIndex; source: row.flag; asynchronous: true; sourceSize.width: 48; sourceSize.height: 32; Layout.preferredWidth: Theme.dp(24); Layout.preferredHeight: Theme.dp(16); fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
                 Label { text: row.label; Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight; color: Theme.ink; font.pointSize: Theme.body }
                 Label { objectName: "hillListHs-"+row.profileIndex; text: "HS"+row.hs; color: Theme.muted; font.family: Theme.mono; font.pointSize: Theme.caption }
             }

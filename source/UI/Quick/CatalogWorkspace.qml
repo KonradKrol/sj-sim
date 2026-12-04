@@ -57,13 +57,17 @@ ColumnLayout {
     }
     spacing: Theme.compact ? 4 : 8
     Loader {
-        visible: active
-        active: catalog.studioActive
+        visible: catalog.studioActive && !catalog.hasHillStudio
+        active: !!catalog.athleteBackend
         Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; Layout.minimumWidth: 0
-        sourceComponent: catalog.hasHillStudio ? hillStudio : athleteStudio
+        sourceComponent: Component { AthleteStudio { backend: catalog.athleteBackend } }
     }
-    Component { id: hillStudio; HillStudio { backend: catalog.hillBackend } }
-    Component { id: athleteStudio; AthleteStudio { backend: catalog.athleteBackend } }
+    Loader {
+        visible: catalog.hasHillStudio
+        active: !!catalog.hillBackend
+        Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; Layout.minimumWidth: 0
+        sourceComponent: Component { HillStudio { backend: catalog.hillBackend } }
+    }
     SeasonRosterChoice { visible: !!catalog.fields.rosterBackend; backend: catalog.fields.rosterBackend || null; controlName: "seasonActiveRosterCatalog"; Layout.fillWidth: true; Layout.maximumWidth: Theme.dp(560) }
     Loader {
         visible: active

@@ -32,6 +32,21 @@ static void athleteLibraryRegressions(QQuickWidget *view,AthleteStudioController
     auto *search=item(view->rootObject(),"athleteListSearch");search->forceActiveFocus();QTest::keyClicks(view,"Test35");QTest::qWait(40);check(rows->property("count").toInt()==1,"athlete list filters names");clickControl(view,"athleteListRow-35");check(backend->selectedIndex()==35,"filtered row selects original profile index");
     library->setProperty("query","NOR");QTest::qWait(30);check(rows->property("count").toInt()==1,"athlete list filters countries");clickControl(view,"athleteListRow-40");check(backend->selectedIndex()==40,"country result selects the correct athlete");library->setProperty("query","");QTest::qWait(50);
     rows->setProperty("contentY",350);QTest::qWait(30);const auto scroll=rows->property("contentY").toReal();backend->setValue("overall",88);QTest::qWait(50);check(qAbs(rows->property("contentY").toReal()-scroll)<1,"editing a profile preserves list scroll");
+    library->setProperty("query","Test");QTest::qWait(30);
+    rows->setProperty("contentY",350);QTest::qWait(30);
+    const auto tabScroll=rows->property("contentY").toReal();
+    const QPointer<QQuickItem> savedRows(rows);
+    auto *context=qmlContext(view->rootObject());
+    auto *bridge=context?context->contextProperty("ui").value<QuickBridge *>():nullptr;
+    check(bridge,"database tabs have a view bridge");
+    const int tabs=bridge->root()->values().value("id").toInt();
+    bridge->edit(tabs,1);QTest::qWait(80);
+    auto *hillStudio=item(view->rootObject(),"hillStudio");
+    check(hillStudio && hillStudio->isVisible() && savedRows && !savedRows->isVisible(),"switching to hills hides the athlete list without rebuilding it");
+    bridge->edit(tabs,0);QTest::qWait(80);
+    check(savedRows && savedRows->isVisible() && library->property("query")=="Test" && qAbs(savedRows->property("contentY").toReal()-tabScroll)<1,
+          "returning to athletes preserves list identity, search and scroll position");
+    library->setProperty("query","");QTest::qWait(30);
     clickControl(view,"athleteRemove");QTest::qWait(30);check(rows->property("count").toInt()==40 && backend->selectedIndex()==39,"deleting selected athlete synchronizes list selection");clickControl(view,"athleteUndo");QTest::qWait(30);check(rows->property("count").toInt()==41 && backend->selectedIndex()==40,"undo restores removed athlete and selection");rows->forceActiveFocus();QTest::keyClick(view,Qt::Key_Delete);QTest::qWait(30);check(rows->property("count").toInt()==40,"Delete removes the selected athlete directly from the library");backend->undo();QTest::qWait(30);
     rows->forceActiveFocus();QTest::keyClick(view,Qt::Key_Home);QTest::qWait(30);check(backend->selectedIndex()==0,"Home selects first athlete");QTest::keyClick(view,Qt::Key_Down);QTest::qWait(30);check(backend->selectedIndex()==1,"arrow keys select neighboring athletes");
     for(int n=40;n>0;--n){backend->select(n);backend->remove();}backend->select(0);

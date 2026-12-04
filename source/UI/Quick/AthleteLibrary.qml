@@ -54,7 +54,8 @@ Control {
         while(suffix<entries.count-prefix && suffix<next.length-prefix && entries.get(entries.count-1-suffix).profileId===next[next.length-1-suffix].profileId)++suffix
         var removeCount=entries.count-prefix-suffix
         if(removeCount)entries.remove(prefix,removeCount)
-        for(var n=prefix;n<next.length-suffix;++n)entries.insert(n,next[n])
+        if(!suffix && prefix<next.length)entries.append(next.slice(prefix))
+        else for(var n=prefix;n<next.length-suffix;++n)entries.insert(n,next[n])
         for(var r=0;r<next.length;++r){
             var old=entries.get(r), value=next[r]
             if(old.profileIndex!==value.profileIndex || old.label!==value.label || old.country!==value.country || old.flag!==value.flag || old.overall!==value.overall)entries.set(r,value)
@@ -175,7 +176,7 @@ Control {
                 }
                 contentItem: RowLayout {
                     spacing: Theme.dp(8)
-                    Image { source: row.flag; sourceSize.width: 32; sourceSize.height: 24; Layout.preferredWidth: Theme.dp(26); Layout.preferredHeight: Theme.dp(19); fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
+                    Image { source: row.flag; asynchronous: true; sourceSize.width: 32; sourceSize.height: 24; Layout.preferredWidth: Theme.dp(26); Layout.preferredHeight: Theme.dp(19); fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
                     Label { text: row.label; Layout.fillWidth: true; Layout.minimumWidth: 0; elide: Text.ElideRight; color: Theme.ink; font.family: Theme.bodyFamily; font.pointSize: Theme.body }
                     Label { text: row.overall; color: Theme.muted; font.family: Theme.mono; font.pointSize: Theme.caption }
                     Item {
