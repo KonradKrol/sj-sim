@@ -725,13 +725,19 @@ QString GlobalDatabase::addPack(DataPack pack)
     return pack.id;
 }
 
-QJsonObject GlobalDatabase::packsSnapshot()
+GlobalDatabase::PackState GlobalDatabase::packState()
 {
     ensurePacks();
     syncActivePacks();
+    return {packs,{activePackIds[0],activePackIds[1],activePackIds[2]}};
+}
+
+QJsonObject GlobalDatabase::packsSnapshot()
+{
+    const auto state=packState();
     QJsonArray list, active;
-    for (const auto &p : packs) list.append(p.toJson());
-    for (const auto &id : activePackIds) active.append(id);
+    for (const auto &p : state.packs) list.append(p.toJson());
+    for (const auto &id : state.active) active.append(id);
     return QJsonObject{{"version", 1}, {"packs", list}, {"active", active}};
 }
 
@@ -755,17 +761,22 @@ bool GlobalDatabase::restorePacks(const QJsonObject &o, QString &error)
         bool hasKind=false;for(const auto &pack:loaded)if(int(pack.kind)==kind)hasKind=true;
         if (!found && (hasKind || !active[kind].toString().isEmpty())) { error = QObject::tr("Brak aktywnej paczki."); return false; }
     }
-    packs = loaded;
+    restorePackState({loaded,{active[0].toString(),active[1].toString(),active[2].toString()}});
+    error.clear();
+    return true;
+}
+
+void GlobalDatabase::restorePackState(const PackState &state)
+{
+    packs = state.packs;
     globalJumpers.clear();globalHills.clear();globalCompetitionsRules.clear();
     // Assign directly: switching here would copy the old working vectors over loaded packs.
-    for (int i = 0; i < 3; ++i) activePackIds[i] = active[i].toString();
+    for (int i = 0; i < 3; ++i) activePackIds[i] = state.active[i];
     for (const auto &p : packs) if (p.id == activePackIds[int(p.kind)]) {
         if (p.kind == DataPack::Jumpers) globalJumpers = p.jumpers;
         else if (p.kind == DataPack::Hills) globalHills = p.hills;
         else { globalCompetitionsRules = p.rules; }
     }
-    error.clear();
-    return true;
 }
 
 bool GlobalDatabase::loadPacks()

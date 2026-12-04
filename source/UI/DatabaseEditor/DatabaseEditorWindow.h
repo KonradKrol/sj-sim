@@ -8,6 +8,7 @@
 #include <QJsonObject>
 #include <QMap>
 #include <QStringList>
+#include "../../global/GlobalDatabase.h"
 class QComboBox;
 class QLineEdit;
 class QSpinBox;
@@ -71,7 +72,7 @@ private slots:
     void on_pushButton_sortByCountries_clicked();
 
 private:
-    QJsonObject originalPacks;
+    GlobalDatabase::PackState originalPacks;
     QMap<QString,QByteArray> originalPackFiles;
     bool packFilesCaptured=false;
     QStringList packFiles() const;

@@ -2,6 +2,7 @@
 #include <QTemporaryDir>
 #include <QSettings>
 #include <QFile>
+#include <QFileInfo>
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -26,6 +27,7 @@ int main(int argc,char **argv){
     QSettings::setDefaultFormat(QSettings::IniFormat);QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path()+"/settings");
     app.setProperty("sjSimDataRoot",temp.path()+"/library");app.setProperty("sjSimDefaultsRoot",QString(argv[1])+"/data/defaults");QString error;check(UserDataPaths::initialize(error),error);
     auto *db=GlobalDatabase::get();check(db->loadFromJson(),"load defaults");
+    const auto athleteCount=db->getGlobalJumpers().size();
     const auto originalId=db->activePackId(DataPack::Jumpers);const auto folder=UserDataPaths::path("Packs/Athletes");const auto originalFile=folder+"/"+originalId+"/pack.json";const auto original=read(originalFile);
     const auto cloneId=QUuid::createUuid().toString(QUuid::WithoutBraces);auto clone=QJsonDocument::fromJson(original).object();clone["id"]=cloneId;clone["name"]="Delete me";QDir().mkpath(folder+"/"+cloneId);write(folder+"/"+cloneId+"/pack.json",QJsonDocument(clone).toJson());check(db->loadPacks(),"load second pack");
     const auto restoreBundle=temp.path()+"/restore.sjsim-pack";
@@ -33,10 +35,13 @@ int main(int argc,char **argv){
     MainWindow main;
     {
         DatabaseEditorWindow editor(&main);auto altered=QJsonDocument::fromJson(original).object();altered["name"]="Unsaved rename";write(originalFile,QJsonDocument(altered).toJson());
+        const auto packAttachment=QFileInfo(originalFile).dir().filePath("notes.json");
+        write(packAttachment,"{\"notes\":\"not managed by the editor\"}");
         ResourceLibraryWindow library(&editor);library.toggle("Athletes/"+cloneId);answer(QMessageBox::Yes);library.removeSelected();
         check(!QFile::exists(folder+"/"+cloneId+"/pack.json") && library.selectedCount()==0,"delete works while the database editor is open");
         answer(QMessageBox::No);check(editor.close(),"discard closes editor");
         check(!QFile::exists(folder+"/"+cloneId+"/pack.json"),"discard never resurrects removed pack");check(read(originalFile)==original,"discard still restores unrelated unsaved changes");
+        check(QFile::exists(packAttachment),"discard leaves files outside the pack manifest alone");
     }
     {
         DatabaseEditorWindow editor(&main);ResourceLibraryWindow library(&editor);library.toggle("Athletes/"+originalId);library.toggle("Hills/"+db->activePackId(DataPack::Hills)+".json");library.toggle("Rules/"+db->activePackId(DataPack::Rules)+".json");answer(QMessageBox::Yes);library.removeSelected();
@@ -45,9 +50,9 @@ int main(int argc,char **argv){
     }
     {
         DatabaseEditorWindow editor(&main);ResourceLibraryWindow library(&editor);
-        check(library.importFile(restoreBundle),library.message());check(db->getGlobalJumpers().size()==83,"pack can be imported into the empty library");
+        check(library.importFile(restoreBundle),library.message());check(db->getGlobalJumpers().size()==athleteCount,"pack can be imported into the empty library");
         answer(QMessageBox::No);check(editor.close(),"discard after import into an empty category closes safely");
-        check(db->loadPacks() && db->getGlobalJumpers().size()==83,"discard never removes a newly imported pack from an empty category");
+        check(db->loadPacks() && db->getGlobalJumpers().size()==athleteCount,"discard never removes a newly imported pack from an empty category");
     }
     qInfo()<<"PASS deletion with open editor, independent discard, last-pack removal and empty-library reload";
 }
