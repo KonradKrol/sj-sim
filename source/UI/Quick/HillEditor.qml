@@ -9,13 +9,18 @@ ScrollView {
     property var backend
     readonly property var profile: backend.profile
     readonly property var countryOptions: backend.countries.map(function(country){return country})
-    contentWidth: availableWidth; clip: true
+    contentWidth: availableWidth; contentHeight: frame.height; clip: true
     HillPerkCatalog { id: perks }
-    Control {
+    Item {
+        id: frame
+        readonly property real inset: Theme.dp(10)
         width: editor.availableWidth
-        padding: Theme.dp(10)
-        background: Rectangle { color: Theme.background }
-        contentItem: ColumnLayout {
+        height: form.implicitHeight+2*inset
+        Rectangle { anchors.fill: parent; color: Theme.background }
+        ColumnLayout {
+            id: form
+            x: frame.inset; y: frame.inset
+            width: Math.max(0,frame.width-2*frame.inset)
             spacing: Theme.dp(10)
             RowLayout {
                 Layout.fillWidth: true
