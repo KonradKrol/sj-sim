@@ -19,6 +19,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <algorithm>
+#include <utility>
 
 namespace {
 QString uuid(){return QUuid::createUuid().toString(QUuid::WithoutBraces);}
@@ -39,7 +40,7 @@ QJsonObject HillStudioController::currentPack()const{return m_packs.value(m_pack
 QString HillStudioController::packName()const{return currentPack()["name"].toString();}
 QVariantList HillStudioController::selectedPerks()const {const auto entries=currentPack()["profiles"].toArray();return m_selected>=0 && m_selected<entries.size()?entries[m_selected].toObject()["perks"].toArray().toVariantList():QVariantList();}
 double HillStudioController::realHs()const {const auto entries=currentPack()["profiles"].toArray();HillProfile hill;QString error;return m_selected>=0 && m_selected<entries.size() && HillProfile::fromJson(entries[m_selected].toObject(),hill,error)?hill.realHs():0;}
-void HillStudioController::status(const QString &value){m_message=value;notifyChanged();}
+void HillStudioController::status(const QString &value){m_message=value;notifyChanged(false);}
 bool HillStudioController::validatePack(const QJsonObject &pack,QString &error)const{
     return SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,m_root).validate(pack,error);
 }
@@ -49,17 +50,55 @@ bool HillStudioController::persist(const QJsonObject &pack,QString &error,bool v
 bool HillStudioController::commit(const QJsonObject &pack,int selection,const QString &message,bool perksOnly){
     if(pack==currentPack()){m_selected=selection;return true;}
     QString error;if(!persist(pack,error,!perksOnly)){status(error);return false;}
-    m_undo.append(QJsonObject{{"pack",currentPack()},{"selection",m_selected}});if(m_undo.size()>100)m_undo.removeFirst();m_redo.clear();m_packs[m_pack]=pack;m_selected=selection;m_message=message.isEmpty()?tr("Zapisano"):message;if(perksOnly){emit perksChanged();emit historyChanged();emit statusChanged();}else notifyChanged();return true;
+    m_undo.append(QJsonObject{{"pack",currentPack()},{"selection",m_selected}});if(m_undo.size()>100)m_undo.removeFirst();m_redo.clear();m_packs[m_pack]=pack;m_selected=selection;m_message=message.isEmpty()?tr("Zapisano"):message;if(perksOnly){m_listView.reset();m_profileView.reset();emit perksChanged();emit historyChanged();emit statusChanged();}else notifyChanged();return true;
 }
 QVariantList HillStudioController::packs()const{QVariantList rows;for(const auto &p:m_packs)rows.append(QVariantMap{{"name",p["name"].toString()},{"count",p["profiles"].toArray().size()}});return rows;}
-QVariantList HillStudioController::profiles()const{QVariantList rows;const auto values=currentPack()["profiles"].toArray();for(int i=0;i<values.size();++i){auto p=values[i].toObject().toVariantMap();p["label"]=title(values[i].toObject());p["index"]=i;p["flag"]=AppPaths::flagUrl(p["country"].toString());rows.append(p);}return rows;}
-QVariantMap HillStudioController::profile()const{const auto values=currentPack()["profiles"].toArray();if(m_selected<0 || m_selected>=values.size())return {};auto object=values[m_selected].toObject();auto p=object.toVariantMap();HillProfile hill;QString error;if(!HillProfile::fromJson(object,hill,error))return {};p["tailwindPoints"]=hill.tailwindPoints;p["label"]=title(object);p["realHs"]=hill.realHs();p["takeoffBias"]=hill.takeoffBias();p["windVariability"]=hill.windVariability();p["flag"]=AppPaths::flagUrl(hill.country);return p;}
+QVariantList HillStudioController::profiles()const
+{
+    if(m_listView)return *m_listView;
+    QVariantList rows;
+    QHash<QString,QString> flags;
+    const auto values=currentPack()["profiles"].toArray();
+    rows.reserve(values.size());
+    for(int i=0;i<values.size();++i){
+        const auto object=values[i].toObject();
+        auto profile=object.toVariantMap();
+        const auto country=profile["country"].toString();
+        auto flag=flags.constFind(country);
+        if(flag==flags.cend())flag=flags.insert(country,AppPaths::flagUrl(country));
+        profile["label"]=title(object);
+        profile["index"]=i;
+        profile["flag"]=flag.value();
+        rows.append(profile);
+    }
+    m_listView=std::move(rows);
+    return *m_listView;
+}
+QVariantMap HillStudioController::profile()const
+{
+    if(m_profileView)return *m_profileView;
+    const auto values=currentPack()["profiles"].toArray();
+    if(m_selected<0 || m_selected>=values.size())return {};
+    const auto object=values[m_selected].toObject();
+    HillProfile hill;
+    QString error;
+    if(!HillProfile::fromJson(object,hill,error))return {};
+    auto profile=object.toVariantMap();
+    profile["tailwindPoints"]=hill.tailwindPoints;
+    profile["label"]=title(object);
+    profile["realHs"]=hill.realHs();
+    profile["takeoffBias"]=hill.takeoffBias();
+    profile["windVariability"]=hill.windVariability();
+    profile["flag"]=AppPaths::flagUrl(hill.country);
+    m_profileView=std::move(profile);
+    return *m_profileView;
+}
 QVariantList HillStudioController::countries()const{if(!m_countryOptions.isEmpty())return m_countryOptions;QVariantList rows;QSet<QString> seen;for(const auto &c:GlobalDatabase::get()->getCountries()){const auto code=CountryCodes::toFis(c.getAlpha3());if(code.size()!=3 || seen.contains(code))continue;seen.insert(code);rows.append(QVariantMap{{"code",code},{"name",c.getName()+" · "+code},{"flag",AppPaths::flagUrl(code)}});}m_countryOptions=rows;return m_countryOptions;}
 QVariantList HillStudioController::legacyHills()const{QVariantList rows;const auto &values=GlobalDatabase::get()->getEditableGlobalHills();for(int i=0;i<values.size();++i)rows.append(QVariantMap{{"name",values[i].getName()+" HS"+QString::number(values[i].getHSPoint())},{"index",i}});return rows;}
 void HillStudioController::selectPack(int i){if(i<0 || i>=m_packs.size() || i==m_pack)return;m_pack=i;m_selected=currentPack()["profiles"].toArray().isEmpty()?-1:0;m_undo.clear();m_redo.clear();m_message.clear();notifyChanged();}
 void HillStudioController::createPack(){auto pack=emptyPack(tr("Nowa paczka %1").arg(m_packs.size()+1));QString error;if(!persist(pack,error)){status(error);return;}m_packs.append(pack);m_pack=m_packs.size()-1;m_selected=-1;m_undo.clear();m_redo.clear();m_message.clear();notifyChanged();}
 void HillStudioController::renamePack(const QString &name){auto p=currentPack();p["name"]=name.trimmed();commit(p,m_selected);}
-void HillStudioController::select(int i){if(i<0 || i>=currentPack()["profiles"].toArray().size())return;m_selected=i;m_message.clear();notifyChanged();}
+void HillStudioController::select(int i){if(i<0 || i>=currentPack()["profiles"].toArray().size() || i==m_selected)return;m_selected=i;m_message.clear();notifyChanged(false);}
 void HillStudioController::sortByCountry(){
     auto next=currentPack();const auto entries=next["profiles"].toArray();if(entries.size()<2)return;
     const auto selectedId=m_selected>=0 && m_selected<entries.size()?entries[m_selected].toObject()["id"].toString():QString();
@@ -91,12 +130,21 @@ bool HillStudioController::importFrom(const QString &file){QString error;QJsonOb
 void HillStudioController::exportPack(){const auto file=QFileDialog::getSaveFileName(qobject_cast<QWidget *>(parent()),tr("Udostępnij paczkę"),packName()+".sjsim-pack",tr("Paczka Sj.Sim (*.sjsim-pack)"));if(file.isEmpty())return;QString error;status(ResourceBundle::exportPack(file,currentPack(),{},error)?tr("Zapisano paczkę do udostępnienia."):error);}
 void HillStudioController::importPack(){const auto file=QFileDialog::getOpenFileName(qobject_cast<QWidget *>(parent()),tr("Wczytaj paczkę"),{},tr("Paczka Sj.Sim (*.sjsim-pack)"));if(file.isEmpty())return;QStringList installed;QString error;if(!ResourceLibraryWindow::installPackage(qobject_cast<QWidget *>(parent()),file,installed,error)){status(error);return;}reloadPacks();for(const auto &key:installed)if(key.startsWith("Hills/")){const auto id=QFileInfo(key.section('/',1)).completeBaseName();for(int i=0;i<m_packs.size();++i)if(m_packs[i]["id"]==id){selectPack(i);break;}break;}status(tr("Wczytano paczkę."));}
 
-void HillStudioController::notifyChanged()
+void HillStudioController::notifyChanged(bool rowsChanged)
 {
+    m_profileView.reset();
+    if(rowsChanged){
+        m_listView.reset();
+        m_rowsChanged=true;
+    }
     // Synchronize domain observers now; refresh QML after its input callback.
     if(!m_changePending) {
         m_changePending=true;
-        QTimer::singleShot(0,this,[this]{m_changePending=false;emit uiChanged();});
+        QTimer::singleShot(0,this,[this]{
+            m_changePending=false;
+            if(std::exchange(m_rowsChanged,false))emit profilesChanged();
+            emit uiChanged();
+        });
     }
     emit changed();
 }
