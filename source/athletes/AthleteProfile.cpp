@@ -26,8 +26,10 @@ bool AthleteProfile::fromJson(const QJsonObject &j,AthleteProfile &result,QStrin
     const auto segments=p.photoPath.split('/');
     if(p.photoPath.size()>4096 || p.photoPath.contains(QChar::Null) || p.photoPath.startsWith('/') || p.photoPath.contains(':') || segments.contains("..") || segments.contains("."))
         return fail(QObject::tr("Podaj ścieżkę względną wobec folderu paczki, np. zdjecia/skoczek.jpg."));
-    if(p.name.size()>100 || p.surname.size()>100 || !QRegularExpression("^[A-Z]{3}$").match(p.country).hasMatch())return fail(QObject::tr("Sprawdź imię, nazwisko i trzyliterowy kod kraju."));
-    if(!p.portrait.isEmpty() && !QRegularExpression("^portraits/[a-f0-9]{64}\\.png$").match(p.portrait).hasMatch())return fail(QObject::tr("Nieprawidłowa ścieżka zdjęcia w paczce."));
+    static const QRegularExpression countryCode(QStringLiteral("^[A-Z]{3}$"));
+    static const QRegularExpression portraitPath(QStringLiteral("^portraits/[a-f0-9]{64}\\.png$"));
+    if(p.name.size()>100 || p.surname.size()>100 || !countryCode.match(p.country).hasMatch())return fail(QObject::tr("Sprawdź imię, nazwisko i trzyliterowy kod kraju."));
+    if(!p.portrait.isEmpty() && !portraitPath.match(p.portrait).hasMatch())return fail(QObject::tr("Nieprawidłowa ścieżka zdjęcia w paczce."));
     const auto integer=[&](const char *key,int lo,int hi,int &value){const double n=j[key].toDouble(-1);if(!j[key].isDouble() || !std::isfinite(n) || n!=std::floor(n) || n<lo || n>hi)return false;value=int(n);return true;};
     if(!integer("overall",1,100,p.overall) || !integer("form",1,100,p.form) || !integer("landing",0,4,p.landing) || !integer("birthYear",0,9999,p.birthYear))return fail(QObject::tr("Parametry skoczka są poza zakresem."));
     p.personalBest=j["personalBest"].toDouble(-1);if(!j["personalBest"].isDouble() || !std::isfinite(p.personalBest) || p.personalBest<0 || p.personalBest>1000)return fail(QObject::tr("Rekord musi mieścić się między 0 a 1000 m."));
