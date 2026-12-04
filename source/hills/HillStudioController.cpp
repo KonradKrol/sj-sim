@@ -47,11 +47,24 @@ QString HillStudioController::packName()const{return currentPack()["name"].toStr
 QVariantList HillStudioController::selectedPerks()const {const auto entries=currentPack()["profiles"].toArray();return m_selected>=0 && m_selected<entries.size()?entries[m_selected].toObject()["perks"].toArray().toVariantList():QVariantList();}
 double HillStudioController::realHs()const {const auto entries=currentPack()["profiles"].toArray();HillProfile hill;QString error;return m_selected>=0 && m_selected<entries.size() && HillProfile::fromJson(entries[m_selected].toObject(),hill,error)?hill.realHs():0;}
 void HillStudioController::status(const QString &value){m_message=value;notifyChanged(false);}
+QString HillStudioController::message() const
+{
+    const auto writeError=m_writeQueue?m_writeQueue->error(SimulationV2::ProfilePackKind::Hills):QString();
+    if(!writeError.isEmpty())return writeError;
+    if(m_writeQueue && m_writeQueue->saving(SimulationV2::ProfilePackKind::Hills))return tr("Zapisywanie paczki…");
+    return m_message;
+}
+void HillStudioController::setWriteQueue(SimulationV2::ProfilePackWriteQueue *queue)
+{
+    m_writeQueue=queue;
+    connect(queue,&SimulationV2::ProfilePackWriteQueue::statusChanged,this,&HillStudioController::statusChanged);
+}
 bool HillStudioController::validatePack(const QJsonObject &pack,QString &error)const{
     return SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,m_root).validate(pack,error);
 }
-bool HillStudioController::persist(const QJsonObject &pack,QString &error,bool validate)const{
-    return SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,m_root).save(pack,error,validate);
+bool HillStudioController::persist(const QJsonObject &pack,QString &error,bool validate,bool immediate)const{
+    const SimulationV2::ProfilePackRepository repository(SimulationV2::ProfilePackKind::Hills,m_root);
+    return m_writeQueue && !immediate?m_writeQueue->enqueue(repository,pack,error,validate):repository.save(pack,error,validate);
 }
 bool HillStudioController::commit(const QJsonObject &pack,int selection,const QString &message,bool perksOnly){
     if(pack==currentPack()){m_selected=selection;return true;}
@@ -102,7 +115,7 @@ QVariantMap HillStudioController::profile()const
 QVariantList HillStudioController::countries()const{if(!m_countryOptions.isEmpty())return m_countryOptions;QVariantList rows;QSet<QString> seen;for(const auto &c:GlobalDatabase::get()->getCountries()){const auto code=CountryCodes::toFis(c.getAlpha3());if(code.size()!=3 || seen.contains(code))continue;seen.insert(code);rows.append(QVariantMap{{"code",code},{"name",c.getName()+" · "+code},{"flag",AppPaths::flagUrl(code)}});}m_countryOptions=rows;return m_countryOptions;}
 QVariantList HillStudioController::legacyHills()const{QVariantList rows;const auto &values=GlobalDatabase::get()->getEditableGlobalHills();for(int i=0;i<values.size();++i)rows.append(QVariantMap{{"name",values[i].getName()+" HS"+QString::number(values[i].getHSPoint())},{"index",i}});return rows;}
 void HillStudioController::selectPack(int i){if(i<0 || i>=m_packs.size() || i==m_pack)return;m_pack=i;m_selected=currentPack()["profiles"].toArray().isEmpty()?-1:0;m_undo.clear();m_redo.clear();m_message.clear();notifyChanged();}
-void HillStudioController::createPack(){auto pack=emptyPack(tr("Nowa paczka %1").arg(m_packs.size()+1));QString error;if(!persist(pack,error)){status(error);return;}m_packs.append(pack);m_pack=m_packs.size()-1;m_selected=-1;m_undo.clear();m_redo.clear();m_message.clear();notifyChanged();}
+void HillStudioController::createPack(){auto pack=emptyPack(tr("Nowa paczka %1").arg(m_packs.size()+1));QString error;if(!persist(pack,error,true,true)){status(error);return;}m_packs.append(pack);m_pack=m_packs.size()-1;m_selected=-1;m_undo.clear();m_redo.clear();m_message.clear();notifyChanged();}
 void HillStudioController::renamePack(const QString &name){auto p=currentPack();p["name"]=name.trimmed();commit(p,m_selected);}
 void HillStudioController::select(int i){if(i<0 || i>=currentPack()["profiles"].toArray().size() || i==m_selected)return;m_selected=i;m_message.clear();notifyChanged(false);}
 void HillStudioController::sortByCountry(){
@@ -132,7 +145,7 @@ void HillStudioController::copyLegacy(int index){const auto &values=GlobalDataba
 void HillStudioController::undo(){if(m_undo.isEmpty())return;const auto state=m_undo.last();QString error;if(!persist(state["pack"].toObject(),error)){status(error);return;}m_redo.append(QJsonObject{{"pack",currentPack()},{"selection",m_selected}});m_packs[m_pack]=state["pack"].toObject();m_selected=state["selection"].toInt();m_undo.removeLast();m_message=tr("Cofnięto");notifyChanged();}
 void HillStudioController::redo(){if(m_redo.isEmpty())return;const auto state=m_redo.last();QString error;if(!persist(state["pack"].toObject(),error)){status(error);return;}m_undo.append(QJsonObject{{"pack",currentPack()},{"selection",m_selected}});m_packs[m_pack]=state["pack"].toObject();m_selected=state["selection"].toInt();m_redo.removeLast();m_message=tr("Ponowiono");notifyChanged();}
 bool HillStudioController::exportTo(const QString &file){QString error;if(!validatePack(currentPack(),error) || !writeJson(file,currentPack())){status(tr("Nie udało się wyeksportować paczki."));return false;}status(tr("Wyeksportowano paczkę do %1.").arg(QDir::toNativeSeparators(file)));return true;}
-bool HillStudioController::importFrom(const QString &file){QString error;QJsonObject pack;if(!SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,m_root).read(file,pack,error)){status(error);return false;}pack["id"]=uuid();auto entries=pack["profiles"].toArray();for(int i=0;i<entries.size();++i){auto p=entries[i].toObject();p["id"]=uuid();entries[i]=p;}pack["profiles"]=entries;if(!persist(pack,error)){status(error);return false;}m_packs.append(pack);m_pack=m_packs.size()-1;m_selected=entries.isEmpty()?-1:0;m_undo.clear();m_redo.clear();m_message=tr("Wczytano kopię paczki");notifyChanged();return true;}
+bool HillStudioController::importFrom(const QString &file){QString error;QJsonObject pack;if(!SimulationV2::ProfilePackRepository(SimulationV2::ProfilePackKind::Hills,m_root).read(file,pack,error)){status(error);return false;}pack["id"]=uuid();auto entries=pack["profiles"].toArray();for(int i=0;i<entries.size();++i){auto p=entries[i].toObject();p["id"]=uuid();entries[i]=p;}pack["profiles"]=entries;if(!persist(pack,error,true,true)){status(error);return false;}m_packs.append(pack);m_pack=m_packs.size()-1;m_selected=entries.isEmpty()?-1:0;m_undo.clear();m_redo.clear();m_message=tr("Wczytano kopię paczki");notifyChanged();return true;}
 void HillStudioController::exportPack(){const auto file=QFileDialog::getSaveFileName(qobject_cast<QWidget *>(parent()),tr("Udostępnij paczkę"),packName()+".sjsim-pack",tr("Paczka Sj.Sim (*.sjsim-pack)"));if(file.isEmpty())return;QString error;status(ResourceBundle::exportPack(file,currentPack(),{},error)?tr("Zapisano paczkę do udostępnienia."):error);}
 void HillStudioController::importPack(){const auto file=QFileDialog::getOpenFileName(qobject_cast<QWidget *>(parent()),tr("Wczytaj paczkę"),{},tr("Paczka Sj.Sim (*.sjsim-pack)"));if(file.isEmpty())return;QStringList installed;QString error;if(!ResourceLibraryWindow::installPackage(qobject_cast<QWidget *>(parent()),file,installed,error)){status(error);return;}reloadPacks();for(const auto &key:installed)if(key.startsWith("Hills/")){const auto id=QFileInfo(key.section('/',1)).completeBaseName();for(int i=0;i<m_packs.size();++i)if(m_packs[i]["id"]==id){selectPack(i);break;}break;}status(tr("Wczytano paczkę."));}
 

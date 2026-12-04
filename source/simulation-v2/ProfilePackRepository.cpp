@@ -16,6 +16,7 @@
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QUuid>
+#include <QtConcurrentRun>
 #include <cmath>
 #include <utility>
 
@@ -44,6 +45,19 @@ struct CachedManifest {
 // original bytes only for manifests whose on-disk metadata is unchanged.
 QCache<QString,CachedManifest> recentManifests(32*1024);
 QMutex recentManifestsMutex;
+
+bool writeManifest(const QString &path,const QByteArray &bytes,QString &error)
+{
+    if(!QDir().mkpath(QFileInfo(path).absolutePath())) {error=QObject::tr("Nie można utworzyć folderu paczki.");return false;}
+    QSaveFile file(path);
+    if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){
+        error=QObject::tr("Nie udało się bezpiecznie zapisać paczki.");return false;
+    }
+    const QMutexLocker lock(&recentManifestsMutex);
+    recentManifests.remove(path);
+    error.clear();
+    return true;
+}
 
 bool inside(const QString &path,const QString &directory)
 {
@@ -246,18 +260,103 @@ ProfilePackListing ProfilePackRepository::load(bool includeManifests) const
 
 bool ProfilePackRepository::save(const QJsonObject &pack,QString &error,bool validateProfiles) const
 {
-    if(!validateEnvelope(pack,error) || (validateProfiles && !validate(pack,error)))return false;
+    const auto bytes=prepareWrite(pack,error,validateProfiles);
+    return !bytes.isEmpty() && writeManifest(filePath(pack),bytes,error);
+}
+
+QByteArray ProfilePackRepository::prepareWrite(const QJsonObject &pack,QString &error,bool validateProfiles) const
+{
+    if(!(validateProfiles?validate(pack,error):validateEnvelope(pack,error)))return {};
     const QByteArray bytes=QJsonDocument(pack).toJson(QJsonDocument::Indented);
-    if(bytes.size()>maximumBytes) {error=QObject::tr("Paczka przekracza limit 20 MB.");return false;}
-    if(!QDir().mkpath(packDirectory(pack))) {error=QObject::tr("Nie można utworzyć folderu paczki.");return false;}
-    const auto path=filePath(pack);
-    QSaveFile file(path);
-    if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
-        error=QObject::tr("Nie udało się zapisać paczki. Zmiana nie została zastosowana.");return false;
+    if(bytes.size()>maximumBytes) {error=QObject::tr("Paczka przekracza limit 20 MB.");return {};}
+    error.clear();
+    return bytes;
+}
+
+ProfilePackWriteQueue::ProfilePackWriteQueue(QObject *parent):QObject(parent)
+{
+    statusDelay.setSingleShot(true);
+    statusDelay.setInterval(350);
+    connect(&statusDelay,&QTimer::timeout,this,[this]{showStatus=true;emit statusChanged();});
+    connect(&watcher,&QFutureWatcherBase::finished,this,[this]{
+        const auto write=std::move(*inFlight);
+        const auto error=watcher.result();
+        inFlight.reset();
+        if(!error.isEmpty() && !waiting.contains(write.path)){
+            failures.insert(write.path,{write,tr("Paczka „%1” · %2").arg(write.name,error)});
+            emit statusChanged();
+        }
+        startNext();
+    });
+}
+
+ProfilePackWriteQueue::~ProfilePackWriteQueue()
+{
+    if(inFlight)watcher.waitForFinished();
+    for(const auto &write:waiting){
+        QString error;
+        writeManifest(write.path,write.bytes,error);
     }
-    const QMutexLocker lock(&recentManifestsMutex);
-    recentManifests.remove(path);
-    error.clear();return true;
+}
+
+bool ProfilePackWriteQueue::enqueue(const ProfilePackRepository &repository,const QJsonObject &pack,QString &error,bool validateProfiles)
+{
+    auto bytes=repository.prepareWrite(pack,error,validateProfiles);
+    if(bytes.isEmpty())return false;
+    const auto path=repository.filePath(pack);
+    waiting.insert(path,{repository.kind,path,pack["name"].toString(),std::move(bytes)});
+    if(failures.remove(path) || showStatus)emit statusChanged();
+    startNext();
+    return true;
+}
+
+void ProfilePackWriteQueue::startNext()
+{
+    if(inFlight)return;
+    if(waiting.isEmpty()){
+        statusDelay.stop();
+        if(std::exchange(showStatus,false))emit statusChanged();
+        emit idle();
+        return;
+    }
+    auto next=waiting.begin();
+    inFlight=std::move(next.value());
+    waiting.erase(next);
+    watcher.setFuture(QtConcurrent::run([write=*inFlight]{
+        QString error;
+        writeManifest(write.path,write.bytes,error);
+        return error;
+    }));
+    if(showStatus)emit statusChanged();
+    else if(!statusDelay.isActive())statusDelay.start();
+}
+
+QString ProfilePackWriteQueue::error() const
+{
+    return failures.isEmpty()?QString():failures.first().error;
+}
+
+QString ProfilePackWriteQueue::error(ProfilePackKind kind) const
+{
+    for(const auto &failure:failures)if(failure.write.kind==kind)return failure.error;
+    return {};
+}
+
+bool ProfilePackWriteQueue::saving(ProfilePackKind kind) const
+{
+    if(!showStatus)return false;
+    if(inFlight && inFlight->kind==kind)return true;
+    for(const auto &write:waiting)if(write.kind==kind)return true;
+    return false;
+}
+
+void ProfilePackWriteQueue::retryFailed()
+{
+    if(failures.isEmpty())return;
+    for(auto it=failures.cbegin();it!=failures.cend();++it)waiting.insert(it.key(),it.value().write);
+    failures.clear();
+    emit statusChanged();
+    startNext();
 }
 
 bool ProfilePackRepository::migrate(const DataPack &source,double maximumSkills,const QString &photoRoot,

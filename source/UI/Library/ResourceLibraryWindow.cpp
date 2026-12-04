@@ -60,6 +60,11 @@ void ResourceLibraryWindow::removeSelected(){
     refresh();if(!removed.isEmpty())emit libraryChanged();
 }
 void ResourceLibraryWindow::exportSelected(){
+    for(auto *widget:QApplication::allWidgets())if(widget->inherits("DatabaseEditorWindow")){
+        bool ready=false;
+        QMetaObject::invokeMethod(widget,"savePendingProfileEdits",Qt::DirectConnection,Q_RETURN_ARG(bool,ready));
+        if(!ready)return;
+    }
     const auto file=QFileDialog::getSaveFileName(this,tr("Udostępnij zasoby"),"SjSim.sjsim-pack",tr("Paczka Sj.Sim (*.sjsim-pack)"));if(file.isEmpty())return;
     QString error;if(ResourceBundle::exportSelection(file,m_selected.values(),error))m_message=tr("Zapisano paczkę ze zdjęciami i zależnościami kalendarzy.");else m_message=error;emit changed();
 }
