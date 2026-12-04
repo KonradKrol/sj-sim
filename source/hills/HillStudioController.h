@@ -4,11 +4,12 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QVector>
+#include <optional>
 
 class HillStudioController : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList packs READ packs NOTIFY uiChanged)
-    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY uiChanged)
+    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY profilesChanged)
     Q_PROPERTY(QVariantMap profile READ profile NOTIFY uiChanged)
     Q_PROPERTY(QVariantList selectedPerks READ selectedPerks NOTIFY perksChanged)
     Q_PROPERTY(double realHs READ realHs NOTIFY perksChanged)
@@ -22,10 +23,13 @@ class HillStudioController : public QObject {
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
     QString m_root,m_message;
     mutable QVariantList m_countryOptions;
+    mutable std::optional<QVariantList> m_listView;
+    mutable std::optional<QVariantMap> m_profileView;
     QVector<QJsonObject> m_packs,m_undo,m_redo;
     int m_pack=0,m_selected=-1;
     bool m_changePending=false;
-    void notifyChanged();
+    bool m_rowsChanged=false;
+    void notifyChanged(bool rowsChanged=true);
     QJsonObject currentPack()const;
     bool persist(const QJsonObject &pack,QString &error,bool validate=true)const;
     bool commit(const QJsonObject &pack,int selection,const QString &message={},bool perksOnly=false);
@@ -67,6 +71,7 @@ public:
     bool exportTo(const QString &file);
     bool importFrom(const QString &file);
 signals:
+    void profilesChanged();
     void changed();
     void uiChanged();
     void perksChanged();
