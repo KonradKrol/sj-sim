@@ -7,7 +7,7 @@
 #include <QJsonArray>
 #include <optional>
 
-namespace SimulationV2 { struct ProfilePackListing; }
+namespace SimulationV2 { struct ProfilePackListing; class ProfilePackWriteQueue; }
 template<typename T> class QFutureWatcher;
 
 class AthleteStudioController : public QObject {
@@ -30,6 +30,7 @@ class AthleteStudioController : public QObject {
     mutable QString m_lastPhoto;
     QString m_photoRequested,m_photoInFlight;
     QFutureWatcher<QString> *m_photoWatcher=nullptr;
+    SimulationV2::ProfilePackWriteQueue *m_writeQueue=nullptr;
     mutable std::optional<QVariantMap> m_profileView;
     mutable std::optional<QVariantList> m_listView;
     mutable QVariantList m_countryOptions;
@@ -40,7 +41,7 @@ class AthleteStudioController : public QObject {
     Refresh m_pendingRefresh=Refresh::Profile;
     void notifyChanged(Refresh refresh=Refresh::Profile);
     bool commit(const QJsonObject &next,int selection,const QString &message={},Refresh refresh=Refresh::List);
-    bool persist(const QJsonObject &pack,QString &error) const;
+    bool persist(const QJsonObject &pack,QString &error,bool immediate=false) const;
     QString directory(const QJsonObject &pack) const;
     void status(const QString &message);
     QJsonObject currentPack() const;
@@ -64,7 +65,8 @@ public:
     Q_INVOKABLE void openPackFolder();
     int packIndex() const{return m_pack;}
     int selectedIndex() const{return m_selected;}
-    QString message() const{return m_message;}
+    QString message() const;
+    void setWriteQueue(SimulationV2::ProfilePackWriteQueue *queue);
     bool canUndo() const{return !m_undo.isEmpty();}
     bool canRedo() const{return !m_redo.isEmpty();}
     Q_INVOKABLE void selectPack(int index);
