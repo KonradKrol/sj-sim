@@ -356,7 +356,12 @@ void QuickRoster::tool(const QString &operation) {
             if(source->currentIndex()>=events.size())return;
             auto *event=events[source->currentIndex()];
             if(operation=="results") {
-                for(const auto &result:event->getResultsReference().getResultsReference())scores[team && result.getTeam()?result.getTeam()->getCountryCode():id(result.getJumper())]=result.getPointsSum();
+                auto standings=event->getResultsReference();
+                standings.sortInDescendingOrder();
+                for(const auto &result:qAsConst(standings.getResultsReference())){
+                    const auto key=team?(result.getTeam()?teamKey(*result.getTeam()):QString()):id(result.getJumper());
+                    if(!key.isEmpty() && result.getPosition()>0)scores.insert(key,-result.getPosition());
+                }
             } else {
                 QStringList order;
                 if(team){for(const auto &t:event->getTeams())order.append(teamKey(t));}
