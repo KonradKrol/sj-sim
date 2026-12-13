@@ -1611,7 +1611,9 @@ void QuickBridge::openJump3D(QObject *object)
     connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){
         const auto *c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
         if(!c || !hill){window->setJump3DOpen(false);return;}
-        view->play(Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel()),*c,QString::number(number),toBeat,toAdvance);
+        const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
+        view->play(Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel()),*c,QString::number(number),toBeat,toAdvance,
+            window->property("simulationWindPreview").toList(),forecast.isValid()?forecast.toDouble():shown?shown->text().section(' ',0,0).toDouble():0);
     });
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});

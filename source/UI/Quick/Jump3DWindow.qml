@@ -58,7 +58,13 @@ Popup {
         Keys.onPressed: function(event) {
             event.accepted=true
             if(event.key===Qt.Key_Escape)popup.close()
-            else if(event.key>=Qt.Key_1 && event.key<=Qt.Key_4)scene.camera=event.key-Qt.Key_1
+            else if(event.key>=Qt.Key_1 && event.key<=Qt.Key_5)scene.camera=event.key-Qt.Key_1
+            else if(event.key===Qt.Key_Plus || event.key===Qt.Key_Equal)scene.zoomBy(1)
+            else if(event.key===Qt.Key_Minus)scene.zoomBy(-1)
+            else if(event.key===Qt.Key_S)scene.mirrored=!scene.mirrored
+            else if(event.key===Qt.Key_0)scene.resetView()
+            else if(scene.camera===Jump3DView.Free && (event.key===Qt.Key_Left || event.key===Qt.Key_Right))scene.turnBy(event.key===Qt.Key_Left ? 5 : -5,0)
+            else if(scene.camera===Jump3DView.Free && (event.key===Qt.Key_Up || event.key===Qt.Key_Down))scene.turnBy(0,event.key===Qt.Key_Up ? 4 : -4)
             else if(event.key===Qt.Key_R && scene.hasJump && popup.settled)scene.replay()
             else event.accepted=false
         }
@@ -73,6 +79,27 @@ Popup {
             Behavior on opacity { NumberAnimation { duration: Theme.motion*3 } }
         }
         Jump3DTrial { id: trial }
+        // The wheel changes the distance of every camera, dragging turns the free one.
+        MouseArea {
+            id: lens
+            objectName: "jump3DLens"
+            anchors.fill: parent
+            property point last
+            readonly property bool turns: scene.camera===Jump3DView.Free
+            property bool used: false
+            cursorShape: !turns ? Qt.ArrowCursor : pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            onPressed: function(mouse) {last=Qt.point(mouse.x,mouse.y);stage.forceActiveFocus()}
+            onPositionChanged: function(mouse) {
+                if(!turns || !pressed)return
+                scene.turnBy((last.x-mouse.x)*180/Math.max(1,width),(mouse.y-last.y)*110/Math.max(1,height))
+                last=Qt.point(mouse.x,mouse.y);used=true
+            }
+            onWheel: function(wheel) {
+                const steps=wheel.angleDelta.y!==0 ? wheel.angleDelta.y/120 : wheel.pixelDelta.y/40
+                if(steps!==0)scene.zoomBy(Math.max(-3,Math.min(3,steps)))
+                wheel.accepted=true
+            }
+        }
         Column {
             anchors.centerIn: parent; width: Math.min(Theme.dp(460),parent.width-Theme.dp(40)); spacing: Theme.dp(10)
             visible: !scene.ready || scene.error.length>0
@@ -117,19 +144,60 @@ Popup {
                     id: cameraRow
                     anchors.centerIn: parent; spacing: Theme.dp(2)
                     Repeater {
-                        model: [qsTr("Transmisja"),qsTr("Zbliżenia"),qsTr("Za skoczkiem"),qsTr("Oczami skoczka")]
+                        model: [qsTr("Transmisja"),qsTr("Zbliżenia"),qsTr("Za skoczkiem"),qsTr("Oczami skoczka"),qsTr("Wolna")]
                         Jump3DButton {
                             required property string modelData
                             required property int index
                             objectName: "jump3DCamera"+index
                             plain: true; text: modelData; checked: scene.camera===index; font.pointSize: Theme.caption
-                            hint: qsTr("Kamera: %1 (klawisz %2)").arg(modelData).arg(index+1)
+                            hint: index===Jump3DView.Free ? qsTr("Leci obok skoczka. Przeciągnij obraz, aby ją obrócić (klawisz 5).") : qsTr("Kamera: %1 (klawisz %2)").arg(modelData).arg(index+1)
                             implicitHeight: Theme.captionMetrics.height+Theme.dp(12)
                             Accessible.role: Accessible.RadioButton
                             onClicked: scene.camera=index
                         }
                     }
                 }
+            }
+
+            // How the chosen camera looks: distance, side of the hill and a way back.
+            Item {
+                id: viewBar
+                objectName: "jump3DViewBar"
+                width: viewRow.implicitWidth+Theme.dp(8); height: viewRow.implicitHeight+Theme.dp(8)
+                x: cameras.fits ? Math.max(0,Math.min(parent.width-width,cameras.x+(cameras.width-width)/2)) : 0
+                y: cameras.y+cameras.height+Theme.dp(6)
+                Jump3DGlass { anchors.fill: parent }
+                Row {
+                    id: viewRow
+                    anchors.centerIn: parent; spacing: Theme.dp(2)
+                    ViewButton { objectName: "jump3DCloser"; text: "+"; label: qsTr("Przybliż"); hint: qsTr("Przybliż (kółko myszy)"); onClicked: scene.zoomBy(1) }
+                    ViewButton { objectName: "jump3DFurther"; text: "−"; label: qsTr("Oddal"); hint: qsTr("Oddal (kółko myszy)"); onClicked: scene.zoomBy(-1) }
+                    ViewButton { objectName: "jump3DSide"; visible: scene.camera!==Jump3DView.FirstPerson; text: qsTr("Z drugiej strony"); checked: scene.mirrored; hint: qsTr("Pokaż skok z przeciwnej strony skoczni (klawisz S)"); Accessible.role: Accessible.CheckBox; onClicked: scene.mirrored=!scene.mirrored }
+                    ViewButton { objectName: "jump3DResetView"; visible: scene.viewChanged; text: qsTr("Domyślny widok"); hint: qsTr("Przywróć odległość i kierunek tej kamery (klawisz 0)"); onClicked: scene.resetView() }
+                    Label { visible: lens.turns && !lens.used && !popup.small; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(8); rightPadding: Theme.dp(8); text: qsTr("Przeciągnij obraz, aby obrócić kamerę"); color: Theme.snow; font.pointSize: Theme.caption }
+                }
+            }
+
+            // Wind on the hill and the distance needed for the lead: of the jump on the screen,
+            // or of the next one while its athlete waits for the decision.
+            Jump3DConditions {
+                id: conditions
+                objectName: "jump3DConditions"
+                readonly property bool ahead: popup.competition && popup.canJump && !scene.playing
+                readonly property var known: scene.conditions
+                readonly property var beatNode: popup.competition ? ui.find("label_toBeatDistance") : null
+                readonly property var advanceNode: popup.competition ? ui.find("label_toAdvancementDistance") : null
+                function metres(value) {return value>0 ? Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)+" m" : ""}
+                title: ahead ? qsTr("Wiatr przed następnym skokiem") : qsTr("Wiatr przed skokiem")
+                sections: ahead ? ui.context.windPreview || [] : known.sections || []
+                forecast: Number((ahead ? ui.context.windValue : known.forecast) || 0)
+                toBeat: ahead ? (beatNode ? beatNode.values.text || "" : "") : metres(known.toBeat)
+                toAdvance: ahead ? (advanceNode ? advanceNode.values.text || "" : "") : metres(known.toAdvance)
+                travelled: !ahead && scene.playing && scene.phase===2 ? scene.distance : -1
+                width: Math.min(Theme.dp(popup.small ? 230 : 290),parent.width)
+                y: (cameras.fits ? titleBar.height : viewBar.y+viewBar.height)+Theme.dp(8)
+                readonly property real floor: card.shown ? card.y : actions.y
+                visible: scene.conditionsShown && scene.ready && scene.called && y+height+Theme.dp(8)<=floor
             }
 
             // Measurements while the athlete is moving.
@@ -218,6 +286,12 @@ Popup {
                 onJumpRequested: popup.trialJump()
             }
         }
+    }
+    component ViewButton: Jump3DButton {
+        property string label: text
+        plain: true; font.pointSize: Theme.caption
+        implicitHeight: Theme.captionMetrics.height+Theme.dp(12)
+        Accessible.name: label
     }
     component GlassBack: Item {
         property var control

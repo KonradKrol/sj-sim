@@ -19,6 +19,7 @@ struct Jump3DPlayback {
     double from=0;                    // animation second at the start
     bool running=false;               // false: overview of the hill
     Jump3D::CameraKind camera=Jump3D::CameraKind::Broadcast;
+    Jump3D::CameraControl control;    // of the chosen camera
     QString scenery="night",number="1";
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true,reducedMotion=false,motionBlur=false;
@@ -40,8 +41,14 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool called READ called NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
     Q_PROPERTY(int camera READ camera WRITE setCamera NOTIFY settingsChanged)
+    Q_PROPERTY(double zoom READ zoom NOTIFY settingsChanged)
+    Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY settingsChanged)
+    Q_PROPERTY(bool viewChanged READ viewChanged NOTIFY settingsChanged)
     Q_PROPERTY(QString scenery READ scenery WRITE setScenery NOTIFY settingsChanged)
     Q_PROPERTY(bool windTrails READ windTrails WRITE setWindTrails NOTIFY settingsChanged)
+    // Known before the jump: wind sections with the forecast, distances to lead and to advance.
+    Q_PROPERTY(QVariantMap conditions READ conditions NOTIFY stateChanged)
+    Q_PROPERTY(bool conditionsShown READ conditionsShown WRITE setConditionsShown NOTIFY settingsChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY settingsChanged)
     Q_PROPERTY(int quality READ quality WRITE setQuality NOTIFY settingsChanged)
     Q_PROPERTY(bool motionBlur READ motionBlur WRITE setMotionBlur NOTIFY settingsChanged)
@@ -58,11 +65,13 @@ public:
     Q_ENUM(Cue)
     enum Quality {Smooth,Clear,High,Highest};
     Q_ENUM(Quality)
+    enum Camera {Broadcast,Closeups,Chase,FirstPerson,Free,CameraCount};
+    Q_ENUM(Camera)
     explicit Jump3DView(QQuickItem *parent=nullptr);
     ~Jump3DView() override;
 
     // A jump whose result is already known. Without distance (DNS, DSQ) only the hill is shown.
-    void play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance);
+    void play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
     void showHill(const Jump3D::HillCertificate &hill);
     Q_INVOKABLE void replay();
     Q_INVOKABLE void skipToResult(); // the jumper already stands on the outrun
@@ -77,10 +86,21 @@ public:
     QString error() const {return m_error;}
     int camera() const {return int(m_playback.camera);}
     void setCamera(int camera);
+    // Every camera remembers its own distance and side; the free one also its direction.
+    double zoom() const {return m_playback.control.zoom;}
+    bool mirrored() const {return m_playback.control.mirrored;}
+    void setMirrored(bool mirrored);
+    bool viewChanged() const;
+    Q_INVOKABLE void zoomBy(double steps); // positive: closer, one step of the mouse wheel
+    Q_INVOKABLE void turnBy(double across,double up); // degrees, free camera only
+    Q_INVOKABLE void resetView();
     QString scenery() const {return m_playback.scenery;}
     void setScenery(const QString &scenery);
     bool windTrails() const {return m_playback.windTrails;}
     void setWindTrails(bool shown);
+    QVariantMap conditions() const;
+    bool conditionsShown() const {return m_conditionsShown;}
+    void setConditionsShown(bool shown);
     bool reducedMotion() const {return m_playback.reducedMotion;}
     void setReducedMotion(bool reduced);
     int quality() const {return m_playback.quality;}
@@ -112,6 +132,7 @@ protected:
 private:
     friend class Jump3DThread;
     void publish();
+    void controlChanged();
     void ensureThread();
     void stopThread();
     void tick();
@@ -120,11 +141,15 @@ private:
     double now() const; // animation second
     void frameArrived(QSize rendered);
     Jump3DPlayback m_playback;
+    Jump3D::CameraControl m_controls[CameraCount];
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;
     QTimer m_timer;
     Jump3D::Frame m_frame;
     QString m_error;
+    QVariantList m_windSections;
+    double m_windForecast=0;
+    bool m_conditionsShown=true;
     bool m_ready=false,m_finished=false,m_replay=false,m_called=false;
     int m_phase=0,m_cue=0,m_counted=0;
     double m_framesPerSecond=0;
