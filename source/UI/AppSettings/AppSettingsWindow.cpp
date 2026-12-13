@@ -328,12 +328,8 @@ void AppSettingsWindow::on_pushButton_addJumpsImportancePreset_clicked()
 
 void AppSettingsWindow::on_pushButton_countriesEditor_clicked()
 {
-    CountriesEditorWindow * window = new CountriesEditorWindow(this);
-    window->fill();
-    if(window->exec() == QDialog::Accepted)
-    {
-        GlobalDatabase::get()->writeCountries();
-    }
+    CountriesEditorWindow window(this);
+    window.exec();
 }
 
 

@@ -2670,6 +2670,9 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--countries-only")) {
         // Renders the countries screen in its main states and keeps the images for review.
         main.show();
+        const QString settingsPath=data.path()+"/country-save/Settings";
+        check(QDir().mkpath(settingsPath),"create isolated country settings directory");
+        app.setProperty("sjSimDataRoot",data.path()+"/country-save");
         CountriesEditorWindow dialog(&main);dialog.show();QTest::qWait(400);
         auto *view=scene(&dialog);check(view && view->status()==QQuickWidget::Ready,"countries screen loads");
         auto *screen=view?item(view->rootObject(),"countriesEditorScreen"):nullptr;check(screen!=nullptr,"dedicated countries screen is shown");
@@ -2685,7 +2688,23 @@ int main(int argc,char **argv) {
         screen->setProperty("adding",true);QTest::qWait(200);shot("add",{1280,800},false);
         shot("add-narrow",{600,820},false);
         screen->setProperty("adding",false);controller->rename(0,controller->current().value("name").toString()+" X");QTest::qWait(200);shot("dirty-dark",{1280,800},true);
-        appearance->setDark(false);dialog.reject();
+        appearance->setDark(false);
+        controller->select(0);
+        const auto expected=controller->current();
+        clickControl(view,"countriesSave");
+        check(QTest::qWaitFor([&]{return dialog.result()==QDialog::Accepted;},1000),"country editor closes safely after saving");
+        QFile savedFile(settingsPath+"/countries.json");
+        check(savedFile.open(QIODevice::ReadOnly),"country editor writes the countries file directly");
+        const auto savedCountries=QJsonDocument::fromJson(savedFile.readAll()).object().value("countries").toArray();
+        check(!savedCountries.isEmpty() && savedCountries.first().toObject().value("name").toString()==expected.value("name").toString(),
+            "edited country is persisted");
+        CountriesEditorWindow reopened(&main);
+        bool hasRename=false;
+        for(const auto &item:reopened.controller()->countries()){
+            const auto row=item.toMap();
+            if(row.value("code")==expected.value("code") && row.value("name")==expected.value("name"))hasRename=true;
+        }
+        check(hasRename,"reopening country editor shows the saved name");
         return 0;
     }
     engineAuditRegressions();

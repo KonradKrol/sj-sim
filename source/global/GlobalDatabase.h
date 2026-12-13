@@ -94,6 +94,7 @@ public:
     bool writeFormGeneratorPresets();
     bool writeJumpsImportancePresets();
     bool writeCountries();
+    bool writeCountries(const QVector<Country> &draft);
 
     void setupHillsFlags();
 

@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QUrl>
+#include <QTimer>
 #include <algorithm>
 
 CountriesController::CountriesController(QObject *parent) : QObject(parent)
@@ -140,12 +141,22 @@ bool CountriesController::removeSelected()
 
 void CountriesController::save()
 {
-    GlobalDatabase::get()->getCountriesReference()=m_draft;
-    m_dirty=false;
-    emit finished(true);
+    if(!m_dirty || m_savePending)return;
+    m_savePending=true;
+    QTimer::singleShot(0,this,[this]{
+        auto *database=GlobalDatabase::get();
+        if(!database->writeCountries(m_draft)){
+            m_savePending=false;
+            return;
+        }
+        database->setCountries(m_draft);
+        m_dirty=false;
+        m_savePending=false;
+        emit finished(true);
+    });
 }
 
 void CountriesController::cancel()
 {
-    emit finished(false);
+    if(!m_savePending)emit finished(false);
 }
