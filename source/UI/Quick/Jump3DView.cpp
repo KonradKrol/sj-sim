@@ -18,7 +18,8 @@ constexpr double leadIn=.4;
 constexpr double lowestView=-20,highestView=85;
 bool same(const Jump3D::CameraControl &a,const Jump3D::CameraControl &b)
 {
-    return std::abs(a.zoom-b.zoom)<=.01 && a.mirrored==b.mirrored && std::abs(a.azimuth-b.azimuth)<=.5 && std::abs(a.elevation-b.elevation)<=.5 && std::abs(a.along-b.along)<=.003 && std::abs(a.rise-b.rise)<=.05 && std::abs(a.aside-b.aside)<=.05;
+    return std::abs(a.zoom-b.zoom)<=.01 && a.mirrored==b.mirrored && std::abs(a.azimuth-b.azimuth)<=.5 && std::abs(a.elevation-b.elevation)<=.5 && std::abs(a.along-b.along)<=.003 && std::abs(a.rise-b.rise)<=.05 && std::abs(a.aside-b.aside)<=.05
+        && std::abs(a.turn-b.turn)<=.01 && std::abs(a.tilt-b.tilt)<=.01 && std::abs(a.right-b.right)<=.02 && std::abs(a.up-b.up)<=.02;
 }
 double boundedZoom(double zoom) {return std::isfinite(zoom) && zoom>0?std::clamp(zoom,.3,3.):1;}
 }
@@ -125,10 +126,15 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     m_playback.cameras.inrun=Jump3D::InrunCamera(qBound(0,settings.value("quickUi/jump3d/inrunCamera",0).toInt(),InrunCameraCount-1));
     for(int i=0;i<viewCount;++i) {
         auto &control=m_controls[i]=usualControl(i);
-        const auto stored=settings.value(QString("quickUi/jump3d/savedView%1").arg(i)).toStringList();
-        if(stored.size()==7) {
+        const auto stored=settings.value(savedViewKey(i)).toStringList();
+        if(stored.size()>=7) {
             QVector<double> n;bool valid=true;for(const auto &text:stored){bool ok=false;n.append(text.toDouble(&ok));valid=valid && ok && std::isfinite(n.last());}
-            if(valid)control={boundedZoom(n[0]),n[1]==1 && i!=FirstPerson,std::remainder(n[2],360.),qBound(lowestView,n[3],highestView),qBound(-1.05,n[4],2.2),qBound(.8,n[5],60.),qBound(.6,n[6],30.)};
+            n.resize(11); // views saved before the positions could be moved are shorter
+            if(valid) {
+                control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson;control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
+                control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=qBound(-25.,n[6],40.);
+                control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);
+            }
         }
         m_saved[i]=control;
     }
@@ -248,12 +254,20 @@ Jump3D::CameraControl Jump3DView::usualControl(int slot)
     Jump3D::CameraControl control;
     if(slot==CameraCount+InrunFree){control.azimuth=38;control.elevation=12;control.zoom=.8;}
     else if(slot==CameraCount+InrunStand){control.along=-.30;control.rise=2.6;control.aside=3;}
+    else if(slot==CameraCount+InrunHalf){control.along=-.22;control.azimuth=10;control.elevation=13;}
+    else if(slot==Half){control.along=.78;control.azimuth=8;control.elevation=7;}
     return control;
 }
-int Jump3DView::freedom() const
+int Jump3DView::freedom(int slot)
 {
-    const int slot=this->slot();
-    return slot==Free || slot==CameraCount+InrunFree?Travels:slot==Stand || slot==CameraCount+InrunStand?Turns:Fixed;
+    for(int camera:{int(Free),int(Half),CameraCount+InrunFree,CameraCount+InrunHalf})if(slot==camera)return Travels;
+    return slot==Stand || slot==CameraCount+InrunStand?Turns:Fixed;
+}
+QString Jump3DView::savedViewKey(int slot)
+{
+    // The numbers under which views are stored never change, also when a camera is added.
+    const int number=slot<Half?slot:slot==Half?20:slot==CameraCount+InrunHalf?21:8+slot-CameraCount;
+    return QString("quickUi/jump3d/savedView%1").arg(number);
 }
 void Jump3DView::applyControls()
 {
@@ -262,7 +276,7 @@ void Jump3DView::applyControls()
 void Jump3DView::store(int slot)
 {
     const auto &c=m_saved[slot]=m_controls[slot];const auto text=[](double value){return QString::number(value,'f',4);};
-    QSettings().setValue(QString("quickUi/jump3d/savedView%1").arg(slot),QStringList{text(c.zoom),QString::number(int(c.mirrored)),text(c.azimuth),text(c.elevation),text(c.along),text(c.rise),text(c.aside)});
+    QSettings().setValue(savedViewKey(slot),QStringList{text(c.zoom),QString::number(int(c.mirrored)),text(c.azimuth),text(c.elevation),text(c.along),text(c.rise),text(c.aside),text(c.turn),text(c.tilt),text(c.right),text(c.up)});
 }
 void Jump3DView::controlChanged()
 {
@@ -277,13 +291,22 @@ void Jump3DView::restoreSavedViews()
     applyControls();emit settingsChanged();
 }
 void Jump3DView::zoomBy(double steps) {auto &c=m_controls[slot()];c.zoom=boundedZoom(c.zoom*std::pow(2.,-steps*.2));controlChanged();}
-void Jump3DView::turnBy(double across,double up,bool aside)
+void Jump3DView::turnBy(double across,double up)
 {
     auto &c=m_controls[slot()];const double side=c.mirrored?-1:1;
     if(freedom()==Travels){c.azimuth=std::remainder(c.azimuth+side*across,360.);c.elevation=qBound(lowestView,c.elevation+up,highestView);}
+    else if(freedom()==Turns){c.turn=qBound(-1.4,c.turn+across/90*width()/std::max(1.,height()),1.4);c.tilt=qBound(-.8,c.tilt+up/55,.8);} // the jumper never leaves the picture
+    else return;
+    controlChanged();
+}
+void Jump3DView::moveBy(double right,double up,double away)
+{
+    auto &c=m_controls[slot()];const double side=c.mirrored?-1:1;
+    if(freedom()==Travels){const double size=8.9*c.zoom;c.right=qBound(-25.,c.right+right*size,25.);c.up=qBound(-12.,c.up+up*size,25.);}
     else if(freedom()==Turns) {
-        c.along=qBound(-1.05,c.along+side*across*.006,2.2);
-        if(aside)c.aside=qBound(.6,c.aside+up*.15,30.);else c.rise=qBound(.8,c.rise+up*.15,60.);
+        // One height of the picture is thirty metres of the hill, whatever its size.
+        const double k=m_playback.hill?m_playback.hill->certificate().k:120,length=c.along<0 && m_playback.hill?std::max(40.,-m_playback.hill->start().x()):.9*k;
+        c.along=qBound(-1.05,c.along+side*right*30/length,2.2);c.rise=qBound(.8,c.rise+up*22,60.);c.aside=qBound(-25.,c.aside+away,40.);
     } else return;
     controlChanged();
 }

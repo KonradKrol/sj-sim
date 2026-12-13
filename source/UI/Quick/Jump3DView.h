@@ -75,11 +75,11 @@ public:
     Q_ENUM(Cue)
     enum Quality {Smooth,Clear,High,Highest};
     Q_ENUM(Quality)
-    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,CameraCount};
+    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,CameraCount};
     Q_ENUM(Camera)
-    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunCameraCount};
+    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunCameraCount};
     Q_ENUM(InrunCamera)
-    enum Freedom {Fixed,Travels,Turns}; // what dragging the picture changes
+    enum Freedom {Fixed,Travels,Turns}; // what the camera on the air does by itself
     Q_ENUM(Freedom)
     explicit Jump3DView(QQuickItem *parent=nullptr);
     ~Jump3DView() override;
@@ -107,7 +107,7 @@ public:
     int inrunCamera() const {return int(m_playback.cameras.inrun);}
     void setInrunCamera(int camera);
     bool inrunOnAir() const {return m_inrunOnAir;}
-    int freedom() const;
+    int freedom() const {return freedom(slot());}
     // Fixed cameras remember their distance and side at once. Free ones keep a changed view for
     // this jump only, until it is saved.
     double zoom() const {return control().zoom;}
@@ -117,9 +117,10 @@ public:
     void setMirrored(bool mirrored);
     bool viewChanged() const;
     Q_INVOKABLE void zoomBy(double steps); // positive: closer, one step of the mouse wheel
-    // Dragging of a free camera. Travelling: degrees around the jumper. Standing: the share of the
-    // hill and metres up, or metres from the hill when aside is set.
-    Q_INVOKABLE void turnBy(double across,double up,bool aside=false);
+    // Free cameras only. Turning: degrees around the jumper, or of the look from a standing camera.
+    // Moving: shares of the height of the picture, and metres away from the hill for a standing one.
+    Q_INVOKABLE void turnBy(double across,double up);
+    Q_INVOKABLE void moveBy(double right,double up,double away=0);
     Q_INVOKABLE void resetView();
     QString scenery() const {return m_playback.scenery;}
     void setScenery(const QString &scenery);
@@ -162,7 +163,9 @@ private:
     void publish();
     int slot() const {return m_inrunOnAir?CameraCount+inrunCamera():camera();} // place of the camera on the air in m_controls
     static Jump3D::CameraControl usualControl(int slot);
-    static bool isFree(int slot) {return slot==Free || slot==Stand || slot==CameraCount+InrunFree || slot==CameraCount+InrunStand;}
+    static bool isFree(int slot) {return freedom(slot)!=Fixed;}
+    static int freedom(int slot);
+    static QString savedViewKey(int slot);
     const Jump3D::CameraControl &control() const {return m_controls[slot()];}
     void controlChanged();
     void applyControls();
