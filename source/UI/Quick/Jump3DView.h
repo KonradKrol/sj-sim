@@ -76,7 +76,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(QSize pictureSize READ pictureSize NOTIFY measured)
     Q_PROPERTY(int phase READ phase NOTIFY telemetryChanged)
     Q_PROPERTY(double speed READ speed NOTIFY telemetryChanged)
-    Q_PROPERTY(double height READ flightHeight NOTIFY telemetryChanged)
+    Q_PROPERTY(double flightHeight READ flightHeight NOTIFY telemetryChanged)
     Q_PROPERTY(double distance READ distance NOTIFY telemetryChanged)
     Q_PROPERTY(double headWind READ headWind NOTIFY telemetryChanged)
     Q_PROPERTY(double crossWind READ crossWind NOTIFY telemetryChanged)

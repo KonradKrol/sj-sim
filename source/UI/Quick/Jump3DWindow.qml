@@ -334,7 +334,7 @@ Popup {
                     id: telemetryRow
                     anchors.centerIn: parent; spacing: Theme.dp(18)
                     Jump3DReading { caption: qsTr("Prędkość"); widest: "888,8"; unit: "km/h"; value: scene.speed; decimals: 1 }
-                    Jump3DReading { visible: scene.phase===2 && !popup.competition; caption: qsTr("Nad śniegiem"); widest: "88,8"; unit: "m"; value: scene.height; decimals: 1 }
+                    Jump3DReading { visible: scene.phase===2 && !popup.competition; caption: qsTr("Nad śniegiem"); widest: "88,8"; unit: "m"; value: scene.flightHeight; decimals: 1 }
                     Row {
                         spacing: Theme.dp(8)
                         Jump3DReading { caption: scene.headWind>=0 ? qsTr("Wiatr pod narty") : qsTr("Wiatr w plecy"); widest: "8,8"; captionWidest: qsTr("Wiatr pod narty"); unit: "m/s"; value: Math.abs(scene.headWind); decimals: 1; valueColor: scene.headWind>=0 ? "#d3f07e" : "#ff9a88" }
