@@ -1645,6 +1645,23 @@ void CompetitionManagerWindow::setLiveStage(int stage)
     liveStage=stage;emit liveStageChanged(stage);
 }
 
+void CompetitionManagerWindow::setJump3DOpen(bool open)
+{
+    if(open==jump3DOpen)return;
+    jump3DOpen=open;emit jump3DChanged();
+}
+
+void CompetitionManagerWindow::setJump3DCue(int cue)
+{
+    if(cue<=jump3DCue)return;
+    jump3DCue=cue;emit jump3DChanged();
+}
+
+SimulationV2::EngineParameters CompetitionManagerWindow::jump3DModel() const
+{
+    return Playground::engineParameters(simulator.simulationBalanceProfile());
+}
+
 void CompetitionManagerWindow::setAutomaticPlayback(bool enabled)
 {
     autoPlayback=enabled;
@@ -1672,11 +1689,26 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
     auto *c=&GlobalAppSettings::get()->getJumpDataInfoChoiceReference();
     const auto *rules=manager->getCompetitionRules();
     const bool judges=rules->getHasJudgesPoints() && !info->getJumpData()->getDSQ() && !info->getJumpData()->getDNS();
-    const auto wait=[this](int milliseconds){
+    const bool in3D=jump3DOpen;
+    const auto wait=[this,in3D](int milliseconds){
+        if(in3D && !jump3DOpen)return isVisible(); // the preview was closed: show the result at once
         QEventLoop loop;QTimer timer;timer.setSingleShot(true);
         connect(&timer,&QTimer::timeout,&loop,&QEventLoop::quit);
         connect(this,&QDialog::finished,&loop,&QEventLoop::quit);
+        if(in3D)connect(this,&CompetitionManagerWindow::jump3DChanged,&loop,[this,&loop]{if(!jump3DOpen)loop.quit();});
         timer.start(milliseconds);loop.exec();return isVisible();
+    };
+    // Waits for a moment of the 3D animation, or for a fixed time in the ordinary coverage.
+    const auto until=[this,in3D,&wait](int cue,int milliseconds){
+        if(!in3D)return wait(milliseconds);
+        if(jump3DOpen && jump3DCue<cue) {
+            QEventLoop loop;QTimer timeout;timeout.setSingleShot(true);
+            connect(&timeout,&QTimer::timeout,&loop,&QEventLoop::quit);
+            connect(this,&QDialog::finished,&loop,&QEventLoop::quit);
+            connect(this,&CompetitionManagerWindow::jump3DChanged,&loop,[this,cue,&loop]{if(!jump3DOpen || jump3DCue>=cue)loop.quit();});
+            timeout.start(60000);loop.exec();
+        }
+        return isVisible();
     };
     jumperResultsWidget->getUi()->label_actualPosition->hide();
     jumperResultsWidget->getUi()->label_pointsSum->hide();
@@ -1714,9 +1746,9 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
     const int scalableMs=durationMs-1000;
     const int firstWindMs=qRound(scalableMs*2.5/9.);
     const int landingMs=qRound(scalableMs*5./9.);
-    if(!wait(firstWindMs))return;
+    if(!until(1,firstWindMs))return;
     setProperty("liveWindVisible",true);emit liveStageChanged(1);
-    if(!wait(landingMs-firstWindMs))return;
+    if(!until(2,landingMs-firstWindMs))return;
     info->getUi()->label_distance->setVisible(c->getDistance());
     info->getUi()->label_landingType->setVisible(c->getLandingType());
     setLiveStage(2);
@@ -1726,7 +1758,7 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
         const int count=qMin(5,jump->getJudges().size());
         QVector<double> intervals;double sum=0;
         for(int i=0;i<count;++i){const double value=.35+QRandomGenerator::global()->generateDouble()*1.3;intervals.append(value);sum+=value;}
-        const int windowMs=scalableMs-landingMs;
+        const int windowMs=in3D?(jump3DCue>=3?600:3600):scalableMs-landingMs; // short when the animation was skipped
         const auto updateMarks=[info,count](int mask){QStringList texts;for(int i=0;i<count;++i)texts.append(mask & (1<<i)?QString::number(info->getJumpData()->getJudges()[i],'f',1):QString::fromUtf8("—"));info->getUi()->label_judges->setText(texts.join(" | "));};
         updateMarks(0);
         QVector<int> order;for(int i=0;i<count;++i)order.append(i);
@@ -1754,6 +1786,7 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
     ui->tableView_results->setUpdatesEnabled(true);
     if(KOManager)ui->tableView_KOGroupResults->setUpdatesEnabled(true);
     if(teamResultsTreeView)teamResultsTreeView->setUpdatesEnabled(true);
+    if(in3D)until(3,0); // the jumper reaches the outrun before the next one is called
 }
 
 void CompetitionManagerWindow::checkForEasterEggs()
@@ -2045,7 +2078,17 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
 
     jumpInProgress = true;
     automaticJumpTimer->stop();
-    const bool progressive=GlobalAppSettings::get()->getLiveCompetition();
+    const bool in3D=jump3DOpen && !skipRequested;
+    const bool progressive=GlobalAppSettings::get()->getLiveCompetition() || in3D;
+    jump3DCue=0;
+    const double kPoint=manager->getCompetitionInfo()->getHill()->getKPoint();
+    const auto line=[kPoint](double distance){return distance<kPoint*.7 || distance>kPoint*1.3?-1.:distance;}; // the same limits as on the labels
+    const double toBeat=line(manager->getToBeatLineDistance()),toAdvance=line(manager->getToAdvanceLineDistance());
+    if(manager->getActualRound()==1) {
+        const auto &order=manager->getStartListStatusesReference();
+        for(int i=0;i<order.size();++i)startNumbers[order[i].getJumper()]=i+1;
+    }
+    const int startNumber=startNumbers.value(manager->getActualJumper(),manager->getActualStartListIndex()+1);
     setProperty("liveJudgeCount",0);
     setProperty("liveJudgeMask",0);
     setProperty("liveWindVisible",false);
@@ -2122,6 +2165,11 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     }
     else
         jumperResultsWidget->hide();
+    if(in3D) {
+        const auto manipulated=currentInputJumpManipulator.getExactSimulationWind();
+        jump3DField=manipulated?manipulated:currentInputJumpManipulator.getExactWinds().isEmpty()?simulationWeather:nullptr;
+        emit jump3DStarted(jump,toBeat,toAdvance,startNumber);
+    }
     if(progressive && !jump.getDSQ() && !jump.getDNS())
         executeLiveCompetitionEffects();
     else if(progressive) {

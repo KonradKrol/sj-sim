@@ -1,0 +1,61 @@
+#pragma once
+#include "../../jump3d/JumpAnimation.h"
+#include "../../simulation-v2/Engine.h"
+#include "../../simulation-v2/Weather.h"
+#include "../../simulator/JumpData.h"
+#include "../../simulator/Jumper.h"
+#include <QLocale>
+#include <QRandomGenerator>
+#include <algorithm>
+#include <cmath>
+#include <memory>
+
+// Translates a jump computed by the simulation into instructions for the animation.
+namespace Jump3DScript {
+
+inline Jump3D::WindFunction wind(const JumpData &jump,std::shared_ptr<const SimulationV2::WeatherField> field,double k)
+{
+    if(field)return [field](double distance,double seconds) {
+        const auto w=field->wind(std::max(0.,distance),std::max(0.,seconds));return Jump3D::WindSample{w.head,w.cross};
+    };
+    // Older results store one value per sector: join them smoothly.
+    QVector<Jump3D::WindSample> points;
+    for(const auto &value:jump.getWinds()) {
+        const double angle=value.getDirection()*3.14159265/180; // 0 in the face, 180 from behind
+        points.append({std::cos(angle)*value.getStrength(),std::sin(angle)*value.getStrength()});
+    }
+    if(points.isEmpty())points.append({jump.getAveragedWind(),0});
+    return [points,k](double distance,double seconds) {
+        const double at=std::clamp(distance/std::max(1.,k)*points.size()-.5,0.,double(points.size()-1));
+        const int i=int(at),n=std::min(i+1,int(points.size())-1);double f=at-i;f=f*f*(3-2*f);
+        const double breath=1+.12*std::sin(seconds*1.1+distance*.05)+.06*std::sin(seconds*2.9+distance*.11);
+        return Jump3D::WindSample{(points[i].head+(points[n].head-points[i].head)*f)*breath,(points[i].cross+(points[n].cross-points[i].cross)*f)*breath};
+    };
+}
+
+inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shared_ptr<const SimulationV2::WeatherField> field,const SimulationV2::EngineParameters &model)
+{
+    Jump3D::JumpScript script;script.k=k;script.hs=hs;script.gate=jump.getGate();
+    script.distance=jump.getDNS() || jump.getDSQ()?0:jump.getDistance();
+    const auto marks=jump.getJudges();
+    switch(jump.getLanding().getType()) {
+    case ::Landing::TelemarkLanding:script.landing=Jump3D::Landing::Telemark;break;
+    case ::Landing::BothLegsLanding:script.landing=Jump3D::Landing::TwoFeet;break;
+    case ::Landing::SupportLanding:script.landing=Jump3D::Landing::Support;break;
+    default:script.landing=Jump3D::Landing::Fall;
+    }
+    if(!marks.isEmpty() && script.distance>0) {
+        double sum=0;for(double mark:marks)sum+=mark;
+        const auto kind=static_cast<SimulationV2::LandingKind>(qBound(0,int(script.landing),3));
+        script.deduction=SimulationV2::LandingModel(model.landing).cleanMark(kind,script.distance,k,hs,hs)-sum/marks.size();
+    }
+    // Everybody has a favourite foot; the same athlete always uses the same one.
+    if(const auto *jumper=jump.getJumper())script.style.rightFootFirst=qHash(jumper->getIDStr())%5>1;
+    const auto data=jump.getSimulationV2Data();
+    script.startSeconds=std::max(0.,data.value("startSeconds").toDouble());script.secondsPerK=model.flight.secondsPerK;
+    script.seed=data.contains("seed")?quint64(qHash(data.value("seed").toString()))+1:quint64(jump.getDistance()*10)*7919+quint64(jump.getGate());
+    script.wind=wind(jump,std::move(field),k);
+    return script;
+}
+
+}

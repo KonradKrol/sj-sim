@@ -94,11 +94,22 @@ public:
     void setAutomaticPlayback(bool enabled);
     void scheduleAutomaticJump();
 
+    // 3D preview: the jump is computed and saved exactly as usual, only the coverage waits
+    // for the moments of the animation instead of fixed times.
+    void setJump3DOpen(bool open);
+    void jumpIn3D() { if(jump3DOpen)on_pushButton_jump_clicked(); }
+    bool isJump3DOpen() const { return jump3DOpen; }
+    void setJump3DCue(int cue);
+    SimulationV2::EngineParameters jump3DModel() const;
+    std::shared_ptr<const SimulationV2::WeatherField> jump3DWeather() const { return jump3DField; }
+
     void checkForEasterEggs();
 
 signals:
     void nextRoundButtonClicked();
     void liveStageChanged(int stage);
+    void jump3DStarted(const JumpData &jump,double toBeat,double toAdvance,int number);
+    void jump3DChanged();
 
 private:
     Ui::CompetitionManagerWindow *ui;
@@ -124,6 +135,10 @@ private:
     bool jumpInProgress;
     int liveStage=0;
     bool autoPlayback=false;
+    bool jump3DOpen=false;
+    int jump3DCue=0;
+    QHash<const Jumper *,int> startNumbers; // of the first round, worn until the end
+    std::shared_ptr<const SimulationV2::WeatherField> jump3DField;
     QTimer *automaticJumpTimer=nullptr;
     void setLiveStage(int stage);
     bool manipulationPending;

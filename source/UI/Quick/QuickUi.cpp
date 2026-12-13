@@ -2,6 +2,8 @@
 #include "QuickRoster.h"
 #include "QuickPlot.h"
 #include "QuickSurface.h"
+#include "Jump3DView.h"
+#include "Jump3DTrial.h"
 #include "QuickView.h"
 #include "../mainwindow.h"
 #include "../../athletes/AthleteStudioController.h"
@@ -136,6 +138,8 @@ QuickUi::QuickUi(MainWindow *window) : QObject(window),m_main(window),m_appearan
     QApplication::setFont(QFont("Barlow",12));
     qmlRegisterUncreatableType<QuickRosterRows>("SjSim",1,0,"RosterRows","Roster model");
     qmlRegisterType<QuickSurface>("SjSim",1,0,"SculptedSurface");
+    qmlRegisterType<Jump3DView>("SjSim",1,0,"Jump3DView");
+    qmlRegisterType<Jump3DTrial>("SjSim",1,0,"Jump3DTrial");
     qmlRegisterUncreatableType<QuickNode>("SjSim",1,0,"ControlNode","View adapter");
     qmlRegisterUncreatableType<QuickBridge>("SjSim",1,0,"ScreenBridge","Screen controller");
     qmlRegisterType<QuickPlot>("SjSim",1,0,"SimulationPlot");
