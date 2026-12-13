@@ -525,6 +525,7 @@ contains(CONFIG, competition_quick_smoke) {
         source/UI/Quick/QuickCalendarDates.cpp \
         source/UI/Quick/QuickRoster.cpp \
         source/UI/Quick/Jump3DView.cpp \
+        source/UI/Quick/Jump3DSound.cpp \
         source/UI/Quick/Jump3DTrial.cpp \
         source/jump3d/HillCertificate.cpp \
         source/jump3d/HillGeometry.cpp \
@@ -536,13 +537,16 @@ contains(CONFIG, competition_quick_smoke) {
         source/jump3d/HillScene.cpp \
         source/jump3d/Scenery.cpp \
         source/jump3d/Crowd.cpp \
+        source/jump3d/CrowdSound.cpp \
+        source/jump3d/SoundDevice.cpp \
         source/jump3d/Ceremony.cpp \
         source/jump3d/Renderer.cpp \
         source/jump3d/Cameras.cpp
-    HEADERS += source/UI/Quick/Jump3DView.h source/UI/Quick/Jump3DTrial.h source/UI/Quick/Jump3DScript.h \
+    HEADERS += source/UI/Quick/Jump3DView.h source/UI/Quick/Jump3DSound.h source/UI/Quick/Jump3DTrial.h source/UI/Quick/Jump3DScript.h \
         source/jump3d/HillCertificate.h source/jump3d/HillGeometry.h source/jump3d/SkierPose.h source/jump3d/Tumble.h source/jump3d/JumpAnimation.h source/jump3d/Mesh.h \
-        source/jump3d/HillScene.h source/jump3d/Crowd.h source/jump3d/Ceremony.h source/jump3d/Scenery.h source/jump3d/Renderer.h source/jump3d/Cameras.h
+        source/jump3d/HillScene.h source/jump3d/Crowd.h source/jump3d/CrowdSound.h source/jump3d/SoundDevice.h source/jump3d/Ceremony.h source/jump3d/Scenery.h source/jump3d/Renderer.h source/jump3d/Cameras.h
     RESOURCES += source/jump3d/jump3d.qrc
+    unix:!macx: LIBS += -ldl -lpthread
     HEADERS += source/UI/Quick/QuickWindProfile.h source/UI/Quick/QuickView.h source/UI/Quick/QuickRaceStats.h source/UI/Quick/QuickRaceStandings.h source/UI/Quick/QuickUi.h source/UI/Quick/QuickPlot.h source/UI/Quick/QuickSurface.h source/UI/Quick/QuickCalendar.h source/UI/Quick/QuickRoster.h
     RESOURCES += source/UI/Quick/quick-ui.qrc
 }

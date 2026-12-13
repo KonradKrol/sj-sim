@@ -1,5 +1,6 @@
 #pragma once
 #include "../../jump3d/Cameras.h"
+#include "../../jump3d/CrowdSound.h"
 #include <QDate>
 #include <QElapsedTimer>
 #include <QImage>
@@ -26,7 +27,8 @@ struct Jump3DPlayback {
     QString scenery="night",number="1";
     Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;
-    bool windTrails=true,reducedMotion=false,motionBlur=false,crowd=true;
+    bool windTrails=true,reducedMotion=false,motionBlur=false;
+    int crowd=60;                     // how many spectators came, see Jump3D::turnout()
     std::shared_ptr<const Jump3D::Audience> audience;int favourite=-1;
     std::shared_ptr<const Jump3D::Celebration> celebration; // the podium instead of a jump
     int quality=1;                    // Jump3DView::Quality
@@ -37,6 +39,7 @@ struct Jump3DPlayback {
 };
 
 class Jump3DThread;
+class Jump3DSound;
 
 // Plays one finished jump in 3D. It knows nothing about the competition: it is given a
 // script and reports the moments that the live coverage waits for.
@@ -70,7 +73,13 @@ class Jump3DView : public QQuickItem {
     // Season, weather, share of snow and kind of surface. Only the picture, never the result.
     Q_PROPERTY(QVariantMap environment READ environment NOTIFY settingsChanged)
     Q_PROPERTY(bool windTrails READ windTrails WRITE setWindTrails NOTIFY settingsChanged)
-    Q_PROPERTY(bool crowd READ crowd WRITE setCrowd NOTIFY settingsChanged)
+    // Spectators: 0 empty stands, 60 usual stands full, 100 as many as the hill can hold. By the
+    // contest: the number follows the country, the hill and the importance of the event.
+    Q_PROPERTY(int crowd READ crowd WRITE setCrowd NOTIFY settingsChanged)
+    Q_PROPERTY(bool crowdByContest READ crowdByContest WRITE setCrowdByContest NOTIFY settingsChanged)
+    Q_PROPERTY(int spectators READ spectators NOTIFY spectatorsChanged)
+    Q_PROPERTY(int crowdVolume READ crowdVolume WRITE setCrowdVolume NOTIFY settingsChanged)
+    Q_PROPERTY(bool soundMissing READ soundMissing NOTIFY spectatorsChanged)
     // Known before the jump: wind sections with the forecast, distances to lead and to advance.
     Q_PROPERTY(QVariantMap conditions READ conditions NOTIFY stateChanged)
     Q_PROPERTY(bool conditionsShown READ conditionsShown WRITE setConditionsShown NOTIFY settingsChanged)
@@ -153,8 +162,18 @@ public:
     void setDate(const QDate &date); // day of the competition, invalid outside of it
     bool windTrails() const {return m_playback.windTrails;}
     void setWindTrails(bool shown);
-    bool crowd() const {return m_playback.crowd;}
-    void setCrowd(bool shown);
+    int crowd() const {return m_playback.crowd;}
+    void setCrowd(int level); // an own choice, for every contest
+    bool crowdByContest() const {return m_crowdByContest;}
+    void setCrowdByContest(bool chosen);
+    void setImportance(double share); // 1 for a contest, less for qualifications and trainings
+    int spectators() const {return m_spectators;} // on the stands in the picture
+    int crowdVolume() const {return m_crowdVolume;} // 0..100
+    void setCrowdVolume(int volume);
+    Q_INVOKABLE void toggleSound(); // silence and back
+    bool soundMissing() const {return m_soundMissing;}
+    bool soundPlaying() const;
+    Jump3D::CrowdMood crowdMood() const; // what the stands sound like now
     // Who stands on the stands: codes of the countries of the athletes, with repetitions, and
     // the country of the hill, whose people are always the most numerous.
     void setAudience(const QStringList &athletes,const QString &home);
@@ -184,6 +203,7 @@ signals:
     void settingsChanged();
     void telemetryChanged();
     void measured();
+    void spectatorsChanged();
     void cueReached(int cue,bool replay);
 protected:
     QSGNode *updatePaintNode(QSGNode *node,UpdatePaintNodeData *) override;
@@ -214,7 +234,9 @@ private:
     void startPlayback(double from);
     void resizePicture();
     double now() const; // animation second
-    void frameArrived(QSize rendered);
+    void frameArrived(QSize rendered,int spectators);
+    void applyCrowd();
+    void updateSound();
     Jump3DPlayback m_playback;
     static constexpr int viewCount=CameraCount+InrunCameraCount;
     Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun
@@ -228,7 +250,14 @@ private:
     QDate m_date;
     bool m_byDate=true;
     QStringList m_nations; // in the order of the flags of the audience
-    QString m_audienceKey;
+    QString m_audienceKey,m_host,m_favourite; // ISO codes
+    bool m_crowdByContest=true,m_soundMissing=false;
+    int m_chosenCrowd=60,m_spectators=0,m_crowdVolume=60,m_volumeBefore=60;
+    double m_importance=1;
+    std::shared_ptr<const Jump3D::HillGeometry> m_crowdHill; // for which the usual number was chosen
+    std::unique_ptr<Jump3DSound> m_sound;
+    QTimer m_soundTimer;
+    int m_heardRevision=-1;double m_heard=0;QElapsedTimer m_silent; // up to which second the events were played
     QString m_error;
     QVariantList m_windSections;
     double m_windForecast=0;

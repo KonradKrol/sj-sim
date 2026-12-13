@@ -28071,8 +28071,52 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Height</translation>
         </message>
         <message>
-            <source>Publiczność na trybunach</source>
-            <translation>Spectators in the stands</translation>
+            <source>Kibice</source>
+            <translation>Spectators</translation>
+        </message>
+        <message>
+            <source>Liczba kibiców</source>
+            <translation>Number of spectators</translation>
+        </message>
+        <message>
+            <source>puste trybuny</source>
+            <translation>empty stands</translation>
+        </message>
+        <message>
+            <source>około %1</source>
+            <translation>about %1</translation>
+        </message>
+        <message>
+            <source>Pusto</source>
+            <translation>Empty</translation>
+        </message>
+        <message>
+            <source>Tłumy</source>
+            <translation>Crowds</translation>
+        </message>
+        <message>
+            <source>Dobieraj liczbę do zawodów</source>
+            <translation>Match the number to the event</translation>
+        </message>
+        <message>
+            <source>Zależy od kraju, wielkości skoczni i rangi: na treningach jest mniej osób niż na konkursie.</source>
+            <translation>Depends on the country, the size of the hill and the importance: fewer people come to trainings than to a competition.</translation>
+        </message>
+        <message>
+            <source>Głośność kibiców</source>
+            <translation>Volume of the spectators</translation>
+        </message>
+        <message>
+            <source>wyciszeni</source>
+            <translation>muted</translation>
+        </message>
+        <message>
+            <source>Nie znaleziono głośników ani słuchawek, więc kibiców nie słychać.</source>
+            <translation>No speakers or headphones were found, so the spectators cannot be heard.</translation>
+        </message>
+        <message>
+            <source>Najgłośniej jest, gdy skacze zawodnik gospodarzy. Klawisz M wycisza i przywraca dźwięk.</source>
+            <translation>It is loudest when an athlete of the hosts jumps. The M key mutes the sound and brings it back.</translation>
         </message>
 </context>
 <context>

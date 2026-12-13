@@ -13,6 +13,7 @@ ColumnLayout {
     property real step: 1
     property int decimals: 0
     property string unit: ""
+    property string reading // shown instead of the number
     property bool showValue: true
     property bool centred: false // the bar grows from zero in the middle
     property bool absolute: false // the direction is given by the labels
@@ -22,7 +23,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Label { text: field.caption; color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-        Label { visible: field.showValue; text: (field.centred && !field.absolute && slider.value>0 ? "+" : "")+Number(field.absolute ? Math.abs(slider.value) : slider.value).toLocaleString(Qt.locale(Theme.localeName),'f',field.decimals)+field.unit; color: Theme.ink; font.family: Theme.mono; font.pointSize: Theme.caption }
+        Label { visible: field.showValue; text: field.reading.length ? field.reading : (field.centred && !field.absolute && slider.value>0 ? "+" : "")+Number(field.absolute ? Math.abs(slider.value) : slider.value).toLocaleString(Qt.locale(Theme.localeName),'f',field.decimals)+field.unit; color: Theme.ink; font.family: Theme.mono; font.pointSize: Theme.caption }
     }
     Slider {
         id: slider

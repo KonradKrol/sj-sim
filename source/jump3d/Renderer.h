@@ -31,7 +31,7 @@ struct Scene {
     Environment environment;
     QString number;                      // printed on the bib
     double clock=0;                      // seconds for flags and snow, also while the jumper waits
-    bool crowd=true;                     // spectators on the stands
+    int crowd=60;                        // how many spectators came, see turnout()
     std::shared_ptr<const Audience> audience; // whose flags they carry
     int favourite=-1;                    // index of the jumper's country among these flags
     double ceremony=-1;                  // second of the ceremony with the podium, negative outside of it
@@ -52,7 +52,8 @@ public:
     Renderer();
     ~Renderer(); // the context must be current
     bool initialize(QString &error);
-    void setHill(const HillGeometry &hill);
+    void setHill(const HillGeometry &hill,int stands=0);
+    int spectators() const {return m_present;} // on the stands now
     const HillScene *hillScene() const {return m_hill.get();}
     void setAnimation(const JumpAnimation *animation) {m_animation=animation;m_trackStarted=false;m_spray.clear();}
     // The podium of a finished competition on the hill that is shown now; nothing removes it.
@@ -131,13 +132,13 @@ private:
     GLuint m_banner=0,m_places=0,m_hoisted=0;
     Buffer m_podium,m_banners;
     QVector<std::pair<QString,GLuint>> m_bibs;
-    // The audience: everybody, then those in the picture near the camera, further away and with flags.
+    // The audience: everybody, then those in the picture near the camera, further away, far away and with flags.
     GLuint m_crowd=0,m_crowdFlag=0,m_nations=0;
     std::shared_ptr<const Audience> m_audience;
-    QVector<Spectator> m_people,m_chosenPeople[3];
-    Buffer m_spectators[2],m_handFlags;
+    QVector<Spectator> m_people,m_chosenPeople[4];int m_present=0;
+    Buffer m_spectators[3],m_handFlags;
     QVector<QVector4D> m_teamColours;
-    float m_cheer=.12f;double m_cheerClock=0;bool m_seated=false;
+    float m_cheer=.12f,m_applause=0;double m_cheerClock=0;bool m_seated=false;
     void placeBeam(int gate);
     Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam;
     int m_beamGate=0;

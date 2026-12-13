@@ -18,7 +18,9 @@ struct FlagInstance {float x=0,y=0,z=0,size=1,hue=0,phase=0,distance=0,turn=0;};
 class HillScene {
 public:
     static constexpr int maximumLights=16;
-    explicit HillScene(const HillGeometry &hill);
+    // Stands: 0 usual, 3 the biggest, with room for most people on every bigger hill. Another scene of the same hill saves painting its pictures again.
+    static constexpr int most=25000; // spectators
+    explicit HillScene(const HillGeometry &hill,int stands=0,const HillScene *same=nullptr);
     float height(float x,float z) const; // natural snow, without the prepared landing hill
     float centreHeight(float x) const;
     float halfWidth(float x) const;
@@ -27,7 +29,7 @@ public:
     Mesh trees[2]; // detailed and distant spruce
     QVector<TreeInstance> nearTrees,farTrees;
     QVector<FlagInstance> flags;
-    QVector<Seat> seats; // on the stands beside and behind the outrun
+    QVector<Seat> seats; // on the stands beside and behind the outrun, the best places first
     QVector<FloodLight> lights;
     QVector3D towerCentre;
     // The start beam with its banner, so many metres of inrun before the table. It follows the gate.
@@ -45,12 +47,18 @@ private:
     void buildMasts();
     void buildBoards();
     void buildStands();
+    void raiseStands();
     void buildTrees();
     void paintAtlas();
     void paintNeedles();
     void paintPanorama();
     QRectF signArea(int distance) const;
+    int standRows() const;
+    int slopeRows() const; // standing beside the landing hill
+    float standsDepth() const;
     const HillGeometry hill;
+    const int stands;
+    int m_rows=0; // of the stands beside the outrun
 };
 
 }

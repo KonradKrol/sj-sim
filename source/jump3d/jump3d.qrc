@@ -126,4 +126,15 @@
 <file>shaders/sky.frag</file>
 <file>shaders/tree.frag</file>
 <file>shaders/tree.vert</file>
+<file>sounds/airhorn.mp3</file>
+<file>sounds/applause.mp3</file>
+<file>sounds/cheer.mp3</file>
+<file>sounds/claps.mp3</file>
+<file>sounds/cowbell.mp3</file>
+<file>sounds/drum.mp3</file>
+<file>sounds/hurray.mp3</file>
+<file>sounds/murmur.mp3</file>
+<file>sounds/ooh.mp3</file>
+<file>sounds/swell.mp3</file>
+<file>sounds/vuvuzela.mp3</file>
 </qresource></RCC>

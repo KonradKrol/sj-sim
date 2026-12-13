@@ -15,17 +15,26 @@ struct Audience {
     QVector<float> shares;
 };
 // One place on the stands, turned towards the hill.
-struct Seat {float x=0,y=0,z=0,turn=0;};
+struct Seat {float x=0,y=0,z=0,turn=0,wish=0;}; // wish: how late somebody takes this place, the best ones go first
+// How big the stands are and which share of their places is taken. The level is the one that
+// the user chooses: 0 nobody, 60 the usual stands full, 100 as many people as the hill can hold.
+struct Turnout {int stands=0;double full=1;};
+Turnout turnout(int level);
+// The usual level for a hill of this country (three letters, ISO) and size, 0..100.
+int usualTurnout(const QString &country,double hs,bool summer);
 // A spectator as the graphics card sees them.
 struct Spectator {float x=0,y=0,z=0,size=1,turn=0,seed=0,team=-1,carries=0;};
 
 // Friends stand together, so one flag fills a block and not every tenth seat.
+// The same order as the seats.
 QVector<Spectator> seatAudience(const QVector<Seat> &seats,const Audience *audience);
 // Two colours of a flag for hats and scarves.
 std::pair<QVector3D,QVector3D> mainColours(const QImage &flag);
-Mesh buildSpectator(bool detailed); // uv.x: jacket 0, trousers 1, head 2, hat 3, left arm 4, right arm 5, hands 6 and 7, pole 8
+Mesh buildSpectator(int detail); // 0: from near, 2: a few triangles for the great mass; uv.x: jacket 0, trousers 1, head 2, hat 3, left arm 4, right arm 5, hands 6 and 7, pole 8
 
 // How loud it is on the stands at this moment, 0..1. It never tells more than the picture does.
 double excitement(const JumpAnimation *animation,const Frame &frame,double toBeat);
+// Nobody claps before the jump or during it: applause starts on the landing, after a fall when the athlete gets up.
+bool applauds(const JumpAnimation *animation,const Frame &frame);
 
 }

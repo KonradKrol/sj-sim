@@ -28072,8 +28072,52 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Výška</translation>
         </message>
         <message>
-            <source>Publiczność na trybunach</source>
-            <translation>Diváci na tribunách</translation>
+            <source>Kibice</source>
+            <translation>Diváci</translation>
+        </message>
+        <message>
+            <source>Liczba kibiców</source>
+            <translation>Počet diváků</translation>
+        </message>
+        <message>
+            <source>puste trybuny</source>
+            <translation>prázdné tribuny</translation>
+        </message>
+        <message>
+            <source>około %1</source>
+            <translation>asi %1</translation>
+        </message>
+        <message>
+            <source>Pusto</source>
+            <translation>Prázdno</translation>
+        </message>
+        <message>
+            <source>Tłumy</source>
+            <translation>Davy</translation>
+        </message>
+        <message>
+            <source>Dobieraj liczbę do zawodów</source>
+            <translation>Přizpůsobit počet závodu</translation>
+        </message>
+        <message>
+            <source>Zależy od kraju, wielkości skoczni i rangi: na treningach jest mniej osób niż na konkursie.</source>
+            <translation>Závisí na zemi, velikosti můstku a významu: na tréninky chodí méně lidí než na závod.</translation>
+        </message>
+        <message>
+            <source>Głośność kibiców</source>
+            <translation>Hlasitost diváků</translation>
+        </message>
+        <message>
+            <source>wyciszeni</source>
+            <translation>ztlumeno</translation>
+        </message>
+        <message>
+            <source>Nie znaleziono głośników ani słuchawek, więc kibiców nie słychać.</source>
+            <translation>Nebyly nalezeny reproduktory ani sluchátka, takže diváci nejsou slyšet.</translation>
+        </message>
+        <message>
+            <source>Najgłośniej jest, gdy skacze zawodnik gospodarzy. Klawisz M wycisza i przywraca dźwięk.</source>
+            <translation>Nejhlasitější je, když skáče závodník pořadatelů. Klávesa M zvuk ztlumí a vrátí.</translation>
         </message>
 </context>
 <context>

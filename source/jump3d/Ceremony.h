@@ -38,6 +38,7 @@ public:
     void particles(double seconds,const QVector3D &cameraVelocity,QVector<float> &out) const;
     QVector<QVector4D> palette() const; // linear
     QVector3D flash(double seconds) const; // light of the fireworks on the hill
+    static int bangs(double from,double to); // fireworks heard between these seconds
 private:
     struct Burst {double start=0;QVector3D origin,centre;int tint=0;float size=1;quint32 seed=0;};
     QVector<Burst> burstsAt(double seconds) const;

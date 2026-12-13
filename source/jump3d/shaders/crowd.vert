@@ -5,6 +5,8 @@ layout(location=2) in vec2 uv;       // x: part of the body
 layout(location=5) in vec4 place;    // xyz, size
 layout(location=6) in vec4 look;     // turn, seed, country, 1: carries a flag
 uniform vec4 mood;                   // noise 0..1, share of movement, country of the jumper, clock of the movement
+uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps
+uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered
 uniform vec4 team[24];               // two colours for every country
 out vec3 vPosition;out vec3 vShade;out vec3 vColour;out vec2 vUv;flat out float vTeam;
 float any(float n) {return fract(sin(look.y*917.3+n*37.71)*43758.5453);}
@@ -13,13 +15,18 @@ float joy() {
     return clamp(mood.x*(.62+.62*any(1.)+.30*own),0.,1.);
 }
 float raised(float clock) { // angle of the arms: hanging, clapping, thrown up
-    float e=joy();return .18+.10*any(2.)+1.05*smoothstep(.22,.42,e)+1.45*smoothstep(.50,.85,e)+mood.y*.30*e*sin(clock*7.5+any(3.)*6.28);
+    float e=joy();return .18+.10*any(2.)+1.05*smoothstep(.22,.42,e)*(.15+.85*applause.x)+1.45*smoothstep(.50,.85,e)+mood.y*.30*e*sin(clock*7.5+any(3.)*6.28);
 }
 const vec3 shoulder=vec3(0.,1.37,.225);
 vec3 handAt() {float a=2.15;return shoulder+vec3(sin(a)*.58,-cos(a)*.58,.03);}
+float lowered() {
+    vec3 a=camera.xyz,way=sight.xyz-a,c=place.xyz+vec3(0.,2.7,0.)-a;
+    return 1.-smoothstep(1.5,3.4,length(c-way*clamp(dot(c,way)/max(dot(way,way),.01),0.,1.)));
+}
 vec3 poleAt(float clock) {
     float e=joy(),swing=(.16+.62*e)*mood.y,phase=clock*(2.6+1.2*any(4.))+any(5.)*6.28;
-    return normalize(vec3(.22+.16*sin(phase*2.+.8)*swing,1.,swing*sin(phase)+.10*(any(6.)-.5)));
+    vec3 up=normalize(vec3(.22+.16*sin(phase*2.+.8)*swing,1.,swing*sin(phase)+.10*(any(6.)-.5)));
+    return normalize(mix(up,vec3(1.,-.35,.2*(any(6.)-.5)),lowered()));
 }
 vec3 toWorld(vec3 p) {float c=cos(look.x),s=sin(look.x);return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);}
 vec3 lit(vec3 world,vec3 n,float wrap) {
@@ -40,7 +47,7 @@ void main() {
     vUv=position.xy;vTeam=look.z;
 #ifdef FLAG
     // The cloth follows the pole with a delay and streams away from its movement and with the wind.
-    float u=position.x,v=position.y,size=.95+.75*any(9.)*any(9.),wide=size*.73;
+    float u=position.x,v=position.y,size=(.95+.75*any(9.)*any(9.))*(1.-.7*lowered()),wide=size*.73;
     vec3 hand=handAt(),now=poleAt(clock),before=poleAt(clock-.11);float tall=1.55+.5*any(10.);
     vec3 blow=windAt(place.x).xyz;
     vec3 stream=toWorld((before-now)*tall)*5.5+blow*.30+vec3(0.,-.75,0.)+toWorld(vec3(-.25,0.,.15));
@@ -56,7 +63,7 @@ void main() {
     int part=int(uv.x+.5);vec3 p=position,n=normal;
     if(part>=4&&part<=7) {
         bool right=part==5||part==7;vec3 pivot=vec3(shoulder.xy,right?shoulder.z:-shoulder.z);
-        float clap=smoothstep(.16,.34,e)*(1.-smoothstep(.46,.62,e)),angle=raised(clock);
+        float clap=smoothstep(.16,.34,e)*(1.-smoothstep(.46,.62,e))*applause.x,angle=raised(clock);
         if(right&&look.w>.5){angle=2.15;clap=0.;}
         vec3 q=p-pivot;float c=cos(angle),s=sin(angle);
         q=vec3(q.x*c-q.y*s,q.x*s+q.y*c,q.z);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);
