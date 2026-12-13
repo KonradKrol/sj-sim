@@ -402,7 +402,7 @@ Popup {
                 width: Math.min(Math.max(nameSize.natural+winnerFlag.width+Theme.dp(14),winnerTitle.implicitWidth,winnerPoints.implicitWidth)+Theme.dp(56),parent.width-(popup.small ? 0 : actions.width+Theme.dp(20))); height: winnerText.implicitHeight+Theme.dp(26)
                 opacity: progress; visible: progress>0
                 Accessible.role: Accessible.StaticText; Accessible.name: winnerTitle.text+": "+winnerName.text+", "+winnerPoints.text
-                TextMetrics { id: nameSize; readonly property real natural: Math.ceil(advanceWidth)+Theme.dp(4); font: winnerName.font; text: winnerName.text }
+                Label { id: nameSize; readonly property real natural: Math.ceil(implicitWidth)+Theme.dp(2); visible: false; font: winnerName.font; text: winnerName.text; Accessible.ignored: true }
                 Jump3DGlass { anchors.fill: parent }
                 Rectangle { width: Theme.dp(5); height: (parent.height-Theme.dp(26))*winnerCard.progress; x: Theme.dp(14); anchors.verticalCenter: parent.verticalCenter; color: Theme.signal }
                 Column {
@@ -451,6 +451,7 @@ Popup {
                 width: Math.min(Theme.dp(popup.small ? 240 : 300),parent.width*.46)
                 room: (telemetry.visible ? telemetry.y : actions.y)-edge-Theme.dp(10)
                 longest: closing ? 15 : 10
+                ceremony: scene.celebrating
                 medals: popup.complete && closing
                 closing: popup.tableTime && !scene.playing
                 standings: ui.context.standings || ({})
