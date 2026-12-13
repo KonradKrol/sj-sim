@@ -1463,11 +1463,12 @@ static void koGroupingRegressions(MainWindow &main) {
     QVector<Jumper *> athletes;for(auto &jumper:GlobalDatabase::get()->getEditableGlobalJumpers())athletes.append(&jumper);
     athletes.resize(qMin(QCoreApplication::arguments().contains("--ko-stress")?145:31,athletes.size()));check(athletes.size()>10,"KO grouping fixture");
     CompetitionConfigWindow config(CompetitionConfigWindow::SingleCompetition,nullptr,nullptr,CompetitionConfigWindow::DataSource::LegacyCompatibility);config.setCompetitionJumpers(athletes);
-    CompetitionRules rules=GlobalDatabase::get()->getEditableCompetitionRules().first();RoundInfo first(athletes.size(),true);first.setKO(true);first.setCountInKOGroup(2);rules.setCompetitionType(CompetitionRules::Individual);rules.setRounds({first,RoundInfo(16,true)});
+    CompetitionRules rules;RoundInfo first(athletes.size(),true);first.setKO(true);first.setCountInKOGroup(2);rules.setCompetitionType(CompetitionRules::Individual);rules.setRounds({first,RoundInfo(16,true)});
     config.getCompetitionRulesEditor()->setCompetitionRules(&rules);config.getCompetitionRulesEditor()->fillCompetitionRulesInputs();config.show();QTest::qWait(100);
     auto *choice=config.findChild<QComboBox *>("comboBox_groupsSelectionType");auto *groups=config.findChild<KOGroupsListView *>();check(choice && groups,"real pre-competition KO grouping controls exist");
-    for(int iteration=0;iteration<32;++iteration){
-        const int mode=iteration%4+1;choice->setCurrentIndex(mode);QMetaObject::invokeMethod(choice,"activated",Q_ARG(int,mode));QTest::qWait(5);
+    const QVector<int> modes{1,2,3,4,6,7,8};
+    for(int iteration=0;iteration<35;++iteration){
+        const int mode=modes[iteration%modes.size()];choice->setCurrentIndex(mode);QMetaObject::invokeMethod(choice,"activated",Q_ARG(int,mode));QTest::qWait(5);
         const auto assigned=config.getCompetitionGroups();QSet<Jumper *> seen;int count=0;
         for(const auto &group:assigned)for(auto *jumper:group.getJumpers()){check(jumper && !seen.contains(jumper),"regrouping never duplicates or loses athlete identity");seen.insert(jumper);++count;}
         check(count==athletes.size(),"all grouping methods preserve odd-sized start lists");
@@ -2634,6 +2635,7 @@ int main(int argc,char **argv) {
     }
     if(app.arguments().contains("--roster-performance-only")){rosterPerformanceRegressions();return 0;}
     if(app.arguments().contains("--rosters-only") || app.arguments().contains("--roster-only")){rosterRegressions(main);return 0;}
+    if(app.arguments().contains("--ko-groups-only")){koGroupingRegressions(main);return 0;}
     if(app.arguments().contains("--competition-ties-only")){competitionTieRegressions(check);return 0;}
     if(app.arguments().contains("--roster-workspace-only")){rosterWorkspaceRegressions(main);return 0;}
     if(app.arguments().contains("--choice-popup-only")){choicePopupRegressions(main);return 0;}
@@ -2713,7 +2715,6 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--audit-form-only")){auditFormRegressions();return 0;}
     if(app.arguments().contains("--audit-data-only")){auditDataRegressions();return 0;}
     if(app.arguments().contains("--geometry-only")){geometryRegressions(main);return 0;}
-    if(app.arguments().contains("--ko-groups-only")){koGroupingRegressions(main);return 0;}
     if(app.arguments().contains("--menus-only")){menuRegressions(main);return 0;}
     if(app.arguments().contains("--workflow-only")){seasonWorkflowRegressions(main);return 0;}
     if(app.arguments().contains("--appearance-only")){appearanceRegressions(main);return 0;}
