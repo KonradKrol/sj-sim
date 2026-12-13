@@ -167,7 +167,12 @@ void QuickRoster::sync(){
     if(current==m_current&&pool==m_pool&&!m_countryCodes.isEmpty()&&m_presetNames==presets())return;
     m_presetNames=presets();
     if(current!=m_current){m_hasUndo=false;m_undo.clear();m_undoLimits.clear();m_undoLimitChange=false;}m_current=current;m_pool=pool;
-    m_countryCodes.clear();for(auto *j:m_pool){const auto code=j->getCountryCode().trimmed().toUpper();if(!m_countryCodes.contains(code))m_countryCodes.append(code);}m_countryCodes.sort();m_country=qBound(0,m_country,m_countryCodes.size());refresh();
+    const auto previousCountry=m_country>0?m_countryCodes.value(m_country-1):QString();
+    m_countryCodes.clear();
+    for(auto *j:m_pool){const auto code=j->getCountryCode().trimmed().toUpper();if(!m_countryCodes.contains(code))m_countryCodes.append(code);}
+    m_countryCodes.sort();
+    m_country=previousCountry.isEmpty()?0:m_countryCodes.indexOf(previousCountry)+1;
+    refresh();
 }
 QStringList QuickRoster::countries() const { auto out=m_countryCodes;out.prepend(tr("Wszystkie kraje"));return out; }
 QStringList QuickRoster::presets() const { QStringList out;if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config&&config->simulationSave)for(const auto &list:config->simulationSave->getJumpersLists())out.append(list.getName());return out; }
