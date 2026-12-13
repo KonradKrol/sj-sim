@@ -194,6 +194,21 @@ static void jump3DCrowdRegressions() {
         check(scenery.seats.size()>150 && scenery.seats.size()<9000,certificate.place+QString(": %1 places on the stands").arg(scenery.seats.size()));
         check(beside && above && places,certificate.place+": spectators stand beside the hill and on the ground");
     }
+    // The number of spectators: from empty stands to crowds on every hill, always more with a higher level.
+    for(const auto &certificate:jump3DVariedHills()) {
+        const Jump3D::HillGeometry hill(certificate);int places[4],before=-1;const Jump3D::HillScene usual(hill);places[0]=int(usual.seats.size());
+        for(int size=1;size<4;++size) {
+            const Jump3D::HillScene scenery(hill,size,&usual);places[size]=int(scenery.seats.size());bool good=true;
+            for(const auto &s:scenery.seats)if((s.x<hill.xEnd()+2 && std::abs(s.z)<scenery.halfWidth(s.x)+1.2f) || s.y<scenery.height(s.x,s.z)-.5f)good=false;
+            check(good,certificate.place+QString(": people on the stands of size %1").arg(size));
+            bool clear=true;
+            for(const auto *trees:{&scenery.nearTrees,&scenery.farTrees})for(const auto &t:*trees)if(t.x>.5*hill.xU() && t.x<hill.xEnd()+14)for(const auto &s:scenery.seats)if(std::hypot(t.x-s.x,t.z-s.z)<1.2f)clear=false;
+            check(clear,certificate.place+QString(": no trees on the stands of size %1").arg(size));
+        }
+        for(int level=0;level<=100;level+=4){const auto turnout=Jump3D::turnout(level);const int people=int(std::lround(places[turnout.stands]*turnout.full));check(people>before,certificate.place+QString(": %1 people at level %2 after %3").arg(people).arg(level).arg(before));before=people;}
+        check(places[3]>5*places[0] && places[3]<=Jump3D::HillScene::most && (certificate.hs<120 || places[3]==Jump3D::HillScene::most),certificate.place+QString(": room for %1 people").arg(places[3]));
+    }
+    check(Jump3D::turnout(0).full==0 && Jump3D::usualTurnout("POL",140,false)>80 && Jump3D::usualTurnout("KAZ",140,false)<30 && Jump3D::usualTurnout("POL",70,false)<Jump3D::usualTurnout("POL",140,false) && Jump3D::usualTurnout("POL",140,true)<Jump3D::usualTurnout("POL",140,false),"usual number of spectators");
     // Flags: as many countries as came, most people from the country of the hill.
     const Jump3D::HillGeometry hill(jump3DVariedHills().first());const Jump3D::HillScene scenery(hill);
     Jump3D::Audience audience;for(const auto &colour:{qMakePair(Qt::red,Qt::white),qMakePair(Qt::blue,Qt::yellow)}){QImage flag(60,40,QImage::Format_RGBA8888);flag.fill(colour.first);for(int y=24;y<40;++y)for(int x=0;x<60;++x)flag.setPixelColor(x,y,colour.second);audience.flags.append(flag);}
@@ -208,7 +223,33 @@ static void jump3DCrowdRegressions() {
         const Jump3D::JumpAnimation animation(script,hill);return Jump3D::excitement(&animation,animation.at(animation.landing()+after),toBeat);
     };
     const double loud=noise(certificate.hs,Jump3D::Landing::Telemark,.3,certificate.hs-5),little=noise(certificate.k*.7,Jump3D::Landing::Telemark,.3,certificate.hs),fallen=noise(certificate.hs,Jump3D::Landing::Fall,.8,-1);
+    {
+        Jump3D::JumpScript script;const Jump3D::HillGeometry hill(jump3DVariedHills().first());script.k=hill.certificate().k;script.hs=hill.certificate().hs;script.distance=script.k;
+        const Jump3D::JumpAnimation animation(script,hill);bool early=false;for(double t=0;t<animation.landing();t+=.05)early=early || Jump3D::applauds(&animation,animation.at(t));
+        check(!early && Jump3D::applauds(&animation,animation.at(animation.landing()+.5)) && !Jump3D::applauds(nullptr,{}),"applause starts on the landing");
+    }
     check(loud>.95 && little<.45 && fallen<.1 && Jump3D::excitement(nullptr,{},-1)<.2,QString("reaction of the stands: %1 %2 %3").arg(loud).arg(little).arg(fallen));
+    // What is heard: nothing without people, more from a bigger crowd, most for an athlete of the hosts.
+    const auto heard=[](int people,bool home,float cheer,int events,float volume=.6f){
+        Jump3D::CrowdMixer mixer;QString error;check(mixer.load(error),"recordings of the crowd "+error);
+        Jump3D::CrowdMood mood;mood.people=people;mood.home=home;mood.own=home?1:.3f;mood.cheer=cheer;mood.applause=true;mood.volume=volume;mood.supporters=Jump3D::supportersOf("POL");mixer.set(mood);mixer.happen(events);
+        QVector<float> sound(2*48000*4);mixer.render(sound.data(),48000*4);double sum=0;bool clean=true;
+        for(int i=2*48000;i<sound.size();++i)sum+=double(sound[i])*sound[i];
+        for(float x:sound)clean=clean && std::isfinite(x) && std::abs(x)<=1;
+        check(clean,"the sound stays in its range");return std::sqrt(sum/(sound.size()-2*48000));
+    };
+    const double nobody=heard(0,true,1,Jump3D::CrowdMixer::Landed),muted=heard(12000,true,1,0,0),few=heard(120,false,.8f,0),many=heard(12000,false,.8f,0),hosts=heard(12000,true,.95f,Jump3D::CrowdMixer::Landed|Jump3D::CrowdMixer::TookLead),calm=heard(12000,false,.12f,0);
+    check(nobody<1e-6 && muted<1e-6 && few>.001 && many>2*few && hosts>1.4*many && many>1.6*calm,QString("noise of the crowd: %1 %2 %3 %4 %5 %6").arg(nobody).arg(muted).arg(few).arg(many).arg(hosts).arg(calm));
+    // Nobody claps before the jump and during it, however tense it is; after the landing they do.
+    for(int people:{90,3000,25000}) {
+        Jump3D::CrowdMixer mixer;QString error;check(mixer.load(error),"recordings of the crowd "+error);QVector<float> sound(2*480);
+        Jump3D::CrowdMood mood;mood.people=people;mood.home=true;mood.own=1;mood.supporters=Jump3D::supportersOf("POL");int early=0,late=0,after=0;
+        for(int i=0;i<1000;++i){const bool flying=i>=600;mood.waiting=!flying;mood.cheer=flying?.95f:.45f;mood.flight=flying?1:0;mixer.set(mood);mixer.render(sound.data(),480);if(mixer.clapping())++early;}
+        mood.flight=0;mood.applause=true;mixer.set(mood);mixer.happen(Jump3D::CrowdMixer::Landed|Jump3D::CrowdMixer::TookLead);for(int i=0;i<200;++i){mixer.render(sound.data(),480);if(mixer.clapping())++late;}
+        mood.applause=false;mood.waiting=true;mood.cheer=.2f;mixer.set(mood);for(int i=0;i<400;++i){mixer.render(sound.data(),480);if(i>=150 && mixer.clapping())++after;}
+        check(early==0 && late>120 && after==0,QString("applause of %1 people: %2 before the landing, %3 after it, %4 before the next jump").arg(people).arg(early).arg(late).arg(after));
+    }
+    check(Jump3D::Ceremony::bangs(0,15)>15 && Jump3D::Ceremony::bangs(5,5)==0 && Jump3D::Ceremony::bangs(0,20)==Jump3D::Ceremony::bangs(0,8)+Jump3D::Ceremony::bangs(8,20),"fireworks are heard once");
     qInfo()<<"PASS: audience on the stands of the 3D view";
 }
 static void jump3DCeremonyRegressions() {
@@ -289,7 +330,12 @@ static void jump3DTrialRegressions() {
     trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-usual)<1e-9,"without saving the next jump takes the saved view");
     view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.zoomBy(-3);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
     {Jump3DView later;check(later.camera()==Jump3DView::Stand && later.inrunCamera()==Jump3DView::InrunSame && std::abs(later.zoom()-chosen)<1e-3,"cameras and the saved view survive a restart");}
-    {const bool shown=view.crowd();view.setCrowd(!shown);Jump3DView later;check(later.crowd()!=shown,"the choice about spectators survives a restart");view.setCrowd(shown);}
+    // The number of spectators follows the hill until somebody chooses it.
+    check(view.crowdByContest() && view.crowd()>0,"the usual number of spectators");const int usualCrowd=view.crowd();view.setImportance(.36);check(view.crowd()<usualCrowd,"fewer people at a training");view.setImportance(1);
+    view.setCrowd(95);{Jump3DView later;check(!view.crowdByContest() && later.crowd()==95 && !later.crowdByContest(),"the choice about spectators survives a restart");}
+    view.setImportance(.36);check(view.crowd()==95,"an own number is kept");view.setImportance(1);view.setCrowdByContest(true);check(view.crowd()==usualCrowd,"back to the usual number");
+    const int loudness=view.crowdVolume();view.toggleSound();check(view.crowdVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness,"the sound comes back");
+    {const auto mood=view.crowdMood();check(mood.cheer>0 && mood.volume>0,"the mood of the stands");}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";
 }
@@ -328,6 +374,8 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(button,"clicked");
     // The athlete waits on the beam; nothing is decided before the jump is called.
     check(waitFor([&]{return view() && view()->waiting();},8000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
+    check(waitFor([&]{return view()->soundPlaying();},4000),"the crowd is heard in the window of the competition");
+    {const int loudness=view()->crowdVolume();view()->setCrowdVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);check(waitFor([&]{return view()->soundPlaying();},4000),"the sound comes back");}
     check(view()->environment()["dated"].toBool()==info.getScheduledDate().isValid(),"the season can follow the date of the competition");
     check(!item(content,"jump3DTrialJump") || !item(content,"jump3DTrialJump")->isVisible(),"a competition offers no trial jumps");
     const int gate=window.findChild<QSpinBox *>("spinBox_actualGate")->value();QMetaObject::invokeMethod(item(content,"jump3DGateUp"),"clicked");

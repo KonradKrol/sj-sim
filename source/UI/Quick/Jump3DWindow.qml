@@ -136,6 +136,7 @@ Popup {
             // Shift with a digit gives the sign printed above it.
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand].indexOf(event.key)) : -1
             if(event.key===Qt.Key_Escape)popup.close()
+            else if(!control && event.key===Qt.Key_M){if(!event.isAutoRepeat)scene.toggleSound()}
             else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R)event.accepted=false // the ceremony has its own camera
             else if(control && event.key===Qt.Key_S)scene.saveView()
             else if(control)event.accepted=false

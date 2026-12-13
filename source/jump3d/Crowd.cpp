@@ -1,4 +1,5 @@
 #include "Crowd.h"
+#include <QHash>
 #include <algorithm>
 #include <cmath>
 #include <random>
@@ -11,6 +12,23 @@ float wave(float x,float y) // slow pattern over the stands, 0..1
     const float v=std::sin(x*.173f+std::sin(y*.31f)*1.7f)+std::sin(x*.067f+2.1f+y*.11f)+.6f*std::sin(x*.411f+y*.53f+.7f);
     return std::clamp(.5f+v*.21f,0.f,.999f);
 }
+}
+
+Turnout turnout(int level)
+{
+    const double l=std::clamp(level,0,100);
+    if(l<=60)return {0,std::pow(l/60,1.7)};
+    if(l<=80)return {1,.55+.45*(l-60)/20};
+    if(l<=90)return {2,.62+.38*(l-80)/10};
+    return {3,.72+.28*(l-90)/10};
+}
+
+int usualTurnout(const QString &country,double hs,bool summer)
+{
+    static const QHash<QString,int> people{{"POL",84},{"SVN",74},{"DEU",72},{"AUT",72},{"NOR",64},{"CZE",50},{"CHE",48},{"ITA",42},{"FIN",40},{"SWE",38},{"JPN",38},{"USA",36},{"FRA",34},{"RUS",34},{"SVK",34},{"ROU",24},{"KOR",22},{"CHN",22},{"TUR",20},{"KAZ",20}};
+    // Everybody wants to see the long flights; small hills are visited by the families of the jumpers.
+    const double level=people.value(country.toUpper(),30)+(hs>=185?14:0)-30*(1-ease(45,110,hs));
+    return int(std::lround(std::clamp(level*(summer?.80:1),8.,96.)));
 }
 
 QVector<Spectator> seatAudience(const QVector<Seat> &seats,const Audience *audience)
@@ -45,9 +63,9 @@ std::pair<QVector3D,QVector3D> mainColours(const QImage &flag)
     return {a*a,b*b}; // linear
 }
 
-Mesh buildSpectator(bool detailed)
+Mesh buildSpectator(int detail)
 {
-    Mesh m;using V=QVector3D;const int round=detailed?8:4;
+    Mesh m;using V=QVector3D;const bool detailed=detail==0;const int round=detailed?8:4;
     const auto part=[&](int kind,const V &a,const V &b,float ra,float rb,int sides,float flatness=1,bool caps=false) {
         const int first=int(m.vertices.size());m.tube(a,b,ra,rb,sides,{},caps);
         for(int i=first;i<m.vertices.size();++i) {
@@ -55,6 +73,12 @@ Mesh buildSpectator(bool detailed)
             const float middle=a.x()+(b.x()-a.x())*.5f;v.position[0]=middle+(v.position[0]-middle)*flatness; // a body is wider than deep
         }
     };
+    if(detail==2) { // the great mass far away: the same parts with as few sides as possible
+        part(1,{0,-.05f,0},{0,.80f,0},.13f,.17f,3);part(0,{0,.72f,0},{0,1.46f,0},.225f,.14f,4,.68f);
+        part(2,{.01f,1.44f,0},{.01f,1.66f,0},.095f,.10f,4);part(3,{.01f,1.63f,0},{0,1.80f,0},.115f,.03f,4);
+        for(int side=-1;side<=1;side+=2)part(side<0?4:5,{0,1.37f,side*.225f},{.06f,.77f,side*.25f},.066f,.042f,3);
+        part(8,{0,0,0},{0,1,0},.016f,.012f,3);return m;
+    }
     part(1,{0,-.05f,-.09f},{0,.86f,-.085f},.075f,.105f,detailed?6:3);part(1,{0,-.05f,.09f},{0,.86f,.085f},.075f,.105f,detailed?6:3);
     part(0,{0,.72f,0},{0,1.16f,0},.215f,.225f,round,.68f);part(0,{0,1.16f,0},{0,1.44f,0},.225f,.100f,round,.68f);
     part(9,{.01f,1.40f,0},{.01f,1.50f,0},.115f,.100f,round,.95f); // scarf
@@ -68,6 +92,12 @@ Mesh buildSpectator(bool detailed)
     }
     part(8,{0,0,0},{0,1,0},.014f,.011f,3); // pole of a flag, put into the right hand by the shader
     return m;
+}
+
+bool applauds(const JumpAnimation *animation,const Frame &frame)
+{
+    if(!animation || (frame.phase!=Phase::Landed && frame.phase!=Phase::Finished))return false;
+    return frame.time>=(animation->script().landing==Landing::Fall?animation->standstill()+1:animation->landing()+.1);
 }
 
 double excitement(const JumpAnimation *animation,const Frame &frame,double toBeat)

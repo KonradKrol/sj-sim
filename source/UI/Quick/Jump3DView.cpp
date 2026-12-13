@@ -1,8 +1,11 @@
 #include "Jump3DView.h"
+#include "Jump3DSound.h"
+#include "../../jump3d/Ceremony.h"
 #include <QCursor>
 #include <QDir>
 #include <QFileInfo>
 #include <QOpenGLContext>
+#include <QQuickRenderControl>
 #include <QQuickWindow>
 #include <QSGRendererInterface>
 #include <QSGSimpleTextureNode>
@@ -67,7 +70,7 @@ private:
     void loop(Jump3D::Renderer &renderer)
     {
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
-        int revision=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual{1.f};float scale=usual;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
+        int revision=-1,stands=0;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual{1.f};float scale=usual;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
             {
@@ -76,7 +79,7 @@ private:
                 if(m_stop)return;
                 p=m_playback;m_taken=false;
             }
-            if(p.hill!=hill){renderer.setCelebration(nullptr);hill=p.hill;renderer.setHill(*hill);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
+            if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision) {
                 animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();
                 renderer.setCelebration(p.celebration.get());
@@ -139,7 +142,7 @@ private:
                 if(picture.isNull()){m_taken=true;continue;}
                 m_picture=picture;
             }
-            QMetaObject::invokeMethod(m_view,[view=m_view,rendered=renderer.renderSize()]{view->frameArrived(rendered);},Qt::QueuedConnection);
+            QMetaObject::invokeMethod(m_view,[view=m_view,rendered=renderer.renderSize(),people=renderer.spectators()]{view->frameArrived(rendered,people);},Qt::QueuedConnection);
         }
     }
     Jump3DView *m_view;
@@ -190,14 +193,17 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     }
     m_playback.environment=m_chosenEnvironment;
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
-    m_playback.crowd=settings.value("quickUi/jump3d/crowd",true).toBool();
+    m_crowdByContest=settings.value("quickUi/jump3d/crowdByContest",true).toBool();m_chosenCrowd=qBound(0,settings.value("quickUi/jump3d/crowdSize",60).toInt(),100);
+    m_crowdVolume=qBound(0,settings.value("quickUi/jump3d/crowdVolume",60).toInt(),100);if(m_crowdVolume>0)m_volumeBefore=m_crowdVolume;
+    m_playback.crowd=m_chosenCrowd;
     m_conditionsShown=settings.value("quickUi/jump3d/conditions",true).toBool();
     m_standingsShown=settings.value("quickUi/jump3d/standings",true).toBool();
     connect(qGuiApp,&QGuiApplication::applicationStateChanged,this,&Jump3DView::followScreen);
     m_timer.setInterval(33);connect(&m_timer,&QTimer::timeout,this,&Jump3DView::tick);
+    m_soundTimer.setInterval(40);connect(&m_soundTimer,&QTimer::timeout,this,&Jump3DView::updateSound);m_soundTimer.start();
 }
 
-Jump3DView::~Jump3DView() {stopThread();}
+Jump3DView::~Jump3DView() {m_soundTimer.stop();m_sound.reset();stopThread();}
 
 void Jump3DView::ensureThread()
 {
@@ -222,7 +228,10 @@ void Jump3DView::stopThread()
     m_thread->finish();delete m_thread;m_thread=nullptr;m_surface.reset();
 }
 
-void Jump3DView::publish() {ensureThread();if(m_thread)m_thread->set(m_playback);}
+void Jump3DView::publish()
+{
+    if(m_crowdHill!=m_playback.hill){m_crowdHill=m_playback.hill;applyCrowd();} // another hill, another number of people
+    ensureThread();if(m_thread)m_thread->set(m_playback);}
 
 void Jump3DView::followScreen()
 {
@@ -479,23 +488,102 @@ void Jump3DView::applyEnvironment()
     if(m_byDate && m_date.isValid()){wanted=Jump3D::Environment::at(m_date.month(),m_date.day());wanted.weather=m_chosenEnvironment.weather;}
     const bool changed=wanted!=m_playback.environment;m_playback.environment=wanted;
     if(changed)publish();
-    emit settingsChanged();
+    applyCrowd();emit settingsChanged();
 }
 void Jump3DView::setWindTrails(bool shown)
 {
     if(shown==m_playback.windTrails)return;
     m_playback.windTrails=shown;QSettings().setValue("quickUi/jump3d/windTrails",shown);publish();emit settingsChanged();
 }
-void Jump3DView::setCrowd(bool shown)
+void Jump3DView::setCrowd(int level)
 {
-    if(shown==m_playback.crowd)return;
-    m_playback.crowd=shown;QSettings().setValue("quickUi/jump3d/crowd",shown);publish();emit settingsChanged();
+    level=qBound(0,level,100);if(level==m_playback.crowd && !m_crowdByContest)return;
+    QSettings settings;m_chosenCrowd=level;m_crowdByContest=false;settings.setValue("quickUi/jump3d/crowdSize",level);settings.setValue("quickUi/jump3d/crowdByContest",false);
+    applyCrowd();emit settingsChanged();
+}
+void Jump3DView::setCrowdByContest(bool chosen)
+{
+    if(chosen==m_crowdByContest)return;
+    QSettings settings;m_crowdByContest=chosen;settings.setValue("quickUi/jump3d/crowdByContest",chosen);
+    if(!chosen){m_chosenCrowd=m_playback.crowd;settings.setValue("quickUi/jump3d/crowdSize",m_chosenCrowd);} // go on from what is on the screen
+    applyCrowd();emit settingsChanged();
+}
+void Jump3DView::setImportance(double share) {m_importance=std::clamp(share,.1,1.);applyCrowd();}
+void Jump3DView::applyCrowd()
+{
+    int level=m_chosenCrowd;
+    if(m_crowdByContest) {
+        const bool summer=m_playback.environment.plastic || m_playback.environment.season==Jump3D::Environment::Summer;
+        level=int(std::lround(Jump3D::usualTurnout(m_host,m_playback.hill?m_playback.hill->certificate().hs:140,summer)*m_importance));
+    }
+    if(level==m_playback.crowd)return;
+    m_playback.crowd=level;if(m_playback.hill)publish();
+    emit settingsChanged();
+}
+void Jump3DView::setCrowdVolume(int volume)
+{
+    volume=qBound(0,volume,100);if(volume==m_crowdVolume)return;
+    m_crowdVolume=volume;if(volume>0)m_volumeBefore=volume;
+    QSettings().setValue("quickUi/jump3d/crowdVolume",volume);emit settingsChanged();
+}
+bool Jump3DView::soundPlaying() const {return m_sound && m_sound->playing();}
+void Jump3DView::toggleSound() {setCrowdVolume(m_crowdVolume>0?0:m_volumeBefore);}
+Jump3D::CrowdMood Jump3DView::crowdMood() const
+{
+    Jump3D::CrowdMood mood;const auto &p=m_playback;
+    mood.people=p.crowd>0?m_spectators:0;mood.volume=float(m_crowdVolume)/100;mood.quiet=p.paused;
+    if(p.audience && p.favourite>=0 && p.favourite<p.audience->shares.size()) {
+        const auto &shares=p.audience->shares;mood.own=std::sqrt(shares[p.favourite]/std::max(.01f,*std::max_element(shares.cbegin(),shares.cend())));
+        mood.home=!m_host.isEmpty() && m_favourite==m_host;mood.supporters=Jump3D::supportersOf(m_favourite);
+    }
+    if(p.celebration){mood.ceremony=mood.applause=true;mood.cheer=now()<9?.96f:.72f;return mood;}
+    if(!p.animation || !p.running){mood.cheer=.14f;mood.own=0;return mood;}
+    const double t=std::max(0.,now());const auto frame=p.waiting?Jump3D::Frame():p.animation->at(t);
+    mood.cheer=p.waiting?.12f:float(Jump3D::excitement(p.animation.get(),frame,p.toBeat));
+    mood.applause=!p.waiting && Jump3D::applauds(p.animation.get(),frame);
+    mood.waiting=p.waiting || frame.phase==Jump3D::Phase::Waiting || frame.phase==Jump3D::Phase::Inrun;
+    if(mood.waiting)mood.cheer+=(mood.home?.20f:.07f)*mood.own; // they call their athlete
+    if(frame.phase==Jump3D::Phase::Flight) {
+        const auto &s=p.animation->script();mood.flight=float(std::clamp((frame.distance-.35*s.k)/(s.hs-.35*s.k),0.,1.));mood.flight*=mood.flight;
+    }
+    return mood;
+}
+void Jump3DView::updateSound()
+{
+    // Inside a widget the scene has a window of its own that is never shown: ask the real one.
+    const QWindow *shown=window()?QQuickRenderControl::renderWindowFor(window()):nullptr;if(!shown)shown=window();
+    const bool heard=m_crowdVolume>0 && m_playback.crowd>0 && m_ready && isVisible() && shown && shown->isVisible() && !(shown->windowStates()&Qt::WindowMinimized);
+    if(!heard) {
+        if(!m_sound)return;
+        // Fades out before the sound card is released.
+        if(!m_silent.isValid())m_silent.start();
+        if(m_silent.elapsed()<450){auto mood=crowdMood();mood.volume=0;m_sound->mixer().set(mood);return;}
+        m_sound.reset();m_silent.invalidate();return;
+    }
+    m_silent.invalidate();
+    if(!m_sound){m_sound=std::make_unique<Jump3DSound>();m_sound->open();}
+    if(m_sound->failed()!=m_soundMissing){m_soundMissing=m_sound->failed();emit spectatorsChanged();}
+    m_sound->mixer().set(crowdMood());
+    // Moments that are heard once. Going to the result or starting a replay skips them.
+    const auto &p=m_playback;const double t=now();
+    if(p.revision!=m_heardRevision){m_heardRevision=p.revision;m_heard=t;return;}
+    const double before=m_heard;m_heard=t;if(t<=before || p.paused || p.waiting)return;
+    using Mixer=Jump3D::CrowdMixer;int events=0;
+    if(p.celebration) {
+        if(before<.6 && t>=.6)events|=Mixer::Landed|Mixer::TookLead;
+        if(!p.reducedMotion && Jump3D::Ceremony::bangs(before,t)>0)events|=Mixer::Bang;
+    } else if(p.animation && p.running) {
+        const auto &s=p.animation->script();const double landing=p.animation->landing()+.12;
+        if(before<landing && t>=landing)events|=s.landing==Jump3D::Landing::Fall?int(Mixer::Fell):Mixer::Landed|(p.toBeat>0 && s.distance>=p.toBeat?int(Mixer::TookLead):0);
+    }
+    if(events)m_sound->mixer().happen(events);
 }
 void Jump3DView::setAudience(const QStringList &athletes,const QString &home)
 {
     QMap<QString,int> counts;for(const auto &code:athletes)if(!code.isEmpty())++counts[CountryCodes::toIso(code).toUpper()];
     const QString host=CountryCodes::toIso(home).toUpper();if(!host.isEmpty())counts[host]+=3+int(athletes.size())/4;
     QString key;for(auto i=counts.cbegin();i!=counts.cend();++i)key+=i.key()+QString::number(i.value())+' ';
+    if(host!=m_host){m_host=host;applyCrowd();}
     if(key==m_audienceKey)return;
     m_audienceKey=key;m_nations.clear();
     auto order=counts.keys();std::stable_sort(order.begin(),order.end(),[&](const QString &a,const QString &b){return counts[a]>counts[b];});
@@ -509,7 +597,8 @@ void Jump3DView::setAudience(const QStringList &athletes,const QString &home)
 }
 void Jump3DView::setFavourite(const QString &country)
 {
-    const int favourite=int(m_nations.indexOf(CountryCodes::toIso(country).toUpper()));if(favourite==m_playback.favourite)return;
+    m_favourite=CountryCodes::toIso(country).toUpper();
+    const int favourite=int(m_nations.indexOf(m_favourite));if(favourite==m_playback.favourite)return;
     m_playback.favourite=favourite;publish();
 }
 void Jump3DView::setQuality(int quality)
@@ -538,8 +627,9 @@ void Jump3DView::setMotionBlur(bool shown)
 }
 void Jump3DView::setReducedMotion(bool reduced) {if(reduced!=m_playback.reducedMotion){m_playback.reducedMotion=reduced;publish();emit settingsChanged();}}
 
-void Jump3DView::frameArrived(QSize rendered)
+void Jump3DView::frameArrived(QSize rendered,int spectators)
 {
+    if(spectators!=m_spectators){m_spectators=spectators;emit spectatorsChanged();}
     if(!m_ready){m_ready=true;emit stateChanged();
         if(m_playback.running && !m_playback.paused){m_playback.started=clockMilliseconds();publish();}
     }

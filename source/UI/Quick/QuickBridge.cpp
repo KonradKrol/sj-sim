@@ -1644,6 +1644,8 @@ void QuickBridge::openJump3D(QObject *object)
     if(!view || !window || !window->getManager())return;
     disconnect(window,&CompetitionManagerWindow::jump3DStarted,view,nullptr);disconnect(window,&CompetitionManagerWindow::jump3DNotice,this,nullptr);disconnect(view,nullptr,window,nullptr);
     m_jump3DView=view;view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());
+    const int event=window->getManager()->getCompetitionInfo()->getSerieType(); // trainings are watched by few
+    view->setImportance(event==CompetitionInfo::Competition?1:event==CompetitionInfo::Qualifications?.72:event==CompetitionInfo::TrialRound?.62:.36);
     connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
     const auto certificate=[window]{auto *hill=window->getManager()->getCompetitionInfo()->getHill();return hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;};
     connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){

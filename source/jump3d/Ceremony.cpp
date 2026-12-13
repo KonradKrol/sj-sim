@@ -134,6 +134,12 @@ double Ceremony::startOf(int i)
     return 38+(i-44)*3.4+.8*std::sin(i*2.1);
 }
 
+int Ceremony::bangs(double from,double to)
+{
+    int count=0;
+    for(int i=0;;++i){const double heard=startOf(i)+climb+.20;if(heard>=to && i>0 && startOf(i)>to+2)return count;if(heard>=from && heard<to)++count;} // the sound needs a moment to come
+}
+
 Ceremony::Burst Ceremony::burst(int i) const
 {
     const auto r=[&](quint32 n){return chance(m_seed+quint32(i)*97u,n);};
