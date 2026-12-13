@@ -103,7 +103,8 @@ static void jump3DGeometryRegressions() {
             look(choice,QString("camera %1 side %2 zoom %3").arg(camera).arg(mirrored).arg(zoom),choice.flight!=Jump3D::CameraKind::FirstPerson && choice.flight!=Jump3D::CameraKind::Chase,animation.duration());
         }
         // The inrun has its own camera until a moment after the take-off.
-        for(int camera=0;camera<Jump3DView::InrunSame;++camera)for(bool mirrored:{false,true})for(double zoom:{.4,1.,3.}) {
+        for(int camera=0;camera<Jump3DView::InrunCameraCount;++camera)for(bool mirrored:{false,true})for(double zoom:{.4,1.,3.}) {
+            if(camera==Jump3DView::InrunSame)continue;
             Jump3D::CameraChoice choice;choice.inrun=Jump3D::InrunCamera(camera);choice.inrunControl.zoom=zoom;choice.inrunControl.mirrored=mirrored;
             check(choice.showsInrun(animation,animation.takeoff()+.6) && !choice.showsInrun(animation,animation.takeoff()+.8),"the flight camera takes over 0.7 s after the take-off");
             look(choice,QString("inrun camera %1 side %2 zoom %3").arg(camera).arg(mirrored).arg(zoom),true,animation.takeoff()+Jump3D::CameraChoice::handover);
@@ -140,7 +141,7 @@ static void jump3DTrialRegressions() {
     // Free views: a change lasts for this jump, a saved one for the next jumps and the next start of the program.
     check(view.playing() && !view.paused(),"the trial plays");view.setPaused(true);check(view.paused() && view.playing(),"a jump can be paused");view.setPaused(false);
     view.setInrunCamera(Jump3DView::InrunSame);view.setCamera(Jump3DView::Stand);view.resetView();view.saveView();const double usual=view.zoom();
-    view.zoomBy(2);view.turnBy(20,5);check(view.viewUnsaved() && view.zoom()<usual,"a changed free view waits to be saved");
+    view.zoomBy(2);view.moveBy(.4,.3,2);view.turnBy(20,5);check(view.viewUnsaved() && view.zoom()<usual,"a changed free view waits to be saved");
     trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-usual)<1e-9,"without saving the next jump takes the saved view");
     view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.zoomBy(-3);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
     {Jump3DView later;check(later.camera()==Jump3DView::Stand && later.inrunCamera()==Jump3DView::InrunSame && std::abs(later.zoom()-chosen)<1e-3,"cameras and the saved view survive a restart");}

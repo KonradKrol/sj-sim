@@ -11,6 +11,8 @@ Popup {
     property bool competition: true
     property bool panelOpen: !competition
     property bool trialShown: !competition
+    // The inrun cameras in the order of the list and of the keys.
+    readonly property var inrunOrder: [Jump3DView.InrunGate,Jump3DView.InrunTable,Jump3DView.InrunRail,Jump3DView.InrunFree,Jump3DView.InrunStand,Jump3DView.InrunHalf,Jump3DView.InrunSame]
     readonly property bool small: width<Theme.dp(760) || height<Theme.dp(520)
     readonly property bool jumping: competition && Number(ui.context.liveStage || 0)>0 && Number(ui.context.liveStage)<5
     readonly property bool roundPause: competition && (!!ui.context.roundComplete || !!nextControl && nextControl.values.available===true)
@@ -61,21 +63,24 @@ Popup {
             event.accepted=true
             scene.wake()
             const control=event.modifiers & Qt.ControlModifier,shift=event.modifiers & Qt.ShiftModifier
-            const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_8 ? event.key-Qt.Key_1 : -1
+            const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_9 ? event.key-Qt.Key_1 : -1
             // Shift with a digit gives the sign printed above it.
-            const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum].indexOf(event.key)) : -1
+            const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand].indexOf(event.key)) : -1
             if(event.key===Qt.Key_Escape)popup.close()
             else if(control && event.key===Qt.Key_S)scene.saveView()
             else if(control)event.accepted=false
-            else if(inrun>=0 && inrun<6)scene.inrunCamera=inrun
+            else if(inrun>=0 && inrun<popup.inrunOrder.length)scene.inrunCamera=popup.inrunOrder[inrun]
             else if(digit>=0 && !shift)scene.camera=digit
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
             else if(event.key===Qt.Key_Plus || event.key===Qt.Key_Equal)scene.zoomBy(1)
             else if(event.key===Qt.Key_Minus)scene.zoomBy(-1)
             else if(event.key===Qt.Key_S)scene.mirrored=!scene.mirrored
             else if(event.key===Qt.Key_0)scene.resetView()
-            else if(scene.freedom!==Jump3DView.Fixed && (event.key===Qt.Key_Left || event.key===Qt.Key_Right))scene.turnBy(event.key===Qt.Key_Left ? 5 : -5,0)
-            else if(scene.freedom!==Jump3DView.Fixed && (event.key===Qt.Key_Up || event.key===Qt.Key_Down))scene.turnBy(0,event.key===Qt.Key_Up ? 4 : -4,shift)
+            else if(scene.freedom!==Jump3DView.Fixed && [Qt.Key_Left,Qt.Key_Right,Qt.Key_Up,Qt.Key_Down].indexOf(event.key)>=0) {
+                const across=event.key===Qt.Key_Right ? 1 : event.key===Qt.Key_Left ? -1 : 0,up=event.key===Qt.Key_Up ? 1 : event.key===Qt.Key_Down ? -1 : 0
+                if(shift)scene.turnBy(across*5,up*4);else scene.moveBy(across*.05,up*.05)
+            }
+            else if(scene.freedom===Jump3DView.Turns && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
             else if(event.key===Qt.Key_R && scene.hasJump && popup.settled)scene.replay()
             else event.accepted=false
         }
@@ -96,19 +101,32 @@ Popup {
             id: lens
             objectName: "jump3DLens"
             anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             property point last
+            property string mode: "" // "turn" or "move" while the mouse drags a free camera
             readonly property bool turns: scene.freedom!==Jump3DView.Fixed
             property bool used: false
-            cursorShape: !popup.controlsShown ? Qt.BlankCursor : !turns ? Qt.ArrowCursor : pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-            onPressed: function(mouse) {last=Qt.point(mouse.x,mouse.y);scene.forceActiveFocus()}
-            onPositionChanged: function(mouse) {
-                if(!turns || !pressed)return
-                scene.turnBy((last.x-mouse.x)*180/Math.max(1,width),(mouse.y-last.y)*110/Math.max(1,height),mouse.modifiers & Qt.ShiftModifier)
-                last=Qt.point(mouse.x,mouse.y);used=true
+            cursorShape: !popup.controlsShown ? Qt.BlankCursor : mode==="move" ? Qt.SizeAllCursor : mode==="turn" ? Qt.ClosedHandCursor : Qt.ArrowCursor
+            // Free cameras: the right button changes the direction, Ctrl with the left one the position.
+            onPressed: function(mouse) {
+                last=Qt.point(mouse.x,mouse.y);scene.forceActiveFocus()
+                mode=!turns ? "" : mouse.button===Qt.RightButton ? "turn" : mouse.modifiers & Qt.ControlModifier ? "move" : ""
             }
+            onPositionChanged: function(mouse) {
+                const x=mouse.x-last.x,y=mouse.y-last.y
+                last=Qt.point(mouse.x,mouse.y)
+                if(!turns || mode==="" || !pressed)return
+                if(mode==="move")scene.moveBy(-x/Math.max(1,height),y/Math.max(1,height))
+                else scene.turnBy(-x*180/Math.max(1,width),y*110/Math.max(1,height))
+                used=true
+            }
+            onReleased: mode=""
+            onCanceled: mode=""
             onWheel: function(wheel) {
-                const steps=wheel.angleDelta.y!==0 ? wheel.angleDelta.y/120 : wheel.pixelDelta.y/40
-                if(steps!==0)scene.zoomBy(Math.max(-3,Math.min(3,steps)))
+                const delta=wheel.angleDelta.y,steps=Math.max(-3,Math.min(3,delta!==0 ? delta/120 : wheel.pixelDelta.y/40))
+                if(steps!==0 && scene.freedom===Jump3DView.Turns && wheel.modifiers & Qt.ControlModifier)scene.moveBy(0,0,-steps)
+                else if(steps!==0)scene.zoomBy(steps)
                 wheel.accepted=true
             }
         }
@@ -162,31 +180,33 @@ Popup {
                     Jump3DChooser {
                         id: inrunChooser
                         objectName: "jump3DInrunCamera"; listName: "jump3DInrunCameras"
-                        caption: qsTr("Na rozbiegu"); current: scene.inrunCamera; onAir: scene.inrunOnAir
+                        caption: qsTr("Na rozbiegu"); current: popup.inrunOrder.indexOf(scene.inrunCamera); onAir: scene.inrunOnAir
                         hint: open ? "" : qsTr("Kamera od belki do wyjścia z progu (Shift i cyfra)")
                         choices: [
                             {name:qsTr("Rozbieg 1"),note:qsTr("Spod belki, od połowy tuż przy progu"),key:"Shift 1"},
                             {name:qsTr("Rozbieg 2"),note:qsTr("Zza progu: z daleka, coraz bliżej"),key:"Shift 2"},
                             {name:qsTr("Rozbieg 3"),note:qsTr("Jedzie obok skoczka"),key:"Shift 3"},
-                            {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Jedzie ze skoczkiem. Jej kierunek ustawiasz myszą."),key:"Shift 4"},
-                            {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi i obraca się za skoczkiem. Przesuwasz ją myszą."),key:"Shift 5"},
-                            {name:qsTr("Bez zmian"),note:qsTr("Kamera lotu także na rozbiegu"),key:"Shift 6"}]
-                        onChosen: function(index){scene.inrunCamera=index;scene.forceActiveFocus()}
+                            {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Jedzie ze skoczkiem. Obracasz ją i przesuwasz myszą."),key:"Shift 4"},
+                            {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą."),key:"Shift 5"},
+                            {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę jedzie za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"Shift 6"},
+                            {name:qsTr("Bez zmian"),note:qsTr("Kamera lotu także na rozbiegu"),key:"Shift 7"}]
+                        onChosen: function(index){scene.inrunCamera=popup.inrunOrder[index];scene.forceActiveFocus()}
                     }
                     Jump3DChooser {
                         id: flightChooser
                         objectName: "jump3DFlightCamera"; listName: "jump3DFlightCameras"
                         caption: qsTr("W locie"); current: scene.camera; onAir: !scene.inrunOnAir
-                        hint: open ? "" : qsTr("Kamera lotu, lądowania i wybiegu (cyfry 1–8)")
+                        hint: open ? "" : qsTr("Kamera lotu, lądowania i wybiegu (cyfry 1–9)")
                         choices: [
                             {name:qsTr("TV 1"),note:qsTr("Z okolic wieży sędziowskiej"),key:"1"},
-                            {name:qsTr("TV 2"),note:qsTr("Niżej, bardziej z boku"),key:"2"},
+                            {name:qsTr("TV 2"),note:qsTr("Z boku zeskoku, obraca się za skoczkiem"),key:"2"},
                             {name:qsTr("TV 3"),note:qsTr("Od strony wybiegu, przodem do skoczka"),key:"3"},
                             {name:qsTr("Zbliżenia"),note:qsTr("Kolejne ujęcia z bliska"),key:"4"},
                             {name:qsTr("Za skoczkiem"),note:qsTr("Leci tuż za plecami"),key:"5"},
                             {name:qsTr("Oczami skoczka"),note:qsTr("To, co widzi skoczek"),key:"6"},
-                            {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Leci ze skoczkiem. Jej kierunek ustawiasz myszą."),key:"7"},
-                            {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi i obraca się za skoczkiem. Przesuwasz ją myszą."),key:"8"}]
+                            {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Leci ze skoczkiem. Obracasz ją i przesuwasz myszą."),key:"7"},
+                            {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą."),key:"8"},
+                            {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"9"}]
                         onChosen: function(index){scene.camera=index;scene.forceActiveFocus()}
                     }
                 }
@@ -209,7 +229,7 @@ Popup {
                     ViewButton { objectName: "jump3DSide"; visible: scene.inrunOnAir || scene.camera!==Jump3DView.FirstPerson; text: qsTr("Z drugiej strony"); checked: scene.mirrored; hint: qsTr("Pokaż skok z przeciwnej strony skoczni (klawisz S)"); Accessible.role: Accessible.CheckBox; onClicked: scene.mirrored=!scene.mirrored }
                     ViewButton { objectName: "jump3DResetView"; visible: scene.viewChanged; text: qsTr("Domyślny widok"); hint: qsTr("Przywróć odległość i kierunek tej kamery (klawisz 0)"); onClicked: scene.resetView() }
                     ViewButton { objectName: "jump3DSaveView"; visible: scene.viewUnsaved; primary: true; text: qsTr("Zapisz widok"); hint: qsTr("Bez zapisania następny skok wróci do poprzedniego widoku (Ctrl+S)."); onClicked: {scene.saveView();scene.forceActiveFocus()} }
-                    Label { visible: lens.turns && !lens.used && !popup.small; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(8); rightPadding: Theme.dp(8); text: scene.freedom===Jump3DView.Travels ? qsTr("Przeciągnij obraz, aby obrócić kamerę") : qsTr("Przeciągnij obraz, aby przestawić kamerę. Z klawiszem Shift: bliżej lub dalej od skoczni."); color: Theme.snow; font.pointSize: Theme.caption }
+                    Label { visible: lens.turns && !lens.used && !popup.small; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(8); rightPadding: Theme.dp(8); text: scene.freedom===Jump3DView.Travels ? qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.") : qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni."); color: Theme.snow; font.pointSize: Theme.caption }
                 }
             }
 
