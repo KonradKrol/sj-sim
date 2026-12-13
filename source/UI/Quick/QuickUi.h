@@ -187,6 +187,7 @@ public:
     Q_INVOKABLE void closeJump3D();
     Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
+    Q_INVOKABLE bool celebrateJump3D(); // the best of the finished competition on the podium
     Q_INVOKABLE void setLivePreference(const QString &name,int value);
     Q_INVOKABLE void setAutomaticPlayback(bool enabled);
     Q_INVOKABLE void setLiveConfigurationOpen(bool open);

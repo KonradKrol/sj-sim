@@ -60,9 +60,9 @@ Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uni
 Renderer::~Renderer()
 {
     if(!m_initialized)return;
-    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags})release(*buffer);
-    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_shrink,m_grow,m_final,m_crowd,m_crowdFlag})if(p)glDeleteProgram(p);
-    const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_resolvedColour,m_multisampleAway,m_nations};
+    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
+    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_shrink,m_grow,m_final,m_crowd,m_crowdFlag,m_banner})if(p)glDeleteProgram(p);
+    const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_resolvedColour,m_multisampleAway,m_nations,m_places,m_hoisted};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint renderbuffers[]{m_multisampleColour,m_multisampleDepth};glDeleteRenderbuffers(2,renderbuffers);
     const GLuint fbos[]{m_multisample,m_resolved,m_shadowFbo};glDeleteFramebuffers(3,fbos);
@@ -74,7 +74,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
 {
     static const QByteArray common=resource("common.glsl"),lighting=resource("lighting.glsl");
     const auto compile=[&](GLenum type,const QByteArray &name)->GLuint {
-        const QByteArray header="#version 330 core\n"+defines+common+(name.contains("particle.vert") || type==GL_FRAGMENT_SHADER || name.contains("tree.vert") || name.contains("crowd.vert")?lighting:QByteArray())+"\n#line 1\n";
+        const QByteArray header="#version 330 core\n"+defines+common+(name.contains("particle.vert") || type==GL_FRAGMENT_SHADER || name.contains("tree.vert") || name.contains("crowd.vert") || name.contains("banner.vert")?lighting:QByteArray())+"\n#line 1\n";
         const QByteArray text=header+resource(name);const char *source=text.constData();const GLint length=GLint(text.size());
         const GLuint shader=glCreateShader(type);glShaderSource(shader,1,&source,&length);glCompileShader(shader);
         GLint ok=0;glGetShaderiv(shader,GL_COMPILE_STATUS,&ok);
@@ -138,7 +138,7 @@ bool Renderer::initialize(QString &error)
     glBindBuffer(GL_UNIFORM_BUFFER,m_uniformBuffer);glBufferData(GL_UNIFORM_BUFFER,sizeof(Uniforms),nullptr,GL_DYNAMIC_DRAW);glBindBufferBase(GL_UNIFORM_BUFFER,0,m_uniformBuffer);
     m_ground=program("ground.vert","ground.frag",{},error);m_object=program("object.vert","object.frag",{},error);
     m_tree=program("tree.vert","tree.frag",{},error);m_flag=program("flag.vert","flag.frag",{},error);
-    m_crowd=program("crowd.vert","crowd.frag",{},error);m_crowdFlag=program("crowd.vert","crowd.frag","#define FLAG\n",error);
+    m_crowd=program("crowd.vert","crowd.frag",{},error);m_crowdFlag=program("crowd.vert","crowd.frag","#define FLAG\n",error);m_banner=program("banner.vert","crowd.frag","#define FLAG\n",error);
     m_skier=program("skier.vert","skier.frag",{},error);m_sky=program("screen.vert","sky.frag",{},error);
     m_particle=program("particle.vert","particle.frag",{},error);m_ribbon=program("ribbon.vert","ribbon.frag",{},error);
     m_depth=program("depth.vert","empty.frag",{},error);m_treeDepth=program("tree.vert","tree.frag","#define DEPTH\n",error);m_skierDepth=program("skier.vert","empty.frag","#define DEPTH\n",error);
@@ -250,6 +250,20 @@ void Renderer::selectTrees(const Scene &scene)
     }
 }
 
+GLuint Renderer::flagArray(const QVector<QImage> &flags)
+{
+    if(flags.isEmpty())return 0;
+    constexpr int w=160,h=120;GLuint id=0;glGenTextures(1,&id);glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,id);
+    glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RGBA8,w,h,GLsizei(flags.size()),0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+    for(int i=0;i<flags.size();++i) {
+        QImage flag=flags[i].scaled(w,h,Qt::IgnoreAspectRatio,Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888);
+        if(flag.isNull()){flag=QImage(w,h,QImage::Format_RGBA8888);flag.fill(Qt::white);}
+        glTexSubImage3D(GL_TEXTURE_2D_ARRAY,0,0,0,i,w,h,1,GL_RGBA,GL_UNSIGNED_BYTE,flag.constBits());
+    }
+    glGenerateMipmap(GL_TEXTURE_2D_ARRAY);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);return id;
+}
+
 void Renderer::selectCrowd(const Scene &scene,double seconds)
 {
     for(auto &list:m_chosenPeople)list.clear();
@@ -258,21 +272,11 @@ void Renderer::selectCrowd(const Scene &scene,double seconds)
         m_seated=true;m_audience=scene.audience;m_people=seatAudience(m_hill->seats,m_audience.get());m_teamColours.fill({.3f,.3f,.3f,1},2*Audience::most);
         if(m_nations){glDeleteTextures(1,&m_nations);m_nations=0;}
         const int count=m_audience?std::min<int>(Audience::most,int(m_audience->flags.size())):0;
-        if(count>0) {
-            constexpr int w=128,h=96;glGenTextures(1,&m_nations);glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);
-            glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RGBA8,w,h,count,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
-            for(int i=0;i<count;++i) {
-                const QImage flag=m_audience->flags[i].scaled(w,h,Qt::IgnoreAspectRatio,Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888);
-                if(flag.isNull())continue;
-                glTexSubImage3D(GL_TEXTURE_2D_ARRAY,0,0,0,i,w,h,1,GL_RGBA,GL_UNSIGNED_BYTE,flag.constBits());
-                const auto colours=mainColours(flag);m_teamColours[i*2]=QVector4D(colours.first,1);m_teamColours[i*2+1]=QVector4D(colours.second,1);
-            }
-            glGenerateMipmap(GL_TEXTURE_2D_ARRAY);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
-        }
+        for(int i=0;i<count;++i){const auto colours=mainColours(m_audience->flags[i].scaled(64,48));m_teamColours[i*2]=QVector4D(colours.first,1);m_teamColours[i*2+1]=QVector4D(colours.second,1);}
+        if(count>0)m_nations=flagArray(m_audience->flags.mid(0,count));
     }
     // Joy spreads at once and fades slowly.
-    const float wanted=float(excitement(m_animation,scene.frame,scene.toBeat)),dt=float(std::clamp(seconds,0.,.1));
+    const float wanted=scene.ceremony>=0?float(.86+.14*std::sin(scene.ceremony*.7)):float(excitement(m_animation,scene.frame,scene.toBeat)),dt=float(std::clamp(seconds,0.,.1));
     m_cheer=m_first || scene.view.cut?m_cheer+(wanted-m_cheer)*.5f:m_cheer+(wanted-m_cheer)*(1-std::exp(-dt*(wanted>m_cheer?3.6f:1.1f)));
     m_cheerClock=std::fmod(m_cheerClock+dt*(.75+.45*m_cheer),600.);
     const float *m=m_uniforms->viewProjection;const QVector3D eye=scene.view.eye;
@@ -335,7 +339,7 @@ void Renderer::release(Buffer &b)
 
 void Renderer::setHill(const HillGeometry &hill)
 {
-    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags})release(*b);
+    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_banners})release(*b);
     m_beamGate=0;
     for(GLuint *t:{&m_atlas,&m_needles,&m_panorama})if(*t){glDeleteTextures(1,t);*t=0;}
     m_geometry=hill;m_hill=std::make_unique<HillScene>(hill);
@@ -348,8 +352,8 @@ void Renderer::setHill(const HillGeometry &hill)
         m_flags.count=int(index.size());glGenVertexArrays(1,&m_flags.vao);glGenBuffers(1,&m_flags.vertices);glGenBuffers(1,&m_flags.indices);glBindVertexArray(m_flags.vao);
         glBindBuffer(GL_ARRAY_BUFFER,m_flags.vertices);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(grid.size())*8,grid.constData(),GL_STATIC_DRAW);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,8,nullptr);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,m_flags.indices);glBufferData(GL_ELEMENT_ARRAY_BUFFER,GLsizeiptr(index.size())*4,index.constData(),GL_STATIC_DRAW);glBindVertexArray(0);
-        { // The same cloth for the flags that people wave.
-            auto &b=m_handFlags;b.count=m_flags.count;glGenVertexArrays(1,&b.vao);glBindVertexArray(b.vao);glBindBuffer(GL_ARRAY_BUFFER,m_flags.vertices);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,8,nullptr);
+        for(auto *cloth:{&m_handFlags,&m_banners}) { // The same cloth for the flags that people wave and for those on the masts.
+            auto &b=*cloth;b.count=m_flags.count;glGenVertexArrays(1,&b.vao);glBindVertexArray(b.vao);glBindBuffer(GL_ARRAY_BUFFER,m_flags.vertices);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,8,nullptr);
             glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,m_flags.indices);glBindVertexArray(0);attachInstances(b,nullptr,0);
         }
         attachInstances(m_flags,m_hill->flags.constData(),int(m_hill->flags.size()));
@@ -431,10 +435,54 @@ void Renderer::renderSunShadow()
     glDisable(GL_POLYGON_OFFSET_FILL);glBindFramebuffer(GL_FRAMEBUFFER,0);
 }
 
+void Renderer::setCelebration(const Celebration *celebration)
+{
+    m_ceremony.reset();release(m_podium);for(auto &b:m_bibs)glDeleteTextures(1,&b.second);
+    m_bibs.clear();if(m_places)glDeleteTextures(1,&m_places);
+    if(m_hoisted)glDeleteTextures(1,&m_hoisted);
+    m_places=m_hoisted=0;m_first=true;
+    if(!celebration || celebration->steps.isEmpty() || !m_hill)return;
+    m_ceremony=std::make_unique<Ceremony>(*celebration,m_geometry,*m_hill);m_podium=upload(m_ceremony->podium());m_places=texture(m_ceremony->lettering(),false);
+    for(const auto &f:m_ceremony->figures()){bool known=false;for(const auto &b:m_bibs)known=known || b.first==f.number;if(!known)m_bibs.append({f.number,bib(f.number)});}
+    m_hoisted=flagArray(celebration->flags);
+}
+
+void Renderer::bindFigure(GLuint program,const Scene &scene,const Ceremony::Figure &figure)
+{
+    Scene still;still.skier=m_ceremony->skier(figure,scene.ceremony,scene.reducedMotion);still.frame.phase=Phase::Finished;
+    QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,still.skier.bones[std::size_t(i)]);
+    glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());bodyForces(program,still);
+    GLint at=uniform(program,"arms");float arms[4]{.3f,.3f,0,1};glUniform4fv(at,1,arms); // the skis are in the hand
+}
+
+void Renderer::drawCeremony(const Scene &scene)
+{
+    use(m_skier);glUniform3f(uniform(m_skier,"accent"),.64f,.84f,.18f);
+    const float lens=m_renderSize.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f);
+    for(const auto &f:m_ceremony->figures()) {
+        bindFigure(m_skier,scene,f);
+        for(const auto &b:m_bibs)if(b.first==f.number){glActiveTexture(GL_TEXTURE5);glBindTexture(GL_TEXTURE_2D,b.second);}
+        const auto &mesh=1.8f*lens/std::max(.1f,(f.feet-scene.view.eye).length())<260?m_distantSkier:m_skierMesh;
+        glBindVertexArray(mesh.vao);glDrawElements(GL_TRIANGLES,mesh.count,GL_UNSIGNED_INT,nullptr);
+    }
+    glActiveTexture(GL_TEXTURE5);glBindTexture(GL_TEXTURE_2D,m_bib);
+    glActiveTexture(GL_TEXTURE4);
+    const auto banners=m_ceremony->banners(scene.ceremony,scene.reducedMotion);
+    if(m_hoisted && !banners.isEmpty()) {
+        static_assert(sizeof(Ceremony::Banner)==32,"a banner is one instance");
+        glBindBuffer(GL_ARRAY_BUFFER,m_banners.instances);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(banners.size())*32,banners.constData(),GL_STREAM_DRAW);
+        glBindTexture(GL_TEXTURE_2D_ARRAY,m_hoisted);use(m_banner);set(m_banner,"mood",{0,0,0,scene.reducedMotion?0.f:float(std::fmod(scene.clock,600.))});
+        glBindVertexArray(m_banners.vao);glDrawElementsInstanced(GL_TRIANGLES,m_banners.count,GL_UNSIGNED_INT,nullptr,GLsizei(banners.size()));
+    }
+    glBindTexture(GL_TEXTURE_2D,m_places);use(m_object);glBindVertexArray(m_podium.vao);glDrawElements(GL_TRIANGLES,m_podium.count,GL_UNSIGNED_INT,nullptr);
+    glBindTexture(GL_TEXTURE_2D,m_atlas);
+}
+
 void Renderer::renderSkierShadows(const Scene &scene)
 {
-    auto &u=*m_uniforms;const QVector3D centre=(scene.skier.pelvis+scene.frame.position)*.5f;
-    store(u.skier,centre,9.f);
+    const bool podium=scene.ceremony>=0 && m_ceremony;const float reach=podium?m_ceremony->radius():2.5f;
+    auto &u=*m_uniforms;const QVector3D centre=podium?m_ceremony->centre():(scene.skier.pelvis+scene.frame.position)*.5f;
+    store(u.skier,centre,podium?reach+6.5f:9.f);
     // The lights that matter most at this place cast the jumper's shadows.
     struct Candidate {int light;float power;};QVector<Candidate> order;
     if(m_scenery.sunShadows)order.append({sunLayer,1e9f});
@@ -449,13 +497,19 @@ void Renderer::renderSkierShadows(const Scene &scene)
         u.skierLight[slot]=slot<order.size()?float(order[slot].light):-1.f;if(slot>=order.size())continue;
         QMatrix4x4 m;
         if(order[slot].light==sunLayer) {
-            m.ortho(-2.6f,2.6f,-2.6f,2.6f,1,60);m*=lightView(centre+m_scenery.sunDirection*30,-m_scenery.sunDirection);
+            m.ortho(-reach-.1f,reach+.1f,-reach-.1f,reach+.1f,1,60);m*=lightView(centre+m_scenery.sunDirection*30,-m_scenery.sunDirection);
         } else {
             const auto &l=m_hill->lights[order[slot].light];const float farOff=(centre-l.position).length();
-            m.perspective(2*std::atan(2.5f/farOff)*57.2958f,1,std::max(1.f,farOff-4),farOff+25);m*=lightView(l.position,(centre-l.position).normalized());
+            m.perspective(2*std::atan(reach/farOff)*57.2958f,1,std::max(1.f,farOff-4),farOff+25);m*=lightView(l.position,(centre-l.position).normalized());
         }
         store(u.skierMatrix[slot],m);
         glFramebufferTextureLayer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,m_skierShadow,0,slot);glDrawBuffers(1,&none);glReadBuffer(GL_NONE);glClear(GL_DEPTH_BUFFER_BIT);
+        if(podium) {
+            use(m_depth);glUniformMatrix4fv(uniform(m_depth,"depthMatrix"),1,GL_FALSE,m.constData());glBindVertexArray(m_podium.vao);glDrawElements(GL_TRIANGLES,m_podium.count,GL_UNSIGNED_INT,nullptr);
+            use(m_skierDepth);glUniformMatrix4fv(uniform(m_skierDepth,"depthMatrix"),1,GL_FALSE,m.constData());glBindVertexArray(m_distantSkier.vao);
+            for(const auto &f:m_ceremony->figures()){bindFigure(m_skierDepth,scene,f);glDrawElements(GL_TRIANGLES,m_distantSkier.count,GL_UNSIGNED_INT,nullptr);}
+            continue;
+        }
         glUniformMatrix4fv(uniform(m_skierDepth,"depthMatrix"),1,GL_FALSE,m.constData());
         bodyForces(m_skierDepth,scene);
         glUniformMatrix4fv(uniform(m_skierDepth,"bone"),Bone::Count,GL_FALSE,m_dynamic.constData());
@@ -522,11 +576,16 @@ void Renderer::paintBib(const QString &number)
 {
     if(m_bib && number==m_bibNumber)return;
     m_bibNumber=number;if(m_bib)glDeleteTextures(1,&m_bib);
+    m_bib=bib(number);
+}
+
+GLuint Renderer::bib(const QString &number)
+{
     QImage image(256,256,QImage::Format_RGBA8888);image.fill(QColor("#f4f7fc"));QPainter p(&image);p.setRenderHint(QPainter::Antialiasing);
     p.fillRect(0,0,256,46,QColor("#16336b"));p.fillRect(0,222,256,34,QColor("#d8ee85"));
     QFont f("Barlow Condensed");f.setWeight(QFont::Black);f.setPixelSize(36);p.setFont(f);p.setPen(Qt::white);p.drawText(QRect(0,0,256,46),Qt::AlignCenter,"SJ.SIM");
     f.setPixelSize(number.size()>2?150:182);p.setFont(f);p.setPen(QColor("#0b1730"));p.drawText(QRect(0,44,256,180),Qt::AlignCenter,number);p.end();
-    m_bib=texture(image,false);
+    return texture(image,false);
 }
 
 void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
@@ -573,7 +632,8 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     const bool rain=e.weather==Environment::Rain;const float mist=m_scenery.mist;
     store(u.nature,QVector3D(m_snowShown,e.plastic?1:0,float(e.season)),rain?1:0);store(u.air,QVector3D((m_scenery.floodlights>.5f?.0016f:.0009f)+mist,(m_scenery.floodlights>.5f?.0030f:.0013f)+mist*.4f,0)
         *std::clamp(std::sqrt(std::tan(v.fieldOfView*.0087266f)/.30f),.40f,1.f),0); // a long lens is fitted with a filter against the haze
-    store(u.ambientAbove,m_scenery.ambientAbove,m_scenery.hillGlow);store(u.ambientBelow,m_scenery.ambientBelow,m_scenery.haze);
+    const QVector3D flash=scene.ceremony>=0 && m_ceremony && !scene.reducedMotion?m_ceremony->flash(scene.ceremony):QVector3D();
+    store(u.ambientAbove,m_scenery.ambientAbove+flash,m_scenery.hillGlow);store(u.ambientBelow,m_scenery.ambientBelow+flash*.5f,m_scenery.haze);
 }
 
 void Renderer::updateParticles(const Scene &scene,double seconds)
@@ -614,7 +674,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
             else m_spray.append({at,velocity,0,.5f+.9f*random(),.010f+.035f*random()*random()});
         }
     }
-    const bool frost=!m_environment.plastic && (m_environment.season==Environment::Winter || m_environment.snow>.5f);
+    const bool frost=scene.ceremony<0 && !m_environment.plastic && (m_environment.season==Environment::Winter || m_environment.snow>.5f);
     const QVector3D path(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);
     const auto often=[&](float rate){const float n=rate*dt;return int(n)+(random()<n-std::floor(n)?1:0);}; // so many in a second
     const auto onSki=[&](float from,float to){return scene.skier.bones[random()<.5f?Bone::SkiL:Bone::SkiR].map(QVector3D(from+(to-from)*random(),.012f,.05f*(random()*2-1)));};
@@ -651,7 +711,9 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
         const float f=s.age/s.life;add(s.position,s.size*(1+s.grow*f),s.velocity-cameraVelocity,s.opacity*(1-f)*std::min(1.f,s.age*25));
         ++i;
     }
-    m_dynamic.resize(int(out-m_dynamic.data()));m_flakes.instanceCount=int(m_dynamic.size())/8;
+    m_dynamic.resize(int(out-m_dynamic.data()));
+    if(scene.ceremony>=0 && m_ceremony && !scene.reducedMotion)m_ceremony->particles(scene.ceremony,cameraVelocity,m_dynamic);
+    m_flakes.instanceCount=int(m_dynamic.size())/8;
     glBindBuffer(GL_ARRAY_BUFFER,m_flakes.instances);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(m_dynamic.size())*4,m_dynamic.constData(),GL_STREAM_DRAW);
 }
 
@@ -709,6 +771,8 @@ void Renderer::drawWorld(const Scene &scene)
     QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.skier.bones[std::size_t(i)]);
     STAGE("jumper");
     // The jumper first: everything behind is rejected early.
+    if(scene.ceremony>=0 && m_ceremony)drawCeremony(scene);
+    else {
     use(m_skier);glUniformMatrix4fv(uniform(m_skier,"bone"),Bone::Count,GL_FALSE,bones.constData());
     bodyForces(m_skier,scene);
     glUniform3f(uniform(m_skier,"accent"),.64f,.84f,.18f);
@@ -716,6 +780,7 @@ void Renderer::drawWorld(const Scene &scene)
     const float tall=1.8f*m_renderSize.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f)/std::max(.1f,(scene.skier.pelvis-scene.view.eye).length());
     const auto &skier=tall<260 && !scene.view.firstPerson?m_distantSkier:m_skierMesh;
     glBindVertexArray(skier.vao);glDrawElements(GL_TRIANGLES,skier.count,GL_UNSIGNED_INT,nullptr);
+    }
     STAGE("structures");use(m_object);for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
     STAGE("flags");use(m_flag);glBindVertexArray(m_flags.vao);glDrawElementsInstanced(GL_TRIANGLES,m_flags.count,GL_UNSIGNED_INT,nullptr,m_flags.instanceCount);
     STAGE("crowd");drawCrowd(scene);
@@ -729,6 +794,7 @@ void Renderer::drawWorld(const Scene &scene)
     STAGE("particles");if(m_trails.count>0){use(m_ribbon);glBindVertexArray(m_trails.vao);glDrawArrays(GL_TRIANGLES,0,m_trails.count);}
     use(m_particle);const float h=m_renderSize.height()*.5f;
     set(m_particle,"lens",{m_renderSize.width()*.5f,h,m_environment.weather==Environment::Rain?.022f:.009f,h/std::tan(scene.view.fieldOfView*.00872665f)});
+    if(scene.ceremony>=0 && m_ceremony){const auto tints=m_ceremony->palette();glUniform4fv(uniform(m_particle,"tint"),Ceremony::tints,reinterpret_cast<const float *>(tints.constData()));}
     glBindVertexArray(m_flakes.vao);glDrawArraysInstanced(GL_TRIANGLE_STRIP,0,4,m_flakes.instanceCount);
     glDisable(GL_BLEND);glDepthMask(GL_TRUE);
 }

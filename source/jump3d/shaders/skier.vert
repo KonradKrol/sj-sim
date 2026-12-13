@@ -7,7 +7,7 @@ uniform mat4 bone[24];
 uniform vec4 bend;               // tips of the left and the right ski bent up, then their tails, metres
 uniform vec4 airflow;            // direction of the air that meets the jumper, its pressure 0..1.2
 uniform vec4 pose;               // how far knees (left, right) and hips (left, right) are bent, 0..1
-uniform vec4 arms;               // how far the elbows are bent, 0..1; quick shaking of the skis, metres
+uniform vec4 arms;               // how far the elbows are bent, 0..1; quick shaking of the skis, metres; 1: the skis are in the hand
 uniform vec4 flutter;            // airspeed 0..1, turbulence 0..1, hide head, hide all but the skis
 out vec3 vPosition;out vec3 vNormal;out vec3 vRest;out vec3 vRestNormal;out vec3 vAlong;flat out float vPart;out vec2 vRegion;flat out vec4 vBent;
 #ifdef DEPTH
@@ -50,9 +50,10 @@ void main() {
     vec4 world=m*vec4(p,1.);
     vPosition=world.xyz;vNormal=mat3(m)*n;vAlong=mat3(m)*line;vBent=side<0.?vec4(pose.x,pose.z,arms.x,0.):vec4(pose.y,pose.w,arms.y,0.);vRest=position;vRestNormal=normal;vPart=info.x;vRegion=info.yz/255.;
     bool hidden=flutter.z>.5&&(info.x>2.5&&info.x<5.5||info.x<.5&&position.y>.98&&info.y<40.)||flutter.w>.5&&(info.x<.5||info.x>1.5&&info.x<5.5);
+    bool loose_=arms.w>.5&&info.x>6.5&&info.w>127.; // the cords between the boots and the skis
 #ifdef DEPTH
-    gl_Position=depthMatrix*world;
+    gl_Position=loose_?vec4(0.,0.,-2.,1.):depthMatrix*world;
 #else
-    gl_Position=hidden?vec4(0.,0.,-2.,1.):viewProjection*world;
+    gl_Position=hidden||loose_?vec4(0.,0.,-2.,1.):viewProjection*world;
 #endif
 }

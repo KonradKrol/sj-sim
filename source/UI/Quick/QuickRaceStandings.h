@@ -21,17 +21,24 @@ inline QVariantMap row(const CompetitionSingleResult &result,const Flag &flag,co
             {"latest",teams?team && team==latestTeam:jumper && jumper==latest}};
 }
 
-// The first places and the result of the last jump, also from further down the table.
-// cut: how many go on from this round, with the points that give the last of these places today.
-inline QVariantMap current(AbstractCompetitionManager &manager,const Jumper *latest,const Team *latestTeam,int limit,const Flag &flag)
+// Everybody with a jump, from the best one.
+inline QVector<const CompetitionSingleResult *> ranking(AbstractCompetitionManager &manager)
 {
-    auto *results=manager.getResults();if(!results)return {};
-    QVector<const CompetitionSingleResult *> order;
+    QVector<const CompetitionSingleResult *> order;auto *results=manager.getResults();if(!results)return order;
     for(const auto &result:results->getResultsReference())if(!result.getJumps().isEmpty())order.append(&result);
     std::stable_sort(order.begin(),order.end(),[](auto *a,auto *b){
         if(a->isTeamDisqualified()!=b->isTeamDisqualified())return b->isTeamDisqualified();
         if(a->getPosition()!=b->getPosition() && a->getPosition()>0 && b->getPosition()>0)return a->getPosition()<b->getPosition();
         return a->getPointsSum()>b->getPointsSum();});
+    return order;
+}
+
+// The first places and the result of the last jump, also from further down the table.
+// cut: how many go on from this round, with the points that give the last of these places today.
+inline QVariantMap current(AbstractCompetitionManager &manager,const Jumper *latest,const Team *latestTeam,int limit,const Flag &flag)
+{
+    auto *results=manager.getResults();if(!results)return {};
+    const auto order=ranking(manager);
     // Jumps that belong to a finished part of this round: in a team event one for every group.
     const int round=std::max(1,manager.getActualRound());int jumpsNow=round;
     if(auto *teams=dynamic_cast<TeamCompetitionManager *>(&manager))jumpsNow=(round-1)*std::max(1,int(manager.getCompetitionRules()->getJumpersInTeamCount()))+std::max(1,teams->getActualGroup());

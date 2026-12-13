@@ -246,7 +246,7 @@ void addSkis(SkinMesh &mesh)
             constexpr int round=8;const quint32 k=quint32(mesh.vertices.size());
             for(int end=0;end<2;++end)for(int i=0;i<round;++i) {
                 const float a=i*6.2831853f/round;const V n(std::cos(a),0,std::sin(a)),p=(end?high:low)+n*radius;
-                mesh.vertices.append({{p.x(),p.y(),p.z()},{n.x(),n.y(),n.z()},{end?boot:bone,0,0,0},{255,0,0,0},quint8(Binding),{quint8(rubber?255:0),0,0}});
+                mesh.vertices.append({{p.x(),p.y(),p.z()},{n.x(),n.y(),n.z()},{end?boot:bone,0,0,0},{255,0,0,0},quint8(Binding),{quint8(rubber?255:0),0,255}}); // the last one: hangs between the boot and the ski
             }
             for(quint32 i=0;i<round;++i){const quint32 j=(i+1)%round;mesh.indices<<k+i<<k+i+round<<k+j+round<<k+i<<k+j+round<<k+j;}
         };

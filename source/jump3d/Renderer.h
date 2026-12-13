@@ -1,4 +1,5 @@
 #pragma once
+#include "Ceremony.h"
 #include "HillScene.h"
 #include "JumpAnimation.h"
 #include "Scenery.h"
@@ -33,6 +34,7 @@ struct Scene {
     bool crowd=true;                     // spectators on the stands
     std::shared_ptr<const Audience> audience; // whose flags they carry
     int favourite=-1;                    // index of the jumper's country among these flags
+    double ceremony=-1;                  // second of the ceremony with the podium, negative outside of it
 };
 
 // A finished picture: either pixels, or a texture that another context of the same group can draw.
@@ -53,6 +55,9 @@ public:
     void setHill(const HillGeometry &hill);
     const HillScene *hillScene() const {return m_hill.get();}
     void setAnimation(const JumpAnimation *animation) {m_animation=animation;m_trackStarted=false;m_spray.clear();}
+    // The podium of a finished competition on the hill that is shown now; nothing removes it.
+    void setCelebration(const Celebration *celebration);
+    const Ceremony *ceremony() const {return m_ceremony.get();}
     // Renders and returns the newest finished picture. Read-back is asynchronous: the
     // picture is two frames old unless wait is set.
     QImage render(const Scene &scene,QSize size,double seconds,bool wait=false);
@@ -95,6 +100,10 @@ private:
     void selectTrees(const Scene &scene);
     void selectCrowd(const Scene &scene,double seconds);
     void drawCrowd(const Scene &scene);
+    void drawCeremony(const Scene &scene);
+    GLuint bib(const QString &number);
+    GLuint flagArray(const QVector<QImage> &flags);
+    void bindFigure(GLuint program,const Scene &scene,const Ceremony::Figure &figure);
     void paintBib(const QString &number);
 #ifdef JUMP3D_PROFILE
     void stage(const char *name);
@@ -117,6 +126,11 @@ private:
     GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;
+    // The podium: steps with their lettering, flags on the masts, bibs of the best.
+    std::unique_ptr<Ceremony> m_ceremony;
+    GLuint m_banner=0,m_places=0,m_hoisted=0;
+    Buffer m_podium,m_banners;
+    QVector<std::pair<QString,GLuint>> m_bibs;
     // The audience: everybody, then those in the picture near the camera, further away and with flags.
     GLuint m_crowd=0,m_crowdFlag=0,m_nations=0;
     std::shared_ptr<const Audience> m_audience;

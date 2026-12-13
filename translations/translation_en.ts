@@ -28481,6 +28481,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Po %1. grupie</source>
             <translation>After group %1</translation>
         </message>
+        <message>
+            <source>Podium</source>
+            <translation>Podium</translation>
+        </message>
+        <message>
+            <source>Zobacz najlepszych na podium (spacja)</source>
+            <translation>See the best on the podium (space)</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
