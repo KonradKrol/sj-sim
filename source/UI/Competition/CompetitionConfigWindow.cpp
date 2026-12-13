@@ -1823,7 +1823,7 @@ void CompetitionConfigWindow::on_pushButton_orderByJumpersList_clicked()
 
 void CompetitionConfigWindow::on_pushButton_jumpersLists_clicked()
 {
-    if(startListLocked())return;
+    if(startListLocked() || !seasonCompetition || !simulationSave)return;
     EditStartListWithJumpersListsWindow * window = new EditStartListWithJumpersListsWindow(this);
     window->setLists(&simulationSave->getJumpersListsReference());
     window->setupWidgets();
@@ -1853,8 +1853,10 @@ void CompetitionConfigWindow::on_pushButton_jumpersLists_clicked()
                 }
             }
         }
-        if((seasonCompetition->getAdvancementCompetition() != nullptr && seasonCompetition->getAdvancementCompetition()->getCancelled() == false) || seasonCompetition->getAdvancementClassification() != nullptr)
-            seasonCompetitionJumpers = IndividualCompetitionManager::getFilteredJumpersAfterQualifications(seasonCompetition, seasonCompetitionJumpers);
+        if(auto *source=seasonCompetition->getAdvancementCompetition(); source && !source->getCancelled())
+            seasonCompetitionJumpers=IndividualCompetitionManager::getFilteredJumpersAfterQualifications(seasonCompetition,seasonCompetitionJumpers);
+        else if(auto *classification=seasonCompetition->getAdvancementClassification())
+            seasonCompetitionJumpers=IndividualCompetitionManager::getFilteredJumpersByClassification(seasonCompetition,classification,seasonCompetitionJumpers);
         jumpersListView->setupListModel();
     }
 }
