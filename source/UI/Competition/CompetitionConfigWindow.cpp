@@ -701,7 +701,8 @@ QVector<Jumper *> CompetitionConfigWindow::availableJumpers() const
 QVector<Jumper *> CompetitionConfigWindow::teamEligibilityPool() const
 {
     auto pool=availableJumpers();
-    if(seasonCompetition && (seasonCompetition->getAdvancementCompetition() || seasonCompetition->getAdvancementClassification())) {
+    const auto *qualifier=seasonCompetition?seasonCompetition->getAdvancementCompetition():nullptr;
+    if(seasonCompetition && ((qualifier && !qualifier->getCancelled()) || seasonCompetition->getAdvancementClassification())) {
         if(!eligibilityCountriesReady){for(const auto &team:competitionTeams)eligibilityCountries.insert(team.getCountryCode());eligibilityCountriesReady=true;}
         pool.erase(std::remove_if(pool.begin(),pool.end(),[&](Jumper *j){return !j || !eligibilityCountries.contains(j->getCountryCode());}),pool.end());
     }
