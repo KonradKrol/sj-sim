@@ -5463,6 +5463,26 @@ For additional compensation, the jumper must reach 95% of HS (%1 m).</translatio
             <source>Wyrównany potencjał grup</source>
             <translation>Balanced group strength</translation>
         </message>
+        <message>
+            <source>Wyrównany rekord skoczni</source>
+            <translation>Hill record equalled</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni</source>
+            <translation>Hill record</translation>
+        </message>
+        <message>
+            <source>%1 (poprzedni %2)</source>
+            <translation>%1 (previously %2)</translation>
+        </message>
+        <message>
+            <source>Wyrównany rekord życiowy</source>
+            <translation>Personal best equalled</translation>
+        </message>
+        <message>
+            <source>Rekord życiowy</source>
+            <translation>Personal best</translation>
+        </message>
 </context>
     <context>
         <name>CompetitionQuickBridge</name>
@@ -18567,6 +18587,14 @@ Error: </translation>
             <source>Podgląd 3D potrzebuje certyfikatu FIS skoczni. Tej skoczni jeszcze go brakuje.</source>
             <translation>The 3D preview needs the FIS certificate of the hill. This hill does not have one yet.</translation>
         </message>
+        <message>
+            <source>Konkurs w 3D</source>
+            <translation>Competition in 3D</translation>
+        </message>
+        <message>
+            <source>Prowadź konkurs w widoku 3D. Wyniki zapisują się jak zwykle.</source>
+            <translation>Run the competition in the 3D view. Results are saved as usual.</translation>
+        </message>
 </context>
     <context>
         <name>RaceLastJump</name>
@@ -28018,6 +28046,30 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Pokazuj wiatr i potrzebną odległość</source>
             <translation>Show the wind and the needed distance</translation>
         </message>
+        <message>
+            <source>Ustawienia</source>
+            <translation>Settings</translation>
+        </message>
+        <message>
+            <source>Konkurs</source>
+            <translation>Competition</translation>
+        </message>
+        <message>
+            <source>Skocznia i pogoda</source>
+            <translation>Hill and weather</translation>
+        </message>
+        <message>
+            <source>Obraz</source>
+            <translation>Picture</translation>
+        </message>
+        <message>
+            <source>Kształt skoczni pochodzi z certyfikatu FIS. Wyjątki: Vikersund HS225 i Akureyri HS300 odtworzono z plików skoczni do DSJ4, a Ironwood HS180 i Predazzo HS104 (K95) z danych archiwalnych i norm budowy skoczni.</source>
+            <translation>The shape of the hill comes from its FIS certificate. Exceptions: Vikersund HS225 and Akureyri HS300 were recreated from DSJ4 hill files, Ironwood HS180 and Predazzo HS104 (K95) from archive data and hill construction standards.</translation>
+        </message>
+        <message>
+            <source>Wzrost</source>
+            <translation>Height</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28185,6 +28237,238 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Wiatr przed skokiem</source>
             <translation>Wind before the jump</translation>
         </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Qualification</translation>
+        </message>
+        <message>
+            <source>Seria %1 z %2</source>
+            <translation>Round %1 of %2</translation>
+        </message>
+        <message>
+            <source>koniec</source>
+            <translation>finished</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 of %2</translation>
+        </message>
+        <message>
+            <source>Automatyczne skoki, pogoda, pora dnia i jakość obrazu</source>
+            <translation>Automatic jumps, weather, time of day and picture quality</translation>
+        </message>
+        <message>
+            <source>Na rozbiegu</source>
+            <translation>On the inrun</translation>
+        </message>
+        <message>
+            <source>Kamera od belki do wyjścia z progu (Shift i cyfra)</source>
+            <translation>Camera from the gate to the take-off (Shift and a digit)</translation>
+        </message>
+        <message>
+            <source>Rozbieg 1</source>
+            <translation>Inrun 1</translation>
+        </message>
+        <message>
+            <source>Spod belki, od połowy tuż przy progu</source>
+            <translation>From below the gate, half-way down next to the table</translation>
+        </message>
+        <message>
+            <source>Rozbieg 2</source>
+            <translation>Inrun 2</translation>
+        </message>
+        <message>
+            <source>Zza progu: z daleka, coraz bliżej</source>
+            <translation>From beyond the table: far away, then closer and closer</translation>
+        </message>
+        <message>
+            <source>Rozbieg 3</source>
+            <translation>Inrun 3</translation>
+        </message>
+        <message>
+            <source>Jedzie obok skoczka</source>
+            <translation>Rides beside the jumper</translation>
+        </message>
+        <message>
+            <source>Wolna (zmienia pozycję)</source>
+            <translation>Free (changes position)</translation>
+        </message>
+        <message>
+            <source>Jedzie ze skoczkiem. Obracasz ją i przesuwasz myszą.</source>
+            <translation>Rides with the jumper. Turn and move it with the mouse.</translation>
+        </message>
+        <message>
+            <source>Wolna (zmienia kąt)</source>
+            <translation>Free (changes angle)</translation>
+        </message>
+        <message>
+            <source>Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą.</source>
+            <translation>Stands at a chosen place and turns after the jumper. Set the place with the mouse.</translation>
+        </message>
+        <message>
+            <source>Wolna (pół na pół)</source>
+            <translation>Free (half and half)</translation>
+        </message>
+        <message>
+            <source>Trochę jedzie za skoczkiem, trochę się obraca. Ustawiasz ją myszą.</source>
+            <translation>Partly follows the jumper, partly turns. Set it with the mouse.</translation>
+        </message>
+        <message>
+            <source>Bez zmian</source>
+            <translation>No change</translation>
+        </message>
+        <message>
+            <source>Kamera lotu także na rozbiegu</source>
+            <translation>The flight camera on the inrun as well</translation>
+        </message>
+        <message>
+            <source>W locie</source>
+            <translation>In flight</translation>
+        </message>
+        <message>
+            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9)</source>
+            <translation>Camera of the flight, landing and outrun (digits 1–9)</translation>
+        </message>
+        <message>
+            <source>TV 1</source>
+            <translation>TV 1</translation>
+        </message>
+        <message>
+            <source>Z okolic wieży sędziowskiej</source>
+            <translation>From near the judges' tower</translation>
+        </message>
+        <message>
+            <source>TV 2</source>
+            <translation>TV 2</translation>
+        </message>
+        <message>
+            <source>Z boku zeskoku, obraca się za skoczkiem</source>
+            <translation>Beside the landing hill, turns after the jumper</translation>
+        </message>
+        <message>
+            <source>TV 3</source>
+            <translation>TV 3</translation>
+        </message>
+        <message>
+            <source>Od strony wybiegu, przodem do skoczka</source>
+            <translation>From the outrun, facing the jumper</translation>
+        </message>
+        <message>
+            <source>Kolejne ujęcia z bliska</source>
+            <translation>A series of close shots</translation>
+        </message>
+        <message>
+            <source>Leci tuż za plecami</source>
+            <translation>Flies right behind the back</translation>
+        </message>
+        <message>
+            <source>To, co widzi skoczek</source>
+            <translation>What the jumper sees</translation>
+        </message>
+        <message>
+            <source>Leci ze skoczkiem. Obracasz ją i przesuwasz myszą.</source>
+            <translation>Flies with the jumper. Turn and move it with the mouse.</translation>
+        </message>
+        <message>
+            <source>Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą.</source>
+            <translation>Partly flies after the jumper, partly turns. Set it with the mouse.</translation>
+        </message>
+        <message>
+            <source>Zapisz widok</source>
+            <translation>Save the view</translation>
+        </message>
+        <message>
+            <source>Bez zapisania następny skok wróci do poprzedniego widoku (Ctrl+S).</source>
+            <translation>Unless saved, the next jump returns to the previous view (Ctrl+S).</translation>
+        </message>
+        <message>
+            <source>Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.</source>
+            <translation>Right mouse button: angle. Ctrl and left button: position. Wheel: distance.</translation>
+        </message>
+        <message>
+            <source>Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni.</source>
+            <translation>Right mouse button: angle. Ctrl and left button: position. Ctrl and wheel: closer to the hill or further away.</translation>
+        </message>
+        <message>
+            <source>Wiatr na skoczni</source>
+            <translation>Wind on the hill</translation>
+        </message>
+        <message>
+            <source>Wygrywa kwalifikacje</source>
+            <translation>Wins the qualification</translation>
+        </message>
+        <message>
+            <source>Wygrywa konkurs</source>
+            <translation>Wins the competition</translation>
+        </message>
+        <message>
+            <source>Nowe prowadzenie</source>
+            <translation>Takes the lead</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>pts</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Final results</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>After round %1</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja</source>
+            <translation>Standings</translation>
+        </message>
+        <message>
+            <source>Skok za %1 s</source>
+            <translation>Jump in %1 s</translation>
+        </message>
+        <message>
+            <source>Pokaż lub ukryj klasyfikację (klawisz R)</source>
+            <translation>Show or hide the standings (key R)</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Resume</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pause</translation>
+        </message>
+        <message>
+            <source>Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)</source>
+            <translation>Stop the picture, for example to set up the camera (space)</translation>
+        </message>
+        <message>
+            <source>Obejrzyj ostatni skok jeszcze raz (klawisz P)</source>
+            <translation>Watch the last jump again (key P)</translation>
+        </message>
+        <message>
+            <source>Wróć do konkursu</source>
+            <translation>Back to the competition</translation>
+        </message>
+        <message>
+            <source>Skok</source>
+            <translation>Jump</translation>
+        </message>
+        <message>
+            <source>Następny zawodnik</source>
+            <translation>Next athlete</translation>
+        </message>
+        <message>
+            <source>Spacja</source>
+            <translation>Space</translation>
+        </message>
+        <message>
+            <source>Lista startowa: %1</source>
+            <translation>Start list: %1</translation>
+        </message>
+        <message>
+            <source>Rozpocznij</source>
+            <translation>Start</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
@@ -28218,6 +28502,198 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Do awansu</source>
             <translation>To advance</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DContest</name>
+        <message>
+            <source>Oddawaj skoki automatycznie</source>
+            <translation>Make the jumps automatically</translation>
+        </message>
+        <message>
+            <source>Przerwa między skokami</source>
+            <translation>Break between jumps</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>Dobieraj belkę automatycznie</source>
+            <translation>Choose the gate automatically</translation>
+        </message>
+        <message>
+            <source>Wiatr i opady w konkursie…</source>
+            <translation>Wind and precipitation in the competition…</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DSurroundings</name>
+        <message>
+            <source>Noc, reflektory</source>
+            <translation>Night, floodlights</translation>
+        </message>
+        <message>
+            <source>Zmierzch</source>
+            <translation>Dusk</translation>
+        </message>
+        <message>
+            <source>Przed zachodem słońca</source>
+            <translation>Before sunset</translation>
+        </message>
+        <message>
+            <source>Dzień</source>
+            <translation>Day</translation>
+        </message>
+        <message>
+            <source>Pora dnia</source>
+            <translation>Time of day</translation>
+        </message>
+        <message>
+            <source>Pogoda</source>
+            <translation>Weather</translation>
+        </message>
+        <message>
+            <source>Bez opadów</source>
+            <translation>No precipitation</translation>
+        </message>
+        <message>
+            <source>Lekki śnieg</source>
+            <translation>Light snow</translation>
+        </message>
+        <message>
+            <source>Gęsty śnieg</source>
+            <translation>Heavy snow</translation>
+        </message>
+        <message>
+            <source>Deszcz</source>
+            <translation>Rain</translation>
+        </message>
+        <message>
+            <source>Mgła</source>
+            <translation>Fog</translation>
+        </message>
+        <message>
+            <source>Pora roku i śnieg według daty konkursu</source>
+            <translation>Season and snow by the date of the competition</translation>
+        </message>
+        <message>
+            <source>Pora roku</source>
+            <translation>Season</translation>
+        </message>
+        <message>
+            <source>Zima</source>
+            <translation>Winter</translation>
+        </message>
+        <message>
+            <source>Wiosna</source>
+            <translation>Spring</translation>
+        </message>
+        <message>
+            <source>Lato</source>
+            <translation>Summer</translation>
+        </message>
+        <message>
+            <source>Jesień</source>
+            <translation>Autumn</translation>
+        </message>
+        <message>
+            <source>Nawierzchnia skoczni</source>
+            <translation>Surface of the hill</translation>
+        </message>
+        <message>
+            <source>Śnieg</source>
+            <translation>Snow</translation>
+        </message>
+        <message>
+            <source>Igelit</source>
+            <translation>Plastic</translation>
+        </message>
+        <message>
+            <source>Śnieg dookoła skoczni</source>
+            <translation>Snow around the hill</translation>
+        </message>
+        <message>
+            <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
+            <translation>Changes the picture only. Wind and results stay the same.</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DNext</name>
+        <message>
+            <source>Na belce</source>
+            <translation>On the bar</translation>
+        </message>
+        <message>
+            <source>Numer startowy %1</source>
+            <translation>Start number %1</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Place</translation>
+        </message>
+        <message>
+            <source>Punkty</source>
+            <translation>Points</translation>
+        </message>
+        <message>
+            <source>Poprzedni skok</source>
+            <translation>Previous jump</translation>
+        </message>
+        <message>
+            <source>Do lidera</source>
+            <translation>Behind the leader</translation>
+        </message>
+        <message>
+            <source>Belka</source>
+            <translation>Start gate</translation>
+        </message>
+        <message>
+            <source>Niższa belka</source>
+            <translation>Lower gate</translation>
+        </message>
+        <message>
+            <source>Wyższa belka</source>
+            <translation>Higher gate</translation>
+        </message>
+        <message>
+            <source>Dobierz</source>
+            <translation>Suggest</translation>
+        </message>
+        <message>
+            <source>Dobierz belkę do warunków.</source>
+            <translation>Choose the gate for the conditions.</translation>
+        </message>
+        <message>
+            <source>Trener: belka −1</source>
+            <translation>Coach: gate −1</translation>
+        </message>
+        <message>
+            <source>Obniż belkę o 1 na życzenie trenera</source>
+            <translation>Lower the gate by 1 at the coach's request</translation>
+        </message>
+        <message>
+            <source>Czekaj 30 s</source>
+            <translation>Wait 30 s</translation>
+        </message>
+        <message>
+            <source>Zawodnik czeka na belce na lepszy wiatr.</source>
+            <translation>The athlete waits on the bar for better wind.</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DStandings</name>
+        <message>
+            <source>Para %1</source>
+            <translation>Pair %1</translation>
+        </message>
+        <message>
+            <source>Pierwsze wyniki pojawią się po pierwszym skoku.</source>
+            <translation>The first results appear after the first jump.</translation>
+        </message>
+        <message>
+            <source>Awans: %1 miejsc</source>
+            <translation>Advance: %1 places</translation>
         </message>
 </context>
 </TS>
