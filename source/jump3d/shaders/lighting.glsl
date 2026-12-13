@@ -29,7 +29,7 @@ float skierShadowAt(int slot,vec3 position,vec3 normal,float bias) {
 }
 // Contact shadow: the body hides part of the sky from the snow below it.
 float bodyOcclusion(vec3 position,vec3 normal) {
-    if(distance(position,skier.xyz)>7.)return 1.;
+    if(distance(position,skier.xyz)>skier.w-2.)return 1.;
     float open=1.;
     for(int i=0;i<6;++i) {
         vec3 d=occluder[i].xyz-position;float l2=dot(d,d),r=occluder[i].w;

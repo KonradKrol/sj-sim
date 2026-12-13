@@ -28482,6 +28482,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Po %1. grupie</source>
             <translation>Po %1. skupině</translation>
         </message>
+        <message>
+            <source>Podium</source>
+            <translation>Stupně vítězů</translation>
+        </message>
+        <message>
+            <source>Zobacz najlepszych na podium (spacja)</source>
+            <translation>Podívejte se na nejlepší na stupních vítězů (mezerník)</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>

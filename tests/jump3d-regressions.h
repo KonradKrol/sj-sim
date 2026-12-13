@@ -211,6 +211,42 @@ static void jump3DCrowdRegressions() {
     check(loud>.95 && little<.45 && fallen<.1 && Jump3D::excitement(nullptr,{},-1)<.2,QString("reaction of the stands: %1 %2 %3").arg(loud).arg(little).arg(fallen));
     qInfo()<<"PASS: audience on the stands of the 3D view";
 }
+static void jump3DCeremonyRegressions() {
+    // The podium fits on the outrun of every hill; everybody stands on a step and nothing jerks.
+    for(const auto &certificate:jump3DVariedHills()) {
+        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
+        Jump3D::Celebration one,team;one.seed=team.seed=9;
+        for(int i=1;i<=3;++i){Jump3D::Celebration::Step a,b;a.place=b.place=i;a.numbers=QStringList{QString::number(i)};b.numbers=QStringList{"1","2","3","4"};one.steps.append(a);team.steps.append(b);QImage flag(40,30,QImage::Format_RGBA8888);flag.fill(Qt::red);one.flags.append(flag);team.flags.append(flag);one.places.append(i);team.places.append(i);}
+        for(const auto *celebration:{&one,&team}) {
+            const Jump3D::Ceremony ceremony(*celebration,hill,scenery);const bool teams=celebration==&team;
+            check(ceremony.figures().size()==(teams?12:3) && ceremony.banners(60,false).size()==3,certificate.place+": the best stand on the podium");
+            bool inside=true,onStep=true,smooth=true,seen=true;double highest=0;
+            for(const auto &f:ceremony.figures()) {
+                if(f.feet.x()>hill.xEnd() || f.feet.x()<hill.xU() || (std::abs(f.feet.z())>scenery.halfWidth(f.feet.x()) && !teams))inside=false;
+                if(f.feet.y()<scenery.height(f.feet.x(),f.feet.z())+.2f)onStep=false;
+                QVector3D before;
+                for(double t=0;t<20;t+=1/60.) {
+                    const auto body=ceremony.skier(f,t,false);const auto points=Jump3D::pointsOf(body);
+                    if(t>0 && (points.wrist[1]-before).length()>.12f)smooth=false;
+                    before=points.wrist[1];if(f.place==1)highest=std::max(highest,double(points.wrist[1].y()-points.head.y()));
+                    if(points.toe[0].y()<f.feet.y()-.02f || !std::isfinite(before.lengthSquared()))onStep=false;
+                }
+            }
+            QVector3D eye;
+            for(double t=0;t<60;t+=1/30.) {
+                const auto shot=ceremony.view(t,1.78,false);if(t>0 && (shot.eye-eye).length()>.25f)smooth=false;
+                eye=shot.eye;if(eye.y()<scenery.height(eye.x(),eye.z())+.8f || (eye-ceremony.centre()).length()<6.5f)seen=false;
+            }
+            check(inside && onStep && highest>.15,certificate.place+QString(": athletes on the steps, the winner raises an arm %1").arg(highest));
+            check(smooth && seen,certificate.place+": the camera and the greetings move smoothly");
+        }
+        const Jump3D::Ceremony ceremony(one,hill,scenery);QVector<float> sparks,again;int most=0;
+        for(double t=0;t<45;t+=.5){sparks.clear();ceremony.particles(t,{},sparks);most=std::max(most,int(sparks.size())/8);for(int i=7;i<sparks.size();i+=8)if(!(sparks[i]<0 && sparks[i]>-float(Jump3D::Ceremony::tints)))check(false,"a particle of the ceremony has no colour");}
+        ceremony.particles(44.5,{},again);check(most>300 && most<9000 && again==sparks,certificate.place+QString(": fireworks and confetti %1").arg(most));
+        check(ceremony.palette().size()==Jump3D::Ceremony::tints,"colours of the ceremony");
+    }
+    qInfo()<<"PASS: ceremony on the podium";
+}
 static void jump3DStandingsRegressions() {
     const auto flag=[](const QString &country){return "flag:"+country;};
     Jumper a("A","First","POL"),b("B","Second","GER"),c("C","Third","SUI"),d("D","Fourth","AUT");QVector<Jumper *> athletes{&a,&b,&c,&d};
@@ -325,10 +361,23 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");
     check(waitFor([&]{return !view();},4000) && waitFor([&]{return jumps()==2 && !bridge->context().value("liveStage").toInt();},6000),"closing the preview completes the running jump at once");
     check(!window.isJump3DOpen() && item(content,"raceJump3D")->isEnabled(),"the ordinary screen is ready for the next jump");
+    // The rest of the competition without 3D, except for the last jump: then the best stand on the podium.
+    auto *jump=window.findChild<QPushButton *>("pushButton_jump"),*next=window.findChild<QPushButton *>("pushButton_goToNext");
+    for(int i=0;i<12 && jumps()<5;++i){if(jump->isEnabled())jump->click();else next->click();QTest::qWait(60);}
+    check(jumps()==5 && !bridge->celebrateJump3D(),QString("one jump is left: %1").arg(jumps()));bridge->refresh();
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the last athlete on the beam");
+    check(!bridge->celebrateJump3D() && !view()->celebrating(),"no ceremony before the end of the competition");
+    QTimer::singleShot(900,&window,[&]{if(view())view()->skipToResult();}); // the jump keeps the test waiting until its end
+    QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return started==3;},4000),"the last jump starts");
+    check(waitFor([&]{return view()->celebrating();},20000) && jumps()==6,"the ceremony follows the last jump");
+    auto *winner=item(content,"jump3DWinner");check(waitFor([&]{return winner && winner->isVisible();},2000) && !item(content,"jump3DPodium")->isVisible(),"the winner is named under the podium");
+    view()->replay();check(view()->playing() && !view()->celebrating() && jumps()==6,"the last jump can be replayed after the ceremony");view()->skipToResult();
+    check(waitFor([&]{auto *podium=item(content,"jump3DPodium");return podium && podium->isVisible();},3000),"the podium can be seen again");QTest::keyClick(quick,Qt::Key_Space);
+    check(waitFor([&]{return view()->celebrating();},4000),"space shows the podium");QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the 3D view closes after the ceremony");
     window.hide();
     qInfo()<<"PASS: real competition jumps in the 3D preview";
 }
 
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DCrowdRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
 }

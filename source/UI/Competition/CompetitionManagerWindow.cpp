@@ -1666,6 +1666,19 @@ int CompetitionManagerWindow::actualStartNumber()
     return startNumbers.value(manager->getActualJumper(),manager->getActualStartListIndex()+1);
 }
 
+int CompetitionManagerWindow::startNumber(const Jumper *jumper) const
+{
+    if(const int known=startNumbers.value(jumper,0))return known;
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager);teams && !teams->getRoundsTeamsReference().isEmpty()) {
+        const auto &order=teams->getRoundsTeamsReference().first();
+        for(int i=0;i<order.size();++i)for(const auto *member:order[i]->getJumpersReference())if(member==jumper)return i+1;
+    } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager);single && !single->getRoundsJumpersReference().isEmpty()) {
+        const auto &order=single->getRoundsJumpersReference().first();
+        for(int i=0;i<order.size();++i)if(order[i]==jumper)return i+1;
+    }
+    return 1;
+}
+
 CompetitionManagerWindow::Jump3DNext CompetitionManagerWindow::jump3DNext()
 {
     if(!manager || jumpInProgress || !manager->getActualJumper() || !ui->pushButton_jump->isEnabled() || manager->isAllJumpsAreFinished())return {};

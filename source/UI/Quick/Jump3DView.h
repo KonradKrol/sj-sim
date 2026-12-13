@@ -28,6 +28,7 @@ struct Jump3DPlayback {
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true,reducedMotion=false,motionBlur=false,crowd=true;
     std::shared_ptr<const Jump3D::Audience> audience;int favourite=-1;
+    std::shared_ptr<const Jump3D::Celebration> celebration; // the podium instead of a jump
     int quality=1;                    // Jump3DView::Quality
     QSize size;
     double refreshRate=60;            // of the screen
@@ -50,6 +51,8 @@ class Jump3DView : public QQuickItem {
     // The next athlete of the competition sits on the beam; the last jump can still be replayed.
     Q_PROPERTY(bool waiting READ waiting NOTIFY stateChanged)
     Q_PROPERTY(bool replaying READ replaying NOTIFY stateChanged)
+    // The best of a finished competition stand on the podium.
+    Q_PROPERTY(bool celebrating READ celebrating NOTIFY stateChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
     Q_PROPERTY(bool pointerResting READ pointerResting NOTIFY pointerRestingChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
@@ -102,6 +105,9 @@ public:
     void showHill(const Jump3D::HillCertificate &hill);
     // The athlete who jumps next, on the beam. Nothing happens until play().
     void await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
+    // The ceremony on the hill that is shown now. It lasts until the next picture is chosen.
+    struct Winner {int place=1;QStringList numbers;QString country;}; // an athlete or a team, from the best one
+    void celebrate(const QVector<Winner> &winners);
     Q_INVOKABLE void replay();
     Q_INVOKABLE void skipToResult(); // the jumper already stands on the outrun
 
@@ -111,6 +117,7 @@ public:
     bool playing() const {return m_playback.running && !m_playback.waiting && !m_finished;}
     bool waiting() const {return m_playback.waiting;}
     bool replaying() const {return m_replay && playing();}
+    bool celebrating() const {return bool(m_playback.celebration);}
     bool finished() const {return m_finished;}
     bool hasJump() const {return bool(m_jump.animation);}
     bool called() const {return m_called;} // an athlete has been announced, also one that did not start

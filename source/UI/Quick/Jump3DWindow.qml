@@ -22,7 +22,7 @@ Popup {
     readonly property var nameNode: competition ? ui.find("label_nameAndSurname") : null
     readonly property bool settled: !jumping && !trial.busy && (scene.finished || !scene.called || !scene.playing)
     // During a jump the controls leave the picture until the pointer moves.
-    readonly property bool controlsShown: !scene.playing || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open
+    readonly property bool controlsShown: !scene.playing && !scene.celebrating || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open
     // Between two jumps: the result first, then the next athlete on the beam.
     readonly property bool atBeam: competition && scene.waiting
     // The result stays with the number of its athlete, although the next one is already called.
@@ -33,6 +33,9 @@ Popup {
     readonly property bool opening: canJump && opened && !scene.called && !scene.waiting
     property bool starting: false
     property bool standingsClosed: false // the final table was put away by the viewer
+    // The best three on the podium, once by itself and then whenever the viewer asks for it.
+    readonly property bool canCelebrate: complete && !!ui.context.ceremony && settled && scene.ready && !scene.playing
+    property bool celebrated: false
     readonly property bool tableTime: roundPause || complete
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
@@ -65,7 +68,12 @@ Popup {
         if(first && scene.called)ui.openJump3D(scene) // back to the view of the whole hill
         if(!first)showNext(true)
     }
-    function seat() {notices.clear();ui.awaitJump3D()}
+    function seat() {notices.clear();if(canCelebrate)celebrated=ui.celebrateJump3D() || celebrated;else ui.awaitJump3D()}
+    function celebrate() {
+        if(!canCelebrate || scene.celebrating)return
+        if(Theme.motion===0)seat()
+        else curtain.restart()
+    }
     function toggleStandings() {
         if(tableTime && settled && !scene.playing)standingsClosed=!standingsClosed
         else scene.standingsShown=!scene.standingsShown
@@ -76,6 +84,7 @@ Popup {
         if(small)panelOpen=false
     }
     onOpened: {
+        celebrated=false
         if(competition) {
             ui.openJump3D(scene)
             beginRound()
@@ -102,6 +111,11 @@ Popup {
         running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready
         onTriggered: popup.showNext(false)
     }
+    Timer {
+        interval: !scene.called ? 900 : 5000+(notices.count>0 ? 2000 : 0)
+        running: popup.opened && popup.canCelebrate && !popup.celebrated && !scene.celebrating && !popup.panelOpen
+        onTriggered: popup.celebrate()
+    }
     SequentialAnimation {
         id: curtain
         NumberAnimation { target: dark; property: "opacity"; to: 1; duration: Theme.motion*1.2; easing.type: Easing.InQuad }
@@ -122,6 +136,7 @@ Popup {
             // Shift with a digit gives the sign printed above it.
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand].indexOf(event.key)) : -1
             if(event.key===Qt.Key_Escape)popup.close()
+            else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R)event.accepted=false // the ceremony has its own camera
             else if(control && event.key===Qt.Key_S)scene.saveView()
             else if(control)event.accepted=false
             else if(inrun>=0 && inrun<popup.inrunOrder.length)scene.inrunCamera=popup.inrunOrder[inrun]
@@ -129,6 +144,7 @@ Popup {
             else if(popup.competition && event.key===Qt.Key_R){if(!event.isAutoRepeat)popup.toggleStandings()}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canJump){if(!event.isAutoRepeat){if(popup.atBeam)popup.nextJump();else popup.showNext(false)}}
+            else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canCelebrate){if(!event.isAutoRepeat)popup.celebrate()}
             else if(event.key===Qt.Key_Plus || event.key===Qt.Key_Equal)scene.zoomBy(1)
             else if(event.key===Qt.Key_Minus)scene.zoomBy(-1)
             else if(event.key===Qt.Key_S)scene.mirrored=!scene.mirrored
@@ -159,6 +175,7 @@ Popup {
             id: lens
             objectName: "jump3DLens"
             anchors.fill: parent
+            enabled: !scene.celebrating
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             property point last
@@ -235,7 +252,7 @@ Popup {
                 width: cameraRow.implicitWidth+Theme.dp(8); height: cameraRow.implicitHeight+Theme.dp(8)
                 x: fits ? Math.max(titleBar.width+Theme.dp(12),Math.min((parent.width-width)/2,parent.width-closeButton.width-(popup.panelOpen ? 0 : settingsButton.width+Theme.dp(8))-width-Theme.dp(12))) : 0
                 y: fits ? (closeButton.height-height)/2 : closeButton.height+Theme.dp(8)
-                opacity: popup.controlsShown ? 1 : 0; visible: opacity>0
+                opacity: popup.controlsShown ? 1 : 0; visible: opacity>0 && !scene.celebrating
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
                 Jump3DGlass { anchors.fill: parent }
                 Row {
@@ -283,7 +300,7 @@ Popup {
                 width: viewRow.implicitWidth+Theme.dp(8); height: viewRow.implicitHeight+Theme.dp(8)
                 x: cameras.fits ? Math.max(0,Math.min(parent.width-width,cameras.x+(cameras.width-width)/2)) : 0
                 y: cameras.y+cameras.height+Theme.dp(6)
-                opacity: cameras.opacity; visible: opacity>0
+                opacity: cameras.opacity; visible: opacity>0 && !scene.celebrating
                 Jump3DGlass { anchors.fill: parent }
                 Row {
                     id: viewRow
@@ -348,7 +365,7 @@ Popup {
                 width: Math.min(Theme.dp(400),parent.width)
                 trial: popup.trialShown
                 summary: popup.trialShown ? trial.summary : ui.jumpSummary
-                readonly property bool shown: scene.called && !scene.waiting && !!summary.name
+                readonly property bool shown: scene.called && !scene.waiting && !scene.celebrating && !!summary.name
                 opacity: shown ? 1 : 0
                 visible: opacity>0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
@@ -371,6 +388,33 @@ Popup {
                     anchors { left: parent.left; right: parent.right; leftMargin: Theme.dp(34); rightMargin: Theme.dp(16); verticalCenter: parent.verticalCenter }
                     Label { id: openingName; width: Math.min(implicitWidth,titleCard.parent.width-Theme.dp(60)); elide: Text.ElideRight; text: (ui.context.hillName || "")+(ui.context.hillSize ? " HS"+Math.round(ui.context.hillSize) : ""); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.title*1.5; font.weight: Theme.displayWeight; Accessible.ignored: true }
                     Label { id: openingRound; text: popup.phaseName+" · "+qsTr("Lista startowa: %1").arg(ui.context.athleteCount || 0); color: Theme.headerMuted; font.pointSize: Theme.section; Accessible.ignored: true }
+                }
+            }
+            // The name of the winner under the podium.
+            Item {
+                id: winnerCard
+                objectName: "jump3DWinner"
+                readonly property var best: ((ui.context.standings || {}).rows || [])[0] || ({})
+                readonly property bool shown: scene.celebrating && !!best.name
+                property real progress: shown ? 1 : 0
+                Behavior on progress { NumberAnimation { duration: Theme.motion*4; easing.type: Easing.OutCubic } }
+                anchors { left: parent.left; bottom: parent.bottom; leftMargin: -Theme.dp(24)*(1-progress); bottomMargin: popup.small ? actions.height+Theme.dp(8) : 0 }
+                width: Math.min(Math.max(nameSize.natural+winnerFlag.width+Theme.dp(14),winnerTitle.implicitWidth,winnerPoints.implicitWidth)+Theme.dp(56),parent.width-(popup.small ? 0 : actions.width+Theme.dp(20))); height: winnerText.implicitHeight+Theme.dp(26)
+                opacity: progress; visible: progress>0
+                Accessible.role: Accessible.StaticText; Accessible.name: winnerTitle.text+": "+winnerName.text+", "+winnerPoints.text
+                TextMetrics { id: nameSize; readonly property real natural: Math.ceil(advanceWidth)+Theme.dp(4); font: winnerName.font; text: winnerName.text }
+                Jump3DGlass { anchors.fill: parent }
+                Rectangle { width: Theme.dp(5); height: (parent.height-Theme.dp(26))*winnerCard.progress; x: Theme.dp(14); anchors.verticalCenter: parent.verticalCenter; color: Theme.signal }
+                Column {
+                    id: winnerText
+                    anchors { left: parent.left; right: parent.right; leftMargin: Theme.dp(32); rightMargin: Theme.dp(16); verticalCenter: parent.verticalCenter }
+                    Label { id: winnerTitle; text: qsTr("Wygrywa konkurs"); color: Theme.signal; font.pointSize: Theme.body; font.weight: Font.DemiBold; Accessible.ignored: true }
+                    Row {
+                        spacing: Theme.dp(14)
+                        Image { id: winnerFlag; anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(popup.small ? 30 : 42); height: width*.7; source: winnerCard.best.flag || ""; sourceSize.width: 84; sourceSize.height: 60; fillMode: Image.PreserveAspectFit }
+                        Label { id: winnerName; width: Math.min(nameSize.natural,hud.width-Theme.dp(110)); elide: Text.ElideRight; text: winnerCard.best.name || ""; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: popup.small ? Theme.heading : Theme.title*1.25; font.weight: Theme.displayWeight; Accessible.ignored: true }
+                    }
+                    Label { id: winnerPoints; text: Number(winnerCard.best.points || 0).toLocaleString(Qt.locale(Theme.localeName),'f',1)+" "+qsTr("pkt"); color: Theme.headerMuted; font.pointSize: Theme.section; Accessible.ignored: true }
                 }
             }
             // Short news above the result: the lead and the records.
@@ -436,6 +480,7 @@ Popup {
                     Jump3DButton { objectName: "jump3DTable"; visible: popup.competition && !popup.small; text: qsTr("Klasyfikacja"); toggled: popup.standingsShown; hint: qsTr("Pokaż lub ukryj klasyfikację (klawisz R)"); onClicked: {popup.toggleStandings();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPause"; visible: scene.playing; text: scene.paused ? qsTr("Wznów") : qsTr("Pauza"); hint: qsTr("Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)"); onClicked: {scene.paused=!scene.paused;scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: scene.skipToResult() }
+                    Jump3DButton { objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; text: qsTr("Podium"); hint: qsTr("Zobacz najlepszych na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
                     Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz P)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: scene.replay() }
                     Jump3DButton {
                         objectName: "jump3DPrimary"

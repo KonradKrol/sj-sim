@@ -655,6 +655,7 @@ void QuickBridge::refresh() {
         if(auto *hill=manager->getCompetitionInfo()->getHill()) {
             context["jump3DAvailable"]=Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint())!=nullptr;
             context["hillName"]=hill->getName();context["hillSize"]=hill->getHSPoint();
+            context["ceremony"]=manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Competition && manager->checkCompetitionEnd();
         }
         if(auto *hill=manager->getCompetitionInfo()->getHill())context["hillFlag"]=quickPicture(CountryFlagsManager::getFlagPixmap(hill->getCountryCode().toLower()));
         double wind=0;if(auto *label=m_content->findChild<QLabel *>("label_actualAvgWind")){auto value=label->text();value.remove(QRegularExpression("[^0-9.,+−-]"));value.replace(',', '.');value.replace(QChar(0x2212),'-');wind=value.toDouble();}context["windValue"]=wind;
@@ -1674,6 +1675,29 @@ bool QuickBridge::awaitJump3D()
     view->setFavourite(next.athlete->getCountryCode());
     view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble());
     return true;
+}
+bool QuickBridge::celebrateJump3D()
+{
+    auto *view=qobject_cast<Jump3DView *>(m_jump3DView.data());auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    auto *manager=window?window->getManager():nullptr;
+    if(!view || !manager || view->playing() || !manager->checkCompetitionEnd() || manager->getCompetitionInfo()->getSerieType()!=CompetitionInfo::Competition)return false;
+    const auto order=QuickRaceStandings::ranking(*manager);QVector<Jump3DView::Winner> winners;
+    for(int i=0;i<order.size();++i) {
+        const auto &result=*order[i];const int place=result.getPosition()>0?result.getPosition():i+1;
+        if(place>3 || result.isTeamDisqualified())break;
+        Jump3DView::Winner winner;winner.place=place;
+        if(result.getType()==CompetitionSingleResult::TeamResult) {
+            if(!result.getTeam())continue;
+            winner.country=result.getTeam()->getCountryCode();QVector<const Jumper *> members;
+            for(const auto &jump:result.getJumps())if(const auto *jumper=jump.getJumper();jumper && !members.contains(jumper))members.append(jumper);
+            for(const auto *jumper:std::as_const(members))winner.numbers.append(QString::number(window->startNumber(jumper)));
+        } else if(const auto *jumper=result.getJumper()) {
+            winner.country=jumper->getCountryCode();winner.numbers.append(QString::number(window->startNumber(jumper)));
+        }
+        if(!winner.numbers.isEmpty())winners.append(winner);
+    }
+    if(winners.isEmpty())return false;
+    view->celebrate(winners);return true;
 }
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
