@@ -45,6 +45,7 @@ private:
     Hill venueHill(const Jump3D::HillCertificate &certificate) const;
     void chooseAthlete(int index);
     void changeHill();
+    void audience(Jump3DView *view) const;
     void matchGate();
     void store();
     void restoreWeather(const QVariantMap &saved);

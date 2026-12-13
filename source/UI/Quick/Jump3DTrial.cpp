@@ -106,7 +106,18 @@ void Jump3DTrial::set(const QString &key,const QVariant &value)
     store();m_gateTimer.start();emit valuesChanged();
 }
 
-void Jump3DTrial::showHill(Jump3DView *view) {if(view && hill())view->showHill(*hill());}
+void Jump3DTrial::showHill(Jump3DView *view) {if(view && hill()){audience(view);view->showHill(*hill());}}
+
+// A trial jump has no start list: the usual guests of ski jumping come to the stands.
+void Jump3DTrial::audience(Jump3DView *view) const
+{
+    QStringList guests;
+    for(const auto &group:{qMakePair(QString("POL"),6),qMakePair(QString("DEU"),5),qMakePair(QString("AUT"),5),qMakePair(QString("NOR"),4),qMakePair(QString("SVN"),4),qMakePair(QString("JPN"),3),qMakePair(QString("CHE"),2),qMakePair(QString("FIN"),2)})
+        for(int i=0;i<group.second;++i)guests.append(group.first);
+    const auto jumpers=GlobalDatabase::get()->getGlobalJumpers();const int index=m_values["athlete"].toInt();
+    guests.append(index>=1 && index<=jumpers.size()?jumpers[index-1].getCountryCode():QString("POL"));
+    view->setAudience(guests,hill()->country);
+}
 
 void Jump3DTrial::clear() {++m_run;m_stage=0;m_summary.clear();emit summaryChanged();}
 
@@ -179,6 +190,7 @@ bool Jump3DTrial::jump(Jump3DView *view)
     if(m_view)disconnect(m_view,nullptr,this,nullptr);
     m_view=view;
     connect(view,&Jump3DView::cueReached,this,[this](int cue,bool replay){if(!replay && m_stage>0 && cue<Jump3DView::Stopped)advance(cue+1);});
+    audience(view);view->setFavourite(athlete.getCountryCode());
     view->play(script,*certificate,"1",m_values["beatShown"].toBool()?m_values["toBeat"].toDouble():-1,m_values["advanceShown"].toBool()?m_values["toAdvance"].toDouble():-1,sections,forecast);
     reveal();
     return true;

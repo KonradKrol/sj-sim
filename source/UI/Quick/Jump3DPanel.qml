@@ -56,6 +56,7 @@ Pane {
                 Label { objectName: "jump3DMeasured"; visible: !panel.competition && panel.scene.framesPerSecond>0; text: qsTr("Teraz: %1 klatek na sekundę, %2 × %3 pikseli").arg(Math.round(panel.scene.framesPerSecond)).arg(panel.scene.pictureSize.width).arg(panel.scene.pictureSize.height); color: Theme.muted; font.pointSize: Theme.caption-1; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 SCheck { objectName: "jump3DBlur"; text: qsTr("Rozmycie tła w ruchu"); checked: panel.scene.motionBlur; Layout.fillWidth: true; onClicked: panel.scene.motionBlur=checked }
                 SCheck { objectName: "jump3DConditionsShown"; text: qsTr("Pokazuj wiatr i potrzebną odległość"); checked: panel.scene.conditionsShown; Layout.fillWidth: true; onClicked: panel.scene.conditionsShown=checked }
+                SCheck { objectName: "jump3DCrowd"; text: qsTr("Publiczność na trybunach"); checked: panel.scene.crowd; Layout.fillWidth: true; onClicked: panel.scene.crowd=checked }
                 SCheck { objectName: "jump3DTrails"; text: qsTr("Pokazuj smugi wiatru"); checked: panel.scene.windTrails; Layout.fillWidth: true; onClicked: panel.scene.windTrails=checked }
                 Flow {
                     visible: panel.scene.windTrails

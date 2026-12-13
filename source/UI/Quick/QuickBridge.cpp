@@ -1625,6 +1625,18 @@ void writeWind(QWidget *page,const QVariantMap &values) {
     }
 }
 }
+namespace {
+QStringList startingCountries(AbstractCompetitionManager *manager) // of everybody who started in the competition
+{
+    QStringList codes;
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager)) {
+        if(!teams->getRoundsTeamsReference().isEmpty())for(auto *team:teams->getRoundsTeamsReference().first())if(team)codes.append(team->getCountryCode());
+    } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager)) {
+        if(!single->getRoundsJumpersReference().isEmpty())for(auto *jumper:single->getRoundsJumpersReference().first())if(jumper)codes.append(jumper->getCountryCode());
+    }
+    return codes;
+}
+}
 void QuickBridge::openJump3D(QObject *object)
 {
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
@@ -1635,6 +1647,8 @@ void QuickBridge::openJump3D(QObject *object)
     const auto certificate=[window]{auto *hill=window->getManager()->getCompetitionInfo()->getHill();return hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;};
     connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){
         const auto *c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
+        if(hill)view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
+        if(jump.getJumper())view->setFavourite(jump.getJumper()->getCountryCode());
         if(!c || !hill){window->setJump3DOpen(false);return;}
         const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
         view->play(Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel()),*c,QString::number(number),toBeat,toAdvance,
@@ -1642,6 +1656,7 @@ void QuickBridge::openJump3D(QObject *object)
     });
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
+    if(auto *hill=window->getManager()->getCompetitionInfo()->getHill())view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
     if(const auto *c=certificate())view->showHill(*c);
     window->setJump3DOpen(true);refresh();
 }
@@ -1656,6 +1671,7 @@ bool QuickBridge::awaitJump3D()
     const auto field=window->raceWeather();const double seconds=window->raceSeconds();
     if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
     const auto forecast=window->getManager()->property("predictedMeasuredWind");
+    view->setFavourite(next.athlete->getCountryCode());
     view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble());
     return true;
 }

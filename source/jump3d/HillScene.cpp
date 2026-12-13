@@ -26,7 +26,7 @@ Surface textured(float roughness=.5f,float glow=0) {return {1,1,1,1,roughness,0,
 HillScene::HillScene(const HillGeometry &geometry):hill(geometry)
 {
     paintAtlas();paintNeedles();paintPanorama();
-    buildGround();buildInrun();buildTower();buildMasts();buildBoards();buildTrees();
+    buildGround();buildInrun();buildTower();buildMasts();buildBoards();buildStands();buildTrees();
 }
 
 float HillScene::halfWidth(float x) const
@@ -328,6 +328,52 @@ void HillScene::buildBoards()
         const float tall=distance?3.1f:2.6f;
         structures.tube({x,y-.4f,z},{x,y+tall,z},.028f,.020f,8,{.88f,.91f,.95f,1,.35f,.3f});
         flags.append({x,y+tall-.06f,z,distance?1.05f:.85f,distance%40==0?0.f:1.f,float(distance)*.37f+side,float(at),0});
+    }
+}
+
+void HillScene::buildStands()
+{
+    // Terraces on both sides of the outrun and behind its end, then a few rows along the fence of
+    // the landing hill. Small hills have small stands with room on them.
+    const auto &c=hill.certificate();const float end=float(hill.xEnd()),start=float(hill.xU())-12,size=float(std::clamp((c.hs-30.)/110,0.,1.));
+    const int rows=3+int(std::lround(4*size));constexpr float depth=.92f,rise=.37f,apart=.60f;
+    std::mt19937 random(4242);std::uniform_real_distribution<float> r(0,1);
+    const Surface deck{.13f,.16f,.21f,1,.8f,.1f},front{.055f,.085f,.14f,1,.6f,.2f};
+    const auto seat=[&](const V &p,float turn,float along,float full) {
+        if(std::fmod(std::abs(along),15.f)<1.25f || r(random)>full)return; // stairs and free places
+        for(const auto &l:lights)if(std::hypot(l.position.x()-p.x(),l.position.z()-p.z())<1.1f)return;
+        seats.append({p.x()+(r(random)-.5f)*.16f,p.y(),p.z()+(r(random)-.5f)*.16f,turn});
+    };
+    const float full=.52f+.40f*size;
+    for(int side=-1;side<=1;side+=2) {
+        constexpr float piece=4;
+        for(float x=start;x+piece<=end-5;x+=piece) {
+            // Every section stands as high as the ground below it needs.
+            float lift=0;const auto row=[&](float at,int i){return side*(halfWidth(at)+3.5f+i*depth);};
+            for(int i=0;i<rows;++i)for(float at:{x,x+piece*.5f,x+piece})lift=std::max(lift,height(at,row(at,i))+.06f-(centreHeight(at)+.25f+i*rise));
+            for(int i=0;i<rows;++i) {
+                const V a(x,centreHeight(x)+.25f+lift+i*rise,row(x,i)),b(x+piece,centreHeight(x+piece)+.25f+lift+i*rise,row(x+piece,i)),half(0,0,side*depth*.5f),down(0,-rise-(i?.0f:1.f),0);
+                const auto face=[&](const V &p,const V &q,const V &s,const V &t,const Surface &surface){if(side>0)structures.quad(p,q,s,t,surface);else structures.quad(q,p,t,s,surface);};
+                face(a+half,b+half,b-half,a-half,deck);face(a-half,b-half,b-half+down,a-half+down,front);
+                for(float at=x+apart*.5f;at<x+piece;at+=apart) {
+                    const float f=(at-x)/piece;const V p=a+(b-a)*f;
+                    // They look up the hill, towards the place where the jumpers land.
+                    const float turn=std::atan2(-p.z(),float(hill.xU())*.86f-p.x()-12);seat(p,turn,at-start,full);
+                }
+            }
+        }
+    }
+    const float wide=halfWidth(end)+7;
+    for(int i=0;i<rows+1;++i) {
+        const float x=end+4.5f+i*depth,y=centreHeight(end)+.35f+i*rise;
+        structures.box({x,y-.6f,0},{depth*.5f,0,0},{0,.6f,0},{0,0,wide},i?deck:front);
+        for(float z=-wide+.4f;z<wide;z+=apart)seat({x,y,z},std::atan2(-z*.7f,-40.f),z+wide,full);
+    }
+    // Behind the fence of the landing hill, opposite the judges and more sparsely below them.
+    for(int side=-1;side<=1;side+=2)for(int i=0;i<2;++i)for(float x=.62f*float(hill.xU());x<start-1;x+=.72f) {
+        if(side<0 && std::abs(x-float(c.d))<12)continue;
+        const float z=side*(halfWidth(x)+2.9f+i*.95f+.3f*r(random));
+        if(r(random)<(side>0?.62f:.34f)*(.4f+.6f*size))seat({x,height(x,z)-.04f,z},std::atan2(-float(side),.35f-.5f*r(random)),7,1);
     }
 }
 

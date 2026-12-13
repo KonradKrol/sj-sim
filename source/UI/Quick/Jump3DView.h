@@ -26,7 +26,8 @@ struct Jump3DPlayback {
     QString scenery="night",number="1";
     Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;
-    bool windTrails=true,reducedMotion=false,motionBlur=false;
+    bool windTrails=true,reducedMotion=false,motionBlur=false,crowd=true;
+    std::shared_ptr<const Jump3D::Audience> audience;int favourite=-1;
     int quality=1;                    // Jump3DView::Quality
     QSize size;
     double refreshRate=60;            // of the screen
@@ -66,6 +67,7 @@ class Jump3DView : public QQuickItem {
     // Season, weather, share of snow and kind of surface. Only the picture, never the result.
     Q_PROPERTY(QVariantMap environment READ environment NOTIFY settingsChanged)
     Q_PROPERTY(bool windTrails READ windTrails WRITE setWindTrails NOTIFY settingsChanged)
+    Q_PROPERTY(bool crowd READ crowd WRITE setCrowd NOTIFY settingsChanged)
     // Known before the jump: wind sections with the forecast, distances to lead and to advance.
     Q_PROPERTY(QVariantMap conditions READ conditions NOTIFY stateChanged)
     Q_PROPERTY(bool conditionsShown READ conditionsShown WRITE setConditionsShown NOTIFY settingsChanged)
@@ -144,6 +146,12 @@ public:
     void setDate(const QDate &date); // day of the competition, invalid outside of it
     bool windTrails() const {return m_playback.windTrails;}
     void setWindTrails(bool shown);
+    bool crowd() const {return m_playback.crowd;}
+    void setCrowd(bool shown);
+    // Who stands on the stands: codes of the countries of the athletes, with repetitions, and
+    // the country of the hill, whose people are always the most numerous.
+    void setAudience(const QStringList &athletes,const QString &home);
+    void setFavourite(const QString &country); // of the athlete who is jumping
     QVariantMap conditions() const;
     bool conditionsShown() const {return m_conditionsShown;}
     void setConditionsShown(bool shown);
@@ -212,6 +220,8 @@ private:
     Jump3D::Environment m_chosenEnvironment;
     QDate m_date;
     bool m_byDate=true;
+    QStringList m_nations; // in the order of the flags of the audience
+    QString m_audienceKey;
     QString m_error;
     QVariantList m_windSections;
     double m_windForecast=0;

@@ -30,6 +30,9 @@ struct Scene {
     Environment environment;
     QString number;                      // printed on the bib
     double clock=0;                      // seconds for flags and snow, also while the jumper waits
+    bool crowd=true;                     // spectators on the stands
+    std::shared_ptr<const Audience> audience; // whose flags they carry
+    int favourite=-1;                    // index of the jumper's country among these flags
 };
 
 // A finished picture: either pixels, or a texture that another context of the same group can draw.
@@ -90,6 +93,8 @@ private:
     void updateParticles(const Scene &scene,double seconds);
     void updateTrails(const Scene &scene,double seconds);
     void selectTrees(const Scene &scene);
+    void selectCrowd(const Scene &scene,double seconds);
+    void drawCrowd(const Scene &scene);
     void paintBib(const QString &number);
 #ifdef JUMP3D_PROFILE
     void stage(const char *name);
@@ -112,6 +117,13 @@ private:
     GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;
+    // The audience: everybody, then those in the picture near the camera, further away and with flags.
+    GLuint m_crowd=0,m_crowdFlag=0,m_nations=0;
+    std::shared_ptr<const Audience> m_audience;
+    QVector<Spectator> m_people,m_chosenPeople[3];
+    Buffer m_spectators[2],m_handFlags;
+    QVector<QVector4D> m_teamColours;
+    float m_cheer=.12f;double m_cheerClock=0;bool m_seated=false;
     void placeBeam(int gate);
     Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam;
     int m_beamGate=0;

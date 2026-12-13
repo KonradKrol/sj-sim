@@ -28071,6 +28071,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Wzrost</source>
             <translation>Výška</translation>
         </message>
+        <message>
+            <source>Publiczność na trybunach</source>
+            <translation>Diváci na tribunách</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DWindow</name>
