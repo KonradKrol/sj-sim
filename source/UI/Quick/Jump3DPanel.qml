@@ -57,6 +57,7 @@ Pane {
                 SChoice { objectName: "jump3DQuality"; Layout.fillWidth: true; model: [qsTr("Płynna"),qsTr("Wyraźna"),qsTr("Wysoka"),qsTr("Najwyższa")]; currentIndex: panel.scene.quality; Accessible.name: qsTr("Jakość obrazu"); onActivated: function(index){panel.scene.quality=index} }
                 Label { objectName: "jump3DMeasured"; visible: panel.scene.framesPerSecond>0; text: qsTr("Teraz: %1 klatek na sekundę, %2 × %3 pikseli").arg(Math.round(panel.scene.framesPerSecond)).arg(panel.scene.pictureSize.width).arg(panel.scene.pictureSize.height); color: Theme.muted; font.pointSize: Theme.caption-1; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 SCheck { objectName: "jump3DBlur"; text: qsTr("Rozmycie tła w ruchu"); checked: panel.scene.motionBlur; Layout.fillWidth: true; onClicked: panel.scene.motionBlur=checked }
+                SCheck { objectName: "jump3DConditionsShown"; text: qsTr("Pokazuj wiatr i potrzebną odległość"); checked: panel.scene.conditionsShown; Layout.fillWidth: true; onClicked: panel.scene.conditionsShown=checked }
                 SCheck { objectName: "jump3DTrails"; text: qsTr("Pokazuj smugi wiatru"); checked: panel.scene.windTrails; Layout.fillWidth: true; onClicked: panel.scene.windTrails=checked }
                 Flow {
                     visible: panel.scene.windTrails
@@ -71,7 +72,7 @@ Pane {
                 RowLayout {
                     Layout.fillWidth: true
                     Label { text: qsTr("Skocznia"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true }
-                    HelpDot { explanation: qsTr("Dostępne są skocznie z certyfikatem FIS, bo z niego pochodzi kształt obiektu.") }
+                    HelpDot { explanation: qsTr("Kształt skoczni pochodzi z certyfikatu FIS. Wyjątek: Vikersund HS225 odtworzono z pliku skoczni do DSJ4.") }
                 }
                 SChoice { objectName: "jump3DHill"; Layout.fillWidth: true; model: panel.trial.hills; currentIndex: panel.values.hill; Accessible.name: qsTr("Skocznia"); onActivated: function(index){panel.trial.set("hill",index);if(!panel.competition)panel.trial.showHill(panel.scene)} }
                 Label { text: qsTr("Zawodnik"); color: Theme.ink; font.pointSize: Theme.caption }
@@ -89,12 +90,50 @@ Pane {
                 Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Wysokość lotu"); lowLabel: qsTr("nisko"); highLabel: qsTr("wysoko"); showValue: false; value: panel.values.flightHeight; onCommitted: panel.trial.set("flightHeight",value) }
                 Jump3DSlider { controlName: "jump3DAsymmetry"; Layout.fillWidth: true; caption: qsTr("Asymetria: w którą stronę ucieka"); lowLabel: qsTr("w lewo"); highLabel: qsTr("w prawo"); showValue: false; minimum: -100; maximum: 100; centred: true; value: panel.values.asymmetry; onCommitted: panel.trial.set("asymmetry",value) }
                 GroupTitle { text: qsTr("Wiatr") }
-                SCheck { objectName: "jump3DRandomWind"; text: qsTr("Losuj wiatr przed skokiem"); checked: !!panel.values.randomWind; Layout.fillWidth: true; onClicked: panel.trial.set("randomWind",checked) }
-                Jump3DSlider { controlName: "jump3DWindHead"; visible: !panel.values.randomWind; Layout.fillWidth: true; caption: qsTr("Wzdłuż skoczni"); lowLabel: qsTr("w plecy"); highLabel: qsTr("pod narty"); unit: " m/s"; decimals: 1; step: .1; minimum: -4; maximum: 4; centred: true; value: panel.values.windHead; onCommitted: panel.trial.set("windHead",value) }
-                Jump3DSlider { visible: !panel.values.randomWind; Layout.fillWidth: true; caption: qsTr("Boczny"); lowLabel: qsTr("z lewej"); highLabel: qsTr("z prawej"); unit: " m/s"; decimals: 1; step: .1; minimum: -4; maximum: 4; centred: true; absolute: true; value: panel.values.windCross; onCommitted: panel.trial.set("windCross",value) }
-                Jump3DSlider { visible: !panel.values.randomWind; Layout.fillWidth: true; caption: qsTr("Porywy"); lowLabel: qsTr("równy wiatr"); highLabel: qsTr("silne porywy"); showValue: false; value: panel.values.windGusts; onCommitted: panel.trial.set("windGusts",value) }
+                SCheck { objectName: "jump3DRandomWind"; text: qsTr("Losuj warunki przed każdym skokiem"); checked: !!panel.values.randomWind; Layout.fillWidth: true; onClicked: panel.trial.set("randomWind",checked) }
+                ColumnLayout {
+                    id: wind
+                    objectName: "jump3DWind"
+                    readonly property var backend: panel.trial.weather
+                    readonly property var conditions: backend.values
+                    property bool tuning: false
+                    visible: !panel.values.randomWind
+                    Layout.fillWidth: true; spacing: Theme.dp(8)
+                    SChoice {
+                        objectName: "jump3DScenario"; Layout.fillWidth: true
+                        readonly property bool named: wind.conditions.preset>=0 && !wind.conditions.modified
+                        model: [wind.conditions.modified ? qsTr("Własne warunki") : qsTr("Wylosowane warunki")].concat(wind.backend.presets)
+                        currentIndex: named ? wind.conditions.preset+1 : 0
+                        Accessible.name: qsTr("Scenariusz wiatru")
+                        onActivated: function(index){if(index>0)wind.backend.applyPreset(index-1);else if(named)wind.backend.suggest()}
+                    }
+                    WindSlopePreview {
+                        Layout.fillWidth: true; compact: true
+                        samples: wind.backend.basePreview; backend: wind.backend
+                        onSelectedStationChanged: if(selectedStation>=0)wind.tuning=false
+                        id: windGraph
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: Theme.dp(8)
+                        SButton { objectName: "jump3DWindTuning"; Layout.fillWidth: true; dense: true; font.pointSize: Theme.caption; text: wind.tuning ? qsTr("Ukryj dostosowanie") : qsTr("Dostosuj wiatr"); onClicked: {if(!wind.tuning)windGraph.selectedStation=-1;wind.tuning=!wind.tuning} }
+                        SButton { objectName: "jump3DWindReroll"; Layout.fillWidth: true; quiet: true; dense: true; font.pointSize: Theme.caption; text: qsTr("Losuj ponownie"); hint: qsTr("Nowy wariant wybranych warunków."); onClicked: wind.backend.reroll() }
+                    }
+                    Loader {
+                        active: wind.tuning && wind.visible; visible: active
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: status===Loader.Ready && item ? item.implicitHeight : 0
+                        sourceComponent: Component { WeatherTuning { backend: wind.backend; viewportWidth: scroll.availableWidth } }
+                    }
+                }
                 GroupTitle { text: qsTr("Belka i linie na śniegu") }
-                Jump3DSlider { controlName: "jump3DGate"; Layout.fillWidth: true; caption: qsTr("Belka"); minimum: 1; maximum: panel.values.gates || 30; value: panel.values.gate; onCommitted: panel.trial.set("gate",value) }
+                SCheck { objectName: "jump3DAutoGate"; text: qsTr("Dobieraj belkę automatycznie"); checked: !!panel.values.autoGate; Layout.fillWidth: true; onClicked: panel.trial.set("autoGate",checked) }
+                RowLayout {
+                    visible: !!panel.values.autoGate
+                    Layout.fillWidth: true
+                    Label { objectName: "jump3DGateChosen"; text: panel.values.randomWind ? qsTr("Belka zostanie dobrana po wylosowaniu wiatru.") : qsTr("Dobrana belka: %1").arg(panel.values.gate); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                    HelpDot { explanation: qsTr("Najwyższa belka, z której ten zawodnik przy tym wietrze ląduje tuż przed rozmiarem skoczni. Ta sama zasada działa przed konkursem.") }
+                }
+                Jump3DSlider { controlName: "jump3DGate"; visible: !panel.values.autoGate; Layout.fillWidth: true; caption: qsTr("Belka"); minimum: 1; maximum: panel.values.gates || 30; value: panel.values.gate; onCommitted: panel.trial.set("gate",value) }
                 SCheck { objectName: "jump3DBeat"; text: qsTr("Zielona linia: do prowadzenia"); checked: !!panel.values.beatShown; Layout.fillWidth: true; onClicked: panel.trial.set("beatShown",checked) }
                 Jump3DSlider { visible: !!panel.values.beatShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 40; maximum: panel.values.longest || 150; value: panel.values.toBeat; onCommitted: panel.trial.set("toBeat",value) }
                 SCheck { objectName: "jump3DAdvance"; text: qsTr("Ciemna linia: do awansu"); checked: !!panel.values.advanceShown; Layout.fillWidth: true; onClicked: panel.trial.set("advanceShown",checked) }
