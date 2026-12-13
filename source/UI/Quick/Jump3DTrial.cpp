@@ -14,17 +14,47 @@ QString quickPicture(const QPixmap &pixmap);
 
 namespace {
 struct Limit {const char *key;double low,high,normal;};
-constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"windHead",-4,4,.5},{"windCross",-4,4,0},{"windGusts",0,100,30},{"toBeat",20,260,130},{"toAdvance",20,260,115}};
+constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",20,260,130},{"toAdvance",20,260,115}};
 constexpr const char *settingsKey="quickUi/jump3d/trial";
 }
 
 Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
 {
-    reset();
     const auto saved=QSettings().value(settingsKey).toMap();
+    reset();
     for(auto it=saved.cbegin();it!=saved.cend();++it)if(m_values.contains(it.key()))m_values[it.key()]=it.value();
     m_values["hill"]=qBound(0,m_values["hill"].toInt(),qMax(0,int(Jump3DView::certificates().all().size())-1));
     m_values["athlete"]=qBound(0,m_values["athlete"].toInt(),qMax(0,int(athletes().size())-1));
+    changeHill();restoreWeather(saved.value("wind").toMap());
+    m_gateTimer.setSingleShot(true);m_gateTimer.setInterval(40);connect(&m_gateTimer,&QTimer::timeout,this,&Jump3DTrial::matchGate);
+    connect(&m_weather,&SimulationWeatherSetup::changed,this,[this]{store();m_gateTimer.start();});
+    m_gateTimer.start();
+}
+
+Hill Jump3DTrial::venueHill(const Jump3D::HillCertificate &certificate) const
+{
+    // The hill from the database when it exists there, otherwise one with standard points.
+    for(const auto &candidate:GlobalDatabase::get()->getGlobalHills())
+        if(candidate.getSimulationProfile() && Jump3DView::certificates().find(candidate.getName(),candidate.getKPoint(),candidate.getHSPoint())==&certificate)return candidate;
+    Hill venue;QString error;auto values=HillProfile::create();
+    values.name=certificate.place;values.country=certificate.country;values.k=certificate.k;values.hs=certificate.hs;values.pointsAtK=HillProfile::automaticPointsAtK(values.k);values.pointsPerMetre=HillProfile::automaticPointsPerMetre(values.k);
+    venue.setSimulationProfile(values,error);return venue;
+}
+
+void Jump3DTrial::changeHill() {if(const auto *c=hill())if(const auto profile=venueHill(*c).getSimulationProfile())m_weather.setHill(*profile);}
+
+void Jump3DTrial::store()
+{
+    auto saved=m_values;const auto w=m_weather.values();QVariantMap wind;
+    for(const auto *key:{"preset","modified","strength","direction","variability","differences"})wind[key]=w[key];
+    saved["wind"]=wind;QSettings().setValue(settingsKey,saved);
+}
+
+void Jump3DTrial::restoreWeather(const QVariantMap &saved)
+{
+    if(saved.isEmpty() || m_values["randomWind"].toBool())return;
+    if(saved["preset"].toInt()>=0)m_weather.applyPreset(saved["preset"].toInt());
+    if(saved["modified"].toBool())for(const auto *key:{"direction","strength","differences","variability"})m_weather.setValue(key,saved[key].toDouble());
 }
 
 QStringList Jump3DTrial::hills() const
@@ -50,8 +80,8 @@ void Jump3DTrial::reset()
     const int chosen=m_values.value("hill").toInt();m_values.clear();m_values["hill"]=chosen;m_values["athlete"]=0;
     for(const auto &limit:limits)m_values[limit.key]=limit.normal;
     if(const auto *c=hill()){m_values["toBeat"]=qRound((c->k+(c->hs-c->k)*.5)*2)/2.;m_values["toAdvance"]=qRound(c->k*.94*2)/2.;m_values["gate"]=qMax(1,c->gates/2-3);m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);}
-    m_values["randomWind"]=true;m_values["beatShown"]=true;m_values["advanceShown"]=true;
-    emit valuesChanged();
+    m_values["randomWind"]=true;m_values["autoGate"]=true;m_values["beatShown"]=true;m_values["advanceShown"]=true;
+    m_gateTimer.start();emit valuesChanged();
 }
 
 void Jump3DTrial::chooseAthlete(int index)
@@ -68,49 +98,58 @@ void Jump3DTrial::set(const QString &key,const QVariant &value)
     for(const auto &limit:limits)if(key==limit.key)m_values[key]=qBound(limit.low,value.toDouble(),limit.high);
     if(key=="gate")m_values[key]=qBound(1,value.toInt(),m_values["gates"].toInt());
     if(key=="athlete")chooseAthlete(value.toInt());
-    if(key=="hill"){const auto old=m_values;reset();for(const auto &limit:limits)if(QString(limit.key)!="gate" && !QString(limit.key).startsWith("to"))m_values[limit.key]=old[limit.key];for(const auto *kept:{"athlete","randomWind"})m_values[kept]=old[kept];}
-    QSettings().setValue(settingsKey,m_values);emit valuesChanged();
+    if(key=="hill"){const auto old=m_values;reset();for(const auto &limit:limits)if(QString(limit.key)!="gate" && !QString(limit.key).startsWith("to"))m_values[limit.key]=old[limit.key];for(const auto *kept:{"athlete","randomWind","autoGate"})m_values[kept]=old[kept];changeHill();}
+    if(key=="randomWind" && value.toBool())m_weather.suggest();
+    store();m_gateTimer.start();emit valuesChanged();
 }
 
 void Jump3DTrial::showHill(Jump3DView *view) {if(view && hill())view->showHill(*hill());}
 
 void Jump3DTrial::clear() {++m_run;m_stage=0;m_summary.clear();emit summaryChanged();}
 
+bool Jump3DTrial::prepare(Venue &venue) const
+{
+    const auto *certificate=hill();if(!certificate)return false;
+    const auto jumpers=GlobalDatabase::get()->getGlobalJumpers();const int index=m_values["athlete"].toInt();
+    venue.athlete=Jumper(tr("Własny"),tr("skoczek"),"POL");
+    AthleteProfile profile=AthleteProfile::create();profile.name=tr("Własny");profile.surname=tr("skoczek");
+    if(index>=1 && index<=jumpers.size()){venue.athlete=jumpers[index-1];if(const auto own=venue.athlete.getSimulationProfile())profile=*own;}
+    profile.overall=qRound(m_values["overall"].toDouble());profile.form=qRound(m_values["form"].toDouble());profile.landing=qRound(m_values["landing"].toDouble());
+    QString error;if(!venue.athlete.setSimulationProfile(profile,error))return false;
+    venue.hill=venueHill(*certificate);if(!venue.hill.getSimulationProfile())return false;
+    venue.rules=CompetitionRules(tr("Skok próbny"));venue.rules.setHasJudgesPoints(true);venue.rules.setHasWindCompensations(true);venue.rules.setHasGateCompensations(true);
+    return true;
+}
+
+void Jump3DTrial::matchGate()
+{
+    // The same rule as before a competition: the highest gate that keeps this athlete
+    // just below the hill size in the chosen wind.
+    Venue venue;const auto *certificate=hill();
+    if(!m_values["autoGate"].toBool() || !certificate || !prepare(venue))return;
+    JumpSimulator simulator(&venue.athlete,{},&venue.hill);simulator.setCompetitionRules(&venue.rules);simulator.setManipulator(&venue.manipulation);
+    simulator.setSimulationWeather(m_weather.field(),std::make_shared<SimulationV2::FieldWindMeasurement>(certificate->k,venue.rules));
+    int low=1,high=certificate->gates;
+    while(low<high) {
+        const int middle=(low+high+1)/2;simulator.setGate(middle);simulator.setCompetitionStartGate(middle);
+        const double distance=simulator.previewDistance();if(!std::isfinite(distance))return;
+        if(distance<=venue.hill.getRealHS()*.97)low=middle;else high=middle-1;
+    }
+    if(m_values["gate"].toInt()!=low){m_values["gate"]=low;emit valuesChanged();}
+}
+
 bool Jump3DTrial::jump(Jump3DView *view)
 {
-    const auto *certificate=hill();if(!view || !certificate)return false;
-    const auto jumpers=GlobalDatabase::get()->getGlobalJumpers();const int index=m_values["athlete"].toInt();
-    Jumper athlete(tr("Własny"),tr("skoczek"),"POL");
-    AthleteProfile profile=AthleteProfile::create();profile.name=tr("Własny");profile.surname=tr("skoczek");
-    if(index>=1 && index<=jumpers.size()){athlete=jumpers[index-1];if(const auto own=athlete.getSimulationProfile())profile=*own;}
-    profile.overall=qRound(m_values["overall"].toDouble());profile.form=qRound(m_values["form"].toDouble());profile.landing=qRound(m_values["landing"].toDouble());
-    QString error;if(!athlete.setSimulationProfile(profile,error))return false;
-
-    // The hill from the database when it exists there, otherwise one with standard points.
-    Hill venue;bool known=false;
-    for(const auto &candidate:GlobalDatabase::get()->getGlobalHills())if(Jump3DView::certificates().find(candidate.getName(),candidate.getKPoint(),candidate.getHSPoint())==certificate){venue=candidate;known=bool(candidate.getSimulationProfile());break;}
-    if(!known) {
-        auto values=HillProfile::create();values.name=certificate->place;values.k=certificate->k;values.hs=certificate->hs;values.pointsAtK=HillProfile::automaticPointsAtK(values.k);values.pointsPerMetre=HillProfile::automaticPointsPerMetre(values.k);
-        if(!venue.setSimulationProfile(values,error))return false;
-    }
-    CompetitionRules rules(tr("Skok próbny"));rules.setHasJudgesPoints(true);rules.setHasWindCompensations(true);rules.setHasGateCompensations(true);
-    JumpManipulator manipulation;JumpSimulator simulator(&athlete,{},&venue);
+    const auto *certificate=hill();Venue venue;if(!view || !certificate || !prepare(venue))return false;
+    if(m_values["randomWind"].toBool())m_weather.suggest();
+    matchGate();
+    auto &athlete=venue.athlete;JumpSimulator simulator(&athlete,{},&venue.hill);
     const auto balance=simulator.simulationBalanceProfile();
     SimulationV2::SeededRandom random(QRandomGenerator::global()->generate64());
-    SimulationV2::WeatherProposalContext context;context.k=certificate->k;
-    auto wind=SimulationV2::proposeWeather(context,random).wind;
-    if(!m_values["randomWind"].toBool()) {
-        // The chosen wind blows over the whole hill; gusts decide how much it changes on the way.
-        const SimulationV2::Wind chosen{m_values["windHead"].toDouble(),-m_values["windCross"].toDouble()}; // the slider points to where the wind comes from
-        const double gusts=m_values["windGusts"].toDouble()/100;
-        wind={};wind.references={{0,chosen},{certificate->k*1.3,chosen}};
-        wind.temporalAmplitude=.03+.40*gusts;wind.spatialAmplitude=.03+.60*gusts;wind.correlationSeconds=25;wind.correlationMetres=45;
-        wind.gustAmplitude=2.4*gusts;wind.gustProbability=gusts<=0?0:.15+.55*gusts;wind.gustPeriodSeconds=5;
-    }
-    const auto field=std::make_shared<const SimulationV2::ContinuousWeather>(random.next(),wind);
-    const double start=60+random.unit()*600;const int gate=qBound(1,m_values["gate"].toInt(),certificate->gates);
-    simulator.setCompetitionRules(&rules);simulator.setManipulator(&manipulation);simulator.setGate(gate);simulator.setCompetitionStartGate(gate);simulator.setDSQBaseProbability(0);simulator.setJumpsImportance(5);
-    simulator.setSimulationWeather(field,std::make_shared<SimulationV2::FieldWindMeasurement>(certificate->k,rules,Playground::measurementParameters(balance)));
+    const auto field=m_weather.field();
+    const double start=60+random.unit()*1800;const int gate=qBound(1,m_values["gate"].toInt(),certificate->gates);
+    simulator.setCompetitionRules(&venue.rules);simulator.setManipulator(&venue.manipulation);simulator.setGate(gate);simulator.setCompetitionStartGate(gate);simulator.setDSQBaseProbability(0);simulator.setJumpsImportance(5);
+    simulator.setSimulationWeather(field,std::make_shared<SimulationV2::FieldWindMeasurement>(certificate->k,venue.rules,Playground::measurementParameters(balance)));
     simulator.setSimulationSeed(random.next());simulator.setSimulationTime(start);simulator.setWinds(SimulationV2::fieldWindSnapshot(*field,certificate->k,start));
     simulator.simulateJump();
     m_jump=simulator.getJumpData();m_jump.setJumper(nullptr);m_jump.setHill(nullptr);m_jump.setSimulator(nullptr);
@@ -122,11 +161,21 @@ bool Jump3DTrial::jump(Jump3DView *view)
     script.style.asymmetry=m_values["asymmetry"].toDouble()/100;script.style.rightFootFirst=m_values["leadFoot"].toInt()==1;
     script.style.skiSpread=m_values["skiSpread"].toDouble()/100;script.style.parallelSkis=m_values["parallelSkis"].toDouble()/100;script.style.wobble=m_values["wobble"].toDouble()/100;
     script.style.forwardLean=m_values["forwardLean"].toDouble()/100;script.style.flightHeight=m_values["flightHeight"].toDouble()/100;
+    // The forecast shown before the jump, computed as in the competition screen.
+    QVariantList sections;constexpr int parts=6;const double width=certificate->k*1.2/parts;
+    for(int i=0;i<parts;++i) {
+        const double distance=(i+.5)*width;const auto wind=field->wind(distance,start);const double strength=wind.strength();
+        double direction=strength>1e-9?std::atan2(wind.cross,wind.head)*180/3.14159265358979323846:0;if(direction<0)direction+=360;
+        sections.append(QVariantMap{{"distance",distance},{"begin",i*width},{"end",(i+1)*width},{"head",wind.head},{"cross",wind.cross},{"strength",strength},{"direction",direction},{"available",true}});
+    }
+    SimulationV2::FlightResult snapshot;snapshot.distance=certificate->k;
+    for(int i=0;i<24;++i)snapshot.experiencedWind.head+=field->wind((i+.5)*certificate->k/24,start).head/24;
+    const double forecast=SimulationV2::FieldWindMeasurement(certificate->k,venue.rules).measure(*field,snapshot,start);
     ++m_run;m_mask=0;m_stage=1;
     if(m_view)disconnect(m_view,nullptr,this,nullptr);
     m_view=view;
     connect(view,&Jump3DView::cueReached,this,[this](int cue,bool replay){if(!replay && m_stage>0 && cue<Jump3DView::Stopped)advance(cue+1);});
-    view->play(script,*certificate,"1",m_values["beatShown"].toBool()?m_values["toBeat"].toDouble():-1,m_values["advanceShown"].toBool()?m_values["toAdvance"].toDouble():-1);
+    view->play(script,*certificate,"1",m_values["beatShown"].toBool()?m_values["toBeat"].toDouble():-1,m_values["advanceShown"].toBool()?m_values["toAdvance"].toDouble():-1,sections,forecast);
     reveal();
     return true;
 }
