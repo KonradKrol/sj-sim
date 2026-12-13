@@ -1,15 +1,15 @@
 // Haze glowing in the beams of the floodlights, at half resolution.
 in vec2 uv;layout(location=0) out vec4 result;
-uniform sampler2D scene;
+uniform sampler2DMS distances;
 void main() {
     vec4 a=inverseViewProjection*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
-    float far=min(abs(texture(scene,uv).a),260.);if(far<1.)far=60.;
+    float far=min(exp2(texelFetch(distances,ivec2(uv*vec2(textureSize(distances))),0).r*8.1),260.);
     float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     vec3 sum=vec3(0.);int count=int(windGrid.w);
     for(int i=0;i<count;++i) {
         // Equi-angular steps concentrate samples around the lamp.
         vec3 toLight=lightPosition[i].xyz-camera.xyz;float closest=dot(toLight,d),h=max(.35,length(toLight-d*closest));
-        if(h>160.)continue; // less than a thousandth of the light nearby
+        if(h>120.)continue; // hardly a hundredth of the light nearby
         float from=atan(-closest,h),to=atan(far-closest,h);
         const int steps=6;vec3 part=vec3(0.);
         for(int n=0;n<steps;++n) {

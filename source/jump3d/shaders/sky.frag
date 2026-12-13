@@ -1,4 +1,4 @@
-in vec2 uv;layout(location=0) out vec4 result;
+in vec2 uv;layout(location=0) out vec4 result;layout(location=1) out float away;
 float hash(vec2 p) {p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 uniform sampler2D panorama;
 uniform vec4 panoramaRange; // lowest and highest tangent
@@ -48,4 +48,5 @@ void main() {
     }
     colour+=sunColour.rgb*sunDirection.w*disc*smoothstep(.99955,.99975,dot(d,sunDirection.xyz))*9.;
     result=vec4(colour,900.);
+    away=farness(900.);
 }

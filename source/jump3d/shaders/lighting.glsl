@@ -23,7 +23,7 @@ float skierShadowAt(int slot,vec3 position,vec3 normal,float bias) {
     vec3 uv=p.xyz/p.w*.5+.5;
     if(any(lessThan(uv.xy,vec2(.004)))||any(greaterThan(uv.xy,vec2(.996)))||uv.z>1.)return 1.;
     uv.z-=.0006;
-    float sum=0.;const float t=1.25/1024.;
+    float sum=0.;const float t=1.25/768.;
     for(int y=-1;y<=1;++y)for(int x=-1;x<=1;++x)sum+=hardwareTap(skierShadow,uv,float(slot),vec2(float(x),float(y))*t);
     return sum/9.;
 }
@@ -48,18 +48,22 @@ float sunVisible(vec3 position,vec3 normal) {
     return sum/9.;
 }
 
+// Shadow of the jumper from one light, the last one being the sun.
+float bodyShadow(int light,vec3 position,vec3 normal,float bias) {
+    ivec4 casting=ivec4(skierLight);
+    for(int s=0;s<4;++s)if(casting[s]==light)return skierShadowAt(s,position,normal,bias);
+    return 1.;
+}
 struct Light {vec3 diffuse,specular;};
 // wrap softens the terminator, shine scales the highlight.
 Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,float wrap,bool receiveStatic,float skierBias) {
     Light sum=Light(vec3(0.),vec3(0.));
-    float shade[MAX_LIGHTS+1]; // the last one belongs to the sun
-    for(int i=0;i<=MAX_LIGHTS;++i)shade[i]=1.;
-    if(distance(position,skier.xyz)<skier.w)for(int s=0;s<4;++s)if(skierLight[s]>=0.)shade[int(skierLight[s])]=skierShadowAt(s,position,normal,skierBias);
+    bool close=distance(position,skier.xyz)<skier.w;
     float nv=max(dot(normal,view),.05);
     if(sunDirection.w>.5) {
         vec3 l=sunDirection.xyz;float facing=(dot(normal,l)+wrap)/(1.+wrap);
         if(facing>0.) {
-            vec3 arriving=sunColour.rgb*shade[MAX_LIGHTS]*sunVisible(position,normal);
+            vec3 arriving=sunColour.rgb*(close?bodyShadow(MAX_LIGHTS,position,normal,skierBias):1.)*sunVisible(position,normal);
             vec3 h=normalize(l+view);float nl=max(dot(normal,l),0.);
             sum.diffuse+=arriving*facing;
             sum.specular+=arriving*nl*ggx(max(dot(normal,h),0.),rough)*.25/max(.12,mix(nl*nv,1.,.35))*(.04+.96*pow(1.-max(dot(view,h),0.),5.));
@@ -77,7 +81,7 @@ Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,float wrap,boo
         float edge=1.-l2*l2/(range*range*range*range);
         float power=cone*edge*edge/(l2+25.);
         if(power*lightColour[i].g<.004)continue;
-        float visible=shade[i];
+        float visible=close?bodyShadow(i,position,normal,skierBias):1.;
         if(receiveStatic)visible*=staticShadow(i,position,normal);
         vec3 arriving=lightColour[i].rgb*(power*visible);
         sum.diffuse+=arriving*facing;

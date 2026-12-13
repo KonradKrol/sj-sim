@@ -1,5 +1,5 @@
 in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in vec4 vColour;in vec4 vMaterial;
-layout(location=0) out vec4 result;
+layout(location=0) out vec4 result;layout(location=1) out float away;
 uniform sampler2D atlas;
 void main() {
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
@@ -27,4 +27,5 @@ void main() {
     colour+=(vMaterial.a>.5?base*base:vColour.rgb*vColour.rgb)*glow;
     if(vMaterial.b>.95&&vMaterial.a<.5)colour*=mix(.02,1.,sunColour.w); // lamps follow the time of day
     result=vec4(fogged(colour,vPosition),distance(camera.xyz,vPosition));
+    away=farness(distance(camera.xyz,vPosition));
 }

@@ -34,6 +34,8 @@ layout(std140) uniform Frame {
 };
 uniform sampler2D noiseMap;
 #define time camera.w
+// Distance in one byte for the haze: every step is two percent of it.
+float farness(float metres) {return log2(max(metres,1.))/8.1;}
 
 vec3 skyColour(vec3 d) {
     float up=clamp(d.y,0.,1.);
