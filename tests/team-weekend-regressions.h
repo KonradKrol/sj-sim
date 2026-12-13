@@ -40,6 +40,13 @@ static void teamWeekendRegressions() {
             check(roster.toolSources("copy-order",0).value("entries").toList().size()==1,"played team training is an eligible source");
             roster.sourceTool("copy-order",0,0);
             check(setup.getCompetitionTeams().size()==2 && setup.getCompetitionTeams().first().getCountryCode()=="AUT","copying team training applies the start order");
+            roster.tool("reverse");
+            check(setup.getCompetitionTeams().first().getCountryCode()=="POL","team ordering action changes the start list");
+            roster.undo();
+            check(setup.getCompetitionTeams().first().getCountryCode()=="AUT","undo restores the most recent team ordering");
+            training->setCancelled(true);
+            check(roster.toolSources("copy-order",0).value("entries").toList().isEmpty(),"cancelled events cannot be chosen as a start-order source");
+            training->setCancelled(false);
             training->setTeams({Team("JPN")});
             roster.sourceTool("copy-exact",0,0);
             check(setup.getCompetitionTeams().size()==2 && setup.getCompetitionTeams().first().getCountryCode()=="AUT",
