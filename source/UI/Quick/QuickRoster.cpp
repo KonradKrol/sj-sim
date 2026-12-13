@@ -396,6 +396,11 @@ void QuickRoster::tool(const QString &operation) {
         else if(operation=="random")std::shuffle(teamList.begin(),teamList.end(),random);
         else if(ranked){std::shuffle(teamList.begin(),teamList.end(),random);std::stable_sort(teamList.begin(),teamList.end(),[&](const Team &a,const Team &b){return scores.value(teamKey(a),-1e100)<scores.value(teamKey(b),-1e100);});}
         else if(operation=="name")std::stable_sort(teamList.begin(),teamList.end(),[&](const Team &a,const Team &b){return QString::localeAwareCompare(teamKey(a),teamKey(b))<0;});
+        m_undo=m_current;
+        m_undoTeams=c->competitionTeams;
+        m_undoEligibility=true;
+        m_undoLimitChange=false;
+        m_hasUndo=true;
         c->competitionTeams=teamList;
         if(c->teamsSquadsModel)c->teamsSquadsModel->setupTreeItems();
         emit changed();return;
