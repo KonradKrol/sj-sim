@@ -15,6 +15,8 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include "../../global/CountryCodes.h"
+#include "../../global/CountryFlagsManager.h"
 #include "../../global/UserDataPaths.h"
 
 namespace {
@@ -86,7 +88,7 @@ private:
             steady+=interval*std::max(1.,std::round((exact-steady)/interval));
             if(std::abs(steady-exact)>2.5*interval || p.away)steady=exact;
             const double seconds=std::clamp((steady-before)/1000.,0.,.1);
-            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.number=p.number;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
+            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
             const double time=p.second(steady);
             if(!p.paused)clock+=seconds;
             scene.clock=clock;
@@ -177,6 +179,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     }
     m_playback.environment=m_chosenEnvironment;
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
+    m_playback.crowd=settings.value("quickUi/jump3d/crowd",true).toBool();
     m_conditionsShown=settings.value("quickUi/jump3d/conditions",true).toBool();
     m_standingsShown=settings.value("quickUi/jump3d/standings",true).toBool();
     connect(qGuiApp,&QGuiApplication::applicationStateChanged,this,&Jump3DView::followScreen);
@@ -448,6 +451,32 @@ void Jump3DView::setWindTrails(bool shown)
 {
     if(shown==m_playback.windTrails)return;
     m_playback.windTrails=shown;QSettings().setValue("quickUi/jump3d/windTrails",shown);publish();emit settingsChanged();
+}
+void Jump3DView::setCrowd(bool shown)
+{
+    if(shown==m_playback.crowd)return;
+    m_playback.crowd=shown;QSettings().setValue("quickUi/jump3d/crowd",shown);publish();emit settingsChanged();
+}
+void Jump3DView::setAudience(const QStringList &athletes,const QString &home)
+{
+    QMap<QString,int> counts;for(const auto &code:athletes)if(!code.isEmpty())++counts[CountryCodes::toIso(code).toUpper()];
+    const QString host=CountryCodes::toIso(home).toUpper();if(!host.isEmpty())counts[host]+=3+int(athletes.size())/4;
+    QString key;for(auto i=counts.cbegin();i!=counts.cend();++i)key+=i.key()+QString::number(i.value())+' ';
+    if(key==m_audienceKey)return;
+    m_audienceKey=key;m_nations.clear();
+    auto order=counts.keys();std::stable_sort(order.begin(),order.end(),[&](const QString &a,const QString &b){return counts[a]>counts[b];});
+    auto audience=std::make_shared<Jump3D::Audience>();
+    for(const auto &code:std::as_const(order)) {
+        if(audience->flags.size()==Jump3D::Audience::most)break;
+        const QImage flag=CountryFlagsManager::getFlagPixmap(code.toLower()).toImage();if(flag.isNull())continue;
+        m_nations.append(code);audience->flags.append(flag);audience->shares.append(std::sqrt(float(counts[code]))); // small teams bring people too
+    }
+    m_playback.audience=audience->flags.isEmpty()?nullptr:audience;publish();
+}
+void Jump3DView::setFavourite(const QString &country)
+{
+    const int favourite=int(m_nations.indexOf(CountryCodes::toIso(country).toUpper()));if(favourite==m_playback.favourite)return;
+    m_playback.favourite=favourite;publish();
 }
 void Jump3DView::setQuality(int quality)
 {

@@ -28070,6 +28070,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Wzrost</source>
             <translation>Height</translation>
         </message>
+        <message>
+            <source>Publiczność na trybunach</source>
+            <translation>Spectators in the stands</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DWindow</name>

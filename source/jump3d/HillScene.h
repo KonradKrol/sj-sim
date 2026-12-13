@@ -1,4 +1,5 @@
 #pragma once
+#include "Crowd.h"
 #include "HillGeometry.h"
 #include "Mesh.h"
 #include <QImage>
@@ -26,6 +27,7 @@ public:
     Mesh trees[2]; // detailed and distant spruce
     QVector<TreeInstance> nearTrees,farTrees;
     QVector<FlagInstance> flags;
+    QVector<Seat> seats; // on the stands beside and behind the outrun
     QVector<FloodLight> lights;
     QVector3D towerCentre;
     // The start beam with its banner, so many metres of inrun before the table. It follows the gate.
@@ -42,6 +44,7 @@ private:
     void buildTower();
     void buildMasts();
     void buildBoards();
+    void buildStands();
     void buildTrees();
     void paintAtlas();
     void paintNeedles();

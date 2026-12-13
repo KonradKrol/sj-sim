@@ -181,6 +181,36 @@ static void jump3DEnvironmentRegressions() {
     qInfo()<<"PASS: seasons, weather and the athlete on the beam";
 }
 
+static void jump3DCrowdRegressions() {
+    // The stands: room for people on every hill, nobody on the snow of the outrun or under the ground.
+    for(const auto &certificate:jump3DVariedHills()) {
+        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
+        bool beside=true,above=true,places=true;QStringList unique;
+        for(const auto &s:scenery.seats) {
+            if(s.x<hill.xEnd()+2 && std::abs(s.z)<scenery.halfWidth(s.x)+1.2f)beside=false;
+            if(s.y<scenery.height(s.x,s.z)-.5f)above=false;
+            if(!std::isfinite(s.x+s.y+s.z+s.turn))places=false;
+        }
+        check(scenery.seats.size()>150 && scenery.seats.size()<9000,certificate.place+QString(": %1 places on the stands").arg(scenery.seats.size()));
+        check(beside && above && places,certificate.place+": spectators stand beside the hill and on the ground");
+    }
+    // Flags: as many countries as came, most people from the country of the hill.
+    const Jump3D::HillGeometry hill(jump3DVariedHills().first());const Jump3D::HillScene scenery(hill);
+    Jump3D::Audience audience;for(const auto &colour:{qMakePair(Qt::red,Qt::white),qMakePair(Qt::blue,Qt::yellow)}){QImage flag(60,40,QImage::Format_RGBA8888);flag.fill(colour.first);for(int y=24;y<40;++y)for(int x=0;x<60;++x)flag.setPixelColor(x,y,colour.second);audience.flags.append(flag);}
+    audience.shares={3,1};const auto people=Jump3D::seatAudience(scenery.seats,&audience);int teams[2]{},flags=0;
+    for(const auto &p:people){if(p.team>=0)++teams[int(p.team)];if(p.carries>.5f)++flags;if(p.team>=2 || (p.carries>.5f && p.team<0))check(false,"a flag belongs to a country");}
+    check(people.size()==scenery.seats.size() && teams[0]>2*teams[1] && teams[1]>0 && flags>people.size()/20,QString("shares of the audience: %1 %2, flags %3").arg(teams[0]).arg(teams[1]).arg(flags));
+    const auto colours=Jump3D::mainColours(audience.flags[0]);check(colours.first.x()>.9f && colours.first.y()<.1f && colours.second.y()>.9f,"scarves in the colours of the flag");
+    check(Jump3D::seatAudience(scenery.seats,nullptr).size()==scenery.seats.size(),"spectators without known countries");
+    // The noise: quiet before the jump, loud after a long one, silence after a fall.
+    const auto certificate=hill.certificate();const auto noise=[&](double distance,Jump3D::Landing landing,double after,double toBeat){
+        Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=distance;script.landing=landing;script.wind=[](double,double){return Jump3D::WindSample{};};
+        const Jump3D::JumpAnimation animation(script,hill);return Jump3D::excitement(&animation,animation.at(animation.landing()+after),toBeat);
+    };
+    const double loud=noise(certificate.hs,Jump3D::Landing::Telemark,.3,certificate.hs-5),little=noise(certificate.k*.7,Jump3D::Landing::Telemark,.3,certificate.hs),fallen=noise(certificate.hs,Jump3D::Landing::Fall,.8,-1);
+    check(loud>.95 && little<.45 && fallen<.1 && Jump3D::excitement(nullptr,{},-1)<.2,QString("reaction of the stands: %1 %2 %3").arg(loud).arg(little).arg(fallen));
+    qInfo()<<"PASS: audience on the stands of the 3D view";
+}
 static void jump3DStandingsRegressions() {
     const auto flag=[](const QString &country){return "flag:"+country;};
     Jumper a("A","First","POL"),b("B","Second","GER"),c("C","Third","SUI"),d("D","Fourth","AUT");QVector<Jumper *> athletes{&a,&b,&c,&d};
@@ -223,6 +253,7 @@ static void jump3DTrialRegressions() {
     trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-usual)<1e-9,"without saving the next jump takes the saved view");
     view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.zoomBy(-3);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
     {Jump3DView later;check(later.camera()==Jump3DView::Stand && later.inrunCamera()==Jump3DView::InrunSame && std::abs(later.zoom()-chosen)<1e-3,"cameras and the saved view survive a restart");}
+    {const bool shown=view.crowd();view.setCrowd(!shown);Jump3DView later;check(later.crowd()!=shown,"the choice about spectators survives a restart");view.setCrowd(shown);}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";
 }
@@ -299,5 +330,5 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
 }
 
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DCrowdRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
 }

@@ -13,9 +13,9 @@ template<class T> T follow(const T &from,const T &to,double rate,double seconds)
 
 View CameraDirector::overview(double seconds,double zoom) const
 {
-    // Slow crane over the valley before anyone jumps.
-    View view;const double turn=seconds*.045;const float x=float(m_hill.xU());
-    view.eye=V(x+float(34+8*std::cos(turn)),float(m_hill.yU())+11+float(3*std::sin(turn*1.3)),float(13*std::cos(turn*.8+.5)));
+    // Slow crane over the outrun before anyone jumps: the full stands below, the whole hill behind.
+    View view;const double turn=seconds*.045;const float x=float(m_hill.xU()),outrun=float(m_hill.xEnd())-x;
+    view.eye=V(x+outrun*.80f+float(5*std::cos(turn)),float(m_hill.yU())+6.5f+float(2*std::sin(turn*1.3)),float(std::min(9.f,m_scene->halfWidth(x)*.7f)*std::cos(turn*.8+.5)));
     view.eye.setY(std::max(view.eye.y(),clearance(view.eye)+3));
     view.target=V(x*.40f,float(m_hill.landingY(x*.40f))+6,0);view.fieldOfView=wider(50,float(zoom),95);return view;
 }
@@ -181,8 +181,10 @@ CameraDirector::Shot CameraDirector::broadcast(CameraKind kind,const JumpAnimati
     }
     if(frame.time>=std::min(land+2.4,stop-1.5)) {
         const V rest=animation.at(stop).position;const float beside=kind==CameraKind::Tower?-side():side();
-        shot.position=1;shot.eye=V(std::min(rest.x()+12.f,float(m_hill.xEnd()-1.5)),0,rest.z()+beside*3.6f);shot.eye.setY(clearance(shot.eye)+1.7f);
-        shot.size=9.f-4.4f*ease(land+2.4,stop+.6,frame.time);shot.target=body+V(0,.35f,0);return shot;
+        // From the edge of the outrun, so that the jumper stops in front of the stand on the other side.
+        const float aside=std::min(8.5f,m_scene->halfWidth(rest.x())-1.5f);
+        shot.position=1;shot.eye=V(std::min(rest.x()+6.5f,float(m_hill.xEnd()-1.5)),0,rest.z()+beside*aside);shot.eye.setY(clearance(shot.eye)+1.45f);
+        shot.size=8.f-3.5f*ease(land+2.4,stop+.6,frame.time);shot.target=body+V(0,.45f,0);return shot;
     }
     if(kind==CameraKind::Tower) {
         shot.eye=m_tower[other];shot.target=body+V(0,-1.1f*(1-flight)-.2f,0);shot.size=8.f-2.2f*flight+2.8f*slid;

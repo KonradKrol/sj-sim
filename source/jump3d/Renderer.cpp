@@ -60,9 +60,9 @@ Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uni
 Renderer::~Renderer()
 {
     if(!m_initialized)return;
-    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam})release(*buffer);
-    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_shrink,m_grow,m_final})if(p)glDeleteProgram(p);
-    const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_resolvedColour,m_multisampleAway};
+    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags})release(*buffer);
+    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_shrink,m_grow,m_final,m_crowd,m_crowdFlag})if(p)glDeleteProgram(p);
+    const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_resolvedColour,m_multisampleAway,m_nations};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint renderbuffers[]{m_multisampleColour,m_multisampleDepth};glDeleteRenderbuffers(2,renderbuffers);
     const GLuint fbos[]{m_multisample,m_resolved,m_shadowFbo};glDeleteFramebuffers(3,fbos);
@@ -74,7 +74,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
 {
     static const QByteArray common=resource("common.glsl"),lighting=resource("lighting.glsl");
     const auto compile=[&](GLenum type,const QByteArray &name)->GLuint {
-        const QByteArray header="#version 330 core\n"+defines+common+(name.contains("particle.vert") || type==GL_FRAGMENT_SHADER || name.contains("tree.vert")?lighting:QByteArray())+"\n#line 1\n";
+        const QByteArray header="#version 330 core\n"+defines+common+(name.contains("particle.vert") || type==GL_FRAGMENT_SHADER || name.contains("tree.vert") || name.contains("crowd.vert")?lighting:QByteArray())+"\n#line 1\n";
         const QByteArray text=header+resource(name);const char *source=text.constData();const GLint length=GLint(text.size());
         const GLuint shader=glCreateShader(type);glShaderSource(shader,1,&source,&length);glCompileShader(shader);
         GLint ok=0;glGetShaderiv(shader,GL_COMPILE_STATUS,&ok);
@@ -88,7 +88,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
     if(!ok){char log[2048];GLsizei size=0;glGetProgramInfoLog(result,sizeof(log),&size,log);if(error.isEmpty())error=QString::fromLatin1(vertex+"+"+fragment)+": "+QString::fromLocal8Bit(log,size);glDeleteProgram(result);return 0;}
     const GLuint block=glGetUniformBlockIndex(result,"Frame");if(block!=GL_INVALID_INDEX)glUniformBlockBinding(result,block,0);
     glUseProgram(result);
-    const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",7},{"source",4},{"distances",4}};
+    const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",7},{"source",4},{"distances",4},{"nations",4}};
     for(const auto &s:samplers){const GLint at=glGetUniformLocation(result,s.first);if(at>=0)glUniform1i(at,s.second);}
     return result;
 }
@@ -138,6 +138,7 @@ bool Renderer::initialize(QString &error)
     glBindBuffer(GL_UNIFORM_BUFFER,m_uniformBuffer);glBufferData(GL_UNIFORM_BUFFER,sizeof(Uniforms),nullptr,GL_DYNAMIC_DRAW);glBindBufferBase(GL_UNIFORM_BUFFER,0,m_uniformBuffer);
     m_ground=program("ground.vert","ground.frag",{},error);m_object=program("object.vert","object.frag",{},error);
     m_tree=program("tree.vert","tree.frag",{},error);m_flag=program("flag.vert","flag.frag",{},error);
+    m_crowd=program("crowd.vert","crowd.frag",{},error);m_crowdFlag=program("crowd.vert","crowd.frag","#define FLAG\n",error);
     m_skier=program("skier.vert","skier.frag",{},error);m_sky=program("screen.vert","sky.frag",{},error);
     m_particle=program("particle.vert","particle.frag",{},error);m_ribbon=program("ribbon.vert","ribbon.frag",{},error);
     m_depth=program("depth.vert","empty.frag",{},error);m_treeDepth=program("tree.vert","tree.frag","#define DEPTH\n",error);m_skierDepth=program("skier.vert","empty.frag","#define DEPTH\n",error);
@@ -249,6 +250,64 @@ void Renderer::selectTrees(const Scene &scene)
     }
 }
 
+void Renderer::selectCrowd(const Scene &scene,double seconds)
+{
+    for(auto &list:m_chosenPeople)list.clear();
+    if(!scene.crowd)return;
+    if(!m_seated || scene.audience!=m_audience) {
+        m_seated=true;m_audience=scene.audience;m_people=seatAudience(m_hill->seats,m_audience.get());m_teamColours.fill({.3f,.3f,.3f,1},2*Audience::most);
+        if(m_nations){glDeleteTextures(1,&m_nations);m_nations=0;}
+        const int count=m_audience?std::min<int>(Audience::most,int(m_audience->flags.size())):0;
+        if(count>0) {
+            constexpr int w=128,h=96;glGenTextures(1,&m_nations);glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);
+            glTexImage3D(GL_TEXTURE_2D_ARRAY,0,GL_RGBA8,w,h,count,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+            for(int i=0;i<count;++i) {
+                const QImage flag=m_audience->flags[i].scaled(w,h,Qt::IgnoreAspectRatio,Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888);
+                if(flag.isNull())continue;
+                glTexSubImage3D(GL_TEXTURE_2D_ARRAY,0,0,0,i,w,h,1,GL_RGBA,GL_UNSIGNED_BYTE,flag.constBits());
+                const auto colours=mainColours(flag);m_teamColours[i*2]=QVector4D(colours.first,1);m_teamColours[i*2+1]=QVector4D(colours.second,1);
+            }
+            glGenerateMipmap(GL_TEXTURE_2D_ARRAY);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+        }
+    }
+    // Joy spreads at once and fades slowly.
+    const float wanted=float(excitement(m_animation,scene.frame,scene.toBeat)),dt=float(std::clamp(seconds,0.,.1));
+    m_cheer=m_first || scene.view.cut?m_cheer+(wanted-m_cheer)*.5f:m_cheer+(wanted-m_cheer)*(1-std::exp(-dt*(wanted>m_cheer?3.6f:1.1f)));
+    m_cheerClock=std::fmod(m_cheerClock+dt*(.75+.45*m_cheer),600.);
+    const float *m=m_uniforms->viewProjection;const QVector3D eye=scene.view.eye;
+    const float widest=std::max(std::abs(m[0])+std::abs(m[4])+std::abs(m[8]),1.f),tallest=std::max(std::abs(m[1])+std::abs(m[5])+std::abs(m[9]),1.f);
+    const float lens=1/std::tan(scene.view.fieldOfView*.00872665f); // a long lens brings distant people near
+    for(const auto &p:m_people) {
+        constexpr float r=1.9f;const float x=p.x,y=p.y+1.1f,z=p.z,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<-r)continue;
+        if(std::abs(m[0]*x+m[4]*y+m[8]*z+m[12])>w+r*widest || std::abs(m[1]*x+m[5]*y+m[9]*z+m[13])>w+r*tallest)continue;
+        const float farOff=(QVector3D(x,y,z)-eye).length()/lens;
+        m_chosenPeople[farOff<13?0:1].append(p);
+        if(p.carries>.5f && p.team>=0)m_chosenPeople[2].append(p);
+    }
+    Buffer *buffers[]{&m_spectators[0],&m_spectators[1],&m_handFlags};
+    for(int i=0;i<3;++i) {
+        buffers[i]->instanceCount=int(m_chosenPeople[i].size());if(m_chosenPeople[i].isEmpty())continue;
+        glBindBuffer(GL_ARRAY_BUFFER,buffers[i]->instances);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(m_chosenPeople[i].size())*GLsizeiptr(sizeof(Spectator)),m_chosenPeople[i].constData(),GL_STREAM_DRAW);
+    }
+}
+
+void Renderer::drawCrowd(const Scene &scene)
+{
+    if(!scene.crowd || m_people.isEmpty())return;
+    for(GLuint program:{m_crowd,m_crowdFlag}) {
+        if(program==m_crowdFlag && (!m_nations || m_chosenPeople[2].isEmpty()))continue;
+        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});
+        glUniform4fv(uniform(program,"team"),2*Audience::most,reinterpret_cast<const float *>(m_teamColours.constData()));
+        if(program==m_crowdFlag) {
+            glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);glBindVertexArray(m_handFlags.vao);
+            glDrawElementsInstanced(GL_TRIANGLES,m_handFlags.count,GL_UNSIGNED_INT,nullptr,m_handFlags.instanceCount);
+        } else for(int i=0;i<2;++i)if(!m_chosenPeople[i].isEmpty()) {
+            glBindVertexArray(m_spectators[i].vao);glDrawElementsInstanced(GL_TRIANGLES,m_spectators[i].count,GL_UNSIGNED_INT,nullptr,m_spectators[i].instanceCount);
+        }
+    }
+}
+
 Renderer::Buffer Renderer::upload(const SkinMesh &mesh)
 {
     Buffer b;b.count=int(mesh.indices.size());glGenVertexArrays(1,&b.vao);glGenBuffers(1,&b.vertices);glGenBuffers(1,&b.indices);
@@ -276,7 +335,7 @@ void Renderer::release(Buffer &b)
 
 void Renderer::setHill(const HillGeometry &hill)
 {
-    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam})release(*b);
+    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags})release(*b);
     m_beamGate=0;
     for(GLuint *t:{&m_atlas,&m_needles,&m_panorama})if(*t){glDeleteTextures(1,t);*t=0;}
     m_geometry=hill;m_hill=std::make_unique<HillScene>(hill);
@@ -289,7 +348,13 @@ void Renderer::setHill(const HillGeometry &hill)
         m_flags.count=int(index.size());glGenVertexArrays(1,&m_flags.vao);glGenBuffers(1,&m_flags.vertices);glGenBuffers(1,&m_flags.indices);glBindVertexArray(m_flags.vao);
         glBindBuffer(GL_ARRAY_BUFFER,m_flags.vertices);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(grid.size())*8,grid.constData(),GL_STATIC_DRAW);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,8,nullptr);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,m_flags.indices);glBufferData(GL_ELEMENT_ARRAY_BUFFER,GLsizeiptr(index.size())*4,index.constData(),GL_STATIC_DRAW);glBindVertexArray(0);
+        { // The same cloth for the flags that people wave.
+            auto &b=m_handFlags;b.count=m_flags.count;glGenVertexArrays(1,&b.vao);glBindVertexArray(b.vao);glBindBuffer(GL_ARRAY_BUFFER,m_flags.vertices);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,8,nullptr);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,m_flags.indices);glBindVertexArray(0);attachInstances(b,nullptr,0);
+        }
         attachInstances(m_flags,m_hill->flags.constData(),int(m_hill->flags.size()));
+        for(int i=0;i<2;++i){const Buffer figure=upload(buildSpectator(i==0));m_spectators[i]=figure;attachInstances(m_spectators[i],nullptr,0);}
+        m_seated=false;
     }
     m_atlas=texture(m_hill->atlas,false);m_needles=texture(m_hill->needles,false,true,2);m_panorama=texture(m_hill->panorama,false,false);
     glBindTexture(GL_TEXTURE_2D,m_panorama);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT);
@@ -653,6 +718,7 @@ void Renderer::drawWorld(const Scene &scene)
     glBindVertexArray(skier.vao);glDrawElements(GL_TRIANGLES,skier.count,GL_UNSIGNED_INT,nullptr);
     STAGE("structures");use(m_object);for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
     STAGE("flags");use(m_flag);glBindVertexArray(m_flags.vao);glDrawElementsInstanced(GL_TRIANGLES,m_flags.count,GL_UNSIGNED_INT,nullptr,m_flags.instanceCount);
+    STAGE("crowd");drawCrowd(scene);
     STAGE("trees");use(m_tree);bind(4,GL_TEXTURE_2D,m_needles);glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
     for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
@@ -740,7 +806,7 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     m_dynamic.resize(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(m_dynamic.data()+i*16,scene.skier.bones[std::size_t(i)]);
     updateUniforms(scene,float(size.width())/size.height(),seconds);
     STAGE("jumper shadows");renderSkierShadows(scene);STAGE("other");
-    selectTrees(scene);updateParticles(scene,seconds);updateTrails(scene,seconds);
+    selectTrees(scene);selectCrowd(scene,seconds);updateParticles(scene,seconds);updateTrails(scene,seconds);
     glBindBuffer(GL_UNIFORM_BUFFER,m_uniformBuffer);glBufferSubData(GL_UNIFORM_BUFFER,0,sizeof(Uniforms),m_uniforms.get());glBindBufferBase(GL_UNIFORM_BUFFER,0,m_uniformBuffer);
 
     const int w=m_renderSize.width(),h=m_renderSize.height();const GLenum both[]{GL_COLOR_ATTACHMENT0,GL_COLOR_ATTACHMENT1};
