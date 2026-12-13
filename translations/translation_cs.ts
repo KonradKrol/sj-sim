@@ -28470,6 +28470,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Rozpocznij</source>
             <translation>Začít</translation>
         </message>
+        <message>
+            <source>Grupa %1</source>
+            <translation>Skupina %1</translation>
+        </message>
+        <message>
+            <source>Po %1. grupie</source>
+            <translation>Po %1. skupině</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>

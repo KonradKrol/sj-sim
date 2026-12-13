@@ -25,6 +25,10 @@ Popup {
     readonly property bool controlsShown: !scene.playing || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open
     // Between two jumps: the result first, then the next athlete on the beam.
     readonly property bool atBeam: competition && scene.waiting
+    // The result stays with the number of its athlete, although the next one is already called.
+    property int jumped: 0
+    readonly property int athleteShown: scene.called && !atBeam && jumped>0 ? jumped : Number(ui.context.athlete || 1)
+    onAtBeamChanged: if(!atBeam)jumped=Number(ui.context.athlete || 1)
     // Every round begins with a look at the hill and its title.
     readonly property bool opening: canJump && opened && !scene.called && !scene.waiting
     property bool starting: false
@@ -214,7 +218,7 @@ Popup {
                     Label {
                         objectName: "jump3DProgress"
                         visible: popup.competition
-                        text: popup.phaseName+(popup.complete ? " · "+qsTr("koniec") : popup.small ? "" : " · "+qsTr("%1 z %2").arg(ui.context.athlete || 1).arg(ui.context.athleteCount || 1))
+                        text: popup.phaseName+(popup.complete ? " · "+qsTr("koniec") : popup.small ? "" : (ui.context.group ? " · "+qsTr("Grupa %1").arg(ui.context.group) : "")+" · "+qsTr("%1 z %2").arg(popup.athleteShown).arg(ui.context.athleteCount || 1))
                         color: Theme.headerMuted; font.pointSize: Theme.caption; font.weight: Font.Medium
                     }
                 }
@@ -406,7 +410,7 @@ Popup {
                 medals: popup.complete && closing
                 closing: popup.tableTime && !scene.playing
                 standings: ui.context.standings || ({})
-                title: popup.complete ? qsTr("Wyniki końcowe") : popup.roundPause && closing ? qsTr("Po %1. serii").arg(ui.context.round || 1) : qsTr("Klasyfikacja")
+                title: popup.complete ? qsTr("Wyniki końcowe") : popup.roundPause && closing ? (ui.context.roundComplete ? qsTr("Po %1. serii").arg(ui.context.round || 1) : qsTr("Po %1. grupie").arg(ui.context.group || 1)) : qsTr("Klasyfikacja")
                 opacity: popup.standingsShown && scene.ready && !(empty && (scene.playing || popup.opening)) ? 1 : 0; visible: opacity>0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
             }
