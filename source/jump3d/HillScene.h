@@ -28,6 +28,8 @@ public:
     QVector<FlagInstance> flags;
     QVector<FloodLight> lights;
     QVector3D towerCentre;
+    // The start beam with its banner, so many metres of inrun before the table. It follows the gate.
+    Mesh startBeam(float left) const;
     static constexpr int atlasSize=2048;
     QImage atlas;        // signs, boards and lettering
     QImage needles;      // spruce branch with alpha

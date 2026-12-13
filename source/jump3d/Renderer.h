@@ -92,7 +92,9 @@ private:
     GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;
-    Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_flakes,m_trails;
+    void placeBeam(int gate);
+    Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_flakes,m_trails,m_beam;
+    int m_beamGate=0;
     GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
     GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_resolved=0,m_resolvedColour=0;
     QSize m_size,m_renderSize;

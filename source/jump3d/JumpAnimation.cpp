@@ -342,8 +342,12 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
     static const auto make=[](float spacing,float lean,float extension,float torso,float curve,float head,float swing,float out,float elbow) {
         Pose p;p.spacing=spacing;p.lean=lean;p.extension=extension;p.torso=torso;p.curve=curve;p.head=head;p.armSwing=swing;p.armOut=out;p.elbow=elbow;return p;
     };
-    const Pose sitting=make(.165f,121,.63f,74,14,4,16,30,18);
-    const Pose rising=make(.165f,104,.60f,42,16,2,-2,22,10);
+    // On the beam: the hands rest on it beside the hips. Then the trunk leans over the knees, the
+    // hands push off backwards and trail behind until the body has folded over the skis.
+    const Pose sitting=make(.165f,121,.63f,100,9,20,-4,21,5);
+    const Pose leaning=make(.165f,119,.635f,84,14,10,-5,20,4);
+    const Pose released=make(.165f,111,.655f,60,15,2,-46,17,5);
+    const Pose rising=make(.165f,103,.605f,36,15,-1,-30,14,6);
     const Pose crouch=make(.165f,100,.515f,12,14,-6,-9,9,4);
     Pose pushed=make(.165f,72,.985f,44,5,4,-8,10,4);pushed.heel=9;
     // Lean: upright riders keep the hips and the head high over the skis, an average jumper lies
@@ -439,7 +443,7 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
     const bool fall=m_script.landing==Landing::Fall;
     struct Key {double time;const Pose *pose;};
     const Key keys[]{
-        {0,&sitting},{m_departure-.35,&sitting},{m_departure+.35,&rising},{m_departure+1.15,&crouch},{m_takeoff-.33,&crouch},{m_takeoff+.015,&inAir},
+        {0,&sitting},{m_departure-.62,&sitting},{m_departure-.02,&leaning},{m_departure+.26,&released},{m_departure+.70,&rising},{m_departure+1.45,&crouch},{m_takeoff-.33,&crouch},{m_takeoff+.015,&inAir},
         {m_landing-ready,&inAir},{m_landing-.10,&raising},{m_landing+.03,&contact},{m_landing+.30+.25*m_flaws.late,&deep},{m_landing+1.35,&hold},
         {fall?m_stop:m_landing+2.3,fall?&hold:&riding},{std::max(m_landing+2.4,m_stop-2.6),fall?&hold:&riding},{std::max(m_landing+2.5,m_stop-1.1),fall?&hold:&braking},
         {m_stop+.1,fall?&hold:&braking},{m_stop+.9,fall?&hold:happy?&joy:&standing}};

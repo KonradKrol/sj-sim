@@ -181,6 +181,36 @@ void HillScene::buildInrun()
     for(float h:{.55f,1.1f})for(float z:{pz-2.f,pz+2.f})structures.tube({px-3.5f,deck+h,z},{px+3.5f,deck+h,z},.02f,.02f,6,steel);
 }
 
+Mesh HillScene::startBeam(float left) const
+{
+    // Where the hips of the sitting jumper are, seen from the bindings: behind and above the track.
+    constexpr float behind=.385f,seat=.455f;
+    const float half=float(hill.certificate().b1)*.5f,at=left+behind,angle=float(hill.inrunAngle(at));
+    const auto p=hill.inrun(at);const V track(float(p.x()),float(p.y()),0),out(std::sin(angle),std::cos(angle),0),down(std::cos(angle),-std::sin(angle),0);
+    const V centre=track+out*seat;Mesh m;
+    const Surface wood{.80f,.64f,.42f,1,.55f},edge{.85f,.93f,.52f,1,.45f,0,.05f};
+    // A level plank between the side walls with a painted front edge, on two steel brackets.
+    m.box(centre,{.10f,0,0},{0,.028f,0},{0,0,half+.04f},wood);
+    m.box(centre+V(.104f,-.012f,0),{.010f,0,0},{0,.042f,0},{0,0,half+.04f},edge);
+    m.box(centre+V(0,-.055f,0),{.045f,0,0},{0,.026f,0},{0,0,half+.02f},steel);
+    for(float side:{-1.f,1.f}) {
+        const V foot=track+out*.30f+V(0,0,side*(half+.05f));
+        m.beam(foot,centre+V(0,-.06f,side*(half+.05f)),.07f,.05f,steel);
+        m.box(foot+out*.03f,down*.14f,out*.02f,{0,0,.05f},darkSteel);
+    }
+    // The banner stands behind the back of the jumper, across the whole track.
+    const V low=centre+V(-.46f,.24f,0),up(-.05f,.80f,0),along(0,0,half+.10f);
+    const Surface print=textured(.5f,.10f);
+    m.quad(low+along,low-along,low-along+up,low+along+up,print,{.5f,.3125f},{1,.5f});
+    m.quad(low-along+V(-.035f,0,0),low+along+V(-.035f,0,0),low+along+up+V(-.035f,0,0),low-along+up+V(-.035f,0,0),darkSteel);
+    for(float side:{-1.f,1.f}) {
+        const V foot=track-down*.46f+out*.25f+V(0,0,side*(half+.07f));
+        m.tube(foot,low+up+V(-.02f,.02f,side*(half+.07f)),.022f,.022f,8,steel);
+    }
+    m.beam(low+up+along+V(-.02f,.015f,0),low+up-along+V(-.02f,.015f,0),.035f,.035f,steel);
+    return m;
+}
+
 void HillScene::buildTower()
 {
     const auto &c=hill.certificate();
@@ -291,7 +321,7 @@ void HillScene::buildBoards()
     }
     for(int distance:{0,20,40,60,80,100,120,140,160})for(int side=-1;side<=1;side+=2) {
         const double at=distance*c.k/125;if(at>c.hs*1.2)continue;
-        const float x=distance?float(hill.xAt(at)):-.5f,z=side*(halfWidth(x)+(distance?1.0f:.25f)),y=distance?float(hill.landingY(x)):-.1f;
+        const float x=distance?float(hill.xAt(at)):-.5f,z=side*(distance?halfWidth(x)+1.0f:std::max(halfWidth(x),4.6f)+.7f),y=distance?float(hill.landingY(x)):-.1f;
         const float tall=distance?3.1f:2.6f;
         structures.tube({x,y-.4f,z},{x,y+tall,z},.028f,.020f,8,{.88f,.91f,.95f,1,.35f,.3f});
         flags.append({x,y+tall-.06f,z,distance?1.05f:.85f,distance%40==0?0.f:1.f,float(distance)*.37f+side,float(at),0});
@@ -366,6 +396,15 @@ void HillScene::paintAtlas()
     {QPainterPath wave;wave.moveTo(0,640);wave.cubicTo(170,540,330,650,512,545);wave.lineTo(512,640);p.fillPath(wave,QColor("#1d4d86"));}
     p.fillRect(boards[1],QColor("#d8ee85"));p.setFont(font(112));p.setPen(QColor("#0b1e3a"));p.drawText(boards[1],Qt::AlignCenter,"Sj.Sim");
     p.fillRect(boards[2],QColor("#f1f6ff"));QFont name=font(54);p.setFont(name);p.setPen(QColor("#0b1e3a"));p.drawText(boards[2].adjusted(14,0,-14,0),Qt::AlignCenter|Qt::TextWordWrap,c.name.isEmpty()?place:c.name);
+    {   // Banner behind the start beam.
+        const QRect banner(1024,640,1024,384);p.fillRect(banner,QColor("#0b1e3a"));
+        QPainterPath wave;wave.moveTo(1024,1024);wave.cubicTo(1300,820,1640,1010,2048,790);wave.lineTo(2048,1024);p.fillPath(wave,QColor("#1d4d86"));
+        p.fillRect(QRect(1024,640,1024,22),QColor("#d8ee85"));p.fillRect(QRect(1024,1002,1024,22),QColor("#d8ee85"));
+        p.setFont(font(170));p.setPen(QColor("#d8ee85"));p.drawText(QRect(1064,668,944,196),Qt::AlignCenter,"Sj.Sim");
+        const QString size=place+QString(" HS%1").arg(qRound(c.hs));QFont small=font(96);
+        if(const int wide=QFontMetrics(small).horizontalAdvance(size);wide>900)small.setPixelSize(int(96*900./wide));
+        p.setFont(small);p.setPen(QColor("#f1f6ff"));p.drawText(QRect(1064,860,944,124),Qt::AlignCenter,size);
+    }
     for(int distance=0;distance<=310;distance+=10) {
         const QRectF uv=signArea(distance);const QRect area(int(uv.x()*atlasSize),int(uv.y()*atlasSize),128,128);
         const bool special=std::abs(distance-c.k)<5 || std::abs(distance-c.hs)<5;

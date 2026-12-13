@@ -55,7 +55,7 @@ Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uni
 Renderer::~Renderer()
 {
     if(!m_initialized)return;
-    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_flakes,&m_trails})release(*buffer);
+    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_flakes,&m_trails,&m_beam})release(*buffer);
     for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_shrink,m_grow,m_final})if(p)glDeleteProgram(p);
     const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_resolvedColour};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
@@ -247,7 +247,8 @@ void Renderer::release(Buffer &b)
 
 void Renderer::setHill(const HillGeometry &hill)
 {
-    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags})release(*b);
+    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam})release(*b);
+    m_beamGate=0;
     for(GLuint *t:{&m_atlas,&m_needles,&m_panorama})if(*t){glDeleteTextures(1,t);*t=0;}
     m_geometry=hill;m_hill=std::make_unique<HillScene>(hill);
     m_terrain=upload(m_hill->terrain);m_landing=upload(m_hill->landing);m_structures=upload(m_hill->structures);
@@ -274,6 +275,12 @@ void Renderer::setHill(const HillGeometry &hill)
     u.hillEnds[0]=float(hill.xU());u.hillEnds[1]=float(hill.xEnd());
     m_sunReady=false;m_first=true;m_wind.clear();
     renderStaticShadows();
+}
+
+void Renderer::placeBeam(int gate)
+{
+    gate=std::clamp(gate,1,std::max(1,m_geometry.certificate().gates));if(gate==m_beamGate)return;
+    release(m_beam);m_beam=upload(m_hill->startBeam(float(m_geometry.gateLeft(gate))));m_beamGate=gate;
 }
 
 void Renderer::renderStaticShadows()
@@ -533,7 +540,7 @@ void Renderer::drawWorld(const Scene &scene)
     set(m_skier,"flutter",{float(std::min(1.,scene.frame.speed/27.)),float(air?.25+.75*scene.frame.turbulence:.2),scene.view.firstPerson?1.f:0.f,scene.view.skisOnly?1.f:0.f});
     glUniform3f(glGetUniformLocation(m_skier,"accent"),.64f,.84f,.18f);
     glBindVertexArray(m_skierMesh.vao);glDrawElements(GL_TRIANGLES,m_skierMesh.count,GL_UNSIGNED_INT,nullptr);
-    STAGE("structures");use(m_object);glBindVertexArray(m_structures.vao);glDrawElements(GL_TRIANGLES,m_structures.count,GL_UNSIGNED_INT,nullptr);
+    STAGE("structures");use(m_object);for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
     STAGE("ground");use(m_ground);for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
     STAGE("flags");use(m_flag);glBindVertexArray(m_flags.vao);glDrawElementsInstanced(GL_TRIANGLES,m_flags.count,GL_UNSIGNED_INT,nullptr,m_flags.instanceCount);
     STAGE("trees");use(m_tree);bind(4,GL_TEXTURE_2D,m_needles);glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
@@ -553,7 +560,7 @@ QImage Renderer::render(const Scene &scene,QSize size,double seconds,bool wait)
     if(!m_hill || size.isEmpty())return {};
     const auto &wanted=Scenery::byId(scene.scenery);
     if(wanted.id!=m_scenery.id || !m_sunReady){m_scenery=wanted;renderSunShadow();m_first=true;}
-    resize(size);paintBib(scene.number);
+    resize(size);paintBib(scene.number);placeBeam(m_animation?m_animation->script().gate:m_geometry.certificate().gates/2);
 #ifndef JUMP3D_PROFILE
     constexpr GLenum elapsed=0x88BF;bool measuring=false; // GL_TIME_ELAPSED
     if(m_timerUsed[m_timerIndex]) {
