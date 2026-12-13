@@ -50,6 +50,7 @@ void TeamsSquadsTreeView::onRemoveActionTriggered()
 
 void TeamsSquadsTreeView::onUpActionTriggered()
 {
+    if(!isEnabled() || !model || !ui->treeView->selectionModel())return;
     const auto rows=ui->treeView->selectionModel()->selectedRows();
     if(rows.isEmpty() || rows.first().parent().isValid())return;
     model->moveTeam(rows.first().row(),rows.first().row()-1);
@@ -57,6 +58,7 @@ void TeamsSquadsTreeView::onUpActionTriggered()
 
 void TeamsSquadsTreeView::onDownActionTriggered()
 {
+    if(!isEnabled() || !model || !ui->treeView->selectionModel())return;
     const auto rows=ui->treeView->selectionModel()->selectedRows();
     if(rows.isEmpty() || rows.first().parent().isValid())return;
     model->moveTeam(rows.first().row(),rows.first().row()+1);
