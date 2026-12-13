@@ -1,6 +1,6 @@
 in vec2 vUv;centroid in vec3 vLight;centroid in vec3 vPosition;flat in float vCard;centroid in vec3 vBase;centroid in float vSnow;flat in float vKind;
 #ifndef DEPTH
-layout(location=0) out vec4 result;
+layout(location=0) out vec4 result;layout(location=1) out float away;
 #endif
 uniform sampler2D needles;
 void main() {
@@ -30,5 +30,6 @@ void main() {
     base=mix(base*1.35,vec3(.60,.66,.74),white*.80*lying);
     // Alpha below one softens the edge; solid parts carry their distance like everything else.
     result=vec4(fogged(base*vLight*1.15,vPosition),sharp<1.?sharp*.99:max(1.5,distance(camera.xyz,vPosition)));
+    away=farness(distance(camera.xyz,vPosition));
 #endif
 }

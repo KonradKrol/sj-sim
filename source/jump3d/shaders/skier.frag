@@ -1,5 +1,5 @@
 in vec3 vPosition;in vec3 vNormal;in vec3 vRest;in vec3 vRestNormal;flat in float vPart;in vec2 vRegion;
-layout(location=0) out vec4 result;
+layout(location=0) out vec4 result;layout(location=1) out float away;
 uniform sampler2D atlas;
 uniform sampler2D bib;
 uniform vec4 flutter;
@@ -102,4 +102,5 @@ void main() {
         colour+=seen*tint*(part==4&&rough<.1?max(fresnel,.55):fresnel*min(coat,1.));
     }
     result=vec4(fogged(colour,vPosition),-distance(camera.xyz,vPosition));
+    away=farness(distance(camera.xyz,vPosition));
 }

@@ -1,5 +1,5 @@
 in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in float vOpen;flat in float vPrepared;
-layout(location=0) out vec4 result;
+layout(location=0) out vec4 result;layout(location=1) out float away;
 
 float line(float at,float centre,float width) {float w=max(fwidth(at),.01);return clamp((width*.5+w*.5-abs(at-centre))/w,0.,1.)*min(1.,width/w);}
 float hash(vec2 p) {p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -128,4 +128,5 @@ void main() {
         colour+=min(vec3(2.2),light.diffuse*flash*step(.80,pick)*reach*5.);
     }
     result=vec4(fogged(colour+glow,vPosition),far);
+    away=farness(far);
 }

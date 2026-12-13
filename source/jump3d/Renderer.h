@@ -115,7 +115,7 @@ private:
     Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam;
     int m_beamGate=0;
     GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
-    GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_resolved=0,m_resolvedColour=0;
+    GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_multisampleAway=0,m_resolved=0,m_resolvedColour=0;
     QSize m_size,m_renderSize;
     Target m_haze;
     struct Output {Target target;GLsync done=nullptr;};
@@ -128,7 +128,9 @@ private:
     QVector<Target> m_bloom;
     static constexpr int readbacks=3; // two frames may be in flight
     GLuint m_readback[readbacks]{};QSize m_readbackSize[readbacks];int m_readbackIndex=0;
-    float m_scale=1,m_shutter=0;int m_samples=0,m_wantedSamples=4;
+    float m_scale=1,m_shutter=0;int m_samples=0,m_wantedSamples=4;bool m_distances=false;
+    using MultisampleTexture=void (QOPENGLF_APIENTRYP)(GLenum,GLsizei,GLenum,GLsizei,GLsizei,GLboolean);
+    MultisampleTexture m_multisampleTexture=nullptr;
     GLuint m_timer[4]{};bool m_timerUsed[4]{};int m_timerIndex=0;double m_gpuMilliseconds=0;
 
     struct Flake {QVector3D position;float size;};
