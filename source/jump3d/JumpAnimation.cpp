@@ -88,9 +88,9 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
     // Height the feet need over the snow so that the tails of the raised skis stay clear.
     const auto needed=[&](double x){return std::min({1.35,.062*(target-x),.35*x+.4});};
     // Flies with an overall aerodynamic efficiency q; returns the height missed at the target.
-    double margin=0; // smallest height above the needed one during the last flight
+    double margin=0,middle=0; // of the last flight: smallest height above the needed one, average height half-way
     const auto fly=[&](double q,double high,bool record) {
-        margin=1e9;
+        margin=1e9;double sum=0;int count=0;
         const double lift=std::exp(.85*q),drag=std::exp(-.5*q);
         const double push=2.5+.5*high;
         // An uneven push sends the jumper to one side; in the air they hold the line beside the axis.
@@ -122,14 +122,16 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
                 if(record)m_landing=m_samples.size()*step; // the next sample lies exactly on the landing point
                 return py+(y-py)*f-ground;
             }
-            margin=std::min(margin,y-hill.landingY(std::max(x,0.0))-needed(std::max(x,0.0)));
+            const double above=y-hill.landingY(std::max(x,0.0));
+            margin=std::min(margin,above-needed(std::max(x,0.0)));
+            if(progress>.3 && progress<.75){sum+=above;++count;middle=sum/count;}
             if(vx<.5)break;
         }
         return -1000.0;
     };
     const auto efficiency=[&](double high) {
         double low=-5,top=3;
-        for(int i=0;i<40;++i){const double q=(low+top)/2;if(fly(q,high,false)>0)top=q;else low=q;}
+        for(int i=0;i<27;++i){const double q=(low+top)/2;if(fly(q,high,false)>0)top=q;else low=q;}
         return (low+top)/2;
     };
     // The snow limits how low a jump of this length can be flown. The style is spread over
@@ -141,13 +143,21 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
         if(clears(above))for(int i=0;i<9;++i){const double middle=(lowest+above)/2;if(clears(middle))above=middle;else lowest=middle;}
         lowest=above;
     }
-    const double average=std::max(0.0,lowest),high=wanted<0?average+(average-lowest)*wanted:average+(std::max(1.0,average)-average)*wanted,q=efficiency(high);
+    // An ordinary flight is higher the longer it is: about 3.4 m on a large hill, 6 m on a flying hill.
+    const double usual=std::max(.026*m_script.distance,.018*m_certificate.k);
+    double average=std::max(0.0,lowest);
+    fly(efficiency(average),average,false);
+    if(middle<usual) {
+        double below=average,above=1.8;
+        for(int i=0;i<7;++i){average=(below+above)/2;fly(efficiency(average),average,false);if(middle<usual)below=average;else above=average;}
+    }
+    const double high=wanted<0?average+(average-lowest)*wanted:average+.8*wanted,q=efficiency(high);
     const int first=m_samples.size();
     m_residual=fly(q,high,true);
     // Extreme distances can lie outside the physical range. Bend the height over the
     // ground, never the landing point: the distance always agrees with the result.
     const double end=(m_landing-first*step)/step;
-    m_maximumHeight=0;bool bent=false;double middle=0;int counted=0;
+    m_maximumHeight=0;bool bent=false;int counted=0;middle=0;
     for(int i=first;i<m_samples.size();++i) {
         auto &s=m_samples[i];const double u=std::clamp((i-first)/end,0.0,1.0);
         if(std::abs(m_residual)>1e-4) {
@@ -169,7 +179,6 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
         m_samples[i].angle=std::atan2(a.y-b.y,std::max(1e-5f,b.x-a.x));
     }
     // Both the character of the athlete and the height really reached in this jump count.
-    const double usual=.0218*m_certificate.k;
     m_middleHeight=counted?middle/counted:0;
     m_loft=std::clamp(.6*wanted+.8*(m_middleHeight/std::max(.5,usual)-1),-1.,1.);
 }
@@ -218,7 +227,8 @@ void JumpAnimation::buildReactions()
     const double impact=touchdown>0&&touchdown<m_samples.size()?std::max(1.2,double(m_samples[touchdown-1].speed)*std::sin(std::max(0.f,m_samples[touchdown-1].angle-m_samples[touchdown].angle))):2;
     const auto &flaw=m_flaws;
     double slowHead=0,slowCross=0,lastHead=0,lastCross=0,turbulence=0;
-    const int begin=std::max(0,int((m_takeoff-.2)/step));
+    const int begin=std::max(0,int((m_takeoff-.2)/step)),leaving=int(std::lround(m_takeoff/step));
+    m_tableWind=leaving<m_samples.size()?std::min(1.,std::hypot(double(m_samples[leaving].head),double(m_samples[leaving].cross))/8):0;
     for(int i=begin;i<m_samples.size();++i) {
         auto &s=m_samples[i];const double t=i*step;
         const bool air=t>=m_takeoff && t<m_landing;
@@ -228,6 +238,14 @@ void JumpAnimation::buildReactions()
         const double change=std::hypot(s.head-lastHead,s.cross-lastCross)/step;lastHead=s.head;lastCross=s.cross;
         turbulence+=(std::min(1.0,change/4+.12*std::hypot(gustHead,gustCross))-turbulence)*step/.12;
         s.turbulence=float(turbulence);
+        if(i==leaving) {
+            // No push is perfectly straight. The body leaves the table with some rotation left,
+            // more of it with an unsteady jumper and in a gust.
+            const auto chance=[&](int stream){return 2*unit(seed,stream)-1;};
+            const double power=(.30+.9*restless)*(1+.35*std::min(3.,std::hypot(gustHead,gustCross)));
+            pitch.speed+=.42*power*chance(80);roll.speed+=(.50*chance(81)+.10*s.cross)*power;yaw.speed+=.16*power*chance(82);
+            skiL.speed+=1.1*power*chance(83);skiR.speed+=1.1*power*chance(84);twistL.speed+=.8*power*chance(85);twistR.speed+=.8*power*chance(86);
+        }
         if(i==touchdown && m_script.landing!=Landing::Fall) {
             // The ground hits back: real vertical speed goes into the legs, the rest into the mistakes.
             squat.speed+=impact*(.42+.34*flaw.squat);
@@ -239,7 +257,7 @@ void JumpAnimation::buildReactions()
             armR.speed+=(5*flaw.sway+4*flaw.backwards+1.5*flaw.late)*(.7+.6*unit(seed,15));
         }
         const bool snow=i>=touchdown;
-        const double hold=air?between(t,m_takeoff,m_takeoff+.35):1-between(t,m_landing,m_landing+.9);
+        const double hold=air?between(t,m_takeoff,m_takeoff+.12):1-between(t,m_landing,m_landing+.9);
         // Nervous right after the take-off and again when preparing the landing.
         const double tense=1+.9*(1-between(t,m_takeoff+.3,m_takeoff+1.1))+.5*between(t,m_landing-.7,m_landing-.1);
         const double power=hold*restless*tense*(1+1.6*turbulence);
@@ -258,8 +276,11 @@ void JumpAnimation::buildReactions()
         armL.drive(std::max(0.0,-roll.value)*3.0+.12*std::abs(gustHead)*wind+power*.06*(1+n(8,1.7))+burst*.9,9,.5,step);
         armR.drive(std::max(0.0,roll.value)*3.0+.12*std::abs(gustHead)*wind+power*.06*(1+n(9,1.9))+burst*.9,9,.5,step);
         spread.drive(wind*(-.012*gustHead)+power*.012*n(10,1.2),snow?3:8,snow?.55:.4,step);
-        s.pitch=float(pitch.value);s.roll=float(roll.value);s.yaw=float(yaw.value);s.skiLeft=float(skiL.value);s.skiRight=float(skiR.value);
-        s.twistLeft=float(twistL.value);s.twistRight=float(twistR.value);s.armLeft=float(armL.value);s.armRight=float(armR.value);s.spread=float(spread.value);s.squat=float(squat.value);
+        // In a storm the jumper fights harder instead of tumbling: every reaction has a soft limit.
+        const auto within=[](double value,double limit){return float(limit*std::tanh(value/limit));};
+        const double room=snow?1.6:1;
+        s.pitch=within(pitch.value,.24*room);s.roll=within(roll.value,.33*room);s.yaw=within(yaw.value,.20*room);s.skiLeft=within(skiL.value,.26);s.skiRight=within(skiR.value,.26);
+        s.twistLeft=within(twistL.value,.36);s.twistRight=within(twistR.value,.36);s.armLeft=within(armL.value,1.15*room);s.armRight=within(armR.value,1.15*room);s.spread=float(spread.value);s.squat=float(squat.value);
     }
 }
 
@@ -305,7 +326,11 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
     const Pose rising=make(.165f,104,.60f,42,16,2,-2,22,10);
     const Pose crouch=make(.165f,100,.515f,12,14,-6,-9,9,4);
     Pose pushed=make(.165f,72,.985f,44,5,4,-8,10,4);pushed.heel=9;
-    Pose flying=make(.245f,23-6*flat,.965f,14-5*flat,4,-38,-7,17,6);
+    // Lean: upright riders keep the hips and the head high over the skis, an average jumper lies
+    // flat with the chest just above them, the extreme ones hang so far in front that the head
+    // sinks between the skis, below their level.
+    const float forward=std::max(0.f,flat),upright=std::max(0.f,-flat);
+    Pose flying=make(.245f,11-16*forward+14*upright,.965f,-2-25*forward+17*upright,4-2*forward,-40-10*forward+4*upright,-9-7*forward+3*upright,17-5*forward,6);
     // V: tails almost together and tips far apart. H: skis nearly parallel, as wide as the hips
     // allow and lying flatter on the air. Most jumpers of today are closer to the H.
     const float parallel=float(std::clamp(style.parallelSkis,0.,1.)),opening=1-parallel;
@@ -351,23 +376,56 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
     const double airborne=std::max(.5,m_landing-m_takeoff),u=std::clamp((time-m_takeoff)/airborne,0.,1.);
     const float loft=float(m_loft),gust=float(std::clamp(double(s.head),-3.,3.));
     const float late=float(between(u,.35,.95));
-    flying.lean+=(5.5f+2.5f*late)*std::max(0.f,loft)+3.5f*std::min(0.f,loft);
-    flying.torso+=4.5f*loft+2.f*late*loft;flying.curve+=1.5f*loft;flying.head+=4.f*loft;
+    const float yielding=1-.65f*forward; // who lies flat does so in a high flight too
+    flying.lean+=yielding*((5.5f+2.5f*late)*std::max(0.f,loft)+3.5f*std::min(0.f,loft));
+    flying.torso+=yielding*(4.5f*loft+2.f*late*loft);flying.curve+=1.5f*loft;flying.head+=4.f*loft;
     flying.vHalf+=1.3f*loft;flying.heel-=3.f*loft;
     // The feet follow from the gap between the tails, which must never cross.
     constexpr float tail=Skeleton::skiLength-Skeleton::skiTip;
     flying.spacing=.035f+.235f*parallel+spread*(.012f+.05f*parallel)+tail*std::sin(flying.vHalf*.0174533f);
     flying.armOut+=4.f*std::max(0.f,loft)-3.f*std::max(0.f,-loft);flying.armSwing+=3.f*loft;
-    const double flight=m_landing-m_takeoff,ready=std::min(.62,flight*.28),open=std::min(.66,flight*.3);
+    const double flight=m_landing-m_takeoff,ready=std::min(.62,flight*.28);
+    // From the push into the flight: fast, and every part of the body arrives in its own time.
+    // The rhythm belongs to this jump; unsteady jumpers and a gust at the table spoil it more.
+    const double leaves=m_takeoff-.045,disorder=std::clamp(.35+.75*style.wobble*(.6+1.2*(1-m_quality))+.5*m_tableWind,.2,1.6);
+    const auto arrives=[&](double t,int part,double delay,double frequency,double damping) {
+        // Step response of a spring: quick start, a small overshoot, then settling.
+        const double shift=delay+.055*disorder*unit(m_script.seed,40+part),speed=frequency*(1+.16*disorder*(2*unit(m_script.seed,50+part)-1));
+        const double loose=std::clamp(damping-.20*disorder*unit(m_script.seed,60+part),.38,.95),x=t-leaves-shift;
+        if(x<=0)return 0.f;
+        const double inner=speed*std::sqrt(1-loose*loose);
+        return float(1-std::exp(-loose*speed*x)*(std::cos(inner*x)+loose*speed/inner*std::sin(inner*x)));
+    };
+    const auto enter=[&](double t) {
+        Pose p=flying;if(t<=leaves)return pushed;
+        const auto part=[&](float Pose::*member,float f){p.*member=pushed.*member+(flying.*member-pushed.*member)*f;};
+        const float legs=arrives(t,0,0,10.5,.80),trunk=arrives(t,1,.015,9.5,.74),arms=arrives(t,2,.03,9,.62),heel=arrives(t,3,.02,13,.85);
+        const float left=arrives(t,4,.06,12.5,.66),right=arrives(t,5,.06,12.5,.66),wide=std::min(left,right);
+        for(auto member:{&Pose::lean,&Pose::extension})part(member,legs);
+        for(auto member:{&Pose::torso,&Pose::curve,&Pose::head})part(member,trunk);
+        for(auto member:{&Pose::armSwing,&Pose::armOut,&Pose::elbow})part(member,arms);
+        for(auto member:{&Pose::heel,&Pose::heelBack})part(member,heel);
+        for(auto member:{&Pose::vHalf,&Pose::skiEdge,&Pose::spacing})part(member,wide);
+        p.extension=std::min(p.extension,.992f);
+        p.openLeft=(flying.vHalf-pushed.vHalf)*(left-wide);p.openRight=(flying.vHalf-pushed.vHalf)*(right-wide);
+        // The arms search for balance before they come to rest.
+        const double x=t-leaves,search=disorder*std::exp(-x/.34)*std::min(1.,x/.10);
+        p.armLeft+=float(search*(9+15*unit(m_script.seed,70))*(.5+.5*std::sin(x*(9+4*unit(m_script.seed,71)))));
+        p.armRight+=float(search*(9+15*unit(m_script.seed,72))*(.5+.5*std::sin(x*(9+4*unit(m_script.seed,73))+.8)));
+        p.armSwing+=float(search*9*(unit(m_script.seed,74)-.35));
+        return p;
+    };
+    Pose inAir;
     const bool fall=m_script.landing==Landing::Fall;
     struct Key {double time;const Pose *pose;};
     const Key keys[]{
-        {0,&sitting},{m_departure-.35,&sitting},{m_departure+.35,&rising},{m_departure+1.15,&crouch},{m_takeoff-.33,&crouch},{m_takeoff+.015,&pushed},
-        {m_takeoff+open,&flying},{m_landing-ready,&flying},{m_landing-.10,&raising},{m_landing+.03,&contact},{m_landing+.30+.25*m_flaws.late,&deep},{m_landing+1.35,&hold},
+        {0,&sitting},{m_departure-.35,&sitting},{m_departure+.35,&rising},{m_departure+1.15,&crouch},{m_takeoff-.33,&crouch},{m_takeoff+.015,&inAir},
+        {m_landing-ready,&inAir},{m_landing-.10,&raising},{m_landing+.03,&contact},{m_landing+.30+.25*m_flaws.late,&deep},{m_landing+1.35,&hold},
         {fall?m_stop:m_landing+2.3,fall?&hold:&riding},{std::max(m_landing+2.4,m_stop-2.6),fall?&hold:&riding},{std::max(m_landing+2.5,m_stop-1.1),fall?&hold:&braking},
         {m_stop+.1,fall?&hold:&braking},{m_stop+.9,fall?&hold:happy?&joy:&standing}};
     constexpr int count=int(sizeof(keys)/sizeof(keys[0]));
     const auto keyed=[&](double t) {
+        inAir=enter(t);
         int i=0;while(i+1<count && keys[i+1].time<=t)++i;
         if(i+1>=count)return *keys[count-1].pose;
         const double f=(t-keys[i].time)/std::max(1e-6,keys[i+1].time-keys[i].time);
@@ -386,8 +444,9 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
         const double t=time-m_takeoff;
         // Angle of the skis against the direction of flight. High flyers pull the tips up sooner
         // and further, and keep them up while the path bends down; headwind lifts them a little more.
-        const float attack=float(5+27*(1-std::exp(-t/(.34-.07*loft)))+loft*(6.5+4.5*late)+.9*gust);
-        const float attackPitch=ground+std::clamp(attack,4.f,46.f)*float(between(t,.02,.5));
+        const double swing=disorder*std::exp(-t/.30)*std::sin(t*(11+5*unit(m_script.seed,75)))*(unit(m_script.seed,76)<.5?-1:1)*(2.5+3.5*unit(m_script.seed,77));
+        const float attack=float(5+27*(1-std::exp(-t/(.20-.04*loft)))+loft*(6.5+4.5*late)+.9*gust+swing);
+        const float attackPitch=ground+std::clamp(attack,4.f,46.f)*float(between(t,.01,.28));
         // Landing slope estimated from the last sample on the snow.
         const float slope=-sample(m_landing+2*step).angle*degrees;
         p.skiPitch=attackPitch+(slope+2.5f-attackPitch)*float(between(time,m_landing-ready*1.05,m_landing-.02));
