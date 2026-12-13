@@ -628,10 +628,15 @@ bool GlobalDatabase::writeJumpsImportancePresets()
 
 bool GlobalDatabase::writeCountries()
 {
+    return writeCountries(countries);
+}
+
+bool GlobalDatabase::writeCountries(const QVector<Country> &draft)
+{
     QJsonDocument document;
     QJsonObject mainObject;
     QJsonArray array;
-    for(auto & country : countries)
+    for(const auto &country : draft)
     {
         QJsonObject countryObject;
         countryObject.insert("name", country.getName());

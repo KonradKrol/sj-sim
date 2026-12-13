@@ -16,7 +16,10 @@ CountriesEditorWindow::CountriesEditorWindow(QWidget *parent) :
     ui->tableView->hide();
     ui->pushButton_submit->setText(tr("Zamknij"));
     connect(ui->pushButton_submit,&QPushButton::clicked,this,&QDialog::reject);
-    connect(m_controller,&CountriesController::finished,this,[this](bool saved){saved?accept():reject();});
+    // Closing the host unloads its Quick scene. Let the QML action return first.
+    connect(m_controller,&CountriesController::finished,this,[this](bool saved){
+        saved?accept():reject();
+    },Qt::QueuedConnection);
 }
 
 CountriesEditorWindow::~CountriesEditorWindow()

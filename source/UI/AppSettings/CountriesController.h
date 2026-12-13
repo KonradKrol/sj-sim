@@ -60,4 +60,5 @@ private:
     QString m_search;
     int m_selected=-1;
     bool m_dirty=false;
+    bool m_savePending=false;
 };

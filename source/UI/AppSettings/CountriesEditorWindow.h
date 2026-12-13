@@ -9,8 +9,7 @@ namespace Ui {
 class CountriesEditorWindow;
 }
 
-// Host of the countries screen (CountriesEditor.qml). Accepted when the player saves, so the
-// caller writes the countries file; rejected on cancel, leaving the database unchanged.
+// Host of CountriesEditor.qml. Accepts after the controller saves the draft.
 class CountriesEditorWindow : public QDialog
 {
     Q_OBJECT
@@ -19,7 +18,6 @@ public:
     explicit CountriesEditorWindow(QWidget *parent = nullptr);
     ~CountriesEditorWindow();
 
-    void fill() {}
     CountriesController *controller() const { return m_controller; }
 
 private:
