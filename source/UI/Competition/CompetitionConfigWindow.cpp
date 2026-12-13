@@ -581,7 +581,7 @@ CompetitionConfigWindow::CompetitionConfigWindow(short type, QWidget *parent, Si
         emit competitionRulesEditor->KORoundChanged();
 
     connect(comboBox_groupsSelectionType, qOverload<int>(&QComboBox::activated), this, [this](int index){
-        if(startListLocked() || index<=0 || index>4)return;
+        if(startListLocked() || index<=0 || index>=comboBox_groupsSelectionType->count())return;
         if(getType()==SingleCompetition){
             const auto rounds=competitionRulesEditor->getRoundsFromInput();
             if(rounds.isEmpty() || !rounds.first().getKO())return;
