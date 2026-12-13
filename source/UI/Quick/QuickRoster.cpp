@@ -220,10 +220,21 @@ void QuickRoster::write(const QVector<Jumper *> &value){
             config->jumpersListView->setupListModel();
         if(config->usesCanonicalCatalog())config->updateCanonicalReadiness();
         else if(config->getWeatherSetup())config->updateCanonicalGateSuggestion();
-        if(config->KOGroupsList&&!config->comboBox_groupsSelectionType->isHidden()&&config->comboBox_groupsSelectionType->currentIndex()>0){
-            auto &groups=config->type==CompetitionConfigWindow::SingleCompetition?config->competitionGroups:config->seasonCompetitionGroups;
+        if(config->KOGroupsList && knockout()){
+            auto &groups=config->seasonCompetition?config->seasonCompetitionGroups:config->competitionGroups;
             const auto rules=config->seasonCompetition?config->seasonCompetition->getRules():config->competitionRulesEditor->getCompetitionRulesFromWidgetInputs();
-            if(!rules.getRounds().isEmpty()){auto round=rules.getRounds().first();auto jumpers=value;groups=KOGroup::constructKOGroups(&round,&jumpers,config->comboBox_groupsSelectionType->currentIndex()-1,config->seasonCompetition,[config](Jumper *j){return config->currentPotential(j);});config->KOGroupsList->setKOGroups(&groups);config->KOGroupsList->fillListLayout();}
+            auto round=rules.getRounds().first();
+            const int choice=config->comboBox_groupsSelectionType->currentIndex();
+            const int method=choice>0?choice-1:config->seasonCompetition?round.getKoGroupsSelectionType():-1;
+            const auto assigned=KOGroup::getJumpersFromGroups(&groups);
+            const QSet<Jumper *> assignedSet(assigned.cbegin(),assigned.cend());
+            const QSet<Jumper *> selectedSet(value.cbegin(),value.cend());
+            if(assigned.size()!=value.size() || assignedSet!=selectedSet){
+                auto jumpers=value;
+                groups=method>=0?KOGroup::constructKOGroups(&round,&jumpers,method,config->seasonCompetition,
+                    [config](Jumper *j){return config->currentPotential(j);}):QVector<KOGroup>();
+                config->KOGroupsList->fillListLayout();
+            }
         }
     }else if(auto *list=qobject_cast<JumpersListEditorWindow *>(m_source)){
         list->setSelectedJumpers(value);list->updateUnselectedJumpers();list->getSelectedJumpersListView()->setupListModel();list->getUnselectedJumpersListView()->setupListModel();
