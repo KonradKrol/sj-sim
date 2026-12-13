@@ -529,6 +529,7 @@ contains(CONFIG, competition_quick_smoke) {
         source/jump3d/HillCertificate.cpp \
         source/jump3d/HillGeometry.cpp \
         source/jump3d/SkierPose.cpp \
+        source/jump3d/Tumble.cpp \
         source/jump3d/JumpAnimation.cpp \
         source/jump3d/Mesh.cpp \
         source/jump3d/SkierModel.cpp \
@@ -537,7 +538,7 @@ contains(CONFIG, competition_quick_smoke) {
         source/jump3d/Renderer.cpp \
         source/jump3d/Cameras.cpp
     HEADERS += source/UI/Quick/Jump3DView.h source/UI/Quick/Jump3DTrial.h source/UI/Quick/Jump3DScript.h \
-        source/jump3d/HillCertificate.h source/jump3d/HillGeometry.h source/jump3d/SkierPose.h source/jump3d/JumpAnimation.h source/jump3d/Mesh.h \
+        source/jump3d/HillCertificate.h source/jump3d/HillGeometry.h source/jump3d/SkierPose.h source/jump3d/Tumble.h source/jump3d/JumpAnimation.h source/jump3d/Mesh.h \
         source/jump3d/HillScene.h source/jump3d/Scenery.h source/jump3d/Renderer.h source/jump3d/Cameras.h
     RESOURCES += source/jump3d/jump3d.qrc
     HEADERS += source/UI/Quick/QuickWindProfile.h source/UI/Quick/QuickView.h source/UI/Quick/QuickRaceStats.h source/UI/Quick/QuickUi.h source/UI/Quick/QuickPlot.h source/UI/Quick/QuickSurface.h source/UI/Quick/QuickCalendar.h source/UI/Quick/QuickRoster.h

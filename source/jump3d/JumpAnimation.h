@@ -1,6 +1,7 @@
 #pragma once
 #include "HillGeometry.h"
 #include "SkierPose.h"
+#include "Tumble.h"
 #include <QVector>
 #include <QVector3D>
 #include <functional>
@@ -52,6 +53,7 @@ struct Frame {
     double turbulence=0;    // 0..1, quick changes of wind
     Pose pose;
     float spray=0;          // snow thrown up by the skis
+    float scrape=0;         // 0..1, the body presses against the snow (falls)
 };
 
 class JumpAnimation {
@@ -59,6 +61,8 @@ public:
     JumpAnimation()=default;
     JumpAnimation(const JumpScript &script,const HillGeometry &hill);
     Frame at(double time) const;
+    SkierTransforms skier(const Frame &frame) const; // the whole body at the moment of the frame
+    const Tumble &tumble() const {return m_tumble;} // empty unless the jumper falls
     // Wind over the whole hill at an animation time, from the same field the engine used.
     WindSample windAt(double distance,double time) const;
     double fieldSeconds(double time) const;
@@ -67,7 +71,7 @@ public:
     double takeoff() const {return m_takeoff;}
     double landing() const {return m_landing;}
     double standstill() const {return m_stop;}
-    double duration() const {return m_stop+3;}
+    double duration() const {return m_stop+(m_tumble.isEmpty()?3:4.8);} // after a fall the athlete sits up and waves
     double takeoffSpeed() const {return m_takeoffSpeed;}
     double maximumHeight() const {return m_maximumHeight;}
     double middleHeight() const {return m_middleHeight;} // average of the middle part of the flight
@@ -86,6 +90,7 @@ private:
     void buildFlight(const HillGeometry &hill);
     void buildReactions();
     void buildOutrun(const HillGeometry &hill);
+    void buildFall(const HillGeometry &hill);
     Sample sample(double time) const;
     Pose poseAt(double time,const Sample &sample) const;
     JumpScript m_script;
@@ -94,6 +99,7 @@ private:
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0; // loft -1..1: pressed low flight .. high floating one
     Flaws m_flaws;
+    Tumble m_tumble;
 };
 
 }
