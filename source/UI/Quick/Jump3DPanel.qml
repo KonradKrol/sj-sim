@@ -72,9 +72,9 @@ Pane {
                 RowLayout {
                     Layout.fillWidth: true
                     Label { text: qsTr("Skocznia"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true }
-                    HelpDot { explanation: qsTr("Kształt skoczni pochodzi z certyfikatu FIS. Wyjątek: Vikersund HS225 odtworzono z pliku skoczni do DSJ4.") }
+                    HelpDot { explanation: qsTr("Kształt skoczni pochodzi z certyfikatu FIS. Wyjątki: Vikersund HS225 i Akureyri HS300 odtworzono z plików skoczni do DSJ4, a Ironwood HS180 i Predazzo HS104 (K95) z danych archiwalnych i norm budowy skoczni.") }
                 }
-                SChoice { objectName: "jump3DHill"; Layout.fillWidth: true; model: panel.trial.hills; currentIndex: panel.values.hill; Accessible.name: qsTr("Skocznia"); onActivated: function(index){panel.trial.set("hill",index);if(!panel.competition)panel.trial.showHill(panel.scene)} }
+                SChoice { objectName: "jump3DHill"; Layout.fillWidth: true; searchable: true; model: panel.trial.hills; currentIndex: panel.values.hill; Accessible.name: qsTr("Skocznia"); onActivated: function(index){panel.trial.set("hill",index);if(!panel.competition)panel.trial.showHill(panel.scene)} }
                 Label { text: qsTr("Zawodnik"); color: Theme.ink; font.pointSize: Theme.caption }
                 SChoice { objectName: "jump3DAthlete"; Layout.fillWidth: true; searchable: true; model: panel.trial.athletes; currentIndex: panel.values.athlete; Accessible.name: qsTr("Zawodnik"); onActivated: function(index){panel.trial.set("athlete",index)} }
                 Jump3DSlider { controlName: "jump3DOverall"; Layout.fillWidth: true; caption: qsTr("Umiejętności"); minimum: 1; value: panel.values.overall; onCommitted: panel.trial.set("overall",value) }
@@ -135,9 +135,9 @@ Pane {
                 }
                 Jump3DSlider { controlName: "jump3DGate"; visible: !panel.values.autoGate; Layout.fillWidth: true; caption: qsTr("Belka"); minimum: 1; maximum: panel.values.gates || 30; value: panel.values.gate; onCommitted: panel.trial.set("gate",value) }
                 SCheck { objectName: "jump3DBeat"; text: qsTr("Zielona linia: do prowadzenia"); checked: !!panel.values.beatShown; Layout.fillWidth: true; onClicked: panel.trial.set("beatShown",checked) }
-                Jump3DSlider { visible: !!panel.values.beatShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 40; maximum: panel.values.longest || 150; value: panel.values.toBeat; onCommitted: panel.trial.set("toBeat",value) }
+                Jump3DSlider { visible: !!panel.values.beatShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 10; maximum: panel.values.longest || 150; value: panel.values.toBeat; onCommitted: panel.trial.set("toBeat",value) }
                 SCheck { objectName: "jump3DAdvance"; text: qsTr("Ciemna linia: do awansu"); checked: !!panel.values.advanceShown; Layout.fillWidth: true; onClicked: panel.trial.set("advanceShown",checked) }
-                Jump3DSlider { visible: !!panel.values.advanceShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 40; maximum: panel.values.longest || 150; value: panel.values.toAdvance; onCommitted: panel.trial.set("toAdvance",value) }
+                Jump3DSlider { visible: !!panel.values.advanceShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 10; maximum: panel.values.longest || 150; value: panel.values.toAdvance; onCommitted: panel.trial.set("toAdvance",value) }
                 SButton { objectName: "jump3DReset"; text: qsTr("Przywróć domyślne"); quiet: true; dense: true; font.pointSize: Theme.caption; onClicked: panel.trial.reset() }
             }
         }

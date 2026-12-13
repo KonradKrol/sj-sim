@@ -14,16 +14,19 @@ QString quickPicture(const QPixmap &pixmap);
 
 namespace {
 struct Limit {const char *key;double low,high,normal;};
-constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",20,260,130},{"toAdvance",20,260,115}};
+constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
 constexpr const char *settingsKey="quickUi/jump3d/trial";
 }
 
 Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
 {
     const auto saved=QSettings().value(settingsKey).toMap();
-    reset();
+    // The hill is remembered by its name, because the list grows.
+    const auto &all=Jump3DView::certificates().all();const auto index=[&all](const QString &id){for(int i=0;i<all.size();++i)if(all[i].id==id)return i;return -1;};
+    const int chosen=qMax(0,index(saved.value("hillId").toString())>=0?index(saved.value("hillId").toString()):index("zakopane-hs140"));
+    m_values["hill"]=chosen;reset();
     for(auto it=saved.cbegin();it!=saved.cend();++it)if(m_values.contains(it.key()))m_values[it.key()]=it.value();
-    m_values["hill"]=qBound(0,m_values["hill"].toInt(),qMax(0,int(Jump3DView::certificates().all().size())-1));
+    m_values["hill"]=chosen;if(const auto *c=hill()){m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);m_values["gate"]=qBound(1,m_values["gate"].toInt(),c->gates);}
     m_values["athlete"]=qBound(0,m_values["athlete"].toInt(),qMax(0,int(athletes().size())-1));
     changeHill();restoreWeather(saved.value("wind").toMap());
     m_gateTimer.setSingleShot(true);m_gateTimer.setInterval(40);connect(&m_gateTimer,&QTimer::timeout,this,&Jump3DTrial::matchGate);
@@ -47,7 +50,7 @@ void Jump3DTrial::store()
 {
     auto saved=m_values;const auto w=m_weather.values();QVariantMap wind;
     for(const auto *key:{"preset","modified","strength","direction","variability","differences"})wind[key]=w[key];
-    saved["wind"]=wind;QSettings().setValue(settingsKey,saved);
+    saved["wind"]=wind;if(const auto *c=hill())saved["hillId"]=c->id;QSettings().setValue(settingsKey,saved);
 }
 
 void Jump3DTrial::restoreWeather(const QVariantMap &saved)

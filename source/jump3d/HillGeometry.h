@@ -45,9 +45,16 @@ private:
     struct TrackPoint {double left,x,y,angle;};
     double transitionXi(double x) const;
     HillCertificate c;
+    // P-K and K-L: pieces of circles. Most hills have one radius rL for both, older ones are
+    // straight to K and curve below it. A radius of zero means a straight line.
+    struct Arc {
+        double x=0,y=0,angle=0,radius=0; // a point of the arc, slope there
+        double yAt(double at) const;
+        double angleAt(double at) const;
+        double xAt(double slope) const;
+    } m_upper,m_lower;
     double m_xp=0,m_yp=0,m_xl=0,m_yl=0,m_xu=0,m_yu=0;
     double m_knoll2=0,m_knoll3=0;
-    double m_centreX=0,m_centreY=0;
     double m_tau=0,m_c=0,m_a=0;
     QVector<TrackPoint> m_track;
 };
