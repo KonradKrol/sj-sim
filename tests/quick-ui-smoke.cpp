@@ -2545,6 +2545,7 @@ static void interactionRegressions(MainWindow &main) {
 #include "hill-studio-regressions.h"
 #include "simulation-v2-contest-weather-regressions.h"
 #include "live-presentation-regressions.h"
+#include "jump3d-regressions.h"
 #include "season-presentation-regressions.h"
 #include "form-engine-ui-regressions.h"
 #include "classification-popup-regressions.h"
@@ -2646,6 +2647,7 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--race-auto-gate-only")){raceAutoGateRegressions(main);return 0;}
     if(app.arguments().contains("--season-presentation-only")){seasonPresentationRegressions(main);return 0;}
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
+    if(app.arguments().contains("--jump3d-only")){jump3DRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-contest-weather-only")){simulationV2ContestWeatherRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-competition-only")){simulationV2CompetitionRegressions();simulationV2CanonicalCompetitionRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-setup-only")){simulationV2WeatherSetupRegressions();simulationV2SetupRegressions(main);return 0;}
@@ -2899,6 +2901,7 @@ int main(int argc,char **argv) {
         model->select(1,0,0);table->forceActiveFocus();QTest::keyClick(quick,Qt::Key_Space);QTest::qWait(30);check(checked->checkState()==Qt::Checked,QString("Space toggles checkable cells (focus %1, state %2)").arg(quick->quickWindow()->activeFocusItem()?quick->quickWindow()->activeFocusItem()->metaObject()->className():"none").arg(checked->checkState()));dialog.hide();
     }
     GlobalAppSettings::get()->setLiveCompetition(false);
+    jump3DRegressions(main);
     for(int scenario=0;scenario<4;++scenario) runCompetition(main,scenario);
     seasons();
     qInfo()<<"PASS: fresh Qt Quick screens, bridge validation and"<<renders<<"responsive renders";

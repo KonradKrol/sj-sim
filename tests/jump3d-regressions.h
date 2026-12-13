@@ -1,0 +1,132 @@
+#pragma once
+#include "../source/UI/Quick/Jump3DScript.h"
+#include "../source/UI/Quick/Jump3DTrial.h"
+#include "../source/UI/Quick/Jump3DView.h"
+
+// The shape of the hill, the promise "lands exactly where the result says" and lookups.
+static void jump3DGeometryRegressions() {
+    const auto &library=Jump3DView::certificates();
+    check(library.errors().isEmpty() && !library.all().isEmpty(),"hill certificates load without errors: "+library.errors().join("; "));
+    check(library.find("Engelberg",125,140)!=nullptr,"the Engelberg hill finds its certificate");
+    check(!library.find("Engelberg",90,100) && !library.find("Zakopane",125,140),"a hill without a certificate never borrows another shape");
+    for(const auto &certificate:library.all()) {
+        const Jump3D::HillGeometry hill(certificate);const auto audit=hill.audit();
+        check(std::abs(audit.k)<.15 && std::abs(audit.p)<.15 && std::abs(audit.zU)<.15,certificate.place+" profile agrees with the control values of its certificate");
+        double last=hill.landingY(0);bool falling=true;
+        for(double x=1;x<hill.xU();x+=1){const double y=hill.landingY(x);falling=falling && y<last && last-y<1.2;last=y;}
+        check(falling,certificate.place+" landing slope descends without steps");
+        const Jump3D::WindFunction calm=[](double distance,double seconds){return Jump3D::WindSample{1.2*std::sin(distance*.05+seconds),.6};};
+        for(double share:{.12,.3,.5,.75,.9,1.,1.05,1.12})for(double lost:{-.5,.4,1.5,4.})for(const auto landing:{Jump3D::Landing::Telemark,Jump3D::Landing::TwoFeet,Jump3D::Landing::Support,Jump3D::Landing::Fall}) {
+            Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=std::round(certificate.hs*share*2)/2;script.deduction=lost;script.landing=landing;script.gate=qMax(1,certificate.gates/2);script.wind=calm;script.seed=quint64(share*1000+lost*10+50);
+            const Jump3D::JumpAnimation animation(script,hill);const auto touch=animation.at(animation.landing());
+            check(std::abs(hill.distanceAt(touch.position.x())-script.distance)<.05 && std::abs(touch.position.y()-hill.landingY(touch.position.x()))<.12,QString("%1 m lands exactly at the awarded distance").arg(script.distance));
+            check(animation.departure()<animation.takeoff() && animation.takeoff()<animation.landing() && animation.landing()<animation.standstill(),"phases of a jump follow each other");
+            bool finite=true,above=true;
+            for(double t=0;t<animation.duration();t+=.05) {
+                const auto f=animation.at(t);finite=finite && std::isfinite(f.position.x()+f.position.y()+f.position.z()+f.speed+f.pose.bodyPitch+f.pose.heading+f.pose.extension);
+                if(f.phase==Jump3D::Phase::Flight && f.position.x()>2)above=above && f.position.y()>hill.landingY(f.position.x())-.03;
+            }
+            check(finite && above,QString("%1 m stays above the snow with a finite pose").arg(script.distance));
+        }
+    }
+    // Character of the flight: whatever is chosen, the skis stay above the snow until the landing.
+    for(const auto &certificate:Jump3DView::certificates().all()) {
+        const Jump3D::HillGeometry hill(certificate);
+        const Jump3D::WindFunction calm=[](double,double){return Jump3D::WindSample{};};
+        const auto make=[&](double share,double height,double parallel,double side,bool right){Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=std::round(certificate.hs*share*2)/2;script.wind=calm;script.seed=11;script.style.flightHeight=height;script.style.parallelSkis=parallel;script.style.asymmetry=side;script.style.rightFootFirst=right;return Jump3D::JumpAnimation(script,hill);};
+        for(double share:{.45,.6,.75,.9,1.,1.1})for(double height:{0.,.5,1.})for(double parallel:{0.,1.}) {
+            const auto animation=make(share,height,parallel,.6,false);double lowest=1e9,crossed=1e9;
+            for(double t=animation.takeoff()+.12;t<animation.landing()-.1;t+=.02) {
+                const auto f=animation.at(t);const auto body=Jump3D::solvePose(f.pose,f.position);
+                QVector3D tails[2];
+                for(int i=0;i<2;++i)for(float end:{-1.05f,1.37f}) {
+                    const auto p=body.bones[std::size_t(i?Jump3D::Bone::SkiR:Jump3D::Bone::SkiL)].map(QVector3D(end,0,0));if(end<0)tails[i]=p;
+                    if(p.x()>0)lowest=std::min(lowest,p.y()-hill.landingY(p.x()));
+                }
+                crossed=std::min(crossed,double((tails[1]-tails[0]).z()));
+            }
+            check(lowest>-.04,QString("skis clear the snow: share %1 height %2 H %3, lowest %4").arg(share).arg(height).arg(parallel).arg(lowest));
+            check(crossed>-.02,QString("ski tails do not cross: share %1 height %2 H %3, gap %4").arg(share).arg(height).arg(parallel).arg(crossed));
+        }
+        const auto left=make(.95,.5,.65,-1,false),right=make(.95,.5,.65,1,true);const double t=left.takeoff()+(left.landing()-left.takeoff())*.6;
+        check(left.at(t).position.z()<-.8 && right.at(t).position.z()>.8,"an uneven take-off drifts to the chosen side");
+        const auto front=[](const Jump3D::JumpAnimation &a){const auto f=a.at(a.landing()+.5);const auto b=Jump3D::solvePose(f.pose,f.position);return b.bones[Jump3D::Bone::SkiR].map(QVector3D()).x()-b.bones[Jump3D::Bone::SkiL].map(QVector3D()).x();};
+        check(front(left)<-.2 && front(right)>.2,"the chosen foot is in front in a telemark");
+        check(make(.95,0,.65,0,false).middleHeight()<make(.95,.5,.65,0,false).middleHeight() && make(.95,.5,.65,0,false).middleHeight()<make(.95,1,.65,0,false).middleHeight(),"flight height changes the trajectory");
+    }
+    {
+        // A low mark of a short jump is normal; the same mark at a long distance means mistakes.
+        const SimulationV2::EngineParameters model;const SimulationV2::LandingModel landing(model.landing);
+        const double shortMark=landing.cleanMark(SimulationV2::LandingKind::Telemark,90,125,140,140),longMark=landing.cleanMark(SimulationV2::LandingKind::Telemark,135,125,140,140);
+        check(shortMark<longMark-2,"a faultless short jump gets lower marks");
+        const auto lost=[&](double distance,double mark){JumpData jump;jump.setDistance(distance);jump.setLanding(::Landing(::Landing::TelemarkLanding));jump.setJudges(QVector<double>(5,mark));return Jump3DScript::from(jump,125,140,nullptr,model).deduction;};
+        check(std::abs(lost(90,shortMark))<.01 && lost(135,shortMark)>2,"only marks lost for style make the jumper unsteady");
+    }
+    qInfo()<<"PASS: 3D hill shape and exact landing";
+}
+
+static void jump3DTrialRegressions() {
+    Jump3DTrial trial;trial.reset();Jump3DView view;
+    check(trial.hills().size()==Jump3DView::certificates().all().size() && trial.athletes().size()>1,"the trial offers certified hills and database athletes");
+    trial.set("gate",999);check(trial.values()["gate"].toInt()==trial.values()["gates"].toInt(),"trial gate stays within the hill");
+    trial.set("gate",12);trial.set("overall",90);check(trial.jump(&view) && view.hasJump() && trial.busy(),"a trial jump starts");
+    check(!trial.summary().contains("distance") && !trial.summary().contains("points"),"a trial does not reveal its result in advance");
+    trial.clear();check(trial.summary().isEmpty() && !trial.busy(),"a trial can be dismissed");
+    qInfo()<<"PASS: 3D trial jump";
+}
+
+static void jump3DCompetitionRegressions(MainWindow &main) {
+    QVector<Jumper> athletes;athletes.reserve(4);QVector<Jumper *> pointers;QString error;
+    for(int i=0;i<4;++i) {
+        auto profile=AthleteProfile::create();profile.name="Preview";profile.surname=QString::number(i);profile.country="POL";profile.personalBest=500;
+        Jumper jumper;check(jumper.setSimulationProfile(profile,error),"3D athlete fixture");athletes.append(jumper);pointers.append(&athletes.last());
+    }
+    auto profile=HillProfile::create();profile.name="Engelberg";profile.k=125;profile.hs=140;profile.record=500;profile.pointsAtK=HillProfile::automaticPointsAtK(125);profile.pointsPerMetre=HillProfile::automaticPointsPerMetre(125);
+    Hill hill;check(hill.setSimulationProfile(profile,error),"3D hill fixture");
+    CompetitionInfo info(&hill);CompetitionRules rules;rules.setCompetitionType(CompetitionRules::Individual);
+    rules.setHasDsq(false);rules.setHasJudgesPoints(true);rules.setHasWindCompensations(true);rules.setHasGateCompensations(true);rules.setWindAverageCalculatingType(WindsCalculator::Original);
+    rules.setRounds({RoundInfo(4,true),RoundInfo(2,true)});info.setRules(rules);
+    IndividualCompetitionManager manager;manager.setCompetitionInfo(&info);manager.setCompetitionRules(info.getRulesPointer());manager.setResults(&info.getResultsReference());
+    manager.setActualRound(1);manager.setActualGate(12);manager.getRoundsStartingGatesReference().append(12);
+    info.getRoundsKOGroupsReference().append(QVector<KOGroup>());manager.getRoundsKOGroupsReference().append(&info.getRoundsKOGroupsReference().first());
+    manager.setFirstRoundJumpers(pointers);manager.setupStartListStatusesForActualRound();manager.setActualStartListIndex(0);manager.setActualJumperToNextUnfinished();
+    SimulationWeatherSetup setup;setup.setHill(profile);setup.applyPreset(2);
+    GlobalAppSettings::get()->setLiveCompetition(false); // 3D reveals gradually regardless of this preference
+    CompetitionManagerWindow window(&manager,&main,true);window.bindWeatherSetup(&setup,98765);window.show();main.resize(1240,790);main.show();QTest::qWait(400);
+    auto *bridge=window.findChild<QuickBridge *>();auto *quick=scene(&window);auto *content=quick->quickWindow()->contentItem();
+    check(bridge->context().value("jump3DAvailable").toBool(),"a certified hill offers the 3D preview");
+    auto *button=item(content,"raceJump3D");check(button && button->isVisible() && button->isEnabled(),"the 3D button is available before a jump");
+
+    // Stages are watched from the bridge, the same data that the card shows.
+    bool early=false,landed=false;int started=0;double announced=0;
+    QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&window,[&](const JumpData &jump,double,double,int){++started;announced=jump.getDistance();landed=false;});
+    QObject::connect(&window,&CompetitionManagerWindow::liveStageChanged,&window,[&](int stage){bridge->refresh();if(stage==1 && bridge->jumpSummary().contains("distance"))early=true;if(stage==2)landed=true;});
+    const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
+    const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
+    const auto jumps=[&]{int count=0;for(const auto &result:info.getResultsReference().getResultsReference())count+=result.getJumps().size();return count;};
+
+    QMetaObject::invokeMethod(button,"clicked");
+    check(waitFor([&]{return started==1 && view();},8000),"the 3D button performs the real jump");
+    check(waitFor([&]{return window.property("liveWindVisible").toBool();},30000),"the wind is announced during the flight");
+    bridge->refresh();check(!bridge->jumpSummary().contains("distance") || landed,"the distance stays hidden during the flight");
+    check(waitFor([&]{return landed;},10000) && !early,"the distance appears with the landing");
+    view()->skipToResult();
+    check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isVisible() && next->isEnabled();},12000),"after the jump the window waits for a decision");
+    bridge->refresh();check(jumps()==1 && bridge->jumpSummary().contains("points"),"the jump is saved exactly once and its result is complete");
+    check(std::abs(info.getResultsReference().getResultsReference().first().getJumps().first().getDistance()-announced)<1e-9,"the animation shows the saved distance");
+    const int before=jumps();view()->replay();QTest::qWait(300);check(view()->playing() && jumps()==before,"a replay changes no results");view()->skipToResult();
+    check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isEnabled() && next->isVisible();},4000),"the next jump is available after a replay");
+
+    // Closing in the middle finishes the jump in the ordinary screen.
+    QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
+    check(waitFor([&]{return started==2;},4000),"the next jump starts inside the preview");QTest::qWait(400);
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");
+    check(waitFor([&]{return !view();},4000) && waitFor([&]{return jumps()==2 && !bridge->context().value("liveStage").toInt();},6000),"closing the preview completes the running jump at once");
+    check(!window.isJump3DOpen() && item(content,"raceJump3D")->isEnabled(),"the ordinary screen is ready for the next jump");
+    window.hide();
+    qInfo()<<"PASS: real competition jumps in the 3D preview";
+}
+
+static void jump3DRegressions(MainWindow &main) {
+    jump3DGeometryRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
+}
