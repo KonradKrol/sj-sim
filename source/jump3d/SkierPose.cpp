@@ -83,7 +83,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     QVector3D ankles[2],bootForward[2],bootUp[2];
     for(int i=0;i<2;++i) {
         const float side=i?1.f:-1.f;
-        const float yaw=side*p.vHalf*degree,tilt=(i?p.skiRight:p.skiLeft)*degree,edge=(side*p.skiEdge+(i?p.twistRight:p.twistLeft))*degree;
+        const float yaw=side*(p.vHalf+(i?p.openRight:p.openLeft))*degree,tilt=(i?p.skiRight:p.skiLeft)*degree,edge=(side*p.skiEdge+(i?p.twistRight:p.twistLeft))*degree;
         QVector3D f=rotated(forward,up,-yaw);
         QVector3D r=QVector3D::crossProduct(f,up);
         f=rotated(f,r,tilt);

@@ -92,7 +92,7 @@ private:
     HillCertificate m_certificate;
     QVector<Sample> m_samples;
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
-    double m_quality=.7,m_loft=0,m_middleHeight=0; // loft -1..1: pressed low flight .. high floating one
+    double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0; // loft -1..1: pressed low flight .. high floating one
     Flaws m_flaws;
 };
 

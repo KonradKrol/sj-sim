@@ -88,6 +88,9 @@ void main() {
     Light light=floodlights(vPosition,normal,view,max(rough,.07),part==0||part==2?.16:.06,false,.018);
     float nv=max(dot(normal,view),0.);
     vec3 fill=ambient(vPosition,normal)*open;
+    // A television camera is exposed for the athlete: far shots at night lift the jumper from the dark forest.
+    float exposed=1.+.85*smoothstep(14.,50.,distance(camera.xyz,vPosition))*(1.-sunColour.w);
+    light.diffuse*=exposed;fill*=exposed;
     vec3 colour=base*(light.diffuse+fill);
     colour+=light.specular*(part==4?2.2:1.);
     colour+=sheen*pow(1.-nv,3.)*(light.diffuse*.16+fill*.45);
