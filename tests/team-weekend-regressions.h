@@ -40,6 +40,27 @@ static void teamWeekendRegressions() {
             check(roster.toolSources("copy-order",0).value("entries").toList().size()==1,"played team training is an eligible source");
             roster.sourceTool("copy-order",0,0);
             check(setup.getCompetitionTeams().size()==2 && setup.getCompetitionTeams().first().getCountryCode()=="AUT","copying team training applies the start order");
+            training->setTeams({Team("JPN")});
+            roster.sourceTool("copy-exact",0,0);
+            check(setup.getCompetitionTeams().size()==2 && setup.getCompetitionTeams().first().getCountryCode()=="AUT",
+                "copying a start list with no eligible teams preserves the current field");
+            training->setTeams({aut,pol});
+        }
+        {
+            auto koRules=rules;
+            koRules.setCompetitionType(CompetitionRules::Individual);
+            RoundInfo round(4,true);round.setKO(true);round.setCountInKOGroup(2);
+            round.setKoGroupsSelectionType(CompetitionRules::Classic);
+            koRules.setRounds({round});trial->setRules(koRules);
+            CompetitionConfigWindow setup(CompetitionConfigWindow::SeasonCompetition,nullptr,&save);
+            QuickRoster roster(&setup,&setup);
+            check(!setup.getSeasonCompetitionGroups().isEmpty(),"seasonal KO groups start with the method from the rules");
+            roster.removeVisible();
+            check(setup.getSeasonCompetitionGroups().isEmpty(),"bulk removal clears stale KO groups");
+            roster.addVisible();
+            auto groups=setup.getSeasonCompetitionGroups();
+            check(KOGroup::getJumpersFromGroups(&groups).size()==athletes.size(),"bulk selection restores complete KO groups");
+            trial->setRules(rules);
         }
         trial->setTeams({aut,pol});trial->setPlayed(true);save.updateNextCompetitionIndex();
         {
