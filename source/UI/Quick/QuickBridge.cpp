@@ -84,6 +84,8 @@
 #include <functional>
 #include <algorithm>
 QT_CHARTS_USE_NAMESPACE
+#include "Jump3DScript.h"
+#include "Jump3DView.h"
 
 QString quickPicture(const QPixmap &pixmap);
 QString quickDecoration(const QVariant &value);
@@ -649,6 +651,10 @@ void QuickBridge::refresh() {
         context["windPreview"]=window->property("simulationWindPreview");
         context["windPreviewTime"]=window->property("simulationWindPreviewTime");
         context["nextKoEditable"]=dynamic_cast<IndividualCompetitionManager *>(manager) && manager->checkRoundEnd() && !manager->checkCompetitionEnd() && manager->getActualRound()<manager->effectiveRoundsCount() && manager->getCompetitionRules()->getRoundsReference()[manager->getActualRound()].getKO();
+        if(auto *hill=manager->getCompetitionInfo()->getHill()) {
+            context["jump3DAvailable"]=Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint())!=nullptr;
+            context["hillName"]=hill->getName();context["hillSize"]=hill->getHSPoint();
+        }
         if(auto *hill=manager->getCompetitionInfo()->getHill())context["hillFlag"]=quickPicture(CountryFlagsManager::getFlagPixmap(hill->getCountryCode().toLower()));
         double wind=0;if(auto *label=m_content->findChild<QLabel *>("label_actualAvgWind")){auto value=label->text();value.remove(QRegularExpression("[^0-9.,+−-]"));value.replace(',', '.');value.replace(QChar(0x2212),'-');wind=value.toDouble();}context["windValue"]=wind;
         if(window->getLiveStage()>0 && window->getLiveStage()<5) {
@@ -1596,6 +1602,24 @@ void writeWind(QWidget *page,const QVariantMap &values) {
     }
 }
 }
+void QuickBridge::openJump3D(QObject *object)
+{
+    auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!view || !window || !window->getManager())return;
+    disconnect(window,&CompetitionManagerWindow::jump3DStarted,view,nullptr);disconnect(view,nullptr,window,nullptr);
+    const auto certificate=[window]{auto *hill=window->getManager()->getCompetitionInfo()->getHill();return hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;};
+    connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){
+        const auto *c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
+        if(!c || !hill){window->setJump3DOpen(false);return;}
+        view->play(Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel()),*c,QString::number(number),toBeat,toAdvance);
+    });
+    connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
+    connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
+    if(const auto *c=certificate())view->showHill(*c);
+    window->setJump3DOpen(true);
+}
+void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
+void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
 void QuickBridge::skipCurrentJump() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->skipCurrentJump();});}
 
 void QuickBridge::editNextKoGroups() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->editNextKoGroups();});}

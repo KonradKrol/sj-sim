@@ -182,6 +182,10 @@ public:
     Q_INVOKABLE void suggestRaceGate(bool undo=false);
     Q_INVOKABLE void lowerCoachGate();
     Q_INVOKABLE void skipCurrentJump();
+    // 3D preview of the race: connects a view, then plays the current athlete's real jump.
+    Q_INVOKABLE void openJump3D(QObject *view);
+    Q_INVOKABLE void closeJump3D();
+    Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE void setLivePreference(const QString &name,int value);
     Q_INVOKABLE void setAutomaticPlayback(bool enabled);
     Q_INVOKABLE void setLiveConfigurationOpen(bool open);

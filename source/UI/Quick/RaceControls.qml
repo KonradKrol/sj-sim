@@ -25,6 +25,48 @@ Flow {
             implicitHeight: controls.toolHeight
             onClicked: ui.activate(sourceControl.values.id)
         }
+        Item {
+            id: preview3D
+            readonly property bool jumping: !ui.context.complete && !ui.context.roundComplete && !(controls.nextControl && controls.nextControl.values.available===true)
+            readonly property bool available: !!ui.context.jump3DAvailable
+            property bool opened: false
+            visible: jumping
+            implicitWidth: preview3DButton.implicitWidth; implicitHeight: controls.toolHeight
+            SToolButton {
+                id: preview3DButton
+                objectName: "raceJump3D"
+                anchors.fill: parent
+                text: "3D"; iconSource: "qrc:/ui/icons/tools/jump3d.svg"
+                font.weight: Font.Bold
+                Accessible.name: qsTr("Skok w 3D, eksperyment")
+                hint: qsTr("Eksperyment: oddaj ten skok i obejrzyj go w 3D. Wynik zapisze się jak zwykle.")
+                enabled: preview3D.available && !!controls.jumpControl && controls.jumpControl.values.enabled
+                onClicked: preview3D.opened=true
+                background: Rectangle {
+                    radius: Theme.controlRadius
+                    color: preview3DButton.down || preview3DButton.hovered ? Theme.selection : Theme.raised
+                    border.width: preview3DButton.visualFocus ? Theme.focusBorder : 0; border.color: Theme.accent
+                    Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: Theme.controlRadius; rightMargin: Theme.controlRadius } height: Theme.dp(2); color: Theme.accent; opacity: preview3DButton.enabled ? 1 : .35 }
+                }
+            }
+            // A disabled button does not react to the pointer, so the reason is given here.
+            MouseArea {
+                id: preview3DReason
+                property bool asked: false
+                anchors.fill: parent; enabled: !preview3D.available; hoverEnabled: enabled
+                onClicked: asked=true
+                onExited: asked=false
+                ToolTip.visible: enabled && (containsMouse || asked)
+                ToolTip.delay: asked ? 0 : 350
+                ToolTip.text: qsTr("Podgląd 3D potrzebuje certyfikatu FIS skoczni. Tej skoczni jeszcze go brakuje.")
+            }
+        }
+        Loader {
+            active: preview3D.opened
+            visible: false
+            onLoaded: item.open()
+            sourceComponent: Component { Jump3DWindow { onClosed: preview3D.opened=false } }
+        }
         SToolButton {
             objectName: "raceLiveToggle"; text: ui.context.automaticPlayback ? qsTr("Automat ▾") : qsTr("Relacja ▾")
             hint: qsTr("Relacja skoku i automatyczne skoki")

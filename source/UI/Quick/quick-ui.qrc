@@ -175,6 +175,15 @@
 <file>NumberField.qml</file>
 <file>PlotPanel.qml</file>
 <file>RaceAthlete.qml</file>
+<file>Jump3DButton.qml</file>
+<file>Jump3DCard.qml</file>
+<file>Jump3DGlass.qml</file>
+<file>Jump3DPanel.qml</file>
+<file>Jump3DReading.qml</file>
+<file>Jump3DReveal.qml</file>
+<file>Jump3DSlider.qml</file>
+<file>Jump3DWindow.qml</file>
+<file>icons/tools/jump3d.svg</file>
 <file>RaceControls.qml</file>
 <file>RaceLiveSettings.qml</file>
 <file>RaceToolGroup.qml</file>

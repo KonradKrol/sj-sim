@@ -1,0 +1,116 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+
+// Side panel of the 3D window: how the picture looks and a trial jump outside the competition.
+Pane {
+    id: panel
+    objectName: "jump3DPanel"
+    property var scene
+    property var trial
+    property bool competition: true
+    property bool jumpAllowed: true
+    readonly property var values: trial.values
+    signal closeRequested()
+    signal jumpRequested()
+    readonly property var sceneryNames: ({night:qsTr("Noc, reflektory"),dusk:qsTr("Zmierzch"),golden:qsTr("Przed zachodem słońca"),day:qsTr("Dzień")})
+    padding: 0
+    background: Rectangle { color: Theme.surface; Rectangle { width: 1; height: parent.height; color: Theme.divider } }
+    component SectionTitle: Label { color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+    component GroupTitle: Label { color: Theme.muted; font.pointSize: Theme.caption; font.weight: Font.DemiBold; Layout.fillWidth: true; Layout.topMargin: Theme.dp(6); wrapMode: Text.WordWrap }
+    component WindKey: Row {
+        property color tint
+        property string text
+        spacing: Theme.dp(5)
+        Rectangle { width: Theme.dp(18); height: Theme.dp(8); radius: Theme.dp(2); color: parent.tint; border.width: 1; border.color: Theme.outline; anchors.verticalCenter: parent.verticalCenter }
+        Label { text: parent.text; color: Theme.muted; font.pointSize: Theme.caption-1 }
+    }
+    contentItem: ColumnLayout {
+        spacing: 0
+        RowLayout {
+            Layout.fillWidth: true; Layout.margins: Theme.dp(14); Layout.bottomMargin: Theme.dp(6)
+            Label { text: qsTr("Ustawienia 3D"); color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.weight: Theme.displayWeight; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            SButton { objectName: "jump3DPanelClose"; text: qsTr("Ukryj"); quiet: true; dense: true; font.pointSize: Theme.caption; onClicked: panel.closeRequested() }
+        }
+        ScrollView {
+            id: scroll
+            Layout.fillWidth: true; Layout.fillHeight: true
+            contentWidth: availableWidth; clip: true
+            leftPadding: Theme.dp(14); rightPadding: Theme.dp(14); bottomPadding: Theme.dp(14)
+            ColumnLayout {
+                width: scroll.availableWidth; spacing: Theme.dp(8)
+                SectionTitle { text: qsTr("Widok") }
+                Label { text: qsTr("Pora dnia"); color: Theme.ink; font.pointSize: Theme.caption }
+                SChoice {
+                    objectName: "jump3DScenery"; Layout.fillWidth: true
+                    readonly property var ids: panel.trial.sceneries
+                    model: ids.map(function(id){return panel.sceneryNames[id] || id})
+                    currentIndex: ids.indexOf(panel.scene.scenery)
+                    Accessible.name: qsTr("Pora dnia")
+                    onActivated: function(index){panel.scene.scenery=ids[index]}
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Jakość obrazu"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true }
+                    HelpDot { explanation: qsTr("Płynna i Wyraźna zmniejszają dokładność, gdy karta graficzna nie nadąża. Wysoka rysuje każdy piksel ekranu. Najwyższa dodatkowo wygładza krawędzie i wymaga mocnej karty.") }
+                }
+                SChoice { objectName: "jump3DQuality"; Layout.fillWidth: true; model: [qsTr("Płynna"),qsTr("Wyraźna"),qsTr("Wysoka"),qsTr("Najwyższa")]; currentIndex: panel.scene.quality; Accessible.name: qsTr("Jakość obrazu"); onActivated: function(index){panel.scene.quality=index} }
+                Label { objectName: "jump3DMeasured"; visible: panel.scene.framesPerSecond>0; text: qsTr("Teraz: %1 klatek na sekundę, %2 × %3 pikseli").arg(Math.round(panel.scene.framesPerSecond)).arg(panel.scene.pictureSize.width).arg(panel.scene.pictureSize.height); color: Theme.muted; font.pointSize: Theme.caption-1; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                SCheck { objectName: "jump3DBlur"; text: qsTr("Rozmycie tła w ruchu"); checked: panel.scene.motionBlur; Layout.fillWidth: true; onClicked: panel.scene.motionBlur=checked }
+                SCheck { objectName: "jump3DTrails"; text: qsTr("Pokazuj smugi wiatru"); checked: panel.scene.windTrails; Layout.fillWidth: true; onClicked: panel.scene.windTrails=checked }
+                Flow {
+                    visible: panel.scene.windTrails
+                    Layout.fillWidth: true; spacing: Theme.dp(12)
+                    WindKey { tint: "#c6ec62"; text: qsTr("pod narty") }
+                    WindKey { tint: "#ff7f6b"; text: qsTr("w plecy") }
+                    WindKey { tint: "#9fd4ff"; text: qsTr("boczny") }
+                }
+                Rectangle { Layout.fillWidth: true; Layout.topMargin: Theme.dp(8); Layout.bottomMargin: Theme.dp(4); implicitHeight: 1; color: Theme.divider }
+                SectionTitle { text: qsTr("Skok próbny") }
+                Label { visible: panel.competition; text: qsTr("Nie zmienia wyników konkursu."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Skocznia"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true }
+                    HelpDot { explanation: qsTr("Dostępne są skocznie z certyfikatem FIS, bo z niego pochodzi kształt obiektu.") }
+                }
+                SChoice { objectName: "jump3DHill"; Layout.fillWidth: true; model: panel.trial.hills; currentIndex: panel.values.hill; Accessible.name: qsTr("Skocznia"); onActivated: function(index){panel.trial.set("hill",index);if(!panel.competition)panel.trial.showHill(panel.scene)} }
+                Label { text: qsTr("Zawodnik"); color: Theme.ink; font.pointSize: Theme.caption }
+                SChoice { objectName: "jump3DAthlete"; Layout.fillWidth: true; searchable: true; model: panel.trial.athletes; currentIndex: panel.values.athlete; Accessible.name: qsTr("Zawodnik"); onActivated: function(index){panel.trial.set("athlete",index)} }
+                Jump3DSlider { controlName: "jump3DOverall"; Layout.fillWidth: true; caption: qsTr("Umiejętności"); minimum: 1; value: panel.values.overall; onCommitted: panel.trial.set("overall",value) }
+                Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Forma"); minimum: 1; value: panel.values.form; onCommitted: panel.trial.set("form",value) }
+                Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Lądowanie"); maximum: 4; value: panel.values.landing; onCommitted: panel.trial.set("landing",value) }
+                Label { text: qsTr("Noga z przodu w telemarku"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                SChoice { objectName: "jump3DFoot"; Layout.fillWidth: true; model: [qsTr("Lewa"),qsTr("Prawa")]; currentIndex: panel.values.leadFoot; Accessible.name: qsTr("Noga z przodu w telemarku"); onActivated: function(index){panel.trial.set("leadFoot",index)} }
+                GroupTitle { text: qsTr("Styl lotu") }
+                Jump3DSlider { controlName: "jump3DParallel"; Layout.fillWidth: true; caption: qsTr("Ułożenie nart"); lowLabel: qsTr("styl V"); highLabel: qsTr("styl H (równolegle)"); showValue: false; value: panel.values.parallelSkis; onCommitted: panel.trial.set("parallelSkis",value) }
+                Jump3DSlider { controlName: "jump3DSpread"; Layout.fillWidth: true; caption: qsTr("Rozstaw nart"); lowLabel: qsTr("wąski"); highLabel: qsTr("szeroki"); showValue: false; value: panel.values.skiSpread; onCommitted: panel.trial.set("skiSpread",value) }
+                Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Chwianie w locie"); lowLabel: qsTr("spokojny lot"); highLabel: qsTr("niespokojny lot"); showValue: false; value: panel.values.wobble; onCommitted: panel.trial.set("wobble",value) }
+                Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Pochylenie"); lowLabel: qsTr("wyprostowany"); highLabel: qsTr("płasko nad nartami"); showValue: false; value: panel.values.forwardLean; onCommitted: panel.trial.set("forwardLean",value) }
+                Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Wysokość lotu"); lowLabel: qsTr("nisko"); highLabel: qsTr("wysoko"); showValue: false; value: panel.values.flightHeight; onCommitted: panel.trial.set("flightHeight",value) }
+                Jump3DSlider { controlName: "jump3DAsymmetry"; Layout.fillWidth: true; caption: qsTr("Asymetria: w którą stronę ucieka"); lowLabel: qsTr("w lewo"); highLabel: qsTr("w prawo"); showValue: false; minimum: -100; maximum: 100; centred: true; value: panel.values.asymmetry; onCommitted: panel.trial.set("asymmetry",value) }
+                GroupTitle { text: qsTr("Wiatr") }
+                SCheck { objectName: "jump3DRandomWind"; text: qsTr("Losuj wiatr przed skokiem"); checked: !!panel.values.randomWind; Layout.fillWidth: true; onClicked: panel.trial.set("randomWind",checked) }
+                Jump3DSlider { controlName: "jump3DWindHead"; visible: !panel.values.randomWind; Layout.fillWidth: true; caption: qsTr("Wzdłuż skoczni"); lowLabel: qsTr("w plecy"); highLabel: qsTr("pod narty"); unit: " m/s"; decimals: 1; step: .1; minimum: -4; maximum: 4; centred: true; value: panel.values.windHead; onCommitted: panel.trial.set("windHead",value) }
+                Jump3DSlider { visible: !panel.values.randomWind; Layout.fillWidth: true; caption: qsTr("Boczny"); lowLabel: qsTr("z lewej"); highLabel: qsTr("z prawej"); unit: " m/s"; decimals: 1; step: .1; minimum: -4; maximum: 4; centred: true; absolute: true; value: panel.values.windCross; onCommitted: panel.trial.set("windCross",value) }
+                Jump3DSlider { visible: !panel.values.randomWind; Layout.fillWidth: true; caption: qsTr("Porywy"); lowLabel: qsTr("równy wiatr"); highLabel: qsTr("silne porywy"); showValue: false; value: panel.values.windGusts; onCommitted: panel.trial.set("windGusts",value) }
+                GroupTitle { text: qsTr("Belka i linie na śniegu") }
+                Jump3DSlider { controlName: "jump3DGate"; Layout.fillWidth: true; caption: qsTr("Belka"); minimum: 1; maximum: panel.values.gates || 30; value: panel.values.gate; onCommitted: panel.trial.set("gate",value) }
+                SCheck { objectName: "jump3DBeat"; text: qsTr("Zielona linia: do prowadzenia"); checked: !!panel.values.beatShown; Layout.fillWidth: true; onClicked: panel.trial.set("beatShown",checked) }
+                Jump3DSlider { visible: !!panel.values.beatShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 40; maximum: panel.values.longest || 150; value: panel.values.toBeat; onCommitted: panel.trial.set("toBeat",value) }
+                SCheck { objectName: "jump3DAdvance"; text: qsTr("Ciemna linia: do awansu"); checked: !!panel.values.advanceShown; Layout.fillWidth: true; onClicked: panel.trial.set("advanceShown",checked) }
+                Jump3DSlider { visible: !!panel.values.advanceShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 40; maximum: panel.values.longest || 150; value: panel.values.toAdvance; onCommitted: panel.trial.set("toAdvance",value) }
+                SButton { objectName: "jump3DReset"; text: qsTr("Przywróć domyślne"); quiet: true; dense: true; font.pointSize: Theme.caption; onClicked: panel.trial.reset() }
+            }
+        }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
+        SButton {
+            objectName: "jump3DTrialJump"
+            text: qsTr("Oddaj skok próbny")
+            Layout.fillWidth: true; Layout.margins: Theme.dp(12)
+            primary: !panel.competition; dense: true; font.pointSize: Theme.body
+            implicitHeight: Math.max(Theme.dp(38),Theme.bodyMetrics.height+Theme.dp(12))
+            enabled: panel.jumpAllowed
+            onClicked: panel.jumpRequested()
+        }
+    }
+}
