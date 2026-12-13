@@ -42,9 +42,9 @@ CompetitionResults ResultsHistoryWidget::afterRound(const CompetitionResults &so
     }
     if(individual) {
         for(auto &result:out.getResultsReference()){double sum=0;for(const auto &jump:result.getJumpsReference())sum+=jump.getPoints();result.setPointsSum(sum);}
-        std::stable_sort(out.getResultsReference().begin(),out.getResultsReference().end(),[](const CompetitionSingleResult &a,const CompetitionSingleResult &b){return qRound64(a.getPointsSum()*10)>qRound64(b.getPointsSum()*10);});
-        int place=0; qint64 previous=0;
-        for(int i=0;i<out.getResultsReference().size();++i){auto &result=out.getResultsReference()[i];const auto points=qRound64(result.getPointsSum()*10);if(i==0 || points!=previous)place=i+1;result.setPosition(place);previous=points;}
+        std::stable_sort(out.getResultsReference().begin(),out.getResultsReference().end(),[](const CompetitionSingleResult &a,const CompetitionSingleResult &b){return a.getRankingPoints()!=b.getRankingPoints()?a.getRankingPoints()>b.getRankingPoints():a.latestJumpWasInvalid()<b.latestJumpWasInvalid();});
+        int place=0; const CompetitionSingleResult *previous=nullptr;
+        for(int i=0;i<out.getResultsReference().size();++i){auto &result=out.getResultsReference()[i];if(!previous || result.getRankingPoints()!=previous->getRankingPoints() || result.latestJumpWasInvalid()!=previous->latestJumpWasInvalid())place=i+1;result.setPosition(place);previous=&result;}
     }else out.sortInDescendingOrder();
     for(auto &result:out.getResultsReference()){
         for(auto &jump:result.getJumpsReference()){jump.setCompetition(competition);jump.setSingleResult(&result);}

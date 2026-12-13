@@ -326,6 +326,10 @@ bool CompetitionSingleResult::isTeamDisqualified() const {
     return type==TeamResult && std::any_of(jumps.cbegin(),jumps.cend(),[](const JumpData &jump){return jump.getDSQ();});
 }
 
+bool CompetitionSingleResult::latestJumpWasInvalid() const {
+    return !jumps.isEmpty() && (jumps.constLast().getDNS() || jumps.constLast().getDSQ());
+}
+
 int CompetitionSingleResult::getRankingRound() const {
     if(isTeamDisqualified())return -1;
     return competition && competition->getRulesPointer()->hasRoundPointAdjustments()?getScoringRound():0;
@@ -336,7 +340,8 @@ qint64 CompetitionSingleResult::getRankingPoints() const {
 }
 
 bool CompetitionSingleResult::hasSameRankAs(const CompetitionSingleResult &other) const {
-    return getRankingRound() == other.getRankingRound() && getRankingPoints() == other.getRankingPoints();
+    return getRankingRound() == other.getRankingRound() && getRankingPoints() == other.getRankingPoints()
+        && latestJumpWasInvalid() == other.latestJumpWasInvalid();
 }
 
 double CompetitionSingleResult::pointsForJumps(int jumpCount,int round) const {
