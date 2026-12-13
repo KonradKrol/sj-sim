@@ -263,7 +263,7 @@ void QuickRoster::mark(const QString &id,int modifiers){
     else if(modifiers&Qt::ControlModifier){if(m_marked.contains(id))m_marked.remove(id);else m_marked.insert(id);m_anchor=id;}
     else {m_marked={id};m_anchor=id;}refresh();
 }
-void QuickRoster::markAll(){m_marked.clear();for(const auto &row:m_current)if(matches(row,m_orderQuery))m_marked.insert(key(row));refresh();}
+void QuickRoster::markAll(){m_marked.clear();for(const auto &row:m_current)if(row && matches(row,m_orderQuery))m_marked.insert(key(row));refresh();}
 void QuickRoster::removeMarked(){sync();if(!membership())return;auto next=m_current;for(int i=next.size()-1;i>=0;--i)if(m_marked.contains(key(next[i])))next.removeAt(i);apply(next);}
 void QuickRoster::moveBefore(const QString &id,const QString &target,bool after){
     sync();auto *source=jumper(id),*destination=jumper(target);
