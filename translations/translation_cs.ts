@@ -5464,6 +5464,26 @@ Pro dodatečnou kompenzaci musí skokan dosáhnout 95 % bodu HS (%1 m).</transla
             <source>Wyrównany potencjał grup</source>
             <translation>Vyrovnaná síla skupin</translation>
         </message>
+        <message>
+            <source>Wyrównany rekord skoczni</source>
+            <translation>Vyrovnaný rekord můstku</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni</source>
+            <translation>Rekord můstku</translation>
+        </message>
+        <message>
+            <source>%1 (poprzedni %2)</source>
+            <translation>%1 (předchozí %2)</translation>
+        </message>
+        <message>
+            <source>Wyrównany rekord życiowy</source>
+            <translation>Vyrovnaný osobní rekord</translation>
+        </message>
+        <message>
+            <source>Rekord życiowy</source>
+            <translation>Osobní rekord</translation>
+        </message>
 </context>
     <context>
         <name>CompetitionQuickBridge</name>
@@ -18568,6 +18588,14 @@ Chyba: </translation>
             <source>Podgląd 3D potrzebuje certyfikatu FIS skoczni. Tej skoczni jeszcze go brakuje.</source>
             <translation>3D náhled potřebuje certifikát FIS můstku. Tento můstek jej zatím nemá.</translation>
         </message>
+        <message>
+            <source>Konkurs w 3D</source>
+            <translation>Závod ve 3D</translation>
+        </message>
+        <message>
+            <source>Prowadź konkurs w widoku 3D. Wyniki zapisują się jak zwykle.</source>
+            <translation>Veďte závod ve 3D pohledu. Výsledky se ukládají jako obvykle.</translation>
+        </message>
 </context>
     <context>
         <name>RaceLastJump</name>
@@ -28019,6 +28047,30 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Pokazuj wiatr i potrzebną odległość</source>
             <translation>Zobrazovat vítr a potřebnou délku</translation>
         </message>
+        <message>
+            <source>Ustawienia</source>
+            <translation>Nastavení</translation>
+        </message>
+        <message>
+            <source>Konkurs</source>
+            <translation>Závod</translation>
+        </message>
+        <message>
+            <source>Skocznia i pogoda</source>
+            <translation>Můstek a počasí</translation>
+        </message>
+        <message>
+            <source>Obraz</source>
+            <translation>Obraz</translation>
+        </message>
+        <message>
+            <source>Kształt skoczni pochodzi z certyfikatu FIS. Wyjątki: Vikersund HS225 i Akureyri HS300 odtworzono z plików skoczni do DSJ4, a Ironwood HS180 i Predazzo HS104 (K95) z danych archiwalnych i norm budowy skoczni.</source>
+            <translation>Tvar můstku pochází z certifikátu FIS. Výjimky: Vikersund HS225 a Akureyri HS300 byly vytvořeny podle souborů můstků pro DSJ4, Ironwood HS180 a Predazzo HS104 (K95) podle archivních údajů a norem pro stavbu můstků.</translation>
+        </message>
+        <message>
+            <source>Wzrost</source>
+            <translation>Výška</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28186,6 +28238,238 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Wiatr przed skokiem</source>
             <translation>Vítr před skokem</translation>
         </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Kvalifikace</translation>
+        </message>
+        <message>
+            <source>Seria %1 z %2</source>
+            <translation>Kolo %1 z %2</translation>
+        </message>
+        <message>
+            <source>koniec</source>
+            <translation>konec</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 z %2</translation>
+        </message>
+        <message>
+            <source>Automatyczne skoki, pogoda, pora dnia i jakość obrazu</source>
+            <translation>Automatické skoky, počasí, denní doba a kvalita obrazu</translation>
+        </message>
+        <message>
+            <source>Na rozbiegu</source>
+            <translation>Na nájezdu</translation>
+        </message>
+        <message>
+            <source>Kamera od belki do wyjścia z progu (Shift i cyfra)</source>
+            <translation>Kamera od lavice po odraz (Shift a číslice)</translation>
+        </message>
+        <message>
+            <source>Rozbieg 1</source>
+            <translation>Nájezd 1</translation>
+        </message>
+        <message>
+            <source>Spod belki, od połowy tuż przy progu</source>
+            <translation>Zpod lavice, od poloviny těsně u hrany</translation>
+        </message>
+        <message>
+            <source>Rozbieg 2</source>
+            <translation>Nájezd 2</translation>
+        </message>
+        <message>
+            <source>Zza progu: z daleka, coraz bliżej</source>
+            <translation>Zpoza hrany: zdálky, stále blíž</translation>
+        </message>
+        <message>
+            <source>Rozbieg 3</source>
+            <translation>Nájezd 3</translation>
+        </message>
+        <message>
+            <source>Jedzie obok skoczka</source>
+            <translation>Jede vedle skokana</translation>
+        </message>
+        <message>
+            <source>Wolna (zmienia pozycję)</source>
+            <translation>Volná (mění polohu)</translation>
+        </message>
+        <message>
+            <source>Jedzie ze skoczkiem. Obracasz ją i przesuwasz myszą.</source>
+            <translation>Jede se skokanem. Otáčíte a posouváte ji myší.</translation>
+        </message>
+        <message>
+            <source>Wolna (zmienia kąt)</source>
+            <translation>Volná (mění úhel)</translation>
+        </message>
+        <message>
+            <source>Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą.</source>
+            <translation>Stojí na zvoleném místě a otáčí se za skokanem. Místo nastavíte myší.</translation>
+        </message>
+        <message>
+            <source>Wolna (pół na pół)</source>
+            <translation>Volná (napůl)</translation>
+        </message>
+        <message>
+            <source>Trochę jedzie za skoczkiem, trochę się obraca. Ustawiasz ją myszą.</source>
+            <translation>Zčásti jede za skokanem, zčásti se otáčí. Nastavíte ji myší.</translation>
+        </message>
+        <message>
+            <source>Bez zmian</source>
+            <translation>Beze změny</translation>
+        </message>
+        <message>
+            <source>Kamera lotu także na rozbiegu</source>
+            <translation>Kamera letu i na nájezdu</translation>
+        </message>
+        <message>
+            <source>W locie</source>
+            <translation>V letu</translation>
+        </message>
+        <message>
+            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9)</source>
+            <translation>Kamera letu, doskoku a dojezdu (číslice 1–9)</translation>
+        </message>
+        <message>
+            <source>TV 1</source>
+            <translation>TV 1</translation>
+        </message>
+        <message>
+            <source>Z okolic wieży sędziowskiej</source>
+            <translation>Z okolí věže rozhodčích</translation>
+        </message>
+        <message>
+            <source>TV 2</source>
+            <translation>TV 2</translation>
+        </message>
+        <message>
+            <source>Z boku zeskoku, obraca się za skoczkiem</source>
+            <translation>Z boku doskočiště, otáčí se za skokanem</translation>
+        </message>
+        <message>
+            <source>TV 3</source>
+            <translation>TV 3</translation>
+        </message>
+        <message>
+            <source>Od strony wybiegu, przodem do skoczka</source>
+            <translation>Od dojezdu, čelem ke skokanovi</translation>
+        </message>
+        <message>
+            <source>Kolejne ujęcia z bliska</source>
+            <translation>Řada záběrů zblízka</translation>
+        </message>
+        <message>
+            <source>Leci tuż za plecami</source>
+            <translation>Letí těsně za zády</translation>
+        </message>
+        <message>
+            <source>To, co widzi skoczek</source>
+            <translation>To, co vidí skokan</translation>
+        </message>
+        <message>
+            <source>Leci ze skoczkiem. Obracasz ją i przesuwasz myszą.</source>
+            <translation>Letí se skokanem. Otáčíte a posouváte ji myší.</translation>
+        </message>
+        <message>
+            <source>Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą.</source>
+            <translation>Zčásti letí za skokanem, zčásti se otáčí. Nastavíte ji myší.</translation>
+        </message>
+        <message>
+            <source>Zapisz widok</source>
+            <translation>Uložit pohled</translation>
+        </message>
+        <message>
+            <source>Bez zapisania następny skok wróci do poprzedniego widoku (Ctrl+S).</source>
+            <translation>Bez uložení se další skok vrátí k předchozímu pohledu (Ctrl+S).</translation>
+        </message>
+        <message>
+            <source>Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.</source>
+            <translation>Pravé tlačítko myši: úhel. Ctrl a levé tlačítko: poloha. Kolečko: vzdálenost.</translation>
+        </message>
+        <message>
+            <source>Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni.</source>
+            <translation>Pravé tlačítko myši: úhel. Ctrl a levé tlačítko: poloha. Ctrl a kolečko: blíž k můstku nebo dál od něj.</translation>
+        </message>
+        <message>
+            <source>Wiatr na skoczni</source>
+            <translation>Vítr na můstku</translation>
+        </message>
+        <message>
+            <source>Wygrywa kwalifikacje</source>
+            <translation>Vyhrává kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Wygrywa konkurs</source>
+            <translation>Vyhrává závod</translation>
+        </message>
+        <message>
+            <source>Nowe prowadzenie</source>
+            <translation>Ujímá se vedení</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Konečné výsledky</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>Po %1. kole</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja</source>
+            <translation>Pořadí</translation>
+        </message>
+        <message>
+            <source>Skok za %1 s</source>
+            <translation>Skok za %1 s</translation>
+        </message>
+        <message>
+            <source>Pokaż lub ukryj klasyfikację (klawisz R)</source>
+            <translation>Zobrazit nebo skrýt pořadí (klávesa R)</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Pokračovat</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pauza</translation>
+        </message>
+        <message>
+            <source>Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)</source>
+            <translation>Zastavit obraz, například pro nastavení kamery (mezerník)</translation>
+        </message>
+        <message>
+            <source>Obejrzyj ostatni skok jeszcze raz (klawisz P)</source>
+            <translation>Přehrát poslední skok znovu (klávesa P)</translation>
+        </message>
+        <message>
+            <source>Wróć do konkursu</source>
+            <translation>Zpět k závodu</translation>
+        </message>
+        <message>
+            <source>Skok</source>
+            <translation>Skok</translation>
+        </message>
+        <message>
+            <source>Następny zawodnik</source>
+            <translation>Další závodník</translation>
+        </message>
+        <message>
+            <source>Spacja</source>
+            <translation>Mezerník</translation>
+        </message>
+        <message>
+            <source>Lista startowa: %1</source>
+            <translation>Startovní listina: %1</translation>
+        </message>
+        <message>
+            <source>Rozpocznij</source>
+            <translation>Začít</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
@@ -28219,6 +28503,198 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Do awansu</source>
             <translation>K postupu</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DContest</name>
+        <message>
+            <source>Oddawaj skoki automatycznie</source>
+            <translation>Skákat automaticky</translation>
+        </message>
+        <message>
+            <source>Przerwa między skokami</source>
+            <translation>Přestávka mezi skoky</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>Dobieraj belkę automatycznie</source>
+            <translation>Volit nájezdové okno automaticky</translation>
+        </message>
+        <message>
+            <source>Wiatr i opady w konkursie…</source>
+            <translation>Vítr a srážky v závodě…</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DSurroundings</name>
+        <message>
+            <source>Noc, reflektory</source>
+            <translation>Noc, reflektory</translation>
+        </message>
+        <message>
+            <source>Zmierzch</source>
+            <translation>Soumrak</translation>
+        </message>
+        <message>
+            <source>Przed zachodem słońca</source>
+            <translation>Před západem slunce</translation>
+        </message>
+        <message>
+            <source>Dzień</source>
+            <translation>Den</translation>
+        </message>
+        <message>
+            <source>Pora dnia</source>
+            <translation>Denní doba</translation>
+        </message>
+        <message>
+            <source>Pogoda</source>
+            <translation>Počasí</translation>
+        </message>
+        <message>
+            <source>Bez opadów</source>
+            <translation>Beze srážek</translation>
+        </message>
+        <message>
+            <source>Lekki śnieg</source>
+            <translation>Slabé sněžení</translation>
+        </message>
+        <message>
+            <source>Gęsty śnieg</source>
+            <translation>Husté sněžení</translation>
+        </message>
+        <message>
+            <source>Deszcz</source>
+            <translation>Déšť</translation>
+        </message>
+        <message>
+            <source>Mgła</source>
+            <translation>Mlha</translation>
+        </message>
+        <message>
+            <source>Pora roku i śnieg według daty konkursu</source>
+            <translation>Roční období a sníh podle data závodu</translation>
+        </message>
+        <message>
+            <source>Pora roku</source>
+            <translation>Roční období</translation>
+        </message>
+        <message>
+            <source>Zima</source>
+            <translation>Zima</translation>
+        </message>
+        <message>
+            <source>Wiosna</source>
+            <translation>Jaro</translation>
+        </message>
+        <message>
+            <source>Lato</source>
+            <translation>Léto</translation>
+        </message>
+        <message>
+            <source>Jesień</source>
+            <translation>Podzim</translation>
+        </message>
+        <message>
+            <source>Nawierzchnia skoczni</source>
+            <translation>Povrch můstku</translation>
+        </message>
+        <message>
+            <source>Śnieg</source>
+            <translation>Sníh</translation>
+        </message>
+        <message>
+            <source>Igelit</source>
+            <translation>Umělá hmota</translation>
+        </message>
+        <message>
+            <source>Śnieg dookoła skoczni</source>
+            <translation>Sníh kolem můstku</translation>
+        </message>
+        <message>
+            <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
+            <translation>Mění pouze obraz. Vítr a výsledky zůstávají stejné.</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DNext</name>
+        <message>
+            <source>Na belce</source>
+            <translation>Na lavici</translation>
+        </message>
+        <message>
+            <source>Numer startowy %1</source>
+            <translation>Startovní číslo %1</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Místo</translation>
+        </message>
+        <message>
+            <source>Punkty</source>
+            <translation>Body</translation>
+        </message>
+        <message>
+            <source>Poprzedni skok</source>
+            <translation>Předchozí skok</translation>
+        </message>
+        <message>
+            <source>Do lidera</source>
+            <translation>Na vedoucího</translation>
+        </message>
+        <message>
+            <source>Belka</source>
+            <translation>Nájezdové okno</translation>
+        </message>
+        <message>
+            <source>Niższa belka</source>
+            <translation>Nižší okno</translation>
+        </message>
+        <message>
+            <source>Wyższa belka</source>
+            <translation>Vyšší okno</translation>
+        </message>
+        <message>
+            <source>Dobierz</source>
+            <translation>Zvolit</translation>
+        </message>
+        <message>
+            <source>Dobierz belkę do warunków.</source>
+            <translation>Zvolit okno podle podmínek.</translation>
+        </message>
+        <message>
+            <source>Trener: belka −1</source>
+            <translation>Trenér: okno −1</translation>
+        </message>
+        <message>
+            <source>Obniż belkę o 1 na życzenie trenera</source>
+            <translation>Snížit okno o 1 na žádost trenéra</translation>
+        </message>
+        <message>
+            <source>Czekaj 30 s</source>
+            <translation>Počkat 30 s</translation>
+        </message>
+        <message>
+            <source>Zawodnik czeka na belce na lepszy wiatr.</source>
+            <translation>Závodník čeká na lavici na lepší vítr.</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DStandings</name>
+        <message>
+            <source>Para %1</source>
+            <translation>Dvojice %1</translation>
+        </message>
+        <message>
+            <source>Pierwsze wyniki pojawią się po pierwszym skoku.</source>
+            <translation>První výsledky se objeví po prvním skoku.</translation>
+        </message>
+        <message>
+            <source>Awans: %1 miejsc</source>
+            <translation>Postup: %1 míst</translation>
         </message>
 </context>
 </TS>
