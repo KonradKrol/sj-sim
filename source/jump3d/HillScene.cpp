@@ -236,11 +236,13 @@ void HillScene::buildMasts()
     };
     // Pairs of masts along the landing hill, aimed across and slightly down the slope.
     const float positions[]{.07f,.31f,.56f,.83f};
+    // The same number on a longer hill: taller and stronger.
+    const float longer=std::max(1.f,length/178.f),tall=21*longer,power=500*std::pow(longer,2.1f);
     for(float f:positions)for(float side:{-1.f,1.f}) {
         float x=f*length;
         if(side<0 && std::abs(x-float(c.d))<11)x=float(c.d)+(x<c.d?-13.f:13.f); // not in front of the judges
         const float z=side*(halfWidth(x)+11.5f),ahead=x+13;
-        mast(x,z,21,{ahead,float(hill.landingY(std::max(0.f,ahead))),side*-2.f},500,.84f,.50f,95);
+        mast(x,z,tall,{ahead,float(hill.landingY(std::max(0.f,ahead))),side*-2.f},power,.84f,.50f,95*longer);
     }
     // Outrun.
     for(float part:{.40f,.92f})for(float side:{-1.f,1.f}){const float x=float(hill.xU())+c.a*part;mast(x,side*(halfWidth(x)+9),19,{x-13,float(hill.yU()),side*-2.f},430,.80f,.40f,85);}

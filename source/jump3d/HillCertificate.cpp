@@ -77,13 +77,13 @@ void CertificateLibrary::read(const QString &folder)
 
 const HillCertificate *CertificateLibrary::find(const QString &hillName,double k,double hs) const
 {
-    const QString wanted=folded(hillName);
+    const QString wanted=folded(hillName);const HillCertificate *best=nullptr;
     for(const auto &c:m_certificates)for(const auto &match:c.matches) {
         const QString name=folded(match);
         // The same place can own several hills; the size decides which one it is.
-        if(!name.isEmpty() && wanted.startsWith(name) && std::abs(c.k-k)<=.04*c.k && std::abs(c.hs-hs)<=.05*c.hs)return &c;
+        if(!name.isEmpty() && wanted.startsWith(name) && std::abs(c.k-k)<=.04*c.k && std::abs(c.hs-hs)<=.05*c.hs && (!best || std::abs(c.hs-hs)<std::abs(best->hs-hs)))best=&c;
     }
-    return nullptr;
+    return best;
 }
 
 }
