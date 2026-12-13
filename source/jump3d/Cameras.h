@@ -29,7 +29,7 @@ private:
     bool m_started=false;
     int m_position=-1;
     double m_time=0;
-    QVector3D m_eye,m_target,m_up{0,1,0};
+    QVector3D m_eye,m_target,m_up{0,1,0},m_tower;
     float m_fieldOfView=30;
 };
 

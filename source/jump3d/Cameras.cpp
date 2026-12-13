@@ -18,7 +18,23 @@ View CameraDirector::overview(double seconds) const
     view.target=V(x*.40f,float(m_hill.landingY(x*.40f))+6,0);view.fieldOfView=50;return view;
 }
 
-void CameraDirector::setScene(const HillScene *scene,const HillGeometry &hill) {m_scene=scene;m_hill=hill;m_started=false;}
+void CameraDirector::setScene(const HillScene *scene,const HillGeometry &hill)
+{
+    m_scene=scene;m_hill=hill;m_started=false;
+    // The main camera of the transmission stands on a tower beside the landing area, opposite the
+    // judges and closer to the hill than the masts. It is as high as it takes to see the whole
+    // flight, from the table over the knoll to the landing, on any shape of a hill.
+    const float x=float(hill.xAt(hill.certificate().k))*.68f;m_tower=V(x,0,scene->halfWidth(x)+9);
+    const float base=clearance(m_tower)+5,last=float(hill.xAt(hill.certificate().hs));
+    const auto seesAll=[&] {
+        for(float at=-3;at<last;at+=4) {
+            const V aim(at,float(at<0?hill.inrun(hill.inrunLeftAt(at)).y():hill.landingY(at))+1.5f,0);const float far=(m_tower-aim).length();
+            for(float part=3;part<far-1;part+=2.5f){const V p=aim+(m_tower-aim)*(part/far);if(p.y()-clearance(p)<.35f)return false;}
+        }
+        return true;
+    };
+    float height=0;while(height<.4f*float(hill.certificate().k) && (m_tower.setY(base+height),!seesAll()))height+=1;
+}
 
 float CameraDirector::clearance(const V &at) const
 {
@@ -43,35 +59,23 @@ View CameraDirector::update(CameraKind kind,const JumpAnimation &animation,const
 
 CameraDirector::Shot CameraDirector::broadcast(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
 {
-    const V body=skier.pelvis*.7f+skier.head*.3f;const double land=animation.landing(),takeoff=animation.takeoff();
+    // Three positions like in a real transmission: the inrun, one long shot from a tower beside
+    // the landing area with the whole flight, and the outrun.
+    const V body=skier.pelvis*.7f+skier.head*.3f;const double land=animation.landing(),takeoff=animation.takeoff(),stop=animation.standstill();
     const float flight=ease(takeoff,land,frame.time);Shot shot;
-    const double handover=takeoff+std::clamp((land-takeoff)*.36,.9,2.2);
-    shot.position=frame.time<animation.departure()+1.5?0:frame.time<takeoff+.45?1:frame.time<handover?2:frame.time<land+2.6?3:4;
+    shot.position=frame.time<takeoff-.13?0:frame.time<std::min(land+2.4,stop-1.5)?1:2;
     switch(shot.position) {
-    case 0:shot.eye=frame.position+V(8.5f,1.6f,6.2f);shot.target=skier.pelvis+V(0,.1f,0);shot.size=3.7f;break;
-    case 1: {
-        // Beside the table: the jumper comes down the track, takes off and flies out of the picture.
-        const float x=9,z=m_scene->halfWidth(x)+11.5f;shot.eye=V(x,0,z);shot.eye.setY(std::max(clearance(shot.eye)+3.f,1.5f));
-        shot.target=body;shot.size=6.2f;break;
+    case 0: {
+        const float x=float(std::min(15.,.12*m_hill.certificate().k));shot.eye=V(x,0,m_scene->halfWidth(x)+2.f);shot.eye.setY(std::max(clearance(shot.eye)+3.f,4.5f));
+        shot.target=body;shot.size=7.5f;break;
     }
-    case 2: {
-        // From a platform opposite the judges and as high as their cabins, so that the knoll
-        // does not hide the jumper. Both towers stand closer to the hill than the masts.
-        const float x=float(m_hill.certificate().d)*.96f;
-        shot.eye=V(x,0,m_scene->halfWidth(x)+8.f);shot.eye.setY(std::max(clearance(shot.eye)+5.f,m_scene->towerCentre.y()+1.5f));
-        shot.target=body+V(0,-1.2f,0);shot.size=10.f;break;
-    }
-    case 3: {
-        // Further down and lower: the jumper comes out against the sky, flies past and lands.
-        const float x=float(m_hill.xAt(std::clamp(animation.script().distance,.62*animation.script().k,1.05*animation.script().k)))*.92f;
-        shot.eye=V(x,0,m_scene->halfWidth(x)+8.f);shot.eye.setY(clearance(shot.eye)+6.f);
-        shot.target=body+V(0,-1.1f*(1-ease(land,land+1.5,frame.time)),0); // leaves room for the snow below
-        shot.size=9.8f-2.f*flight;break;
-    }
+    case 1:
+        shot.eye=m_tower;shot.target=body+V(0,-1.6f*(1-flight)-.4f,0);
+        shot.size=12.5f-2.5f*flight+4.5f*ease(land+.3,land+2.4,frame.time);break;
     default: {
-        const V stop=animation.at(animation.standstill()).position;const float close=ease(animation.standstill()-2.4,animation.standstill()+.8,frame.time);
-        shot.eye=V(std::min(stop.x()+9.5f,float(m_hill.xEnd()-2.2)),0,stop.z()+2.6f);shot.eye.setY(clearance(shot.eye)+1.5f);
-        shot.size=10.f-5.4f*ease(land+2.6,animation.standstill()-1.8,frame.time)-.9f*close;shot.target=body+V(0,.55f*close,0);
+        const V rest=animation.at(stop).position;
+        shot.eye=V(std::min(rest.x()+14.f,float(m_hill.xEnd()-1.5)),0,rest.z()+3.6f);shot.eye.setY(clearance(shot.eye)+1.7f);
+        shot.size=10.f-4.8f*ease(land+2.4,stop+.6,frame.time);shot.target=body+V(0,.35f,0);
     }}
     return shot;
 }

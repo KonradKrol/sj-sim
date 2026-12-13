@@ -141,6 +141,7 @@ void HillScene::buildInrun()
     structures.box({-.35f,-drop*.5f-.03f,0},{.35f,0,0},{0,drop*.5f,0},{0,0,wide},{.12f,.18f,.30f,1,.5f});
     structures.quad({.012f,-1.75f,wide*.92f},{.012f,-1.75f,-wide*.92f},{.012f,-.42f,-wide*.92f},{.012f,-.42f,wide*.92f},textured(.5f,.10f),{0,0},{.75f,.125f});
     structures.box({-3.2f,.0f+std::sin(float(c.alpha)*.01745f)*3.2f-.62f,0},{3.2f,-3.2f*std::tan(float(c.alpha)*.01745f),0},{0,.10f,0},{0,0,wide},darkSteel);
+    structures.box({-3.2f,std::sin(float(c.alpha)*.01745f)*3.2f-.44f,0},{3.15f,-3.15f*std::tan(float(c.alpha)*.01745f),0},{0,.08f,0},{0,0,wide-.05f},snow);
     // Walkway with stairs on the left, railing and supports.
     const float stairs=-half-.75f;
     for(float left=2;left<top;left+=.48f) {
