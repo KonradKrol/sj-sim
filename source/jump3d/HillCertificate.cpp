@@ -1,4 +1,5 @@
 #include "HillCertificate.h"
+#include <algorithm>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -40,12 +41,12 @@ bool HillCertificate::fromJson(const QJsonObject &json,HillCertificate &result,Q
     c.e1=read("e1",10,250);c.es=read("es",0,80,false);c.e2=read("e2",5,250,false,c.e1-c.es);
     c.t=read("t",1,15);c.gamma=read("gamma",15,45);c.alpha=read("alpha",4,15);c.r1=read("r1",10,250);
     c.h=read("h",2,200);c.n=read("n",5,300);c.s=read("s",0,8);
-    c.l1=read("l1",0,80,false);c.l2=read("l2",0,80,false);
+    c.l1=read("l1",0,160,false);c.l2=read("l2",0,80,false);
     c.beta=read("beta",10,45);c.beta0=read("beta0",0,15,false,c.beta/6);
     c.betaP=read("betaP",10,45,false,c.beta);c.betaL=read("betaL",5,45,false,c.beta);
     c.rL=read("rL",0,1000,false);c.r2=read("r2",10,400);c.r2L=read("r2L",10,1000,false,c.r2);
     c.zU=read("zU",3,250,false);c.p=read("P",5,320,false,c.k-c.l1);
-    c.a=read("a",20,250,false,18.9+1.113*c.k-.00482*c.k*c.k);c.outrunSlope=read("delta",-15,15,false);
+    c.a=read("a",20,250,false,18.9+1.113*c.k-.00482*c.k*c.k);c.outrunSlope=read("delta",-25,15,false);c.outrunRadius=read("ru",20,600,false,c.r2);
     c.b1=read("b1",1,6,false,2.5);c.b2=read("b2",2,20,false,.068*c.k);c.bK=read("bK",4,60,false,.2*c.k);c.bU=read("bU",4,70,false,.22*c.k);
     c.d=read("d",2,300,false,.6*c.k);c.q=read("q",2,120,false,.2*c.k);c.v0=read("V0",8,40,false);
     if(!valid)return false;
@@ -60,6 +61,7 @@ CertificateLibrary::CertificateLibrary(const QString &folder)
 {
     if(!folder.isEmpty())read(folder); // a user's file wins over a built-in one with the same id
     read(QStringLiteral(":/jump3d/certificates"));
+    std::stable_sort(m_certificates.begin(),m_certificates.end(),[](const auto &a,const auto &b){const auto x=folded(a.place),y=folded(b.place);return x!=y?x<y:a.hs<b.hs;});
 }
 
 void CertificateLibrary::read(const QString &folder)
@@ -81,7 +83,7 @@ const HillCertificate *CertificateLibrary::find(const QString &hillName,double k
     for(const auto &c:m_certificates)for(const auto &match:c.matches) {
         const QString name=folded(match);
         // The same place can own several hills; the size decides which one it is.
-        if(!name.isEmpty() && wanted.startsWith(name) && std::abs(c.k-k)<=.04*c.k && std::abs(c.hs-hs)<=.05*c.hs && (!best || std::abs(c.hs-hs)<std::abs(best->hs-hs)))best=&c;
+        if(!name.isEmpty() && wanted.startsWith(name) && std::abs(c.k-k)<=.04*c.k && std::abs(c.hs-hs)<=.055*c.hs && (!best || std::abs(c.hs-hs)<std::abs(best->hs-hs)))best=&c;
     }
     return best;
 }

@@ -14,23 +14,21 @@ HillGeometry::HillGeometry(const HillCertificate &certificate):c(certificate)
     if(c.k<=0)return;
     const double beta=rad(c.beta),betaP=rad(c.betaP),betaL=rad(c.betaL),beta0=rad(c.beta0);
     // Landing area P-K-L.
+    const auto radius=[](double length,double turn){return std::abs(turn)<1e-4 || length<=0?0.:length/turn;};
+    m_upper={c.n,-c.h,beta,c.rL>0?c.rL:radius(c.l1,betaP-beta)};m_lower={c.n,-c.h,beta,c.rL>0?c.rL:radius(c.l2,beta-betaL)};
+    double atL=beta;
     if(c.rL>0) {
-        m_centreX=c.n+c.rL*std::sin(beta);m_centreY=-c.h+c.rL*std::cos(beta);
-        m_xp=m_centreX-c.rL*std::sin(betaP);m_yp=m_centreY-c.rL*std::cos(betaP);
         // L follows from l2 when it is given: it is more precise than the rounded angle. Some
         // certificates keep the l2 of the former, shorter hill size; the arc reaches the new one.
         const double arc=c.hs-c.k>c.l2+1.5?c.hs-c.k:c.l2;
-        const double atL=c.l2>0?beta-arc/c.rL:betaL;
-        m_xl=m_centreX-c.rL*std::sin(atL);m_yl=m_centreY-c.rL*std::cos(atL);
-    } else {
-        m_xp=c.n-c.l1*std::cos(beta);m_yp=-c.h+c.l1*std::sin(beta);
-        m_xl=c.n+c.l2*std::cos(beta);m_yl=-c.h-c.l2*std::sin(beta);
-    }
+        atL=c.l2>0?beta-arc/c.rL:betaL;
+    } else if(m_lower.radius!=0)atL=betaL;
+    m_xp=m_upper.radius!=0?m_upper.xAt(betaP):c.n-c.l1*std::cos(beta);m_yp=m_upper.yAt(m_xp);
+    m_xl=m_lower.radius!=0?m_lower.xAt(atL):c.n+c.l2*std::cos(beta);m_yl=m_lower.yAt(m_xl);
     // Knoll: cubic parabola with the given height and tangent at both ends.
     const double u=-m_yp-c.s-m_xp*std::tan(beta0),v=m_xp*(std::tan(betaP)-std::tan(beta0));
     m_knoll2=3*u-v;m_knoll3=v-2*u;
     // Transition L-U: parabola rotated by tau (equations 15-19).
-    const double atL=std::abs(std::atan(c.rL>0?(m_centreX-m_xl)/(m_centreY-m_yl):std::tan(beta)));
     double low=-1.2,high=pi/2-atL-.01;
     for(int i=0;i<80;++i) {
         const double middle=(low+high)/2;
@@ -71,6 +69,15 @@ HillGeometry::HillGeometry(const HillCertificate &certificate):c(certificate)
     m_track.append({end.left+straight,end.x-straight*std::cos(gamma),end.y+straight*std::sin(gamma),gamma});
 }
 
+double HillGeometry::Arc::yAt(double at) const
+{
+    if(radius==0)return y-(at-x)*std::tan(angle);
+    const double across=at-x-radius*std::sin(angle);
+    return y+radius*std::cos(angle)-std::copysign(std::sqrt(std::max(0.,radius*radius-across*across)),radius);
+}
+double HillGeometry::Arc::angleAt(double at) const {return radius==0?angle:std::asin(std::clamp((x+radius*std::sin(angle)-at)/radius,-1.,1.));}
+double HillGeometry::Arc::xAt(double slope) const {return x+radius*(std::sin(angle)-std::sin(slope));}
+
 double HillGeometry::transitionXi(double x) const
 {
     const double st=std::sin(m_tau),ct=std::cos(m_tau),dx=x-m_xl-m_c*m_a*m_a*st+m_a*ct;
@@ -82,23 +89,23 @@ double HillGeometry::landingY(double x) const
 {
     if(x<=0)return -c.s-x*std::tan(rad(c.beta0));
     if(x<m_xp){const double q=x/m_xp;return -c.s-x*std::tan(rad(c.beta0))-m_knoll2*q*q-m_knoll3*q*q*q;}
-    if(x<m_xl)return c.rL>0?m_centreY-std::sqrt(c.rL*c.rL-(x-m_centreX)*(x-m_centreX)):m_yp-(x-m_xp)*std::tan(rad(c.beta));
+    if(x<m_xl)return (x<c.n?m_upper:m_lower).yAt(x);
     if(x<m_xu){const double xi=transitionXi(x);return m_yl-m_c*std::cos(m_tau)*(m_a*m_a-xi*xi)-std::sin(m_tau)*(m_a-xi);}
     const double along=x-m_xu,rise=rad(-c.outrunSlope);
     if(rise<=0)return m_yu+along*std::tan(rise);
-    // A rising outrun starts with the same radius as the end of the transition.
-    const double bend=c.r2*std::sin(rise);
-    return along<bend?m_yu+c.r2-std::sqrt(c.r2*c.r2-along*along):m_yu+c.r2*(1-std::cos(rise))+(along-bend)*std::tan(rise);
+    // A rising outrun starts with the radius of the end of the transition unless it has its own.
+    const double r=c.outrunRadius,bend=r*std::sin(rise);
+    return along<bend?m_yu+r-std::sqrt(r*r-along*along):m_yu+r*(1-std::cos(rise))+(along-bend)*std::tan(rise);
 }
 
 double HillGeometry::landingAngle(double x) const
 {
     if(x<=0)return rad(c.beta0);
     if(x<m_xp){const double q=x/m_xp;return std::atan(std::tan(rad(c.beta0))+(2*m_knoll2*q+3*m_knoll3*q*q)/m_xp);}
-    if(x<m_xl)return c.rL>0?std::asin((m_centreX-x)/c.rL):rad(c.beta);
+    if(x<m_xl)return (x<c.n?m_upper:m_lower).angleAt(x);
     if(x<m_xu)return -m_tau-std::atan(2*m_c*transitionXi(x));
     if(c.outrunSlope>=0)return rad(c.outrunSlope);
-    return -std::min(rad(-c.outrunSlope),std::asin(std::min(1.0,(x-m_xu)/c.r2)));
+    return -std::min(rad(-c.outrunSlope),std::asin(std::min(1.0,(x-m_xu)/c.outrunRadius)));
 }
 
 double HillGeometry::landingCurvature(double x) const

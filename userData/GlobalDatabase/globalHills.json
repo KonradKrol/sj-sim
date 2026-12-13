@@ -2465,6 +2465,23 @@
             "points-for-k-point": "auto",
             "points-for-meter": "auto",
             "record": 142
+        },
+        {
+            "balance": 1,
+            "characteristics": [
+            ],
+            "country-code": "ISL",
+            "distance-multiplier": 1,
+            "hs-point": 300,
+            "id": "00000000-0000-0000-0000-000000000000",
+            "k-point": 300,
+            "name": "Akureyri",
+            "points-for-back-wind": "auto",
+            "points-for-front-wind": 16,
+            "points-for-gate": 9,
+            "points-for-k-point": "auto",
+            "points-for-meter": "auto",
+            "record": 291
         }
     ]
 }

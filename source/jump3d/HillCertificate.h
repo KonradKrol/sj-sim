@@ -18,7 +18,7 @@ struct HillCertificate {
     double h=0,n=0,s=0,l1=0,l2=0,a=0;
     double beta0=0,betaP=0,beta=0,betaL=0;
     double rL=0,r2L=0,r2=0; // rL=0: straight landing area (older hills)
-    double zU=0,p=0,outrunSlope=0;
+    double zU=0,p=0,outrunSlope=0,outrunRadius=0; // a rising outrun starts with this radius
     double b1=0,b2=0,bK=0,bU=0,d=0,q=0,v0=0;
 
     static bool fromJson(const QJsonObject &json,HillCertificate &certificate,QString &error);
