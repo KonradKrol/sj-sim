@@ -50,7 +50,7 @@ public:
     SimulationWeatherSetup *getWeatherSetup() const {return weatherSetup;}
     SimulationProfileDraft *getHillDraft() const {return hillDraft;}
     Hill configuredHill() const;
-    double currentPotential(Jumper *jumper);
+    double currentPotential(Jumper *jumper,bool scored=false);
     QVector<Jumper *> availableJumpers() const;
     bool startListLocked() const { return squadsLocked || individualStartListLocked; }
     bool teamSquadsLocked() const {return squadsLocked;}

@@ -390,9 +390,18 @@ void QuickRoster::tool(const QString &operation) {
         const auto strength=[&](Jumper *j) {
             if(!j)return 0.;
             const auto profile=j->getSimulationProfile();
-            return operation=="ovr"?(profile?double(profile->overall):0.):c->currentPotential(j);
+            return operation=="ovr"?(profile?double(profile->overall):0.):c->currentPotential(j,true);
         };
-        if(team)for(const auto &t:teamList){double value=0;for(auto *j:t.getJumpers())value+=strength(j);scores[teamKey(t)]=t.getJumpers().isEmpty()?0:value/t.getJumpers().size();}
+        if(team) {
+            const int lineupSize=c->seasonCompetition?c->seasonCompetition->getRules().getJumpersInTeamCount():c->competitionRulesEditor->getJumpersCountInTeam();
+            for(const auto &t:teamList){
+                const auto lineup=t.getJumpers();
+                const int starters=qMin(lineupSize,int(lineup.size()));
+                double value=0;
+                for(int i=0;i<starters;++i)value+=strength(lineup[i]);
+                scores[teamKey(t)]=lineupSize>0?value/lineupSize:0;
+            }
+        }
         else for(auto *j:next)scores[id(j)]=strength(j);
     }
     const bool ranked=!scores.isEmpty() || operation=="results" || operation=="classification" || operation=="copy-order";

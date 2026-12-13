@@ -1,4 +1,5 @@
 #include "../../simulation-v2/JumperPotential.h"
+#include "../../simulation-v2/FieldWindMeasurement.h"
 #include "../../competitions/StartListOrderSource.h"
 #include <algorithm>
 #include <QSettings>
@@ -1965,7 +1966,7 @@ void CompetitionConfigWindow::on_pushButton_byOtherComp_clicked()
     }
 }
 
-double CompetitionConfigWindow::currentPotential(Jumper *jumper) {
+double CompetitionConfigWindow::currentPotential(Jumper *jumper,bool scored) {
     if(!jumper)return 0;
     try {
     std::optional<SimulationV2::Seed> day;
@@ -1975,13 +1976,47 @@ double CompetitionConfigWindow::currentPotential(Jumper *jumper) {
         if(!property("dayFormSeed").isValid())setProperty("dayFormSeed",QVariant::fromValue<qulonglong>(QRandomGenerator::global()->generate64()));
         day=property("dayFormSeed").toULongLong();
     }
-    const auto type=seasonCompetition?seasonCompetition->getSerieType():CompetitionInfo::Competition;
+    const auto type=seasonCompetition?seasonCompetition->getSerieType()
+        :scored && checkBox_singleCompetitionQualifications && checkBox_singleCompetitionQualifications->isChecked()
+            ?CompetitionInfo::Qualifications:CompetitionInfo::Competition;
     const auto event=type==CompetitionInfo::Training?SimulationV2::EventKind::Training:type==CompetitionInfo::TrialRound?SimulationV2::EventKind::Trial:type==CompetitionInfo::Qualifications?SimulationV2::EventKind::Qualification:SimulationV2::EventKind::Competition;
     const auto hill=configuredHill();
     const auto snapshot=seasonCompetition && seasonCompetition->simulationBalance
         ? *seasonCompetition->simulationBalance : BalanceRuntime::gameCapture(hill.getKPoint());
-    return SimulationV2::jumperPotential(*jumper,hill,Playground::engineParameters(snapshot),
-        weatherSetup?weatherSetup->field().get():nullptr,ui->spinBox_startGate->value(),event,day);
+    const auto parameters=Playground::engineParameters(snapshot);
+    const auto weather=weatherSetup?weatherSetup->field():nullptr;
+    const int gate=getStartingGateFromInput();
+    const auto athlete=jumper->getSimulationProfile();
+    const auto venue=hill.getSimulationProfile();
+    if(!scored || !athlete || !venue)
+        return SimulationV2::jumperPotential(*jumper,hill,parameters,weather.get(),gate,event,day);
+
+    const auto rules=seasonCompetition?seasonCompetition->getRules():competitionRulesEditor->getCompetitionRulesFromWidgetInputs();
+    SimulationV2::JumpRequest request;
+    request.athlete=SimulationV2::athleteInput(*athlete);
+    if(day)request.athlete.form=AutoForm::dailyForm(request.athlete.form,*day,jumper->getIDStr());
+    request.hill=SimulationV2::hillInput(*venue);
+    request.event=event;
+    request.scoring.juryGate=request.scoring.referenceGate=gate;
+    request.scoring.judges=rules.getHasJudgesPoints();
+    request.scoring.windCompensation=rules.getHasWindCompensations();
+    request.scoring.gateCompensation=rules.getHasGateCompensations();
+    request.captureExposure=true;
+    struct CalmWeather final:SimulationV2::WeatherField {
+        SimulationV2::Wind wind(double,double) const override { return {}; }
+        double precipitation(double) const override { return 0.; }
+    } calm;
+    const auto &field=weather?*weather:static_cast<const SimulationV2::WeatherField &>(calm);
+    const SimulationV2::Engine engine(parameters);
+    const SimulationV2::FieldWindMeasurement measurement(hill.getKPoint(),rules,Playground::measurementParameters(snapshot));
+    // Common draws keep small skill differences from getting buried in sampling noise.
+    constexpr int samples=16;
+    double total=0;
+    for(int sample=0;sample<samples;++sample){
+        SimulationV2::SeededRandom random(SimulationV2::deriveSeed(0x534a53494dULL,sample));
+        total+=engine.simulate(request,random,field,measurement).score.total;
+    }
+    return total/samples;
     } catch(const std::exception &) {
         const auto profile=jumper->getSimulationProfile();return profile?profile->overall+(profile->form-50)*.3:0;
     }
