@@ -92,6 +92,7 @@ public:
     int getLiveStage() const { return liveStage; }
     bool automaticPlayback() const { return autoPlayback; }
     void setAutomaticPlayback(bool enabled);
+    int automaticSeconds() const; // until the next automatic jump, 0 when none is coming
     void scheduleAutomaticJump();
 
     // 3D preview: the jump is computed and saved exactly as usual, only the coverage waits
@@ -100,6 +101,13 @@ public:
     void jumpIn3D() { if(jump3DOpen)on_pushButton_jump_clicked(); }
     bool isJump3DOpen() const { return jump3DOpen; }
     void setJump3DCue(int cue);
+    // What the 3D view has to know about the athlete who jumps next.
+    struct Jump3DNext {Jumper *athlete=nullptr;int number=0,gate=1;double toBeat=-1,toAdvance=-1;};
+    Jump3DNext jump3DNext();
+    const Jumper *latestJumper() const { return lastJumper; }
+    const Team *latestTeam() const { return lastTeam; }
+    std::shared_ptr<const SimulationV2::WeatherField> raceWeather() const { return simulationWeather; }
+    double raceSeconds() const { return simulationSeconds; }
     SimulationV2::EngineParameters jump3DModel() const;
     std::shared_ptr<const SimulationV2::WeatherField> jump3DWeather() const { return jump3DField; }
 
@@ -110,6 +118,8 @@ signals:
     void liveStageChanged(int stage);
     void jump3DStarted(const JumpData &jump,double toBeat,double toAdvance,int number);
     void jump3DChanged();
+    // Records are announced on the picture of the 3D view instead of in a separate window.
+    void jump3DNotice(const QString &title,const QString &text);
 
 private:
     Ui::CompetitionManagerWindow *ui;
@@ -138,6 +148,10 @@ private:
     bool jump3DOpen=false;
     int jump3DCue=0;
     QHash<const Jumper *,int> startNumbers; // of the first round, worn until the end
+    int actualStartNumber();
+    const Jumper *lastJumper=nullptr; // who made the last jump
+    const Team *lastTeam=nullptr;
+    double jump3DLine(double distance) const;
     std::shared_ptr<const SimulationV2::WeatherField> jump3DField;
     QTimer *automaticJumpTimer=nullptr;
     void setLiveStage(int stage);

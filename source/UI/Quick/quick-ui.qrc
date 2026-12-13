@@ -178,12 +178,16 @@
 <file>Jump3DButton.qml</file>
 <file>Jump3DCard.qml</file>
 <file>Jump3DConditions.qml</file>
+<file>Jump3DContest.qml</file>
 <file>Jump3DChooser.qml</file>
 <file>Jump3DGlass.qml</file>
+<file>Jump3DNext.qml</file>
 <file>Jump3DPanel.qml</file>
 <file>Jump3DReading.qml</file>
 <file>Jump3DReveal.qml</file>
 <file>Jump3DSlider.qml</file>
+<file>Jump3DStandings.qml</file>
+<file>Jump3DSurroundings.qml</file>
 <file>Jump3DWindow.qml</file>
 <file>icons/tools/jump3d.svg</file>
 <file>RaceControls.qml</file>

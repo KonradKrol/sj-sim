@@ -3,8 +3,8 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import SjSim 1.0
 
-// Modal 3D preview. In a competition it performs the real jumps one after another;
-// opened from the main menu it offers trial jumps only.
+// Modal 3D view. In a competition it is the whole event: the athlete on the beam, the real jump,
+// the result, the standings and the next athlete. Opened from the main menu it offers trial jumps only.
 Popup {
     id: popup
     objectName: "jump3DWindow"
@@ -23,6 +23,18 @@ Popup {
     readonly property bool settled: !jumping && !trial.busy && (scene.finished || !scene.called || !scene.playing)
     // During a jump the controls leave the picture until the pointer moves.
     readonly property bool controlsShown: !scene.playing || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open
+    // Between two jumps: the result first, then the next athlete on the beam.
+    readonly property bool atBeam: competition && scene.waiting
+    // Every round begins with a look at the hill and its title.
+    readonly property bool opening: canJump && opened && !scene.called && !scene.waiting
+    property bool starting: false
+    property bool standingsClosed: false // the final table was put away by the viewer
+    readonly property bool tableTime: roundPause || complete
+    readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
+    readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
+    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying)
+    readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,nameNode ? nameNode.values.text : ""].join("|") : ""
+    readonly property var gateNode: competition ? ui.find("spinBox_actualGate") : null
     readonly property bool canJump: competition && settled && !complete && !roundPause && !!jumpControl && jumpControl.values.enabled
     parent: Overlay.overlay
     modal: true; focus: true
@@ -35,8 +47,24 @@ Popup {
     enter: PopupFade {}
     exit: PopupFade { leaving: true }
     function nextJump() {
-        if(!canJump)return
-        trialShown=false;trial.clear();ui.jumpIn3D()
+        if(!canJump || starting)return
+        trialShown=false;starting=true;ui.jumpIn3D()
+    }
+    // The next athlete takes a seat on the beam; a short dark moment separates the two pictures.
+    function showNext(cut) {
+        if(!canJump || scene.playing)return
+        if(cut || Theme.motion===0 || scene.waiting)seat()
+        else if(!curtain.running)curtain.start()
+    }
+    function beginRound() {
+        const first=Number(ui.context.athlete || 1)===1 && !(Number(ui.context.group || 1)>1)
+        if(first && scene.called)ui.openJump3D(scene) // back to the view of the whole hill
+        if(!first)showNext(true)
+    }
+    function seat() {notices.clear();ui.awaitJump3D()}
+    function toggleStandings() {
+        if(tableTime && settled && !scene.playing)standingsClosed=!standingsClosed
+        else scene.standingsShown=!scene.standingsShown
     }
     function trialJump() {
         if(jumping || scene.playing)return
@@ -46,14 +74,37 @@ Popup {
     onOpened: {
         if(competition) {
             ui.openJump3D(scene)
-            if(canJump)nextJump()
+            beginRound()
         } else trial.showHill(scene)
         scene.forceActiveFocus()
     }
     onAboutToHide: if(competition){ui.setLiveConfigurationOpen(false);ui.closeJump3D()}
-    // Choosing settings must not be interrupted by an automatic jump.
-    onPanelOpenChanged: if(competition && opened)ui.setLiveConfigurationOpen(panelOpen)
-    onJumpingChanged: if(jumping)trialShown=false
+    // Neither settings nor a replay may be interrupted by an automatic jump.
+    onBlockedChanged: ui.setLiveConfigurationOpen(blocked)
+    onJumpingChanged: if(jumping){starting=false;notices.clear()}
+    onNextKeyChanged: if(atBeam)seatAgain.restart()
+    onRoundPauseChanged: {standingsClosed=false;if(!roundPause && opened)Qt.callLater(popup.beginRound)}
+    ListModel { id: notices }
+    Connections {
+        target: ui
+        function onRaceNotice(title,text) {notices.append({title:title,text:text})}
+    }
+    Timer { id: seatAgain; interval: 60; onTriggered: if(popup.atBeam)popup.showNext(true) }
+    Timer { interval: 1500; running: popup.starting; onTriggered: popup.starting=false }
+    // The result stays on the picture for a moment, longer when there is something to celebrate.
+    Timer {
+        readonly property bool automatic: !!ui.context.automaticPlayback
+        interval: popup.opening ? 3600 : (automatic ? Math.max(900,Number(ui.context.liveWaitSeconds || 5)*550) : 4500)+(notices.count>0 && !automatic ? 2000 : 0)
+        running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready
+        onTriggered: popup.showNext(false)
+    }
+    SequentialAnimation {
+        id: curtain
+        NumberAnimation { target: dark; property: "opacity"; to: 1; duration: Theme.motion*1.2; easing.type: Easing.InQuad }
+        ScriptAction { script: popup.seat() }
+        PauseAnimation { duration: 70 }
+        NumberAnimation { target: dark; property: "opacity"; to: 0; duration: Theme.motion*2; easing.type: Easing.OutQuad }
+    }
     Overlay.modal: Rectangle { color: "#a0000810" }
     background: Rectangle { color: "#070d16" }
     contentItem: FocusScope {
@@ -71,7 +122,9 @@ Popup {
             else if(control)event.accepted=false
             else if(inrun>=0 && inrun<popup.inrunOrder.length)scene.inrunCamera=popup.inrunOrder[inrun]
             else if(digit>=0 && !shift)scene.camera=digit
+            else if(popup.competition && event.key===Qt.Key_R){if(!event.isAutoRepeat)popup.toggleStandings()}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
+            else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canJump){if(!event.isAutoRepeat){if(popup.atBeam)popup.nextJump();else popup.showNext(false)}}
             else if(event.key===Qt.Key_Plus || event.key===Qt.Key_Equal)scene.zoomBy(1)
             else if(event.key===Qt.Key_Minus)scene.zoomBy(-1)
             else if(event.key===Qt.Key_S)scene.mirrored=!scene.mirrored
@@ -81,7 +134,7 @@ Popup {
                 if(shift)scene.turnBy(across*5,up*4);else scene.moveBy(across*.05,up*.05)
             }
             else if(scene.freedom===Jump3DView.Turns && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
-            else if(event.key===Qt.Key_R && scene.hasJump && popup.settled)scene.replay()
+            else if((event.key===Qt.Key_P || event.key===Qt.Key_R) && scene.hasJump && popup.settled)scene.replay()
             else event.accepted=false
         }
         Jump3DView {
@@ -95,6 +148,7 @@ Popup {
             opacity: ready ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.motion*3 } }
         }
+        Rectangle { id: dark; anchors.fill: parent; color: "#060b12"; opacity: 0; visible: opacity>0 }
         Jump3DTrial { id: trial }
         // The wheel changes the distance of every camera, dragging turns or moves the free ones.
         MouseArea {
@@ -153,13 +207,19 @@ Popup {
                     anchors.fill: parent; anchors.leftMargin: Theme.dp(12); anchors.rightMargin: Theme.dp(12); spacing: Theme.dp(10)
                     Label { text: popup.competition ? (ui.context.hillName || "")+(ui.context.hillSize ? " HS"+Math.round(ui.context.hillSize) : "") : trial.hills[trial.values.hill] || ""; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; elide: Text.ElideRight; Layout.fillWidth: true; Layout.minimumWidth: 0 }
                     Rectangle {
-                        visible: !popup.small
+                        visible: !popup.small && !popup.competition
                         implicitWidth: tag.implicitWidth+Theme.dp(12); implicitHeight: tag.implicitHeight+Theme.dp(4); radius: Theme.dp(3); color: "transparent"; border.width: 1; border.color: Theme.signal
                         Label { id: tag; anchors.centerIn: parent; text: qsTr("Eksperyment"); color: Theme.signal; font.pointSize: Theme.caption-1; font.weight: Font.DemiBold }
                     }
+                    Label {
+                        objectName: "jump3DProgress"
+                        visible: popup.competition
+                        text: popup.phaseName+(popup.complete ? " · "+qsTr("koniec") : popup.small ? "" : " · "+qsTr("%1 z %2").arg(ui.context.athlete || 1).arg(ui.context.athleteCount || 1))
+                        color: Theme.headerMuted; font.pointSize: Theme.caption; font.weight: Font.Medium
+                    }
                 }
             }
-            Jump3DButton { id: settingsButton; objectName: "jump3DSettings"; opacity: cameras.opacity; visible: !popup.panelOpen && opacity>0; anchors.right: closeButton.left; anchors.rightMargin: Theme.dp(8); text: qsTr("Ustawienia"); hint: qsTr("Jakość obrazu, pora dnia, wiatr i skok próbny"); background: GlassBack { control: settingsButton } onClicked: popup.panelOpen=true }
+            Jump3DButton { id: settingsButton; objectName: "jump3DSettings"; opacity: cameras.opacity; visible: !popup.panelOpen && opacity>0; anchors.right: closeButton.left; anchors.rightMargin: Theme.dp(8); text: qsTr("Ustawienia"); hint: popup.competition ? qsTr("Automatyczne skoki, pogoda, pora dnia i jakość obrazu") : qsTr("Jakość obrazu, pora dnia, wiatr i skok próbny"); background: GlassBack { control: settingsButton } onClicked: popup.panelOpen=true }
             Jump3DButton { id: closeButton; objectName: "jump3DClose"; opacity: cameras.opacity; visible: opacity>0; anchors.right: parent.right; text: qsTr("Zamknij"); hint: popup.jumping ? qsTr("Wróć do konkursu. Wynik skoku jest już zapisany.") : ""; background: GlassBack { control: closeButton } onClicked: popup.close() }
 
             // One camera for the inrun, one for the rest of the jump: below the title on narrow
@@ -238,12 +298,12 @@ Popup {
             Jump3DConditions {
                 id: conditions
                 objectName: "jump3DConditions"
-                readonly property bool ahead: popup.competition && popup.canJump && !scene.playing
+                readonly property bool ahead: popup.atBeam
                 readonly property var known: scene.conditions
                 readonly property var beatNode: popup.competition ? ui.find("label_toBeatDistance") : null
                 readonly property var advanceNode: popup.competition ? ui.find("label_toAdvancementDistance") : null
                 function metres(value) {return value>0 ? Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)+" m" : ""}
-                title: ahead ? qsTr("Wiatr przed następnym skokiem") : qsTr("Wiatr przed skokiem")
+                title: ahead ? qsTr("Wiatr na skoczni") : qsTr("Wiatr przed skokiem")
                 sections: ahead ? ui.context.windPreview || [] : known.sections || []
                 forecast: Number((ahead ? ui.context.windValue : known.forecast) || 0)
                 toBeat: ahead ? (beatNode ? beatNode.values.text || "" : "") : metres(known.toBeat)
@@ -251,8 +311,8 @@ Popup {
                 travelled: !ahead && scene.playing && scene.phase===2 ? scene.distance : -1
                 width: Math.min(Theme.dp(popup.small ? 230 : 290),parent.width)
                 y: (cameras.fits ? titleBar.height : viewBar.y+viewBar.height)+Theme.dp(8)
-                readonly property real floor: card.shown ? card.y : actions.y
-                visible: scene.conditionsShown && scene.ready && scene.called && y+height+Theme.dp(8)<=floor
+                readonly property real floor: nextCard.shown ? nextCard.y : card.shown ? plates.y : actions.y
+                visible: !(popup.tableTime && popup.settled && !scene.playing) && scene.conditionsShown && scene.ready && scene.called && y+height+Theme.dp(8)<=floor
             }
 
             // Measurements while the athlete is moving.
@@ -270,7 +330,7 @@ Popup {
                     id: telemetryRow
                     anchors.centerIn: parent; spacing: Theme.dp(18)
                     Jump3DReading { caption: qsTr("Prędkość"); widest: "888,8"; unit: "km/h"; value: scene.speed; decimals: 1 }
-                    Jump3DReading { visible: scene.phase===2; caption: qsTr("Nad śniegiem"); widest: "88,8"; unit: "m"; value: scene.height; decimals: 1 }
+                    Jump3DReading { visible: scene.phase===2 && !popup.competition; caption: qsTr("Nad śniegiem"); widest: "88,8"; unit: "m"; value: scene.height; decimals: 1 }
                     Row {
                         spacing: Theme.dp(8)
                         Jump3DReading { caption: scene.headWind>=0 ? qsTr("Wiatr pod narty") : qsTr("Wiatr w plecy"); widest: "8,8"; captionWidest: qsTr("Wiatr pod narty"); unit: "m/s"; value: Math.abs(scene.headWind); decimals: 1; valueColor: scene.headWind>=0 ? "#d3f07e" : "#ff9a88" }
@@ -284,9 +344,70 @@ Popup {
                 width: Math.min(Theme.dp(400),parent.width)
                 trial: popup.trialShown
                 summary: popup.trialShown ? trial.summary : ui.jumpSummary
-                readonly property bool shown: scene.called && !!summary.name
+                readonly property bool shown: scene.called && !scene.waiting && !!summary.name
                 opacity: shown ? 1 : 0
                 visible: opacity>0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+            }
+
+            Item {
+                id: titleCard
+                objectName: "jump3DOpening"
+                readonly property bool shown: popup.opening && scene.ready
+                property real progress: shown ? 1 : 0
+                Behavior on progress { NumberAnimation { duration: Theme.motion*3; easing.type: Easing.OutCubic } }
+                anchors { left: parent.left; bottom: parent.bottom; leftMargin: Theme.dp(popup.small ? 4 : 18)-Theme.dp(24)*(1-progress); bottomMargin: popup.small ? actions.height+Theme.dp(16) : Theme.dp(18) }
+                width: Math.min(openingText.implicitWidth+Theme.dp(56),parent.width-(popup.small ? 0 : actions.width+Theme.dp(40))); height: openingText.implicitHeight+Theme.dp(32)
+                opacity: progress; visible: progress>0
+                Accessible.role: Accessible.StaticText; Accessible.name: openingName.text+". "+openingRound.text
+                Jump3DGlass { anchors.fill: parent }
+                Rectangle { width: Theme.dp(5); height: parent.height-Theme.dp(32); x: Theme.dp(16); anchors.verticalCenter: parent.verticalCenter; color: Theme.signal }
+                Column {
+                    id: openingText
+                    anchors { left: parent.left; right: parent.right; leftMargin: Theme.dp(34); rightMargin: Theme.dp(16); verticalCenter: parent.verticalCenter }
+                    Label { id: openingName; width: Math.min(implicitWidth,titleCard.parent.width-Theme.dp(60)); elide: Text.ElideRight; text: (ui.context.hillName || "")+(ui.context.hillSize ? " HS"+Math.round(ui.context.hillSize) : ""); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.title*1.5; font.weight: Theme.displayWeight; Accessible.ignored: true }
+                    Label { id: openingRound; text: popup.phaseName+" · "+qsTr("Lista startowa: %1").arg(ui.context.athleteCount || 0); color: Theme.headerMuted; font.pointSize: Theme.section; Accessible.ignored: true }
+                }
+            }
+            // Short news above the result: the lead and the records.
+            Column {
+                id: plates
+                objectName: "jump3DPlates"
+                readonly property bool leading: popup.competition && card.shown && !scene.playing && !popup.trialShown && Number(ui.context.liveStage || 0)%5===0
+                    && card.summary.positionNumber===1 && card.shows("points") && Number((ui.context.standings || {}).count || 0)>1
+                anchors { left: parent.left; bottom: card.top; bottomMargin: Theme.dp(8) }
+                width: card.width; spacing: Theme.dp(6)
+                visible: card.shown
+                Plate { shown: plates.leading; title: popup.complete ? (ui.context.qualifications ? qsTr("Wygrywa kwalifikacje") : qsTr("Wygrywa konkurs")) : qsTr("Nowe prowadzenie") }
+                Repeater {
+                    model: notices
+                    Plate { required property var model; shown: !scene.playing; title: model.title; note: model.text }
+                }
+            }
+            Jump3DNext {
+                id: nextCard
+                readonly property bool shown: popup.atBeam && !!athlete.name
+                anchors { left: parent.left; bottom: parent.bottom; bottomMargin: popup.small ? actions.height+Theme.dp(8) : 0 }
+                width: Math.min(Theme.dp(400),parent.width)
+                athlete: ui.context.next || ({})
+                gap: ui.context.currentGap ? Number(ui.context.currentGap).toLocaleString(Qt.locale(Theme.localeName),'f',1)+" "+qsTr("pkt") : ""
+                opacity: shown ? 1 : 0; visible: opacity>0; enabled: shown
+                Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+                onChanged: scene.forceActiveFocus()
+            }
+            Jump3DStandings {
+                id: board
+                readonly property real edge: (popup.small ? viewBar.y+viewBar.height : closeButton.height)+Theme.dp(10)
+                anchors.right: parent.right
+                y: edge
+                width: Math.min(Theme.dp(popup.small ? 240 : 300),parent.width*.46)
+                room: (telemetry.visible ? telemetry.y : actions.y)-edge-Theme.dp(10)
+                longest: closing ? 15 : 10
+                medals: popup.complete && closing
+                closing: popup.tableTime && !scene.playing
+                standings: ui.context.standings || ({})
+                title: popup.complete ? qsTr("Wyniki końcowe") : popup.roundPause && closing ? qsTr("Po %1. serii").arg(ui.context.round || 1) : qsTr("Klasyfikacja")
+                opacity: popup.standingsShown && scene.ready && !(empty && (scene.playing || popup.opening)) ? 1 : 0; visible: opacity>0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
             }
 
@@ -301,25 +422,34 @@ Popup {
                 Row {
                     id: actionRow
                     anchors.centerIn: parent; spacing: Theme.dp(8)
-                    Column {
-                        visible: popup.competition && popup.canJump && scene.called
-                        anchors.verticalCenter: parent.verticalCenter
-                        rightPadding: Theme.dp(6); leftPadding: Theme.dp(4)
-                        Label { text: qsTr("Na belce"); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
-                        Label { objectName: "jump3DNext"; text: popup.nameNode ? popup.nameNode.values.text : ""; color: Theme.snow; font.pointSize: Theme.body; font.weight: Font.DemiBold; elide: Text.ElideRight; width: Math.min(implicitWidth,Theme.dp(popup.small ? 120 : 220)) }
+                    Label {
+                        objectName: "jump3DCountdown"
+                        readonly property int remaining: Number(ui.context.automaticSeconds || 0)
+                        visible: popup.canJump && !!ui.context.automaticPlayback && remaining>0
+                        anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(4); rightPadding: Theme.dp(4)
+                        text: qsTr("Skok za %1 s").arg(remaining); color: Theme.snow; font.pointSize: Theme.body
                     }
-                    Label { visible: popup.complete && !scene.playing; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(6); rightPadding: Theme.dp(6); text: qsTr("Koniec konkursu"); color: Theme.snow; font.pointSize: Theme.body }
+                    Jump3DButton { objectName: "jump3DTable"; visible: popup.competition && !popup.small; text: qsTr("Klasyfikacja"); toggled: popup.standingsShown; hint: qsTr("Pokaż lub ukryj klasyfikację (klawisz R)"); onClicked: {popup.toggleStandings();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPause"; visible: scene.playing; text: scene.paused ? qsTr("Wznów") : qsTr("Pauza"); hint: qsTr("Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)"); onClicked: {scene.paused=!scene.paused;scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: scene.skipToResult() }
-                    Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: scene.replay() }
+                    Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz P)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: scene.replay() }
                     Jump3DButton {
                         objectName: "jump3DPrimary"
-                        visible: !scene.playing && !popup.complete && (popup.competition || !popup.panelOpen) // the panel has its own button
-                        readonly property bool round: popup.roundPause
-                        text: !popup.competition ? (trial.summary.name ? qsTr("Kolejny skok próbny") : qsTr("Oddaj skok próbny")) : round && popup.nextControl ? popup.nextControl.values.text : qsTr("Następny skok")
+                        visible: !scene.playing && (popup.competition || !popup.panelOpen) // the panel has its own button
+                        readonly property bool round: popup.roundPause && !popup.complete
+                        text: !popup.competition ? (trial.summary.name ? qsTr("Kolejny skok próbny") : qsTr("Oddaj skok próbny")) : popup.complete ? qsTr("Wróć do konkursu") : round && popup.nextControl ? popup.nextControl.values.text : popup.atBeam ? qsTr("Skok") : popup.opening ? qsTr("Rozpocznij") : qsTr("Następny zawodnik")
+                        hint: popup.canJump ? qsTr("Spacja") : ""
                         primary: true
-                        enabled: !popup.competition ? popup.settled : round ? popup.settled && !!popup.nextControl && popup.nextControl.values.enabled : popup.canJump
-                        onClicked: if(!popup.competition)popup.trialJump();else if(round)ui.activate(popup.nextControl.values.id);else popup.nextJump()
+                        leftPadding: Theme.dp(popup.atBeam ? 30 : 16); rightPadding: leftPadding
+                        enabled: !popup.competition ? popup.settled : popup.complete ? true : round ? popup.settled && !!popup.nextControl && popup.nextControl.values.enabled : popup.canJump && !popup.starting
+                        onClicked: {
+                            if(!popup.competition)popup.trialJump()
+                            else if(popup.complete)popup.close()
+                            else if(round)ui.activate(popup.nextControl.values.id)
+                            else if(popup.atBeam)popup.nextJump()
+                            else popup.showNext(false)
+                            scene.forceActiveFocus()
+                        }
                     }
                 }
             }
@@ -349,6 +479,20 @@ Popup {
         plain: true; font.pointSize: Theme.caption
         implicitHeight: Theme.captionMetrics.height+Theme.dp(12)
         Accessible.name: label
+    }
+    component Plate: Item {
+        id: plate
+        property bool shown: false
+        property string title
+        property string note
+        width: parent ? parent.width : 0
+        height: (plateTitle.implicitHeight+Theme.dp(12))*progress; visible: progress>0; clip: true
+        property real progress: shown ? 1 : 0
+        Behavior on progress { NumberAnimation { duration: Theme.motion*2.5; easing.type: Easing.OutCubic } }
+        Accessible.role: Accessible.StaticText; Accessible.name: title+(note.length ? ": "+note : "")
+        Rectangle { width: parent.width*plate.progress; height: parent.height; radius: Theme.dp(6); color: Theme.signal }
+        Label { id: plateTitle; x: Theme.dp(14); anchors.verticalCenter: parent.verticalCenter; text: plate.title; color: Theme.stadium; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; Accessible.ignored: true }
+        Label { anchors.left: plateTitle.right; anchors.leftMargin: Theme.dp(12); anchors.right: parent.right; anchors.rightMargin: Theme.dp(10); anchors.baseline: plateTitle.baseline; elide: Text.ElideRight; text: plate.note; color: Theme.stadium; font.pointSize: Theme.body; Accessible.ignored: true }
     }
     component GlassBack: Item {
         property var control
