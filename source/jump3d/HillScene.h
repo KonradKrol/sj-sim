@@ -1,0 +1,51 @@
+#pragma once
+#include "HillGeometry.h"
+#include "Mesh.h"
+#include <QImage>
+#include <QRectF>
+
+namespace Jump3D {
+
+struct FloodLight {
+    QVector3D position,direction,colour;
+    float range=90,cosInner=.8f,cosOuter=.5f;
+};
+struct TreeInstance {float x=0,y=0,z=0,scale=1,turn=0,lean=0,shade=1,kind=0;};
+struct FlagInstance {float x=0,y=0,z=0,size=1,hue=0,phase=0,distance=0,turn=0;};
+
+// Static world around one hill. Everything on the hill itself follows the certificate.
+class HillScene {
+public:
+    static constexpr int maximumLights=16;
+    explicit HillScene(const HillGeometry &hill);
+    float height(float x,float z) const; // natural snow, without the prepared landing hill
+    float centreHeight(float x) const;
+    float halfWidth(float x) const;
+
+    Mesh terrain,landing,structures;
+    Mesh trees[2]; // detailed and distant spruce
+    QVector<TreeInstance> nearTrees,farTrees;
+    QVector<FlagInstance> flags;
+    QVector<FloodLight> lights;
+    QVector3D towerCentre;
+    static constexpr int atlasSize=2048;
+    QImage atlas;        // signs, boards and lettering
+    QImage needles;      // spruce branch with alpha
+    // The Alps around the valley, once per preview: rg normal, b distance (0: sky), a forest.
+    static constexpr float panoramaLow=-.10f,panoramaHigh=.42f; // tangent of the elevation
+    QImage panorama;
+private:
+    void buildGround();
+    void buildInrun();
+    void buildTower();
+    void buildMasts();
+    void buildBoards();
+    void buildTrees();
+    void paintAtlas();
+    void paintNeedles();
+    void paintPanorama();
+    QRectF signArea(int distance) const;
+    const HillGeometry hill;
+};
+
+}

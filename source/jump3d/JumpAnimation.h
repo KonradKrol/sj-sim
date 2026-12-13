@@ -1,0 +1,99 @@
+#pragma once
+#include "HillGeometry.h"
+#include "SkierPose.h"
+#include <QVector>
+#include <QVector3D>
+#include <functional>
+
+namespace Jump3D {
+
+struct WindSample {double head=0,cross=0;}; // m/s; head>0 blows against the jumper, cross>0 comes from the left
+using WindFunction=std::function<WindSample(double distance,double seconds)>;
+
+// Flight character of an athlete. Values are 0..1 and .5 is an average jumper
+// unless stated otherwise. These become athlete attributes later; today everyone gets the defaults.
+struct FlightStyle {
+    double skiSpread=.5;    // how far apart the skis are
+    double parallelSkis=.65;// 0: V with the tails together, 1: H with parallel skis
+    double wobble=.5;       // unsteadiness in the air
+    double forwardLean=.5;  // how flat the body lies over the skis
+    double asymmetry=0;     // -1 .. 1: pushes off and drifts to the left .. to the right
+    bool rightFootFirst=false; // the foot in front in a telemark
+    double flightHeight=.5; // 0: as low as the snow allows, 1: high start that sinks with distance
+};
+
+enum class Landing {Telemark,TwoFeet,Support,Fall};
+
+// Everything the presentation needs to know about a jump that is already decided.
+struct JumpScript {
+    double distance=0;   // official distance; the animation lands exactly here
+    double k=120,hs=134;
+    // Points lost for style: the marks compared with a faultless jump of the same length and
+    // the same kind of landing. Short jumps get low marks without being unsteady.
+    double deduction=.3;
+    Landing landing=Landing::Telemark;
+    int gate=1;
+    WindFunction wind;   // continuous field of the simulation engine
+    double startSeconds=0,secondsPerK=4;
+    quint64 seed=1;
+    FlightStyle style;
+};
+
+enum class Phase {Waiting,Inrun,Flight,Landed,Finished};
+
+struct Frame {
+    double time=0;
+    Phase phase=Phase::Waiting;
+    QVector3D position;     // middle between the bindings
+    float pathAngle=0;      // direction of travel below the horizontal, radians
+    float groundAngle=0;
+    double speed=0,height=0,distance=0; // m/s, metres above the snow, competition metres
+    WindSample wind;        // felt by the jumper at this moment
+    double turbulence=0;    // 0..1, quick changes of wind
+    Pose pose;
+    float spray=0;          // snow thrown up by the skis
+};
+
+class JumpAnimation {
+public:
+    JumpAnimation()=default;
+    JumpAnimation(const JumpScript &script,const HillGeometry &hill);
+    Frame at(double time) const;
+    // Wind over the whole hill at an animation time, from the same field the engine used.
+    WindSample windAt(double distance,double time) const;
+    double fieldSeconds(double time) const;
+
+    double departure() const {return m_departure;} // leaves the beam
+    double takeoff() const {return m_takeoff;}
+    double landing() const {return m_landing;}
+    double standstill() const {return m_stop;}
+    double duration() const {return m_stop+3;}
+    double takeoffSpeed() const {return m_takeoffSpeed;}
+    double maximumHeight() const {return m_maximumHeight;}
+    double middleHeight() const {return m_middleHeight;} // average of the middle part of the flight
+    // How far the physics missed the target before the final correction, metres.
+    double residual() const {return m_residual;}
+    const JumpScript &script() const {return m_script;}
+private:
+    struct Sample {
+        float x=0,y=0,z=0,angle=0,slope=0,speed=0,height=0,distance=0,head=0,cross=0,turbulence=0;
+        // Reactions of the body, radians: results of damped springs driven by wind and imperfections.
+        float pitch=0,roll=0,yaw=0,skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,spread=0,squat=0;
+    };
+    // What goes wrong on the snow, 0..1 each. Low marks always have a visible reason.
+    struct Flaws {double sway=0,squat=0,backwards=0,late=0,apart=0,side=1;};
+    void buildInrun(const HillGeometry &hill);
+    void buildFlight(const HillGeometry &hill);
+    void buildReactions();
+    void buildOutrun(const HillGeometry &hill);
+    Sample sample(double time) const;
+    Pose poseAt(double time,const Sample &sample) const;
+    JumpScript m_script;
+    HillCertificate m_certificate;
+    QVector<Sample> m_samples;
+    double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
+    double m_quality=.7,m_loft=0,m_middleHeight=0; // loft -1..1: pressed low flight .. high floating one
+    Flaws m_flaws;
+};
+
+}

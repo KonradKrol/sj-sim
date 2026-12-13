@@ -1,0 +1,58 @@
+#define MAX_LIGHTS 16
+#define PI 3.14159265
+layout(std140) uniform Frame {
+    mat4 viewProjection;
+    mat4 previousViewProjection;
+    mat4 inverseViewProjection;
+    vec4 camera;            // xyz, seconds
+    vec4 lightPosition[MAX_LIGHTS];  // xyz, range
+    vec4 lightDirection[MAX_LIGHTS]; // xyz, cosine of the outer edge
+    vec4 lightColour[MAX_LIGHTS];    // rgb, cosine of the inner edge
+    mat4 lightMatrix[MAX_LIGHTS];
+    mat4 skierMatrix[4];
+    vec4 skierLight;        // lights that cast the jumper's shadows
+    vec4 skier;             // xyz of the jumper, radius of the shadow
+    vec4 occluder[6];       // spheres standing in for the body, for contact shadows
+    vec4 wind[32];          // world wind along the hill, w: strength
+    vec4 windGrid;          // first x, 1/step, gustiness, number of lights
+    vec4 marks;             // K, HS, P and distance to beat (<0: none)
+    vec4 hill;              // half width at 0, at K, at U; x of K
+    vec4 hillEnds;          // x of U, x of the end, drift phase, distance to advance (<0: none)
+    mat4 sunMatrix;
+    vec4 sunDirection;      // towards the sun, w: 1 when it casts shadows
+    vec4 sunColour;         // w: power of the floodlights 0..1
+    vec4 skyZenith;         // w: stars
+    vec4 skyHorizon;        // w: clouds
+    vec4 skyGlow;           // w: shape of the gradient
+    vec4 ambientAbove;      // w: light of the hill floodlights thrown upwards
+    vec4 ambientBelow;      // w: haze in the beams
+    vec4 track;             // first x, 1/step, half spacing, last x (tracks of the skis)
+    vec4 trackSide[4];
+};
+uniform sampler2D noiseMap;
+#define time camera.w
+
+vec3 skyColour(vec3 d) {
+    float up=clamp(d.y,0.,1.);
+    vec3 sky=mix(skyHorizon.rgb,skyZenith.rgb,pow(up,skyGlow.w));
+    // Light around the sun, or the last light behind the valley.
+    vec3 flat_=normalize(vec3(d.x,0.,d.z)+1e-5),sunFlat=normalize(vec3(sunDirection.x,0.,sunDirection.z));
+    float towards=max(0.,dot(flat_,sunFlat));
+    sky+=skyGlow.rgb*pow(towards,3.)*exp(-up*7.);
+    float near_=max(0.,dot(d,sunDirection.xyz));
+    sky+=sunColour.rgb*(pow(near_,24.)*.035+pow(near_,240.)*.16);
+    return sky;
+}
+vec4 windAt(float x) {
+    float p=clamp((x-windGrid.x)*windGrid.y,0.,30.999);int i=int(p);
+    return mix(wind[i],wind[i+1],p-float(i));
+}
+float halfWidthAt(float x) {
+    return x<0.?hill.x:x<hill.w?mix(hill.x,hill.y,x/hill.w):mix(hill.y,hill.z,clamp((x-hill.w)/(hillEnds.x-hill.w),0.,1.));
+}
+// How close a point is to the brightly lit snow of the hill, 0..1.
+float nearHill(vec3 p) {
+    float side=max(0.,abs(p.z)-halfWidthAt(p.x)-2.);
+    float along=max(max(0.,-p.x-95.),p.x-hillEnds.y-8.);
+    return exp(-side*.062-along*.05);
+}

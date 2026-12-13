@@ -1,0 +1,52 @@
+#pragma once
+#include <QMatrix4x4>
+#include <QVector3D>
+#include <array>
+
+namespace Jump3D {
+
+// Angles in degrees, lengths in metres. Body angles are measured in the side
+// plane from the forward direction of the skis: 0 lies along the skis, 90 is upright.
+struct Pose {
+    float skiPitch=0;    // above the horizontal
+    float heading=0;     // turn of the whole skier, positive to the right
+    float bodyPitch=0,bodyRoll=0; // reactions added to the whole body
+    float vHalf=0;       // half of the V opening
+    float skiEdge=0;     // both skis rolled outwards
+    float spacing=.16f;  // half distance between the bindings
+    float stagger=0;     // left ski ahead (+)
+    float heel=0,heelBack=0; // boot lifted from the ski; extra for the rear foot
+    float lean=90,extension=.95f; // ankle-hip direction and leg extension 0..1
+    float torso=90,curve=0,head=0;
+    float armSwing=0,armOut=10,elbow=5; // swing 0: along the torso towards the hips, 90: forward, 180: overhead
+    float lift=0;        // feet raised from the snow (falls)
+    // Asymmetries.
+    float skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,armSplit=0;
+
+    static constexpr int count=26;
+};
+static_assert(sizeof(Pose)==Pose::count*sizeof(float),"Pose must stay a plain list of floats");
+Pose mix(const Pose &a,const Pose &b,float f);
+
+namespace Bone {
+enum {Pelvis,Lumbar,Chest,Head,ArmL,ForearmL,HandL,ArmR,ForearmR,HandR,ThighL,ShinL,BootL,ThighR,ShinR,BootR,SkiL,SkiR,
+    // Half-way rotations that keep the volume of strongly bent joints.
+    HipL,KneeL,ElbowL,HipR,KneeR,ElbowR,Count};
+}
+
+// Standing rest position of the model: facing +x, y up, z to the skier's right.
+struct Skeleton {
+    static constexpr float thigh=.445f,shin=.43f,ankle=.12f,hipWidth=.095f;
+    static constexpr float upperArm=.29f,forearm=.265f,shoulderWidth=.185f;
+    static QVector3D joint(int bone);
+    static QVector3D armDirection(int side); // rest direction of an arm, side -1 left, +1 right
+    static constexpr float skiLength=2.42f,skiTip=1.37f; // the binding sits a little behind the middle
+};
+
+struct SkierTransforms {
+    std::array<QMatrix4x4,Bone::Count> bones; // rest position -> world
+    QVector3D head,gaze,up,chest,pelvis;
+};
+SkierTransforms solvePose(const Pose &pose,const QVector3D &feet);
+
+}

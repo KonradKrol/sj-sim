@@ -1,0 +1,448 @@
+#include "HillScene.h"
+#include <QFont>
+#include <QPainter>
+#include <QPainterPath>
+#include <algorithm>
+#include <cmath>
+#include <random>
+
+namespace Jump3D {
+namespace {
+using V=QVector3D;
+float ease(float a,float b,float x) {x=std::clamp((x-a)/(b-a),0.f,1.f);return x*x*(3-2*x);}
+float hash(int x,int y) {quint32 h=quint32(x)*374761393u+quint32(y)*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&0xffffff)/float(0xffffff);}
+float noise(float x,float y)
+{
+    const int ix=int(std::floor(x)),iy=int(std::floor(y));const float fx=ease(0,1,x-ix),fy=ease(0,1,y-iy);
+    const float a=hash(ix,iy)+(hash(ix+1,iy)-hash(ix,iy))*fx,b=hash(ix,iy+1)+(hash(ix+1,iy+1)-hash(ix,iy+1))*fx;
+    return (a+(b-a)*fy)*2-1;
+}
+float fractal(float x,float y) {return noise(x,y)*.55f+noise(x*2.1f+7,y*2.1f+3)*.28f+noise(x*4.3f,y*4.3f+11)*.14f;}
+const Surface concrete{.46f,.48f,.52f,1,.85f},steel{.40f,.44f,.50f,1,.42f,.75f},darkSteel{.10f,.12f,.16f,1,.5f,.5f},timber{.36f,.22f,.12f,1,.75f},
+    snow{.90f,.94f,1.f,1,.75f},ice{.62f,.76f,.88f,1,.12f},lamp{1,.97f,.90f,1,.4f,0,1},strip{.70f,.90f,1.f,1,.4f,0,.30f},warm{1.f,.70f,.36f,1,.3f,0,.16f},glass{.05f,.07f,.10f,1,.08f,.2f};
+Surface textured(float roughness=.5f,float glow=0) {return {1,1,1,1,roughness,0,glow,1};}
+}
+
+HillScene::HillScene(const HillGeometry &geometry):hill(geometry)
+{
+    paintAtlas();paintNeedles();paintPanorama();
+    buildGround();buildInrun();buildTower();buildMasts();buildBoards();buildTrees();
+}
+
+float HillScene::halfWidth(float x) const
+{
+    if(x<0)return float(hill.certificate().b2)*.5f;
+    return float(hill.widthAt(x))*.5f;
+}
+
+float HillScene::centreHeight(float x) const
+{
+    const auto &c=hill.certificate();
+    if(x>=0) {
+        const float end=float(hill.xEnd()),y=float(hill.landingY(std::min(x,end)));
+        const float beyond=std::max(0.f,x-end-30);
+        return y+std::min(beyond*beyond/420,beyond*.30f);
+    }
+    const auto top=hill.start();const float back=-x,xs=float(-top.x())+6;
+    const auto clearance=[&](float b){return float(c.s)+4.2f*ease(0,34,b)-3.4f*ease(52,92,b);};
+    if(back<xs)return float(hill.inrun(hill.inrunLeftAt(x)).y())-clearance(back);
+    const float beyond=back-xs;
+    return float(hill.inrun(hill.inrunLeftAt(-xs)).y())-clearance(xs)+beyond*.50f-beyond*beyond*.0011f*(beyond<200?1:0);
+}
+
+float HillScene::height(float x,float z) const
+{
+    const float half=halfWidth(x)+(x<0?1.5f:2.4f),away=std::max(0.f,std::abs(z)-half);
+    float y=centreHeight(x);
+    // Bank of shovelled snow beside the hill, then a forest bowl that rises to both sides.
+    y+=.55f*std::exp(-std::pow((away-2.2f)/1.2f,2))*ease(0,12,x)*(1-ease(float(hill.xEnd()),float(hill.xEnd())+25,x));
+    const float side=z>0?1.f:.55f,flat=z>0?7.f:(x>20 && x<130?17.f:9.f);
+    const float run=std::max(0.f,away-flat);
+    y+=side*(run*.34f*ease(0,40,run)-run*run*.00055f*(run<300?1:0));
+    const float rough=ease(2,34,away);
+    y+=rough*(fractal(x*.021f,z*.021f)*6.5f+fractal(x*.11f,z*.11f)*.8f);
+    y+=ease(1,6,away)*fractal(x*.55f,z*.55f)*.16f;
+    return y;
+}
+
+void HillScene::buildGround()
+{
+    const float x0=-230,x1=float(hill.xEnd())+230;
+    QVector<float> xs,zs;
+    for(float x=x0;x<x1;x+=(x>-110 && x<hill.xEnd()+25)?1.8f:5.f)xs.append(x);
+    float z=0;while(z<250){zs.append(z);z+=z<26?1.f:z<60?1.9f:z<120?4.2f:9.f;}
+    QVector<float> full;for(int i=int(zs.size())-1;i>0;--i)full.append(-zs[i]);full+=zs;
+    const auto ground=[&](float x,float z) {
+        float y=height(x,z);
+        // The prepared hill is a separate, finer mesh lying on top.
+        if(x>=0 && x<hill.xEnd()+2 && std::abs(z)<halfWidth(x)+.4f)y-=.55f;
+        return y;
+    };
+    for(float x:xs)for(float z:full) {
+        const float e=.6f;
+        const V n(-(height(x+e,z)-height(x-e,z))/(2*e),1,-(height(x,z+e)-height(x,z-e))/(2*e));
+        const float away=std::max(0.f,std::abs(z)-halfWidth(x));
+        Surface s{1,1,1,1,0,0,0,0};s.occlusion=1-.35f*ease(14,40,away); // darker under the forest
+        terrain.add({x,ground(x,z),z},n.normalized(),{x,z},s);
+    }
+    const int rows=int(full.size());
+    for(int i=0;i+1<xs.size();++i)for(int j=0;j+1<rows;++j) {
+        const quint32 a=quint32(i*rows+j),b=a+1,c=a+quint32(rows),d=c+1;
+        terrain.triangle(a,b,d);terrain.triangle(a,d,c);
+    }
+    // Landing hill: uv = competition distance and metres from the axis.
+    constexpr int across=40;
+    QVector<float> along;
+    for(float x=0;x<hill.xU()+6;x+=.6f)along.append(x);
+    for(float x=float(hill.xU())+6;x<=hill.xEnd()+3;x+=1.6f)along.append(x);
+    for(float x:along) {
+        const float half=halfWidth(x)+.9f,y=float(hill.landingY(x)),angle=float(hill.landingAngle(x));
+        for(int j=0;j<=across;++j) {
+            const float side=(j*2.f/across-1)*half,edge=std::max(0.f,std::abs(side)-half+.8f);
+            Surface s{1,1,1,1,0,0,0,1};
+            landing.add({x,y-edge*edge*.25f,side},{std::sin(angle),std::cos(angle),0},{float(hill.distanceAt(std::max(x,1e-3f))),side},s);
+        }
+    }
+    for(int i=0;i+1<along.size();++i)for(int j=0;j<across;++j) {
+        const quint32 a=quint32(i*(across+1)+j),b=a+1,c=a+across+1,d=c+1;
+        landing.triangle(a,b,d);landing.triangle(a,d,c);
+    }
+}
+
+void HillScene::buildInrun()
+{
+    const auto &c=hill.certificate();
+    const float half=float(c.b1)*.5f,top=float(c.e1)+7;
+    const auto at=[&](float left,float up,float z){const auto p=hill.inrun(left);const float a=float(hill.inrunAngle(left));return V(float(p.x())+std::sin(a)*up,float(p.y())+std::cos(a)*up,z);};
+    // Track cross-section swept along the profile. Skis run at y=0 on two ice grooves.
+    struct Strip {float z0,y0,z1,y1;const Surface *surface;};
+    const float g=.165f,w=.068f;
+    const Surface bed{.80f,.88f,.96f,1,.6f},wall{.15f,.22f,.36f,1,.45f},rail{.75f,.80f,.86f,1,.35f,.6f};
+    const Strip strips[]{
+        {-half,.10f,-g-w-.03f,.035f,&bed},{-g-w-.03f,.035f,-g-w,0,&ice},{-g-w,0,-g+w,0,&ice},{-g+w,0,-g+w+.03f,.035f,&ice},
+        {-g+w+.03f,.035f,g-w-.03f,.035f,&bed},{g-w-.03f,.035f,g-w,0,&ice},{g-w,0,g+w,0,&ice},{g+w,0,g+w+.03f,.035f,&ice},{g+w+.03f,.035f,half,.10f,&bed},
+        {half,.10f,half,.32f,&wall},{half,.32f,half+.10f,.32f,&rail},{half+.10f,.32f,half+.10f,-.55f,&wall},
+        {-half-.10f,-.55f,-half-.10f,.32f,&wall},{-half-.10f,.32f,-half,.32f,&rail},{-half,.32f,-half,.10f,&wall},
+        {half+.10f,-.55f,-half-.10f,-.55f,&darkSteel},
+        {half+.005f,.326f,half+.045f,.326f,&strip},{-half-.045f,.326f,-half-.005f,.326f,&strip}};
+    constexpr float piece=.9f;const int count=int(top/piece);
+    for(const auto &s:strips) {
+        const quint32 first=quint32(structures.vertices.size());
+        for(int i=0;i<=count;++i) {
+            const float left=i*piece,a=float(hill.inrunAngle(left));
+            const V along(-std::cos(a),std::sin(a),0),edge=at(left,s.y1,s.z1)-at(left,s.y0,s.z0),n=V::crossProduct(along,edge).normalized()*-1;
+            const V normal=n;
+            structures.add(at(left,s.y0,s.z0),normal,{left,s.z0},*s.surface);structures.add(at(left,s.y1,s.z1),normal,{left,s.z1},*s.surface);
+        }
+        for(quint32 i=0;i<quint32(count);++i){const quint32 k=first+i*2;structures.triangle(k,k+1,k+3);structures.triangle(k,k+3,k+2);}
+    }
+    // Table front with the name of the place.
+    const float wide=float(c.b2)*.5f,drop=float(c.s)+.6f;
+    structures.box({-.35f,-drop*.5f-.03f,0},{.35f,0,0},{0,drop*.5f,0},{0,0,wide},{.12f,.18f,.30f,1,.5f});
+    structures.quad({.012f,-1.75f,wide*.92f},{.012f,-1.75f,-wide*.92f},{.012f,-.42f,-wide*.92f},{.012f,-.42f,wide*.92f},textured(.5f,.10f),{0,0},{.75f,.125f});
+    structures.box({-3.2f,.0f+std::sin(float(c.alpha)*.01745f)*3.2f-.62f,0},{3.2f,-3.2f*std::tan(float(c.alpha)*.01745f),0},{0,.10f,0},{0,0,wide},darkSteel);
+    // Walkway with stairs on the left, railing and supports.
+    const float stairs=-half-.75f;
+    for(float left=2;left<top;left+=.48f) {
+        const float a=float(hill.inrunAngle(left));
+        structures.box(at(left,.02f,stairs),{.17f,0,0},{0,.025f,0},{0,0,.52f},snow);
+        Q_UNUSED(a)
+    }
+    for(float left=2;left<top;left+=2.4f) {
+        structures.tube(at(left,0,stairs-.54f),at(left,0,stairs-.54f)+V(0,1.05f,0),.022f,.022f,6,steel);
+        if(left+2.4f<top)for(float h:{.55f,1.05f})structures.tube(at(left,0,stairs-.54f)+V(0,h,0),at(left+2.4f,0,stairs-.54f)+V(0,h,0),.018f,.018f,5,steel);
+    }
+    for(float left=6;left<top;left+=7.5f) {
+        const V beam=at(left,-.72f,0);
+        structures.beam(beam+V(0,0,-half-1.35f),beam+V(0,0,half+.3f),.26f,.30f,steel);
+        for(float z:{-half-1.0f,half}) {
+            const float ground=height(beam.x(),z)-.6f;
+            structures.tube(beam+V(0,0,z),{beam.x(),ground,z},.14f,.17f,10,steel);
+        }
+        const float ground=height(beam.x(),0);
+        if(beam.y()-ground>3)structures.beam({beam.x(),ground+.4f,-half-1.0f},{beam.x(),beam.y()-.3f,half},.10f,.10f,steel);
+    }
+    // Start gates: posts for every gate on the certificate.
+    for(int gate=1;gate<=c.gates;++gate) {
+        const float left=float(hill.gateLeft(gate));
+        for(float z:{-half+.06f,half-.06f})structures.box(at(left,.22f,z),{.035f,0,0},{0,.13f,0},{0,0,.035f},gate%5==0?Surface{.85f,.93f,.52f,1,.5f,0,.05f}:rail);
+    }
+    // Start house.
+    const V house=at(top-.5f,1.2f,0);
+    const Surface wood{.30f,.18f,.10f,1,.8f};
+    structures.box(house+V(-3.0f,.9f,0),{2.2f,0,0},{0,1.7f,0},{0,0,2.6f},wood);
+    structures.box(house+V(-2.8f,2.75f,0),{2.9f,0,0},{0,.16f,0},{0,0,3.2f},darkSteel);structures.box(house+V(-2.8f,3.02f,0),{2.85f,0,0},{0,.14f,0},{0,0,3.15f},snow);
+    structures.quad(house+V(-.79f,.1f,1.5f),house+V(-.79f,.1f,-1.5f),house+V(-.79f,2.1f,-1.5f),house+V(-.79f,2.1f,1.5f),warm);
+    // Coaches' platform beside the table.
+    const float deck=-1.4f,px=-4.5f,pz=-float(c.b2)*.5f-4.2f;
+    structures.box({px,deck,pz},{3.6f,0,0},{0,.09f,0},{0,0,2.1f},timber);structures.box({px,deck+.12f,pz},{3.5f,0,0},{0,.03f,0},{0,0,2.0f},snow);
+    for(float x:{px-3.5f,px,px+3.5f})for(float z:{pz-2.f,pz+2.f}){structures.tube({x,height(x,z)-.6f,z},{x,deck,z},.09f,.09f,8,steel);structures.tube({x,deck,z},{x,deck+1.1f,z},.025f,.025f,6,steel);}
+    for(float h:{.55f,1.1f})for(float z:{pz-2.f,pz+2.f})structures.tube({px-3.5f,deck+h,z},{px+3.5f,deck+h,z},.02f,.02f,6,steel);
+}
+
+void HillScene::buildTower()
+{
+    const auto &c=hill.certificate();
+    const float x=float(c.d),front=-float(c.q),base=height(x,front-3.5f);
+    // High enough for a clear view of the whole flight and the landing area.
+    const float floor=std::max(base+7.5f,float(hill.landingY(x*.45))+1.0f);
+    towerCentre={x,floor+2,front-2.6f};
+    const Surface cladding{.33f,.20f,.11f,1,.75f},dark{.07f,.09f,.13f,1,.45f},frame{.80f,.84f,.90f,1,.5f};
+    // Two concrete cores carry five judges' cabins stepping down the hill.
+    for(float dx:{-5.2f,4.6f})structures.box({x+dx,(base-1.5f+floor)*.5f,front-3.4f},{.75f,0,0},{0,(floor-base+1.5f)*.5f,0},{0,0,1.5f},concrete);
+    for(float y=base+2.4f;y<floor-1;y+=2.6f)structures.beam({x-4.5f,y,front-2.2f},{x+3.9f,y,front-2.2f},.14f,.14f,steel);
+    constexpr float width=2.45f;
+    for(int i=0;i<5;++i) {
+        const float cx=x+(i-2)*width,y=floor+(2-i)*.42f;
+        const V centre(cx,y+1.35f,front-2.6f);
+        structures.box(centre+V(0,-1.45f,0),{width*.5f,0,0},{0,.14f,0},{0,0,2.6f},dark);          // floor
+        structures.box(centre+V(0,0,-2.5f),{width*.5f,0,0},{0,1.35f,0},{0,0,.10f},cladding);        // back
+        for(float s:{-1.f,1.f})structures.box(centre+V(s*(width*.5f-.05f),0,0),{.05f,0,0},{0,1.35f,0},{0,0,2.5f},cladding);
+        structures.box(centre+V(0,1.46f,.25f),{width*.5f+.04f,0,0},{0,.11f,0},{0,0,2.95f},dark);   // roof
+        structures.box(centre+V(0,1.66f,.2f),{width*.5f+.03f,0,0},{0,.10f,0},{0,0,2.85f},snow);
+        structures.box(centre+V(0,-.86f,2.5f),{width*.5f,0,0},{0,.46f,0},{0,0,.06f},cladding);      // parapet
+        structures.quad(centre+V(-width*.5f+.1f,-.35f,-2.36f),centre+V(width*.5f-.1f,-.35f,-2.36f),centre+V(width*.5f-.1f,1.3f,-2.36f),centre+V(-width*.5f+.1f,1.3f,-2.36f),warm);
+        structures.box(centre+V(0,1.30f,-.4f),{.75f,0,0},{0,.03f,0},{0,0,.10f},{1,.82f,.55f,1,.5f,0,.75f});
+        for(float s:{-1.f,1.f})structures.box(centre+V(s*width*.5f,.45f,2.5f),{.045f,0,0},{0,.95f,0},{0,0,.05f},frame);
+        // The judge: a seated silhouette against the light.
+        const Surface coat{.10f+.05f*(i%2),.12f,.18f+.08f*(i%3),1,.8f};
+        structures.tube(centre+V(.1f,-.6f,1.5f),centre+V(.1f,-.02f,1.55f),.23f,.17f,10,coat,true);
+        structures.tube(centre+V(.1f,.03f,1.56f),centre+V(.1f,.27f,1.58f),.095f,.085f,10,{.60f,.45f,.36f,1,.7f},true);
+    }
+    structures.quad({x-5.5f,floor-2.6f,front-1.86f},{x+5.0f,floor-2.6f,front-1.86f},{x+5.0f,floor-1.29f,front-1.86f},{x-5.5f,floor-1.29f,front-1.86f},textured(.5f,.10f),{0,0},{.75f,.125f});
+    // Stairs behind.
+    for(int i=0;i<22;++i){const float f=i/21.f;structures.box({x-5+10*f,base+(floor-base)*f,front-5.9f},{.22f,0,0},{0,.03f,0},{0,0,.6f},steel);}
+    structures.beam({x-5,base,front-6.5f},{x+5,floor,front-6.5f},.06f,.20f,steel);structures.beam({x-5,base+1,front-6.5f},{x+5,floor+1,front-6.5f},.04f,.04f,steel);
+}
+
+void HillScene::buildMasts()
+{
+    const auto &c=hill.certificate();
+    const float length=float(hill.xU());
+    const auto mast=[&](float x,float z,float tall,const V &target,float power,float inner,float outer,float range) {
+        const float ground=height(x,z);const V top(x,ground+tall,z);
+        structures.tube({x,ground-1,z},top,.26f,.13f,10,steel);
+        const V aim=(target-top).normalized(),side=V::crossProduct(aim,{0,1,0}).normalized(),up=V::crossProduct(side,aim);
+        structures.box(top-aim*.22f,side*1.75f,up*.95f,aim*.10f,darkSteel);
+        for(int i=0;i<4;++i)for(int j=0;j<2;++j) {
+            const V centre=top+side*((i-1.5f)*.82f)+up*((j-.5f)*.84f);
+            structures.tube(centre-aim*.12f,centre+aim*.02f,.30f,.36f,14,darkSteel);
+            const quint32 k=structures.add(centre+aim*.01f,aim,{},lamp);
+            for(int n=0;n<=14;++n){const float a=n*6.2831853f/14;structures.add(centre+aim*.01f+side*(.32f*std::cos(a))+up*(.32f*std::sin(a)),aim,{},lamp);}
+            for(quint32 n=0;n<14;++n)structures.triangle(k,k+2+n,k+1+n);
+        }
+        lights.append({top+aim*.6f,aim,QVector3D(1.f,.965f,.90f)*power,range,inner,outer});
+    };
+    // Pairs of masts along the landing hill, aimed across and slightly down the slope.
+    const float positions[]{.07f,.31f,.56f,.83f};
+    for(float f:positions)for(float side:{-1.f,1.f}) {
+        float x=f*length;
+        if(side<0 && std::abs(x-float(c.d))<11)x=float(c.d)+(x<c.d?-13.f:13.f); // not in front of the judges
+        const float z=side*(halfWidth(x)+11.5f),ahead=x+13;
+        mast(x,z,21,{ahead,float(hill.landingY(std::max(0.f,ahead))),side*-2.f},500,.84f,.50f,95);
+    }
+    // Outrun.
+    for(float part:{.40f,.92f})for(float side:{-1.f,1.f}){const float x=float(hill.xU())+c.a*part;mast(x,side*(halfWidth(x)+9),19,{x-13,float(hill.yU()),side*-2.f},430,.80f,.40f,85);}
+    // Inrun.
+    for(int i=0;i<4;++i) {
+        const float left=14+i*(float(c.e1)-12)/3.2f,side=i%2?1.f:-1.f;const auto p=hill.inrun(left);const float x=float(p.x());
+        mast(x,side*8.5f,15.f+float(p.y())-height(x,side*8.5f)-6,{x+4,float(p.y()),0},150,.78f,.40f,48);
+    }
+}
+
+void HillScene::buildBoards()
+{
+    const auto &c=hill.certificate();
+    // Board fence along both sides from the knoll to the end of the outrun.
+    const float from=float(hill.xAt(.30*c.k)),to=float(hill.xEnd())-6;
+    for(int side=-1;side<=1;side+=2) {
+        int n=0;
+        for(float x=from;x<to;++n) {
+            const float slope=float(hill.landingAngle(x)),next=x+4.f*std::cos(slope);
+            const auto foot=[&](float at){return V(at,float(hill.landingY(at))-.12f,side*(halfWidth(at)+1.0f));};
+            const V a=foot(x),b=foot(next),up(0,1.02f,0);
+            const int kind=n%6==2?1:n%6==5?2:0;
+            const float v=.25f+kind*.0625f;
+            // Readable from the hill; the outside stays dark.
+            if(side<0)structures.quad(a,b,b+up,a+up,textured(.45f,.03f),{0,v},{.25f,v+.0625f});
+            else structures.quad(b,a,a+up,b+up,textured(.45f,.03f),{0,v},{.25f,v+.0625f});
+            const V out(0,0,side*.05f);
+            if(side<0)structures.quad(b+out,a+out,a+up+out,b+up+out,darkSteel);else structures.quad(a+out,b+out,b+up+out,a+up+out,darkSteel);
+            structures.beam(a+up,b+up,.09f,.05f,snow);
+            x=next;
+        }
+    }
+    // Distance boards every ten metres.
+    for(int distance=int(std::ceil(c.k*.4/10))*10;distance<=int(c.hs)+12;distance+=10) {
+        const float x=float(hill.xAt(distance)),y=float(hill.landingY(x));
+        for(int side=-1;side<=1;side+=2) {
+            const float z=side*(halfWidth(x)+1.35f);
+            structures.tube({x,y-.3f,z},{x,y+1.35f,z},.03f,.03f,6,steel);
+            const QRectF uv=signArea(distance);const QVector2D u0(float(uv.left()),float(uv.top())),u1(float(uv.right()),float(uv.bottom()));
+            // Turned towards the inrun and the judges.
+            const V centre(x,y+1.72f,z),across=side<0?V(-.35f,0,-.62f):V(.35f,0,-.62f),up(0,.36f,0);
+            const V off=V::crossProduct(across,V(0,1,0)).normalized()*-.025f; // towards the inrun
+            structures.quad(centre+across-up+off,centre-across-up+off,centre-across+up+off,centre+across+up+off,textured(.5f,.07f),u0,u1);
+            structures.quad(centre-across-up-off,centre+across-up-off,centre+across+up-off,centre-across+up-off,textured(.5f,.07f),u0,u1);
+        }
+    }
+    for(int distance:{0,20,40,60,80,100,120,140,160})for(int side=-1;side<=1;side+=2) {
+        const double at=distance*c.k/125;if(at>c.hs*1.2)continue;
+        const float x=distance?float(hill.xAt(at)):-.5f,z=side*(halfWidth(x)+(distance?1.0f:.25f)),y=distance?float(hill.landingY(x)):-.1f;
+        const float tall=distance?3.1f:2.6f;
+        structures.tube({x,y-.4f,z},{x,y+tall,z},.028f,.020f,8,{.88f,.91f,.95f,1,.35f,.3f});
+        flags.append({x,y+tall-.06f,z,distance?1.05f:.85f,distance%40==0?0.f:1.f,float(distance)*.37f+side,float(at),0});
+    }
+}
+
+void HillScene::buildTrees()
+{
+    // Two versions of the same spruce: whorls of drooping branch cards around a dark core.
+    for(int detail=0;detail<2;++detail) {
+        Mesh &m=trees[detail];std::mt19937 random(11);std::uniform_real_distribution<float> r(0,1);
+        const Surface bark{.16f,.11f,.08f,1,.9f},core{.030f,.050f,.042f,1,.95f};
+        m.tube({0,-.06f,0},{0,.9f,0},.020f,.004f,detail?4:7,bark);
+        m.tube({0,.10f,0},{0,.90f,0},detail?.075f:.058f,.002f,detail?5:7,core);
+        const int whorls=detail?10:17;
+        for(int i=0;i<whorls;++i) {
+            const float f=float(i)/(whorls-1),y=.085f+.86f*std::pow(f,.92f),reach=(.205f*std::pow(1-f,.85f)+.022f)*(detail?1.12f:1);
+            const int count=detail?(f<.5f?5:4):std::max(5,int(9-4*f));
+            for(int b=0;b<count;++b) {
+                const float a=6.2831853f*(b+.5f*(i%2)+.35f*r(random))/count,l=reach*(.82f+.36f*r(random)),droop=.34f+.30f*(1-f)+.12f*r(random);
+                const V out(std::cos(a),0,std::sin(a)),side(-std::sin(a),0,std::cos(a));
+                const V root(0,y+.012f,0),middle=root+out*l*.55f-V(0,l*droop*.42f,0),tip=root+out*l-V(0,l*droop*(1.02f),0);
+                const float w=l*.50f;
+                const V normal=(V(0,1,0)+out*.55f).normalized();
+                Surface s{1,1,1,1,.9f,0,0,1};s.occlusion=.55f+.45f*f;
+                const auto row=[&](const V &p,float u,float bend,float light){Surface at=s;at.occlusion*=light;const quint32 k=m.add(p-side*w-V(0,bend,0),(normal-side*.5f).normalized(),{u,0},at);m.add(p+side*w-V(0,bend,0),(normal+side*.5f).normalized(),{u,1},at);return k;};
+                const quint32 k0=row(root,0,l*.04f,.45f),k1=row(middle,.55f,l*.10f,.85f),k2=row(tip,1,l*.06f,1.f);
+                m.triangle(k0,k1,k1+1);m.triangle(k0,k1+1,k0+1);m.triangle(k1,k2,k2+1);m.triangle(k1,k2+1,k1+1);
+            }
+        }
+        const quint32 k=m.add({-.018f,.90f,0},{0,1,0},{.5f,.1f},{1,1,1,1,.9f,0,0,1});m.add({.018f,.90f,0},{0,1,0},{.5f,.9f},{1,1,1,1,.9f,0,0,1});m.add({0,1.f,0},{0,1,0},{1,.5f},{1,1,1,1,.9f,0,0,1});m.triangle(k,k+1,k+2);
+    }
+    std::mt19937 random(20261213);std::uniform_real_distribution<float> r(0,1);
+    const auto &c=hill.certificate();const float end=float(hill.xEnd());
+    for(float x=-200;x<end+170;x+=5.2f)for(float z=-210;z<210;z+=5.2f) {
+        const float px=x+r(random)*5.2f,pz=z+r(random)*5.2f,away=std::abs(pz)-halfWidth(px);
+        const float clear=px<0?8.5f:(pz<0 && px>c.d-26 && px<c.d+24?24.f:14.5f);
+        if(away<clear && !(px>end+26))continue;
+        if(px<-float(-hill.start().x())-14 && false)continue;
+        const float density=.80f+.5f*fractal(px*.018f+40,pz*.018f)-.45f*ease(90,200,away);
+        const float edge=std::max(ease(clear,clear+10,away),ease(end+26,end+60,px));
+        if(r(random)>density*(.35f+.65f*edge))continue;
+        bool blocked=false;for(const auto &light:lights)blocked=blocked || std::hypot(light.position.x()-px,light.position.z()-pz)<4.5f;
+        if(blocked)continue;
+        const float tall=(8+11*r(random)*r(random)+6*edge*r(random))*(px>end+20?.9f:1.f);
+        const TreeInstance tree{px,height(px,pz)-.25f,pz,tall,r(random)*6.283f,(r(random)-.5f)*.06f,.75f+.5f*r(random),r(random)};
+        (away<46 && px>-120 && px<end+30?nearTrees:farTrees).append(tree);
+    }
+}
+
+QRectF HillScene::signArea(int distance) const
+{
+    const int index=distance/10,column=index%8,row=index/8; // up to 320 m
+    return {column*.0625,.5+row*.0625,.0625,.0625};
+}
+
+void HillScene::paintAtlas()
+{
+    atlas=QImage(atlasSize,atlasSize,QImage::Format_RGBA8888);atlas.fill(QColor("#0c1d33"));
+    QPainter p(&atlas);p.setRenderHints(QPainter::Antialiasing|QPainter::TextAntialiasing);
+    const auto font=[](int size,int stretch=100){QFont f("Barlow Condensed");f.setWeight(QFont::Black);f.setPixelSize(size);f.setStretch(stretch);return f;};
+    const auto &c=hill.certificate();
+    // Lettering for the table and the tower.
+    p.fillRect(0,0,1536,256,QColor("#0b1e3a"));p.fillRect(0,236,1536,20,QColor("#d8ee85"));
+    QFont title=font(190);title.setLetterSpacing(QFont::PercentageSpacing,108);p.setFont(title);p.setPen(QColor("#f1f6ff"));
+    const QString place=c.place.toUpper();
+    if(QFontMetrics(title).horizontalAdvance(place)>1440){title.setPixelSize(int(190*1440./QFontMetrics(title).horizontalAdvance(place)));p.setFont(title);}
+    p.drawText(QRect(0,0,1536,236),Qt::AlignCenter,place);
+    // Boards: plain, project name, hill name.
+    const QRect boards[]{{0,512,512,128},{0,640,512,128},{0,768,512,128}};
+    p.fillRect(boards[0],QColor("#12315a"));
+    {QPainterPath wave;wave.moveTo(0,640);wave.cubicTo(170,540,330,650,512,545);wave.lineTo(512,640);p.fillPath(wave,QColor("#1d4d86"));}
+    p.fillRect(boards[1],QColor("#d8ee85"));p.setFont(font(112));p.setPen(QColor("#0b1e3a"));p.drawText(boards[1],Qt::AlignCenter,"Sj.Sim");
+    p.fillRect(boards[2],QColor("#f1f6ff"));QFont name=font(54);p.setFont(name);p.setPen(QColor("#0b1e3a"));p.drawText(boards[2].adjusted(14,0,-14,0),Qt::AlignCenter|Qt::TextWordWrap,c.name.isEmpty()?place:c.name);
+    for(int distance=0;distance<=310;distance+=10) {
+        const QRectF uv=signArea(distance);const QRect area(int(uv.x()*atlasSize),int(uv.y()*atlasSize),128,128);
+        const bool special=std::abs(distance-c.k)<5 || std::abs(distance-c.hs)<5;
+        p.fillRect(area,special?QColor("#c8283c"):QColor("#f4f8ff"));p.setFont(font(distance>=100?74:88));p.setPen(special?QColor("#ffffff"):QColor("#0b1e3a"));
+        p.drawText(area.adjusted(0,0,0,0),Qt::AlignCenter,QString::number(distance));
+    }
+    // Top sheet of the skis, read along the ski.
+    const QRect sheet(1024,512,1024,64);QLinearGradient gradient(sheet.topLeft(),sheet.topRight());
+    gradient.setColorAt(0,QColor("#0a1730"));gradient.setColorAt(.45,QColor("#1746b8"));gradient.setColorAt(.8,QColor("#27a3ff"));gradient.setColorAt(1,QColor("#d8ee85"));
+    p.fillRect(sheet,gradient);p.setFont(font(58,130));p.setPen(QColor("#f1f6ff"));p.drawText(sheet.adjusted(590,0,0,0),Qt::AlignVCenter|Qt::AlignLeft,"SJ·SIM");p.setFont(font(40,120));p.drawText(sheet.adjusted(120,0,0,0),Qt::AlignVCenter|Qt::AlignLeft,"NORDWAND 242");
+}
+
+void HillScene::paintNeedles()
+{
+    // One spruce branch seen from above; the stem runs along x.
+    needles=QImage(512,512,QImage::Format_RGBA8888);needles.fill(QColor(24,40,34,0));
+    QPainter p(&needles);p.setRenderHint(QPainter::Antialiasing);
+    std::mt19937 random(5);std::uniform_real_distribution<float> r(0,1);
+    const auto twig=[&](QPointF from,float angle,float length,float needle) {
+        const QPointF direction(std::cos(angle),std::sin(angle));
+        for(float t=0;t<length;t+=2.1f) {
+            const QPointF base=from+direction*t;const float size=needle*(1-.55f*t/length)*(.75f+.5f*r(random));
+            for(int side=-1;side<=1;side+=2) {
+                const float a=angle+side*(.95f-.25f*t/length)+.25f*(r(random)-.5f);const float tone=.6f+.6f*r(random);
+                p.setPen(QPen(QColor(int(26*tone),int(52*tone),int(40*tone)),2.5f,Qt::SolidLine,Qt::RoundCap));
+                p.drawLine(base,base+QPointF(std::cos(a),std::sin(a))*size);
+            }
+        }
+    };
+    for(float t=18;t<500;t+=19) {
+        const float f=t/512,length=(232*std::pow(1-f,.62f)+26)*(.86f+.22f*r(random));
+        for(int side=-1;side<=1;side+=2)twig({t,256},side*(1.02f-.30f*f)+.08f*(r(random)-.5f),length,19);
+    }
+    twig({4,256},0,505,20);
+    // Snow resting on the branch.
+    for(int i=0;i<520;++i) {
+        const float f=std::pow(r(random),.8f),x=12+490*f,spread=(225*std::pow(1-f,.7f)+14);const float y=256+(r(random)*2-1)*spread*.82f;
+        if(qAlpha(needles.pixel(int(x),std::clamp(int(y),0,511)))<90)continue;
+        p.setPen(Qt::NoPen);const float s=5+11*r(random);p.setBrush(QColor(224,234,246,200));p.drawEllipse(QPointF(x,y),s*1.25f,s*.8f);
+    }
+}
+
+void HillScene::paintPanorama()
+{
+    constexpr int width=3072,height=512;
+    panorama=QImage(width,height,QImage::Format_RGBA8888);panorama.fill(QColor(128,128,0,0));
+    // Ridged noise in kilometres: sharp crests, gullies and calm valley floors.
+    const auto mountain=[](float x,float y) {
+        const float wx=x+.35f*noise(x*.9f+31,y*.9f),wy=y+.35f*noise(x*.9f,y*.9f+57);
+        float sum=0,amplitude=.5f,frequency=.42f,previous=1;
+        for(int i=0;i<7;++i) {
+            float n=1-std::abs(noise(wx*frequency+i*13.7f,wy*frequency+i*7.1f));n*=n;
+            sum+=n*amplitude*previous;previous=std::min(1.f,n*1.25f);amplitude*=.52f;frequency*=2.07f;
+        }
+        const float far=std::hypot(x,y),angle=std::atan2(y,x);
+        // The valley opens down the hill; the highest peaks stand across it.
+        const float valley=ease(.55f,3.1f,far*(1.f-.30f*std::exp(-std::pow((std::abs(angle)-1.9f)/.6f,2))));
+        return -.16f+valley*(sum*1.75f-.18f)+.10f*valley*std::cos(angle*1.5f+.6f);
+    };
+    const float eye=-.03f;
+    for(int column=0;column<width;++column) {
+        const float angle=(column+.5f)/width*6.2831853f,cx=std::cos(angle),cy=std::sin(angle);
+        float highest=panoramaLow;
+        for(float far=.5f;far<9.5f;far*=1.0045f) {
+            const float x=cx*far,y=cy*far,h=mountain(x,y),rise=(h-eye)/far;
+            if(rise<=highest)continue;
+            const float e=std::max(.008f,far*.0022f);
+            const V normal=V(-(mountain(x+e,y)-h)/e,1,-(mountain(x,y+e)-h)/e).normalized();
+            const float line=.28f+.16f*noise(x*2.3f,y*2.3f); // height of the tree line
+            const float forest=(1-ease(line-.10f,line+.02f,h))*ease(.50f,.72f,normal.y()+.12f*noise(x*21,y*21));
+            const int from=int((highest-panoramaLow)/(panoramaHigh-panoramaLow)*height),to=std::min(height-1,int((rise-panoramaLow)/(panoramaHigh-panoramaLow)*height));
+            for(int row=std::max(0,from);row<=to;++row) {
+                auto *p=panorama.scanLine(row)+column*4;
+                p[0]=quint8((normal.x()*.5f+.5f)*255);p[1]=quint8((normal.z()*.5f+.5f)*255);p[2]=quint8(30+std::min(1.f,far/9.5f)*225);p[3]=quint8(forest*255);
+            }
+            highest=rise;
+        }
+        // Continue the colour of the crest upwards so that filtering leaves no pale outline.
+        for(int row=1;row<height;++row){const auto *below=panorama.constScanLine(row-1)+column*4;auto *p=panorama.scanLine(row)+column*4;if(p[2]==0){p[0]=below[0];p[1]=below[1];p[3]=below[3];}}
+    }
+}
+
+}
