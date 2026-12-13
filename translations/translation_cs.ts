@@ -27963,6 +27963,62 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>w prawo</source>
             <translation>doprava</translation>
         </message>
+        <message>
+            <source>Kształt skoczni pochodzi z certyfikatu FIS. Wyjątek: Vikersund HS225 odtworzono z pliku skoczni do DSJ4.</source>
+            <translation>Tvar můstku pochází z certifikátu FIS. Výjimka: Vikersund HS225 byl obnoven ze souboru můstku pro DSJ4.</translation>
+        </message>
+        <message>
+            <source>Losuj warunki przed każdym skokiem</source>
+            <translation>Losovat podmínky před každým skokem</translation>
+        </message>
+        <message>
+            <source>Własne warunki</source>
+            <translation>Vlastní podmínky</translation>
+        </message>
+        <message>
+            <source>Wylosowane warunki</source>
+            <translation>Vylosované podmínky</translation>
+        </message>
+        <message>
+            <source>Scenariusz wiatru</source>
+            <translation>Scénář větru</translation>
+        </message>
+        <message>
+            <source>Ukryj dostosowanie</source>
+            <translation>Skrýt úpravy</translation>
+        </message>
+        <message>
+            <source>Dostosuj wiatr</source>
+            <translation>Upravit vítr</translation>
+        </message>
+        <message>
+            <source>Losuj ponownie</source>
+            <translation>Losovat znovu</translation>
+        </message>
+        <message>
+            <source>Nowy wariant wybranych warunków.</source>
+            <translation>Nová varianta zvolených podmínek.</translation>
+        </message>
+        <message>
+            <source>Dobieraj belkę automatycznie</source>
+            <translation>Volit nájezdové okno automaticky</translation>
+        </message>
+        <message>
+            <source>Belka zostanie dobrana po wylosowaniu wiatru.</source>
+            <translation>Okno se zvolí po vylosování větru.</translation>
+        </message>
+        <message>
+            <source>Dobrana belka: %1</source>
+            <translation>Zvolené okno: %1</translation>
+        </message>
+        <message>
+            <source>Najwyższa belka, z której ten zawodnik przy tym wietrze ląduje tuż przed rozmiarem skoczni. Ta sama zasada działa przed konkursem.</source>
+            <translation>Nejvyšší okno, ze kterého tento závodník při tomto větru dopadne těsně před velikost můstku. Stejné pravidlo platí před závodem.</translation>
+        </message>
+        <message>
+            <source>Pokazuj wiatr i potrzebną odległość</source>
+            <translation>Zobrazovat vítr a potřebnou délku</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28078,6 +28134,58 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Zbliżenia</source>
             <translation>Detaily</translation>
         </message>
+        <message>
+            <source>Wolna</source>
+            <translation>Volná</translation>
+        </message>
+        <message>
+            <source>Leci obok skoczka. Przeciągnij obraz, aby ją obrócić (klawisz 5).</source>
+            <translation>Letí vedle skokana. Otočíte ji tažením obrazu (klávesa 5).</translation>
+        </message>
+        <message>
+            <source>Przybliż</source>
+            <translation>Přiblížit</translation>
+        </message>
+        <message>
+            <source>Przybliż (kółko myszy)</source>
+            <translation>Přiblížit (kolečko myši)</translation>
+        </message>
+        <message>
+            <source>Oddal</source>
+            <translation>Oddálit</translation>
+        </message>
+        <message>
+            <source>Oddal (kółko myszy)</source>
+            <translation>Oddálit (kolečko myši)</translation>
+        </message>
+        <message>
+            <source>Z drugiej strony</source>
+            <translation>Z druhé strany</translation>
+        </message>
+        <message>
+            <source>Pokaż skok z przeciwnej strony skoczni (klawisz S)</source>
+            <translation>Ukázat skok z opačné strany můstku (klávesa S)</translation>
+        </message>
+        <message>
+            <source>Domyślny widok</source>
+            <translation>Výchozí pohled</translation>
+        </message>
+        <message>
+            <source>Przywróć odległość i kierunek tej kamery (klawisz 0)</source>
+            <translation>Obnovit vzdálenost a směr této kamery (klávesa 0)</translation>
+        </message>
+        <message>
+            <source>Przeciągnij obraz, aby obrócić kamerę</source>
+            <translation>Kameru otočíte tažením obrazu</translation>
+        </message>
+        <message>
+            <source>Wiatr przed następnym skokiem</source>
+            <translation>Vítr před dalším skokem</translation>
+        </message>
+        <message>
+            <source>Wiatr przed skokiem</source>
+            <translation>Vítr před skokem</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
@@ -28100,6 +28208,17 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source> pkt</source>
             <translation> b</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DConditions</name>
+        <message>
+            <source>Do prowadzenia</source>
+            <translation>K vedení</translation>
+        </message>
+        <message>
+            <source>Do awansu</source>
+            <translation>K postupu</translation>
         </message>
 </context>
 </TS>
