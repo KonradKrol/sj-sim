@@ -80,6 +80,7 @@ Pane {
                 Jump3DSlider { controlName: "jump3DOverall"; Layout.fillWidth: true; caption: qsTr("Umiejętności"); minimum: 1; value: panel.values.overall; onCommitted: panel.trial.set("overall",value) }
                 Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Forma"); minimum: 1; value: panel.values.form; onCommitted: panel.trial.set("form",value) }
                 Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Lądowanie"); maximum: 4; value: panel.values.landing; onCommitted: panel.trial.set("landing",value) }
+                Jump3DSlider { controlName: "jump3DHeight"; Layout.fillWidth: true; caption: qsTr("Wzrost"); unit: " cm"; minimum: 150; maximum: 205; value: panel.values.height; onCommitted: panel.trial.set("height",value) }
                 Label { text: qsTr("Noga z przodu w telemarku"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 SChoice { objectName: "jump3DFoot"; Layout.fillWidth: true; model: [qsTr("Lewa"),qsTr("Prawa")]; currentIndex: panel.values.leadFoot; Accessible.name: qsTr("Noga z przodu w telemarku"); onActivated: function(index){panel.trial.set("leadFoot",index)} }
                 GroupTitle { text: qsTr("Styl lotu") }

@@ -103,7 +103,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
         f=rotated(f,r,tilt);
         r=rotated(r,f,edge);
         const QVector3D u=QVector3D::crossProduct(r,f);
-        const QVector3D toe=origin+right*(side*p.spacing)-forward*(side*p.stagger*.5f);
+        const QVector3D toe=origin+right*(side*p.spacing)-forward*(side*p.stagger*.5f)+up*(i?p.raiseRight:p.raiseLeft);
         out.bones[std::size_t(i?Bone::SkiR:Bone::SkiL)]=basis(f,u,r,toe);
         const bool rear=side*p.stagger>0;
         const float heel=(p.heel+(rear?p.heelBack:0))*degree;
@@ -118,7 +118,8 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     const auto along=[&](float angle){const float a=(angle+p.bodyPitch)*degree;return forward*std::cos(a)+bodyUp*std::sin(a);};
     const auto facing=[&](float angle){const float a=(angle+p.bodyPitch)*degree;return forward*std::sin(a)-bodyUp*std::cos(a);};
     constexpr float leg=Skeleton::thigh+Skeleton::shin;
-    const QVector3D hip=(ankles[0]+ankles[1])*.5f+along(p.lean)*(p.extension*leg);
+    // The hips stay where the standing leg carries them when the other foot leaves the snow.
+    const QVector3D hip=(ankles[0]+ankles[1]-up*(p.raiseLeft+p.raiseRight))*.5f+along(p.lean)*(p.extension*leg);
 
     const auto spine=[&](int bone,float angle,const QVector3D &joint){out.bones[std::size_t(bone)]=place(joint,along(angle),facing(angle),Skeleton::joint(bone));};
     spine(Bone::Pelvis,p.torso+p.curve,hip);
@@ -167,6 +168,14 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     }
     bendJoints(out);
     return out;
+}
+
+void resize(SkierTransforms &skier,const QVector3D &from,float size)
+{
+    if(std::abs(size-1)<1e-4f)return;
+    QMatrix4x4 grow;grow.translate(from);grow.scale(size);grow.translate(-from);
+    for(auto &bone:skier.bones)bone=grow*bone;
+    for(QVector3D *point:{&skier.head,&skier.chest,&skier.pelvis})*point=from+(*point-from)*size;
 }
 
 BodyPoints pointsOf(const SkierTransforms &skier)
