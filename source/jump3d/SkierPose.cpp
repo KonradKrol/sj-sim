@@ -27,6 +27,20 @@ QVector3D rotated(const QVector3D &v,const QVector3D &axis,float angle)
     const float c=std::cos(angle),s=std::sin(angle);
     return v*c+QVector3D::crossProduct(axis,v)*s+axis*(QVector3D::dotProduct(axis,v)*(1-c));
 }
+
+// Half-way rotations keep the volume of strongly bent joints.
+void bendJoints(SkierTransforms &out)
+{
+    const auto halfway=[&](int bone,int a,int b) {
+        const auto &first=out.bones[std::size_t(a)],&second=out.bones[std::size_t(b)];
+        const QQuaternion turn=QQuaternion::slerp(QQuaternion::fromRotationMatrix(first.toGenericMatrix<3,3>()),QQuaternion::fromRotationMatrix(second.toGenericMatrix<3,3>()),.5f);
+        const QVector3D rest=Skeleton::joint(bone);
+        QMatrix4x4 m;m.translate(second.map(rest));m.rotate(turn);m.translate(-rest);
+        out.bones[std::size_t(bone)]=m;
+    };
+    halfway(Bone::HipL,Bone::Pelvis,Bone::ThighL);halfway(Bone::KneeL,Bone::ThighL,Bone::ShinL);halfway(Bone::ElbowL,Bone::ArmL,Bone::ForearmL);
+    halfway(Bone::HipR,Bone::Pelvis,Bone::ThighR);halfway(Bone::KneeR,Bone::ThighR,Bone::ShinR);halfway(Bone::ElbowR,Bone::ArmR,Bone::ForearmR);
+}
 }
 
 Pose mix(const Pose &a,const Pose &b,float f)
@@ -151,15 +165,63 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
         out.bones[std::size_t(shin)]=place(knee,knee-ankle,pole,Skeleton::joint(shin));
         out.bones[std::size_t(boot)]=place(ankle,bootUp[i],bootForward[i],Skeleton::joint(boot));
     }
-    const auto halfway=[&](int bone,int a,int b) {
-        const auto &first=out.bones[std::size_t(a)],&second=out.bones[std::size_t(b)];
-        const QQuaternion turn=QQuaternion::slerp(QQuaternion::fromRotationMatrix(first.toGenericMatrix<3,3>()),QQuaternion::fromRotationMatrix(second.toGenericMatrix<3,3>()),.5f);
-        const QVector3D rest=Skeleton::joint(bone);
-        QMatrix4x4 m;m.translate(second.map(rest));m.rotate(turn);m.translate(-rest);
-        out.bones[std::size_t(bone)]=m;
-    };
-    halfway(Bone::HipL,Bone::Pelvis,Bone::ThighL);halfway(Bone::KneeL,Bone::ThighL,Bone::ShinL);halfway(Bone::ElbowL,Bone::ArmL,Bone::ForearmL);
-    halfway(Bone::HipR,Bone::Pelvis,Bone::ThighR);halfway(Bone::KneeR,Bone::ThighR,Bone::ShinR);halfway(Bone::ElbowR,Bone::ArmR,Bone::ForearmR);
+    bendJoints(out);
+    return out;
+}
+
+BodyPoints pointsOf(const SkierTransforms &skier)
+{
+    BodyPoints p;const auto at=[&](int bone){return skier.bones[std::size_t(bone)].map(Skeleton::joint(bone));};
+    p.waist=at(Bone::Lumbar);p.neck=at(Bone::Head);p.head=skier.bones[Bone::Head].map(Skeleton::joint(Bone::Head)+QVector3D(0,.13f,0));
+    for(int i=0;i<2;++i) {
+        p.hip[i]=at(i?Bone::ThighR:Bone::ThighL);p.shoulder[i]=at(i?Bone::ArmR:Bone::ArmL);p.elbow[i]=at(i?Bone::ForearmR:Bone::ForearmL);p.wrist[i]=at(i?Bone::HandR:Bone::HandL);
+        p.knee[i]=at(i?Bone::ShinR:Bone::ShinL);p.ankle[i]=at(i?Bone::BootR:Bone::BootL);
+        const int boot=i?Bone::BootR:Bone::BootL;p.toe[i]=skier.bones[std::size_t(boot)].map(Skeleton::joint(boot)+QVector3D(.17f,-Skeleton::ankle,0));
+        const auto &ski=skier.bones[std::size_t(i?Bone::SkiR:Bone::SkiL)];
+        p.skiTip[i]=ski.map(QVector3D(Skeleton::skiTip,0,0));p.skiTail[i]=ski.map(QVector3D(Skeleton::skiTip-Skeleton::skiLength,0,0));p.skiTop[i]=ski.map(QVector3D(-.17f,.035f+Skeleton::ankle,0));
+    }
+    return p;
+}
+
+SkierTransforms assemble(const BodyPoints &p)
+{
+    SkierTransforms out;const auto unit=[](const QVector3D &v,const QVector3D &otherwise){return v.lengthSquared()>1e-10f?v.normalized():otherwise;};
+    const QVector3D hip=(p.hip[0]+p.hip[1])*.5f;
+    const QVector3D pelvisUp=unit(p.waist-hip,{0,1,0}),pelvisFront=unit(QVector3D::crossProduct(pelvisUp,p.hip[1]-p.hip[0]),{1,0,0});
+    const QVector3D trunk=unit(p.neck-p.waist,pelvisUp),across=unit(p.shoulder[1]-p.shoulder[0],p.hip[1]-p.hip[0]),trunkFront=unit(QVector3D::crossProduct(trunk,across),pelvisFront);
+    const auto set=[&](int bone,const QMatrix4x4 &m){out.bones[std::size_t(bone)]=m;};
+    set(Bone::Pelvis,place(hip,pelvisUp,pelvisFront,Skeleton::joint(Bone::Pelvis)));
+    const QVector3D lumbarUp=unit(pelvisUp+trunk,trunk);
+    set(Bone::Lumbar,place(p.waist,lumbarUp,unit(pelvisFront+trunkFront,trunkFront),Skeleton::joint(Bone::Lumbar)));
+    const QVector3D chest=out.bones[Bone::Lumbar].map(Skeleton::joint(Bone::Chest)),chestUp=unit(p.neck-chest,trunk);
+    set(Bone::Chest,place(chest,chestUp,trunkFront,Skeleton::joint(Bone::Chest)));
+    const QVector3D headUp=unit(p.head-p.neck,chestUp);
+    set(Bone::Head,place(p.neck,headUp,trunkFront,Skeleton::joint(Bone::Head)));
+    out.up=headUp;out.gaze=unit(trunkFront-headUp*QVector3D::dotProduct(trunkFront,headUp),trunkFront);
+    out.head=p.neck+out.up*.115f+out.gaze*.07f;out.chest=chest;out.pelvis=hip;
+    for(int i=0;i<2;++i) {
+        const int side=i?1:-1,arm=i?Bone::ArmR:Bone::ArmL,fore=i?Bone::ForearmR:Bone::ForearmL,hand=i?Bone::HandR:Bone::HandL;
+        const QVector3D rest=Skeleton::armDirection(side),shoulder=out.bones[Bone::Chest].map(Skeleton::joint(arm));
+        const QVector3D upper=unit(p.elbow[i]-shoulder,-chestUp),lower=unit(p.wrist[i]-p.elbow[i],upper);
+        // The bend of the elbow gives the twist of the arm, a straight arm follows the chest.
+        const QVector3D towards=unit((lower-upper*QVector3D::dotProduct(lower,upper))*6+(trunkFront-upper*QVector3D::dotProduct(trunkFront,upper))*.5f,trunkFront);
+        const QVector3D lowerFront=unit(towards-lower*QVector3D::dotProduct(towards,lower),trunkFront),elbow=shoulder+upper*Skeleton::upperArm,wrist=elbow+lower*Skeleton::forearm;
+        set(arm,place(shoulder,-upper,towards,Skeleton::joint(arm),-rest));
+        set(fore,place(elbow,-lower,lowerFront,Skeleton::joint(fore),-rest));
+        set(hand,place(wrist,-lower,lowerFront,Skeleton::joint(hand),-rest));
+        const int thigh=i?Bone::ThighR:Bone::ThighL,shin=i?Bone::ShinR:Bone::ShinL,boot=i?Bone::BootR:Bone::BootL;
+        const QVector3D top=out.bones[Bone::Pelvis].map(Skeleton::joint(thigh)),line=unit(p.ankle[i]-top,-pelvisUp);
+        const QVector3D bend=p.knee[i]-top-line*QVector3D::dotProduct(p.knee[i]-top,line),pole=unit(bend*8+(pelvisFront-line*QVector3D::dotProduct(pelvisFront,line))*.3f,pelvisFront);
+        set(thigh,place(top,top-p.knee[i],pole,Skeleton::joint(thigh)));
+        const QVector3D shinUp=unit(p.knee[i]-p.ankle[i],pelvisUp);
+        set(shin,place(p.knee[i],shinUp,pole,Skeleton::joint(shin)));
+        const QVector3D sole=unit(p.toe[i]-p.ankle[i],pole),r=unit(QVector3D::crossProduct(sole,shinUp),across),front=rotated(sole,r,std::atan2(Skeleton::ankle,.17f));
+        set(boot,place(p.ankle[i],QVector3D::crossProduct(r,front),front,Skeleton::joint(boot)));
+        const QVector3D f=unit(p.skiTip[i]-p.skiTail[i],pelvisFront),binding=p.skiTail[i]+f*(Skeleton::skiLength-Skeleton::skiTip),above=p.skiTop[i]-binding;
+        const QVector3D u=unit(above-f*QVector3D::dotProduct(above,f),{0,1,0});
+        set(i?Bone::SkiR:Bone::SkiL,basis(f,u,QVector3D::crossProduct(f,u),binding));
+    }
+    bendJoints(out);
     return out;
 }
 

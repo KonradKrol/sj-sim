@@ -55,6 +55,7 @@ JumpAnimation::JumpAnimation(const JumpScript &script,const HillGeometry &hill):
     buildFlight(hill);
     buildOutrun(hill);
     buildReactions();
+    if(m_script.landing==Landing::Fall)buildFall(hill);
 }
 
 void JumpAnimation::buildInrun(const HillGeometry &hill)
@@ -193,7 +194,7 @@ void JumpAnimation::buildOutrun(const HillGeometry &hill)
     while(speed>.25 && m_samples.size()<240*70) {
         const double angle=hill.landingAngle(x),distance=hill.distanceAt(x);
         const WindSample wind=m_script.wind?m_script.wind(distance,fieldSeconds(m_samples.size()*step)):WindSample{};
-        Sample s;s.x=float(x);s.y=float(hill.landingY(x));s.z=float(z);s.angle=float(angle);s.speed=float(speed);
+        Sample s;s.x=float(x);s.y=float(hill.landingY(x));s.z=float(z);s.angle=s.slope=float(angle);s.speed=float(speed);
         s.distance=float(distance);s.head=float(wind.head);s.cross=float(wind.cross);m_samples.append(s);
         // Outrun phases measured in Engelberg (Gasser, chapter 7).
         double slowing=.02*gravity*std::cos(angle)+.004*speed*speed;
@@ -212,6 +213,25 @@ void JumpAnimation::buildOutrun(const HillGeometry &hill)
     Sample rest=m_samples.last();rest.speed=0;
     m_stop=m_samples.size()*step;
     for(int i=0;i<240*4;++i)m_samples.append(rest);
+}
+
+void JumpAnimation::buildFall(const HillGeometry &hill)
+{
+    // The last moment in the air continues as a fall of a body with mass; the simple outrun
+    // computed before only served to find the pose at the touchdown.
+    constexpr double interval=1/120.;const int touch=int(std::lround(m_landing/step));
+    const auto posed=[&](double t){const Sample s=sample(t);return solvePose(poseAt(t,s),QVector3D(s.x,s.y,s.z));};
+    const auto before=posed(m_landing-interval-1e-4),landed=posed(m_landing-1e-4);
+    m_tumble.build(hill,before,landed,interval,m_samples[std::min(touch,int(m_samples.size())-1)].angle,m_script.seed);
+    m_samples.resize(touch);
+    for(int i=0;i*step<m_tumble.length();++i) {
+        const auto motion=m_tumble.motion(i*step);const double x=motion.position.x(),distance=hill.distanceAt(x);
+        const WindSample wind=m_script.wind?m_script.wind(distance,fieldSeconds(m_landing+i*step)):WindSample{};
+        Sample s;s.x=float(x);s.y=float(hill.landingY(x));s.z=motion.position.z();s.angle=s.slope=float(hill.landingAngle(x));s.speed=float(motion.speed);
+        s.distance=float(distance);s.head=float(wind.head);s.cross=float(wind.cross);m_samples.append(s);
+    }
+    // The distance is measured where the feet touched, also when the hips are behind them.
+    m_stop=m_landing+m_tumble.rest();
 }
 
 void JumpAnimation::buildReactions()
@@ -496,6 +516,11 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
     return p;
 }
 
+SkierTransforms JumpAnimation::skier(const Frame &frame) const
+{
+    return m_tumble.isEmpty() || frame.time<m_landing?solvePose(frame.pose,frame.position):m_tumble.at(frame.time-m_landing);
+}
+
 Frame JumpAnimation::at(double time) const
 {
     const Sample s=sample(time);Frame f;
@@ -507,7 +532,8 @@ Frame JumpAnimation::at(double time) const
     if(time>=m_landing) {
         const double t=time-m_landing;
         const bool fall=m_script.landing==Landing::Fall;
-        f.spray=float(std::exp(-t*2.6)+std::min(1.0,s.speed/25.)*(fall?.9:.12));
+        if(fall)f.scrape=float(m_tumble.motion(t).contact);
+        f.spray=float(std::exp(-t*2.6)+(fall?1.5*f.scrape:.12)*std::min(1.0,s.speed/14.));
         if(!fall)f.spray+=float(between(time,m_stop-1.8,m_stop-1)*std::min(1.,s.speed/6.)*1.3);
         f.spray*=float(std::min(1.0,s.speed/2.));
     }

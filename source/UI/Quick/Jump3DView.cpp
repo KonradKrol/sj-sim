@@ -65,7 +65,7 @@ private:
             const double time=p.from+(moment-p.started)/1000.;
             if(animation)scene.frame=animation->at(p.running?std::max(0.,time):0);
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
-            scene.skier=Jump3D::solvePose(scene.frame.pose,scene.frame.position);
+            scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             const double aspect=double(p.size.width())/p.size.height();
             scene.view=p.running && animation?director.update(p.camera,*animation,scene.frame,scene.skier,aspect,seconds,p.control):director.overview(p.reducedMotion?0:moment/1000.,p.control.zoom);
             if(!p.running)scene.frame.time=moment/1000.; // flags and snow keep moving

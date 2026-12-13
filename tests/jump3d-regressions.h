@@ -58,6 +58,18 @@ static void jump3DGeometryRegressions() {
         check(front(left)<-.2 && front(right)>.2,"the chosen foot is in front in a telemark");
         check(make(.95,0,.65,0,false).middleHeight()<make(.95,.5,.65,0,false).middleHeight() && make(.95,.5,.65,0,false).middleHeight()<make(.95,1,.65,0,false).middleHeight(),"flight height changes the trajectory");
     }
+    // A fall: the body hits the snow, never sinks into it, comes to rest inside the outrun and is the same every time.
+    for(const auto &certificate:Jump3DView::certificates().all())for(quint64 seed=1;seed<=4;++seed) {
+        const Jump3D::HillGeometry hill(certificate);Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=seed;script.deduction=6;script.landing=Jump3D::Landing::Fall;
+        const Jump3D::JumpAnimation animation(script,hill),again(script,hill);double lowest=1e9;bool finite=true;
+        for(double t=animation.landing();t<animation.duration();t+=1/60.) {
+            const auto points=Jump3D::pointsOf(animation.skier(animation.at(t)));
+            for(const auto &p:{points.head,points.waist,points.hip[0],points.hip[1],points.shoulder[0],points.shoulder[1],points.knee[0],points.knee[1]}){finite=finite && std::isfinite(p.length());lowest=std::min(lowest,p.y()-hill.landingY(std::max(0.f,p.x())));}
+        }
+        const auto end=animation.at(animation.duration());
+        check(finite && lowest>0 && animation.tumble().bodyContact()>0 && end.position.x()<hill.xEnd() && end.speed<.5,QString("%1 fall %2 ends on the snow: lowest %3").arg(certificate.id).arg(seed).arg(lowest));
+        check(animation.standstill()==again.standstill() && animation.skier(end).pelvis==again.skier(again.at(again.duration())).pelvis,"the same jump always falls the same way");
+    }
     // Every camera, from both sides, near and far: above the snow and looking at the jumper.
     for(const auto &certificate:Jump3DView::certificates().all()) {
         const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);

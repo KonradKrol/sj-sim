@@ -50,4 +50,15 @@ struct SkierTransforms {
 };
 SkierTransforms solvePose(const Pose &pose,const QVector3D &feet);
 
+// The body as bare joint positions, index 0 left and 1 right. Used when physics moves the body.
+struct BodyPoints {
+    QVector3D waist,neck,head;
+    QVector3D hip[2],shoulder[2],elbow[2],wrist[2],knee[2],ankle[2],toe[2];
+    QVector3D skiTip[2],skiTail[2],skiTop[2]; // ends of the running surface and the ankle above the binding
+    static constexpr int count=23;
+};
+static_assert(sizeof(BodyPoints)==BodyPoints::count*sizeof(QVector3D),"BodyPoints must stay a plain list of points");
+BodyPoints pointsOf(const SkierTransforms &skier);
+SkierTransforms assemble(const BodyPoints &points);
+
 }
