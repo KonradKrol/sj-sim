@@ -18,8 +18,9 @@ struct Jump3DPlayback {
     qint64 started=0;                 // milliseconds of the common clock
     double from=0;                    // animation second at the start
     bool running=false;               // false: overview of the hill
-    Jump3D::CameraKind camera=Jump3D::CameraKind::Broadcast;
-    Jump3D::CameraControl control;    // of the chosen camera
+    bool paused=false;                // the picture stands at the second "from"
+    double second(qint64 moment) const {return from+(paused?0:(moment-started)/1000.);}
+    Jump3D::CameraChoice cameras;
     QString scenery="night",number="1";
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true,reducedMotion=false,motionBlur=false;
@@ -39,8 +40,17 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool finished READ finished NOTIFY stateChanged)
     Q_PROPERTY(bool hasJump READ hasJump NOTIFY stateChanged)
     Q_PROPERTY(bool called READ called NOTIFY stateChanged)
+    Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY stateChanged)
+    // The pointer has not moved for a moment, so the controls can leave the picture.
+    Q_PROPERTY(bool pointerResting READ pointerResting NOTIFY pointerRestingChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
+    // One camera for the inrun and one for the rest of the jump. Distance, side and direction
+    // belong to the camera that is on the air at the moment.
     Q_PROPERTY(int camera READ camera WRITE setCamera NOTIFY settingsChanged)
+    Q_PROPERTY(int inrunCamera READ inrunCamera WRITE setInrunCamera NOTIFY settingsChanged)
+    Q_PROPERTY(bool inrunOnAir READ inrunOnAir NOTIFY settingsChanged)
+    Q_PROPERTY(int freedom READ freedom NOTIFY settingsChanged)
+    Q_PROPERTY(bool viewUnsaved READ viewUnsaved NOTIFY settingsChanged)
     Q_PROPERTY(double zoom READ zoom NOTIFY settingsChanged)
     Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY settingsChanged)
     Q_PROPERTY(bool viewChanged READ viewChanged NOTIFY settingsChanged)
@@ -65,8 +75,12 @@ public:
     Q_ENUM(Cue)
     enum Quality {Smooth,Clear,High,Highest};
     Q_ENUM(Quality)
-    enum Camera {Broadcast,Closeups,Chase,FirstPerson,Free,CameraCount};
+    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,CameraCount};
     Q_ENUM(Camera)
+    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunCameraCount};
+    Q_ENUM(InrunCamera)
+    enum Freedom {Fixed,Travels,Turns}; // what dragging the picture changes
+    Q_ENUM(Freedom)
     explicit Jump3DView(QQuickItem *parent=nullptr);
     ~Jump3DView() override;
 
@@ -83,16 +97,29 @@ public:
     bool finished() const {return m_finished;}
     bool hasJump() const {return bool(m_playback.animation);}
     bool called() const {return m_called;} // an athlete has been announced, also one that did not start
+    bool paused() const {return m_playback.paused;}
+    void setPaused(bool paused);
+    bool pointerResting() const {return m_pointerResting;}
+    Q_INVOKABLE void wake(); // the viewer has just done something
     QString error() const {return m_error;}
-    int camera() const {return int(m_playback.camera);}
+    int camera() const {return int(m_playback.cameras.flight);}
     void setCamera(int camera);
-    // Every camera remembers its own distance and side; the free one also its direction.
-    double zoom() const {return m_playback.control.zoom;}
-    bool mirrored() const {return m_playback.control.mirrored;}
+    int inrunCamera() const {return int(m_playback.cameras.inrun);}
+    void setInrunCamera(int camera);
+    bool inrunOnAir() const {return m_inrunOnAir;}
+    int freedom() const;
+    // Fixed cameras remember their distance and side at once. Free ones keep a changed view for
+    // this jump only, until it is saved.
+    double zoom() const {return control().zoom;}
+    bool mirrored() const {return control().mirrored;}
+    bool viewUnsaved() const;
+    Q_INVOKABLE void saveView();
     void setMirrored(bool mirrored);
     bool viewChanged() const;
     Q_INVOKABLE void zoomBy(double steps); // positive: closer, one step of the mouse wheel
-    Q_INVOKABLE void turnBy(double across,double up); // degrees, free camera only
+    // Dragging of a free camera. Travelling: degrees around the jumper. Standing: the share of the
+    // hill and metres up, or metres from the hill when aside is set.
+    Q_INVOKABLE void turnBy(double across,double up,bool aside=false);
     Q_INVOKABLE void resetView();
     QString scenery() const {return m_playback.scenery;}
     void setScenery(const QString &scenery);
@@ -117,6 +144,7 @@ public:
     double framesPerSecond() const {return m_framesPerSecond;}
 signals:
     void stateChanged();
+    void pointerRestingChanged();
     void settingsChanged();
     void telemetryChanged();
     void measured();
@@ -132,16 +160,26 @@ protected:
 private:
     friend class Jump3DThread;
     void publish();
+    int slot() const {return m_inrunOnAir?CameraCount+inrunCamera():camera();} // place of the camera on the air in m_controls
+    static Jump3D::CameraControl usualControl(int slot);
+    static bool isFree(int slot) {return slot==Free || slot==Stand || slot==CameraCount+InrunFree || slot==CameraCount+InrunStand;}
+    const Jump3D::CameraControl &control() const {return m_controls[slot()];}
     void controlChanged();
+    void applyControls();
+    void store(int slot);
+    void restoreSavedViews();
     void ensureThread();
     void stopThread();
     void tick();
+    void followPointer();
     void startPlayback(double from);
     void resizePicture();
     double now() const; // animation second
     void frameArrived(QSize rendered);
     Jump3DPlayback m_playback;
-    Jump3D::CameraControl m_controls[CameraCount];
+    static constexpr int viewCount=CameraCount+InrunCameraCount;
+    Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun
+    bool m_inrunOnAir=false;
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;
     QTimer m_timer;
@@ -154,5 +192,7 @@ private:
     int m_phase=0,m_cue=0,m_counted=0;
     double m_framesPerSecond=0;
     QSize m_pictureSize;
-    QElapsedTimer m_second;
+    QElapsedTimer m_second,m_pointerMoved;
+    QPoint m_pointer;
+    bool m_pointerResting=false;
 };

@@ -1,4 +1,5 @@
 #include "Jump3DView.h"
+#include <QCursor>
 #include <QDir>
 #include <QFileInfo>
 #include <QOpenGLContext>
@@ -15,6 +16,10 @@ qint64 clockMilliseconds() {static QElapsedTimer clock=[]{QElapsedTimer t;t.star
 constexpr double leadIn=.4;
 // Limits of a camera changed by the viewer.
 constexpr double lowestView=-20,highestView=85;
+bool same(const Jump3D::CameraControl &a,const Jump3D::CameraControl &b)
+{
+    return std::abs(a.zoom-b.zoom)<=.01 && a.mirrored==b.mirrored && std::abs(a.azimuth-b.azimuth)<=.5 && std::abs(a.elevation-b.elevation)<=.5 && std::abs(a.along-b.along)<=.003 && std::abs(a.rise-b.rise)<=.05 && std::abs(a.aside-b.aside)<=.05;
+}
 double boundedZoom(double zoom) {return std::isfinite(zoom) && zoom>0?std::clamp(zoom,.3,3.):1;}
 }
 
@@ -57,17 +62,17 @@ private:
             if(p.hill!=hill){hill=p.hill;renderer.setHill(*hill);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision){animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();}
             // Never faster than 60 pictures a second, half of that once the jumper stands.
-            const bool calm=!p.running || (animation && p.from+(clockMilliseconds()-p.started)/1000.>animation->duration());
+            const bool calm=!p.running || (animation && p.second(clockMilliseconds())>animation->duration());
             const qint64 pace=calm?32:15;
             if(const qint64 spent=clockMilliseconds()-previous;spent<pace)QThread::msleep(quint32(pace-spent));
             const qint64 moment=clockMilliseconds();const double seconds=std::clamp((moment-previous)/1000.,0.,.1);previous=moment;
             Jump3D::Scene scene;scene.scenery=p.scenery;scene.windTrails=p.windTrails && p.running;scene.reducedMotion=p.reducedMotion;scene.number=p.number;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
-            const double time=p.from+(moment-p.started)/1000.;
+            const double time=p.second(moment);
             if(animation)scene.frame=animation->at(p.running?std::max(0.,time):0);
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             const double aspect=double(p.size.width())/p.size.height();
-            scene.view=p.running && animation?director.update(p.camera,*animation,scene.frame,scene.skier,aspect,seconds,p.control):director.overview(p.reducedMotion?0:moment/1000.,p.control.zoom);
+            scene.view=p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:moment/1000.,p.cameras.flightControl.zoom);
             if(!p.running)scene.frame.time=moment/1000.; // flags and snow keep moving
             renderer.setQuality(scale);renderer.setSamples(p.quality==Jump3DView::Highest?8:4);renderer.setMotionBlur(p.motionBlur?.5f:0);
             const QImage image=renderer.render(scene,p.size,seconds);
@@ -116,13 +121,18 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     setFlag(ItemHasContents);
     const QSettings settings;
     m_playback.scenery=Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id;
-    m_playback.camera=Jump3D::CameraKind(qBound(0,settings.value("quickUi/jump3d/camera",0).toInt(),CameraCount-1));
-    for(int i=0;i<CameraCount;++i) {
-        const auto stored=settings.value(QString("quickUi/jump3d/view%1").arg(i)).toStringList();auto &control=m_controls[i];if(stored.size()!=4)continue;
-        control.zoom=boundedZoom(stored[0].toDouble());control.mirrored=i!=FirstPerson && stored[1].toInt()==1;
-        if(i==Free){control.azimuth=std::remainder(stored[2].toDouble(),360.);control.elevation=qBound(lowestView,stored[3].toDouble(),highestView);}
+    m_playback.cameras.flight=Jump3D::CameraKind(qBound(0,settings.value("quickUi/jump3d/flightCamera",0).toInt(),CameraCount-1));
+    m_playback.cameras.inrun=Jump3D::InrunCamera(qBound(0,settings.value("quickUi/jump3d/inrunCamera",0).toInt(),InrunCameraCount-1));
+    for(int i=0;i<viewCount;++i) {
+        auto &control=m_controls[i]=usualControl(i);
+        const auto stored=settings.value(QString("quickUi/jump3d/savedView%1").arg(i)).toStringList();
+        if(stored.size()==7) {
+            QVector<double> n;bool valid=true;for(const auto &text:stored){bool ok=false;n.append(text.toDouble(&ok));valid=valid && ok && std::isfinite(n.last());}
+            if(valid)control={boundedZoom(n[0]),n[1]==1 && i!=FirstPerson,std::remainder(n[2],360.),qBound(lowestView,n[3],highestView),qBound(-1.05,n[4],2.2),qBound(.8,n[5],60.),qBound(.6,n[6],30.)};
+        }
+        m_saved[i]=control;
     }
-    m_playback.control=m_controls[int(m_playback.camera)];
+    applyControls();
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
     m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",false).toBool();
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
@@ -150,11 +160,11 @@ void Jump3DView::stopThread()
 
 void Jump3DView::publish() {ensureThread();if(m_thread)m_thread->set(m_playback);}
 
-double Jump3DView::now() const {return m_playback.from+(clockMilliseconds()-m_playback.started)/1000.;}
+double Jump3DView::now() const {return m_playback.second(clockMilliseconds());}
 
 void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
 {
-    m_windSections=windSections;m_windForecast=windForecast;
+    m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;
@@ -179,59 +189,111 @@ void Jump3DView::replay() {if(m_playback.animation){m_replay=true;startPlayback(
 void Jump3DView::skipToResult()
 {
     if(!m_playback.animation || !playing())return;
-    m_playback.from=m_playback.animation->standstill()+.9;m_playback.started=clockMilliseconds();++m_playback.revision;publish();tick();
+    m_playback.paused=false;m_playback.from=m_playback.animation->standstill()+.9;m_playback.started=clockMilliseconds();++m_playback.revision;publish();tick();
 }
 
 void Jump3DView::startPlayback(double from)
 {
-    m_playback.from=from;m_playback.started=clockMilliseconds();m_playback.running=true;++m_playback.revision;
+    m_playback.paused=false;m_playback.from=from;m_playback.started=clockMilliseconds();m_playback.running=true;++m_playback.revision;
     m_finished=false;m_cue=0;m_timer.start();publish();tick();emit stateChanged();
+}
+
+void Jump3DView::setPaused(bool paused)
+{
+    if(paused==m_playback.paused || (paused && !playing()))return;
+    m_playback.from=now();m_playback.started=clockMilliseconds();m_playback.paused=paused;publish();emit stateChanged();
+}
+
+void Jump3DView::wake() {m_pointerMoved.restart();if(m_pointerResting){m_pointerResting=false;emit pointerRestingChanged();}}
+
+void Jump3DView::followPointer()
+{
+    const QPoint pointer=QCursor::pos();
+    if(pointer!=m_pointer || !m_pointerMoved.isValid()){m_pointer=pointer;wake();return;}
+    if(!m_pointerResting && m_pointerMoved.elapsed()>2200){m_pointerResting=true;emit pointerRestingChanged();}
 }
 
 void Jump3DView::tick()
 {
+    followPointer();
     if(!m_playback.animation || !m_playback.running)return;
     // Loading the hill takes a moment: the first jump starts when its picture appears.
     // Without OpenGL the time still passes, so that the competition can go on.
     if(!m_ready && m_error.isEmpty())return;
     const auto &a=*m_playback.animation;const double t=now();
     m_frame=a.at(std::max(0.,t));m_phase=int(m_frame.phase);emit telemetryChanged();
+    if(const bool inrun=m_playback.cameras.showsInrun(a,t);inrun!=m_inrunOnAir){m_inrunOnAir=inrun;emit settingsChanged();}
     const double moments[]{a.takeoff()+(a.landing()-a.takeoff())*.5,a.landing()+.15,a.standstill()+.9};
     while(m_cue<3 && t>=moments[m_cue]) {
         ++m_cue;if(m_cue==Stopped){m_finished=true;emit stateChanged();}
         emit cueReached(m_cue,m_replay);
     }
-    if(t>a.duration()+2)m_timer.stop();
+    if(t>a.duration()+2){m_timer.stop();wake();}
 }
 
 void Jump3DView::setCamera(int camera)
 {
-    camera=qBound(0,camera,CameraCount-1);if(camera==int(m_playback.camera))return;
-    m_playback.camera=Jump3D::CameraKind(camera);m_playback.control=m_controls[camera];QSettings().setValue("quickUi/jump3d/camera",camera);publish();emit settingsChanged();
+    camera=qBound(0,camera,CameraCount-1);if(camera==this->camera())return;
+    m_playback.cameras.flight=Jump3D::CameraKind(camera);QSettings().setValue("quickUi/jump3d/flightCamera",camera);applyControls();publish();emit settingsChanged();
+}
+void Jump3DView::setInrunCamera(int camera)
+{
+    camera=qBound(0,camera,InrunCameraCount-1);if(camera==inrunCamera())return;
+    m_playback.cameras.inrun=Jump3D::InrunCamera(camera);QSettings().setValue("quickUi/jump3d/inrunCamera",camera);
+    m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,now());
+    applyControls();publish();emit settingsChanged();
+}
+Jump3D::CameraControl Jump3DView::usualControl(int slot)
+{
+    Jump3D::CameraControl control;
+    if(slot==CameraCount+InrunFree){control.azimuth=38;control.elevation=12;control.zoom=.8;}
+    else if(slot==CameraCount+InrunStand){control.along=-.30;control.rise=2.6;control.aside=3;}
+    return control;
+}
+int Jump3DView::freedom() const
+{
+    const int slot=this->slot();
+    return slot==Free || slot==CameraCount+InrunFree?Travels:slot==Stand || slot==CameraCount+InrunStand?Turns:Fixed;
+}
+void Jump3DView::applyControls()
+{
+    m_playback.cameras.flightControl=m_controls[camera()];m_playback.cameras.inrunControl=m_controls[CameraCount+inrunCamera()];
+}
+void Jump3DView::store(int slot)
+{
+    const auto &c=m_saved[slot]=m_controls[slot];const auto text=[](double value){return QString::number(value,'f',4);};
+    QSettings().setValue(QString("quickUi/jump3d/savedView%1").arg(slot),QStringList{text(c.zoom),QString::number(int(c.mirrored)),text(c.azimuth),text(c.elevation),text(c.along),text(c.rise),text(c.aside)});
 }
 void Jump3DView::controlChanged()
 {
-    const int camera=int(m_playback.camera);const auto &c=m_playback.control;m_controls[camera]=c;
-    QSettings().setValue(QString("quickUi/jump3d/view%1").arg(camera),QStringList{QString::number(c.zoom,'f',3),QString::number(int(c.mirrored)),QString::number(c.azimuth,'f',1),QString::number(c.elevation,'f',1)});
-    publish();emit settingsChanged();
+    if(!isFree(slot()))store(slot());
+    applyControls();publish();emit settingsChanged();
 }
-void Jump3DView::zoomBy(double steps) {m_playback.control.zoom=boundedZoom(m_playback.control.zoom*std::pow(2.,-steps*.2));controlChanged();}
-void Jump3DView::turnBy(double across,double up)
+bool Jump3DView::viewUnsaved() const {return isFree(slot()) && !same(control(),m_saved[slot()]);}
+void Jump3DView::saveView() {if(viewUnsaved()){store(slot());emit settingsChanged();}}
+void Jump3DView::restoreSavedViews()
 {
-    if(m_playback.camera!=Jump3D::CameraKind::Free)return;
-    auto &c=m_playback.control;c.azimuth=std::remainder(c.azimuth+(c.mirrored?-across:across),360.);c.elevation=qBound(lowestView,c.elevation+up,highestView);controlChanged();
+    for(int i=0;i<viewCount;++i)m_controls[i]=m_saved[i];
+    applyControls();emit settingsChanged();
+}
+void Jump3DView::zoomBy(double steps) {auto &c=m_controls[slot()];c.zoom=boundedZoom(c.zoom*std::pow(2.,-steps*.2));controlChanged();}
+void Jump3DView::turnBy(double across,double up,bool aside)
+{
+    auto &c=m_controls[slot()];const double side=c.mirrored?-1:1;
+    if(freedom()==Travels){c.azimuth=std::remainder(c.azimuth+side*across,360.);c.elevation=qBound(lowestView,c.elevation+up,highestView);}
+    else if(freedom()==Turns) {
+        c.along=qBound(-1.05,c.along+side*across*.006,2.2);
+        if(aside)c.aside=qBound(.6,c.aside+up*.15,30.);else c.rise=qBound(.8,c.rise+up*.15,60.);
+    } else return;
+    controlChanged();
 }
 void Jump3DView::setMirrored(bool mirrored)
 {
-    if(mirrored==m_playback.control.mirrored || m_playback.camera==Jump3D::CameraKind::FirstPerson)return;
-    m_playback.control.mirrored=mirrored;controlChanged();
+    if(mirrored==control().mirrored || slot()==FirstPerson)return;
+    m_controls[slot()].mirrored=mirrored;controlChanged();
 }
-void Jump3DView::resetView() {m_playback.control={};controlChanged();}
-bool Jump3DView::viewChanged() const
-{
-    const Jump3D::CameraControl usual,&c=m_playback.control;
-    return std::abs(c.zoom-usual.zoom)>.01 || c.mirrored!=usual.mirrored || std::abs(c.azimuth-usual.azimuth)>.5 || std::abs(c.elevation-usual.elevation)>.5;
-}
+void Jump3DView::resetView() {m_controls[slot()]=usualControl(slot());controlChanged();}
+bool Jump3DView::viewChanged() const {return !same(control(),usualControl(slot()));}
 void Jump3DView::setScenery(const QString &scenery)
 {
     const QString id=Jump3D::Scenery::byId(scenery).id;if(id==m_playback.scenery)return;
@@ -266,7 +328,7 @@ void Jump3DView::setReducedMotion(bool reduced) {if(reduced!=m_playback.reducedM
 void Jump3DView::frameArrived(QSize rendered)
 {
     if(!m_ready){m_ready=true;emit stateChanged();
-        if(m_playback.running){m_playback.started=clockMilliseconds();publish();}
+        if(m_playback.running && !m_playback.paused){m_playback.started=clockMilliseconds();publish();}
     }
     ++m_counted;
     if(!m_second.isValid())m_second.start();
