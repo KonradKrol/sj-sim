@@ -1032,8 +1032,15 @@ QuickNode *QuickBridge::koGroupsNode(KOGroupsListView *koList) {
         largest=qMax(largest,int(members.size()));groups.append(QVariantMap{{"id",group.getIDStr()},{"number",group.getNumber()},{"members",members}});
     }
     auto *choice=m_content->findChild<QComboBox *>("comboBox_groupsSelectionType");QStringList methods;
-    if(choice)methods=QStringList{tr("Klasycznie"),tr("Klasycznie · większe grupy"),tr("Losowo z koszyków"),tr("Losowo")};
-    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"locked",!koList->isEnabled()},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",choice?choice->currentIndex():0}});
+    QVariantList methodChoices;
+    int methodIndex=-1;
+    if(choice)for(int index=1;index<choice->count();++index){
+        if(index-1==CompetitionRules::Manual)continue;
+        if(index==choice->currentIndex())methodIndex=methods.size();
+        methods.append(choice->itemText(index));
+        methodChoices.append(index);
+    }
+    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"locked",!koList->isEnabled()},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",methodIndex},{"methodChoices",methodChoices}});
     return ko;
 }
 
