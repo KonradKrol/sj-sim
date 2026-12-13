@@ -341,6 +341,7 @@ void Renderer::renderSkierShadows(const Scene &scene)
         store(u.skierMatrix[slot],m);
         glFramebufferTextureLayer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,m_skierShadow,0,slot);glDrawBuffers(1,&none);glReadBuffer(GL_NONE);glClear(GL_DEPTH_BUFFER_BIT);
         glUniformMatrix4fv(glGetUniformLocation(m_skierDepth,"depthMatrix"),1,GL_FALSE,m.constData());
+        set(m_skierDepth,"bend",{scene.frame.bendLeft,scene.frame.bendRight,0,0});
         glUniformMatrix4fv(glGetUniformLocation(m_skierDepth,"bone"),Bone::Count,GL_FALSE,m_dynamic.constData());
         glBindVertexArray(m_skierMesh.vao);glDrawElements(GL_TRIANGLES,m_skierMesh.count,GL_UNSIGNED_INT,nullptr);
     }
@@ -537,6 +538,7 @@ void Renderer::drawWorld(const Scene &scene)
     // The jumper first: everything behind is rejected early.
     use(m_skier);glUniformMatrix4fv(glGetUniformLocation(m_skier,"bone"),Bone::Count,GL_FALSE,bones.constData());
     const bool air=scene.frame.phase==Phase::Flight;
+    set(m_skier,"bend",{scene.frame.bendLeft,scene.frame.bendRight,0,0});
     set(m_skier,"flutter",{float(std::min(1.,scene.frame.speed/27.)),float(air?.25+.75*scene.frame.turbulence:.2),scene.view.firstPerson?1.f:0.f,scene.view.skisOnly?1.f:0.f});
     glUniform3f(glGetUniformLocation(m_skier,"accent"),.64f,.84f,.18f);
     glBindVertexArray(m_skierMesh.vao);glDrawElements(GL_TRIANGLES,m_skierMesh.count,GL_UNSIGNED_INT,nullptr);

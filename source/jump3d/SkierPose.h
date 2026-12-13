@@ -23,8 +23,9 @@ struct Pose {
     // Asymmetries.
     float skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,armSplit=0;
     float openLeft=0,openRight=0; // one ski turned outwards more than the other
+    float raiseLeft=0,raiseRight=0; // one foot lifted from the snow with its ski, metres
 
-    static constexpr int count=28;
+    static constexpr int count=30;
 };
 static_assert(sizeof(Pose)==Pose::count*sizeof(float),"Pose must stay a plain list of floats");
 Pose mix(const Pose &a,const Pose &b,float f);
@@ -49,6 +50,8 @@ struct SkierTransforms {
     QVector3D head,gaze,up,chest,pelvis;
 };
 SkierTransforms solvePose(const Pose &pose,const QVector3D &feet);
+// The same body taller or shorter, growing from a fixed point.
+void resize(SkierTransforms &skier,const QVector3D &from,float size);
 
 // The body as bare joint positions, index 0 left and 1 right. Used when physics moves the body.
 struct BodyPoints {

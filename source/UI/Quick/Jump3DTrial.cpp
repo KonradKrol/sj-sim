@@ -14,7 +14,7 @@ QString quickPicture(const QPixmap &pixmap);
 
 namespace {
 struct Limit {const char *key;double low,high,normal;};
-constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
+constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"height",150,205,176},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
 constexpr const char *settingsKey="quickUi/jump3d/trial";
 }
 
@@ -163,6 +163,7 @@ bool Jump3DTrial::jump(Jump3DView *view)
     auto script=Jump3DScript::from(m_jump,certificate->k,certificate->hs,field,Playground::engineParameters(balance));
     script.style.asymmetry=m_values["asymmetry"].toDouble()/100;script.style.rightFootFirst=m_values["leadFoot"].toInt()==1;
     script.style.skiSpread=m_values["skiSpread"].toDouble()/100;script.style.parallelSkis=m_values["parallelSkis"].toDouble()/100;script.style.wobble=m_values["wobble"].toDouble()/100;
+    script.style.bodyHeight=m_values["height"].toDouble();
     script.style.forwardLean=m_values["forwardLean"].toDouble()/100;script.style.flightHeight=m_values["flightHeight"].toDouble()/100;
     // The forecast shown before the jump, computed as in the competition screen.
     QVariantList sections;constexpr int parts=6;const double width=certificate->k*1.2/parts;

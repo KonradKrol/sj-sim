@@ -118,6 +118,25 @@ static void jump3DGeometryRegressions() {
         check(flat<.06 && usual<.62 && usual>.25 && upright>usual+.3,QString("the lean goes from upright to the head at the skis: %1 %2 %3").arg(upright).arg(usual).arg(flat));
     }
     {
+        // From the push into the flight nothing jumps, and in the air the skis are alive even without wind.
+        const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
+        const auto fly=[&](int seed,double height){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=128;script.seed=quint64(seed);script.deduction=.8;script.style.bodyHeight=height;return Jump3D::JumpAnimation(script,hill);};
+        double leap=0,quietest=1e9,liveliest=0;
+        for(int seed=1;seed<=40;++seed) {
+            const auto a=fly(seed,176);const double start=a.takeoff();
+            for(double t=start-.3;t<start+1.2;t+=1/120.){const auto f=a.at(t),g=a.at(t+1/120.);leap=std::max({leap,double(std::abs(g.pose.skiPitch-f.pose.skiPitch)),double(std::abs(g.pose.lean-f.pose.lean)),double(std::abs(g.pose.torso-f.pose.torso))});}
+            double sum=0;int n=0;for(double t=start+.7;t<a.landing()-.7;t+=.02){const auto f=a.at(t);sum+=std::pow(f.pose.skiLeft-f.pose.skiRight,2);++n;}
+            quietest=std::min(quietest,std::sqrt(sum/n));liveliest=std::max(liveliest,std::sqrt(sum/n));
+        }
+        check(leap<3.2,QString("no sudden change of the pose at the take-off: %1 degrees in a frame").arg(leap));
+        check(quietest<1.6 && liveliest>3 && liveliest<14,QString("some flights are steady, others alive: %1 to %2 degrees").arg(quietest).arg(liveliest));
+        const auto tall=fly(3,195),small=fly(3,160);const auto head=[](const Jump3D::JumpAnimation &a){const auto f=a.at(a.landing()+1.2);return a.skier(f).head.y()-f.position.y();};
+        const double ratio=head(tall)/head(small);check(ratio>1.15 && ratio<1.28,QString("a taller athlete is taller on the screen: %1").arg(ratio));
+        // Every athlete sits on the same beam.
+        const auto seat=[](const Jump3D::JumpAnimation &a){const auto f=a.at(.5);return a.skier(f).pelvis.y()-f.position.y();};
+        check(std::abs(seat(tall)-seat(small))<.03,QString("the beam has one height: %1 %2").arg(seat(tall)).arg(seat(small)));
+    }
+    {
         // A low mark of a short jump is normal; the same mark at a long distance means mistakes.
         const SimulationV2::EngineParameters model;const SimulationV2::LandingModel landing(model.landing);
         const double shortMark=landing.cleanMark(SimulationV2::LandingKind::Telemark,90,125,140,140),longMark=landing.cleanMark(SimulationV2::LandingKind::Telemark,135,125,140,140);

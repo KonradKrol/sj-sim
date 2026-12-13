@@ -21,6 +21,9 @@ struct FlightStyle {
     double asymmetry=0;     // -1 .. 1: pushes off and drifts to the left .. to the right
     bool rightFootFirst=false; // the foot in front in a telemark
     double flightHeight=.5; // 0: as low as the snow allows, 1: high start that sinks with distance
+    // Centimetres. The skis grow with the athlete: the rules tie their length to the body height.
+    double bodyHeight=usualHeight;
+    static constexpr double usualHeight=176;
 };
 
 enum class Landing {Telemark,TwoFeet,Support,Fall};
@@ -54,6 +57,7 @@ struct Frame {
     Pose pose;
     float spray=0;          // snow thrown up by the skis
     float scrape=0;         // 0..1, the body presses against the snow (falls)
+    float bendLeft=0,bendRight=0; // how far the tips of the skis are bent up, metres
 };
 
 class JumpAnimation {
@@ -62,6 +66,7 @@ public:
     JumpAnimation(const JumpScript &script,const HillGeometry &hill);
     Frame at(double time) const;
     SkierTransforms skier(const Frame &frame) const; // the whole body at the moment of the frame
+    float size() const {return m_size;} // of the athlete, 1 is an average one
     const Tumble &tumble() const {return m_tumble;} // empty unless the jumper falls
     // Wind over the whole hill at an animation time, from the same field the engine used.
     WindSample windAt(double distance,double time) const;
@@ -83,12 +88,19 @@ private:
         float x=0,y=0,z=0,angle=0,slope=0,speed=0,height=0,distance=0,head=0,cross=0,turbulence=0;
         // Reactions of the body, radians: results of damped springs driven by wind and imperfections.
         float pitch=0,roll=0,yaw=0,skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,spread=0,squat=0;
+        float openLeft=0,openRight=0,bendLeft=0,bendRight=0,raiseLeft=0,raiseRight=0; // every ski turned outwards; its tip bent up, metres
     };
+    // How far every part of the body has come from the push (0) to the flight (1), a little past
+    // it when it swings over, and what the inertia of the others does to it, degrees.
+    struct Entry {float lean=0,reach=0,trunk=0,arms=0,heel=0,left=0,right=0,skis=0,unfold=0,trail=0;};
     // What goes wrong on the snow, 0..1 each. Low marks always have a visible reason.
-    struct Flaws {double sway=0,squat=0,backwards=0,late=0,apart=0,side=1;};
+    // drop: comes down from high above the snow without control, already visible in the air.
+    struct Flaws {double sway=0,squat=0,backwards=0,late=0,apart=0,side=1,drop=0;};
     void buildInrun(const HillGeometry &hill);
     void buildFlight(const HillGeometry &hill);
     void buildReactions();
+    void buildEntry();
+    Entry entry(double time) const;
     void buildOutrun(const HillGeometry &hill);
     void buildFall(const HillGeometry &hill);
     Sample sample(double time) const;
@@ -96,8 +108,9 @@ private:
     JumpScript m_script;
     HillCertificate m_certificate;
     QVector<Sample> m_samples;
+    QVector<Entry> m_entry; // from entryBefore seconds before the take-off
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
-    double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0; // loft -1..1: pressed low flight .. high floating one
+    double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
     Flaws m_flaws;
     Tumble m_tumble;
 };
