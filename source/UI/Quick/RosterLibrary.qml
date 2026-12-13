@@ -18,7 +18,7 @@ ColumnLayout {
         SChoice { objectName: "rosterCountry"; Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 150; model: library.backend.countries; currentIndex: library.backend.country; Accessible.name: qsTr("Kraj"); onActivated: library.backend.country=currentIndex }
     }
     RowLayout {
-        visible: library.backend.membership && !library.backend.savedList && !library.backend.knockout
+        visible: library.backend.membership && !library.backend.savedList && !library.backend.locked
         Layout.fillWidth: true; spacing: 8
         SButton {
             objectName: "rosterSelectAll"; Layout.fillWidth: true; Layout.minimumWidth: 0
