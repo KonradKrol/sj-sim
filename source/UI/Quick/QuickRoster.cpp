@@ -332,7 +332,7 @@ void QuickRoster::tool(const QString &operation) {
                     for(auto *entry:calendar->getClassifications())if(entry->getClassificationType()==(team?CompetitionRules::Team:CompetitionRules::Individual)){classes.append(entry);source->addItem(entry->getName());}
                 } else {
                     const auto all=calendar->getCompetitions();
-                    for(int i=all.size()-1;i>=0;--i){auto *event=all[i];if(!event || !event->getPlayed() || event->getRules().getCompetitionType()!=(team?CompetitionRules::Team:CompetitionRules::Individual))continue;
+                    for(int i=all.size()-1;i>=0;--i){auto *event=all[i];if(!event || !event->getPlayed() || event->getCancelled() || event->getRules().getCompetitionType()!=(team?CompetitionRules::Team:CompetitionRules::Individual))continue;
                         events.append(event);auto *hill=event->getHill();QString name=hill?hill->getName()+" HS"+QString::number(hill->getHSPoint()):tr("Brak skoczni");
                         QStringList details;
                         if(event->getScheduledDate().isValid())details.append(QLocale().dayName(event->getScheduledDate().dayOfWeek(),QLocale::ShortFormat));
@@ -459,7 +459,7 @@ QVariantMap QuickRoster::toolSources(const QString &operation,int chosen) const 
         } else {
             const auto all=calendar->getCompetitions();
             for(int i=all.size()-1;i>=0;--i) {
-                auto *event=all[i];if(!event || !event->getPlayed() || event->getRules().getCompetitionType()!=(teams()?CompetitionRules::Team:CompetitionRules::Individual))continue;
+                auto *event=all[i];if(!event || !event->getPlayed() || event->getCancelled() || event->getRules().getCompetitionType()!=(teams()?CompetitionRules::Team:CompetitionRules::Individual))continue;
                 auto *hill=event->getHill();QString name=hill?hill->getName()+" HS"+QString::number(hill->getHSPoint()):tr("Brak skoczni");
                 QStringList details;
                 if(event->getScheduledDate().isValid())details.append(QLocale().dayName(event->getScheduledDate().dayOfWeek(),QLocale::ShortFormat));
