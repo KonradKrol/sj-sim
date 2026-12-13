@@ -60,7 +60,13 @@ Popup {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             SButton { text: qsTr("Anuluj"); quiet: true; onClicked: popup.close() }
-            SButton { text: popup.operation==="copy-exact" ? qsTr("Zastąp listę") : qsTr("Zastosuj"); primary: true; enabled: popup.sources.entries.length>0; onClicked: {popup.backend.sourceTool(popup.operation,popup.sources.seasonIndex,popup.sourceIndex);popup.close()} }
+            SButton { text: popup.operation==="copy-exact" ? qsTr("Zastąp listę") : qsTr("Zastosuj"); primary: true; enabled: popup.sources.entries.length>0; onClicked: {
+                var operation = popup.operation
+                var season = popup.sources.seasonIndex
+                var index = popup.sourceIndex
+                popup.close()
+                Qt.callLater(popup.backend.sourceTool, operation, season, index)
+            } }
         }
     }
 }

@@ -50,6 +50,7 @@ class QuickRoster : public QObject {
     Q_PROPERTY(int markedCount READ markedCount NOTIFY changed)
     Q_PROPERTY(int candidateMarkedCount READ candidateMarkedCount NOTIFY changed)
     Q_PROPERTY(bool membership READ membership CONSTANT)
+    Q_PROPERTY(bool locked READ locked NOTIFY changed)
     Q_PROPERTY(bool active READ active NOTIFY changed)
     Q_PROPERTY(bool knockout READ knockout NOTIFY changed)
     Q_PROPERTY(bool teams READ teams NOTIFY changed)
@@ -81,6 +82,7 @@ public:
     int markedCount() const { return m_marked.size(); }
     int candidateMarkedCount() const { return m_candidateMarked.size(); }
     bool membership() const;
+    bool locked() const;
     bool active() const;
     bool knockout() const;
     bool teams() const;

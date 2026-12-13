@@ -238,6 +238,10 @@ QVector<CompetitionInfo *> SeasonCalendar::teamEventFamily(CompetitionInfo *even
 CompetitionInfo *SeasonCalendar::teamSquadLock(CompetitionInfo *event) const
 {
     if(!event || event->getSerieType()==CompetitionInfo::Training)return nullptr;
+    if(event->getRules().getCompetitionType()==CompetitionRules::Team)
+        if(auto *trial=event->getTrialRound(); trial && trial->getPlayed() && !trial->getCancelled()
+            && trial->getRules().getCompetitionType()==CompetitionRules::Team
+            && !trial->getTeamsReference().isEmpty())return trial;
     const auto family=teamEventFamily(event);
     for(auto *entry:competitions)if(entry && !entry->getCancelled() && entry->getSerieType()!=CompetitionInfo::Training
         && entry->getRules().getCompetitionType()==CompetitionRules::Team && !entry->getTeams().isEmpty()

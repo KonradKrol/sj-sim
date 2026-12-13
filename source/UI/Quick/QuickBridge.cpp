@@ -1033,7 +1033,7 @@ QuickNode *QuickBridge::koGroupsNode(KOGroupsListView *koList) {
     }
     auto *choice=m_content->findChild<QComboBox *>("comboBox_groupsSelectionType");QStringList methods;
     if(choice)methods=QStringList{tr("Klasycznie"),tr("Klasycznie · większe grupy"),tr("Losowo z koszyków"),tr("Losowo")};
-    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",choice?choice->currentIndex():0}});
+    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"locked",!koList->isEnabled()},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",choice?choice->currentIndex():0}});
     return ko;
 }
 

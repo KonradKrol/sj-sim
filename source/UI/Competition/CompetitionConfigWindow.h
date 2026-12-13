@@ -52,6 +52,7 @@ public:
     Hill configuredHill() const;
     double currentPotential(Jumper *jumper);
     QVector<Jumper *> availableJumpers() const;
+    bool startListLocked() const { return squadsLocked || individualStartListLocked; }
     bool teamSquadsLocked() const {return squadsLocked;}
     QVector<Jumper *> teamEligibilityPool() const;
     void setTeamEligibility(const QVector<Jumper *> &selected);
@@ -75,6 +76,7 @@ signals:
 private:
     QStringList autoSquadSnapshot;
     bool squadsLocked=false;
+    bool individualStartListLocked=false;
     mutable bool eligibilityCountriesReady=false;
     mutable QSet<QString> eligibilityCountries;
     QStringList lockedSquadSnapshot;

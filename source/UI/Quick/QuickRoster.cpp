@@ -78,12 +78,10 @@ QuickRoster::QuickRoster(QWidget *source,QObject *parent):QObject(parent),m_sour
     m_grouped=savedList();sync();
     if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config && config->checkBox_singleCompetitionQualifications)
         connect(config->checkBox_singleCompetitionQualifications,&QCheckBox::toggled,this,[this]{refresh();});
-    if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config && config->simulationSave && !teams()) {
-        if(const auto *list=config->simulationSave->activeJumpersList();list && !list->getJumpers().isEmpty()) {
-            QVector<Jumper *> selected;for(auto *jumper:m_current)if(list->getJumpers().contains(jumper))selected.append(jumper);
-            if(selected!=m_current)apply(selected);
-        }
-    }
+}
+bool QuickRoster::locked() const {
+    auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);
+    return config && config->startListLocked();
 }
 bool QuickRoster::membership() const { return !qobject_cast<TeamEditorWidget *>(m_source); }
 bool QuickRoster::savedList() const { return qobject_cast<JumpersListEditorWindow *>(m_source) || qobject_cast<SimulationSaveManagerWindow *>(m_source); }
@@ -207,12 +205,19 @@ void QuickRoster::setOrderQuery(const QString &value){if(m_orderQuery==value)ret
 void QuickRoster::setCountry(int value){if(value<0||value>m_countryCodes.size()||value==m_country)return;m_country=value;refresh();}
 Jumper *QuickRoster::jumper(const QString &id) const { for(auto *j:m_pool)if(key(j)==id)return j;return nullptr; }
 void QuickRoster::write(const QVector<Jumper *> &value){
-    if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config && config->teamSquadsLocked())return;
+    if(locked())return;
     if(auto *manager=qobject_cast<SimulationSaveManagerWindow *>(m_source)){manager->setRosterMembers(m_seasonRosterId,value);return;}
     if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source)){
         if(teams()){config->setTeamEligibility(value);return;}
-        if(config->type==CompetitionConfigWindow::SingleCompetition)config->competitionJumpers=value;else config->seasonCompetitionJumpers=value;
-        config->jumpersListView->setupListModel();
+        auto &startList=config->type==CompetitionConfigWindow::SingleCompetition
+            ? config->competitionJumpers : config->seasonCompetitionJumpers;
+        const bool sameSize=startList.size()==value.size();
+        startList=value;
+        auto *model=config->jumpersListView->getListModel();
+        if(sameSize && model && !value.isEmpty())
+            emit model->dataChanged(model->index(0,0),model->index(value.size()-1,0));
+        else if(!sameSize || !model)
+            config->jumpersListView->setupListModel();
         if(config->usesCanonicalCatalog())config->updateCanonicalReadiness();
         else if(config->getWeatherSetup())config->updateCanonicalGateSuggestion();
         if(config->KOGroupsList&&!config->comboBox_groupsSelectionType->isHidden()&&config->comboBox_groupsSelectionType->currentIndex()>0){
@@ -225,7 +230,7 @@ void QuickRoster::write(const QVector<Jumper *> &value){
     }else if(auto *team=qobject_cast<TeamEditorWidget *>(m_source))team->setJumpers(value);
 }
 void QuickRoster::apply(QVector<Jumper *> value){
-    if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config && config->teamSquadsLocked())return;
+    if(locked())return;
     const bool lineup=qobject_cast<TeamEditorWidget *>(m_source);if(lineup){for(int i=value.size()-1;i>=activeLimit();--i)if(!value[i])value.removeAt(i);}else value=unique(value);if(value==m_current)return;
     for(auto *j:value)if((j || !lineup) && !m_pool.contains(j))return;
     if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config && teams()){m_undoTeams=config->competitionTeams;m_undoEligibility=true;}
@@ -256,9 +261,9 @@ void QuickRoster::moveBefore(const QString &id,const QString &target,bool after)
     moveMarked(remaining.indexOf(destination)+(after?1:0)+1);
 }
 void QuickRoster::moveMarked(int position){
-    sync();if(m_marked.isEmpty())return;
+    sync();if(locked() || m_marked.isEmpty())return;
     QVector<Jumper *> block,next;for(auto *j:m_current)if(m_marked.contains(key(j)))block.append(j);else next.append(j);
-    const int at=qBound(0,position-1,next.size());for(int i=0;i<block.size();++i)next.insert(at+i,block[i]);apply(next);
+    const int at=qBound(1,position,int(next.size())+1)-1;for(int i=0;i<block.size();++i)next.insert(at+i,block[i]);apply(next);
 }
 void QuickRoster::step(int direction){sync();if(direction!=-1&&direction!=1)return;auto next=m_current;if(direction<0){for(int i=1;i<next.size();++i)if(m_marked.contains(key(next[i]))&&!m_marked.contains(key(next[i-1])))qSwap(next[i],next[i-1]);}else for(int i=next.size()-2;i>=0;--i)if(m_marked.contains(key(next[i]))&&!m_marked.contains(key(next[i+1])))qSwap(next[i],next[i+1]);apply(next);}
 void QuickRoster::sort(const QString &key){sync();auto next=m_current;if(key=="random"){std::mt19937 engine(std::random_device{}());std::shuffle(next.begin(),next.end(),engine);}else if(key=="overall-asc"||key=="overall-desc")std::stable_sort(next.begin(),next.end(),[&](auto *a,auto *b){const double left=a->getSimulationProfile()?a->getSimulationProfile()->overall:0;const double right=b->getSimulationProfile()?b->getSimulationProfile()->overall:0;return key=="overall-asc"?left<right:left>right;});else if(key=="name"||key=="country")std::stable_sort(next.begin(),next.end(),[&](auto *a,auto *b){return QString::localeAwareCompare(key=="name"?a->getNameAndSurname():a->getCountryCode(),key=="name"?b->getNameAndSurname():b->getCountryCode())<0;});else return;apply(next);}
@@ -279,7 +284,7 @@ bool QuickRoster::knockout() const {
 }
 void QuickRoster::tool(const QString &operation) {
     sync();auto *c=qobject_cast<CompetitionConfigWindow *>(m_source);
-    if(!c || knockout())return;
+    if(!c || locked() || knockout())return;
     try {
     const bool team=teams();auto next=m_current;auto teamList=c->competitionTeams;
     QHash<QString,double> scores;QHash<QString,int> countries;
@@ -306,11 +311,12 @@ void QuickRoster::tool(const QString &operation) {
         const auto fill=[&] {
             source->clear();events.clear();classes.clear();if(season->currentIndex()<0)return;
             for(auto *calendar:seasons[season->currentIndex()].getCalendars()) {
+                if(!calendar)continue;
                 if(operation=="classification") {
                     for(auto *entry:calendar->getClassifications())if(entry->getClassificationType()==(team?CompetitionRules::Team:CompetitionRules::Individual)){classes.append(entry);source->addItem(entry->getName());}
                 } else {
                     const auto all=calendar->getCompetitions();
-                    for(int i=all.size()-1;i>=0;--i){auto *event=all[i];if(!event->getPlayed() || event->getRules().getCompetitionType()!=(team?CompetitionRules::Team:CompetitionRules::Individual))continue;
+                    for(int i=all.size()-1;i>=0;--i){auto *event=all[i];if(!event || !event->getPlayed() || event->getRules().getCompetitionType()!=(team?CompetitionRules::Team:CompetitionRules::Individual))continue;
                         events.append(event);auto *hill=event->getHill();QString name=hill?hill->getName()+" HS"+QString::number(hill->getHSPoint()):tr("Brak skoczni");
                         QStringList details;
                         if(event->getScheduledDate().isValid())details.append(QLocale().dayName(event->getScheduledDate().dayOfWeek(),QLocale::ShortFormat));
@@ -328,8 +334,10 @@ void QuickRoster::tool(const QString &operation) {
         connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
         dialog.resize(440,160);if((!property("toolSourceProvided").toBool() && dialog.exec()!=QDialog::Accepted) || source->currentIndex()<0)return;
         if(operation=="classification") {
-            for(auto *result:classes[source->currentIndex()]->getRankedResults())scores[team?result->getTeamCode():id(result->getJumper())]=result->getPointsSum();
+            if(source->currentIndex()>=classes.size())return;
+            for(auto *result:classes[source->currentIndex()]->getRankedResults())if(result)scores[team?result->getTeamCode():id(result->getJumper())]=result->getPointsSum();
         } else {
+            if(source->currentIndex()>=events.size())return;
             auto *event=events[source->currentIndex()];
             if(operation=="results") {
                 for(const auto &result:event->getResultsReference().getResultsReference())scores[team && result.getTeam()?result.getTeam()->getCountryCode():id(result.getJumper())]=result.getPointsSum();
@@ -342,7 +350,7 @@ void QuickRoster::tool(const QString &operation) {
                     if(team){
                         if(!c->teamSquadsLocked()){
                             const auto rules=c->seasonCompetition?c->seasonCompetition->getRules():c->competitionRulesEditor->getCompetitionRulesFromWidgetInputs();
-                            for(const auto &candidate:Team::constructTeamsVectorByJumpersList(m_pool,rules.getJumpersInTeamCount())) {
+                            for(const auto &candidate:Team::constructTeamsVectorByJumpersList(m_current,rules.getJumpersInTeamCount())) {
                                 bool exists=false;for(const auto &t:teamList)if(teamKey(t)==teamKey(candidate)){exists=true;break;}
                                 if(!exists)teamList.append(candidate);
                             }
@@ -369,7 +377,9 @@ void QuickRoster::tool(const QString &operation) {
         else if(operation=="random")std::shuffle(teamList.begin(),teamList.end(),random);
         else if(ranked){std::shuffle(teamList.begin(),teamList.end(),random);std::stable_sort(teamList.begin(),teamList.end(),[&](const Team &a,const Team &b){return scores.value(teamKey(a),-1e100)<scores.value(teamKey(b),-1e100);});}
         else if(operation=="name")std::stable_sort(teamList.begin(),teamList.end(),[&](const Team &a,const Team &b){return QString::localeAwareCompare(teamKey(a),teamKey(b))<0;});
-        c->competitionTeams=teamList;c->setTeamEligibility(m_current);emit changed();return;
+        c->competitionTeams=teamList;
+        if(c->teamsSquadsModel)c->teamsSquadsModel->setupTreeItems();
+        emit changed();return;
     }
     if(operation=="reverse")std::reverse(next.begin(),next.end());
     else if(operation=="random")std::shuffle(next.begin(),next.end(),random);
@@ -413,13 +423,14 @@ QVariantMap QuickRoster::toolSources(const QString &operation,int chosen) const 
     if(chosen<0)chosen=current;
     if(chosen>=seasons.size())return {};
     for(auto *calendar:seasons[chosen].getCalendars()) {
+        if(!calendar)continue;
         if(operation=="classification") {
             for(auto *entry:calendar->getClassifications())if(entry->getClassificationType()==(teams()?CompetitionRules::Team:CompetitionRules::Individual))
                 entries.append(QVariantMap{{"label",entry->getName()},{"flag",QString()}});
         } else {
             const auto all=calendar->getCompetitions();
             for(int i=all.size()-1;i>=0;--i) {
-                auto *event=all[i];if(!event->getPlayed() || event->getRules().getCompetitionType()!=(teams()?CompetitionRules::Team:CompetitionRules::Individual))continue;
+                auto *event=all[i];if(!event || !event->getPlayed() || event->getRules().getCompetitionType()!=(teams()?CompetitionRules::Team:CompetitionRules::Individual))continue;
                 auto *hill=event->getHill();QString name=hill?hill->getName()+" HS"+QString::number(hill->getHSPoint()):tr("Brak skoczni");
                 QStringList details;
                 if(event->getScheduledDate().isValid())details.append(QLocale().dayName(event->getScheduledDate().dayOfWeek(),QLocale::ShortFormat));
