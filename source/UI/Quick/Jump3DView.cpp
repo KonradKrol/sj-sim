@@ -4,14 +4,22 @@
 #include <QFileInfo>
 #include <QOpenGLContext>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QSGSimpleTextureNode>
+#include <QScreen>
+#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
+#include <QSGTexture>
+#endif
+#include <QGuiApplication>
 #include <QSettings>
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include "../../global/UserDataPaths.h"
 
 namespace {
-qint64 clockMilliseconds() {static QElapsedTimer clock=[]{QElapsedTimer t;t.start();return t;}();return clock.elapsed();}
+double clockExact() {static QElapsedTimer clock=[]{QElapsedTimer t;t.start();return t;}();return clock.nsecsElapsed()/1e6;}
+qint64 clockMilliseconds() {return qint64(clockExact());}
 // How long the idle jumper waits at the beam before a jump begins to play.
 constexpr double leadIn=.4;
 // Limits of a camera changed by the viewer.
@@ -27,9 +35,15 @@ double boundedZoom(double zoom) {return std::isfinite(zoom) && zoom>0?std::clamp
 // Owns the OpenGL context and draws whenever the previous picture has been taken by Qt Quick.
 class Jump3DThread final : public QThread {
 public:
-    Jump3DThread(Jump3DView *view,QOffscreenSurface *surface):m_view(view),m_surface(surface) {}
+    // The context may share its pictures with the one that draws the window; then nothing is copied.
+    Jump3DThread(Jump3DView *view,QOffscreenSurface *surface,std::unique_ptr<QOpenGLContext> context,bool shared):m_view(view),m_surface(surface),m_context(std::move(context)),m_shared(shared) {m_context->moveToThread(this);}
     void set(const Jump3DPlayback &playback) {QMutexLocker lock(&m_mutex);m_playback=playback;m_wake.wakeAll();}
-    QImage take() {QMutexLocker lock(&m_mutex);QImage image;image.swap(m_image);m_taken=true;m_wake.wakeAll();return image;}
+    Jump3D::Picture take()
+    {
+        QMutexLocker lock(&m_mutex);Jump3D::Picture picture;std::swap(picture,m_picture);m_taken=true;
+        if(picture.slot>=0)m_shown=picture.slot;
+        m_wake.wakeAll();return picture;
+    }
     void finish() {{QMutexLocker lock(&m_mutex);m_stop=true;m_wake.wakeAll();}wait();}
 private:
     void fail(const QString &error)
@@ -38,20 +52,19 @@ private:
     }
     void run() override
     {
-        QSurfaceFormat format;format.setVersion(3,3);format.setProfile(QSurfaceFormat::CoreProfile);format.setDepthBufferSize(24);
-        QOpenGLContext context;context.setFormat(format);
-        if(!context.create() || !context.makeCurrent(m_surface)){fail("OpenGL");return;}
+        auto &context=*m_context;
+        if(!context.makeCurrent(m_surface)){fail("OpenGL");m_context.reset();return;}
         {
             Jump3D::Renderer renderer;QString error;
-            if(!renderer.initialize(error)) {qWarning().noquote()<<"3D preview:"<<error;fail("OpenGL");context.doneCurrent();return;}
+            if(!renderer.initialize(error)) {qWarning().noquote()<<"3D preview:"<<error;fail("OpenGL");context.doneCurrent();m_context.reset();return;}
             loop(renderer);
         }
-        context.doneCurrent();
+        context.doneCurrent();m_context.reset();
     }
     void loop(Jump3D::Renderer &renderer)
     {
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
-        int revision=-1;qint64 previous=clockMilliseconds(),adjusted=previous;float scale=1;
+        int revision=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual{1.f};float scale=usual;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
             {
@@ -62,28 +75,43 @@ private:
             }
             if(p.hill!=hill){hill=p.hill;renderer.setHill(*hill);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision){animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();}
-            // Never faster than 60 pictures a second, half of that once the jumper stands.
-            const bool calm=!p.running || (animation && p.second(clockMilliseconds())>animation->duration());
-            const qint64 pace=calm?32:15;
+            // As fast as the screen, slower while another program is being used.
+            const double interval=1000./std::clamp(p.refreshRate,30.,240.);
+            const qint64 pace=p.away?50:std::max<qint64>(1,qint64(interval)-2);
             if(const qint64 spent=clockMilliseconds()-previous;spent<pace)QThread::msleep(quint32(pace-spent));
-            const qint64 moment=clockMilliseconds();const double seconds=std::clamp((moment-previous)/1000.,0.,.1);previous=moment;
-            Jump3D::Scene scene;scene.scenery=p.scenery;scene.windTrails=p.windTrails && p.running;scene.reducedMotion=p.reducedMotion;scene.number=p.number;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
-            const double time=p.second(moment);
-            if(animation)scene.frame=animation->at(p.running?std::max(0.,time):0);
+            const qint64 moment=clockMilliseconds();previous=moment;
+            // The motion advances by whole refreshes of the screen: a picture that took a little
+            // longer to draw does not make the jumper jerk.
+            const double before=steady,exact=clockExact();
+            steady+=interval*std::max(1.,std::round((exact-steady)/interval));
+            if(std::abs(steady-exact)>2.5*interval || p.away)steady=exact;
+            const double seconds=std::clamp((steady-before)/1000.,0.,.1);
+            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.number=p.number;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
+            const double time=p.second(steady);
+            if(!p.paused)clock+=seconds;
+            scene.clock=clock;
+            if(animation && p.waiting){scene.frame=animation->waiting(p.reducedMotion?0:time);held=scene.frame.pose;sat=true;}
+            else if(animation) {
+                scene.frame=animation->at(p.running?std::max(0.,time):0);
+                // Out of the last movement on the beam straight into the jump.
+                if(sat){released=steady;sat=false;}
+                if(const double f=(steady-released)/600;f<1)scene.frame.pose=Jump3D::mix(held,scene.frame.pose,float(f*f*(3-2*f)));
+            }
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             const double aspect=double(p.size.width())/p.size.height();
-            scene.view=p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:moment/1000.,p.cameras.flightControl.zoom);
-            if(!p.running)scene.frame.time=moment/1000.; // flags and snow keep moving
+            scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl.zoom);
             renderer.setQuality(scale);renderer.setSamples(p.quality==Jump3DView::Highest?8:4);renderer.setMotionBlur(p.motionBlur?.5f:0);
-            const QImage image=renderer.render(scene,p.size,seconds);
+            int shown=-1,waiting=-1;{QMutexLocker lock(&m_mutex);shown=m_shown;waiting=m_picture.slot;}
+            Jump3D::Picture picture;
+            if(m_shared)picture=renderer.renderShared(scene,p.size,seconds,shown,waiting);else picture.image=renderer.render(scene,p.size,seconds);
             const double pixels=double(p.size.width())*p.size.height();
             // The first two levels keep the picture fluid on slower graphics cards: fewer pixels
             // instead of fewer frames. The higher ones always draw every pixel.
             if(p.quality>=Jump3DView::High)scale=p.quality==Jump3DView::High?1:float(std::clamp(std::sqrt(9.6e6/pixels),1.,1.5));
             else {
-                const double budget=p.quality==Jump3DView::Smooth?13:30;
-                const float ceiling=p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(2.1e6/pixels))):1,floor=ceiling*(p.quality==Jump3DView::Smooth?.55f:.72f);
+                const double budget=p.quality==Jump3DView::Smooth?std::min(interval*.78,13.):std::clamp(interval*.86,11.,15.);
+                const float ceiling=p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(2.1e6/pixels))):1,floor=ceiling*(p.quality==Jump3DView::Smooth?.55f:.66f);
                 float wanted=std::clamp(scale,floor,ceiling);
                 if(moment-adjusted>700 && renderer.gpuMilliseconds()>0) {
                     const double load=renderer.gpuMilliseconds();
@@ -91,12 +119,12 @@ private:
                     if(std::abs(wanted-scale)<.04f && wanted!=ceiling)wanted=scale;
                     adjusted=moment;
                 }
-                scale=std::clamp(wanted,floor,ceiling);
+                scale=std::clamp(wanted,floor,ceiling);usual=scale; // the next window starts from here
             }
             {
                 QMutexLocker lock(&m_mutex);
-                if(image.isNull()){m_taken=true;continue;}
-                m_image=image;
+                if(picture.isNull()){m_taken=true;continue;}
+                m_picture=picture;
             }
             QMetaObject::invokeMethod(m_view,[view=m_view,rendered=renderer.renderSize()]{view->frameArrived(rendered);},Qt::QueuedConnection);
         }
@@ -106,8 +134,10 @@ private:
     QMutex m_mutex;
     QWaitCondition m_wake;
     Jump3DPlayback m_playback;
-    QImage m_image;
-    bool m_stop=false,m_taken=true;
+    std::unique_ptr<QOpenGLContext> m_context;
+    Jump3D::Picture m_picture;
+    int m_shown=-1; // texture that the window draws
+    bool m_stop=false,m_taken=true,m_shared=false;
 };
 
 const Jump3D::CertificateLibrary &Jump3DView::certificates()
@@ -141,8 +171,15 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     applyControls();
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
     m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",false).toBool();
+    m_byDate=settings.value("quickUi/jump3d/environmentByDate",true).toBool();
+    if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
+        auto &e=m_chosenEnvironment;e.season=qBound(0,stored[0].toInt(),3);e.weather=qBound(0,stored[1].toInt(),4);e.snow=float(qBound(0,stored[2].toInt(),100)/100.);e.plastic=stored[3].toInt()==1;
+    }
+    m_playback.environment=m_chosenEnvironment;
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
     m_conditionsShown=settings.value("quickUi/jump3d/conditions",true).toBool();
+    m_standingsShown=settings.value("quickUi/jump3d/standings",true).toBool();
+    connect(qGuiApp,&QGuiApplication::applicationStateChanged,this,&Jump3DView::followScreen);
     m_timer.setInterval(33);connect(&m_timer,&QTimer::timeout,this,&Jump3DView::tick);
 }
 
@@ -155,7 +192,14 @@ void Jump3DView::ensureThread()
     QSurfaceFormat format;format.setVersion(3,3);format.setProfile(QSurfaceFormat::CoreProfile);format.setDepthBufferSize(24);
     m_surface=std::make_unique<QOffscreenSurface>();m_surface->setFormat(format);m_surface->create();
     if(!m_surface->isValid()){m_error="OpenGL";emit stateChanged();return;}
-    m_thread=new Jump3DThread(this,m_surface.get());m_thread->setObjectName("Jump3D");m_thread->set(m_playback);m_thread->start();
+    auto context=std::make_unique<QOpenGLContext>();context->setFormat(format);
+    // Only a window that is itself drawn with OpenGL can take the pictures without copying them.
+    auto *drawing=window()->rendererInterface();const auto api=drawing?drawing->graphicsApi():QSGRendererInterface::Unknown;
+    auto *screen=api==QSGRendererInterface::OpenGL || api==QSGRendererInterface::OpenGLRhi?static_cast<QOpenGLContext *>(drawing->getResource(window(),QSGRendererInterface::OpenGLContextResource)):nullptr;
+    if(screen && !qEnvironmentVariableIsSet("SJ_3D_COPY"))context->setShareContext(screen);
+    if(!context->create()){m_error="OpenGL";emit stateChanged();return;}
+    const bool shared=screen && QOpenGLContext::areSharing(context.get(),screen);
+    m_thread=new Jump3DThread(this,m_surface.get(),std::move(context),shared);m_thread->setObjectName("Jump3D");m_thread->set(m_playback);m_thread->start();
 }
 
 void Jump3DView::stopThread()
@@ -166,6 +210,14 @@ void Jump3DView::stopThread()
 
 void Jump3DView::publish() {ensureThread();if(m_thread)m_thread->set(m_playback);}
 
+void Jump3DView::followScreen()
+{
+    const auto *screen=window()?window()->screen():nullptr;
+    const double rate=screen && screen->refreshRate()>1?screen->refreshRate():60;const bool away=QGuiApplication::applicationState()!=Qt::ApplicationActive && QGuiApplication::platformName()!="offscreen";
+    if(std::abs(rate-m_playback.refreshRate)<.5 && away==m_playback.away)return;
+    m_playback.refreshRate=rate;m_playback.away=away;publish();
+}
+
 double Jump3DView::now() const {return m_playback.second(clockMilliseconds());}
 
 void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
@@ -173,24 +225,51 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
     m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
-    m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;
+    const bool sat=m_playback.waiting;m_playback.waiting=false;
+    m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;m_jump={};
     if(script.distance<=0) {
         m_playback.animation.reset();m_playback.running=false;m_finished=true;m_cue=Stopped;m_phase=int(Jump3D::Phase::Waiting);++m_playback.revision;
         m_timer.stop();publish();emit stateChanged();emit telemetryChanged();return;
     }
     auto prepared=script;prepared.distance=std::clamp(script.distance,8.,double(hill.hs)*1.28);
     m_playback.animation=std::make_shared<Jump3D::JumpAnimation>(prepared,*m_playback.hill);
-    startPlayback(std::max(0.,m_playback.animation->departure()-leadIn-1.2));
+    m_jump={m_playback.animation,number,toBeat,toAdvance,windSections,windForecast};
+    startPlayback(std::max(0.,m_playback.animation->departure()-(sat?1.05:leadIn+1.2)));
+}
+
+void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
+{
+    if(playing())return;
+    const bool another=!m_playback.waiting || number!=m_playback.number;if(another)restoreSavedViews();
+    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
+        m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
+    m_windSections=windSections;m_windForecast=windForecast;
+    m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;
+    // The same athlete on the same beam goes on sitting when only the wind or the lines have changed.
+    const auto *now=m_playback.animation.get();
+    if(another || !now || now->script().gate!=script.gate){m_playback.from=0;m_playback.started=clockMilliseconds();}
+    auto prepared=script;prepared.distance=std::clamp(script.distance,8.,double(hill.hs)*1.28);
+    m_playback.animation=std::make_shared<Jump3D::JumpAnimation>(prepared,*m_playback.hill);++m_playback.revision;
+    m_playback.waiting=m_playback.running=m_called=true;m_playback.paused=false;m_finished=true;m_replay=false;m_cue=Stopped;
+    m_phase=int(Jump3D::Phase::Waiting);m_inrunOnAir=m_playback.cameras.inrun!=Jump3D::InrunCamera::Same;
+    m_timer.start();publish();emit stateChanged();emit telemetryChanged();emit settingsChanged();
 }
 
 void Jump3DView::showHill(const Jump3D::HillCertificate &hill)
 {
     m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;
-    m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);m_playback.animation.reset();m_playback.running=false;m_finished=false;m_called=false;++m_playback.revision;
+    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
+    m_playback.animation.reset();m_jump={};m_playback.running=m_playback.waiting=false;m_finished=false;m_called=false;++m_playback.revision;
     m_timer.stop();publish();emit stateChanged();
 }
 
-void Jump3DView::replay() {if(m_playback.animation){m_replay=true;startPlayback(std::max(0.,m_playback.animation->departure()-leadIn));}}
+void Jump3DView::replay()
+{
+    if(!m_jump.animation)return;
+    m_playback.animation=m_jump.animation;m_playback.number=m_jump.number;m_playback.toBeat=m_jump.toBeat;m_playback.toAdvance=m_jump.toAdvance;
+    m_windSections=m_jump.sections;m_windForecast=m_jump.forecast;m_playback.waiting=false;
+    m_replay=true;startPlayback(std::max(0.,m_playback.animation->departure()-leadIn));
+}
 
 void Jump3DView::skipToResult()
 {
@@ -222,7 +301,7 @@ void Jump3DView::followPointer()
 void Jump3DView::tick()
 {
     followPointer();
-    if(!m_playback.animation || !m_playback.running)return;
+    if(!m_playback.animation || !m_playback.running || m_playback.waiting)return;
     // Loading the hill takes a moment: the first jump starts when its picture appears.
     // Without OpenGL the time still passes, so that the competition can go on.
     if(!m_ready && m_error.isEmpty())return;
@@ -246,7 +325,7 @@ void Jump3DView::setInrunCamera(int camera)
 {
     camera=qBound(0,camera,InrunCameraCount-1);if(camera==inrunCamera())return;
     m_playback.cameras.inrun=Jump3D::InrunCamera(camera);QSettings().setValue("quickUi/jump3d/inrunCamera",camera);
-    m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,now());
+    m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
     applyControls();publish();emit settingsChanged();
 }
 Jump3D::CameraControl Jump3DView::usualControl(int slot)
@@ -322,6 +401,49 @@ void Jump3DView::setScenery(const QString &scenery)
     const QString id=Jump3D::Scenery::byId(scenery).id;if(id==m_playback.scenery)return;
     m_playback.scenery=id;QSettings().setValue("quickUi/jump3d/scenery",id);publish();emit settingsChanged();
 }
+QVariantMap Jump3DView::environment() const
+{
+    const auto &e=m_playback.environment;
+    return {{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
+}
+void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
+{
+    QSettings settings;
+    if(key=="byDate") {
+        m_byDate=value.toBool();settings.setValue("quickUi/jump3d/environmentByDate",m_byDate);
+        if(!m_byDate)m_chosenEnvironment=m_playback.environment; // go on from what is on the screen
+    } else if(key=="weather")m_chosenEnvironment.weather=qBound(0,value.toInt(),4);
+    else {
+        // An own choice of the surroundings ends following the calendar.
+        if(m_byDate && m_date.isValid()){const int weather=m_chosenEnvironment.weather;m_chosenEnvironment=m_playback.environment;m_chosenEnvironment.weather=weather;m_byDate=false;settings.setValue("quickUi/jump3d/environmentByDate",false);}
+        if(key=="season") {
+            // Starts with what is usual in this part of the year; surface and snow can be changed afterwards.
+            constexpr int months[]{1,3,7,10},days[]{15,25,15,15};const int season=qBound(0,value.toInt(),3),weather=m_chosenEnvironment.weather;
+            m_chosenEnvironment=Jump3D::Environment::at(months[season],days[season]);m_chosenEnvironment.weather=weather;
+            if(m_chosenEnvironment.plastic && (weather==Jump3D::Environment::LightSnow || weather==Jump3D::Environment::HeavySnow))m_chosenEnvironment.weather=Jump3D::Environment::Dry;
+        }
+        else if(key=="snow")m_chosenEnvironment.snow=float(qBound(0.,value.toDouble(),100.)/100);
+        else if(key=="plastic")m_chosenEnvironment.plastic=value.toBool();
+        else return;
+    }
+    const auto &e=m_chosenEnvironment;settings.setValue("quickUi/jump3d/environment",QStringList{QString::number(e.season),QString::number(e.weather),QString::number(qRound(e.snow*100)),QString::number(int(e.plastic))});
+    applyEnvironment();
+}
+void Jump3DView::setDate(const QDate &date)
+{
+    if(date==m_date)return;
+    // Every competition starts with the usual weather of its day.
+    m_date=date;if(m_byDate && date.isValid())m_chosenEnvironment.weather=Jump3D::Environment::at(date.month(),date.day()).weather;
+    applyEnvironment();
+}
+void Jump3DView::applyEnvironment()
+{
+    auto wanted=m_chosenEnvironment;
+    if(m_byDate && m_date.isValid()){wanted=Jump3D::Environment::at(m_date.month(),m_date.day());wanted.weather=m_chosenEnvironment.weather;}
+    const bool changed=wanted!=m_playback.environment;m_playback.environment=wanted;
+    if(changed)publish();
+    emit settingsChanged();
+}
 void Jump3DView::setWindTrails(bool shown)
 {
     if(shown==m_playback.windTrails)return;
@@ -335,6 +457,11 @@ void Jump3DView::setQuality(int quality)
 QVariantMap Jump3DView::conditions() const
 {
     return {{"sections",m_windSections},{"forecast",m_windForecast},{"toBeat",m_playback.toBeat},{"toAdvance",m_playback.toAdvance}};
+}
+void Jump3DView::setStandingsShown(bool shown)
+{
+    if(shown==m_standingsShown)return;
+    m_standingsShown=shown;QSettings().setValue("quickUi/jump3d/standings",shown);emit settingsChanged();
 }
 void Jump3DView::setConditionsShown(bool shown)
 {
@@ -372,6 +499,7 @@ void Jump3DView::resizePicture()
     if(size.width()*size.height()>limit)size*=std::sqrt(limit/(size.width()*size.height()));
     const QSize wanted(qRound(size.width()),qRound(size.height())); // exactly the pixels of the screen
     if(wanted!=m_playback.size && wanted.width()>31 && wanted.height()>31){m_playback.size=wanted;publish();}
+    followScreen();
 }
 
 void Jump3DView::itemChange(ItemChange change,const ItemChangeData &value)
@@ -383,9 +511,15 @@ void Jump3DView::itemChange(ItemChange change,const ItemChangeData &value)
 QSGNode *Jump3DView::updatePaintNode(QSGNode *old,UpdatePaintNodeData *)
 {
     auto *node=static_cast<QSGSimpleTextureNode *>(old);
-    const QImage image=m_thread?m_thread->take():QImage();
-    if(!image.isNull()) {
-        auto *texture=window()->createTextureFromImage(image,QQuickWindow::TextureIsOpaque);
+    const Jump3D::Picture picture=m_thread?m_thread->take():Jump3D::Picture();
+    if(!picture.isNull()) {
+        QSGTexture *texture=nullptr;
+        if(!picture.texture)texture=window()->createTextureFromImage(picture.image,QQuickWindow::TextureIsOpaque);
+#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
+        else texture=QNativeInterface::QSGOpenGLTexture::fromNative(picture.texture,window(),picture.size,QQuickWindow::TextureIsOpaque);
+#else
+        else {const uint id=picture.texture;texture=window()->createTextureFromNativeObject(QQuickWindow::NativeObjectTexture,&id,0,picture.size,QQuickWindow::TextureIsOpaque);}
+#endif
         if(texture) {
             if(!node){node=new QSGSimpleTextureNode;node->setOwnsTexture(true);node->setFiltering(QSGTexture::Linear);}
             node->setTexture(texture); // the previous one is released by the node

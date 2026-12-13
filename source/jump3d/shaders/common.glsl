@@ -28,6 +28,9 @@ layout(std140) uniform Frame {
     vec4 ambientBelow;      // w: haze in the beams
     vec4 track;             // first x, 1/step, half spacing, last x (tracks of the skis)
     vec4 trackSide[4];
+    vec4 nature;            // snow around the hill 0..1, summer mats 0/1, season 0..3 from winter, wetness
+    vec4 air;               // density of the air nearby, further away
+    vec4 lightsAt[8];       // lamps reaching each of 32 sections along the hill, one bit each
 };
 uniform sampler2D noiseMap;
 #define time camera.w
@@ -43,10 +46,17 @@ vec3 skyColour(vec3 d) {
     sky+=sunColour.rgb*(pow(near_,24.)*.035+pow(near_,240.)*.16);
     return sky;
 }
+int lampsAt(float x) {int i=int(clamp((x-windGrid.x)*windGrid.y+.5,0.,31.));return int(lightsAt[i/4][i%4]);}
 vec4 windAt(float x) {
     float p=clamp((x-windGrid.x)*windGrid.y,0.,30.999);int i=int(p);
     return mix(wind[i],wind[i+1],p-float(i));
 }
+// Colour of the open ground: old grass in winter, fresh in spring, deep in summer, brown in autumn.
+vec3 meadow() {
+    return nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.080,.135,.032):nature.z<2.5?vec3(.052,.112,.024):vec3(.135,.112,.036);
+}
+// Whether snow lies on a place with this noise (0..1, even distribution): the share of nature.x.
+float snowLies(float place) {return smoothstep(-.035,.035,nature.x*1.15-.075-place);}
 float halfWidthAt(float x) {
     return x<0.?hill.x:x<hill.w?mix(hill.x,hill.y,x/hill.w):mix(hill.y,hill.z,clamp((x-hill.w)/(hillEnds.x-hill.w),0.,1.));
 }

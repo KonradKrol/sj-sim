@@ -1,5 +1,6 @@
 #pragma once
 #include "../../jump3d/Cameras.h"
+#include <QDate>
 #include <QElapsedTimer>
 #include <QImage>
 #include <QMutex>
@@ -19,13 +20,17 @@ struct Jump3DPlayback {
     double from=0;                    // animation second at the start
     bool running=false;               // false: overview of the hill
     bool paused=false;                // the picture stands at the second "from"
-    double second(qint64 moment) const {return from+(paused?0:(moment-started)/1000.);}
+    bool waiting=false;               // the athlete sits on the beam until the jump begins
+    double second(double moment) const {return from+(paused?0:(moment-started)/1000.);}
     Jump3D::CameraChoice cameras;
     QString scenery="night",number="1";
+    Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true,reducedMotion=false,motionBlur=false;
     int quality=1;                    // Jump3DView::Quality
     QSize size;
+    double refreshRate=60;            // of the screen
+    bool away=false;                  // another program is being used
     int revision=0;                   // changes with every new jump or replay
 };
 
@@ -41,6 +46,9 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool hasJump READ hasJump NOTIFY stateChanged)
     Q_PROPERTY(bool called READ called NOTIFY stateChanged)
     Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY stateChanged)
+    // The next athlete of the competition sits on the beam; the last jump can still be replayed.
+    Q_PROPERTY(bool waiting READ waiting NOTIFY stateChanged)
+    Q_PROPERTY(bool replaying READ replaying NOTIFY stateChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
     Q_PROPERTY(bool pointerResting READ pointerResting NOTIFY pointerRestingChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
@@ -55,10 +63,13 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY settingsChanged)
     Q_PROPERTY(bool viewChanged READ viewChanged NOTIFY settingsChanged)
     Q_PROPERTY(QString scenery READ scenery WRITE setScenery NOTIFY settingsChanged)
+    // Season, weather, share of snow and kind of surface. Only the picture, never the result.
+    Q_PROPERTY(QVariantMap environment READ environment NOTIFY settingsChanged)
     Q_PROPERTY(bool windTrails READ windTrails WRITE setWindTrails NOTIFY settingsChanged)
     // Known before the jump: wind sections with the forecast, distances to lead and to advance.
     Q_PROPERTY(QVariantMap conditions READ conditions NOTIFY stateChanged)
     Q_PROPERTY(bool conditionsShown READ conditionsShown WRITE setConditionsShown NOTIFY settingsChanged)
+    Q_PROPERTY(bool standingsShown READ standingsShown WRITE setStandingsShown NOTIFY settingsChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY settingsChanged)
     Q_PROPERTY(int quality READ quality WRITE setQuality NOTIFY settingsChanged)
     Q_PROPERTY(bool motionBlur READ motionBlur WRITE setMotionBlur NOTIFY settingsChanged)
@@ -87,15 +98,19 @@ public:
     // A jump whose result is already known. Without distance (DNS, DSQ) only the hill is shown.
     void play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
     void showHill(const Jump3D::HillCertificate &hill);
+    // The athlete who jumps next, on the beam. Nothing happens until play().
+    void await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
     Q_INVOKABLE void replay();
     Q_INVOKABLE void skipToResult(); // the jumper already stands on the outrun
 
     static const Jump3D::CertificateLibrary &certificates();
 
     bool ready() const {return m_ready;}
-    bool playing() const {return m_playback.running && !m_finished;}
+    bool playing() const {return m_playback.running && !m_playback.waiting && !m_finished;}
+    bool waiting() const {return m_playback.waiting;}
+    bool replaying() const {return m_replay && playing();}
     bool finished() const {return m_finished;}
-    bool hasJump() const {return bool(m_playback.animation);}
+    bool hasJump() const {return bool(m_jump.animation);}
     bool called() const {return m_called;} // an athlete has been announced, also one that did not start
     bool paused() const {return m_playback.paused;}
     void setPaused(bool paused);
@@ -124,11 +139,16 @@ public:
     Q_INVOKABLE void resetView();
     QString scenery() const {return m_playback.scenery;}
     void setScenery(const QString &scenery);
+    QVariantMap environment() const;
+    Q_INVOKABLE void setEnvironment(const QString &key,const QVariant &value);
+    void setDate(const QDate &date); // day of the competition, invalid outside of it
     bool windTrails() const {return m_playback.windTrails;}
     void setWindTrails(bool shown);
     QVariantMap conditions() const;
     bool conditionsShown() const {return m_conditionsShown;}
     void setConditionsShown(bool shown);
+    bool standingsShown() const {return m_standingsShown;} // the table of the competition
+    void setStandingsShown(bool shown);
     bool reducedMotion() const {return m_playback.reducedMotion;}
     void setReducedMotion(bool reduced);
     int quality() const {return m_playback.quality;}
@@ -175,6 +195,7 @@ private:
     void stopThread();
     void tick();
     void followPointer();
+    void followScreen();
     void startPlayback(double from);
     void resizePicture();
     double now() const; // animation second
@@ -187,10 +208,16 @@ private:
     std::unique_ptr<QOffscreenSurface> m_surface;
     QTimer m_timer;
     Jump3D::Frame m_frame;
+    void applyEnvironment();
+    Jump3D::Environment m_chosenEnvironment;
+    QDate m_date;
+    bool m_byDate=true;
     QString m_error;
     QVariantList m_windSections;
     double m_windForecast=0;
-    bool m_conditionsShown=true;
+    // The last jump that was really made, kept for the replay while the next athlete waits.
+    struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;} m_jump;
+    bool m_conditionsShown=true,m_standingsShown=true;
     bool m_ready=false,m_finished=false,m_replay=false,m_called=false;
     int m_phase=0,m_cue=0,m_counted=0;
     double m_framesPerSecond=0;

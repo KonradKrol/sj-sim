@@ -4,7 +4,7 @@ uniform sampler2DShadow sunShadow;
 
 vec3 fogged(vec3 colour,vec3 position) {
     vec3 ray=position-camera.xyz;float distance=length(ray);
-    float amount=1.-exp(-distance*.0016-max(0.,distance-170.)*.0030);
+    float amount=1.-exp(-distance*air.x-max(0.,distance-170.)*air.y);
     return mix(colour,skyColour(normalize(vec3(ray.x,abs(ray.y)*.35+distance*.02,ray.z)))*mix(.92,1.15,sunColour.w),amount);
 }
 float hardwareTap(sampler2DArrayShadow map,vec3 uv,float layer,vec2 offset) {return texture(map,vec4(uv.xy+offset,layer,uv.z));}
@@ -65,8 +65,9 @@ Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,float wrap,boo
             sum.specular+=arriving*nl*ggx(max(dot(normal,h),0.),rough)*.25/max(.12,mix(nl*nv,1.,.35))*(.04+.96*pow(1.-max(dot(view,h),0.),5.));
         }
     }
-    int count=int(windGrid.w);
+    int count=int(windGrid.w),lamps=lampsAt(position.x);
     for(int i=0;i<count;++i) {
+        if((lamps&(1<<i))==0)continue;
         vec3 d=lightPosition[i].xyz-position;float l2=dot(d,d),range=lightPosition[i].w;
         if(l2>range*range)continue;
         vec3 l=d*inversesqrt(l2);

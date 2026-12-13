@@ -44,6 +44,8 @@ public:
     void setScene(const HillScene *scene,const HillGeometry &hill);
     void restart() {m_started=false;}
     View overview(double seconds,double zoom=1) const;
+    // The athlete on the beam before the jump. Cameras that stand far away hand over to a closer one.
+    View portrait(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds,double waited);
     View update(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds);
 private:
     // size: height of the picture at the jumper in metres; rates: how quickly the operator follows.

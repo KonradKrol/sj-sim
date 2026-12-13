@@ -6,7 +6,8 @@
 
 namespace Jump3D {
 
-// Material byte meanings: roughness, metalness, glow, texture weight.
+// Material byte meanings: roughness, metalness, glow, texture weight. Weights below one half name
+// surfaces that look different without snow: .2 lying snow, .3 bed of the inrun, .4 its tracks.
 struct Surface {
     float r=1,g=1,b=1,occlusion=1;
     float roughness=.7f,metal=0,glow=0,textured=0;
@@ -39,7 +40,7 @@ struct SkinMesh {
     QVector<quint32> indices;
 };
 enum Part:quint8 {Suit,Boot,Glove,Helmet,Visor,Face,Ski,Binding};
-SkinMesh buildSkier();
+SkinMesh buildSkier(float coarse=1); // 2: a quarter of the triangles, for shadows and distant shots
 
 using Field=std::function<float(const QVector3D &)>;
 struct FieldMesh {QVector<QVector3D> positions,normals;QVector<quint32> indices;};

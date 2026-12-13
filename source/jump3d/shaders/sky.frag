@@ -13,12 +13,16 @@ vec4 mountains(vec3 d) {
     vec4 fine=texture(noiseMap,vec2(at.x*61.,v*9.));
     n=normalize(n+vec3(fine.g-.5,0.,fine.b-.5)*.35);
     float rock=smoothstep(.74,.60,n.y+(fine.r-.5)*.20);
-    vec3 base=mix(vec3(.86,.90,.96),vec3(.115,.115,.130),rock);base=mix(base,vec3(.030,.045,.048),t.a*(.80+.2*fine.r));
+    // Below the snow line the slopes are green, or brown before and after the winter.
+    float line=mix(nature.z<.5?.62:nature.z<1.5?.55:nature.z<2.5?1.12:.74,-.25,nature.x),high=smoothstep(-.07,.07,v+(fine.r-.5)*.30+(1.-n.y)*-.15-line);
+    vec3 base=mix(mix(meadow()*.85,vec3(.86,.90,.96),high),vec3(.115,.115,.130),rock);
+    vec3 wood=nature.z<.5?vec3(.030,.045,.048):nature.z<2.5?vec3(.020,.042,.022):mix(vec3(.026,.040,.020),vec3(.120,.070,.016),smoothstep(.52,.64,fine.a*.2+fine.r*.8));
+    base=mix(base,mix(wood,vec3(.030,.045,.048),high),t.a*(.80+.2*fine.r));
     vec3 light=ambientAbove.rgb*(.75+.35*n.y)+sunColour.rgb*sunDirection.w*max(0.,dot(n,sunDirection.xyz))*.80;
     // After sunset: a trace of moonlight keeps the crests readable.
     light+=(1.-sunDirection.w)*(vec3(.030,.046,.085)*max(0.,dot(n,normalize(vec3(-.35,.55,.75))))*1.6+skyGlow.rgb*.16*max(0.,dot(n,normalize(vec3(sunDirection.x,.25,sunDirection.z)))));
     vec3 air=skyColour(normalize(vec3(d.x,.03,d.z)));
-    return vec4(mix(base*light,air,clamp(.10+far*.62+(1.-v)*.12,0.,.85)),shown);
+    return vec4(mix(base*light,air,clamp(.10+far*.62+(1.-v)*.12+air.x*55.-.044-.044*skyZenith.w,0.,1.)),shown);
 }
 void main() {
     vec4 a=inverseViewProjection*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);

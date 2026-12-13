@@ -664,6 +664,19 @@ SkierTransforms JumpAnimation::skier(const Frame &frame) const
     resize(body,below,m_size);return body;
 }
 
+Frame JumpAnimation::waiting(double seconds) const
+{
+    Frame f=at(0);const double t=std::max(0.,seconds);auto &p=f.pose;const auto seed=m_script.seed;
+    const float breath=float(std::sin(t*1.75)),calm=float(between(t,0,1.2));
+    p.torso+=calm*(.9f*breath+3.2f*float(noise(seed,61,t*.23)));p.curve+=calm*(1.3f*breath+2.f*float(noise(seed,62,t*.31)));
+    // Now and then a longer look down the track, then up to the coach.
+    p.head+=calm*float(10*noise(seed,63,t*.42)+4*noise(seed,64,t*1.3));
+    const float shuffle=calm*float(std::max(0.,noise(seed,65,t*.19)-.15)*std::sin(t*2.6)); // the skis slide in the tracks by turns
+    p.stagger+=.10f*shuffle;p.armSplit+=calm*3.f*float(noise(seed,66,t*.35));p.elbow+=calm*4.f*float(noise(seed,67,t*.27));
+    p.bodyRoll+=calm*1.1f*float(noise(seed,68,t*.21));
+    return f;
+}
+
 Frame JumpAnimation::at(double time) const
 {
     const Sample s=sample(time);Frame f;
