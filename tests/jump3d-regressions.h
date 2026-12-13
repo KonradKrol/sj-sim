@@ -2,6 +2,7 @@
 #include "../source/UI/Quick/Jump3DScript.h"
 #include "../source/UI/Quick/Jump3DTrial.h"
 #include "../source/UI/Quick/Jump3DView.h"
+#include "../source/UI/Quick/QuickRaceStandings.h"
 
 // Every hill is checked for its shape and exact landings. Styles, falls and cameras are checked on
 // the hills that differ most: the smallest and the largest, flat, steep, old and with a rising outrun.
@@ -89,12 +90,12 @@ static void jump3DGeometryRegressions() {
         const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);
         Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=3;
         const Jump3D::JumpAnimation animation(script,hill);
-        const auto look=[&](const Jump3D::CameraChoice &choice,const QString &name,bool near,double until) {
+        const auto look=[&](const Jump3D::CameraChoice &choice,const QString &name,bool closeness,double until) {
             director.restart();double lowest=1e9,aside=0;
             for(double t=0;t<until;t+=1/30.) {
                 const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/30.);
                 if(view.eye.x()>0 && view.eye.x()<hill.xEnd())lowest=std::min(lowest,double(view.eye.y()-scenery.height(view.eye.x(),view.eye.z())));
-                if(near)aside=std::max(aside,std::acos(std::clamp(double(QVector3D::dotProduct((view.target-view.eye).normalized(),(body.pelvis-view.eye).normalized())),-1.,1.))/(view.fieldOfView*.00872665));
+                if(closeness)aside=std::max(aside,std::acos(std::clamp(double(QVector3D::dotProduct((view.target-view.eye).normalized(),(body.pelvis-view.eye).normalized())),-1.,1.))/(view.fieldOfView*.00872665));
             }
             check(lowest>.2 && aside<1,QString("%1 %2 keeps the jumper in the picture: height %3, aside %4").arg(certificate.id,name).arg(lowest).arg(aside));
         };
@@ -130,11 +131,11 @@ static void jump3DGeometryRegressions() {
         }
         check(leap<3.2,QString("no sudden change of the pose at the take-off: %1 degrees in a frame").arg(leap));
         check(quietest<1.6 && liveliest>3 && liveliest<14,QString("some flights are steady, others alive: %1 to %2 degrees").arg(quietest).arg(liveliest));
-        const auto tall=fly(3,195),small=fly(3,160);const auto head=[](const Jump3D::JumpAnimation &a){const auto f=a.at(a.landing()+1.2);return a.skier(f).head.y()-f.position.y();};
-        const double ratio=head(tall)/head(small);check(ratio>1.15 && ratio<1.28,QString("a taller athlete is taller on the screen: %1").arg(ratio));
+        const auto tall=fly(3,195),tiny=fly(3,160);const auto head=[](const Jump3D::JumpAnimation &a){const auto f=a.at(a.landing()+1.2);return a.skier(f).head.y()-f.position.y();};
+        const double ratio=head(tall)/head(tiny);check(ratio>1.15 && ratio<1.28,QString("a taller athlete is taller on the screen: %1").arg(ratio));
         // Every athlete sits on the same beam.
         const auto seat=[](const Jump3D::JumpAnimation &a){const auto f=a.at(.5);return a.skier(f).pelvis.y()-f.position.y();};
-        check(std::abs(seat(tall)-seat(small))<.03,QString("the beam has one height: %1 %2").arg(seat(tall)).arg(seat(small)));
+        check(std::abs(seat(tall)-seat(tiny))<.03,QString("the beam has one height: %1 %2").arg(seat(tall)).arg(seat(tiny)));
     }
     {
         // A low mark of a short jump is normal; the same mark at a long distance means mistakes.
@@ -145,6 +146,47 @@ static void jump3DGeometryRegressions() {
         check(std::abs(lost(90,shortMark))<.01 && lost(135,shortMark)>2,"only marks lost for style make the jumper unsteady");
     }
     qInfo()<<"PASS: 3D hill shape and exact landing";
+}
+
+static void jump3DEnvironmentRegressions() {
+    using E=Jump3D::Environment;
+    check(E::at(1,10).season==E::Winter && E::at(1,10).snow==1 && !E::at(1,10).plastic,"snow everywhere in January");
+    check(E::at(7,25).season==E::Summer && E::at(7,25).snow==0 && E::at(7,25).plastic,"plastic and grass in July");
+    check(E::at(10,12).season==E::Autumn && E::at(10,12).plastic && !E::at(11,20).plastic && E::at(11,20).snow<1,"the first snow in November");
+    const auto &night=Jump3D::Scenery::byId("night"),&day=Jump3D::Scenery::byId("day");
+    E fog;fog.weather=E::Fog;check(day.in(fog).mist>day.in(E()).mist && day.in(fog).sunColour.length()<day.sunColour.length()*.2f,"fog hides the sun");
+    E summer=E::at(7,15);check(night.in(summer).ambientBelow.length()<night.in(E()).ambientBelow.length(),"grass throws back less light than snow");
+    // On the beam: quiet but alive, and the beginning of the jump follows from there.
+    Jump3D::JumpScript script;script.distance=120;script.gate=10;const Jump3D::HillGeometry hill(*Jump3DView::certificates().find("Engelberg",125,140));const Jump3D::JumpAnimation jump(script,hill);
+    const auto first=jump.waiting(0),later=jump.waiting(6.3);
+    check(first.phase==Jump3D::Phase::Waiting && (first.position-jump.at(0).position).length()<1e-4f && (later.position-first.position).length()<1e-4f,"the waiting athlete stays on the beam");
+    check(std::abs(later.pose.torso-first.pose.torso)>.01f && std::abs(later.pose.torso-first.pose.torso)<8 && std::abs(later.pose.head-first.pose.head)<20,"and moves a little");
+    qInfo()<<"PASS: seasons, weather and the athlete on the beam";
+}
+
+static void jump3DStandingsRegressions() {
+    const auto flag=[](const QString &country){return "flag:"+country;};
+    Jumper a("A","First","POL"),b("B","Second","GER"),c("C","Third","SUI"),d("D","Fourth","AUT");QVector<Jumper *> athletes{&a,&b,&c,&d};
+    Hill hill;hill.setKPoint(90);hill.setHSPoint(100);CompetitionInfo info(&hill);CompetitionRules rules;rules.setRounds({RoundInfo(4,true),RoundInfo(2,true)});info.setRules(rules);
+    IndividualCompetitionManager manager;manager.setCompetitionInfo(&info);manager.setCompetitionRules(info.getRulesPointer());manager.setResults(&info.getResultsReference());manager.setActualRound(1);manager.setFirstRoundJumpers(athletes);manager.setupStartListStatusesForActualRound();
+    const auto finish=[&](Jumper *jumper,double points){JumpData jump(jumper,&hill);jump.setPoints(points);info.getResultsReference().addJump(jumper,jump);};
+    const auto table=[&](Jumper *latest,int limit){return QuickRaceStandings::current(manager,latest,nullptr,limit,flag);};
+    check(table(nullptr,10)["rows"].toList().isEmpty(),"no results before the first jump");
+    finish(&a,100);finish(&b,120);finish(&c,90);auto now=table(&c,2);auto rows=now["rows"].toList();
+    check(rows.size()==2 && rows[0].toMap()["name"].toString().contains("Second") && rows[0].toMap()["flag"]=="flag:GER" && rows[1].toMap()["points"].toDouble()==100 && now["count"].toInt()==3 && now["cut"].toInt()==2,"the best results come first");
+    check(now["latest"].toMap()["place"].toInt()==3,"the last jump is known also from below the visible places");
+    // A duel of a knock-out round: the one who has jumped leads, the rival is still expected.
+    info.getRulesPointer()->getRoundsReference()[0].setKO(true);KOGroup pair;pair.setJumpers({&d,&a});pair.setNumber(2);KOGroup other;other.setJumpers({&b,&c});QVector<KOGroup> groups{other,pair};
+    KORoundManager ko(&groups,manager.getResults(),&info.getRulesPointer()->getRoundsReference()[0],&manager);manager.setKOManager(&ko);ko.updateActualGroup(&d);now=table(&a,10);const auto duel=now["duel"].toList();
+    check(duel.size()==2 && duel[0].toMap()["name"].toString().contains("First") && duel[0].toMap()["jumped"].toBool() && !duel[1].toMap()["jumped"].toBool() && !now.contains("cut"),"the pair of the moment is shown");
+    manager.setKOManager(nullptr);
+    QVector<Jumper> members;members.reserve(4);QVector<Team> squads;squads.reserve(2);for(const QString &country:{QString("POL"),QString("GER")}){members.append(Jumper("T","1"+country,country));members.append(Jumper("T","2"+country,country));Team team(country);team.setJumpers({&members[members.size()-2],&members.last()});squads.append(team);}
+    QVector<Team *> entrants{&squads[0],&squads[1]};CompetitionInfo teamInfo(&hill);CompetitionRules teamRules;teamRules.setCompetitionType(CompetitionRules::Team);teamRules.setJumpersInTeamCount(2);teamRules.setRounds({RoundInfo(2,true)});teamInfo.setRules(teamRules);
+    TeamCompetitionManager teams;teams.setCompetitionInfo(&teamInfo);teams.setCompetitionRules(teamInfo.getRulesPointer());teams.setResults(&teamInfo.getResultsReference());teams.setActualRound(1);teams.setActualGroup(2);teams.setRoundsTeams({entrants});teams.setupStartListStatusesForActualRound(true);
+    const auto member=[&](int team,int index,double points){JumpData jump(squads[team].getJumpersReference()[index],&hill);jump.setPoints(points);teamInfo.getResultsReference().addJump(&squads[team],jump);};
+    member(0,0,100);member(1,0,90);member(1,1,95);rows=QuickRaceStandings::current(teams,nullptr,&squads[1],10,flag)["rows"].toList();
+    check(rows.size()==2 && rows[0].toMap()["name"]=="GER" && rows[0].toMap()["latest"].toBool() && rows[0].toMap()["done"].toBool() && !rows[1].toMap()["done"].toBool(),"teams are ranked together, with those still to jump marked");
+    qInfo()<<"PASS: standings over the 3D picture";
 }
 
 static void jump3DTrialRegressions() {
@@ -191,16 +233,27 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     auto *button=item(content,"raceJump3D");check(button && button->isVisible() && button->isEnabled(),"the 3D button is available before a jump");
 
     // Stages are watched from the bridge, the same data that the card shows.
-    bool early=false,landed=false;int started=0;double announced=0;
+    bool early=false,landed=false,spoiled=false;int started=0;double announced=0;
     QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&window,[&](const JumpData &jump,double,double,int){++started;announced=jump.getDistance();landed=false;});
-    QObject::connect(&window,&CompetitionManagerWindow::liveStageChanged,&window,[&](int stage){bridge->refresh();if(stage==1 && bridge->jumpSummary().contains("distance"))early=true;if(stage==2)landed=true;});
+    QObject::connect(&window,&CompetitionManagerWindow::liveStageChanged,&window,[&](int stage){bridge->refresh();if(stage==1 && bridge->jumpSummary().contains("distance"))early=true;if(stage==2)landed=true;if(started==1 && stage>0 && stage<5 && !bridge->context()["standings"].toMap()["rows"].toList().isEmpty())spoiled=true;});
     const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
     const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
     const auto jumps=[&]{int count=0;for(const auto &result:info.getResultsReference().getResultsReference())count+=result.getJumps().size();return count;};
 
     bridge->refresh();const auto announcedWind=bridge->context().value("windPreview").toList();
     QMetaObject::invokeMethod(button,"clicked");
-    check(waitFor([&]{return started==1 && view();},8000),"the 3D button performs the real jump");
+    // The athlete waits on the beam; nothing is decided before the jump is called.
+    check(waitFor([&]{return view() && view()->waiting();},8000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
+    check(view()->environment()["dated"].toBool()==info.getScheduledDate().isValid(),"the season can follow the date of the competition");
+    check(!item(content,"jump3DTrialJump") || !item(content,"jump3DTrialJump")->isVisible(),"a competition offers no trial jumps");
+    const int gate=window.findChild<QSpinBox *>("spinBox_actualGate")->value();QMetaObject::invokeMethod(item(content,"jump3DGateUp"),"clicked");
+    check(waitFor([&]{return window.findChild<QSpinBox *>("spinBox_actualGate")->value()==gate+1;},2000) && view()->waiting() && started==0,"the gate can be changed while the athlete waits");
+    view()->setEnvironment("weather",Jump3D::Environment::Rain);view()->setEnvironment("season",Jump3D::Environment::Summer);
+    check(view()->environment()["plastic"].toBool() && view()->environment()["weather"].toInt()==Jump3D::Environment::Rain && started==0,"weather and season change only the picture");
+    bridge->refresh();check(bridge->context()["standings"].toMap()["rows"].toList().isEmpty() && bridge->context()["next"].toMap()["number"].toInt()==1,"the table is empty and the first athlete is introduced");
+    QTest::qWait(200);QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
+    check(waitFor([&]{return started==1;},8000),"the jump is called from the 3D view");
+    check(!spoiled,"the table does not know the result during the jump");
     const auto forecastSections=view()->conditions()["sections"].toList();
     check(forecastSections.size()==6 && forecastSections==announcedWind,"the preview keeps the wind announced before this jump");
     check(waitFor([&]{return window.property("liveWindVisible").toBool();},30000),"the wind is announced during the flight");
@@ -210,10 +263,15 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isVisible() && next->isEnabled();},12000),"after the jump the window waits for a decision");
     bridge->refresh();check(jumps()==1 && bridge->jumpSummary().contains("points"),"the jump is saved exactly once and its result is complete");
     check(std::abs(info.getResultsReference().getResultsReference().first().getJumps().first().getDistance()-announced)<1e-9,"the animation shows the saved distance");
+    const auto table=bridge->context()["standings"].toMap();
+    check(table["rows"].toList().size()==1 && table["rows"].toList().first().toMap()["latest"].toBool() && table["cut"].toInt()==2,"the table shows the last jump and the places that go on");
+    check(waitFor([&]{return view()->waiting();},9000) && started==1,"after the result the next athlete sits on the beam");
     const int before=jumps();view()->replay();QTest::qWait(300);check(view()->playing() && jumps()==before,"a replay changes no results");view()->skipToResult();
     check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isEnabled() && next->isVisible();},4000),"the next jump is available after a replay");
 
     // Closing in the middle finishes the jump in the ordinary screen.
+    if(!view()->waiting()){QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return view()->waiting();},3000),"the result can be left at once");}
+    const bool shown=view()->standingsShown();QTest::keyClick(quick,Qt::Key_R);check(view()->standingsShown()!=shown,"R shows and hides the table");QTest::keyClick(quick,Qt::Key_R);
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
     check(waitFor([&]{return started==2;},4000),"the next jump starts inside the preview");QTest::qWait(400);
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");
@@ -224,5 +282,5 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
 }
 
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
 }
