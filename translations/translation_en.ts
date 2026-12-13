@@ -27962,6 +27962,62 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>w prawo</source>
             <translation>to the right</translation>
         </message>
+        <message>
+            <source>Kształt skoczni pochodzi z certyfikatu FIS. Wyjątek: Vikersund HS225 odtworzono z pliku skoczni do DSJ4.</source>
+            <translation>The shape of the hill comes from its FIS certificate. Exception: Vikersund HS225 was recreated from a DSJ4 hill file.</translation>
+        </message>
+        <message>
+            <source>Losuj warunki przed każdym skokiem</source>
+            <translation>Draw new conditions before every jump</translation>
+        </message>
+        <message>
+            <source>Własne warunki</source>
+            <translation>Custom conditions</translation>
+        </message>
+        <message>
+            <source>Wylosowane warunki</source>
+            <translation>Random conditions</translation>
+        </message>
+        <message>
+            <source>Scenariusz wiatru</source>
+            <translation>Wind scenario</translation>
+        </message>
+        <message>
+            <source>Ukryj dostosowanie</source>
+            <translation>Hide adjustments</translation>
+        </message>
+        <message>
+            <source>Dostosuj wiatr</source>
+            <translation>Adjust the wind</translation>
+        </message>
+        <message>
+            <source>Losuj ponownie</source>
+            <translation>Draw again</translation>
+        </message>
+        <message>
+            <source>Nowy wariant wybranych warunków.</source>
+            <translation>A new variant of the chosen conditions.</translation>
+        </message>
+        <message>
+            <source>Dobieraj belkę automatycznie</source>
+            <translation>Choose the gate automatically</translation>
+        </message>
+        <message>
+            <source>Belka zostanie dobrana po wylosowaniu wiatru.</source>
+            <translation>The gate will be chosen after the wind is drawn.</translation>
+        </message>
+        <message>
+            <source>Dobrana belka: %1</source>
+            <translation>Chosen gate: %1</translation>
+        </message>
+        <message>
+            <source>Najwyższa belka, z której ten zawodnik przy tym wietrze ląduje tuż przed rozmiarem skoczni. Ta sama zasada działa przed konkursem.</source>
+            <translation>The highest gate from which this athlete lands just short of the hill size in this wind. The same rule works before a competition.</translation>
+        </message>
+        <message>
+            <source>Pokazuj wiatr i potrzebną odległość</source>
+            <translation>Show the wind and the needed distance</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28077,6 +28133,58 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Zbliżenia</source>
             <translation>Close-ups</translation>
         </message>
+        <message>
+            <source>Wolna</source>
+            <translation>Free</translation>
+        </message>
+        <message>
+            <source>Leci obok skoczka. Przeciągnij obraz, aby ją obrócić (klawisz 5).</source>
+            <translation>Flies beside the jumper. Drag the picture to turn it (key 5).</translation>
+        </message>
+        <message>
+            <source>Przybliż</source>
+            <translation>Zoom in</translation>
+        </message>
+        <message>
+            <source>Przybliż (kółko myszy)</source>
+            <translation>Zoom in (mouse wheel)</translation>
+        </message>
+        <message>
+            <source>Oddal</source>
+            <translation>Zoom out</translation>
+        </message>
+        <message>
+            <source>Oddal (kółko myszy)</source>
+            <translation>Zoom out (mouse wheel)</translation>
+        </message>
+        <message>
+            <source>Z drugiej strony</source>
+            <translation>Other side</translation>
+        </message>
+        <message>
+            <source>Pokaż skok z przeciwnej strony skoczni (klawisz S)</source>
+            <translation>Show the jump from the opposite side of the hill (key S)</translation>
+        </message>
+        <message>
+            <source>Domyślny widok</source>
+            <translation>Default view</translation>
+        </message>
+        <message>
+            <source>Przywróć odległość i kierunek tej kamery (klawisz 0)</source>
+            <translation>Restore the distance and direction of this camera (key 0)</translation>
+        </message>
+        <message>
+            <source>Przeciągnij obraz, aby obrócić kamerę</source>
+            <translation>Drag the picture to turn the camera</translation>
+        </message>
+        <message>
+            <source>Wiatr przed następnym skokiem</source>
+            <translation>Wind before the next jump</translation>
+        </message>
+        <message>
+            <source>Wiatr przed skokiem</source>
+            <translation>Wind before the jump</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
@@ -28099,6 +28207,17 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source> pkt</source>
             <translation> pts</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DConditions</name>
+        <message>
+            <source>Do prowadzenia</source>
+            <translation>To take the lead</translation>
+        </message>
+        <message>
+            <source>Do awansu</source>
+            <translation>To advance</translation>
         </message>
 </context>
 </TS>
