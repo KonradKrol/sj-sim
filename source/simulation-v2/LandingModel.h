@@ -35,9 +35,14 @@ public:
     explicit LandingModel(LandingParameters = {});
     LandingProbabilities probabilities(double distance, double realHs, double crosswind) const;
     LandingKind sample(double distance, double realHs, double crosswind, RandomSource &) const;
+    // Mark of a faultless athlete for this length and kind of landing, without any randomness.
+    // What a real jump has less was lost for its style.
+    double cleanMark(LandingKind, double distance, double k, double realHs, double nominalHs=0) const;
     std::array<double,5> judges(int landingClass, LandingKind, double distance, double k, double realHs, RandomSource &, double nominalHs=0) const;
     const LandingParameters &parameters() const { return config; }
 private:
+    double distanceEffect(double distance,double k,double realHs,double nominalHs) const;
+    double difficulty(double distance,double realHs) const;
     LandingParameters config;
 };
 
