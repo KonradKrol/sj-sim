@@ -359,16 +359,19 @@ void QuickRoster::tool(const QString &operation) {
                 if(operation=="copy-exact") {
                     if(!property("toolSourceProvided").toBool() && QMessageBox::question(c,tr("Zastąp listę startową"),tr("Zastąpić uczestników i kolejność listy startowej?"),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
                     if(team){
-                        if(!c->teamSquadsLocked()){
-                            const auto rules=c->seasonCompetition?c->seasonCompetition->getRules():c->competitionRulesEditor->getCompetitionRulesFromWidgetInputs();
-                            for(const auto &candidate:Team::constructTeamsVectorByJumpersList(m_current,rules.getJumpersInTeamCount())) {
-                                bool exists=false;for(const auto &t:teamList)if(teamKey(t)==teamKey(candidate)){exists=true;break;}
-                                if(!exists)teamList.append(candidate);
-                            }
-                        }
-                        QVector<Team> copied;for(const auto &key:order)for(const auto &t:teamList)if(teamKey(t)==key){copied.append(t);break;}teamList=copied;
+                        const auto rules=c->seasonCompetition?c->seasonCompetition->getRules():c->competitionRulesEditor->getCompetitionRulesFromWidgetInputs();
+                        for(const auto &candidate:Team::constructTeamsVectorByJumpersList(m_current,rules.getJumpersInTeamCount()))
+                            if(!Team::containsTeamByCode(teamList,teamKey(candidate)))teamList.append(candidate);
+                        QVector<Team> copied;
+                        for(const auto &key:order)for(const auto &t:teamList)if(teamKey(t)==key){copied.append(t);break;}
+                        if(copied.isEmpty())return;
+                        teamList=copied;
+                    } else {
+                        QVector<Jumper *> copied;
+                        for(const auto &key:order)for(auto *j:m_pool)if(id(j)==key){copied.append(j);break;}
+                        if(copied.isEmpty())return;
+                        next=copied;
                     }
-                    else {next.clear();for(const auto &key:order)for(auto *j:m_pool)if(id(j)==key){next.append(j);break;}}
                 }
                 for(int i=0;i<order.size();++i)scores[order[i]]=i;
             }
