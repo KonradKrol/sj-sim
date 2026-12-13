@@ -149,7 +149,8 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
         const QVector3D elbow=shoulder+upper*Skeleton::upperArm,wrist=elbow+lower*Skeleton::forearm;
         out.bones[std::size_t(arm)]=place(shoulder,-upper,towards,Skeleton::joint(arm),-rest);
         out.bones[std::size_t(fore)]=place(elbow,-lower,lowerFront,Skeleton::joint(fore),-rest);
-        out.bones[std::size_t(hand)]=place(wrist,-lower,lowerFront,Skeleton::joint(hand),-rest);
+        const float flap=(i?p.wristRight:p.wristLeft)*degree;
+        out.bones[std::size_t(hand)]=place(wrist,-(lower*std::cos(flap)+lowerFront*std::sin(flap)),lowerFront*std::cos(flap)-lower*std::sin(flap),Skeleton::joint(hand),-rest);
 
         const int thigh=i?Bone::ThighR:Bone::ThighL,shin=i?Bone::ShinR:Bone::ShinL,boot=i?Bone::BootR:Bone::BootL;
         const QVector3D top=out.bones[Bone::Pelvis].map(Skeleton::joint(thigh)),ankle=ankles[i];

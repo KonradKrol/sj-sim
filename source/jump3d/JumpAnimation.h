@@ -58,6 +58,9 @@ struct Frame {
     float spray=0;          // snow thrown up by the skis
     float scrape=0;         // 0..1, the body presses against the snow (falls)
     float bendLeft=0,bendRight=0; // how far the tips of the skis are bent up, metres
+    float tailLeft=0,tailRight=0; // the same for the tails
+    float chatter=0;        // quick shaking of the skis on hard snow, metres
+    float load=1;           // what the legs carry compared with standing still: more in the transitions, nothing in the air
 };
 
 class JumpAnimation {
@@ -91,6 +94,7 @@ private:
         // Reactions of the body, radians: results of damped springs driven by wind and imperfections.
         float pitch=0,roll=0,yaw=0,skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,spread=0,squat=0;
         float openLeft=0,openRight=0,bendLeft=0,bendRight=0,raiseLeft=0,raiseRight=0; // every ski turned outwards; its tip bent up, metres
+        float tailLeft=0,tailRight=0,nod=0,wristLeft=0,wristRight=0; // the tail bent up, metres; head and hands, radians
     };
     // How far every part of the body has come from the push (0) to the flight (1), a little past
     // it when it swings over, and what the inertia of the others does to it, degrees.
@@ -106,6 +110,7 @@ private:
     void buildOutrun(const HillGeometry &hill);
     void buildFall(const HillGeometry &hill);
     Sample sample(double time) const;
+    double load(double time) const;
     Pose poseAt(double time,const Sample &sample) const;
     JumpScript m_script;
     HillCertificate m_certificate;

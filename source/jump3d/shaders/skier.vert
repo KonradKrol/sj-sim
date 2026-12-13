@@ -4,26 +4,51 @@ layout(location=2) in vec4 bones;
 layout(location=3) in vec4 weights;
 layout(location=4) in vec4 info; // part, arm, leg
 uniform mat4 bone[24];
-uniform vec4 bend;               // tips of the left and the right ski bent up, metres
+uniform vec4 bend;               // tips of the left and the right ski bent up, then their tails, metres
+uniform vec4 airflow;            // direction of the air that meets the jumper, its pressure 0..1.2
+uniform vec4 pose;               // how far knees (left, right) and hips (left, right) are bent, 0..1
+uniform vec4 arms;               // how far the elbows are bent, 0..1; quick shaking of the skis, metres
 uniform vec4 flutter;            // airspeed 0..1, turbulence 0..1, hide head, hide all but the skis
-out vec3 vPosition;out vec3 vNormal;out vec3 vRest;out vec3 vRestNormal;flat out float vPart;out vec2 vRegion;
+out vec3 vPosition;out vec3 vNormal;out vec3 vRest;out vec3 vRestNormal;out vec3 vAlong;flat out float vPart;out vec2 vRegion;flat out vec4 vBent;
 #ifdef DEPTH
 uniform mat4 depthMatrix;
 #endif
+// How loose the suit is here: tight at the collar, the cuffs and over the shoulders.
+float loose(vec3 p,float arm,float along) {
+    float body=smoothstep(.20,.36,p.y)*(1.-smoothstep(1.34,1.46,p.y))*mix(1.,.55,smoothstep(.10,.0,abs(p.y-.56)));
+    return mix(body,smoothstep(.06,.16,along)*(1.-smoothstep(.44,.52,along))*.75,arm);
+}
+// Waves that run down the fabric and grow towards its free end, metres.
+float waves(float down,float around,float gust) {
+    float a=sin(down*41.-time*61.+around*2.1),b=sin(down*73.-time*97.+around*4.3+1.7),c=sin(down*23.-time*37.-around*1.3);
+    return (a*.55+b*.30*(1.+gust)+c*.50)*(.55+.45*sin(time*7.3+down*5.+around));
+}
 void main() {
     mat4 m=bone[int(bones.x)]*weights.x+bone[int(bones.y)]*weights.y+bone[int(bones.z)]*weights.z+bone[int(bones.w)]*weights.w;
     vec3 p=position;
+    vec3 n=normal;float side=position.z<0.?-1.:1.,arm=step(127.,info.y);
+    vec3 line=arm>.5?vec3(0.,-.766,.643*side):vec3(0.,-1.,0.); // from the body towards the hand or the foot
     if(info.x<.5) {
-        // Air pressing on the loose suit: fast ripples travelling towards the feet.
-        float ripple=sin(p.y*46.+time*58.+p.z*21.)*sin(p.y*17.-time*37.+p.x*40.+p.z*33.);
-        p+=normal*ripple*(.0012+.0022*flutter.y)*flutter.x;
+        // The air presses the suit against the body where it hits it and lifts it behind: there it
+        // is filled like a sail and the free fabric flutters.
+        vec3 world=normalize(mat3(m)*normal);float facing=dot(world,airflow.xyz),q=airflow.w;
+        float along=dot(position-vec3(0.,1.435,.185*side),line),slack=loose(position,arm,along);
+        float behind=smoothstep(-.25,.75,facing),down=arm>.5?along:1.45-position.y,around=atan(position.x,(position.z-side*(arm>.5?.185+along*.643:.095))*side);
+        float size=q*slack*(.0011+.0024*behind)*(1.+1.5*flutter.y)*(.6+.55*down),e=.006;
+        float filled=q*slack*(.0135*behind-.0035*smoothstep(.2,.9,-facing));
+        float here=waves(down,around,flutter.y);
+        p+=normal*(filled+size*here);
+        // The light shows the waves better than the outline does.
+        n=normalize(normal-line*clamp((waves(down+e,around,flutter.y)-here)/e*size*1.6,-.6,.6));
     }
     if(info.x>5.5&&info.x<6.5) { // the ski is stiff at the binding and soft towards both ends
-        float along=p.x>0.?max(0.,p.x-.15)/1.22:max(0.,-p.x-.15)/.90*.55;
-        p.y+=(bones.x>16.5?bend.y:bend.x)*along*along;
+        float along=p.x>0.?max(0.,p.x-.15)/1.22:max(0.,-p.x-.15)/.90;
+        bool right=bones.x>16.5;
+        p.y+=(p.x>0.?(right?bend.y:bend.x):(right?bend.w:bend.z))*along*along;
+        p.y+=arms.z*sin(p.x*9.+time*160.)*smoothstep(.15,.9,abs(p.x)); // chatter of the ski on the hard track
     }
     vec4 world=m*vec4(p,1.);
-    vPosition=world.xyz;vNormal=mat3(m)*normal;vRest=position;vRestNormal=normal;vPart=info.x;vRegion=info.yz/255.;
+    vPosition=world.xyz;vNormal=mat3(m)*n;vAlong=mat3(m)*line;vBent=side<0.?vec4(pose.x,pose.z,arms.x,0.):vec4(pose.y,pose.w,arms.y,0.);vRest=position;vRestNormal=normal;vPart=info.x;vRegion=info.yz/255.;
     bool hidden=flutter.z>.5&&(info.x>2.5&&info.x<5.5||info.x<.5&&position.y>.98&&info.y<40.)||flutter.w>.5&&(info.x<.5||info.x>1.5&&info.x<5.5);
 #ifdef DEPTH
     gl_Position=depthMatrix*world;

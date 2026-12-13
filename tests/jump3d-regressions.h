@@ -46,6 +46,23 @@ static void jump3DGeometryRegressions() {
             check(finite && above,QString("%1 m stays above the snow with a finite pose").arg(script.distance));
         }
     }
+    { // Forces on the body: heavier in both transitions, weightless in the air, the landing goes through the neck and the skis.
+        const auto certificate=jump3DVariedHills().first();const Jump3D::HillGeometry hill(certificate);
+        Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=5;script.wind=[](double distance,double seconds){return Jump3D::WindSample{1.5*std::sin(distance*.06+seconds),.7};};
+        const Jump3D::JumpAnimation animation(script,hill);double inrun=0,outrun=0,air=0,bent=0,head=0,wrist=0,sudden=0;float before=0;bool first=true;
+        for(double t=animation.departure()+1;t<animation.standstill();t+=1/120.) {
+            const auto f=animation.at(t);
+            if(f.phase==Jump3D::Phase::Inrun)inrun=std::max(inrun,double(f.load));
+            else if(f.phase==Jump3D::Phase::Flight)air=std::max(air,double(f.load));
+            else if(t>animation.landing()+.5)outrun=std::max(outrun,double(f.load));
+            if(t>animation.landing() && t<animation.landing()+.3){bent=std::max(bent,double(std::max(f.bendLeft,f.bendRight)));head=std::max(head,double(animation.at(animation.landing()-.02).pose.head-f.pose.head));}
+            wrist=std::max(wrist,double(std::max(std::abs(f.pose.wristLeft),std::abs(f.pose.wristRight))));
+            if(!first)sudden=std::max(sudden,double(std::abs(f.pose.extension-before)));
+            before=f.pose.extension;first=false;
+        }
+        check(inrun>1.25 && inrun<2.6 && outrun>1.1 && air<.01,QString("the legs carry more in the transitions and nothing in the air: %1 %2 %3").arg(inrun).arg(outrun).arg(air));
+        check(bent>.01 && wrist<40 && sudden<.06,QString("skis spring at the landing and the body never jerks: %1 %2 %3").arg(bent).arg(wrist).arg(sudden));
+    }
     // Character of the flight: whatever is chosen, the skis stay above the snow until the landing.
     for(const auto &certificate:jump3DVariedHills()) {
         const Jump3D::HillGeometry hill(certificate);

@@ -84,6 +84,7 @@ private:
     void renderStaticShadows();
     void renderSunShadow();
     void renderSkierShadows(const Scene &scene);
+    void bodyForces(GLuint program,const Scene &scene); // air, bent joints and skis for the shaders of the jumper
     void drawWorld(const Scene &scene);
     void updateUniforms(const Scene &scene,float aspect,double seconds);
     void updateParticles(const Scene &scene,double seconds);
@@ -134,7 +135,7 @@ private:
     GLuint m_timer[4]{};bool m_timerUsed[4]{};int m_timerIndex=0;double m_gpuMilliseconds=0;
 
     struct Flake {QVector3D position;float size;};
-    struct Spray {QVector3D position,velocity;float age,life,size;};
+    struct Spray {QVector3D position,velocity;float age,life,size,grow=2.6f,opacity=.55f,weight=6.2f;};
     struct Trail {QVector<QVector3D> points;float age=0,life=0,height=0;QVector3D head;double distance=0,side=0;};
     QVector<Flake> m_snow; // or drops of rain
     void weather(int kind);
