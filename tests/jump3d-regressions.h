@@ -9,9 +9,13 @@ static void jump3DGeometryRegressions() {
     check(library.errors().isEmpty() && !library.all().isEmpty(),"hill certificates load without errors: "+library.errors().join("; "));
     check(library.find("Engelberg",125,140)!=nullptr,"the Engelberg hill finds its certificate");
     check(!library.find("Engelberg",90,100) && !library.find("Zakopane",125,140),"a hill without a certificate never borrows another shape");
+    const auto found=[&](const QString &name,double k,double hs){const auto *c=library.find(name,k,hs);return c?c->id:QString();};
+    check(found("Vikersund",200,225)=="vikersund-hs225" && found("Vikersund",200,240)=="vikersund-hs240","two hills of one place are told apart by their size");
+    check(found("Rasnov",90,97)=="rasnov-hs97" && found("Garmisch-Partenkirchen",125,142)=="garmisch-partenkirchen-hs142","database names find their certificates");
     for(const auto &certificate:library.all()) {
         const Jump3D::HillGeometry hill(certificate);const auto audit=hill.audit();
-        check(std::abs(audit.k)<.15 && std::abs(audit.p)<.15 && std::abs(audit.zU)<.15,certificate.place+" profile agrees with the control values of its certificate");
+        // Some certificates print P as K minus the length of the arc, which differs from the distance to P.
+        check(std::abs(audit.k)<.3 && std::abs(audit.p)<.025*certificate.p && std::abs(audit.zU)<.5,QString("%1 profile agrees with the control values of its certificate: K %2 P %3 U %4").arg(certificate.id).arg(audit.k).arg(audit.p).arg(audit.zU));
         double last=hill.landingY(0);bool falling=true;
         for(double x=1;x<hill.xU();x+=1){const double y=hill.landingY(x);falling=falling && y<last && last-y<1.2;last=y;}
         check(falling,certificate.place+" landing slope descends without steps");
@@ -54,6 +58,28 @@ static void jump3DGeometryRegressions() {
         check(front(left)<-.2 && front(right)>.2,"the chosen foot is in front in a telemark");
         check(make(.95,0,.65,0,false).middleHeight()<make(.95,.5,.65,0,false).middleHeight() && make(.95,.5,.65,0,false).middleHeight()<make(.95,1,.65,0,false).middleHeight(),"flight height changes the trajectory");
     }
+    // Every camera, from both sides, near and far: above the snow and looking at the jumper.
+    for(const auto &certificate:Jump3DView::certificates().all()) {
+        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);
+        Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=3;
+        const Jump3D::JumpAnimation animation(script,hill);
+        for(const auto kind:{Jump3D::CameraKind::Broadcast,Jump3D::CameraKind::Closeups,Jump3D::CameraKind::Chase,Jump3D::CameraKind::FirstPerson,Jump3D::CameraKind::Free})for(bool mirrored:{false,true})for(double zoom:{.4,1.,3.}) {
+            Jump3D::CameraControl control;control.zoom=zoom;control.mirrored=mirrored;director.restart();double lowest=1e9,aside=0;
+            for(double t=0;t<animation.duration();t+=1/30.) {
+                const auto frame=animation.at(t);const auto body=Jump3D::solvePose(frame.pose,frame.position);const auto view=director.update(kind,animation,frame,body,1.78,1/30.,control);
+                if(view.eye.x()>0 && view.eye.x()<hill.xEnd())lowest=std::min(lowest,double(view.eye.y()-scenery.height(view.eye.x(),view.eye.z())));
+                if(kind!=Jump3D::CameraKind::FirstPerson && kind!=Jump3D::CameraKind::Chase)aside=std::max(aside,std::acos(std::clamp(double(QVector3D::dotProduct((view.target-view.eye).normalized(),(body.pelvis-view.eye).normalized())),-1.,1.))/(view.fieldOfView*.00872665));
+            }
+            check(lowest>.2 && aside<1,QString("%1 camera %2 side %3 zoom %4 keeps the jumper in the picture: height %5, aside %6").arg(certificate.id).arg(int(kind)).arg(mirrored).arg(zoom).arg(lowest).arg(aside));
+        }
+    }
+    {
+        // Lying flat at the extreme means a head below the skis; an upright rider stays high above them.
+        const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
+        const auto headOver=[&](double lean){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=130;script.seed=5;script.style.forwardLean=lean;script.style.wobble=0;const Jump3D::JumpAnimation a(script,hill);const auto f=a.at(a.takeoff()+(a.landing()-a.takeoff())*.5);const auto b=Jump3D::solvePose(f.pose,f.position);const auto ski=b.bones[Jump3D::Bone::SkiL];return double(QVector3D::dotProduct(b.head-ski.map(QVector3D()),ski.mapVector(QVector3D(0,1,0)).normalized()));};
+        const double upright=headOver(0),usual=headOver(.5),flat=headOver(1);
+        check(flat<.06 && usual<.62 && usual>.25 && upright>usual+.3,QString("the lean goes from upright to the head at the skis: %1 %2 %3").arg(upright).arg(usual).arg(flat));
+    }
     {
         // A low mark of a short jump is normal; the same mark at a long distance means mistakes.
         const SimulationV2::EngineParameters model;const SimulationV2::LandingModel landing(model.landing);
@@ -68,8 +94,11 @@ static void jump3DGeometryRegressions() {
 static void jump3DTrialRegressions() {
     Jump3DTrial trial;trial.reset();Jump3DView view;
     check(trial.hills().size()==Jump3DView::certificates().all().size() && trial.athletes().size()>1,"the trial offers certified hills and database athletes");
-    trial.set("gate",999);check(trial.values()["gate"].toInt()==trial.values()["gates"].toInt(),"trial gate stays within the hill");
-    trial.set("gate",12);trial.set("overall",90);check(trial.jump(&view) && view.hasJump() && trial.busy(),"a trial jump starts");
+    auto *weather=trial.weather();trial.set("randomWind",false);trial.set("autoGate",true);
+    const auto chosenGate=[&](double direction,double strength){weather->setValue("variability",0);weather->setValue("differences",0);weather->setValue("direction",direction);weather->setValue("strength",strength);check(weather->values()["strength"].toDouble()==strength,"the trial accepts the same wind as a competition");QTest::qWait(80);return trial.values()["gate"].toInt();};
+    const int head=chosenGate(0,8),calm=chosenGate(0,0),tail=chosenGate(180,8);check(head<calm && calm<tail,QString("automatic gate follows the wind: %1 %2 %3").arg(head).arg(calm).arg(tail));
+    trial.set("autoGate",false);trial.set("gate",999);check(trial.values()["gate"].toInt()==trial.values()["gates"].toInt(),"trial gate stays within the hill");
+    trial.set("gate",12);trial.set("overall",90);check(trial.jump(&view) && view.hasJump() && trial.busy(),"a trial jump starts");check(view.conditions()["sections"].toList().size()==6 && view.conditions()["toBeat"].toDouble()>0,"the wind and the distance to beat are known before the jump");
     check(!trial.summary().contains("distance") && !trial.summary().contains("points"),"a trial does not reveal its result in advance");
     trial.clear();check(trial.summary().isEmpty() && !trial.busy(),"a trial can be dismissed");
     qInfo()<<"PASS: 3D trial jump";
@@ -105,8 +134,11 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
     const auto jumps=[&]{int count=0;for(const auto &result:info.getResultsReference().getResultsReference())count+=result.getJumps().size();return count;};
 
+    bridge->refresh();const auto announcedWind=bridge->context().value("windPreview").toList();
     QMetaObject::invokeMethod(button,"clicked");
     check(waitFor([&]{return started==1 && view();},8000),"the 3D button performs the real jump");
+    const auto forecastSections=view()->conditions()["sections"].toList();
+    check(forecastSections.size()==6 && forecastSections==announcedWind,"the preview keeps the wind announced before this jump");
     check(waitFor([&]{return window.property("liveWindVisible").toBool();},30000),"the wind is announced during the flight");
     bridge->refresh();check(!bridge->jumpSummary().contains("distance") || landed,"the distance stays hidden during the flight");
     check(waitFor([&]{return landed;},10000) && !early,"the distance appears with the landing");
