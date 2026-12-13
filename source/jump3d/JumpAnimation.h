@@ -65,6 +65,8 @@ public:
     JumpAnimation()=default;
     JumpAnimation(const JumpScript &script,const HillGeometry &hill);
     Frame at(double time) const;
+    // The athlete sits on the beam as long as needed: breathes, looks around and slides the skis.
+    Frame waiting(double seconds) const;
     SkierTransforms skier(const Frame &frame) const; // the whole body at the moment of the frame
     float size() const {return m_size;} // of the athlete, 1 is an average one
     const Tumble &tumble() const {return m_tumble;} // empty unless the jumper falls

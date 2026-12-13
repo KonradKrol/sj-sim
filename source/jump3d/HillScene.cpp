@@ -19,7 +19,7 @@ float noise(float x,float y)
 }
 float fractal(float x,float y) {return noise(x,y)*.55f+noise(x*2.1f+7,y*2.1f+3)*.28f+noise(x*4.3f,y*4.3f+11)*.14f;}
 const Surface concrete{.46f,.48f,.52f,1,.85f},steel{.40f,.44f,.50f,1,.42f,.75f},darkSteel{.10f,.12f,.16f,1,.5f,.5f},timber{.36f,.22f,.12f,1,.75f},
-    snow{.90f,.94f,1.f,1,.75f},ice{.62f,.76f,.88f,1,.12f},lamp{1,.97f,.90f,1,.4f,0,1},strip{.70f,.90f,1.f,1,.4f,0,.30f},warm{1.f,.70f,.36f,1,.3f,0,.16f},glass{.05f,.07f,.10f,1,.08f,.2f};
+    snow{.90f,.94f,1.f,1,.75f,0,0,.2f},ice{.62f,.76f,.88f,1,.12f,0,0,.4f},lamp{1,.97f,.90f,1,.4f,0,1},strip{.70f,.90f,1.f,1,.4f,0,.30f},warm{1.f,.70f,.36f,1,.3f,0,.16f},glass{.05f,.07f,.10f,1,.08f,.2f};
 Surface textured(float roughness=.5f,float glow=0) {return {1,1,1,1,roughness,0,glow,1};}
 }
 
@@ -41,7 +41,9 @@ float HillScene::centreHeight(float x) const
     if(x>=0) {
         const float end=float(hill.xEnd()),y=float(hill.landingY(std::min(x,end)));
         const float beyond=std::max(0.f,x-end-30);
-        return y+std::min(beyond*beyond/420,beyond*.30f);
+        // The forest behind the stadium ends with a ridge; the ground falls away behind it.
+        const float behind=std::max(0.f,beyond-112);
+        return y+std::min(beyond*beyond/420,beyond*.30f)-std::min(behind*behind*.012f,behind*1.1f);
     }
     const auto top=hill.start();const float back=-x,xs=float(-top.x())+6;
     const auto clearance=[&](float b){return float(c.s)+4.2f*ease(0,34,b)-3.4f*ease(52,92,b);};
@@ -62,6 +64,7 @@ float HillScene::height(float x,float z) const
     const float rough=ease(2,34,away);
     y+=rough*(fractal(x*.021f,z*.021f)*6.5f+fractal(x*.11f,z*.11f)*.8f);
     y+=ease(1,6,away)*fractal(x*.55f,z*.55f)*.16f;
+    const float outside=std::max(0.f,std::abs(z)-196);y-=std::min(outside*outside*.014f,outside*1.1f); // behind the ridge
     return y;
 }
 
@@ -117,7 +120,7 @@ void HillScene::buildInrun()
     // Track cross-section swept along the profile. Skis run at y=0 on two ice grooves.
     struct Strip {float z0,y0,z1,y1;const Surface *surface;};
     const float g=.165f,w=.068f;
-    const Surface bed{.80f,.88f,.96f,1,.6f},wall{.15f,.22f,.36f,1,.45f},rail{.75f,.80f,.86f,1,.35f,.6f};
+    const Surface bed{.80f,.88f,.96f,1,.6f,0,0,.3f},wall{.15f,.22f,.36f,1,.45f},rail{.75f,.80f,.86f,1,.35f,.6f};
     const Strip strips[]{
         {-half,.10f,-g-w-.03f,.035f,&bed},{-g-w-.03f,.035f,-g-w,0,&ice},{-g-w,0,-g+w,0,&ice},{-g+w,0,-g+w+.03f,.035f,&ice},
         {-g+w+.03f,.035f,g-w-.03f,.035f,&bed},{g-w-.03f,.035f,g-w,0,&ice},{g-w,0,g+w,0,&ice},{g+w,0,g+w+.03f,.035f,&ice},{g+w+.03f,.035f,half,.10f,&bed},
@@ -401,9 +404,9 @@ void HillScene::paintAtlas()
         QPainterPath wave;wave.moveTo(1024,1024);wave.cubicTo(1300,820,1640,1010,2048,790);wave.lineTo(2048,1024);p.fillPath(wave,QColor("#1d4d86"));
         p.fillRect(QRect(1024,640,1024,22),QColor("#d8ee85"));p.fillRect(QRect(1024,1002,1024,22),QColor("#d8ee85"));
         p.setFont(font(170));p.setPen(QColor("#d8ee85"));p.drawText(QRect(1064,668,944,196),Qt::AlignCenter,"Sj.Sim");
-        const QString size=place+QString(" HS%1").arg(qRound(c.hs));QFont small=font(96);
-        if(const int wide=QFontMetrics(small).horizontalAdvance(size);wide>900)small.setPixelSize(int(96*900./wide));
-        p.setFont(small);p.setPen(QColor("#f1f6ff"));p.drawText(QRect(1064,860,944,124),Qt::AlignCenter,size);
+        const QString size=place+QString(" HS%1").arg(qRound(c.hs));QFont tiny=font(96);
+        if(const int wide=QFontMetrics(tiny).horizontalAdvance(size);wide>900)tiny.setPixelSize(int(96*900./wide));
+        p.setFont(tiny);p.setPen(QColor("#f1f6ff"));p.drawText(QRect(1064,860,944,124),Qt::AlignCenter,size);
     }
     for(int distance=0;distance<=310;distance+=10) {
         const QRectF uv=signArea(distance);const QRect area(int(uv.x()*atlasSize),int(uv.y()*atlasSize),128,128);
@@ -459,26 +462,26 @@ void HillScene::paintPanorama()
             float n=1-std::abs(noise(wx*frequency+i*13.7f,wy*frequency+i*7.1f));n*=n;
             sum+=n*amplitude*previous;previous=std::min(1.f,n*1.25f);amplitude*=.52f;frequency*=2.07f;
         }
-        const float far=std::hypot(x,y),angle=std::atan2(y,x);
+        const float farOff=std::hypot(x,y),angle=std::atan2(y,x);
         // The valley opens down the hill; the highest peaks stand across it.
-        const float valley=ease(.55f,3.1f,far*(1.f-.30f*std::exp(-std::pow((std::abs(angle)-1.9f)/.6f,2))));
+        const float valley=ease(.55f,3.1f,farOff*(1.f-.30f*std::exp(-std::pow((std::abs(angle)-1.9f)/.6f,2))));
         return -.16f+valley*(sum*1.75f-.18f)+.10f*valley*std::cos(angle*1.5f+.6f);
     };
     const float eye=-.03f;
     for(int column=0;column<width;++column) {
         const float angle=(column+.5f)/width*6.2831853f,cx=std::cos(angle),cy=std::sin(angle);
         float highest=panoramaLow;
-        for(float far=.5f;far<9.5f;far*=1.0045f) {
-            const float x=cx*far,y=cy*far,h=mountain(x,y),rise=(h-eye)/far;
+        for(float farOff=.5f;farOff<9.5f;farOff*=1.0045f) {
+            const float x=cx*farOff,y=cy*farOff,h=mountain(x,y),rise=(h-eye)/farOff;
             if(rise<=highest)continue;
-            const float e=std::max(.008f,far*.0022f);
+            const float e=std::max(.008f,farOff*.0022f);
             const V normal=V(-(mountain(x+e,y)-h)/e,1,-(mountain(x,y+e)-h)/e).normalized();
             const float line=.28f+.16f*noise(x*2.3f,y*2.3f); // height of the tree line
             const float forest=(1-ease(line-.10f,line+.02f,h))*ease(.50f,.72f,normal.y()+.12f*noise(x*21,y*21));
             const int from=int((highest-panoramaLow)/(panoramaHigh-panoramaLow)*height),to=std::min(height-1,int((rise-panoramaLow)/(panoramaHigh-panoramaLow)*height));
             for(int row=std::max(0,from);row<=to;++row) {
                 auto *p=panorama.scanLine(row)+column*4;
-                p[0]=quint8((normal.x()*.5f+.5f)*255);p[1]=quint8((normal.z()*.5f+.5f)*255);p[2]=quint8(30+std::min(1.f,far/9.5f)*225);p[3]=quint8(forest*255);
+                p[0]=quint8((normal.x()*.5f+.5f)*255);p[1]=quint8((normal.z()*.5f+.5f)*255);p[2]=quint8(30+std::min(1.f,farOff/9.5f)*225);p[3]=quint8(forest*255);
             }
             highest=rise;
         }

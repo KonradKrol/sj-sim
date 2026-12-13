@@ -240,19 +240,19 @@ void addSkis(SkinMesh &mesh)
 }
 }
 
-SkinMesh buildSkier()
+SkinMesh buildSkier(float coarse)
 {
-    SkinMesh mesh;mesh.vertices.reserve(60000);mesh.indices.reserve(320000);
-    append(mesh,polygonize(suitField,{-.20f,.20f,-.60f},{.20f,1.60f,.60f},.0125f),Suit,bindSuit);
+    SkinMesh mesh;mesh.vertices.reserve(int(60000/(coarse*coarse)));mesh.indices.reserve(int(320000/(coarse*coarse)));
+    append(mesh,polygonize(suitField,{-.20f,.20f,-.60f},{.20f,1.60f,.60f},.0125f*coarse),Suit,bindSuit);
     const auto rigid=[](int bone){return [bone](const V &,Weights &w,quint8 *){w.add(bone,1);};};
-    const auto boot=polygonize(bootField,{-.15f,-.01f,-.01f},{.21f,.38f,.19f},.0075f);
+    const auto boot=polygonize(bootField,{-.15f,-.01f,-.01f},{.21f,.38f,.19f},.0075f*coarse);
     const auto bootOn=[](int foot,int shin){return [=](const V &p,Weights &w,quint8 *){const float up=step(.085f,.175f,p.y());w.add(foot,1-up);w.add(shin,up);};}; // the shaft follows the shin
     append(mesh,boot,Boot,bootOn(Bone::BootR,Bone::ShinR));append(mesh,boot,Boot,bootOn(Bone::BootL,Bone::ShinL),true);
-    const auto glove=polygonize(gloveField,wrist+V(-.07f,-.18f,-.06f),wrist+V(.09f,.07f,.16f),.0050f);
+    const auto glove=polygonize(gloveField,wrist+V(-.07f,-.18f,-.06f),wrist+V(.09f,.07f,.16f),.0050f*coarse);
     append(mesh,glove,Glove,rigid(Bone::HandR));append(mesh,glove,Glove,rigid(Bone::HandL),true);
-    append(mesh,polygonize(helmetField,{-.19f,1.48f,-.15f},{.18f,1.82f,.15f},.0065f),Helmet,rigid(Bone::Head));
-    append(mesh,polygonize(visorField,{.0f,1.57f,-.12f},{.17f,1.74f,.12f},.0045f),Visor,rigid(Bone::Head));
-    append(mesh,polygonize(faceField,{-.10f,1.49f,-.11f},{.17f,1.78f,.11f},.0065f),Face,rigid(Bone::Head));
+    append(mesh,polygonize(helmetField,{-.19f,1.48f,-.15f},{.18f,1.82f,.15f},.0065f*coarse),Helmet,rigid(Bone::Head));
+    append(mesh,polygonize(visorField,{.0f,1.57f,-.12f},{.17f,1.74f,.12f},.0045f*coarse),Visor,rigid(Bone::Head));
+    append(mesh,polygonize(faceField,{-.10f,1.49f,-.11f},{.17f,1.78f,.11f},.0065f*coarse),Face,rigid(Bone::Head));
     addSkis(mesh);
     return mesh;
 }

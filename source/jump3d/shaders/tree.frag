@@ -1,4 +1,4 @@
-in vec2 vUv;in vec3 vLight;in vec3 vPosition;in float vCard;in vec3 vBase;in float vSnow;
+in vec2 vUv;centroid in vec3 vLight;centroid in vec3 vPosition;flat in float vCard;centroid in vec3 vBase;centroid in float vSnow;flat in float vKind;
 #ifndef DEPTH
 layout(location=0) out vec4 result;
 #endif
@@ -13,8 +13,21 @@ void main() {
     vec3 base=branch.rgb*branch.rgb;
     // Old snow on the upper side of the branches.
     float patch_=texture(noiseMap,vPosition.xz*.6+vPosition.y*.31).r;
-    float white=vCard>.5?vSnow*smoothstep(.40,.62,patch_+.10):smoothstep(.46,.58,texture(noiseMap,vec2(vPosition.x+vPosition.z,vPosition.y*1.6)*.85).r)*.85;
-    base=mix(base*1.35,vec3(.60,.66,.74),white*.80);
+    float lying=smoothstep(.0,.16,nature.x*1.15-smoothstep(.22,.78,texture(noiseMap,vec2(vPosition.x+vPosition.z,vPosition.y)*.23).r*.6+patch_*.4));
+    float twigs=vCard>.5?0.:texture(noiseMap,vec2((vPosition.x-vPosition.z)*3.1,vPosition.y*.34)).r*.5+texture(noiseMap,vec2((vPosition.x+vPosition.z)*7.3,vPosition.y*1.1)).r*.5;
+    // Bare needles by the season; larches turn gold in autumn.
+    vec3 needle=(nature.z<.5?vec3(.020,.044,.026):nature.z<1.5?vec3(.030,.068,.026):nature.z<2.5?vec3(.022,.056,.022):vec3(.027,.052,.022))*(.60+.85*patch_);
+    if(vKind<.15&&nature.z>.5)needle=nature.z>2.5?vec3(.200,.118,.024)*(.65+.7*patch_):needle*vec3(1.6,1.45,1.);
+    if(vCard>.5) {
+        // Snow painted on the branches gives way to needles.
+        float painted=smoothstep(.05,.22,min(base.r,base.b)),green=1.-lying;
+        base=mix(mix(base,needle*(.35+1.43*base.g/(base.g+.05)),green*(1.-painted)),mix(base,needle*1.35,1.-lying),painted);
+    } else if(base.g>base.r) {
+        // Inside of the crown: hanging twigs instead of a smooth cone.
+        base=mix(base,needle*mix(.30,.95,smoothstep(.30,.70,twigs)),(1.-lying)*.9);
+    }
+    float white=vCard>.5?vSnow*smoothstep(.40,.62,patch_+.10):smoothstep(.36,.74,twigs)*.62;
+    base=mix(base*1.35,vec3(.60,.66,.74),white*.80*lying);
     // Alpha below one softens the edge; solid parts carry their distance like everything else.
     result=vec4(fogged(base*vLight*1.15,vPosition),sharp<1.?sharp*.99:max(1.5,distance(camera.xyz,vPosition)));
 #endif

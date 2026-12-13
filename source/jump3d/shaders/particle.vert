@@ -12,6 +12,8 @@ void main() {
     vec2 u=stretch>.01?line/stretch:vec2(1.,0.),v=vec2(-u.y,u.x);
     float radius=place.w*lens.w/a.w,shown=max(radius,.75);
     float fade=min(1.,radius*radius/(shown*shown)*1.6)*shown*2./(shown*2.+stretch);
+    // Rain is seen as streaks, not as single drops.
+    if(nature.w>.5)fade=min(1.,radius/shown*1.3)*smoothstep(.12,1.2,a.w)*min(1.,stretch/6.);
     vec2 at=(corner.x>0.?sa:sb)+(u*corner.x+v*corner.y)*shown;
     vec3 light=ambient(place.xyz,vec3(0.,1.,0.))*1.3+sunColour.rgb*.45*sunDirection.w;int count=int(windGrid.w);
     for(int i=0;i<count;++i) {

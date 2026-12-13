@@ -9,6 +9,7 @@ void main() {
     for(int i=0;i<count;++i) {
         // Equi-angular steps concentrate samples around the lamp.
         vec3 toLight=lightPosition[i].xyz-camera.xyz;float closest=dot(toLight,d),h=max(.35,length(toLight-d*closest));
+        if(h>160.)continue; // less than a thousandth of the light nearby
         float from=atan(-closest,h),to=atan(far-closest,h);
         const int steps=6;vec3 part=vec3(0.);
         for(int n=0;n<steps;++n) {

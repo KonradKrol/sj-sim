@@ -27,7 +27,18 @@ struct Scene {
     bool windTrails=true;
     bool reducedMotion=false;
     QString scenery;
+    Environment environment;
     QString number;                      // printed on the bib
+    double clock=0;                      // seconds for flags and snow, also while the jumper waits
+};
+
+// A finished picture: either pixels, or a texture that another context of the same group can draw.
+struct Picture {
+    QImage image;
+    GLuint texture=0;
+    int slot=-1; // place of the texture, to be given back when it is no longer shown
+    QSize size;
+    bool isNull() const {return image.isNull() && !texture;}
 };
 
 // Small forward renderer on OpenGL 3.3 core. Needs a current context; owns every GL object.
@@ -42,6 +53,9 @@ public:
     // Renders and returns the newest finished picture. Read-back is asynchronous: the
     // picture is two frames old unless wait is set.
     QImage render(const Scene &scene,QSize size,double seconds,bool wait=false);
+    // The same without copying the pixels: the picture stays on the graphics card. Slots that are
+    // still shown or waiting to be shown are left alone. The picture is one frame old.
+    Picture renderShared(const Scene &scene,QSize size,double seconds,int shown,int waiting);
     // Fraction of the requested resolution used for the 3D passes, adapted to the GPU.
     void setQuality(float scale) {m_scale=scale;}
     float quality() const {return m_scale;}
@@ -55,7 +69,9 @@ private:
     struct Buffer {GLuint vao=0,vertices=0,indices=0,instances=0;int count=0,instanceCount=0;};
     struct Target {GLuint fbo=0,colour=0;int width=0,height=0;};
     GLuint program(const QByteArray &vertex,const QByteArray &fragment,const QByteArray &defines,QString &error);
-    GLuint texture(const QImage &image,bool repeat,bool mipmaps=true);
+    GLuint texture(const QImage &image,bool repeat,bool mipmaps=true,float anisotropy=8);
+    GLint uniform(GLuint program,const char *name);
+    void findLights();
     Buffer upload(const Mesh &mesh);
     Buffer upload(const SkinMesh &mesh);
     void describe(const Mesh *);
@@ -87,18 +103,28 @@ private:
     HillGeometry m_geometry;
     const JumpAnimation *m_animation=nullptr;
     Scenery m_scenery;
+    Environment m_environment;
+    float m_snowShown=1; // follows the chosen share of snow smoothly
     bool m_initialized=false,m_first=true,m_sunReady=false;
     GLuint m_uniformBuffer=0;
+    QVector<std::pair<std::pair<GLuint,const char *>,GLint>> m_locations;
     GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;
     void placeBeam(int gate);
-    Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_flakes,m_trails,m_beam;
+    Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam;
     int m_beamGate=0;
     GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
     GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_resolved=0,m_resolvedColour=0;
     QSize m_size,m_renderSize;
-    Target m_haze,m_output;
+    Target m_haze;
+    struct Output {Target target;GLsync done=nullptr;};
+    static constexpr int outputs=4; // shown, waiting, being drawn and the next one
+    Output m_outputs[outputs];int m_lastOutput=-1;
+    void draw(const Scene &scene,QSize size,double seconds,Target &output);
+    void startTimer();
+    void stopTimer();
+    bool m_measuring=false;
     QVector<Target> m_bloom;
     static constexpr int readbacks=3; // two frames may be in flight
     GLuint m_readback[readbacks]{};QSize m_readbackSize[readbacks];int m_readbackIndex=0;
@@ -108,11 +134,13 @@ private:
     struct Flake {QVector3D position;float size;};
     struct Spray {QVector3D position,velocity;float age,life,size;};
     struct Trail {QVector<QVector3D> points;float age=0,life=0,height=0;QVector3D head;double distance=0,side=0;};
-    QVector<Flake> m_snow;
+    QVector<Flake> m_snow; // or drops of rain
+    void weather(int kind);
     QVector<Spray> m_spray;
     QVector<Trail> m_wind;
     QVector<float> m_dynamic;
     QVector<TreeInstance> m_chosenTrees[2];
+    QVector<std::pair<int,const TreeInstance *>> m_treeOrder[2]; // step of distance
     QVector3D m_lastEye;double m_drift=0;
     bool m_trackStarted=false;
     quint32 m_random=1;
