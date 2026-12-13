@@ -24,8 +24,9 @@ struct Pose {
     float skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,armSplit=0;
     float openLeft=0,openRight=0; // one ski turned outwards more than the other
     float raiseLeft=0,raiseRight=0; // one foot lifted from the snow with its ski, metres
+    float wristLeft=0,wristRight=0; // hands turned against the air, positive towards the front of the body
 
-    static constexpr int count=30;
+    static constexpr int count=32;
 };
 static_assert(sizeof(Pose)==Pose::count*sizeof(float),"Pose must stay a plain list of floats");
 Pose mix(const Pose &a,const Pose &b,float f);

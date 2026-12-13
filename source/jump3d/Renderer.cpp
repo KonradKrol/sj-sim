@@ -392,11 +392,29 @@ void Renderer::renderSkierShadows(const Scene &scene)
         store(u.skierMatrix[slot],m);
         glFramebufferTextureLayer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,m_skierShadow,0,slot);glDrawBuffers(1,&none);glReadBuffer(GL_NONE);glClear(GL_DEPTH_BUFFER_BIT);
         glUniformMatrix4fv(uniform(m_skierDepth,"depthMatrix"),1,GL_FALSE,m.constData());
-        set(m_skierDepth,"bend",{scene.frame.bendLeft,scene.frame.bendRight,0,0});
+        bodyForces(m_skierDepth,scene);
         glUniformMatrix4fv(uniform(m_skierDepth,"bone"),Bone::Count,GL_FALSE,m_dynamic.constData());
         glBindVertexArray(m_distantSkier.vao);glDrawElements(GL_TRIANGLES,m_distantSkier.count,GL_UNSIGNED_INT,nullptr);
     }
     glDisable(GL_POLYGON_OFFSET_FILL);
+}
+
+void Renderer::bodyForces(GLuint program,const Scene &scene)
+{
+    const auto &f=scene.frame;const auto &bones=scene.skier.bones;
+    set(program,"bend",{f.bendLeft,f.bendRight,f.tailLeft,f.tailRight});
+    set(program,"flutter",{float(std::min(1.,f.speed/27.)),float(f.phase==Phase::Flight?.25+.75*f.turbulence:.2),scene.view.firstPerson?1.f:0.f,scene.view.skisOnly?1.f:0.f});
+    // The air as the body meets it: the wind against its own speed.
+    const float c=std::cos(f.pathAngle),s=std::sin(f.pathAngle),along=float(f.speed+f.wind.head);
+    const QVector3D air(-along*c,along*s,float(f.wind.cross));const float speed=air.length();
+    const QVector3D towards=speed>.01f?air/speed:QVector3D(-1,0,0);
+    set(program,"airflow",{towards.x(),towards.y(),towards.z(),std::min(1.2f,speed*speed/(27.f*27.f))});
+    const auto bent=[&](int a,int b,float most) {
+        const QVector3D u=bones[std::size_t(a)].mapVector(QVector3D(0,1,0)).normalized(),v=bones[std::size_t(b)].mapVector(QVector3D(0,1,0)).normalized();
+        return std::clamp(std::acos(std::clamp(QVector3D::dotProduct(u,v),-1.f,1.f))/most,0.f,1.f);
+    };
+    set(program,"pose",{bent(Bone::ThighL,Bone::ShinL,1.7f),bent(Bone::ThighR,Bone::ShinR,1.7f),bent(Bone::Pelvis,Bone::ThighL,1.8f),bent(Bone::Pelvis,Bone::ThighR,1.8f)});
+    set(program,"arms",{bent(Bone::ArmL,Bone::ForearmL,1.1f),bent(Bone::ArmR,Bone::ForearmR,1.1f),f.chatter,0});
 }
 
 void Renderer::release(Target &t) {if(t.fbo)glDeleteFramebuffers(1,&t.fbo);if(t.colour)glDeleteTextures(1,&t.colour);t=Target();}
@@ -531,13 +549,41 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
             else m_spray.append({at,velocity,0,.5f+.9f*random(),.010f+.035f*random()*random()});
         }
     }
+    const bool frost=!m_environment.plastic && (m_environment.season==Environment::Winter || m_environment.snow>.5f);
+    const QVector3D path(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);
+    const auto often=[&](float rate){const float n=rate*dt;return int(n)+(random()<n-std::floor(n)?1:0);}; // so many in a second
+    const auto onSki=[&](float from,float to){return scene.skier.bones[random()<.5f?Bone::SkiL:Bone::SkiR].map(QVector3D(from+(to-from)*random(),.012f,.05f*(random()*2-1)));};
+    const auto scatter=[&](float size){return QVector3D(random()-.5f,random()-.5f,random()-.5f)*size;};
+    if(frost && dt>0 && m_spray.size()<sprayLimit-60 && !scene.view.cut) {
+        const double flying=m_animation?frame.time-m_animation->takeoff():9,landed=m_animation?frame.time-m_animation->landing():9;
+        if(frame.phase==Phase::Landed && m_animation) { // the finest snow hangs in the air as a cloud
+            const float soft=float(std::exp(-landed*3.2))*std::min(1.f,float(frame.speed)/18.f);
+            for(int i=often(260*soft+26*std::min(1.f,float(frame.speed)/20.f)+70*std::min(1.5f,frame.scrape));i>0;--i)
+                m_spray.append({onSki(-.95f,.5f),path*float(frame.speed)*(.30f+.35f*random())+QVector3D(0,.35f+1.3f*soft*random(),0)+scatter(1.6f),0,.7f+1.1f*random(),.045f+.06f*random(),3.4f,.10f+.10f*soft,.9f});
+        } else if(frame.phase==Phase::Flight && flying<1.1) { // snow from the track falls off the skis
+            for(int i=often(float(110*std::exp(-flying*3.4)));i>0;--i)
+                m_spray.append({onSki(-1.f,.9f),path*float(frame.speed)*(.80f+.12f*random())+scatter(.9f),0,.35f+.5f*random(),.004f+.009f*random(),1.2f,.6f,3.5f});
+        } else if(frame.phase==Phase::Inrun && frame.speed>6) { // ice dust behind the tails
+            for(int i=often(float(34*std::min(1.,frame.speed/24)));i>0;--i)
+                m_spray.append({onSki(-1.04f,-.8f),path*float(frame.speed)*(.45f+.25f*random())+QVector3D(0,.25f+.5f*random(),0)+scatter(.7f),0,.25f+.30f*random(),.006f+.012f*random(),3.2f,.28f,2.5f});
+        }
+        // Breath in the frosty air: slow on the beam, quick after the jump.
+        const bool waiting=frame.phase==Phase::Waiting,resting=frame.phase==Phase::Finished;
+        if(waiting || resting) {
+            const double beat=std::sin(scene.clock*(resting?3.1:1.75));
+            if(beat>.15)for(int i=often(float(34*beat));i>0;--i) {
+                const QVector3D mouth=scene.skier.head+scene.skier.gaze*.055f-scene.skier.up*.075f;
+                m_spray.append({mouth+scatter(.012f),scene.skier.gaze*(.75f+.35f*random())-scene.skier.up*.18f+scatter(.16f),0,.8f+.8f*random(),.016f+.010f*random(),6.5f,.085f,-.18f});
+            }
+        }
+    }
     for(int i=0;i<m_spray.size();) {
         auto &s=m_spray[i];s.age+=dt;
         if(s.age>s.life){s=m_spray.last();m_spray.removeLast();continue;}
         const QVector3D wind=windAt(s.position.x());
-        s.velocity+=(wind-s.velocity)*std::min(1.f,dt*2.6f);s.velocity.setY(s.velocity.y()-6.2f*dt);s.position+=s.velocity*dt;
+        s.velocity+=(wind-s.velocity)*std::min(1.f,dt*2.6f);s.velocity.setY(s.velocity.y()-s.weight*dt);s.position+=s.velocity*dt;
         const float ground=float(m_geometry.landingY(std::max(0.f,s.position.x())))+.015f;if(s.position.y()<ground){s.position.setY(ground);s.velocity*=.5f;}
-        const float f=s.age/s.life;add(s.position,s.size*(1+2.6f*f),s.velocity-cameraVelocity,.55f*(1-f)*std::min(1.f,s.age*25));
+        const float f=s.age/s.life;add(s.position,s.size*(1+s.grow*f),s.velocity-cameraVelocity,s.opacity*(1-f)*std::min(1.f,s.age*25));
         ++i;
     }
     m_dynamic.resize(int(out-m_dynamic.data()));m_flakes.instanceCount=int(m_dynamic.size())/8;
@@ -599,9 +645,7 @@ void Renderer::drawWorld(const Scene &scene)
     STAGE("jumper");
     // The jumper first: everything behind is rejected early.
     use(m_skier);glUniformMatrix4fv(uniform(m_skier,"bone"),Bone::Count,GL_FALSE,bones.constData());
-    const bool air=scene.frame.phase==Phase::Flight;
-    set(m_skier,"bend",{scene.frame.bendLeft,scene.frame.bendRight,0,0});
-    set(m_skier,"flutter",{float(std::min(1.,scene.frame.speed/27.)),float(air?.25+.75*scene.frame.turbulence:.2),scene.view.firstPerson?1.f:0.f,scene.view.skisOnly?1.f:0.f});
+    bodyForces(m_skier,scene);
     glUniform3f(uniform(m_skier,"accent"),.64f,.84f,.18f);
     // Details smaller than a pixel are left out: the body is this many pixels tall.
     const float tall=1.8f*m_renderSize.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f)/std::max(.1f,(scene.skier.pelvis-scene.view.eye).length());

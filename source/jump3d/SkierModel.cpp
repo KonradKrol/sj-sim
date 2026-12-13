@@ -81,7 +81,9 @@ float bootField(const V &p) // right boot, ankle at (0,.12,.095)
     d=blend(d,roundBox(q,{.020f,.014f,0},{.150f,.014f,.047f},.010f),.012f);
     
     // Buckles and the stiff spoiler at the back of the shaft.
-    for(float y:{.105f,.140f})d=blend(d,roundBox(q,{.024f,y,.006f},{.014f,.008f,.050f},.006f),.008f);
+    for(float y:{.105f,.140f,.182f})d=blend(d,roundBox(q,{.022f,y,.006f},{.016f,.0065f,.052f},.005f),.006f);
+    d=blend(d,cone(q,{-.027f,.222f,0},{-.026f,.234f,0},.0555f,.0555f),.012f); // padded collar
+    d=blend(d,cone(q,{.030f,.098f,0},{.012f,.225f,0},.021f,.018f),.012f); // tongue
     return blend(d,roundBox(q,{-.076f,.165f,0},{.011f,.050f,.028f},.010f),.02f);
 }
 float gloveField(const V &point)
@@ -236,6 +238,30 @@ void addSkis(SkinMesh &mesh)
         };
         block({-.12f,.027f,0},{.175f,.006f,.034f});block({.030f,.044f,0},{.022f,.016f,.050f});
         block({.045f,.062f,.040f},{.012f,.016f,.006f});block({.045f,.062f,-.040f},{.012f,.016f,.006f});block({-.262f,.040f,0},{.018f,.014f,.030f});
+        // Lever in front of the toe, wedge below the sole and the cords that hold the heel: one end
+        // of them moves with the ski, the other one with the boot.
+        block({.074f,.056f,0},{.016f,.004f,.011f});block({.092f,.061f,0},{.006f,.009f,.016f});block({-.045f,.036f,0},{.040f,.004f,.028f});
+        const float foot=side?Skeleton::hipWidth:-Skeleton::hipWidth;const quint8 boot=quint8(side?Bone::BootR:Bone::BootL);
+        const auto cord=[&](const V &low,const V &high,float radius,bool rubber) {
+            constexpr int round=8;const quint32 k=quint32(mesh.vertices.size());
+            for(int end=0;end<2;++end)for(int i=0;i<round;++i) {
+                const float a=i*6.2831853f/round;const V n(std::cos(a),0,std::sin(a)),p=(end?high:low)+n*radius;
+                mesh.vertices.append({{p.x(),p.y(),p.z()},{n.x(),n.y(),n.z()},{end?boot:bone,0,0,0},{255,0,0,0},quint8(Binding),{quint8(rubber?255:0),0,0}});
+            }
+            for(quint32 i=0;i<round;++i){const quint32 j=(i+1)%round;mesh.indices<<k+i<<k+i+round<<k+j+round<<k+i<<k+j+round<<k+j;}
+        };
+        for(float z:{-.024f,.024f})cord({-.205f,.034f,z},{-.100f,.060f,foot+z*.9f},.0038f,true);
+        cord({-.268f,.050f,0},{-.104f,.052f,foot},.0060f,false);
+        // Clip at the heel, part of the boot.
+        {
+            const quint32 k=quint32(mesh.vertices.size());const V c(-.101f,.056f,foot),h(.010f,.013f,.032f);
+            const V normals[]{{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+            for(const V &n:normals) {
+                const V u=std::abs(n.y())>.5f?V(1,0,0):V(0,1,0),v=V::crossProduct(n,u);
+                for(const auto &corner:{std::pair<float,float>{-1,-1},{1,-1},{1,1},{-1,1}}){const V p=c+(n+u*corner.first+v*corner.second)*h;mesh.vertices.append({{p.x(),p.y(),p.z()},{n.x(),n.y(),n.z()},{boot,0,0,0},{255,0,0,0},quint8(Binding),{0,0,0}});}
+            }
+            for(quint32 f=0;f<6;++f)mesh.indices<<k+f*4<<k+f*4+1<<k+f*4+2<<k+f*4<<k+f*4+2<<k+f*4+3;
+        }
     }
 }
 }
