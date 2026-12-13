@@ -5,6 +5,7 @@ import QtQuick.Controls 2.15
 SButton {
     id: button
     property bool plain: false
+    focusPolicy: Qt.TabFocus // a click leaves the keyboard to the picture
     dense: true
     font.pointSize: Theme.body
     foreground: primary ? Theme.stadium : checked ? Theme.stadium : Theme.snow

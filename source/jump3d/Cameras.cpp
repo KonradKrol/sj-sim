@@ -20,29 +20,40 @@ View CameraDirector::overview(double seconds,double zoom) const
     view.target=V(x*.40f,float(m_hill.landingY(x*.40f))+6,0);view.fieldOfView=wider(50,float(zoom),95);return view;
 }
 
-void CameraDirector::setScene(const HillScene *scene,const HillGeometry &hill)
-{
-    m_scene=scene;m_hill=hill;m_started=false;m_tower=tower(hill,1);m_mirroredTower=tower(hill,-1);
-}
+void CameraDirector::setScene(const HillScene *scene,const HillGeometry &hill) {m_scene=scene;m_hill=hill;m_started=m_prepared=false;}
 
 float CameraDirector::further() const {return m_further*1.3f;}
 
-V CameraDirector::tower(const HillGeometry &hill,float side) const
+V CameraDirector::lookout(const JumpAnimation &animation,V place,float lowest,float highest,float from) const
 {
-    // The main camera of the transmission stands on a tower beside the landing area, usually opposite
-    // the judges, and closer to the hill than the masts. It is as high as it takes to see the whole
-    // flight, from the table over the knoll to the landing, on any shape of a hill.
-    const float x=float(hill.xAt(hill.certificate().k))*.68f;V place(x,0,side*(m_scene->halfWidth(x)+9));
-    const float base=clearance(place)+5,last=float(hill.xAt(hill.certificate().hs));
-    const auto seesAll=[&] {
-        for(float at=-3;at<last;at+=4) {
-            const V aim(at,float(at<0?hill.inrun(hill.inrunLeftAt(at)).y():hill.landingY(at))+1.5f,0);const float far=(place-aim).length();
-            for(float part=3;part<far-1;part+=2.5f){const V p=aim+(place-aim)*(part/far);if(p.y()-clearance(p)<.35f)return false;}
+    // The line of sight has to clear the knoll, the boards and the snow banks for the whole flight.
+    QVector<V> seen;const double first=animation.takeoff(),last=animation.landing()+1.2;
+    for(double t=first;t<last;t+=.12)if(const V at=animation.at(t).position;at.x()>=from)seen.append(at+V(0,.5f,0));
+    const auto sees=[&] {
+        for(const V &aim:seen) {
+            const float far=(place-aim).length();
+            for(float part=2.5f;part<far-1.5f;part+=2.5f){const V p=aim+(place-aim)*(part/far);if(p.y()-clearance(p)<(std::abs(p.z())>m_scene->halfWidth(std::max(0.f,p.x()))+.5f && part<far-6?1.25f:.2f))return false;}
         }
         return true;
     };
-    float height=0;while(height<.4f*float(hill.certificate().k) && (place.setY(base+height),!seesAll()))height+=1;
+    const float base=clearance(place);float height=lowest;
+    while(place.setY(base+height),height<highest && !sees())height+=.75f;
     return place;
+}
+
+void CameraDirector::prepare(const JumpAnimation &animation)
+{
+    const auto &c=m_hill.certificate();const float k=float(m_hill.xAt(c.k));
+    for(int i=0;i<2;++i) {
+        // TV 1: the platform beside the judges' tower, at the height of their windows or lower.
+        const float judges=i?1.f:-1.f,at=std::clamp(float(c.d),.46f*k,.74f*k);
+        const float aside=std::min(std::max(float(c.q)-2,m_scene->halfWidth(at)+4),m_scene->halfWidth(at)+14);
+        m_tower[i]=lookout(animation,V(at,0,judges*aside),5.f,std::max(9.f,.12f*k),8);
+        // TV 3: at the end of the outrun, with a long lens straight into the face of the jumper.
+        const V rest=animation.at(animation.standstill()).position;const float end=std::min(rest.x()+11.f,float(m_hill.xEnd()-1.5));
+        m_front[i]=lookout(animation,V(end,0,-judges*3.4f),1.9f,7.f,.12f*k);
+    }
+    m_prepared=true;
 }
 
 float CameraDirector::clearance(const V &at) const
@@ -53,39 +64,116 @@ float CameraDirector::clearance(const V &at) const
     return ground;
 }
 
-View CameraDirector::update(CameraKind kind,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds,const CameraControl &control)
+View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds)
 {
+    const bool inrun=choice.showsInrun(animation,frame.time);const auto &control=inrun?choice.inrunControl:choice.flightControl;
+    const int kind=inrun?100+int(choice.inrun):int(choice.flight);
     const bool jumpInTime=frame.time<m_time-1e-6 || frame.time>m_time+.5;
+    if(!m_prepared || (!m_started && m_position<0))prepare(animation);
     const bool cut=!m_started || kind!=m_kind || jumpInTime || control.mirrored!=m_control.mirrored;
     if(cut){m_started=false;m_position=-1;}
     m_kind=kind;m_control=control;m_further=cut?float(control.zoom):follow(m_further,float(control.zoom),9,seconds);
-    View view=kind==CameraKind::Broadcast?operate(broadcast(animation,frame,skier),frame,seconds):kind==CameraKind::Closeups?operate(closeups(animation,frame,skier),frame,seconds):kind==CameraKind::Chase?chase(animation,frame,skier,seconds):kind==CameraKind::Free?free(frame,skier,seconds):firstPerson(animation,frame,skier,seconds);
+    View view;
+    if(inrun)switch(choice.inrun) {
+        case InrunCamera::Gate:view=operate(gate(animation,frame,skier),frame,seconds);break;
+        case InrunCamera::Table:view=operate(table(animation,frame,skier),frame,seconds);break;
+        case InrunCamera::Rail:view=operate(rail(animation,frame,skier),frame,seconds);break;
+        case InrunCamera::Free:view=free(frame,skier,seconds);break;
+        default:view=stand(frame,skier,seconds);break;
+    } else switch(choice.flight) {
+        case CameraKind::Closeups:view=operate(closeups(animation,frame,skier),frame,seconds);break;
+        case CameraKind::Chase:view=chase(animation,frame,skier,seconds);break;
+        case CameraKind::FirstPerson:view=firstPerson(animation,frame,skier,seconds);break;
+        case CameraKind::Free:view=free(frame,skier,seconds);break;
+        case CameraKind::Stand:view=stand(frame,skier,seconds);break;
+        default:view=operate(broadcast(choice.flight,animation,frame,skier),frame,seconds);break;
+    }
     view.cut=view.cut || cut;
     if(aspect<1.6)view.fieldOfView=float(2*std::atan(std::tan(view.fieldOfView*.00872665)*std::min(1.35,1.6/std::max(.6,aspect)))/.0174533);
     m_started=true;m_time=frame.time;
     return view;
 }
 
-CameraDirector::Shot CameraDirector::broadcast(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
+CameraDirector::Shot CameraDirector::gate(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
 {
-    // Three positions like in a real transmission: the inrun, one long shot from a tower beside
-    // the landing area with the whole flight, and the outrun.
-    const V body=skier.pelvis*.7f+skier.head*.3f;const double land=animation.landing(),takeoff=animation.takeoff(),stop=animation.standstill();
-    const float flight=ease(takeoff,land,frame.time);Shot shot;
-    shot.position=frame.time<takeoff-.13?0:frame.time<std::min(land+2.4,stop-1.5)?1:2;
-    switch(shot.position) {
-    case 0: {
-        const float x=float(std::min(15.,.12*m_hill.certificate().k));shot.eye=V(x,0,side()*(m_scene->halfWidth(x)+2.f));shot.eye.setY(std::max(clearance(shot.eye)+3.f,4.5f));
-        shot.target=body;shot.size=7.5f;break;
+    // Two places on the inrun. The first one stands below the gate and only turns: the jumper pushes
+    // off towards it, passes and races away. Half-way down the second one takes over: two metres
+    // from the edge of the table at the height of the jumper, who shoots past it.
+    const V body=skier.pelvis*.6f+skier.head*.4f;Shot shot;shot.target=body;shot.keepsAway=false;
+    const double start=m_hill.gateLeft(animation.script().gate),left=frame.time<animation.takeoff()?m_hill.inrunLeftAt(std::min(0.f,frame.position.x())):0;
+    const float half=float(m_hill.certificate().b1)*.5f;
+    if(left>start*.5) {
+        const double at=start-std::min(6.,start*.12);const auto p=m_hill.inrun(at);const float a=float(m_hill.inrunAngle(at));
+        shot.eye=V(float(p.x())+std::sin(a)*1.35f,float(p.y())+std::cos(a)*1.35f,side()*(half+.62f));
+        shot.size=2.5f+2.6f*ease(start-8,start*.5,left);shot.targetRate=20;shot.widest=64;
+    } else {
+        shot.position=1;shot.eye=V(.5f,1.35f,side()*2.05f);
+        const float gone=std::max(0.f,frame.position.x());
+        shot.size=2.9f+1.1f*std::min(1.f,gone/18);shot.targetRate=34;shot.widest=70;
     }
-    case 1:
-        shot.eye=m_control.mirrored?m_mirroredTower:m_tower;shot.target=body+V(0,-1.6f*(1-flight)-.4f,0);
-        shot.size=12.5f-2.5f*flight+4.5f*ease(land+.3,land+2.4,frame.time);break;
-    default: {
-        const V rest=animation.at(stop).position;
-        shot.eye=V(std::min(rest.x()+14.f,float(m_hill.xEnd()-1.5)),0,rest.z()+side()*3.6f);shot.eye.setY(clearance(shot.eye)+1.7f);
-        shot.size=10.f-4.8f*ease(land+2.4,stop+.6,frame.time);shot.target=body+V(0,.35f,0);
-    }}
+    return shot;
+}
+
+CameraDirector::Shot CameraDirector::table(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
+{
+    // One camera a little beyond the edge, beside the knoll: from the far figure on the beam to
+    // the push seen from nearby, almost from the side.
+    const V body=skier.pelvis*.65f+skier.head*.35f;Shot shot;shot.target=body;shot.keepsAway=false;
+    const float x=4.2f;shot.eye=V(x,0,side()*std::max(4.6f,m_scene->halfWidth(x)-.1f)); // inside the flags beside the table
+    shot.eye.setY(std::max(clearance(shot.eye)+1.6f,.75f));
+    const double start=m_hill.gateLeft(animation.script().gate),left=frame.time<animation.takeoff()?m_hill.inrunLeftAt(std::min(0.f,frame.position.x())):0;
+    shot.size=6.2f-2.7f*ease(start,0,left)+1.4f*ease(animation.takeoff()+.1,animation.takeoff()+CameraChoice::handover,frame.time);
+    shot.targetRate=26;shot.widest=60;return shot;
+}
+
+CameraDirector::Shot CameraDirector::rail(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
+{
+    // A camera on a rail along the track. It starts in front of the jumper, lets them catch up and
+    // brakes at the end of the rail, from where it watches them leave the table.
+    const V body=skier.pelvis*.6f+skier.head*.4f;Shot shot;shot.target=body;shot.keepsAway=false;
+    const double start=m_hill.gateLeft(animation.script().gate),left=frame.time<animation.takeoff()?m_hill.inrunLeftAt(std::min(0.f,frame.position.x())):-frame.position.x();
+    const double lead=3.6-4.4*ease(start*.85,start*.12,left),wanted=left-lead-3.5; // metres before the end of the rail
+    const double at=3.5+(wanted>40?wanted:2.4*std::log1p(std::exp(wanted/2.4)));
+    const auto p=m_hill.inrun(at);const float a=float(m_hill.inrunAngle(at)),up=.95f;
+    shot.eye=V(float(p.x())+std::sin(a)*up,float(p.y())+std::cos(a)*up,side()*(float(m_hill.certificate().b1)*.5f+.72f));
+    shot.size=2.35f+1.3f*ease(animation.takeoff(),animation.takeoff()+CameraChoice::handover,frame.time);
+    shot.eyeRate=60;shot.targetRate=30;shot.widest=66;return shot;
+}
+
+QVector3D CameraDirector::beside(float x) const
+{
+    // Between the boards and the masts; on the judges' side in front of their tower.
+    const auto &c=m_hill.certificate();const float half=m_scene->halfWidth(std::max(0.f,x));float aside=half+8.6f;
+    if(side()<0 && std::abs(x-float(c.d))<14)aside=std::min(aside,std::max(half+2.f,float(c.q)-2.2f));
+    float ground=0;V eye(x,0,side()*aside);
+    for(float step:{-6.f,-3.f,0.f,3.f,6.f})ground+=clearance(V(x+step,0,eye.z()))*.2f;
+    eye.setY(std::max(ground,clearance(eye))+3.3f);return eye;
+}
+
+CameraDirector::Shot CameraDirector::broadcast(CameraKind kind,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
+{
+    // A fixed place for the whole flight; only the last one films the outrun as well.
+    const V body=skier.pelvis*.7f+skier.head*.3f;const double land=animation.landing(),takeoff=animation.takeoff(),stop=animation.standstill();
+    const float flight=ease(takeoff,land,frame.time),slid=ease(land+.2,land+2.3,frame.time);const int other=m_control.mirrored?1:0;Shot shot;shot.target=body;
+    if(kind==CameraKind::Front) {
+        shot.eye=m_front[other];shot.size=7.2f-1.8f*flight-1.9f*ease(land+.6,stop,frame.time);shot.target=body+V(0,-.5f*(1-flight)+.25f*ease(land,stop,frame.time),0);
+        shot.targetRate=18;return shot;
+    }
+    if(frame.time>=std::min(land+2.4,stop-1.5)) {
+        const V rest=animation.at(stop).position;const float beside=kind==CameraKind::Tower?-side():side();
+        shot.position=1;shot.eye=V(std::min(rest.x()+12.f,float(m_hill.xEnd()-1.5)),0,rest.z()+beside*3.6f);shot.eye.setY(clearance(shot.eye)+1.7f);
+        shot.size=9.f-4.4f*ease(land+2.4,stop+.6,frame.time);shot.target=body+V(0,.35f,0);return shot;
+    }
+    if(kind==CameraKind::Tower) {
+        shot.eye=m_tower[other];shot.target=body+V(0,-1.1f*(1-flight)-.2f,0);shot.size=8.f-2.2f*flight+2.8f*slid;
+    } else {
+        // A low camera on a cable beside the landing hill. It starts well below the table, a little
+        // ahead of the jumper, and goes down with them: from the front quarter to the pure side.
+        const float k=float(m_hill.xAt(m_hill.certificate().k)),end=float(m_hill.xAt(animation.script().distance)),u=std::max(0.f,frame.position.x())/std::max(10.f,end);
+        const float x=.30f*k+(end+2-.30f*k)*(u<1?std::pow(u,1.2f):1+1.1f*(u-1));
+        shot.eye=beside(std::min(x,float(m_hill.xEnd()-3)));shot.eyeRate=13;
+        shot.target=body+V(0,-.30f,0);shot.size=6.2f-1.2f*std::sin(flight*3.1416f*.8f)+2.2f*slid;
+    }
     return shot;
 }
 
@@ -126,25 +214,27 @@ CameraDirector::Shot CameraDirector::closeups(const JumpAnimation &animation,con
         const float end=std::min(stop.x()+5.4f,float(m_hill.xEnd()-2.5));eye=V(end,0,stop.z()+side()*1.7f);eye.setY(clearance(eye)+1.15f);
         size=9.5f-5.3f*ease(land+2.2,animation.standstill()-2.2,frame.time)-.7f*close;target=skier.pelvis*.6f+skier.head*.4f+V(0,.42f*close,0);
     }}
-    return {position,eye,target,size};
+    Shot shot;shot.position=position;shot.eye=eye;shot.target=target;shot.size=size;return shot;
 }
 
 View CameraDirector::operate(const Shot &shot,const Frame &frame,double seconds)
 {
     View view;V eye=shot.eye;const V &target=shot.target;const int position=shot.position;const float size=shot.size*further();
     // A camera standing close steps back instead of becoming a wide-angle lens.
-    if(const float away=(eye-target).length(),needed=std::min(14.f,size*1.1f);away<needed)eye=target+(eye-target)*(needed/std::max(.1f,away));
+    if(const float away=(eye-target).length(),needed=std::min(14.f,size*1.1f);shot.keepsAway && away<needed)eye=target+(eye-target)*(needed/std::max(.1f,away));
     const bool cut=position!=m_position;m_position=position;
     const bool smooth=!cut && m_started;
-    m_eye=smooth?follow(m_eye,eye,position==0?3.:7.,seconds):eye;
-    m_target=smooth?follow(m_target,target,16,seconds)+(frame.phase==Phase::Waiting?V():V(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0)*float(frame.speed*.045*(1-std::exp(-16*seconds)))):target;
+    m_eye=smooth?follow(m_eye,eye,shot.eyeRate,seconds):eye;
+    // The hand runs a little ahead of the movement, otherwise a fast jumper would leave the middle.
+    const float rate=shot.targetRate;
+    m_target=smooth?follow(m_target,target,rate,seconds)+(frame.phase==Phase::Waiting?V():V(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0)*float(frame.speed*.75/rate*(1-std::exp(-rate*seconds)))):target;
     m_eye.setY(std::max(m_eye.y(),clearance(m_eye)+.7f));
     // A hand on the camera: barely visible, slow.
     const double t=frame.time;const float far=(m_target-m_eye).length();
     const V shake(0,float(.0011*std::sin(t*2.7)+.0007*std::sin(t*6.1+1)),float(.0011*std::sin(t*2.1+2)));
     const float wanted=float(2*std::atan(size*.5/std::max(1.f,far))/.0174533);
-    m_fieldOfView=smooth?follow(m_fieldOfView,wanted,5,seconds):wanted;
-    view.eye=m_eye;view.target=m_target+shake*far;view.fieldOfView=std::clamp(m_fieldOfView,1.6f,72.f);view.cut=cut;
+    m_fieldOfView=smooth?follow(m_fieldOfView,std::min(wanted,shot.widest),shot.keepsAway?5:9,seconds):std::min(wanted,shot.widest);
+    view.eye=m_eye;view.target=m_target+shake*far;view.fieldOfView=std::clamp(m_fieldOfView,1.6f,shot.widest);view.cut=cut;
     return view;
 }
 
@@ -195,6 +285,25 @@ View CameraDirector::free(const Frame &frame,const SkierTransforms &skier,double
     view.eye=m_eye;view.target=m_target;
     view.fieldOfView=wider(36,wanted/std::max(1.f,distance),85);
     return view;
+}
+
+View CameraDirector::stand(const Frame &frame,const SkierTransforms &skier,double seconds)
+{
+    // Stays where the viewer has put it and only turns towards the jumper.
+    View view;const bool smooth=m_started;const auto &c=m_hill.certificate();
+    const double along=std::clamp(m_control.along,-1.05,2.2);
+    const float x=std::min(float(along>=0?along*m_hill.xAt(c.k):-along*m_hill.start().x()),float(m_hill.xEnd()-1.5));
+    V eye(x,0,side()*((x<0?float(c.b1)*.5f:m_scene->halfWidth(x))+float(std::clamp(m_control.aside,.6,30.))));
+    float ground=clearance(eye);if(x<0)ground=std::max(ground,float(m_hill.inrun(m_hill.inrunLeftAt(x)).y()));
+    eye.setY(ground+float(std::clamp(m_control.rise,.8,60.)));
+    m_eye=smooth?follow(m_eye,eye,11,seconds):eye;
+    const V body=skier.pelvis*.7f+skier.head*.3f,ahead(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);
+    m_target=smooth?follow(m_target,body,24,seconds)+(frame.phase==Phase::Waiting?V():ahead*float(frame.speed*.8/24*(1-std::exp(-24*seconds)))):body;
+    // The lens follows the distance only half of the way: coming closer still means growing bigger.
+    const float far=std::max(1.5f,(m_target-m_eye).length()),size=6.2f*further()*std::sqrt(far/30);
+    const float wanted=std::clamp(float(2*std::atan(size*.5/far)/.0174533),1.6f,70.f);
+    m_fieldOfView=smooth?follow(m_fieldOfView,wanted,8,seconds):wanted;
+    view.eye=m_eye;view.target=m_target;view.fieldOfView=m_fieldOfView;return view;
 }
 
 View CameraDirector::firstPerson(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds)

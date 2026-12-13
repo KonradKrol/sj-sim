@@ -178,6 +178,7 @@
 <file>Jump3DButton.qml</file>
 <file>Jump3DCard.qml</file>
 <file>Jump3DConditions.qml</file>
+<file>Jump3DChooser.qml</file>
 <file>Jump3DGlass.qml</file>
 <file>Jump3DPanel.qml</file>
 <file>Jump3DReading.qml</file>
