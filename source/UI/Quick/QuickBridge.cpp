@@ -86,6 +86,7 @@
 QT_CHARTS_USE_NAMESPACE
 #include "Jump3DScript.h"
 #include "Jump3DView.h"
+#include "QuickRaceStandings.h"
 
 QString quickPicture(const QPixmap &pixmap);
 QString quickDecoration(const QVariant &value);
@@ -698,6 +699,28 @@ void QuickBridge::refresh() {
         }
         if(window->getLiveStage()>0 && window->getLiveStage()<5)
             for(const auto &key:{"currentGap","currentGapGroup"}) {if(m_context.contains(key))context[key]=m_context.value(key);else context.remove(key);}
+        if(window->isJump3DOpen()) {
+            context["automaticSeconds"]=window->automaticSeconds();
+            const int stage=window->getLiveStage();
+            // The table must not know the result before the picture does.
+            if(stage>0 && stage<5){for(const auto &key:{"standings","next"})if(m_context.contains(key))context[key]=m_context.value(key);}
+            else {
+                const bool begun=manager->getActualStartListIndex()>0 || stage>0 || manager->checkRoundEnd() || manager->checkCompetitionEnd(); // the last jump belongs to this part of the round
+                context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,16,flagSource);
+                if(const auto next=window->jump3DNext();next.athlete) {
+                    auto *team=dynamic_cast<TeamCompetitionManager *>(manager);
+                    QVariantMap shown{{"name",next.athlete->getNameAndSurname()},{"flag",flagSource(next.athlete->getCountryCode())},{"number",next.number},{"gate",next.gate}};
+                    auto *result=team?manager->getResults()->getResultOfTeam(team->getActualTeam()):manager->getResults()->getResultOfIndividualJumper(next.athlete);
+                    if(result && !result->getJumps().isEmpty()) {
+                        shown["points"]=qRound64(result->getPointsSum()*10)/10.;
+                        if(!team)shown["distance"]=result->getJumps().last().getDistance();
+                        if(context.contains("previousPosition"))shown["place"]=context.value("previousPosition");
+                    }
+                    if(team)shown["team"]=team->getActualTeam()->getCountryCode();
+                    context["next"]=shown;
+                }
+            }
+        }
         if(context!=m_context) { m_context=context;emit changed(); }
     }
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window || m_content->findChild<ResultsHistoryWidget *>()) {
@@ -1606,7 +1629,9 @@ void QuickBridge::openJump3D(QObject *object)
 {
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
     if(!view || !window || !window->getManager())return;
-    disconnect(window,&CompetitionManagerWindow::jump3DStarted,view,nullptr);disconnect(view,nullptr,window,nullptr);
+    disconnect(window,&CompetitionManagerWindow::jump3DStarted,view,nullptr);disconnect(window,&CompetitionManagerWindow::jump3DNotice,this,nullptr);disconnect(view,nullptr,window,nullptr);
+    m_jump3DView=view;view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());
+    connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
     const auto certificate=[window]{auto *hill=window->getManager()->getCompetitionInfo()->getHill();return hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;};
     connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){
         const auto *c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
@@ -1618,7 +1643,21 @@ void QuickBridge::openJump3D(QObject *object)
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
     if(const auto *c=certificate())view->showHill(*c);
-    window->setJump3DOpen(true);
+    window->setJump3DOpen(true);refresh();
+}
+bool QuickBridge::awaitJump3D()
+{
+    auto *view=qobject_cast<Jump3DView *>(m_jump3DView.data());auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!view || !window || !window->getManager() || view->playing())return false;
+    const auto next=window->jump3DNext();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
+    const auto *certificate=hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;
+    if(!next.athlete || !certificate)return false;
+    Jump3D::JumpScript script;script.k=hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
+    const auto field=window->raceWeather();const double seconds=window->raceSeconds();
+    if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
+    const auto forecast=window->getManager()->property("predictedMeasuredWind");
+    view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble());
+    return true;
 }
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}

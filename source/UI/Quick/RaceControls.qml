@@ -38,8 +38,8 @@ Flow {
                 anchors.fill: parent
                 text: "3D"; iconSource: "qrc:/ui/icons/tools/jump3d.svg"
                 font.weight: Font.Bold
-                Accessible.name: qsTr("Skok w 3D, eksperyment")
-                hint: qsTr("Eksperyment: oddaj ten skok i obejrzyj go w 3D. Wynik zapisze się jak zwykle.")
+                Accessible.name: qsTr("Konkurs w 3D")
+                hint: qsTr("Prowadź konkurs w widoku 3D. Wyniki zapisują się jak zwykle.")
                 enabled: preview3D.available && !!controls.jumpControl && controls.jumpControl.values.enabled
                 onClicked: preview3D.opened=true
                 background: Rectangle {

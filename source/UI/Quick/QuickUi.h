@@ -186,6 +186,7 @@ public:
     Q_INVOKABLE void openJump3D(QObject *view);
     Q_INVOKABLE void closeJump3D();
     Q_INVOKABLE void jumpIn3D();
+    Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
     Q_INVOKABLE void setLivePreference(const QString &name,int value);
     Q_INVOKABLE void setAutomaticPlayback(bool enabled);
     Q_INVOKABLE void setLiveConfigurationOpen(bool open);
@@ -215,6 +216,7 @@ signals:
     void changed();
     void focusChanged();
     void resultViewOptionsRequested(int field,qreal x,qreal y,qreal width);
+    void raceNotice(const QString &title,const QString &text);
 private:
     QuickNode *node(QWidget *widget, bool force = false, bool includeTabPage = true);
     QuickNode *layoutNode(QLayout *layout);
@@ -230,6 +232,7 @@ private:
     QPointer<QWidget> m_window;
     QPointer<QWidget> m_content;
     QPointer<QQuickWidget> m_view;
+    QPointer<QObject> m_jump3DView;
     QuickAppearance *m_appearance;
     QuickNode *m_root;
     QHash<QObject *, QuickNode *> m_nodes;

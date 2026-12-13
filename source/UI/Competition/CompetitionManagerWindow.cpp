@@ -1572,16 +1572,20 @@ void CompetitionManagerWindow::showPersonalBestNotification(const QString &title
 void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords)
 {
     if(jump.getDNS())return;
+    const bool announce=!property("quickSeasonSimulation").toBool(),in3D=jump3DOpen && !multipleRecords;
+    const auto metres=[](double distance){return QLocale().toString(distance,'f',1)+" m";};
     if(jump.getJumper() && !originalPersonalBests.contains(jump.getJumper()))originalPersonalBests.insert(jump.getJumper(),jump.getJumper()->getPersonalBest());
     if(jump.getHill() && !originalHillRecords.contains(jump.getHill()))originalHillRecords.insert(jump.getHill(),jump.getHill()->getRecord());
     if(jump.getCompetition()->getRulesPointer()->getHillRecordBreaking() == true && (jump.getLanding().getType() == Landing::TelemarkLanding || jump.getLanding().getType() == Landing::BothLegsLanding) && (singleCompetition == false || GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords() == true)){
         if(roundDoubleToHalf(jump.getDistance()) == roundDoubleToHalf(jump.getHill()->getRecord()) && multipleRecords == false)
         {
-            if(!property("quickSeasonSimulation").toBool())QMessageBox::information(this, QObject::tr("Wyrównanie rekordu skoczni"), tr("%1 wyrównał rekord skoczni %2, wynoszący %3m").arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
+            if(in3D)emit jump3DNotice(tr("Wyrównany rekord skoczni"),metres(jump.getDistance()));
+            else if(announce)QMessageBox::information(this, QObject::tr("Wyrównanie rekordu skoczni"), tr("%1 wyrównał rekord skoczni %2, wynoszący %3m").arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
         }
         else if(roundDoubleToHalf(jump.getDistance()) > roundDoubleToHalf(jump.getHill()->getRecord()))
         {
-            if(!property("quickSeasonSimulation").toBool())QMessageBox::information(this, QObject::tr("Nowy rekord skoczni"), tr("Po skoku na odległość %1m, %2 ustanowił nowy rekord skoczni %3 (wcześniej %4m).").arg(QString::number(jump.getDistance(), 'f', 1)).arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
+            if(in3D)emit jump3DNotice(tr("Rekord skoczni"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getHill()->getRecord())));
+            else if(announce)QMessageBox::information(this, QObject::tr("Nowy rekord skoczni"), tr("Po skoku na odległość %1m, %2 ustanowił nowy rekord skoczni %3 (wcześniej %4m).").arg(QString::number(jump.getDistance(), 'f', 1)).arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
 
             if(singleCompetition){
                 if(GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords() == true)
@@ -1597,11 +1601,13 @@ void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords
     if(jump.getHill()->getHillType() == Hill::Flying && (jump.getLanding().getType() == Landing::TelemarkLanding || jump.getLanding().getType() == Landing::BothLegsLanding)  && (singleCompetition == false || GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords() == true)){
     if(roundDoubleToHalf(jump.getDistance()) == roundDoubleToHalf(jump.getJumper()->getPersonalBest()) && multipleRecords == false && personalBestNotificationsSuppressed == false)
     {
-        QMessageBox::information(this, QObject::tr("Wyrównanie rekordu życiowego"), tr("%1 wyrównał swój własny rekord życiowy, skacząc %2m").arg(jump.getJumper()->getTextInfo()).arg(QString::number(jump.getDistance(), 'f', 1)), QMessageBox::Ok);
+        if(in3D)emit jump3DNotice(tr("Wyrównany rekord życiowy"),metres(jump.getDistance()));
+        else QMessageBox::information(this, QObject::tr("Wyrównanie rekordu życiowego"), tr("%1 wyrównał swój własny rekord życiowy, skacząc %2m").arg(jump.getJumper()->getTextInfo()).arg(QString::number(jump.getDistance(), 'f', 1)), QMessageBox::Ok);
     }
     else if(roundDoubleToHalf(jump.getDistance()) > roundDoubleToHalf(jump.getJumper()->getPersonalBest()))
     {
-        if(personalBestNotificationsSuppressed == false)
+        if(in3D)emit jump3DNotice(tr("Rekord życiowy"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getJumper()->getPersonalBest())));
+        else if(personalBestNotificationsSuppressed == false)
             showPersonalBestNotification(
                 tr("Pobicie rekordu życiowego"),
                 tr("%1 pobił swój własny rekord życiowy, skacząc %2m (poprzedni rekord: %3m)")
@@ -1645,6 +1651,30 @@ void CompetitionManagerWindow::setLiveStage(int stage)
     liveStage=stage;emit liveStageChanged(stage);
 }
 
+double CompetitionManagerWindow::jump3DLine(double distance) const
+{
+    const double k=manager->getCompetitionInfo()->getHill()->getKPoint();
+    return distance<k*.7 || distance>k*1.3?-1.:distance; // the same limits as on the labels
+}
+
+int CompetitionManagerWindow::actualStartNumber()
+{
+    if(manager->getActualRound()==1) {
+        const auto &order=manager->getStartListStatusesReference();
+        for(int i=0;i<order.size();++i)startNumbers[order[i].getJumper()]=i+1;
+    }
+    return startNumbers.value(manager->getActualJumper(),manager->getActualStartListIndex()+1);
+}
+
+CompetitionManagerWindow::Jump3DNext CompetitionManagerWindow::jump3DNext()
+{
+    if(!manager || jumpInProgress || !manager->getActualJumper() || !ui->pushButton_jump->isEnabled() || manager->isAllJumpsAreFinished())return {};
+    Jump3DNext next;next.athlete=manager->getActualJumper();next.number=actualStartNumber();
+    next.gate=manager->getCoachGateForNextJumper()?manager->getActualCoachGate():manager->getActualGate();
+    next.toBeat=jump3DLine(manager->getToBeatLineDistance());next.toAdvance=jump3DLine(manager->getToAdvanceLineDistance());
+    return next;
+}
+
 void CompetitionManagerWindow::setJump3DOpen(bool open)
 {
     if(open==jump3DOpen)return;
@@ -1667,6 +1697,11 @@ void CompetitionManagerWindow::setAutomaticPlayback(bool enabled)
     autoPlayback=enabled;
     if(enabled)scheduleAutomaticJump();
     else automaticJumpTimer->stop();
+}
+
+int CompetitionManagerWindow::automaticSeconds() const
+{
+    return autoPlayback && automaticJumpTimer->isActive() && !property("liveConfigurationOpen").toBool()?(automaticJumpTimer->remainingTime()+999)/1000:0;
 }
 
 void CompetitionManagerWindow::scheduleAutomaticJump()
@@ -2081,14 +2116,10 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     const bool in3D=jump3DOpen && !skipRequested;
     const bool progressive=GlobalAppSettings::get()->getLiveCompetition() || in3D;
     jump3DCue=0;
-    const double kPoint=manager->getCompetitionInfo()->getHill()->getKPoint();
-    const auto line=[kPoint](double distance){return distance<kPoint*.7 || distance>kPoint*1.3?-1.:distance;}; // the same limits as on the labels
-    const double toBeat=line(manager->getToBeatLineDistance()),toAdvance=line(manager->getToAdvanceLineDistance());
-    if(manager->getActualRound()==1) {
-        const auto &order=manager->getStartListStatusesReference();
-        for(int i=0;i<order.size();++i)startNumbers[order[i].getJumper()]=i+1;
-    }
-    const int startNumber=startNumbers.value(manager->getActualJumper(),manager->getActualStartListIndex()+1);
+    const double toBeat=jump3DLine(manager->getToBeatLineDistance()),toAdvance=jump3DLine(manager->getToAdvanceLineDistance());
+    const int startNumber=actualStartNumber();
+    lastJumper=manager->getActualJumper();
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
     setProperty("liveJudgeCount",0);
     setProperty("liveJudgeMask",0);
     setProperty("liveWindVisible",false);
