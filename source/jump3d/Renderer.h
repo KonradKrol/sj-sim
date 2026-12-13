@@ -1,0 +1,120 @@
+#pragma once
+#include "HillScene.h"
+#include "JumpAnimation.h"
+#include "Scenery.h"
+#include <QImage>
+#include <QMatrix4x4>
+#include <QOpenGLExtraFunctions>
+#include <QSize>
+#include <QVector>
+#include <memory>
+
+namespace Jump3D {
+
+struct View {
+    QVector3D eye,target{1,0,0},up{0,1,0};
+    float fieldOfView=40,nearPlane=.15f; // vertical, degrees
+    bool firstPerson=false;
+    bool skisOnly=false;                 // the camera sits where the body would be
+    bool cut=false;                      // do not blur across a change of camera
+};
+
+struct Scene {
+    Frame frame;
+    SkierTransforms skier;
+    View view;
+    double toBeat=-1,toAdvance=-1;
+    bool windTrails=true;
+    bool reducedMotion=false;
+    QString scenery;
+    QString number;                      // printed on the bib
+};
+
+// Small forward renderer on OpenGL 3.3 core. Needs a current context; owns every GL object.
+class Renderer : protected QOpenGLExtraFunctions {
+public:
+    Renderer();
+    ~Renderer(); // the context must be current
+    bool initialize(QString &error);
+    void setHill(const HillGeometry &hill);
+    const HillScene *hillScene() const {return m_hill.get();}
+    void setAnimation(const JumpAnimation *animation) {m_animation=animation;m_trackStarted=false;m_spray.clear();}
+    // Renders and returns the newest finished picture. Read-back is asynchronous: the
+    // picture is two frames old unless wait is set.
+    QImage render(const Scene &scene,QSize size,double seconds,bool wait=false);
+    // Fraction of the requested resolution used for the 3D passes, adapted to the GPU.
+    void setQuality(float scale) {m_scale=scale;}
+    float quality() const {return m_scale;}
+    QSize renderSize() const {return m_renderSize;}
+    void setSamples(int samples) {m_wantedSamples=samples;}
+    // Streaks of the background behind a following camera, 0 switches them off.
+    void setMotionBlur(float shutter) {m_shutter=shutter;}
+    // Time the graphics card needed for a recent picture, 0 when not measured yet.
+    double gpuMilliseconds() const {return m_gpuMilliseconds;}
+private:
+    struct Buffer {GLuint vao=0,vertices=0,indices=0,instances=0;int count=0,instanceCount=0;};
+    struct Target {GLuint fbo=0,colour=0;int width=0,height=0;};
+    GLuint program(const QByteArray &vertex,const QByteArray &fragment,const QByteArray &defines,QString &error);
+    GLuint texture(const QImage &image,bool repeat,bool mipmaps=true);
+    Buffer upload(const Mesh &mesh);
+    Buffer upload(const SkinMesh &mesh);
+    void describe(const Mesh *);
+    void attachInstances(Buffer &buffer,const void *data,int count);
+    Buffer withOwnInstances(const Buffer &mesh); // same triangles, separate dynamic placement
+    void release(Buffer &buffer);
+    void release(Target &target);
+    Target target(int width,int height,GLenum internal,GLenum format,GLenum type);
+    void resize(QSize size);
+    void renderStaticShadows();
+    void renderSunShadow();
+    void renderSkierShadows(const Scene &scene);
+    void drawWorld(const Scene &scene);
+    void updateUniforms(const Scene &scene,float aspect,double seconds);
+    void updateParticles(const Scene &scene,double seconds);
+    void updateTrails(const Scene &scene,double seconds);
+    void selectTrees(const Scene &scene);
+    void paintBib(const QString &number);
+#ifdef JUMP3D_PROFILE
+    void stage(const char *name);
+#endif
+    void use(GLuint program);
+    void set(GLuint program,const char *name,const QVector4D &value);
+    void screen();
+
+    struct Uniforms; // mirrors the std140 block of common.glsl
+    std::unique_ptr<Uniforms> m_uniforms;
+    std::unique_ptr<HillScene> m_hill;
+    HillGeometry m_geometry;
+    const JumpAnimation *m_animation=nullptr;
+    Scenery m_scenery;
+    bool m_initialized=false,m_first=true,m_sunReady=false;
+    GLuint m_uniformBuffer=0;
+    GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
+    GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
+    QString m_bibNumber;
+    Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_flakes,m_trails;
+    GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
+    GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_resolved=0,m_resolvedColour=0;
+    QSize m_size,m_renderSize;
+    Target m_haze,m_output;
+    QVector<Target> m_bloom;
+    static constexpr int readbacks=3; // two frames may be in flight
+    GLuint m_readback[readbacks]{};QSize m_readbackSize[readbacks];int m_readbackIndex=0;
+    float m_scale=1,m_shutter=0;int m_samples=0,m_wantedSamples=4;
+    GLuint m_timer[4]{};bool m_timerUsed[4]{};int m_timerIndex=0;double m_gpuMilliseconds=0;
+
+    struct Flake {QVector3D position;float size;};
+    struct Spray {QVector3D position,velocity;float age,life,size;};
+    struct Trail {QVector<QVector3D> points;float age=0,life=0,height=0;QVector3D head;double distance=0,side=0;};
+    QVector<Flake> m_snow;
+    QVector<Spray> m_spray;
+    QVector<Trail> m_wind;
+    QVector<float> m_dynamic;
+    QVector<TreeInstance> m_chosenTrees[2];
+    QVector3D m_lastEye;double m_drift=0;
+    bool m_trackStarted=false;
+    quint32 m_random=1;
+    float random() {m_random=m_random*1664525u+1013904223u;return float(m_random>>8)/float(1<<24);}
+};
+
+}

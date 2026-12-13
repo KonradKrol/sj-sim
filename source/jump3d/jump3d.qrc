@@ -1,0 +1,27 @@
+<RCC><qresource prefix="/jump3d">
+<file>certificates/engelberg-hs140.json</file>
+<file>shaders/common.glsl</file>
+<file>shaders/depth.vert</file>
+<file>shaders/empty.frag</file>
+<file>shaders/final.frag</file>
+<file>shaders/flag.frag</file>
+<file>shaders/flag.vert</file>
+<file>shaders/ground.frag</file>
+<file>shaders/ground.vert</file>
+<file>shaders/grow.frag</file>
+<file>shaders/lighting.glsl</file>
+<file>shaders/object.frag</file>
+<file>shaders/object.vert</file>
+<file>shaders/particle.frag</file>
+<file>shaders/particle.vert</file>
+<file>shaders/ribbon.frag</file>
+<file>shaders/ribbon.vert</file>
+<file>shaders/scatter.frag</file>
+<file>shaders/screen.vert</file>
+<file>shaders/shrink.frag</file>
+<file>shaders/skier.frag</file>
+<file>shaders/skier.vert</file>
+<file>shaders/sky.frag</file>
+<file>shaders/tree.frag</file>
+<file>shaders/tree.vert</file>
+</qresource></RCC>

@@ -1,0 +1,24 @@
+// Snow crystals and spray. Each quad is stretched along its motion seen by the camera.
+layout(location=0) in vec2 corner;
+layout(location=5) in vec4 place;    // xyz, size
+layout(location=6) in vec4 motion;   // velocity relative to the camera, opacity
+uniform vec4 lens;                   // width, height, shutter, pixel scale
+out vec2 vUv;out vec4 vColour;
+void main() {
+    vec4 a=viewProjection*vec4(place.xyz,1.),b=viewProjection*vec4(place.xyz-motion.xyz*lens.z,1.);
+    vec4 nothing=vec4(0.,0.,-2.,1.);
+    if(a.w<.12||b.w<.12){gl_Position=nothing;vColour=vec4(0.);vUv=corner;return;}
+    vec2 sa=a.xy/a.w*lens.xy,sb=b.xy/b.w*lens.xy,line=sa-sb;float stretch=length(line);
+    vec2 u=stretch>.01?line/stretch:vec2(1.,0.),v=vec2(-u.y,u.x);
+    float radius=place.w*lens.w/a.w,shown=max(radius,.75);
+    float fade=min(1.,radius*radius/(shown*shown)*1.6)*shown*2./(shown*2.+stretch);
+    vec2 at=(corner.x>0.?sa:sb)+(u*corner.x+v*corner.y)*shown;
+    vec3 light=ambient(place.xyz,vec3(0.,1.,0.))*1.3+sunColour.rgb*.45*sunDirection.w;int count=int(windGrid.w);
+    for(int i=0;i<count;++i) {
+        vec3 d=lightPosition[i].xyz-place.xyz;float l2=dot(d,d),range=lightPosition[i].w;if(l2>range*range)continue;
+        vec3 l=d*inversesqrt(l2);float cone=smoothstep(lightDirection[i].w,lightColour[i].w,dot(-l,lightDirection[i].xyz)),edge=1.-l2*l2/(range*range*range*range);
+        light+=lightColour[i].rgb*cone*edge*edge/(l2+25.);
+    }
+    vColour=vec4(light*1.15,motion.w*fade);vUv=corner;
+    gl_Position=vec4(at/lens.xy*a.w,a.z,a.w);
+}
