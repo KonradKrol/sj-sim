@@ -52,13 +52,13 @@ void main() {
         vec3 blue=vec3(.035,.13,.50),red=vec3(.62,.035,.06);
         float first=step(marks.z,d)*step(d,marks.x),second=step(marks.x,d)*step(d,marks.y);
         albedo=mix(albedo,blue,side*first*.92);albedo=mix(albedo,red,side*second*.92);
-        albedo=mix(albedo,blue,line(d,marks.x,.34)*inside*.88);
-        albedo=mix(albedo,red,line(d,marks.y,.40)*inside*.92);
         // Spruce twigs laid across every ten metres give the jumpers a sense of height.
         float ten=abs(fract(d*.1+.5)-.5)*10.;
         float twig=(1.-smoothstep(.02,.16,ten+.10*(fine.r-.5)))*smoothstep(.40,.56,texture(noiseMap,vPosition.xz*vec2(5.3,3.1)).r)*step(18.,d)*step(d,marks.y+6.);
         twig*=smoothstep(half_*.40,half_*.44,edge)*step(edge,half_-1.1);
         albedo=mix(albedo,vec3(.030,.075,.045),twig*.85);
+        // The construction point and the hill size: red lines across the whole landing area.
+        albedo=mix(albedo,red,max(line(d,marks.x,.42),line(d,marks.y,.42))*inside*.95);
         if(hillEnds.w>0.)albedo=mix(albedo,vec3(.036,.041,.056),line(d,hillEnds.w,.40)*inside*.95); // distance needed to advance
         if(marks.w>0.) { // projected line: distance needed for the lead
             float beat=line(d,marks.w,.30)*inside,halo=exp(-pow((d-marks.w)/.65,2.))*inside;

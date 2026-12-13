@@ -1,5 +1,9 @@
 <RCC><qresource prefix="/jump3d">
 <file>certificates/engelberg-hs140.json</file>
+        <file>certificates/garmisch-partenkirchen-hs142.json</file>
+        <file>certificates/rasnov-hs97.json</file>
+        <file>certificates/vikersund-hs225.json</file>
+        <file>certificates/vikersund-hs240.json</file>
 <file>shaders/common.glsl</file>
 <file>shaders/depth.vert</file>
 <file>shaders/empty.frag</file>
