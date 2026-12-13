@@ -5,6 +5,7 @@ Flow {
     id: tools
     property var backend
     spacing: Theme.dp(10)
+    enabled: !backend.locked
     RosterSourceDialog { id: sourceDialog; backend: tools.backend }
     CountryOrderDialog { id: countryDialog; backend: tools.backend }
     Repeater {

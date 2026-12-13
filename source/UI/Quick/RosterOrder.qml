@@ -13,6 +13,11 @@ ColumnLayout {
         for (var i=0; i<groups.length; ++i) if (groups[i].country === country.trim().toUpperCase()) return groups[i]
         return {count: 0, limit: -1, over: false}
     }
+    function confirmMove() {
+        var position = Number(target.text)
+        moving = false
+        Qt.callLater(order.backend.moveMarked, position)
+    }
     spacing: cramped ? 3 : 8
     RosterTools { visible: !order.backend.savedList && order.backend.membership && !order.backend.knockout; backend: order.backend; Layout.fillWidth: true }
     RowLayout {
@@ -27,8 +32,8 @@ ColumnLayout {
         visible: order.backend.membership && !order.backend.grouped && order.moving && order.backend.markedCount > 0
         Layout.fillWidth: true
         Label { text: qsTr("Pozycja"); color: Theme.muted; font.pointSize: Theme.caption }
-        SField { id: target; objectName: "rosterTargetPosition"; Layout.preferredWidth: Theme.dp(65); Layout.minimumWidth: 40; text: "1"; validator: IntValidator { bottom: 1; top: Math.max(1,order.backend.count+1) } Accessible.name: qsTr("Pozycja docelowa"); onAccepted: if(acceptableInput){order.backend.moveMarked(Number(text));order.moving=false} }
-        SButton { objectName: "rosterMoveConfirm"; text: qsTr("Ok"); enabled: target.acceptableInput; onClicked: {order.backend.moveMarked(Number(target.text));order.moving=false} }
+        SField { id: target; objectName: "rosterTargetPosition"; Layout.preferredWidth: Theme.dp(65); Layout.minimumWidth: 40; text: "1"; validator: IntValidator { bottom: 1; top: Math.max(1,order.backend.count+1) } Accessible.name: qsTr("Pozycja docelowa"); onAccepted: if(acceptableInput) order.confirmMove() }
+        SButton { objectName: "rosterMoveConfirm"; text: qsTr("Ok"); enabled: target.acceptableInput; onClicked: order.confirmMove() }
         SButton { text: "×"; quiet: true; Accessible.name: qsTr("Zamknij"); onClicked: order.moving=false }
     }
     Item {

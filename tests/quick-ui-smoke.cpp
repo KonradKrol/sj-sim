@@ -2633,6 +2633,8 @@ int main(int argc,char **argv) {
         qInfo()<<"PASS: live language switching";return 0;
     }
     if(app.arguments().contains("--roster-performance-only")){rosterPerformanceRegressions();return 0;}
+    if(app.arguments().contains("--rosters-only") || app.arguments().contains("--roster-only")){rosterRegressions(main);return 0;}
+    if(app.arguments().contains("--competition-ties-only")){competitionTieRegressions(check);return 0;}
     if(app.arguments().contains("--roster-workspace-only")){rosterWorkspaceRegressions(main);return 0;}
     if(app.arguments().contains("--choice-popup-only")){choicePopupRegressions(main);return 0;}
     if(app.arguments().contains("--config-defaults-only")){configDefaultsRegressions(main);return 0;}
@@ -2712,7 +2714,6 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--audit-data-only")){auditDataRegressions();return 0;}
     if(app.arguments().contains("--geometry-only")){geometryRegressions(main);return 0;}
     if(app.arguments().contains("--ko-groups-only")){koGroupingRegressions(main);return 0;}
-    if(app.arguments().contains("--rosters-only") || app.arguments().contains("--roster-only")){rosterRegressions(main);return 0;}
     if(app.arguments().contains("--menus-only")){menuRegressions(main);return 0;}
     if(app.arguments().contains("--workflow-only")){seasonWorkflowRegressions(main);return 0;}
     if(app.arguments().contains("--appearance-only")){appearanceRegressions(main);return 0;}
