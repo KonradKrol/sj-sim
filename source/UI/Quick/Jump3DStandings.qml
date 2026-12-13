@@ -11,6 +11,7 @@ Item {
     property int longest: 10      // places shown at most
     property bool medals: false   // the competition is over
     property bool closing: false  // the round is over
+    property bool ceremony: false // the podium is shown: the winner stands out instead of the last jump
     readonly property real rowHeight: Theme.captionMetrics.height+Theme.dp(8)
     readonly property var rows: standings.rows || []
     readonly property var duel: standings.duel || []
@@ -19,7 +20,7 @@ Item {
     readonly property int cut: Number(standings.cut || 0)
     readonly property real fixedHeight: header.height+Theme.dp(22)+(duelPart.visible ? duelPart.height+Theme.dp(8) : 0)+(foot.visible ? foot.height+Theme.dp(6) : 0)
     readonly property int capacity: Math.max(3,Math.min(longest,Math.floor((room-fixedHeight)/rowHeight)-1))
-    readonly property bool latestBelow: !!latest && rows.slice(0,capacity).every(function(row){return !row.latest})
+    readonly property bool latestBelow: !ceremony && !!latest && rows.slice(0,capacity).every(function(row){return !row.latest})
     readonly property bool empty: rows.length===0 && duel.length===0
     implicitHeight: content.implicitHeight+Theme.dp(18)
     Accessible.role: Accessible.Table
@@ -101,9 +102,10 @@ Item {
                 required property bool out
                 required property bool done // has already jumped in this round
                 readonly property bool last: board.cut>0 && place===board.cut
+                readonly property bool marked: board.ceremony ? place===1 && !out : latest
                 width: list.width; height: board.rowHeight
                 Line {
-                    width: parent.width; place: entry.out ? "" : String(entry.place); name: entry.name; flag: entry.flag; score: entry.out ? "DSQ" : board.number(entry.points); strong: entry.latest; opacity: entry.done || !board.begun || board.closing || entry.latest ? 1 : .58
+                    width: parent.width; place: entry.out ? "" : String(entry.place); name: entry.name; flag: entry.flag; score: entry.out ? "DSQ" : board.number(entry.points); strong: entry.marked; opacity: entry.done || !board.begun || board.closing || entry.latest ? 1 : .58
                     medal: !board.medals ? "transparent" : entry.place===1 ? "#f2cc4d" : entry.place===2 ? "#d5dde6" : entry.place===3 ? "#d59a62" : "transparent"
                 }
                 Rectangle { visible: entry.last; anchors.bottom: parent.bottom; width: parent.width; height: Theme.dp(1.5); color: Theme.signal; opacity: .8 }
