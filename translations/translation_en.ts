@@ -28469,6 +28469,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Rozpocznij</source>
             <translation>Start</translation>
         </message>
+        <message>
+            <source>Grupa %1</source>
+            <translation>Group %1</translation>
+        </message>
+        <message>
+            <source>Po %1. grupie</source>
+            <translation>After group %1</translation>
+        </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
