@@ -219,7 +219,7 @@ void AbstractCompetitionManager::updateToBeatLineDistance()
                 CompetitionSingleResult *groupLeader=nullptr;
                 for(auto *member:group.getJumpers()) {
                     auto *result=member?results->getResultOfIndividualJumper(member):nullptr;
-                    if(!result || result->getJumpsReference().size()<actualRound || result->isTeamDisqualified())continue;
+                    if(!result || result->getJumpsReference().size()<actualRound || result->latestJumpWasInvalid())continue;
                     if(!groupLeader || result->getPointsSum()>groupLeader->getPointsSum())groupLeader=result;
                 }
                 if(groupLeader){toBeatLineDistance=distanceForPoints(this,groupLeader->getPointsSum(),true);return;}
