@@ -362,9 +362,15 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     check(bridge->context().value("jump3DAvailable").toBool(),"a certified hill offers the 3D preview");
     auto *button=item(content,"raceJump3D");check(button && button->isVisible() && button->isEnabled(),"the 3D button is available before a jump");
 
+    // What the lines have to show now: computed again from the results, the gate and the wind.
+    QPair<double,double> startedWith;
+    const auto truth=[&]{
+        manager.updateLeaderResult();manager.updateLastQualifiedResult();manager.updateLast10Judges();manager.updateToBeatLineDistance();manager.updateToAdvanceLineDistance();
+        const auto line=[&](double d){return d<125*.7 || d>125*1.3?-1.:d;};return QPair<double,double>(line(manager.getToBeatLineDistance()),line(manager.getToAdvanceLineDistance()));
+    };
     // Stages are watched from the bridge, the same data that the card shows.
     bool early=false,landed=false,spoiled=false;int started=0;double announced=0;
-    QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&window,[&](const JumpData &jump,double,double,int){++started;announced=jump.getDistance();landed=false;});
+    QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&window,[&](const JumpData &jump,double toBeat,double toAdvance,int){++started;announced=jump.getDistance();landed=false;startedWith={toBeat,toAdvance};});
     QObject::connect(&window,&CompetitionManagerWindow::liveStageChanged,&window,[&](int stage){bridge->refresh();if(stage==1 && bridge->jumpSummary().contains("distance"))early=true;if(stage==2)landed=true;if(started==1 && stage>0 && stage<5 && !bridge->context()["standings"].toMap()["rows"].toList().isEmpty())spoiled=true;});
     const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
     const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
@@ -380,6 +386,11 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     check(!item(content,"jump3DTrialJump") || !item(content,"jump3DTrialJump")->isVisible(),"a competition offers no trial jumps");
     const int gate=window.findChild<QSpinBox *>("spinBox_actualGate")->value();QMetaObject::invokeMethod(item(content,"jump3DGateUp"),"clicked");
     check(waitFor([&]{return window.findChild<QSpinBox *>("spinBox_actualGate")->value()==gate+1;},2000) && view()->waiting() && started==0,"the gate can be changed while the athlete waits");
+    const auto inStep=[&](const QString &when){
+        const auto shown=[&]{return QPair<double,double>(view()->conditions()["toBeat"].toDouble(),view()->conditions()["toAdvance"].toDouble());};
+        const bool same=waitFor([&]{const auto line=QPair<double,double>(manager.getToBeatLineDistance(),manager.getToAdvanceLineDistance());const auto right=truth();manager.setToBeatLineDistance(line.first);manager.setToAdvanceLineDistance(line.second);return shown()==right;},2500);
+        check(same,QString("the lines on the snow fit the conditions %1: %2 and %3").arg(when).arg(shown().first).arg(shown().second));
+    };
     view()->setEnvironment("weather",Jump3D::Environment::Rain);view()->setEnvironment("season",Jump3D::Environment::Summer);
     check(view()->environment()["plastic"].toBool() && view()->environment()["weather"].toInt()==Jump3D::Environment::Rain && started==0,"weather and season change only the picture");
     bridge->refresh();check(bridge->context()["standings"].toMap()["rows"].toList().isEmpty() && bridge->context()["next"].toMap()["number"].toInt()==1,"the table is empty and the first athlete is introduced");
@@ -398,6 +409,9 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     const auto table=bridge->context()["standings"].toMap();
     check(table["rows"].toList().size()==1 && table["rows"].toList().first().toMap()["latest"].toBool() && table["cut"].toInt()==2,"the table shows the last jump and the places that go on");
     check(waitFor([&]{return view()->waiting();},9000) && started==1,"after the result the next athlete sits on the beam");
+    inStep("after the first jump");check(view()->conditions()["toBeat"].toDouble()>0,"a leader has to be beaten");
+    QMetaObject::invokeMethod(item(content,"jump3DGateDown"),"clicked");QTest::qWait(350);inStep("after a change of the gate");
+    {const auto before=window.property("simulationWindPreviewTime");QMetaObject::invokeMethod(item(content,"jump3DWait"),"clicked");check(waitFor([&]{return window.property("simulationWindPreviewTime")!=before;},2000),"thirty seconds pass");QTest::qWait(350);inStep("after thirty seconds");}
     const int before=jumps();view()->replay();QTest::qWait(300);check(view()->playing() && jumps()==before,"a replay changes no results");view()->skipToResult();
     check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isEnabled() && next->isVisible();},4000),"the next jump is available after a replay");
 
@@ -411,6 +425,16 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     check(!window.isJump3DOpen() && item(content,"raceJump3D")->isEnabled(),"the ordinary screen is ready for the next jump");
     // The rest of the competition without 3D, except for the last jump: then the best stand on the podium.
     auto *jump=window.findChild<QPushButton *>("pushButton_jump"),*next=window.findChild<QPushButton *>("pushButton_goToNext");
+    for(int i=0;i<12 && jumps()<4;++i){jump->click();QTest::qWait(60);}
+    check(jumps()==4 && manager.checkRoundEnd() && next->isEnabled(),"the first round is over");next->click();QTest::qWait(60);
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000) && started==2,"the first athlete of the second round sits on the beam");
+    inStep("at the beginning of a round");
+    { // Known at once, even when the gap is too big for a line on the snow.
+        const double beat=manager.getToBeatLineDistance();const QString label=window.findChild<QLabel *>("label_toBeatDistance")->text();
+        const bool onHill=beat>=125*.7 && beat<=125*1.3;
+        check(beat>0 && label.contains('m')==onHill && (!onHill || label.startsWith(QString::number(beat,'f',1))),QString("the first athlete of a round has a leader to beat: %1, shown as %2").arg(beat).arg(label));
+    }
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the view closes before the jump");
     for(int i=0;i<12 && jumps()<5;++i){if(jump->isEnabled())jump->click();else next->click();QTest::qWait(60);}
     check(jumps()==5 && !bridge->celebrateJump3D(),QString("one jump is left: %1").arg(jumps()));bridge->refresh();
     QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the last athlete on the beam");

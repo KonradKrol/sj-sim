@@ -54,6 +54,7 @@ public:
     void updateToBeatDistanceLabel();
     void updateToAdvanceDistanceLabel();
     void updatePointsToTheLeaderLabel();
+    void refreshNextAthlete(); // everything that depends on who jumps next and in which conditions
     void updateAvgWindLabel();
     void updateActualInrunSnow();
     void updateActualInrunSnowLevelLabel();

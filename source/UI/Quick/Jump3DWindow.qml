@@ -40,7 +40,11 @@ Popup {
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
     readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying)
-    readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,nameNode ? nameNode.values.text : ""].join("|") : ""
+    readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,ui.context.windValue,nameNode ? nameNode.values.text : "",
+        beatNode ? beatNode.values.text : "",advanceNode ? advanceNode.values.text : ""].join("|") : ""
+    // The lines on the snow follow the same values as the panel with the conditions.
+    readonly property var beatNode: competition ? ui.find("label_toBeatDistance") : null
+    readonly property var advanceNode: competition ? ui.find("label_toAdvancementDistance") : null
     readonly property var gateNode: competition ? ui.find("spinBox_actualGate") : null
     readonly property bool canJump: competition && settled && !complete && !roundPause && !!jumpControl && jumpControl.values.enabled
     parent: Overlay.overlay
@@ -322,14 +326,12 @@ Popup {
                 objectName: "jump3DConditions"
                 readonly property bool ahead: popup.atBeam
                 readonly property var known: scene.conditions
-                readonly property var beatNode: popup.competition ? ui.find("label_toBeatDistance") : null
-                readonly property var advanceNode: popup.competition ? ui.find("label_toAdvancementDistance") : null
                 function metres(value) {return value>0 ? Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)+" m" : ""}
                 title: ahead ? qsTr("Wiatr na skoczni") : qsTr("Wiatr przed skokiem")
                 sections: ahead ? ui.context.windPreview || [] : known.sections || []
                 forecast: Number((ahead ? ui.context.windValue : known.forecast) || 0)
-                toBeat: ahead ? (beatNode ? beatNode.values.text || "" : "") : metres(known.toBeat)
-                toAdvance: ahead ? (advanceNode ? advanceNode.values.text || "" : "") : metres(known.toAdvance)
+                toBeat: ahead ? (popup.beatNode ? popup.beatNode.values.text || "" : "") : metres(known.toBeat)
+                toAdvance: ahead ? (popup.advanceNode ? popup.advanceNode.values.text || "" : "") : metres(known.toAdvance)
                 travelled: !ahead && scene.playing && scene.phase===2 ? scene.distance : -1
                 width: Math.min(Theme.dp(popup.small ? 230 : 290),parent.width)
                 y: (cameras.fits ? titleBar.height : viewBar.y+viewBar.height)+Theme.dp(8)
