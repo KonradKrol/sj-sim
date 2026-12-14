@@ -588,6 +588,7 @@ void Renderer::bodyForces(GLuint program,const Scene &scene)
     const float c=std::cos(f.pathAngle),s=std::sin(f.pathAngle),along=float(f.speed+f.wind.head);
     const QVector3D air(-along*c,along*s,float(f.wind.cross));const float speed=air.length();
     const QVector3D towards=speed>.01f?air/speed:QVector3D(-1,0,0);
+    set(program,"swing",{0,-f.slap-.010f*std::clamp(f.load-1,-.6f,1.2f),0,0});
     set(program,"airflow",{towards.x(),towards.y(),towards.z(),std::min(1.2f,speed*speed/(27.f*27.f))});
     const auto bent=[&](int a,int b,float most) {
         const QVector3D u=bones[std::size_t(a)].mapVector(QVector3D(0,1,0)).normalized(),v=bones[std::size_t(b)].mapVector(QVector3D(0,1,0)).normalized();

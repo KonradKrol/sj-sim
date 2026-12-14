@@ -8,6 +8,7 @@ uniform vec4 bend;               // tips of the left and the right ski bent up, 
 uniform vec4 airflow;            // direction of the air that meets the jumper, its pressure 0..1.2
 uniform vec4 pose;               // how far knees (left, right) and hips (left, right) are bent, 0..1
 uniform vec4 arms;               // how far the elbows are bent, 0..1; quick shaking of the skis, metres; 1: the skis are in the hand
+uniform vec4 swing;              // the loose suit swings after an impact, metres in the world
 uniform vec4 flutter;            // airspeed 0..1, turbulence 0..1, hide head, hide all but the skis
 out vec3 vPosition;out vec3 vNormal;out vec3 vRest;out vec3 vRestNormal;out vec3 vAlong;flat out float vPart;out vec2 vRegion;flat out vec4 vBent;
 #ifdef DEPTH
@@ -28,7 +29,7 @@ void main() {
     vec3 p=position;
     vec3 n=normal;float side=position.z<0.?-1.:1.,arm=step(127.,info.y);
     vec3 line=arm>.5?vec3(0.,-.766,.643*side):vec3(0.,-1.,0.); // from the body towards the hand or the foot
-    bool vest=info.x>7.5&&info.x<8.5;
+    bool vest=info.x>7.5&&info.x<8.5;float slack_=0.;
     if(info.x<.5||vest) {
         // The air presses the suit against the body where it hits it and lifts it behind: there it
         // is filled like a sail and the free fabric flutters.
@@ -42,6 +43,7 @@ void main() {
         // Bent hips pull the seat of the trousers flat, from the waist straight to the thighs.
         float hips=side<0.?pose.z:pose.w,low=(position.y-.925)/.085;
         p-=normal*hips*.030*exp(-low*low)*smoothstep(.0,-.055,position.x)*(1.-arm);
+        slack_=slack*(.45+.55*smoothstep(-.6,.6,dot(world,normalize(vec3(0.,-1.,0.)))));
         // The bib hangs free at the waist: the air lifts its hem more than the suit below.
         if(vest)p+=normal*q*smoothstep(1.24,1.06,position.y)*(.0035+.0075*behind+.0035*(1.+here));
         // The light shows the waves better than the outline does.
@@ -53,7 +55,7 @@ void main() {
         p.y+=(p.x>0.?(right?bend.y:bend.x):(right?bend.w:bend.z))*along*along;
         p.y+=arms.z*sin(p.x*9.+time*160.)*smoothstep(.15,.9,abs(p.x)); // chatter of the ski on the hard track
     }
-    vec4 world=m*vec4(p,1.);
+    vec4 world=m*vec4(p,1.);world.xyz+=swing.xyz*slack_;
     vPosition=world.xyz;vNormal=mat3(m)*n;vAlong=mat3(m)*line;vBent=side<0.?vec4(pose.x,pose.z,arms.x,0.):vec4(pose.y,pose.w,arms.y,0.);vRest=position;vRestNormal=normal;vPart=info.x;vRegion=info.yz/255.;
     bool hidden=flutter.z>.5&&(info.x>2.5&&info.x<5.5||info.x>7.5||info.x<.5&&position.y>.98&&info.y<40.)||flutter.w>.5&&(info.x<.5||info.x>1.5&&info.x<5.5||info.x>7.5);
     bool loose_=arms.w>.5&&info.x>6.5&&info.x<7.5&&info.w>127.; // the cords between the boots and the skis

@@ -3,6 +3,7 @@
 #include "SkierPose.h"
 #include "Tumble.h"
 #include <QVector>
+#include <array>
 #include <QVector3D>
 #include <functional>
 
@@ -65,6 +66,7 @@ struct Frame {
     float bendLeft=0,bendRight=0; // how far the tips of the skis are bent up, metres
     float tailLeft=0,tailRight=0; // the same for the tails
     float chatter=0;        // quick shaking of the skis on hard snow, metres
+    float slap=0;           // the loose suit swings after the impact: metres, down is positive
     float load=1;           // what the legs carry compared with standing still: more in the transitions, nothing in the air
 };
 
@@ -116,11 +118,18 @@ private:
     void buildFall(const HillGeometry &hill);
     Sample sample(double time) const;
     double load(double time) const;
+    // Where the jumper wants to be, and the body on the way there: every joint is driven by a
+    // muscle that works like a damped spring, the heavier the part the slower.
+    Pose aim(double time,const Sample &sample) const;
+    void buildMotion(double from,double to);
     Pose poseAt(double time,const Sample &sample) const;
     JumpScript m_script;
     HillCertificate m_certificate;
     QVector<Sample> m_samples;
     QVector<Entry> m_entry; // from entryBefore seconds before the take-off
+    static constexpr int motionCount=15;
+    QVector<std::array<float,motionCount>> m_motion; // the joints moved by muscles, from the start on
+    double m_impact=0; // speed against the snow at the landing, m/s
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
     Flaws m_flaws;
