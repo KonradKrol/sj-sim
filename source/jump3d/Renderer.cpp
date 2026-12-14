@@ -906,6 +906,16 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
             }
         }
     }
+    // A hand on the snow ploughs a small furrow.
+    if(frame.phase==Phase::Landed && dt>0)for(int i=0;i<2;++i)if(const float weight=frame.hand[std::size_t(i)].weight;weight>.75f && frame.speed>3) {
+        const auto &bone=scene.skier.bones[std::size_t(i?Bone::HandR:Bone::HandL)];const QVector3D along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);
+        QVector3D at=bone.map(Skeleton::joint(i?Bone::HandR:Bone::HandL)+Skeleton::armDirection(i?1:-1)*.10f);at.setY(std::min(at.y(),float(m_geometry.landingY(std::max(0.f,at.x())))+.05f));
+        for(int n=int((m_environment.plastic?110:420)*dt*std::min(1.,frame.speed/16.)+random());n>0 && m_spray.size()<sprayLimit;--n) {
+            const float strong=random()*random();const QVector3D velocity=along*float(frame.speed)*(.35f+.45f*random())+QVector3D(0,.5f+3.2f*strong,(i?1.f:-1.f)*(.3f+2.2f*random())+(random()-.5f)*1.4f);
+            if(m_environment.plastic)m_spray.append({at,velocity*.8f,0,.20f+.30f*random(),.004f+.007f*random()});
+            else m_spray.append({at,velocity,0,.35f+.7f*random(),.006f+.026f*random()*random(),2.2f,.5f,8.f});
+        }
+    }
     const bool frost=scene.ceremony<0 && !m_environment.plastic && (m_environment.season==Environment::Winter || m_environment.snow>.5f);
     const QVector3D path(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);
     const auto often=[&](float rate){const float n=rate*dt;return int(n)+(random()<n-std::floor(n)?1:0);}; // so many in a second

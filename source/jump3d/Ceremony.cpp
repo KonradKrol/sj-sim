@@ -90,8 +90,8 @@ SkierTransforms Ceremony::skier(const Figure &f,double seconds,bool still) const
     Pose p;p.spacing=.13f+.02f*chance(f.seed,3);p.lean=90;p.extension=.985f-.012f*(1+swell(1.6,0));p.torso=91+1.2f*swell(1.3,.5);p.curve=-1;p.head=6+5*raised+3*swell(.7,1);
     p.heading=7*swell(.37,2)+(f.feet.z()-m_centre.z())*-2.2f;p.bodyRoll=1.6f*swell(.9,1.2);
     const float right=winner?18+152*raised:10+135*raised,hand=28;
-    p.armSwing=(right+hand)*.5f;p.armSplit=(right-hand)*.5f;p.elbow=26+10*raised*(1+swell(winner?5.2:6.4,0))*.5f;
-    p.armOut=14;p.armRight=raised*(winner?6+7*swell(5.2,.4):14+11*swell(6.4,.3));p.armLeft=16;
+    p.armSwing=(right+hand)*.5f;p.armSplit=(right-hand)*.5f;p.elbow=24+6*raised;
+    p.armOut=14;p.armRight=raised*(winner?8+2*swell(1.1,.4):15+2*swell(1.3,.3));p.armLeft=16; // held up, nobody waves like a flag
     const float hop=joy*raised*.13f*std::max(0.f,swell(6.1,0));p.lift=hop;p.extension-=joy*raised*.06f*std::max(0.f,-swell(6.1,0));
     SkierTransforms s=solvePose(p,f.feet);
     const V wrist=pointsOf(s).wrist[0],grip(wrist.x()+.055f,f.feet.y()+1.05f+hop*.4f,wrist.z()-.045f);

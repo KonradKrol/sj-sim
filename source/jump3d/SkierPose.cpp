@@ -119,11 +119,12 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     const auto facing=[&](float angle){const float a=(angle+p.bodyPitch)*degree;return forward*std::sin(a)-bodyUp*std::cos(a);};
     constexpr float leg=Skeleton::thigh+Skeleton::shin;
     // The hips stay where the standing leg carries them when the other foot leaves the snow.
-    const QVector3D hip=(ankles[0]+ankles[1]-up*(p.raiseLeft+p.raiseRight))*.5f+along(p.lean)*(p.extension*leg);
+    const QVector3D hip=(ankles[0]+ankles[1]-up*(p.raiseLeft+p.raiseRight))*.5f+along(p.lean)*(p.extension*leg)+bodyRight*p.shift;
 
     // The trunk twists from the hips to the shoulders, the head turns on top of it.
-    const auto turned=[&](float angle,float by){return rotated(facing(angle),along(angle),-by*degree);};
-    const auto spine=[&](int bone,float angle,const QVector3D &joint){const float share=bone==Bone::Chest?1.f:bone==Bone::Lumbar?.45f:0.f;out.bones[std::size_t(bone)]=place(joint,along(angle),turned(angle,p.twist*share),Skeleton::joint(bone));};
+    const auto bent=[&](float angle,float share){return rotated(along(angle),facing(angle),p.bend*share*degree);};
+    const auto turned=[&](float angle,float by,float share){return rotated(facing(angle),bent(angle,share),-by*degree);};
+    const auto spine=[&](int bone,float angle,const QVector3D &joint){const float share=bone==Bone::Chest?1.f:bone==Bone::Lumbar?.5f:-.15f;out.bones[std::size_t(bone)]=place(joint,bent(angle,share),turned(angle,p.twist*(bone==Bone::Pelvis?0.f:bone==Bone::Lumbar?.45f:1.f),share),Skeleton::joint(bone));};
     spine(Bone::Pelvis,p.torso+p.curve,hip);
     const QVector3D lumbar=out.bones[Bone::Pelvis].map(Skeleton::joint(Bone::Lumbar));
     spine(Bone::Lumbar,p.torso,lumbar);
@@ -132,10 +133,11 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     spine(Bone::Chest,chestAngle,chest);
     const QVector3D neck=out.bones[Bone::Chest].map(Skeleton::joint(Bone::Head));
     out.up=-facing(p.head);out.gaze=rotated(along(p.head),out.up,-(p.twist+p.look)*degree);
+    out.up=rotated(out.up,out.gaze,(.35f*p.bend-.55f*p.bodyRoll)*degree); // the eyes stay level as long as the neck allows
     out.bones[Bone::Head]=place(neck,out.up,out.gaze,Skeleton::joint(Bone::Head));
     out.head=neck+out.up*.115f+out.gaze*.07f;out.chest=chest;out.pelvis=hip;
 
-    const QVector3D chestUp=along(chestAngle),chestFront=turned(chestAngle,p.twist),across=rotated(bodyRight,chestUp,-p.twist*degree);
+    const QVector3D chestUp=bent(chestAngle,1),chestFront=turned(chestAngle,p.twist,1),across=rotated(rotated(bodyRight,facing(chestAngle),p.bend*degree),chestUp,-p.twist*degree);
     for(int i=0;i<2;++i) {
         const int side=i?1:-1;
         const int arm=i?Bone::ArmR:Bone::ArmL,fore=i?Bone::ForearmR:Bone::ForearmL,hand=i?Bone::HandR:Bone::HandL;
@@ -160,6 +162,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
         const float length=std::clamp(line.length(),.12f,leg-.0005f);
         const QVector3D down=line.normalized();
         QVector3D pole=bootForward[i]+facing(p.torso)*.35f;
+        if(const float behind=QVector3D::dotProduct(down,forward)-.55f;behind>0)pole+=up*(4.5f*behind); // sitting far behind the feet the knees point up
         pole-=down*QVector3D::dotProduct(pole,down);
         if(pole.lengthSquared()<1e-6f)pole=forward;
         pole.normalize();
@@ -171,6 +174,36 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     }
     bendJoints(out);
     return out;
+}
+
+QVector3D shoulderOf(const SkierTransforms &skier,int side) {return skier.bones[Bone::Chest].map(Skeleton::joint(side?Bone::ArmR:Bone::ArmL));}
+
+void lean(SkierTransforms &skier,int i,const QVector3D &snow,const QVector3D &above,float weight)
+{
+    if(weight<.001f)return;
+    const int side=i?1:-1,arm=i?Bone::ArmR:Bone::ArmL,fore=i?Bone::ForearmR:Bone::ForearmL,hand=i?Bone::HandR:Bone::HandL;
+    const auto &chest=skier.bones[Bone::Chest];
+    const QVector3D shoulder=shoulderOf(skier,i),elbowBefore=skier.bones[std::size_t(arm)].map(Skeleton::joint(fore)),wristBefore=skier.bones[std::size_t(fore)].map(Skeleton::joint(hand));
+    const QVector3D rest=Skeleton::armDirection(side),handBefore=-skier.bones[std::size_t(hand)].mapVector(-rest).normalized();
+    const QVector3D front=chest.mapVector(QVector3D(1,0,0)).normalized(),across=chest.mapVector(QVector3D(0,0,1)).normalized();
+    constexpr float upper=Skeleton::upperArm,lower=Skeleton::forearm;
+    QVector3D wrist=wristBefore+(snow+above*.075f-wristBefore)*weight,line=wrist-shoulder;
+    const float wanted=line.length(),length=std::clamp(wanted,.16f,(upper+lower)*.992f),beyond=std::clamp((wanted-length)/.09f,0.f,1.f);line.normalize();wrist=shoulder+line*length;
+    // The elbow points outwards and back, from where it was before.
+    QVector3D pole=(elbowBefore-(shoulder+wristBefore)*.5f)*4*(1-weight)+(across*(.55f*side)-front*.65f+above*.25f)*(.15f+weight);
+    pole-=line*QVector3D::dotProduct(pole,line);if(pole.lengthSquared()<1e-6f)pole=across*float(side);pole.normalize();
+    const float cosine=std::clamp((length*length+upper*upper-lower*lower)/(2*length*upper),-1.f,1.f);
+    const QVector3D elbow=shoulder+line*(upper*cosine)+pole*(upper*std::sqrt(1-cosine*cosine));
+    const QVector3D u=(elbow-shoulder).normalized(),l=(wrist-elbow).normalized();
+    const auto towards=[&](const QVector3D &along){QVector3D t=l*3+front*.4f;t-=along*QVector3D::dotProduct(t,along);return (t-pole*(.5f*QVector3D::dotProduct(t,pole))).normalized();};
+    skier.bones[std::size_t(arm)]=place(shoulder,-u,towards(u),Skeleton::joint(arm),-rest);
+    skier.bones[std::size_t(fore)]=place(elbow,-l,towards(l)-pole*.6f,Skeleton::joint(fore),-rest);
+    // The palm lies on the snow, the fingers point away from the body.
+    QVector3D flat=snow-shoulder;flat-=above*QVector3D::dotProduct(flat,above);flat=(flat.lengthSquared()>1e-6f?flat.normalized():across*float(side))-above*.12f;
+    // Out of reach of the palm only the fingers touch it.
+    const QVector3D down=(snow-wrist).normalized()*.8f+l*.2f,fingers=(handBefore*(1-weight)+(flat*(1-beyond)+down*beyond)*weight+l*.15f).normalized();
+    skier.bones[std::size_t(hand)]=place(wrist,-fingers,above*weight+towards(l)*(1-weight)+front*.01f,Skeleton::joint(hand),-rest);
+    bendJoints(skier);
 }
 
 void resize(SkierTransforms &skier,const QVector3D &from,float size)

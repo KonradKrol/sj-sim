@@ -28,8 +28,10 @@ struct Pose {
     float elbowLeft=0,elbowRight=0; // one arm bent more than the other
     float twist=0,look=0; // shoulders turned against the hips, head turned against the shoulders; positive to the right
     float wristLeft=0,wristRight=0; // hands turned against the air, positive towards the front of the body
+    float bend=0;        // the trunk bent sideways over the hips, degrees, positive to the right
+    float shift=0;       // the hips beside the middle of the feet, metres, positive to the right
 
-    static constexpr int count=37;
+    static constexpr int count=39;
 };
 static_assert(sizeof(Pose)==Pose::count*sizeof(float),"Pose must stay a plain list of floats");
 Pose mix(const Pose &a,const Pose &b,float f);
@@ -54,6 +56,9 @@ struct SkierTransforms {
     QVector3D head,gaze,up,chest,pelvis;
 };
 SkierTransforms solvePose(const Pose &pose,const QVector3D &feet);
+// Puts a hand (side 0 left, 1 right) on a point of the snow, as far as the arm allows. weight 0: as it was.
+void lean(SkierTransforms &skier,int side,const QVector3D &snow,const QVector3D &above,float weight);
+QVector3D shoulderOf(const SkierTransforms &skier,int side);
 // The same body taller or shorter, growing from a fixed point.
 void resize(SkierTransforms &skier,const QVector3D &from,float size);
 

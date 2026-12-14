@@ -1,6 +1,7 @@
 #pragma once
 #include "HillGeometry.h"
 #include "SkierPose.h"
+#include "Struggle.h"
 #include "Tumble.h"
 #include <QVector>
 #include <array>
@@ -67,6 +68,9 @@ struct Frame {
     float tailLeft=0,tailRight=0; // the same for the tails
     float chatter=0;        // quick shaking of the skis on hard snow, metres
     float slap=0;           // the loose suit swings after the impact: metres, down is positive
+    struct Hand {float weight=0,ahead=0,side=0;}; // rests on the snow: 0..1, and where, metres from the feet along the skis and to the right
+    std::array<Hand,2> hand; // left, right
+    float helmet=0;          // both hands on the helmet, 0..1
     float load=1;           // what the legs carry compared with standing still: more in the transitions, nothing in the air
 };
 
@@ -88,11 +92,20 @@ public:
     double takeoff() const {return m_takeoff;}
     double landing() const {return m_landing;}
     double standstill() const {return m_stop;}
-    double duration() const {return m_stop+(m_tumble.isEmpty()?3:4.8);} // after a fall the athlete sits up and waves
+    double duration() const {return m_stop+(m_tumble.isEmpty()?3:4.8);} // after a fall the athlete sits up
     double impact() const {return m_impact;} // speed against the snow at the landing, m/s
     // When this ski has fallen flat on the snow.
     double touchdown(bool right) const {return m_landing+(m_script.landing==Landing::Fall?0:(right!=m_touch.rightFirst?m_touch.late:0)+.7*(right?m_touch.slapRight:m_touch.slapLeft));}
     double takeoffSpeed() const {return m_takeoffSpeed;}
+    // How the jumper is supported by the hands after a bad landing and how a good jump is celebrated.
+    enum Support {NoSupport=-1,HandBehind,BothBehind,HandBeside,HandInFront,BothInFront,TwoTouches,SeatAndHand,SupportCount};
+    enum Cheer {NoCheer=-1,FistPump,BothArmsUp,FistsInFront,OneArmUp,HandsOnHelmet,CheerCount};
+    Support support() const {return m_support.kind;}
+    Cheer cheer() const {return m_cheer.kind;}
+    double cheerFrom() const {return m_cheer.from;}
+    const QVector<Struggle::Stamp> &stamps() const {return m_struggle.stamps();} // skis put down again, seconds after the landing
+    struct Touched {double from,to;bool right;};
+    QVector<Touched> touches() const; // of the hands on the snow, animation time
     double maximumHeight() const {return m_maximumHeight;}
     double middleHeight() const {return m_middleHeight;} // average of the middle part of the flight
     // How far the physics missed the target before the final correction, metres.
@@ -136,6 +149,10 @@ private:
     Entry entry(double time) const;
     void buildOutrun(const HillGeometry &hill);
     void buildFall(const HillGeometry &hill);
+    void chooseSupport();
+    void placeHands();
+    void chooseCheer();
+    void celebrate(Pose &pose,double time) const;
     Sample sample(double time) const;
     double load(double time) const;
     // Where the jumper wants to be, and the body on the way there: every joint is driven by a
@@ -154,6 +171,11 @@ private:
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
     Flaws m_flaws;
     Touch m_touch;
+    Struggle m_struggle;
+    // Hands on the snow. The lowest position is kept from the first touch to the push-off.
+    struct Rest {Support kind=NoSupport;bool right=true;double until=0;float lower=0;struct {double from=0,to=0;bool right=true;float ahead=0,side=0;} touch[3];int count=0;};
+    Rest m_support;
+    struct {Cheer kind=NoCheer;double from=0,to=0;bool right=true;} m_cheer;
     QVector<QVector3D> m_balance; // the feet swing below a body that flies smoothly, from the take-off on, balanceStep apart
     static constexpr double balanceStep=1/60.;
     Tumble m_tumble;

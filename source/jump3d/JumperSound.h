@@ -14,6 +14,8 @@ struct JumpScore {
     QVector<Moment> moments;         // step seconds apart
     double departure=0,takeoff=0,landing=0,stop=0;
     double touch[2]{};               // when the left and the right ski fall flat on the snow
+    struct Tap {double time;int ski;float strength;}; // a ski put down again while the jumper fights for the balance, -1: a hand on the snow
+    QVector<Tap> taps;
     float impact=2;                  // speed against the snow, m/s
     bool fall=false,plastic=false;   // plastic: wet mats instead of snow
     quint64 seed=0;

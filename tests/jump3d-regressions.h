@@ -201,6 +201,30 @@ static void jump3DGeometryRegressions() {
             check(thrown<5,QString("no joint is thrown in a single frame: %1 m/s, %2").arg(thrown).arg(where));
             check(closest>1.5,QString("no two landings are alike: %1").arg(closest));qInfo("movement: knees %.2f, straightest %.1f, in-run %.4f, thrown %.2f (%s), landings %.2f",alone,straight,still,thrown,qPrintable(where),closest);
         }
+        {
+            // Hands that save a landing: every way of it, and they really reach the snow. Simple gestures for good jumps only.
+            const auto land=[&](int seed,Jump3D::Landing landing,double deduction,double distance){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=distance;script.seed=quint64(seed);script.deduction=deduction;script.landing=landing;return Jump3D::JumpAnimation(script,hill);};
+            int supports[Jump3D::JumpAnimation::SupportCount]{},cheers[Jump3D::JumpAnimation::CheerCount]{};double missed=0,sum=0,square=0,back=0;int bad=0;
+            for(int seed=1;seed<=48;++seed) {
+                const auto a=land(seed,Jump3D::Landing::Support,1.2,126);check(a.support()!=Jump3D::JumpAnimation::NoSupport && !a.touches().isEmpty(),"a support touches the snow");if(a.support()>=0)++supports[a.support()];
+                for(const auto &touch:a.touches()){const auto f=a.at((touch.from+touch.to)*.5);const auto p=Jump3D::pointsOf(a.skier(f));const QVector3D up(std::sin(f.groundAngle),std::cos(f.groundAngle),0);missed=std::max(missed,double(QVector3D::dotProduct(p.wrist[touch.right]-f.position,up)));}
+                const auto good=land(seed,Jump3D::Landing::Telemark,.2,134);if(good.cheer()>=0)++cheers[good.cheer()];
+                check(land(seed,Jump3D::Landing::Telemark,.2,105).cheer()==Jump3D::JumpAnimation::NoCheer && land(seed,Jump3D::Landing::Telemark,2.5,134).cheer()==Jump3D::JumpAnimation::NoCheer,"nobody celebrates a short or a spoiled jump");
+                // Nobody rocks from side to side after a bad landing: the way back ends near the middle.
+                const auto wild=land(seed,Jump3D::Landing::Telemark,2.6,128);double left=0,right=0;
+                for(double t=wild.landing();t<wild.landing()+2.4;t+=.02){const auto p=Jump3D::pointsOf(wild.skier(wild.at(t)));const double lean=p.neck.z()-(p.ankle[0].z()+p.ankle[1].z())*.5;left=std::max(left,-lean);right=std::max(right,lean);}
+                const double share=std::min(left,right)/std::max(left,right);sum+=share;square+=share*share;back=std::max(back,std::max(left,right));++bad;
+            }
+            int kinds=0,gestures=0;for(int n:supports)kinds+=n>0;for(int n:cheers)gestures+=n>0;
+            check(kinds==Jump3D::JumpAnimation::SupportCount && gestures==Jump3D::JumpAnimation::CheerCount,QString("%1 ways of a support and %2 gestures").arg(kinds).arg(gestures));
+            check(missed<.21,QString("the supporting hand reaches the snow: wrist %1 m above it").arg(missed));
+            const double mean=sum/bad,scatter=std::sqrt(std::max(0.,square/bad-mean*mean));
+            check(mean<.55 && scatter>.12 && back>.25 && back<.75,QString("a fight for the balance is no pendulum: the other side %1 of the first, scatter %2, most %3 m").arg(mean).arg(scatter).arg(back));
+            qInfo("landings: wrist %.3f m, other side %.2f +- %.2f, most %.2f m",missed,mean,scatter,back);
+            // The flight position is not there at once.
+            double half=0,later=0;for(int seed=1;seed<=20;++seed){const auto a=fly(seed,176);half+=a.at(a.takeoff()+.45).pose.lean/20;later+=a.at(a.takeoff()+1.3).pose.lean/20;}
+            check(half>later+12 && later<18,QString("the way into the flight takes about a second: %1 and %2 degrees").arg(half).arg(later));
+        }
         const auto tall=fly(3,195),tiny=fly(3,160);const auto head=[](const Jump3D::JumpAnimation &a){const auto f=a.at(a.landing()+1.2);return a.skier(f).head.y()-f.position.y();};
         const double ratio=head(tall)/head(tiny);check(ratio>1.15 && ratio<1.28,QString("a taller athlete is taller on the screen: %1").arg(ratio));
         // Every athlete sits on the same beam.

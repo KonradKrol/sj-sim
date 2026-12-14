@@ -17,9 +17,12 @@ std::shared_ptr<const JumpScore> JumpScore::of(const JumpAnimation &animation,bo
     score->departure=animation.departure();score->takeoff=animation.takeoff();score->landing=animation.landing();score->stop=animation.standstill();
     score->impact=float(animation.impact());score->fall=animation.script().landing==Landing::Fall;
     for(int i=0;i<2;++i)score->touch[i]=animation.touchdown(i==1);
+    for(const auto &s:animation.stamps())score->taps.append({score->landing+s.time,s.right?1:0,s.strength});
+    for(const auto &t:animation.touches())score->taps.append({t.from,-1,.5f});
     const int count=int(animation.duration()/step)+2;score->moments.reserve(count);
     for(int i=0;i<count;++i) {
         const auto frame=animation.at(i*step);Moment m;m.speed=float(frame.speed);m.load=frame.load;m.rough=float(frame.turbulence);m.scrape=frame.scrape;
+        m.scrape=std::max(m.scrape,.30f*std::max(frame.hand[0].weight,frame.hand[1].weight)); // a hand ploughs the snow
         if(frame.time>score->landing && !score->fall)m.skid=std::min(1.f,std::abs(std::sin(frame.pose.heading*.0174533f))*1.15f);
         score->moments.append(m);
     }
@@ -105,6 +108,7 @@ void JumperSound::act(int frames)
         const bool first=s.touch[ski]<=s.touch[1-ski] || m_hit[1-ski].age>.5;
         strike(ski,hard*(first?1.f:.80f)*(1+.12f*noise()));if(first)m_thump={0,hard,1+.07f*noise()};else m_thump.strength*=1.12f;
     }
+    for(const auto &tap:s.taps)if(passed(tap.time)){if(tap.ski>=0)strike(tap.ski,.75f*tap.strength);else m_thump={0,tap.strength,1.25f+.15f*noise()};}
     // How near it is. A broadcast has microphones along the whole hill, so it never gets silent.
     const float close=1.60f/std::pow(1+std::max(0.f,m_ear.distance)/42,.85f),angle=(std::clamp(m_ear.pan*.75f,-.85f,.85f)+1)*.785398f;
     m_leftAim=close*std::cos(angle);m_rightAim=close*std::sin(angle);
