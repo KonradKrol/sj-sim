@@ -22,7 +22,7 @@ void main() {
         vec3 toLight=lightPosition[i].xyz-camera.xyz;float closest=dot(toLight,d),h=max(.35,length(toLight-d*closest));
         if(h>120.)continue; // hardly a hundredth of the light nearby
         float from=atan(-closest,h),to=atan(far-closest,h);
-        int many=h<30.?steps:steps/2; // far from a lamp its light changes slowly along the way
+        int many=h<30.?3:h<60.?2:1; // far from a lamp its light changes slowly along the way
         float part=0.;vec3 middle=camera.xyz+d*closest;
         for(int n=0;n<many;++n) {
             float t=h*tan(mix(from,to,(float(n)+jitter)/float(many)));

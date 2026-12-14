@@ -734,7 +734,7 @@ void Renderer::resize(QSize size)
         for(int i=1;i<3;++i)m_near[i]=target(hw,hh,GL_RGBA16F,GL_RGBA,GL_HALF_FLOAT);
     }
     // Haze is soft: more than a quarter of a million points would not be visible.
-    const float soft=std::min(.5f,(detail>1?440.f:detail>0?360.f:320.f)/float(w));
+    const float soft=std::min(.5f,(detail>1?384.f:detail>0?360.f:320.f)/float(w));
     for(auto *t:{&m_haze,&m_rawHaze}){release(*t);*t=target(std::max(8,int(w*soft)),std::max(8,int(h*soft)),packedColour,GL_RGB,GL_HALF_FLOAT);}
 }
 
