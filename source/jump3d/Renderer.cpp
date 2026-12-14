@@ -560,7 +560,7 @@ QRectF Renderer::share(const QRect &r) const {return QRectF(double(r.x())/m_size
 
 void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
 {
-    glUniform3f(uniform(program,"accent"),.64f,.84f,.18f);const float lens=m_size.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f);
+    glUniform3f(uniform(program,"accent"),.21f,.24f,.11f);const float lens=m_size.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f);
     if(scene.ceremony<0 || !m_ceremony) {
         QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.skier.bones[std::size_t(i)]);
         glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());glUniformMatrix4fv(uniform(program,"boneBefore"),Bone::Count,GL_FALSE,m_figureAge>0 && m_bonesBefore.size()==bones.size()?m_bonesBefore.constData():bones.constData());
@@ -669,6 +669,10 @@ QVector4D Renderer::tornSnow(const Scene &scene) const
 void Renderer::bodyForces(GLuint program,const Scene &scene)
 {
     const auto &f=scene.frame;const auto &bones=scene.skier.bones;
+    // Snow that stays on the clothes: a little on the legs after the landing, a lot after a fall.
+    const double landed=m_animation?f.time-m_animation->landing():-1;const bool real=landed>0 && !m_environment.plastic;
+    const auto grown=[](double a,double b,double x){x=std::clamp((x-a)/(b-a),0.,1.);return float(x*x*(3-2*x));};
+    set(program,"snowed",{real && m_animation->script().landing==Landing::Fall?.56f*grown(.5,4.,landed):0.f,real?.62f*grown(0,1.6,landed):0.f,!m_environment.plastic && m_environment.weather==Environment::HeavySnow?.30f:0.f,0});
     set(program,"bend",{f.bendLeft,f.bendRight,f.tailLeft,f.tailRight});
     set(program,"flutter",{float(std::min(1.,f.speed/27.)),float(f.phase==Phase::Flight?.25+.75*f.turbulence:.2),scene.view.firstPerson?1.f:0.f,scene.view.skisOnly?1.f:0.f});
     // The air as the body meets it: the wind against its own speed.
@@ -770,7 +774,7 @@ GLuint Renderer::bib(const QString &number)
     QImage image(1024,512,QImage::Format_RGBA8888);image.fill(QColor(255,255,255,0));
     for(int y=0;y<512;++y)for(int x=0;x<512;++x)image.setPixelColor(512+x,y,QColor(255,255,255,qAlpha(m_lettering.pixel(x,y))));
     QPainter p(&image);p.setRenderHints(QPainter::Antialiasing|QPainter::SmoothPixmapTransform);
-    p.fillRect(0,0,512,512,QColor("#f6f8fc"));p.fillRect(0,0,512,226,QColor("#0c2a5e"));p.fillRect(0,226,512,8,QColor("#d8ee85"));
+    p.fillRect(0,0,512,512,QColor("#e6e8e8"));p.fillRect(0,0,512,226,QColor("#14294a"));p.fillRect(0,226,512,8,QColor("#a3a872"));
     p.drawImage(QRect(96,122,320,97),m_lettering,QRect(0,0,512,155));
     QFont f=font(230);const int wide=QFontMetrics(f).horizontalAdvance(number);if(wide>330)f.setPixelSize(230*330/wide);
     p.setFont(f);p.setPen(QColor("#0b1730"));p.drawText(QRect(0,232,512,204),Qt::AlignCenter,number);

@@ -171,7 +171,7 @@ void HillScene::buildInrun()
     // Start gates: posts for every gate on the certificate.
     for(int gate=1;gate<=c.gates;++gate) {
         const float left=float(hill.gateLeft(gate));
-        for(float z:{-half+.06f,half-.06f})structures.box(at(left,.22f,z),{.035f,0,0},{0,.13f,0},{0,0,.035f},gate%5==0?Surface{.85f,.93f,.52f,1,.5f,0,.05f}:rail);
+        for(float z:{-half+.06f,half-.06f})structures.box(at(left,.22f,z),{.035f,0,0},{0,.13f,0},{0,0,.035f},gate%5==0?Surface{.66f,.69f,.50f,1,.6f,0}:rail);
     }
     // Start house.
     const V house=at(top-.5f,1.2f,0);
@@ -193,7 +193,7 @@ Mesh HillScene::startBeam(float left) const
     const float half=float(hill.certificate().b1)*.5f,at=left+behind,angle=float(hill.inrunAngle(at));
     const auto p=hill.inrun(at);const V track(float(p.x()),float(p.y()),0),out(std::sin(angle),std::cos(angle),0),down(std::cos(angle),-std::sin(angle),0);
     const V centre=track+out*seat;Mesh m;
-    const Surface wood{.80f,.64f,.42f,1,.55f},edge{.85f,.93f,.52f,1,.45f,0,.05f};
+    const Surface wood{.80f,.64f,.42f,1,.55f},edge{.66f,.69f,.50f,1,.6f,0};
     // A level plank between the side walls with a painted front edge, on two steel brackets.
     m.box(centre,{.10f,0,0},{0,.028f,0},{0,0,half+.04f},wood);
     m.box(centre+V(.104f,-.012f,0),{.010f,0,0},{0,.042f,0},{0,0,half+.04f},edge);
@@ -525,35 +525,35 @@ void HillScene::paintAtlas()
     const auto font=[](int size,int stretch=100){QFont f("Barlow Condensed");f.setWeight(QFont::Black);f.setPixelSize(size);f.setStretch(stretch);return f;};
     const auto &c=hill.certificate();
     // Lettering for the table and the tower.
-    p.fillRect(0,0,1536,256,QColor("#0b1e3a"));p.fillRect(0,236,1536,20,QColor("#d8ee85"));
-    QFont title=font(190);title.setLetterSpacing(QFont::PercentageSpacing,108);p.setFont(title);p.setPen(QColor("#f1f6ff"));
+    p.fillRect(0,0,1536,256,QColor("#0b1e3a"));p.fillRect(0,236,1536,20,QColor("#b3b886"));
+    QFont title=font(190);title.setLetterSpacing(QFont::PercentageSpacing,108);p.setFont(title);p.setPen(QColor("#dfe3e3"));
     const QString place=c.place.toUpper();
     if(QFontMetrics(title).horizontalAdvance(place)>1440){title.setPixelSize(int(190*1440./QFontMetrics(title).horizontalAdvance(place)));p.setFont(title);}
     p.drawText(QRect(0,0,1536,236),Qt::AlignCenter,place);
     // Boards: plain, project name, hill name.
     const QRect boards[]{{0,512,512,128},{0,640,512,128},{0,768,512,128}};
-    p.fillRect(boards[0],QColor("#12315a"));
-    {QPainterPath wave;wave.moveTo(0,640);wave.cubicTo(170,540,330,650,512,545);wave.lineTo(512,640);p.fillPath(wave,QColor("#1d4d86"));}
-    p.fillRect(boards[1],QColor("#d8ee85"));p.setFont(font(112));p.setPen(QColor("#0b1e3a"));p.drawText(boards[1],Qt::AlignCenter,"Sj.Sim");
-    p.fillRect(boards[2],QColor("#f1f6ff"));QFont name=font(54);p.setFont(name);p.setPen(QColor("#0b1e3a"));p.drawText(boards[2].adjusted(14,0,-14,0),Qt::AlignCenter|Qt::TextWordWrap,c.name.isEmpty()?place:c.name);
+    p.fillRect(boards[0],QColor("#16304f"));
+    {QPainterPath wave;wave.moveTo(0,640);wave.cubicTo(170,540,330,650,512,545);wave.lineTo(512,640);p.fillPath(wave,QColor("#24456b"));}
+    p.fillRect(boards[1],QColor("#b3b886"));p.setFont(font(112));p.setPen(QColor("#0b1e3a"));p.drawText(boards[1],Qt::AlignCenter,"Sj.Sim");
+    p.fillRect(boards[2],QColor("#dfe3e3"));QFont name=font(54);p.setFont(name);p.setPen(QColor("#0b1e3a"));p.drawText(boards[2].adjusted(14,0,-14,0),Qt::AlignCenter|Qt::TextWordWrap,c.name.isEmpty()?place:c.name);
     {   // Banner behind the start beam.
         const QRect banner(1024,640,1024,384);p.fillRect(banner,QColor("#0b1e3a"));
-        QPainterPath wave;wave.moveTo(1024,1024);wave.cubicTo(1300,820,1640,1010,2048,790);wave.lineTo(2048,1024);p.fillPath(wave,QColor("#1d4d86"));
-        p.fillRect(QRect(1024,640,1024,22),QColor("#d8ee85"));p.fillRect(QRect(1024,1002,1024,22),QColor("#d8ee85"));
-        p.setFont(font(170));p.setPen(QColor("#d8ee85"));p.drawText(QRect(1064,668,944,196),Qt::AlignCenter,"Sj.Sim");
+        QPainterPath wave;wave.moveTo(1024,1024);wave.cubicTo(1300,820,1640,1010,2048,790);wave.lineTo(2048,1024);p.fillPath(wave,QColor("#24456b"));
+        p.fillRect(QRect(1024,640,1024,22),QColor("#b3b886"));p.fillRect(QRect(1024,1002,1024,22),QColor("#b3b886"));
+        p.setFont(font(170));p.setPen(QColor("#b3b886"));p.drawText(QRect(1064,668,944,196),Qt::AlignCenter,"Sj.Sim");
         const QString size=place+QString(" HS%1").arg(qRound(c.hs));QFont tiny=font(96);
         if(const int wide=QFontMetrics(tiny).horizontalAdvance(size);wide>900)tiny.setPixelSize(int(96*900./wide));
-        p.setFont(tiny);p.setPen(QColor("#f1f6ff"));p.drawText(QRect(1064,860,944,124),Qt::AlignCenter,size);
+        p.setFont(tiny);p.setPen(QColor("#dfe3e3"));p.drawText(QRect(1064,860,944,124),Qt::AlignCenter,size);
     }
     for(int distance=0;distance<=310;distance+=10) {
         const QRectF uv=signArea(distance);const QRect area(int(uv.x()*atlasSize),int(uv.y()*atlasSize),128,128);
         const bool special=std::abs(distance-c.k)<5 || std::abs(distance-c.hs)<5;
-        p.fillRect(area,special?QColor("#c8283c"):QColor("#f4f8ff"));p.setFont(font(distance>=100?74:88));p.setPen(special?QColor("#ffffff"):QColor("#0b1e3a"));
+        p.fillRect(area,special?QColor("#c8283c"):QColor("#dfe3e3"));p.setFont(font(distance>=100?74:88));p.setPen(special?QColor("#ffffff"):QColor("#0b1e3a"));
         p.drawText(area.adjusted(0,0,0,0),Qt::AlignCenter,QString::number(distance));
     }
     // Top sheet of the skis, read along the ski.
     const QRect sheet(1024,512,1024,64);QLinearGradient gradient(sheet.topLeft(),sheet.topRight());
-    gradient.setColorAt(0,QColor("#0a1730"));gradient.setColorAt(.45,QColor("#1746b8"));gradient.setColorAt(.8,QColor("#27a3ff"));gradient.setColorAt(1,QColor("#d8ee85"));
+    gradient.setColorAt(0,QColor("#0a1730"));gradient.setColorAt(.45,QColor("#203f70"));gradient.setColorAt(.8,QColor("#587c9c"));gradient.setColorAt(1,QColor("#b3b886"));
     p.fillRect(sheet,gradient);p.setRenderHint(QPainter::SmoothPixmapTransform);const QImage word(":/jump3d/textures/wordmark.png");
     p.drawImage(QRect(sheet.x()+590,sheet.y()+5,300,54),word);p.drawImage(QRect(sheet.x()+100,sheet.y()+9,240,46),word);
 }

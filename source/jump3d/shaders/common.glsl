@@ -84,7 +84,7 @@ vec4 windAt(float x) {
 }
 // Colour of the open ground: old grass in winter, fresh in spring, deep in summer, brown in autumn.
 vec3 meadow() {
-    return nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.080,.135,.032):nature.z<2.5?vec3(.052,.112,.024):vec3(.135,.112,.036);
+    return nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.080,.135,.032):nature.z<2.5?vec3(.056,.096,.031):vec3(.128,.108,.040);
 }
 // Whether snow lies on a place with this noise (0..1, even distribution): the share of nature.x.
 float snowLies(float place) {return smoothstep(-.035,.035,nature.x*1.15-.075-place);}

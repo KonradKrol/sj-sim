@@ -21,6 +21,19 @@ void main() {
     }
     vec4 grain=texture(noiseMap,vPosition.xy*.9+vPosition.z*.9);
     base*=.88+.24*grain.r;
+    if(vMaterial.b<.5&&distance(camera.xyz,vPosition)<150.) {
+        // Weather leaves its marks: water has run down the walls and the boards, frost sits on the steel, snow was thrown against the boards.
+        float upright=1.-smoothstep(.35,.8,abs(normal.y)),along=abs(normal.x)>abs(normal.z)?vPosition.z:vPosition.x;
+        float run=texture(noiseMap,vec2(along*.83,vPosition.y*.045)).r*.65+texture(noiseMap,vec2(along*2.9,vPosition.y*.13)).r*.35,patch_=texture(noiseMap,vec2(along,vPosition.y)*.21).r;
+        base*=1.-upright*(.42*smoothstep(.47,.66,run)+.22*smoothstep(.46,.64,patch_))*vec3(.92,1.,1.08);
+        bool printed=vMaterial.a>.5;
+        if(printed)base=mix(vec3(dot(base,vec3(.3,.6,.1))),base,.86);
+        if(nature.y<.5&&nature.x>.3) {
+            float rime=smoothstep(.52,.70,patch_*.55+grain.g*.45)*(printed?.22:.42*(1.-.5*metal));
+            if(printed&&vUv.x<.251&&vUv.y>.249&&vUv.y<.439)rime=max(rime,.85*smoothstep(.86,.97,fract((vUv.y-.25)*8.)+(texture(noiseMap,vec2(along*.19,.3)).r-.5)*.55+(grain.r-.5)*.16)); // the lower edge of the boards
+            base=mix(base,vec3(.66,.70,.75),rime);rough=mix(rough,.85,rime);
+        }
+    }
     Light light=floodlights(vPosition,normal,view,rough,vec3(.05),true);
     vec3 reflection=surroundings(vPosition,reflect(-view,normal));
     float fresnel=.04+.96*pow(1.-max(dot(normal,view),0.),5.)*(1.-rough);

@@ -11,6 +11,7 @@ uniform sampler2D atlas;
 uniform sampler2D bib;
 uniform vec4 flutter;
 uniform vec3 accent;
+uniform vec4 snowed; // snow on the clothes after a fall, on the legs after the landing, on everything that looks up in heavy snowfall
 // Slope of the creases across a joint: the fabric gathers on the side that closes.
 float creases(float at,float reach,float spacing,float shift) {
     float phase=(at+shift)/spacing*6.2832;return (cos(phase)+.45*cos(phase*1.9+1.1))*exp(-at*at/(reach*reach));
@@ -42,7 +43,7 @@ void main() {
         rough=.55;sheen=.6;
         float side=abs(p.z),arm=above(vRegion.x,.5),leg=vRegion.y;
         // One colour, a dark panel along the inner side of the legs and under the arms.
-        vec3 cloth_=vec3(.010,.075,.34),dark=navy*.8;
+        vec3 cloth_=vec3(.021,.056,.152),dark=navy*.62;
         float outer=side-.095,seam=atan(p.x,outer),hand=p.z<0.?-1.:1.;
         float along=dot(vec3(0.,p.y-1.435,side-.185),vec3(0.,-.766,.643));
         float around=atan(p.x,dot(vec2(p.y-1.435,side-.185),vec2(.643,.766))); // of the arm: 0 outside, 90 degrees in front
@@ -113,7 +114,7 @@ void main() {
         rough=.55;sheen=.2;
     } else if(part==3) {
         float z=abs(p.z),crown=p.y-1.662,hand=p.z<0.?-1.:1.,rise=atan(crown,p.x);
-        vec3 royal=vec3(.010,.075,.34);
+        vec3 royal=vec3(.019,.054,.150);
         // White shell, blue sides that sweep up to the nape.
         float sweep=crown+.030+.55*p.x+.9*max(0.,-p.x-.02);
         base=mix(white,royal,above(-sweep,.0));
@@ -172,6 +173,23 @@ void main() {
         rough=.42;sheen=.25;
     } else if(vRegion.x>.5){base=vec3(.016,.018,.024);rough=.6;} // cords and rubber
     else {base=vRegion.y>.5?lime*.8:vec3(.32,.35,.40);rough=.30;coat=.6;}
+
+    // Things in use: washed-out fabric where it bends, scratches and dull spots on everything hard.
+    vec4 spots=texture(noiseMap,p.xy*1.7+p.z*vec2(1.3,.9)),dots=texture(noiseMap,p.yz*6.1+p.x*vec2(3.7,5.3));
+    if(part==0||part==8) {
+        float used=smoothstep(.44,.66,spots.r*.7+dots.r*.3)*(part==0?1.:.5);
+        base=mix(base,vec3(dot(base,vec3(.3,.6,.1)))*1.5+.006,used*.30);
+    } else if(part==1||part==3||part==6) {
+        float scratch=part==6?smoothstep(.60,.74,texture(noiseMap,vec2(p.x*.55,p.z*9.)).r*.7+dots.r*.3):smoothstep(.58,.74,dots.r*.6+spots.g*.4);
+        base=mix(base*(.90+.20*spots.r),vec3(.46,.47,.48)*(.4+dot(base,vec3(.4))),scratch*(part==3?.16:.30));rough=mix(rough,.5,.30+.45*scratch);coat*=1.-.45*scratch;
+    }
+    // Snow sticks in lumps: on the side that slid, in the folds, on the boots and the shins.
+    float stuck=max(snowed.x,snowed.y*(part==6?.45:smoothstep(.72,.10,p.y)))*(part==4||part==5?.35:1.);
+    if(snowed.z>0.)stuck=max(stuck,snowed.z*smoothstep(.35,.9,normalize(vNormal).y)*(part==4?0.:1.));
+    if(stuck>.01) {
+        float lump=spots.b*.50+dots.g*.32+texture(noiseMap,p.zy*17.+p.x*11.).r*.18,cover=smoothstep(.64-.28*stuck,.74-.24*stuck,lump);
+        base=mix(base,vec3(.60,.64,.69),cover*.86);rough=mix(rough,.85,cover);coat*=1.-cover;sheen*=1.-cover;open*=1.-.12*cover*(1.-dots.r);
+    }
 
     Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2||part==8?.16:.06),false);
     float nv=max(dot(normal,view),0.);
