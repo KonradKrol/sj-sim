@@ -481,12 +481,12 @@ void Renderer::resolve(bool hazy)
         to(m_near[2]);use(m_soften);bind(4,m_near[1].colour);screen();
         bind(7,m_near[2].colour);
     }
-    STAGE("resolve");const Target &small=m_small;to(small);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT1,GL_TEXTURE_2D,m_distances[m_turn].colour,0);use(m_resolve);bind(4,m_worldTextures[0]);bind(5,m_worldTextures[1]);bind(14,m_haze.colour);
+    STAGE("resolve");const Target &reduced=m_small;to(reduced);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT1,GL_TEXTURE_2D,m_distances[m_turn].colour,0);use(m_resolve);bind(4,m_worldTextures[0]);bind(5,m_worldTextures[1]);bind(14,m_haze.colour);
     set(m_resolve,"settings",{hazy?1.f:0.f,1,0,0});screen();
     // What this picture adds to all the earlier ones.
     STAGE("gather");Target &now=m_memory[m_turn];to(now);use(m_gather);
-    bind(4,small.colour);bind(5,m_memory[1-m_turn].colour);bind(6,m_distances[1-m_turn].colour);bind(7,m_worldTextures[2]);bind(15,m_distances[m_turn].colour);
-    set(m_gather,"sizes",{float(small.width),float(small.height),float(now.width),float(now.height)});
+    bind(4,reduced.colour);bind(5,m_memory[1-m_turn].colour);bind(6,m_distances[1-m_turn].colour);bind(7,m_worldTextures[2]);bind(15,m_distances[m_turn].colour);
+    set(m_gather,"sizes",{float(reduced.width),float(reduced.height),float(now.width),float(now.height)});
     set(m_gather,"memory",{float(m_known),10,m_shiftBefore.x(),m_shiftBefore.y()});screen();
     m_known=Everything;
 }
@@ -558,23 +558,23 @@ QRect Renderer::figureArea(const Scene &scene) const
 
 QRectF Renderer::share(const QRect &r) const {return QRectF(double(r.x())/m_size.width(),double(r.y())/m_size.height(),double(r.width())/m_size.width(),double(r.height())/m_size.height());}
 
-void Renderer::drawFigures(GLuint program,const Scene &scene,bool small)
+void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
 {
     glUniform3f(uniform(program,"accent"),.64f,.84f,.18f);const float lens=m_size.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f);
     if(scene.ceremony<0 || !m_ceremony) {
         QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.skier.bones[std::size_t(i)]);
         glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());glUniformMatrix4fv(uniform(program,"boneBefore"),Bone::Count,GL_FALSE,m_figureAge>0 && m_bonesBefore.size()==bones.size()?m_bonesBefore.constData():bones.constData());
-        if(!small)m_bonesBefore=bones;
+        if(!reduced)m_bonesBefore=bones;
         bodyForces(program,scene);
         // Details smaller than a point are left out.
         const float tall=1.8f*lens/std::max(.1f,(scene.skier.pelvis-scene.view.eye).length());
-        const auto &mesh=(small || tall<260) && !scene.view.firstPerson?m_distantSkier:m_skierMesh;
+        const auto &mesh=(reduced || tall<260) && !scene.view.firstPerson?m_distantSkier:m_skierMesh;
         glBindVertexArray(mesh.vao);glDrawElements(GL_TRIANGLES,mesh.count,GL_UNSIGNED_INT,nullptr);return;
     }
     for(const auto &f:m_ceremony->figures()) {
         bindFigure(program,scene,f);
-        if(!small)for(const auto &b:m_bibs)if(b.first==f.number)bind(5,b.second);
-        const auto &mesh=small || 1.8f*lens/std::max(.1f,(f.feet-scene.view.eye).length())<260?m_distantSkier:m_skierMesh;
+        if(!reduced)for(const auto &b:m_bibs)if(b.first==f.number)bind(5,b.second);
+        const auto &mesh=reduced || 1.8f*lens/std::max(.1f,(f.feet-scene.view.eye).length())<260?m_distantSkier:m_skierMesh;
         glBindVertexArray(mesh.vao);glDrawElements(GL_TRIANGLES,mesh.count,GL_UNSIGNED_INT,nullptr);
     }
 }
