@@ -104,7 +104,7 @@ public:
     Q_ENUM(Cue)
     enum Quality {Smooth,Clear,High,Highest};
     Q_ENUM(Quality)
-    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,CameraCount};
+    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,CameraCount};
     Q_ENUM(Camera)
     enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunCameraCount};
     Q_ENUM(InrunCamera)

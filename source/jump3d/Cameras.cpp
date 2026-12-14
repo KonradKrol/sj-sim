@@ -94,6 +94,7 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
     } else switch(choice.flight) {
         case CameraKind::Closeups:view=operate(closeups(animation,frame,skier),frame,seconds);break;
         case CameraKind::Chase:view=chase(animation,frame,skier,seconds);break;
+        case CameraKind::Drone:view=drone(animation,frame,skier,seconds);break;
         case CameraKind::FirstPerson:view=firstPerson(animation,frame,skier,seconds);break;
         case CameraKind::Free:view=free(frame,skier,seconds);break;
         case CameraKind::Half:view=free(frame,skier,seconds,true);break;
@@ -336,7 +337,7 @@ Ear CameraDirector::ear(const View &view,const SkierTransforms &skier,double sec
     // The microphone does not turn with the lens: who races past goes from one side to the other.
     ear.pan=view.firstPerson?0.f:std::clamp(to.x()/ear.distance*std::clamp(view.eye.z()/2.5f,-1.f,1.f),-1.f,1.f);
     if(m_earDistance>=0 && !view.cut && seconds>1e-4)ear.approach=std::clamp((m_earDistance-ear.distance)/float(seconds),-32.f,32.f);
-    m_earDistance=ear.distance;ear.onboard=view.firstPerson?1.f:m_kind==int(CameraKind::Chase)?.45f:0.f;return ear;
+    m_earDistance=ear.distance;ear.onboard=view.firstPerson?1.f:m_kind==int(CameraKind::Chase) || m_kind==int(CameraKind::Drone)?.45f:0.f;return ear;
 }
 
 View CameraDirector::chase(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds)
@@ -361,6 +362,49 @@ View CameraDirector::chase(const JumpAnimation &animation,const Frame &frame,con
     m_eye.setY(std::max(m_eye.y(),clearance(m_eye)+.8f));
     const V up=(V(0,1,0)+V(0,0,1)*float(frame.wind.cross*.006*air)).normalized();m_up=smooth?follow(m_up,up,2,seconds):up;
     view.eye=m_eye;view.target=m_target;view.up=m_up;view.fieldOfView=float(47+8*std::min(1.,frame.speed/27)-13*stop);
+    return view;
+}
+
+View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds)
+{
+    // Flown by a pilot: the plan says where to be, the machine needs time to get there and leans into its turns.
+    struct Place {double time;float around,distance,height;}; // degrees from behind towards the side, metres, degrees above the jumper's way
+    const double off=animation.takeoff(),down=animation.landing(),stop=animation.standstill(),start=off+CameraChoice::handover,air=std::max(.8,down-start),out=stop-down;
+    const float own=m_steady?.45f:1+.16f*wander(quint64(m_nature),60,.5),late=m_steady?0.f:.07f*wander(quint64(m_nature),61,.5); // no two flights alike
+    const Place plan[]{{off-2.5,16,6.2f,20},{off-.2,14,5.6f,21},{start,9*own,7.4f,27},{start+air*(.46+late),58*own,4.4f,8},{start+air*(.86+late),-26*own,4.7f,12},
+        {down+.5,-46*own,5.4f,17},{down+std::max(1.5,out*.36),30*own,6.f,12},{down+std::max(2.6,out*.74),78*own,4.9f,9},{stop+1.4,164,4.3f,7}};
+    const Place *next=std::begin(plan);while(next!=std::end(plan) && next->time<frame.time)++next;
+    const auto at=[](const Place &p){return V(p.around,p.distance,p.height);};
+    V wanted=next==std::begin(plan)?at(*next):next==std::end(plan)?at(*(next-1)):at(*(next-1))+(at(*next)-at(*(next-1)))*float((frame.time-(next-1)->time)/(next->time-(next-1)->time));
+    const bool smooth=m_started;
+    if(!smooth){m_orbit=wanted;m_orbitSpeed=V();m_bank=0;}
+    else for(double left=std::min(seconds,.25);left>1e-6;left-=1/120.) {
+        const float h=float(std::min(left,1/120.));constexpr float hand=3.4f;
+        m_orbitSpeed+=((wanted-m_orbit)*(hand*hand)-m_orbitSpeed*(2*.80f*hand))*h;m_orbit+=m_orbitSpeed*h;
+    }
+    const V body=skier.pelvis*.75f+skier.head*.25f,along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0),back=-V(along.x(),along.y()*.62f,0).normalized();
+    const float drift=m_steady?0.f:1.f,around=(m_orbit.x()+2.2f*drift*wander(quint64(m_nature),62,frame.time*.7))*.0174533f,height=(m_orbit.z()+1.3f*drift*wander(quint64(m_nature),63,frame.time*.8))*.0174533f,distance=m_orbit.y()*further()/1.3f;
+    V eye=body+(back*std::cos(around)+V(0,0,side())*std::sin(around))*(std::cos(height)*distance)+V(0,std::sin(height)*distance,0);
+    // Between the masts and the hill, beside the inrun above its railing.
+    const float most=eye.x()<-6?7.2f:std::max(7.2f,m_scene->halfWidth(std::max(0.f,eye.x()))+9.f);eye.setZ(std::clamp(eye.z(),-most,most));
+    const V step=frame.phase==Phase::Waiting?V():along*float(frame.speed*seconds);
+    m_eye=smooth?follow(m_eye+step,eye,7,seconds):eye;
+    // Looks a little ahead of the jumper, who therefore never stands quite in the middle.
+    const float ahead=1.5f*std::max(0.f,std::cos(around))*float(std::min(1.,frame.speed/12));
+    m_target=smooth?follow(m_target+step,body+along*ahead,10,seconds):body+along*ahead;
+    // Above the snow, with a free line of sight to the jumper.
+    float lift=0;for(int i=1;i<=8;++i){const float part=i/8.f;const V p=m_target+(m_eye-m_target)*part;lift=std::max(lift,(clearance(p)+.25f+.75f*part-p.y())/part);}
+    m_lift=smooth?follow(m_lift,lift,lift>m_lift?14:3,seconds):lift;
+    View view;view.eye=m_eye+V(0,std::max(0.f,m_lift),0);view.eye.setY(std::max(view.eye.y(),clearance(view.eye)+.9f));view.target=m_target;
+    // The machine leans towards where it accelerates, and the horizon leans with it.
+    const V sight=(view.target-view.eye).normalized(),across=V::crossProduct(sight,V(0,1,0)).normalized();
+    if(smooth && seconds>1e-5 && !m_steady) {
+        const V pull=((wanted-m_orbit)*(3.4f*3.4f)-m_orbitSpeed*(2*.80f*3.4f))*.0174533f; // of the angles
+        const V push=(back*-std::sin(around)+V(0,0,side())*std::cos(around))*(pull.x()*distance);
+        const float lean=std::atan(std::clamp(V::dotProduct(push,across),-14.f,14.f)/9.81f)*.42f;m_bank=follow(m_bank,std::clamp(lean,-.24f,.24f),3.2,seconds);
+    } else if(m_steady)m_bank=0;
+    view.up=(V(0,1,0)*std::cos(m_bank)+across*std::sin(m_bank)).normalized();
+    view.fieldOfView=float(50+9*std::min(1.,frame.speed/27)-8*ease(stop-1.5,stop+1.5,frame.time));
     return view;
 }
 

@@ -28439,8 +28439,16 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>V letu</translation>
         </message>
         <message>
-            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9)</source>
-            <translation>Kamera letu, doskoku a dojezdu (číslice 1–9)</translation>
+            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9 i 0)</source>
+            <translation>Kamera letu, doskoku a dojezdu (číslice 1–9 a 0)</translation>
+        </message>
+        <message>
+            <source>Dron</source>
+            <translation>Dron</translation>
+        </message>
+        <message>
+            <source>Nurkuje za skoczkiem, zmienia stronę w locie i okrąża go po zatrzymaniu</source>
+            <translation>Letí střemhlav za skokanem, během letu mění stranu a po zastavení ho obletí</translation>
         </message>
         <message>
             <source>TV 1</source>

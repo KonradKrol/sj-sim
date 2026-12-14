@@ -152,6 +152,23 @@ static void jump3DGeometryRegressions() {
             look(choice,QString("inrun camera %1 side %2 zoom %3").arg(camera).arg(mirrored).arg(zoom),true,animation.takeoff()+Jump3D::CameraChoice::handover);
         }
     }
+    for(const auto &certificate:jump3DVariedHills())for(bool steady:{false,true}) {
+        // The drone stays near the jumper, shows them from both sides, flies smoothly and ends in front of them.
+        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);
+        Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=11;const Jump3D::JumpAnimation animation(script,hill);
+        Jump3D::CameraChoice choice;choice.flight=Jump3D::CameraKind::Drone;choice.steady=steady;double left=0,right=0,furthest=0,jerk=0,lean=0;QVector3D last,before,place;bool ahead=false;int count=0;
+        for(double t=animation.takeoff()+Jump3D::CameraChoice::handover+.01;t<animation.standstill()+3;t+=1/60.) {
+            const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/60.);const QVector3D from=view.eye-body.pelvis,step=view.eye-last;
+            left=std::min(left,double(from.z()));right=std::max(right,double(from.z()));furthest=std::max(furthest,double(from.length()));lean=std::max(lean,std::abs(std::atan2(double(view.up.z()),double(view.up.y()))));
+            if(++count>2)jerk=std::max(jerk,double((step-before).length()));before=step;last=view.eye;ahead=view.eye.x()>body.pelvis.x()+2;
+        }
+        check(left<-1 && right>1 && furthest<14 && jerk<.14 && ahead && lean<.30 && (steady?lean<.02:lean>.03),QString("%1 the drone circles the jumper smoothly: sides %2 %3, %4 m away, jerk %5 m, leans %6").arg(certificate.id).arg(left).arg(right).arg(furthest).arg(jerk).arg(lean));
+    }
+    {
+        // The winter sun stands lower than the summer one, clouds hide the sky and take the sun.
+        Jump3D::Environment winter,summer,snowfall;winter.weather=summer.weather=Jump3D::Environment::Dry;summer.season=Jump3D::Environment::Summer;snowfall.weather=Jump3D::Environment::HeavySnow;const auto &day=Jump3D::Scenery::byId("day");
+        check(day.in(winter).sunDirection.y()<.5f && day.in(summer).sunDirection.y()>.65f && std::abs(day.in(winter).sunDirection.length()-1)<1e-4 && day.in(winter).veil<.01f && day.in(snowfall).veil>.5f,"the sun follows the season and the clouds the weather");
+    }
     {
         // A person holds the camera: late at the surprises, never out of the picture, calm when the viewer wants it and when the jump is paused.
         const Jump3D::HillGeometry hill(*Jump3DView::certificates().find("Engelberg",125,140));const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);

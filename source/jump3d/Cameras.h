@@ -11,7 +11,8 @@ namespace Jump3D {
 // Tower: next to the judges. Slope: from the side, low beside the landing area. Front: from the outrun, facing the jumper.
 // Closeups: shots from nearby. Free: travels beside the jumper. Stand: stays in one place and turns.
 // Half: goes half of the way with the jumper and turns for the rest.
-enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half};
+// Drone: dives behind the jumper from above the table, swings from side to side and circles them at the end.
+enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone};
 // What shows the inrun, until a moment after the take-off. Gate: from the gate, then beside the
 // edge of the table. Table: from below the table. Rail: rides beside the jumper. Same: the flight camera.
 enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half};
@@ -62,6 +63,7 @@ private:
     Shot closeups(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     View operate(const Shot &shot,const Frame &frame,double seconds);
     View chase(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
+    View drone(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
     View firstPerson(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
     View free(const Frame &frame,const SkierTransforms &skier,double seconds,bool half=false);
     View stand(const Frame &frame,const SkierTransforms &skier,double seconds);
@@ -88,6 +90,7 @@ private:
     CameraControl m_control;
     bool m_steady=false,m_fresh=true;float m_zoomSpeed=0,m_nature=0;double m_clock=0;QVector3D m_sight;QVector2D m_pace,m_slip,m_slipSpeed; // of the operator, in heights of the picture
     float m_earDistance=-1;
+    QVector3D m_orbit,m_orbitSpeed;float m_bank=0; // of the drone: angle from behind, distance, height; how much it leans
 };
 
 }

@@ -396,7 +396,7 @@ int Jump3DView::freedom(int slot)
 QString Jump3DView::savedViewKey(int slot)
 {
     // The numbers under which views are stored never change, also when a camera is added.
-    const int number=slot<Half?slot:slot==Half?20:slot==CameraCount+InrunHalf?21:8+slot-CameraCount;
+    const int number=slot<Half?slot:slot==Half?20:slot==Drone?22:slot==CameraCount+InrunHalf?21:8+slot-CameraCount;
     return QString("quickUi/jump3d/savedView%1").arg(number);
 }
 void Jump3DView::applyControls()

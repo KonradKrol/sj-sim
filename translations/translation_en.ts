@@ -28438,8 +28438,16 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>In flight</translation>
         </message>
         <message>
-            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9)</source>
-            <translation>Camera of the flight, landing and outrun (digits 1–9)</translation>
+            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9 i 0)</source>
+            <translation>Camera of the flight, landing and outrun (digits 1–9 and 0)</translation>
+        </message>
+        <message>
+            <source>Dron</source>
+            <translation>Drone</translation>
+        </message>
+        <message>
+            <source>Nurkuje za skoczkiem, zmienia stronę w locie i okrąża go po zatrzymaniu</source>
+            <translation>Dives behind the jumper, changes sides in the air and circles them after the stop</translation>
         </message>
         <message>
             <source>TV 1</source>

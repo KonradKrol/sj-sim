@@ -136,7 +136,7 @@ Popup {
             event.accepted=true
             scene.wake()
             const control=event.modifiers & Qt.ControlModifier,shift=event.modifiers & Qt.ShiftModifier
-            const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_9 ? event.key-Qt.Key_1 : -1
+            const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_9 ? event.key-Qt.Key_1 : event.key===Qt.Key_0 ? 9 : -1
             // Shift with a digit gives the sign printed above it.
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand].indexOf(event.key)) : -1
             if(event.key===Qt.Key_Escape)popup.close()
@@ -282,7 +282,7 @@ Popup {
                         id: flightChooser
                         objectName: "jump3DFlightCamera"; listName: "jump3DFlightCameras"
                         caption: qsTr("W locie"); current: scene.camera; onAir: !scene.inrunOnAir
-                        hint: open ? "" : qsTr("Kamera lotu, lądowania i wybiegu (cyfry 1–9)")
+                        hint: open ? "" : qsTr("Kamera lotu, lądowania i wybiegu (cyfry 1–9 i 0)")
                         choices: [
                             {name:qsTr("TV 1"),note:qsTr("Z okolic wieży sędziowskiej"),key:"1"},
                             {name:qsTr("TV 2"),note:qsTr("Z boku zeskoku, obraca się za skoczkiem"),key:"2"},
@@ -292,7 +292,8 @@ Popup {
                             {name:qsTr("Oczami skoczka"),note:qsTr("To, co widzi skoczek"),key:"6"},
                             {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Leci ze skoczkiem. Obracasz ją i przesuwasz myszą."),key:"7"},
                             {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą."),key:"8"},
-                            {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"9"}]
+                            {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"9"},
+                            {name:qsTr("Dron"),note:qsTr("Nurkuje za skoczkiem, zmienia stronę w locie i okrąża go po zatrzymaniu"),key:"0"}]
                         onChosen: function(index){scene.camera=index;scene.forceActiveFocus()}
                     }
                 }
