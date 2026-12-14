@@ -140,7 +140,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
         const int side=i?1:-1;
         const int arm=i?Bone::ArmR:Bone::ArmL,fore=i?Bone::ForearmR:Bone::ForearmL,hand=i?Bone::HandR:Bone::HandL;
         const QVector3D shoulder=out.bones[Bone::Chest].map(Skeleton::joint(arm));
-        const float swing=(p.armSwing+side*p.armSplit)*degree,open=(p.armOut+(i?p.armRight:p.armLeft))*degree,bend=std::max(0.f,p.elbow)*degree;
+        const float swing=(p.armSwing+side*p.armSplit)*degree,open=(p.armOut+(i?p.armRight:p.armLeft))*degree,bend=std::max(0.f,p.elbow+(i?p.elbowRight:p.elbowLeft))*degree;
         QVector3D upper=chestUp*-std::cos(swing)+chestFront*std::sin(swing);
         upper=upper*std::cos(open)+across*(side*std::sin(open));
         QVector3D towards=chestFront-upper*QVector3D::dotProduct(chestFront,upper);

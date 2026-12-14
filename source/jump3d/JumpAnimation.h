@@ -102,13 +102,30 @@ private:
         float pitch=0,roll=0,yaw=0,skiLeft=0,skiRight=0,twistLeft=0,twistRight=0,armLeft=0,armRight=0,spread=0,squat=0;
         float openLeft=0,openRight=0,bendLeft=0,bendRight=0,raiseLeft=0,raiseRight=0; // every ski turned outwards; its tip bent up, metres
         float tailLeft=0,tailRight=0,nod=0,wristLeft=0,wristRight=0; // the tail bent up, metres; head and hands, radians
+        // Every leg works on its own: the foot nearer to the body or further from it, ahead or behind, metres.
+        float legLeft=0,legRight=0,aheadLeft=0,aheadRight=0;
+        // Corrections made by the jumper, degrees; knee as a part of the length of the legs.
+        float swing=0,split=0,elbowLeft=0,elbowRight=0,twist=0,look=0,hip=0,knee=0;
     };
     // How far every part of the body has come from the push (0) to the flight (1), a little past
     // it when it swings over, and what the inertia of the others does to it, degrees.
-    struct Entry {float lean=0,reach=0,trunk=0,arms=0,heel=0,left=0,right=0,skis=0,unfold=0,trail=0;};
+    struct Entry {float lean=0,reach=0,trunk=0,arms=0,heel=0,left=0,right=0,skis=0,raiseLeft=0,raiseRight=0,unfold=0,trail=0;};
     // What goes wrong on the snow, 0..1 each. Low marks always have a visible reason.
     // drop: comes down from high above the snow without control, already visible in the air.
     struct Flaws {double sway=0,squat=0,backwards=0,late=0,apart=0,side=1,drop=0;};
+    // Nobody lands twice in the same way. Seconds, degrees and metres of this landing.
+    struct Touch {
+        double ready=.62,deep=.30,hold=1.45,gather=2.15; // when the jumper begins to stand up; after the touchdown: lowest point, calm telemark, feet together
+        float split=.36f,early=.7f,back=34;  // distance of the feet, the part of it already in the air, heel of the rear foot
+        float depth=0,trunk=0,rise=0,rebound=.06f,head=-3; // knees bent more, trunk more upright, attitude before the touchdown, how far the knees straighten again, eyes
+        float armsOut=0,armsSwing=0,elbow=0,side=0,split2=0; // where the arms are and how much the left one differs
+        float tiltLeft=3,tiltRight=3;        // the tails touch the snow before the tips
+        double slapLeft=.06,slapRight=.06,late=.03;bool rightFirst=false; // how fast the skis fall flat, how much later the other foot comes
+        int arms=0;                          // 0: straight out to the sides, 1: forwards and then apart, 2: kept low until the snow
+    };
+    void chooseLanding();
+    void buildInrunMoves();
+    void buildBalance();
     void buildInrun(const HillGeometry &hill);
     void buildFlight(const HillGeometry &hill);
     void buildReactions();
@@ -127,12 +144,15 @@ private:
     HillCertificate m_certificate;
     QVector<Sample> m_samples;
     QVector<Entry> m_entry; // from entryBefore seconds before the take-off
-    static constexpr int motionCount=15;
+    static constexpr int motionCount=16;
     QVector<std::array<float,motionCount>> m_motion; // the joints moved by muscles, from the start on
     double m_impact=0; // speed against the snow at the landing, m/s
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
     Flaws m_flaws;
+    Touch m_touch;
+    QVector<QVector3D> m_balance; // the feet swing below a body that flies smoothly, from the take-off on, balanceStep apart
+    static constexpr double balanceStep=1/60.;
     Tumble m_tumble;
 };
 
