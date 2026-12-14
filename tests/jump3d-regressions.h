@@ -527,7 +527,7 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     check(jumps()==5 && !bridge->celebrateJump3D(),QString("one jump is left: %1").arg(jumps()));bridge->refresh();
     QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the last athlete on the beam");
     check(!bridge->celebrateJump3D() && !view()->celebrating(),"no ceremony before the end of the competition");
-    QTimer::singleShot(900,&window,[&]{if(view())view()->skipToResult();}); // the jump keeps the test waiting until its end
+    QTimer skip;QObject::connect(&skip,&QTimer::timeout,&window,[&]{if(view() && started==3 && view()->playing()){skip.stop();view()->skipToResult();}});skip.start(300); // the jump keeps the test waiting until its end
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return started==3;},4000),"the last jump starts");
     check(waitFor([&]{return view()->celebrating();},20000) && jumps()==6,"the ceremony follows the last jump");
     auto *winner=item(content,"jump3DWinner");check(waitFor([&]{return winner && winner->isVisible();},2000) && !item(content,"jump3DPodium")->isVisible(),"the winner is named under the podium");
