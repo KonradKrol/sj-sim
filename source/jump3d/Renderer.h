@@ -101,6 +101,7 @@ private:
     void renderStaticShadows();
     void renderSunShadow();
     void renderSkierShadows(const Scene &scene);
+    QVector4D tornSnow(const Scene &scene) const;
     void bodyForces(GLuint program,const Scene &scene); // air, bent joints and skis for the shaders of the jumper
     void drawWorld(const Scene &scene);
     void drawParticles(const Scene &scene,int width,int height,bool glow);

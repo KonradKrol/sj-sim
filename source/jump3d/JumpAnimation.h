@@ -93,6 +93,7 @@ public:
     double landing() const {return m_landing;}
     double standstill() const {return m_stop;}
     double duration() const {return m_stop+(m_tumble.isEmpty()?3:4.8);} // after a fall the athlete sits up
+    double bodyDown() const {return m_tumble.isEmpty()?-1:m_landing+m_tumble.bodyContact();} // when a falling body reaches the snow, negative without a fall
     double impact() const {return m_impact;} // speed against the snow at the landing, m/s
     // When this ski has fallen flat on the snow.
     double touchdown(bool right) const {return m_landing+(m_script.landing==Landing::Fall?0:(right!=m_touch.rightFirst?m_touch.late:0)+.7*(right?m_touch.slapRight:m_touch.slapLeft));}

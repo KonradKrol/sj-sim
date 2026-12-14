@@ -657,6 +657,15 @@ void Renderer::renderSkierShadows(const Scene &scene)
     glEnable(GL_DEPTH_TEST);
 }
 
+// Where the skis struck the snow and where a fallen body ploughs it: strength of the blow, where the furrow begins, where it ends.
+QVector4D Renderer::tornSnow(const Scene &scene) const
+{
+    if(!m_animation || scene.frame.time<=m_animation->landing() || m_environment.plastic)return {};
+    const double down=m_animation->bodyDown();float from=1e6f;
+    if(down>0 && scene.frame.time>down)from=m_animation->at(down).position.x();
+    return {float(std::clamp(m_animation->impact()/3.4,.5,1.4)),from,scene.frame.position.x()+.35f,0};
+}
+
 void Renderer::bodyForces(GLuint program,const Scene &scene)
 {
     const auto &f=scene.frame;const auto &bones=scene.skier.bones;
@@ -1023,7 +1032,7 @@ void Renderer::drawWorld(const Scene &scene)
     STAGE("trees");use(m_tree);bind(4,m_needles);
     for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     // The ground is expensive, so whatever hides it comes first.
-    STAGE("ground");use(m_ground);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
+    STAGE("ground");use(m_ground);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
     STAGE("sky");use(m_sky);bind(4,m_panorama);set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,0});glDepthMask(GL_FALSE);screen();
     glDepthMask(GL_TRUE);
 }
