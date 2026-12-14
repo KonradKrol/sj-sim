@@ -66,6 +66,9 @@ float snowLies(float place) {return smoothstep(-.035,.035,nature.x*1.15-.075-pla
 float halfWidthAt(float x) {
     return x<0.?hill.x:x<hill.w?mix(hill.x,hill.y,x/hill.w):mix(hill.y,hill.z,clamp((x-hill.w)/(hillEnds.x-hill.w),0.,1.));
 }
+// The mats end a little behind the transition curve, after the line that a jumper has to pass on the feet.
+float fallLine() {return hillEnds.x+3.;}
+float matsEnd() {return hillEnds.x+14.;}
 // How close a point is to the brightly lit snow of the hill, 0..1.
 float nearHill(vec3 p) {
     float side=max(0.,abs(p.z)-halfWidthAt(p.x)-2.);

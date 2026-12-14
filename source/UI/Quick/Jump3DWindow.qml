@@ -332,6 +332,7 @@ Popup {
                 forecast: Number((ahead ? ui.context.windValue : known.forecast) || 0)
                 toBeat: ahead ? (popup.beatNode ? popup.beatNode.values.text || "" : "") : metres(known.toBeat)
                 toAdvance: ahead ? (popup.advanceNode ? popup.advanceNode.values.text || "" : "") : metres(known.toAdvance)
+                plastic: !!scene.environment.plastic
                 travelled: !ahead && scene.playing && scene.phase===2 ? scene.distance : -1
                 width: Math.min(Theme.dp(popup.small ? 230 : 290),parent.width)
                 y: (cameras.fits ? titleBar.height : viewBar.y+viewBar.height)+Theme.dp(8)

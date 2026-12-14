@@ -12,6 +12,6 @@ void main() {
     }
     light+=ambientAbove.rgb+nearHill(vPosition)*ambientAbove.w*vec3(.030,.036,.046);
     float snowy=vPrepared>.5?1.-nature.y:max(nature.x,(1.-nature.y)*(1.-smoothstep(1.2,4.2,abs(vPosition.z)-halfWidthAt(vPosition.x)))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
-    vec3 bare=vPrepared>.5&&vPosition.x<hillEnds.x+1.3?vec3(.028,.095,.066):meadow();
+    vec3 bare=vPrepared>.5&&vPosition.x<matsEnd()?vec3(.028,.095,.066):meadow();
     result=vec4(light*mix(bare,vec3(.80,.84,.90),snowy),vPosition.y);
 }

@@ -11,6 +11,7 @@ Item {
     property real forecast: 0
     property string toBeat
     property string toAdvance
+    property bool plastic // white rows belong to the summer mats, so the line is amber there
     property real travelled: -1 // metres flown so far, negative outside the flight
     property bool advanceKnown: toAdvance.length>0 && toAdvance!=="-" && toAdvance!=="—"
     implicitHeight: column.implicitHeight+Theme.dp(16)
@@ -30,7 +31,7 @@ Item {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.dp(8) }
         spacing: Theme.dp(4)
         Needed { objectName: "jump3DToBeat"; Layout.fillWidth: true; caption: qsTr("Do prowadzenia"); value: conditions.toBeat.length ? conditions.toBeat : "—"; line: "#1fe05a" }
-        Needed { objectName: "jump3DToAdvance"; visible: conditions.advanceKnown; Layout.fillWidth: true; caption: qsTr("Do awansu"); value: conditions.toAdvance; line: "#20242e" }
+        Needed { objectName: "jump3DToAdvance"; visible: conditions.advanceKnown; Layout.fillWidth: true; caption: qsTr("Do awansu"); value: conditions.toAdvance; line: conditions.plastic ? "#f0ae2b" : "#20242e" }
         RowLayout {
             Layout.fillWidth: true; Layout.topMargin: Theme.dp(2)
             Label { text: conditions.title; color: Theme.headerMuted; font.pointSize: Theme.caption; Layout.fillWidth: true; elide: Text.ElideRight }
