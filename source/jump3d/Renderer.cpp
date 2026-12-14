@@ -329,7 +329,7 @@ void Renderer::drawCrowd(const Scene &scene)
     if(scene.crowd<=0 || m_people.isEmpty())return;
     for(GLuint program:{m_crowd,m_crowdFlag}) {
         if(program==m_crowdFlag && (!m_nations || m_chosenPeople[3].isEmpty()))continue;
-        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,0,0});set(program,"sight",QVector4D(scene.view.target,1));
+        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,0,0});set(program,"sight",QVector4D(scene.view.target,scene.reducedMotion?0.f:1.f));
         glUniform4fv(uniform(program,"team"),2*Audience::most,reinterpret_cast<const float *>(m_teamColours.constData()));
         if(program==m_crowdFlag) {
             glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);glBindVertexArray(m_handFlags.vao);
@@ -863,7 +863,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
     const auto windAt=[&](float x){const float p=std::clamp((x-u.windGrid[0])*u.windGrid[1],0.f,30.999f);const int i=int(p);const float f=p-i;return QVector3D(u.wind[i][0]+(u.wind[i+1][0]-u.wind[i][0])*f,u.wind[i][1]+(u.wind[i+1][1]-u.wind[i][1])*f,u.wind[i][2]+(u.wind[i+1][2]-u.wind[i][2])*f);};
     QVector3D forward=(scene.view.target-eye).normalized();
     const QVector3D low=eye+forward*17-QVector3D(23,13,23),box(46,26,46);
-    m_dynamic.resize((m_snow.size()+sprayLimit)*8);
+    m_dynamic.resize((m_snow.size()+sprayLimit+100)*8);
     float *out=m_dynamic.data();
     const auto add=[&](const QVector3D &p,float size,const QVector3D &velocity,float opacity){*out++=p.x();*out++=p.y();*out++=p.z();*out++=size;*out++=velocity.x();*out++=velocity.y();*out++=velocity.z();*out++=opacity;};
     const double t=scene.clock;int n=0;const bool rain=m_environment.weather==Environment::Rain;
@@ -959,6 +959,20 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
             }
         }
     }
+    if(frost && dt>0 && m_spray.size()<sprayLimit-200) {
+        // Thousands breathe on the stands: whoever is near the camera has a small cloud in front of the mouth.
+        if(m_present>0)for(int i=often(1100);i>0;--i) {
+            const auto &p=m_people[std::min(m_present-1,int(random()*float(m_present)))];const QVector3D face(std::cos(p.turn),0,std::sin(p.turn)),mouth=QVector3D(p.x,p.y+1.56f*p.size,p.z)+face*.16f,to=mouth-eye;
+            if(to.lengthSquared()<46*46 && QVector3D::dotProduct(to,forward)>0)for(int k=0;k<3;++k)m_spray.append({mouth+scatter(.06f),face*(.35f+.3f*random())+scatter(.2f),0,.9f+1.0f*random(),.035f+.02f*random(),5.5f,.075f,-.10f});
+        }
+        // A gust shakes old snow off a spruce: a thin veil drifts away below the branches.
+        const float gust=windAt(frame.position.x()).length();
+        if(m_snowShown>.5f && !m_chosenTrees[0].isEmpty())for(int i=often(.35f+1.6f*std::max(0.f,gust-1.2f));i>0;--i) {
+            const auto &t=m_chosenTrees[0][std::min(int(m_chosenTrees[0].size())-1,int(random()*float(m_chosenTrees[0].size())))];const float at=.30f+.45f*random(),around=6.283f*random();
+            const QVector3D branch(t.x+std::cos(around)*t.scale*.13f*(1-at),t.y+t.scale*at,t.z+std::sin(around)*t.scale*.13f*(1-at));
+            for(int k=0;k<34;++k)m_spray.append({branch+scatter(t.scale*.09f),QVector3D(0,-.4f-1.2f*random(),0)+scatter(.9f),0,1.4f+1.6f*random(),.05f+.10f*random(),3.2f,.07f+.07f*random(),1.1f+.9f*random()});
+        }
+    }
     for(int i=0;i<m_spray.size();) {
         auto &s=m_spray[i];s.age+=dt;
         if(s.age>s.life){s=m_spray.last();m_spray.removeLast();continue;}
@@ -967,6 +981,26 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
         const float ground=float(m_geometry.landingY(std::max(0.f,s.position.x())))+.015f;if(s.position.y()<ground){s.position.setY(ground);s.velocity*=.5f;}
         const float f=s.age/s.life;add(s.position,-s.size*(1+s.grow*f),s.velocity-cameraVelocity,s.opacity*(1-f)*std::min(1.f,s.age*25));
         ++i;
+    }
+    // Crows that the roar of the stands after the landing lifts from the forest.
+    const double flown=m_animation && scene.ceremony<0 && scene.crowd>=15 && !scene.reducedMotion?frame.time-m_animation->landing()-.45:-1;
+    if(flown>0 && flown<11) {
+        const quint64 seed=m_animation->script().seed;const auto any=[&](int bird,int n){quint64 x=(seed+quint64(bird)*131+quint64(n)*7919+17)*0x9E3779B97F4A7C15ull;x^=x>>31;x*=0xBF58476D1CE4E5B9ull;x^=x>>29;return float(x>>40)/float(1<<24);};
+        const float low=float(m_geometry.xEnd()),middle=float(m_geometry.xU())*.45f,shutter=rain?.022f:.009f;
+        for(int flock=0;flock<2;++flock) {
+            // one above the forest beside the hill, one at the end of the valley
+            const float side=(any(900,3)<.5f)==(flock==1)?1.f:-1.f,x0=flock?low+22+12*any(901,1):middle+20*any(900,1),z0=flock?side*(6+16*any(901,2)):side*(m_hill->halfWidth(x0)+24+8*any(900,2)),y0=m_hill->height(x0,z0)+16;
+            for(int i=0;i<13;++i) {
+                const int b=i+flock*40;const float t=float(flown)-.9f*any(b,1)*any(b,2);if(t<=0)continue;
+                const float speed=7.5f+2.5f*any(b,3),turn=.35f*std::sin(t*.5f+any(b,4))+.5f*(any(b,5)-.5f),way=(flock?1.9f:.9f)+turn;
+                const QVector3D ahead(std::cos(way),.30f*std::exp(-t*.28f)+.05f*std::sin(t*1.3f+any(b,6)*6),-side*std::sin(way)*.55f);
+                const QVector3D at=QVector3D(x0+9*(any(b,7)-.5f),y0+5*any(b,8)-2,z0+8*(any(b,9)-.5f))+ahead.normalized()*speed*(t-.5f*(1-std::exp(-t*2)));
+                const QVector3D across=QVector3D::crossProduct(ahead,QVector3D(0,1,0)).normalized();const float rhythm=3.6f+1.1f*any(b,10),beat=std::sin(6.283f*(rhythm*t+any(b,11)))*(t>3.5f && std::sin(t*.9f+any(b,12)*6)>.55f?.15f:1.f);
+                const float seen=std::min(1.f,t*3)*std::min(1.f,float(11-flown))*.97f;if(seen<=0)continue;
+                for(float wing:{-1.f,1.f}){const QVector3D reach=across*(wing*.46f*(1-.25f*std::abs(beat)))+QVector3D(0,.34f*beat,0)-ahead*.10f;add(at+reach,.055f,reach/shutter,-(20+seen));}
+                add(at+ahead*.20f,.075f,ahead*.42f/shutter,-(20+seen));
+            }
+        }
     }
     m_dynamic.resize(int(out-m_dynamic.data()));
     if(scene.ceremony>=0 && m_ceremony && !scene.reducedMotion)m_ceremony->particles(scene.ceremony,cameraVelocity,m_dynamic);

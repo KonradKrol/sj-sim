@@ -23,7 +23,7 @@ void main() {
     world+=blow.xyz*bend*(.0065+.0050*sin(phase)+.0025*sin(phase*2.3+1.7));
     world.y+=sin(time*5.1+position.x*31.+position.z*27.+look.w*50.)*blow.w*.006*place.w*.06*vec3(1.).x*step(.5,material.a);
     vec3 light=ambient(world,normalize(mix(n,vec3(0.,1.,0.),.25)));
-    if(sunDirection.w>.5)light+=sunColour.rgb*max(0.,(dot(n,sunDirection.xyz)+.30)/1.30);
+    if(sunDirection.w>.5)light+=sunColour.rgb*cloudGap(world)*max(0.,(dot(n,sunDirection.xyz)+.30)/1.30);
     int count=int(windGrid.w),lamps=lampsAt(world.x);
     for(int i=0;i<count;++i) {
         if((lamps&(1<<i))==0)continue;

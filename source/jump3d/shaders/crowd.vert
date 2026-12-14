@@ -6,7 +6,7 @@ layout(location=5) in vec4 place;    // xyz, size
 layout(location=6) in vec4 look;     // turn, seed, country, 1: carries a flag
 uniform vec4 mood;                   // noise 0..1, share of movement, country of the jumper, clock of the movement
 uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps; y: last step of the clock
-uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered
+uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered, w: people turn after it
 uniform vec4 team[24];               // two colours for every country
 out vec2 vWay;out vec3 vPosition;out vec3 vShade;out vec3 vColour;out vec2 vUv;flat out float vTeam;
 float any(float n) {return fract(sin(look.y*917.3+n*37.71)*43758.5453);}
@@ -28,10 +28,16 @@ vec3 poleAt(float clock) {
     vec3 up=normalize(vec3(.22+.16*sin(phase*2.+.8)*swing,1.,swing*sin(phase)+.10*(any(6.)-.5)));
     return normalize(mix(up,vec3(1.,-.35,.2*(any(6.)-.5)),lowered()));
 }
-vec3 toWorld(vec3 p) {float c=cos(look.x),s=sin(look.x);return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);}
+// Everybody follows the jumper: the head all the way, the shoulders half of it, the feet stay.
+float facing;
+float turned(float share,float most) {
+    float d=atan(sight.z-place.z,sight.x-place.x)-look.x;d-=6.2831853*floor(d/6.2831853+.5);
+    return look.x+clamp(d*share,-most,most)*smoothstep(3.1,2.2,abs(d))*sight.w;
+}
+vec3 toWorld(vec3 p) {float c=cos(facing),s=sin(facing);return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);}
 vec3 lit(vec3 world,vec3 n,float wrap) {
     vec3 light=ambient(world,n);
-    if(sunDirection.w>.5)light+=sunColour.rgb*max(0.,(dot(n,sunDirection.xyz)+wrap)/(1.+wrap));
+    if(sunDirection.w>.5)light+=sunColour.rgb*cloudGap(world)*max(0.,(dot(n,sunDirection.xyz)+wrap)/(1.+wrap));
     int count=int(windGrid.w),lamps=lampsAt(world.x);
     for(int i=0;i<count;++i) {
         if((lamps&(1<<i))==0)continue;
@@ -57,6 +63,10 @@ vec3 cloth(float clock,out vec3 n) {
 }
 #endif
 void main() {
+    facing=turned(.50+.25*any(31.),.95);
+#ifndef FLAG
+    if(uv.x>.5&&uv.x<1.5)facing=turned(.12,.25);else if(uv.x>1.5&&uv.x<3.5)facing=turned(.85+.2*any(32.),1.45);
+#endif
     float clock=mood.w,e=joy(),hop=hopAt(clock);
     float close=distance(camera.xyz,place.xyz+vec3(0.,1.2,0.));
     vUv=position.xy;vTeam=look.z;
@@ -83,7 +93,7 @@ void main() {
     vec3 q0=p;if(part!=1){float high=max(0.,p.y-.7);p.z+=leanAt(clock)*high;q0.z+=leanAt(clock-applause.y)*high;}
     vec3 world=place.xyz+(toWorld(p)+vec3(0.,hop,0.))*place.w,old=place.xyz+(toWorld(q0)+vec3(0.,hopAt(clock-applause.y),0.))*place.w;n=toWorld(n);
     // Clothes: winter jackets in many colours, hats and scarves in the colours of a country.
-    float pick=any(20.);vec3 jacket=pick<.22?vec3(.020,.026,.045):pick<.38?vec3(.16,.020,.028):pick<.52?vec3(.018,.060,.17):pick<.62?vec3(.32,.33,.35):pick<.71?vec3(.24,.14,.018):pick<.80?vec3(.022,.095,.060):pick<.88?vec3(.10,.030,.13):vec3(.050,.055,.062);
+    float pick=any(20.);vec3 jacket=pick<.22?vec3(.020,.026,.045):pick<.38?vec3(.16,.020,.028):pick<.52?vec3(.018,.060,.17):pick<.62?vec3(.20,.21,.23):pick<.71?vec3(.24,.14,.018):pick<.80?vec3(.022,.095,.060):pick<.88?vec3(.10,.030,.13):vec3(.050,.055,.062);
     jacket*=.75+.6*any(21.);
     bool warm=nature.z>1.5&&nature.z<2.5; // light clothes and no hats in summer
     if(warm)jacket=mix(jacket,vec3(.42,.40,.36),.45*any(22.));

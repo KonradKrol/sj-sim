@@ -11,7 +11,8 @@ void main() {
     vec4 nothing=vec4(0.,0.,-2.,1.);
     if(a.w<.12||b.w<.12){gl_Position=nothing;vColour=vec4(0.);vUv=corner;return;}
     vec2 sa=a.xy/a.w*lens.xy,sb=b.xy/b.w*lens.xy;
-    if(window.z>0.) { // the way across the window since the last picture, with the turn of the camera
+    int kind=motion.w<0.?int(-motion.w):-1;
+    if(window.z>0.&&kind!=20) { // the way across the window since the last picture, with the turn of the camera
         vec4 c=previousViewProjection*vec4(place.xyz-motion.xyz*window.w-camera.xyz+cameraBefore.xyz,1.);
         if(c.w>.12)sb-=(sa-c.xy/c.w*lens.xy)*window.z;
     }
@@ -26,12 +27,14 @@ void main() {
     vec2 at=(corner.x>0.?sa:sb)+(u*corner.x+v*corner.y)*shown;
     vUv=corner;gl_Position=vec4(at.x/lens.x*a.w,at.y/lens.y*a.w*picture.x,a.z,a.w);vFar=distance(camera.xyz,place.xyz);
     if(code>=0&&code<8){vColour=vec4(tint[code].rgb*(code==6?6.:5.),opacity*fade);return;} // they shine themselves
-    vec3 light=ambient(place.xyz,vec3(0.,1.,0.))*1.3+sunColour.rgb*.45*sunDirection.w;int count=int(windGrid.w);
+    // Powder passes light on: against the sun or a lamp it flares up, with the light behind the camera it is dull.
+    vec3 ray=normalize(place.xyz-camera.xyz),light=ambient(place.xyz,vec3(0.,1.,0.))*1.3+sunColour.rgb*sunDirection.w*cloudGap(place.xyz)*(.34+1.5*pow(max(0.,dot(ray,sunDirection.xyz)),5.));int count=int(windGrid.w);
     for(int i=0;i<count;++i) {
         vec3 d=lightPosition[i].xyz-place.xyz;float l2=dot(d,d),range=lightPosition[i].w;if(l2>range*range)continue;
         vec3 l=d*inversesqrt(l2);float cone=smoothstep(lightDirection[i].w,lightColour[i].w,dot(-l,lightDirection[i].xyz)),edge=1.-l2*l2/(range*range*range*range);
-        light+=lightColour[i].rgb*cone*edge*edge/(l2+25.);
+        light+=lightColour[i].rgb*(cone*edge*edge/(l2+25.)*(.72+1.5*pow(max(0.,dot(ray,l)),4.)));
     }
+    if(code==20){vColour=vec4(light*.028+vec3(.0015),opacity*fade);vUv*=.5;return;} // a crow: every quad is a wing or the body
     vec3 own=vec3(1.15);if(place.w<0.){float lump=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);own=mix(vec3(.33,.39,.49),vec3(.74,.79,.86),lump*lump);} // lumps in the shade of the others
     vColour=vec4(light*(code<0?own:tint[min(code,15)].rgb),opacity*fade);if(code>=0)vUv*=.55; // confetti has edges
 }
