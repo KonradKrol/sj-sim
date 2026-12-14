@@ -93,12 +93,14 @@ void main() {
     slope.y+=walls*snowy;
     normal=normalize(normal+vec3(slope.x,0.,slope.y));
 
-    vec3 albedo=vec3(.86,.90,.96)*(.93+.10*fine.r+.02*rake)*(1.-vec3(.13,.10,.06)*hollow*shownLumps);
-    if(!prepared)albedo*=.90+.14*wide.r;
+    vec3 albedo=vec3(.84,.87,.905)*(.90+.15*fine.r+.03*rake)*(1.-vec3(.13,.10,.06)*hollow*shownLumps);
+    // Old snow: dust of the forest and of the salt, ice where it was polished.
+    float stained=smoothstep(.46,.74,texture(noiseMap,vPosition.xz*.083+wide.rg*.11).r*.62+fine.b*.38)*snowy;albedo*=1.-vec3(.10,.095,.085)*stained;
+    if(!prepared)albedo*=.84+.24*wide.r;
     else if(snowy>0.) {
         // Bands pressed across the hill and narrow tracks of earlier jumpers along it.
         float bands=texture(noiseMap,vec2(vUv.x*.145,vUv.y*.006)).r*.6+texture(noiseMap,vec2(vUv.x*.43,vUv.y*.011+.5)).r*.4;
-        albedo*=.90+.17*bands;
+        albedo*=.84+.27*bands;
         albedo*=1.-vec3(.135,.095,.055)*pressed-sunken*.10; // pressed snow is bluer
     }
     if(snowy<.999) {
@@ -165,7 +167,7 @@ void main() {
     vec3 colour=albedo*(light.diffuse+fill)*(1.-dust*.35)+light.specular*mix(mix(.12,.80,wet),.55,snowy)+dust*.33*(light.diffuse+fill);
     if(wet>0.){float grazing=pow(1.-max(dot(normal,view),0.),4.);colour+=surroundings(vPosition,reflect(-view,normal))*grazing*.16*wet;}
     // Light leaking through the snow keeps shadows blue instead of black.
-    colour+=vec3(.020,.045,.090)*light.diffuse*(1.-clamp(light.diffuse.g,0.,1.))*albedo*snowy;
+    colour+=vec3(.018,.032,.054)*light.diffuse*(1.-clamp(light.diffuse.g,0.,1.))*albedo*snowy;
     colour+=min(light.glint*2.4,vec3(9.)); // a crystal flashes in some of the joined pictures only
     // Against a low sun the snow glows.
     colour+=light.sun*albedo*pow(max(dot(-view,sunDirection.xyz),0.),5.)*.55*snowy;

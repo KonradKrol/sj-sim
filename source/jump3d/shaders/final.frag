@@ -53,11 +53,12 @@ void main() {
     }
     colour=streaks?colour/(1.+max(colour.r,max(colour.g,colour.b))):crisp(at,centre);
     colour=unfold(colour*(1.-front.a)+front.rgb);
-    colour+=texture(bloom,at).rgb*.16;
+    colour+=texture(bloom,at).rgb*.085;
     colour*=settings.y;
     vec2 c=at-.5;c.x*=texel.z/texel.w;
     colour=shown(colour*(1.-settings.z*smoothstep(.25,1.05,length(c))));
     float grain=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;
-    colour+=grain*(1.4/255.);
+    // Noise of the sensor, most of it where there is little light.
+    float lit=dot(colour,vec3(.3,.6,.1));colour+=grain*mix(8.5,3.2,smoothstep(.10,.75,lit))/255.;
     result=vec4(colour,1.);
 }

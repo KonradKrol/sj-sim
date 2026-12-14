@@ -50,12 +50,14 @@ vec2 wayFrom(vec3 before,vec4 now) {vec4 old=viewProjection*vec4(before,1.);retu
 // Distance in one byte for the haze: every step is two percent of it.
 float farness(float metres) {return log2(max(metres,1.))/8.1;}
 
-// Curve of the film, cool shadows and slightly warm highlights, for the eyes of the screen.
+// Curve of a camera beside a real hill: hard in the shadows, sober colours, hardly any tint.
 vec3 shown(vec3 x) {
-    x*=.82;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
-    float l=dot(x,vec3(.2126,.7152,.0722));
-    x=mix(x*vec3(.95,.99,1.08),x*vec3(1.02,1.,.975),smoothstep(.05,.7,l));
-    return pow(clamp(mix(vec3(l),x,1.10),0.,1.),vec3(1./2.2));
+    x*=.80;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+    float l=dot(x,vec3(.2126,.7152,.0722)),strong=max(x.r,max(x.g,x.b))-min(x.r,min(x.g,x.b));
+    x=mix(x*vec3(.985,1.,1.02),x*vec3(1.005,1.,.985),smoothstep(.05,.7,l));
+    x=mix(vec3(l),x,.84-.16*smoothstep(.15,.75,strong)); // the loudest colours lose most
+    x=clamp(mix(x,x*x*(3.-2.*x),.15),0.,1.);
+    return pow(x,vec3(1./2.2));
 }
 // Where a point that is this far from the camera was in the picture before, z: how far it was then.
 vec3 cameFrom(vec2 uv,float metres) {

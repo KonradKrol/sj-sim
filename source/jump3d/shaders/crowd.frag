@@ -5,7 +5,7 @@ uniform sampler2DArray nations;
 #endif
 void main() {
     way=vWay;
-    vec3 base=vColour;
+    vec3 base=mix(vec3(dot(vColour,vec3(.3,.59,.11))),vColour,.72)*.88; // winter jackets that have been worn
 #ifdef FLAG
     base=texture(nations,vec3(vUv,floor(vTeam+.5)),log2(min(shift.z,1.))-.9).rgb;base*=base;
 #endif
