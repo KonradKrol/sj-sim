@@ -70,7 +70,7 @@ private:
     void loop(Jump3D::Renderer &renderer)
     {
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
-        int revision=-1,stands=0;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual{1.f};float scale=usual;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
+        int revision=-1,stands=0;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
             {
@@ -117,26 +117,27 @@ private:
                 const auto shot=ceremony->view(scene.ceremony,aspect,p.reducedMotion);
                 scene.view=Jump3D::View();scene.view.eye=shot.eye;scene.view.target=shot.target;scene.view.fieldOfView=shot.fieldOfView;
             }
-            // A picture drawn half as large again has nine samples in every point with four: more are not visible.
-            renderer.setQuality(scale);renderer.setSamples(p.quality==Jump3DView::Highest && scale<1.35f?8:4);renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
+            // Every level keeps the picture fluid: a slower card sees fewer points at once and needs a few
+            // more pictures to show all of them. The jumper always has every point of the picture.
+            struct Level {double busy,longest;float least,most;};
+            static constexpr Level levels[]{{.78,13,.45f,.8f},{.86,14,.48f,1},{.95,15,.48f,1},{1.05,16,.48f,1.5f}};
+            const double pixels=double(p.size.width())*p.size.height();const Level &wish=levels[std::clamp(p.quality,0,3)];
+            if(level!=p.quality){level=p.quality;scale=usual[std::clamp(level,0,3)];whole=share[std::clamp(level,0,3)];adjusted=previous;}
+            renderer.setQuality(scale,whole*(p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(1.5e6/pixels))):1));renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
             int shown=-1,waiting=-1;{QMutexLocker lock(&m_mutex);shown=m_shown;waiting=m_picture.slot;}
             Jump3D::Picture picture;
             if(m_shared)picture=renderer.renderShared(scene,p.size,seconds,shown,waiting);else picture.image=renderer.render(scene,p.size,seconds);
-            const double pixels=double(p.size.width())*p.size.height();
-            // The first two levels keep the picture fluid on slower graphics cards: fewer pixels
-            // instead of fewer frames. The higher ones always draw every pixel.
-            if(p.quality>=Jump3DView::High)scale=p.quality==Jump3DView::High?1:float(std::clamp(std::sqrt(9.6e6/pixels),1.,1.5));
-            else {
-                const double budget=p.quality==Jump3DView::Smooth?std::min(interval*.78,13.):std::clamp(interval*.86,11.,15.);
-                const float ceiling=p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(2.1e6/pixels))):1,floor=ceiling*(p.quality==Jump3DView::Smooth?.55f:.66f);
-                float wanted=std::clamp(scale,floor,ceiling);
-                if(moment-adjusted>700 && renderer.gpuMilliseconds()>0) {
-                    const double load=renderer.gpuMilliseconds();
-                    if(load>budget)wanted=std::max(floor,wanted*float(std::sqrt(budget*.88/load)));else if(load<budget*.65)wanted=std::min(ceiling,wanted*1.12f);
-                    if(std::abs(wanted-scale)<.04f && wanted!=ceiling)wanted=scale;
-                    adjusted=moment;
-                }
-                scale=std::clamp(wanted,floor,ceiling);usual=scale; // the next window starts from here
+            if(moment-adjusted>700 && renderer.gpuMilliseconds()>0) {
+                // Small windows on fast cards get more points than they show, for even smoother edges.
+                const float ceiling=p.quality==Jump3DView::Highest?float(std::clamp(std::sqrt(9.6e6/pixels),1.,double(wish.most))):wish.most;
+                const double budget=std::clamp(interval*wish.busy,11.,wish.longest),load=renderer.gpuMilliseconds();float wanted=std::clamp(scale,wish.least,ceiling);
+                if(load>budget)wanted=std::max(wish.least,wanted*float(std::pow(budget*.90/load,.8)));else if(load<budget*.70)wanted=std::min(ceiling,wanted*1.10f);
+                if(std::abs(wanted-scale)>=.03f || wanted==ceiling)scale=wanted;
+                // When even the fewest points are too many for a card, the whole picture gets smaller, down to three fifths.
+                if(scale<=wish.least+.001f && load>std::max(budget,19.) && whole>.6f)whole=std::max(.6f,whole*.87f);
+                else if(whole<1 && load<budget*.68){whole=std::min(1.f,whole/.87f);if(whole>.98f)whole=1;}
+                share[std::clamp(p.quality,0,3)]=whole;
+                adjusted=moment;usual[std::clamp(p.quality,0,3)]=scale; // the next window starts from here
             }
             {
                 QMutexLocker lock(&m_mutex);

@@ -34,13 +34,34 @@ layout(std140) uniform Frame {
     vec4 bounceArea;        // picture of the light thrown back by the ground: first x, 1/length, 1/width, texels in a metre
     vec4 frustum;             // half of the picture one metre away, nearest and furthest distance
     vec4 skierRange[4];     // shadows of the jumper: nearest, furthest, size of the lamp (0: sun), 1/width
+    vec4 shift;             // how far this picture is moved, points of it in one point of the window, its number 0..63
+    vec4 cameraBefore;      // place and clock of the picture before
+    mat4 backwards;         // from the space in front of this camera straight into the picture before: exact where nothing moves
 };
 uniform sampler2D noiseMap;
 uniform sampler2D bounceMap; // a: height of the ground
 #define time camera.w
+// Details are drawn for the points of the window, also when a single picture has fewer of them.
+#define span(x) (fwidth(x)*shift.z)
+#ifdef VERTEX
+// How far a thing that moves on its own has come through the picture since the last one.
+vec2 wayFrom(vec3 before,vec4 now) {vec4 old=viewProjection*vec4(before,1.);return now.w>.1&&old.w>.1?now.xy/now.w-old.xy/old.w:vec2(0.);}
+#endif
 // Distance in one byte for the haze: every step is two percent of it.
 float farness(float metres) {return log2(max(metres,1.))/8.1;}
 
+// Curve of the film, cool shadows and slightly warm highlights, for the eyes of the screen.
+vec3 shown(vec3 x) {
+    x*=.82;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+    float l=dot(x,vec3(.2126,.7152,.0722));
+    x=mix(x*vec3(.95,.99,1.08),x*vec3(1.02,1.,.975),smoothstep(.05,.7,l));
+    return pow(clamp(mix(vec3(l),x,1.10),0.,1.),vec3(1./2.2));
+}
+// Where a point that is this far from the camera was in the picture before, z: how far it was then.
+vec3 cameFrom(vec2 uv,float metres) {
+    vec3 v=vec3((uv*2.-1.)*frustum.xy,1.);v*=metres/length(v);vec4 b=backwards*vec4(v.xy,-v.z,1.);b.w=max(b.w,1e-3);b.xy/=b.w;
+    return vec3(b.xy*.5+.5,b.w*length(vec3(b.xy*frustum.xy,1.)));
+}
 vec3 skyColour(vec3 d) {
     float up=clamp(d.y,0.,1.);
     vec3 sky=mix(skyHorizon.rgb,skyZenith.rgb,pow(up,skyGlow.w));

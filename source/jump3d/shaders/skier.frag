@@ -1,5 +1,12 @@
 in vec3 vPosition;in vec3 vNormal;in vec3 vRest;in vec3 vRestNormal;in vec3 vAlong;flat in float vPart;in vec2 vRegion;flat in vec4 vBent;
-layout(location=0) out vec4 result;layout(location=1) out vec4 away;
+in vec3 vHere;in vec3 vBefore;
+#ifdef SMALL
+// Only the place of the jumper in the small picture: the colours come later, with all the points of the window.
+layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
+void main() {result=vec4(0.);away=vec4(farness(distance(camera.xyz,vPosition)),0.,0.,0.);way=vec2(0.);}
+#else
+layout(location=0) out vec4 result;layout(location=1) out vec2 way; // a: distance
+uniform sampler2D ahead,haze;uniform vec4 window; // distances in the small picture; size of a point, there is haze
 uniform sampler2D atlas;
 uniform sampler2D bib;
 uniform vec4 flutter;
@@ -8,8 +15,8 @@ uniform vec3 accent;
 float creases(float at,float reach,float spacing,float shift) {
     float phase=(at+shift)/spacing*6.2832;return (cos(phase)+.45*cos(phase*1.9+1.1))*exp(-at*at/(reach*reach));
 }
-float band(float x,float a,float b) {float w=fwidth(x)*.75+1e-5;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
-float above(float x,float a) {float w=fwidth(x)*.75+1e-5;return smoothstep(a-w,a+w,x);}
+float band(float x,float a,float b) {float w=span(x)*.75+1e-5;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
+float above(float x,float a) {float w=span(x)*.75+1e-5;return smoothstep(a-w,a+w,x);}
 // Direction along the surface; any one where the surface faces the end of the limb.
 vec3 aside(vec3 along,vec3 normal) {vec3 t=along-normal*dot(along,normal);float size=length(t);return size>.05?t/size:normalize(cross(normal,vec3(.31,.83,.46)));}
 // Lettering of the suit, the helmet and the skis: the right half of the picture with the number.
@@ -21,6 +28,9 @@ float lettering(vec2 at,vec2 size,vec4 area) {
 }
 
 void main() {
+    // Trees, flags and people between the camera and the jumper.
+    vec2 at=gl_FragCoord.xy*window.xy;float far=distance(camera.xyz,vPosition),other=texelFetch(ahead,ivec2(at*vec2(textureSize(ahead,0))),0).r;
+    if(other>0.&&other<far-.12)discard;
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);castShadows(vPosition,normal,.018);
     int part=int(vPart+.5);
     vec3 p=vRest,base=vec3(.5);
@@ -73,7 +83,7 @@ void main() {
         // Panels are sewn together: a groove along the inner side of the legs and under the arms.
         float groove=leg*cloak*band(abs(abs(seam)-2.20-.35*smoothstep(.75,.95,p.y)),-.02,.022);
         groove=max(groove,arm*band(abs(abs(around)-2.35),-.02,.03));
-        float close=smoothstep(.0022,.0007,fwidth(down));
+        float close=smoothstep(.0022,.0007,span(down));
         base*=1.-.5*groove;
         // Zip from the collar to the belt, visible below and above the number.
         float zip=cloak*step(.0,p.x)*step(.93,p.y)*step(p.y,1.07),teeth=step(.5,fract(p.y*260.));
@@ -152,7 +162,7 @@ void main() {
         // The bib: thin shiny fabric, printed on both sides.
         bool front=p.x>-.006;vec2 uv=vec2(.5+(front?-p.z:p.z)/.330,1.-(p.y-1.056)/.424);
         vec2 flat_=vec2(p.z/.660,p.y/.424);
-        vec4 t=textureGrad(bib,vec2(clamp(uv.x,.004,.996)*.5,clamp(uv.y,.004,.996)),dFdx(flat_),dFdy(flat_));base=t.rgb*t.rgb;
+        vec4 t=textureGrad(bib,vec2(clamp(uv.x,.004,.996)*.5,clamp(uv.y,.004,.996)),dFdx(flat_)*shift.z,dFdy(flat_)*shift.z);base=t.rgb*t.rgb;
         vec4 a=texture(noiseMap,vec2(p.z*1.9+(front?0.:.4),p.y*1.3-time*.4*flutter.x)),b=texture(noiseMap,vec2(p.z*4.3+(front?.3:.7),p.y*2.1-time*.9*flutter.x));
         vec3 t1=aside(vAlong,normal),t2=cross(normal,t1);
         vec2 slope=(a.bg-.5)*vec2(.62,1.05)*(.7+.8*flutter.y)+(b.bg-.5)*vec2(.30,.44);
@@ -179,6 +189,12 @@ void main() {
         vec3 tint=part==4?mix(vec3(.95,.52,.18),vec3(.35,.45,1.),smoothstep(.1,.9,nv+.35*normal.y)):vec3(1.);
         colour+=seen*tint*(part==4&&rough<.1?max(fresnel,.55):fresnel*min(coat,1.));
     }
-    result=vec4(fogged(colour,vPosition),-distance(camera.xyz,vPosition));
-    away=account(vPosition,colour,base*fill,vec3(0.));away.a=0.; // the streaks leave the jumper out
+    vec4 info=account(vPosition,colour,base*fill,vec3(0.));colour=fogged(colour,vPosition);
+#if DETAIL>0
+    colour*=contact(at,vHere.z,info);
+#endif
+    if(window.z>.5)colour+=texture(haze,at).rgb;
+    result=vec4(colour,far);
+    way=vHere.xy/vHere.z-shift.xy-vBefore.xy/vBefore.z;
 }
+#endif

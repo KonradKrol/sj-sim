@@ -1,4 +1,4 @@
-in vec2 uv;layout(location=0) out vec4 result;layout(location=1) out vec4 away;
+in vec2 uv;layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
 float hash(vec2 p) {p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 uniform sampler2D panorama;
 uniform vec4 panoramaRange; // lowest and highest tangent
@@ -32,7 +32,8 @@ vec4 mountains(vec3 d) {
     return vec4(mix(base*light,air,clamp(.10+far*.62+(1.-v)*.12+air.x*55.-.044-.044*skyZenith.w,0.,1.)),shown);
 }
 void main() {
-    vec4 a=inverseViewProjection*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
+    way=vec2(0.);
+    vec4 a=inverseViewProjection*vec4(uv*2.-1.-shift.xy,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
     vec3 colour=skyColour(d);
     if(d.y>.02) {
         float stars=skyZenith.w;

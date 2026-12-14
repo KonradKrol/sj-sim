@@ -4,6 +4,10 @@ layout(location=2) in vec4 bones;
 layout(location=3) in vec4 weights;
 layout(location=4) in vec4 info; // part, arm, leg
 uniform mat4 bone[24];
+#ifndef DEPTH
+uniform mat4 boneBefore[24];
+out vec3 vHere;out vec3 vBefore; // where this point of the body is in the picture and where it was
+#endif
 uniform vec4 bend;               // tips of the left and the right ski bent up, then their tails, metres
 uniform vec4 airflow;            // direction of the air that meets the jumper, its pressure 0..1.2
 uniform vec4 pose;               // how far knees (left, right) and hips (left, right) are bent, 0..1
@@ -64,6 +68,8 @@ void main() {
 #ifdef DEPTH
     gl_Position=loose_?vec4(0.,0.,-2.,1.):depthMatrix*world;
 #else
-    gl_Position=hidden||loose_?vec4(0.,0.,-2.,1.):viewProjection*world;
+    vec4 now=viewProjection*world,old=(boneBefore[int(bones.x)]*weights.x+boneBefore[int(bones.y)]*weights.y+boneBefore[int(bones.z)]*weights.z+boneBefore[int(bones.w)]*weights.w)*vec4(p,1.);
+    old.xyz+=swing.xyz*slack_;old=previousViewProjection*old;vHere=now.xyw;vBefore=old.xyw;
+    gl_Position=hidden||loose_?vec4(0.,0.,-2.,1.):now;
 #endif
 }

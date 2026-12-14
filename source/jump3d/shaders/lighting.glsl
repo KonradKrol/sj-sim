@@ -9,8 +9,8 @@ uniform sampler2DShadow sunShadow;
 uniform sampler2DArray lightDepth;
 uniform sampler2DArray skierDepth;
 uniform sampler2D sunDepth;
-// Points spread evenly over a circle, turned differently in every pixel.
-float speckle() {return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}
+// Points spread evenly over a circle, turned differently in every pixel and in every picture.
+float speckle() {return fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*shift.w,vec2(.06711056,.00583715))));}
 vec2 disc(int i,int count,float turn) {float r=sqrt((float(i)+.5)/float(count)),a=float(i)*2.39996+turn*6.28319;return r*vec2(cos(a),sin(a));}
 #endif
 float fogAmount(float distance) {return 1.-exp(-distance*air.x-max(0.,distance-170.)*air.y);}
@@ -29,18 +29,14 @@ float staticShadow(int i,vec3 position,vec3 normal) {
 #if DETAIL>1&&defined(SOFT)
     // The further the pole or the tree is from the snow, the softer its shadow.
     float turn=speckle(),range=lightPosition[i].w,here=2.*range/(range-uv.z*(range-2.)),sum=0.,before=0.,found=0.;
-    for(int n=0;n<6;++n){float d=texture(lightDepth,vec3(uv.xy+disc(n,6,turn)*.0075,float(i))).r;if(d<uv.z){before+=2.*range/(range-d*(range-2.));found+=1.;}}
+    for(int n=0;n<4;++n){float d=texture(lightDepth,vec3(uv.xy+disc(n,4,turn)*.0075,float(i))).r;if(d<uv.z){before+=2.*range/(range-d*(range-2.));found+=1.;}}
     if(found<.5)return 1.;
     float soft=clamp(1.5*(here*found/before-1.)/(1.4*here),.0011,.0075);
-    for(int n=11;n>6;--n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,12,turn)*soft);
-    if(sum<.001||sum>4.999)return sum*.2; // the rim of the circle agrees, so does the middle
-    for(int n=0;n<7;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,12,turn)*soft);
-    return sum/12.;
+    for(int n=0;n<4;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,4,turn)*soft);
+    return sum*.25; // every picture asks elsewhere: ten of them know more than all the questions at once
 #elif defined(SOFT)
-    float turn=speckle(),sum=0.;for(int n=6;n>2;--n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,7,turn)*.0021);
-    if(sum<.001||sum>3.999)return sum*.25; // the rim of the circle agrees, so does the middle
-    for(int n=0;n<3;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,7,turn)*.0021);
-    return sum/7.;
+    float turn=speckle(),sum=0.;for(int n=0;n<3;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,3,turn)*.0021);
+    return sum/3.;
 #endif
     const float t=1.1/1024.;
     return .25*(hardwareTap(lightShadow,uv,float(i),vec2(-t,-t*.4))+hardwareTap(lightShadow,uv,float(i),vec2(t*.4,-t))+hardwareTap(lightShadow,uv,float(i),vec2(t,t*.4))+hardwareTap(lightShadow,uv,float(i),vec2(-t*.4,t)));
@@ -54,15 +50,13 @@ float skierShadowAt(int slot,vec3 position,vec3 normal,float bias) {
     float sum=0.;
 #ifdef SOFT
     // Sharp at the skis, soft under an athlete high above the snow.
-    const int looks=DETAIL>1?12:8,taps=DETAIL>1?24:14;vec4 range=skierRange[slot];float turn=speckle(),before=0.,found=0.;
+    const int looks=DETAIL>1?6:5,taps=DETAIL>1?8:6;vec4 range=skierRange[slot];float turn=speckle(),before=0.,found=0.;
     bool sun=range.z<=0.;float here=sun?mix(range.x,range.y,uv.z):range.x*range.y/(range.y-uv.z*(range.y-range.x));
     for(int n=0;n<looks;++n){float d=texture(skierDepth,vec3(uv.xy+disc(n,looks,turn)*.055,float(slot))).r;if(d<uv.z){before+=sun?mix(range.x,range.y,d):range.x*range.y/(range.y-d*(range.y-range.x));found+=1.;}}
     if(found<.5)return 1.;
     before/=found;float wide=(sun?(here-before)*.016:range.z*(here-before)/before)*range.w;
     wide=clamp(wide,.0019,.055);
-    for(int n=taps-1;n>taps-7;--n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
-    if(found>float(looks)-.5&&sum<.001)return 0.;
-    for(int n=0;n<taps-6;++n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
+    for(int n=0;n<taps;++n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
     return sum/float(taps);
 #endif
     const float t=1.25/768.;
@@ -87,13 +81,11 @@ float sunVisible(vec3 position,vec3 normal) {
     if(any(lessThan(uv.xy,vec2(.002)))||any(greaterThan(uv.xy,vec2(.998)))||uv.z>1.)return 1.;
     uv.z-=.0007;float sum=0.;
 #ifdef SOFT
-    const int looks=DETAIL>1?10:6,taps=DETAIL>1?18:10;float turn=speckle(),before=0.,found=0.;
+    const int looks=DETAIL>1?5:4,taps=DETAIL>1?6:5;float turn=speckle(),before=0.,found=0.;
     for(int n=0;n<looks;++n){float d=texture(sunDepth,uv.xy+disc(n,looks,turn)*.0021).r;if(d<uv.z-.0004){before+=d;found+=1.;}}
     if(found<.5)return 1.;
     float metre=length(vec3(sunMatrix[0][0],sunMatrix[1][0],sunMatrix[2][0]))*.5,wide=clamp((uv.z-before/found)*680.*.0055*metre+.00010,.00022,.0021);
-    for(int n=taps-1;n>taps-6;--n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
-    if(sum<.001||sum>4.999)return sum*.2;
-    for(int n=0;n<taps-5;++n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
+    for(int n=0;n<taps;++n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
     return sum/float(taps);
 #endif
     const float t=1.15/4096.;
@@ -114,7 +106,8 @@ struct Light {vec3 diffuse,specular,sun,glint;};
 // Crystals of the snow: facets that flash when they mirror a lamp into the camera.
 #ifdef SNOW
 vec3 facet,finer;float facetShare=0.,finerShare=0.;
-float flashes(vec3 h) {return facetShare*smoothstep(.9965,.9998,dot(facet,h))+finerShare*smoothstep(.9970,.9998,dot(finer,h));}
+// The fewer points a picture has, the more of the crystals flash in each of them: their number in sight stays the same.
+float flashes(vec3 h) {float k=clamp(1.6/(shift.z*shift.z),1.,6.);return facetShare*smoothstep(1.-.0035*k,1.-.0002*k,dot(facet,h))+finerShare*smoothstep(1.-.0030*k,1.-.0002*k,dot(finer,h));}
 #endif
 // wrap softens the terminator, in snow blue light gets further than red.
 Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,vec3 wrap,bool receiveStatic) {
@@ -189,3 +182,18 @@ vec4 account(vec3 position,vec3 total,vec3 around,vec3 sun) {
     return vec4(farness(d),0.,0.,1.);
 #endif
 }
+#if DETAIL>0&&defined(CONTACTS)
+// Light from the surroundings that does not reach a point this far in front of the camera.
+uniform sampler2D occlusion;
+vec3 darkened(vec2 open,vec4 info) {vec3 shade=pow(vec3(open.r),vec3(1.,.90,.74));return max(vec3(0.),1.-info.g*(1.-shade)-info.b*(1.-open.g));} // snow passes blue light on
+vec3 contact(vec2 uv,float z,vec4 info) {
+    vec3 near_=texture(occlusion,uv).rgb;if(abs(near_.b-z)<=.015+z*.008)return darkened(near_.rg,info);
+    // Beside an edge only the neighbours that lie on the same thing count.
+    vec2 size=vec2(textureSize(occlusion,0)),at=uv*size-.5,f=fract(at),open=vec2(0.);ivec2 q=ivec2(floor(at)),last=ivec2(size)-1;float all=0.;
+    for(int i=0;i<4;++i) {
+        ivec2 o=ivec2(i&1,i>>1);vec3 s=texelFetch(occlusion,clamp(q+o,ivec2(0),last),0).rgb;
+        vec2 b=mix(1.-f,f,vec2(o));float w=b.x*b.y*max(.001,1.-abs(s.b-z)/(.03+z*.02))+1e-5;open+=s.rg*w;all+=w;
+    }
+    return darkened(open/all,info);
+}
+#endif

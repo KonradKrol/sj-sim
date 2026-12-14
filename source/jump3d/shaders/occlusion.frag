@@ -3,7 +3,7 @@
 in vec2 uv;layout(location=0) out vec4 result;
 uniform sampler2D distanceMap;
 uniform vec4 sunAhead; // towards the sun as the camera sees it, w: 1 when it shines
-const int slices=DETAIL>1?3:2,steps=DETAIL>1?6:4;
+const int slices=DETAIL>1?2:1,steps=4;
 vec3 place(vec2 at,float z) {return vec3((at*2.-1.)*frustum.xy*z,-z);}
 float angle(float c) {return acos(clamp(c,-1.,1.));}
 void main() {
@@ -13,7 +13,7 @@ void main() {
     float l=textureLod(distanceMap,uv-vec2(t.x,0.),0.).r,r=textureLod(distanceMap,uv+vec2(t.x,0.),0.).r,d=textureLod(distanceMap,uv-vec2(0.,t.y),0.).r,u=textureLod(distanceMap,uv+vec2(0.,t.y),0.).r;
     vec3 dx=abs(l-z)<abs(r-z)?p-place(uv-vec2(t.x,0.),l):place(uv+vec2(t.x,0.),r)-p,dy=abs(d-z)<abs(u-z)?p-place(uv-vec2(0.,t.y),d):place(uv+vec2(0.,t.y),u)-p;
     vec3 n=normalize(cross(dx,dy)),v=normalize(-p);
-    ivec2 q=ivec2(gl_FragCoord.xy)&3;float turn=float((((q.x^q.y)<<2)|(q.x&3)))/16.,push=float(((q.y-q.x)&3))*.25+.125;
+    ivec2 q=ivec2(gl_FragCoord.xy)&3;float turn=fract(float((((q.x^q.y)<<2)|(q.x&3)))/16.+shift.w*.618034),push=fract(float(((q.y-q.x)&3))*.25+.125+shift.w*.754878);
     // A hand's breadth around an athlete, a few metres around stands and trees.
     float reach=clamp(z*.050,.40,3.2),wide=min(reach/(z*frustum.y)*.5*size.y,110.),open=0.;
     if(wide<1.5)open=1.;
@@ -36,7 +36,7 @@ void main() {
     open=wide<1.5?1.:clamp(open/float(slices),0.,1.);
     float lit=1.;
     if(sunAhead.w>.5&&dot(n,sunAhead.xyz)>0.&&z<130.) {
-        const int marks_=DETAIL>1?14:9;float length_=clamp(z*.045,.35,2.6);vec3 from=p+n*(.004+z*.0016);
+        const int marks_=DETAIL>1?9:7;float length_=clamp(z*.045,.35,2.6);vec3 from=p+n*(.004+z*.0016);
         for(int i=0;i<marks_;++i) {
             vec3 w=from+sunAhead.xyz*length_*(float(i)+push+.3)/float(marks_);if(w.z>-frustum.z)break;
             vec2 at=w.xy/(-w.z*frustum.xy)*.5+.5;if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))break;

@@ -1,7 +1,7 @@
 in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in float vOpen;flat in float vPrepared;
-layout(location=0) out vec4 result;layout(location=1) out vec4 away;
+layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
 
-float line(float at,float centre,float width) {float w=max(fwidth(at),.01);return clamp((width*.5+w*.5-abs(at-centre))/w,0.,1.)*min(1.,width/w);}
+float line(float at,float centre,float width) {float w=max(span(at),.01);return clamp((width*.5+w*.5-abs(at-centre))/w,0.,1.)*min(1.,width/w);}
 float hash(vec2 p) {p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 
 uniform sampler2D trackMap; // traces of the earlier jumpers and of the people who prepared the hill
@@ -12,7 +12,7 @@ float trackDepth(vec3 p,out float tilt) {
     if(track.w<=track.x||p.x<track.x||p.x>track.w)return 0.;
     float f=clamp((p.x-track.x)*track.y,0.,14.999);int i=int(f);
     float a=trackSide[i/4][i%4],b=trackSide[(i+1)/4][(i+1)%4],z=mix(a,b,f-float(i));
-    float w=max(fwidth(p.z),.004),left=p.z-z-track.z,right=p.z-z+track.z,e=abs(left)<abs(right)?left:right,d=abs(e);
+    float w=max(span(p.z),.004),left=p.z-z-track.z,right=p.z-z+track.z,e=abs(left)<abs(right)?left:right,d=abs(e);
     float shown=min(1.,.12/w)*smoothstep(0.,1.5,p.x-track.x); // the skis come down on the snow gradually
     float wall=(smoothstep(.030,.055,d)-smoothstep(.055,.085,d))*1.1-(smoothstep(.085,.105,d)-smoothstep(.105,.16,d))*.55;
     tilt=-sign(e)*wall*shown*(1.-smoothstep(.02,.08,w));
@@ -33,11 +33,12 @@ vec3 matting(float d,float z,float half_,float near_,out float tilt) {
     // Short white rows in the middle, five metres apart, help the jumpers to judge their height.
     // They begin some way above the construction point and end just behind the hill size.
     float five=floor(d/5.+.5)*5.,marked=step(marks.x*.625,five)*step(five,marks.y+5.5)*step(abs(floor(five/.28)-id),.5);
-    float side=max(fwidth(z),.02),ragged=half_*.335+(piece-.5)*.10;
+    float side=max(span(z),.02),ragged=half_*.335+(piece-.5)*.10;
     float white=marked*clamp((ragged-abs(z))/side+.5,0.,1.)*mix(.75,1.,near_);
     return mix(colour,vec3(.50,.56,.53)*depth*(.7+.5*strands),white*.80);
 }
 void main() {
+    way=vec2(0.);
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
     float far=distance(camera.xyz,vPosition);
     bool prepared=vPrepared>.5;castShadows(vPosition,normal,.012);
@@ -50,7 +51,7 @@ void main() {
         snowy=nature.x>.9999?1.:nature.x<.0001?0.:snowLies(smoothstep(.24,.76,wide.r*.50+fine.r*.18+texture(noiseMap,vPosition.xz*.0087).r*.32));
         snowy=max(snowy,(1.-nature.y)*(1.-smoothstep(1.2,4.2,beside+(wide.r-.5)*5.))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
     }
-    vec2 footprint=max(abs(dFdx(vPosition.xz)),abs(dFdy(vPosition.xz)));float grainy=max(footprint.x,footprint.y);
+    vec2 footprint=max(abs(dFdx(vPosition.xz)),abs(dFdy(vPosition.xz)))*shift.z;float grainy=max(footprint.x,footprint.y);
     vec2 slope=(wide.gb-.5)*(prepared?.05:.34)+(fine.gb-.5)*(prepared?.15:.26);
     if(!prepared&&snowy>0.) {
         // Wind carves long ridges into the snow that nobody treads.
@@ -83,7 +84,7 @@ void main() {
     if(prepared) {
         // Fine grooves left by the preparation, running across the hill.
         // They break off where skis have crossed them.
-        float at=vUv.x*27.+fine.r*2.6+wide.r*5.,broken=texture(noiseMap,vec2(vUv.x*.34,vUv.y*.085)).r,keep=1.-smoothstep(.07,.20,fwidth(vUv.x));
+        float at=vUv.x*27.+fine.r*2.6+wide.r*5.,broken=texture(noiseMap,vec2(vUv.x*.34,vUv.y*.085)).r,keep=1.-smoothstep(.07,.20,span(vUv.x));
         float strong=keep*snowy*smoothstep(.36,.62,broken)*(1.-.7*pressed)*(1.-.6*lumps);
         rake=sin(at)*strong;slope.x+=(cos(at)+.45*cos(at*2.+.6))*.15*strong;
         slope.x+=(texture(noiseMap,vec2(vUv.x*.21,vUv.y*.012)).g-.5)*.16;
@@ -108,7 +109,7 @@ void main() {
         else bare=mix(bare,vec3(.070,.058,.030)*(.6+.8*fine.r),smoothstep(.60,.72,tufts*.5+wide.a*.1+fine.r*.5)*.55);
         slope+=(vec2(texture(noiseMap,vPosition.xz*1.7).gb)-.5)*.55*(1.-snowy)*(1.-mats);
         if(mats>0.) {
-            float tilt;float near_=1.-smoothstep(.07,.30,fwidth(vUv.x));
+            float tilt;float near_=1.-smoothstep(.07,.30,span(vUv.x));
             bare=mix(bare,matting(vUv.x,vUv.y,halfWidthAt(vPosition.x),near_,tilt),mats);slope.x+=tilt*mats;
             slope.y+=(texture(noiseMap,vec2(vUv.y*9.,vUv.x*.5)).g-.5)*.5*near_*mats;
         }
@@ -165,7 +166,7 @@ void main() {
     if(wet>0.){float grazing=pow(1.-max(dot(normal,view),0.),4.);colour+=surroundings(vPosition,reflect(-view,normal))*grazing*.16*wet;}
     // Light leaking through the snow keeps shadows blue instead of black.
     colour+=vec3(.020,.045,.090)*light.diffuse*(1.-clamp(light.diffuse.g,0.,1.))*albedo*snowy;
-    colour+=min(light.glint,vec3(3.2));
+    colour+=min(light.glint*2.4,vec3(9.)); // a crystal flashes in some of the joined pictures only
     // Against a low sun the snow glows.
     colour+=light.sun*albedo*pow(max(dot(-view,sunDirection.xyz),0.),5.)*.55*snowy;
     result=vec4(fogged(colour+glow,vPosition),far);

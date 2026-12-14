@@ -8,6 +8,7 @@
 #include <QOpenGLExtraFunctions>
 #include <QSize>
 #include <QVector>
+#include <array>
 #include <memory>
 
 namespace Jump3D {
@@ -65,11 +66,12 @@ public:
     // The same without copying the pixels: the picture stays on the graphics card. Slots that are
     // still shown or waiting to be shown are left alone. The picture is one frame old.
     Picture renderShared(const Scene &scene,QSize size,double seconds,int shown,int waiting);
-    // Fraction of the requested resolution used for the 3D passes, adapted to the GPU.
-    void setQuality(float scale) {m_scale=scale;}
+    // Fraction of the resolution in which the world is drawn each time, adapted to the GPU: consecutive
+    // pictures look between the points of each other and together show every point of the window.
+    // picture: fraction in which they are joined and in which the jumper is drawn, for slow cards.
+    void setQuality(float scale,float picture=1) {m_scale=scale;m_picture=picture;}
     float quality() const {return m_scale;}
     QSize renderSize() const {return m_renderSize;}
-    void setSamples(int samples) {m_wantedSamples=samples;}
     // 0: the light of a fast picture, 1: soft shadows, contact shading, beams cut by trees, 2: the same with more care.
     void setDetail(int detail) {m_wantedDetail=detail;}
     int detail() const {return m_detail;}
@@ -86,7 +88,7 @@ private:
     void findLights();
     bool compile(int detail,QString &error); // the programs that look different with more detail
     void renderBounce();
-    void resolve(int width,int height);
+    void resolve(bool hazy);
     Buffer upload(const Mesh &mesh);
     Buffer upload(const SkinMesh &mesh);
     void describe(const Mesh *);
@@ -101,6 +103,7 @@ private:
     void renderSkierShadows(const Scene &scene);
     void bodyForces(GLuint program,const Scene &scene); // air, bent joints and skis for the shaders of the jumper
     void drawWorld(const Scene &scene);
+    void drawParticles(const Scene &scene,int width,int height,bool glow);
     void updateUniforms(const Scene &scene,float aspect,double seconds);
     void updateParticles(const Scene &scene,double seconds);
     void updateTrails(const Scene &scene,double seconds);
@@ -117,6 +120,7 @@ private:
 #endif
     void use(GLuint program);
     void set(GLuint program,const char *name,const QVector4D &value);
+    void bind(int unit,GLuint texture,GLenum kind=GL_TEXTURE_2D);
     void screen();
 
     struct Uniforms; // mirrors the std140 block of common.glsl
@@ -144,16 +148,26 @@ private:
     QVector<Spectator> m_people,m_chosenPeople[4];int m_present=0;
     Buffer m_spectators[3],m_handFlags;
     QVector<QVector4D> m_teamColours;
-    float m_cheer=.12f,m_applause=0;double m_cheerClock=0;bool m_seated=false;
+    float m_cheer=.12f,m_applause=0;double m_cheerClock=0;float m_cheerStep=0;bool m_seated=false;
     void placeBeam(int gate);
     Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam;
     int m_beamGate=0;
     GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
-    GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_multisampleAway=0,m_resolved=0,m_resolvedColour=0;
+    // A small picture of the world: colours, facts about each point, way of the jumper, depth.
+    GLuint m_world=0,m_worldTextures[4]{};
+    Target m_small,m_distances[2],m_memory[2];int m_turn=0; // put together, the last two with distances, and what all so far have shown
+    enum Memory {Nothing,Colours,Everything} m_known=Nothing;
+    int m_shake=0;QVector2D m_shiftBefore;QMatrix4x4 m_steadyView,m_lensBefore;std::array<std::array<double,3>,3> m_axes{};QVector3D m_lastCamera;QVector<float> m_bonesBefore;
+    // The jumper alone: twice what has been seen so far, then the newest picture with its way and depth.
+    Target m_figure[3];GLuint m_figureExtra[2]{},m_skierSmall=0,m_join=0;QRect m_figureArea;int m_figureAge=0;
+    QRect figureArea(const Scene &scene) const;
+    QRectF share(const QRect &area) const;
+    void drawFigures(GLuint program,const Scene &scene,bool small);
+    void renderFigures(const Scene &scene,bool hazy);
     QSize m_size,m_renderSize;
     int m_detail=-1,m_wantedDetail=0,m_refusedDetail=-1,m_sizedDetail=-1;
     GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0,m_settle=0,m_cover=0,m_spread=0;
-    GLuint m_tracks=0,m_plainDepth=0,m_multisampleTextures[2]{}; // colour and depth that shaders can read
+    GLuint m_tracks=0,m_plainDepth=0,m_gather=0;
     Target m_bounce,m_near[3];                                   // distance, occlusion, occlusion without its pattern
     bool m_bounceReady=false;QVector4D m_sunAhead;
     Target m_haze,m_rawHaze,m_coarse,m_skierCover;
@@ -167,9 +181,7 @@ private:
     QVector<Target> m_bloom;
     static constexpr int readbacks=3; // two frames may be in flight
     GLuint m_readback[readbacks]{};QSize m_readbackSize[readbacks];int m_readbackIndex=0;
-    float m_scale=1,m_shutter=0;int m_samples=0,m_wantedSamples=4;bool m_distances=false;
-    using MultisampleTexture=void (QOPENGLF_APIENTRYP)(GLenum,GLsizei,GLenum,GLsizei,GLsizei,GLboolean);
-    MultisampleTexture m_multisampleTexture=nullptr;
+    float m_scale=1,m_picture=1,m_shutter=0,m_fineness=0,m_blurTime=0,m_between=0;
     GLuint m_timer[4]{};bool m_timerUsed[4]{};int m_timerIndex=0;double m_gpuMilliseconds=0;
 
     struct Flake {QVector3D position;float size;};
