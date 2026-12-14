@@ -2,7 +2,7 @@
   #error StageDir must point to the deployed Qt application.
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.3.0"
+  #define AppVersion "2.4.0"
 #endif
 #ifndef NumericVersion
   #define NumericVersion AppVersion
