@@ -28148,6 +28148,18 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Závisí na zemi, velikosti můstku a významu: na tréninky chodí méně lidí než na závod.</translation>
         </message>
         <message>
+            <source>Dźwięk</source>
+            <translation>Zvuk</translation>
+        </message>
+        <message>
+            <source>Głośność skoczka</source>
+            <translation>Hlasitost skokana</translation>
+        </message>
+        <message>
+            <source>wyciszony</source>
+            <translation>ztlumeno</translation>
+        </message>
+        <message>
             <source>Głośność kibiców</source>
             <translation>Hlasitost diváků</translation>
         </message>
@@ -28156,12 +28168,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>ztlumeno</translation>
         </message>
         <message>
-            <source>Nie znaleziono głośników ani słuchawek, więc kibiców nie słychać.</source>
-            <translation>Nebyly nalezeny reproduktory ani sluchátka, takže diváci nejsou slyšet.</translation>
+            <source>Nie znaleziono głośników ani słuchawek, więc nic nie słychać.</source>
+            <translation>Nebyly nalezeny reproduktory ani sluchátka, takže není nic slyšet.</translation>
         </message>
         <message>
-            <source>Najgłośniej jest, gdy skacze zawodnik gospodarzy. Klawisz M wycisza i przywraca dźwięk.</source>
-            <translation>Nejhlasitější je, když skáče závodník pořadatelů. Klávesa M zvuk ztlumí a vrátí.</translation>
+            <source>Odgłosy skoczka to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk.</source>
+            <translation>Zvuky skokana jsou šum lyží, vítr, doskok a brzdění. Klávesa M ztlumí a vrátí všechen zvuk.</translation>
         </message>
 </context>
 <context>

@@ -90,7 +90,7 @@ Pane {
                     reading: value===0 ? qsTr("wyciszeni") : ""
                     onCommitted: panel.scene.crowdVolume=value
                 }
-                Label { objectName: "jump3DSoundNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: panel.scene.soundMissing ? qsTr("Nie znaleziono głośników ani słuchawek, więc nic nie słychać.") : qsTr("Skoczek to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk."); color: Theme.muted; font.pointSize: Theme.caption }
+                Label { objectName: "jump3DSoundNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: panel.scene.soundMissing ? qsTr("Nie znaleziono głośników ani słuchawek, więc nic nie słychać.") : qsTr("Odgłosy skoczka to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk."); color: Theme.muted; font.pointSize: Theme.caption }
                 // Trial jumps belong to the playground outside competitions.
                 ColumnLayout {
                     visible: !panel.competition

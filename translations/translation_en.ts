@@ -28147,6 +28147,18 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Depends on the country, the size of the hill and the importance: fewer people come to trainings than to a competition.</translation>
         </message>
         <message>
+            <source>Dźwięk</source>
+            <translation>Sound</translation>
+        </message>
+        <message>
+            <source>Głośność skoczka</source>
+            <translation>Volume of the jumper</translation>
+        </message>
+        <message>
+            <source>wyciszony</source>
+            <translation>muted</translation>
+        </message>
+        <message>
             <source>Głośność kibiców</source>
             <translation>Volume of the spectators</translation>
         </message>
@@ -28155,12 +28167,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>muted</translation>
         </message>
         <message>
-            <source>Nie znaleziono głośników ani słuchawek, więc kibiców nie słychać.</source>
-            <translation>No speakers or headphones were found, so the spectators cannot be heard.</translation>
+            <source>Nie znaleziono głośników ani słuchawek, więc nic nie słychać.</source>
+            <translation>No speakers or headphones were found, so nothing can be heard.</translation>
         </message>
         <message>
-            <source>Najgłośniej jest, gdy skacze zawodnik gospodarzy. Klawisz M wycisza i przywraca dźwięk.</source>
-            <translation>It is loudest when an athlete of the hosts jumps. The M key mutes the sound and brings it back.</translation>
+            <source>Odgłosy skoczka to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk.</source>
+            <translation>The jumper is heard by the skis, the wind, the landing and the braking. The M key mutes all sound and brings it back.</translation>
         </message>
 </context>
 <context>
