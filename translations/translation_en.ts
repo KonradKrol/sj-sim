@@ -28151,6 +28151,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Sound</translation>
         </message>
         <message>
+            <source>Głośność pogody</source>
+            <translation>Volume of the weather</translation>
+        </message>
+        <message>
+            <source>wyciszona</source>
+            <translation>muted</translation>
+        </message>
+        <message>
             <source>Głośność skoczka</source>
             <translation>Volume of the jumper</translation>
         </message>
@@ -28171,8 +28179,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>No speakers or headphones were found, so nothing can be heard.</translation>
         </message>
         <message>
-            <source>Odgłosy skoczka to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk.</source>
-            <translation>The jumper is heard by the skis, the wind, the landing and the braking. The M key mutes all sound and brings it back.</translation>
+            <source>Skoczek to szum nart, lot, lądowanie i hamowanie. Pogoda to wiatr na skoczni, flagi, deszcz i śnieg. Klawisz M wycisza i przywraca cały dźwięk.</source>
+            <translation>The jumper is the sound of the skis, the flight, the landing and the braking. The weather is the wind on the hill, the flags, the rain and the snow. The M key mutes all sound and brings it back.</translation>
         </message>
 </context>
 <context>

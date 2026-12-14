@@ -1,6 +1,7 @@
 #pragma once
 #include "../../jump3d/Cameras.h"
 #include "../../jump3d/CrowdSound.h"
+#include "../../jump3d/WeatherSound.h"
 #include "../../jump3d/JumperSound.h"
 #include <QDate>
 #include <QElapsedTimer>
@@ -81,6 +82,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(int spectators READ spectators NOTIFY spectatorsChanged)
     Q_PROPERTY(int crowdVolume READ crowdVolume WRITE setCrowdVolume NOTIFY settingsChanged)
     Q_PROPERTY(int jumperVolume READ jumperVolume WRITE setJumperVolume NOTIFY settingsChanged)
+    Q_PROPERTY(int weatherVolume READ weatherVolume WRITE setWeatherVolume NOTIFY settingsChanged)
     Q_PROPERTY(bool soundMissing READ soundMissing NOTIFY spectatorsChanged)
     // Known before the jump: wind sections with the forecast, distances to lead and to advance.
     Q_PROPERTY(QVariantMap conditions READ conditions NOTIFY stateChanged)
@@ -172,12 +174,15 @@ public:
     int spectators() const {return m_spectators;} // on the stands in the picture
     int crowdVolume() const {return m_crowdVolume;} // 0..100
     int jumperVolume() const {return m_jumperVolume;} // 0..100: skis, wind and landing
+    int weatherVolume() const {return m_weatherVolume;} // 0..100: wind, flags, rain and snow
     void setCrowdVolume(int volume);
     void setJumperVolume(int volume);
+    void setWeatherVolume(int volume);
     Q_INVOKABLE void toggleSound(); // silence and back
     bool soundMissing() const {return m_soundMissing;}
     bool soundPlaying() const;
     Jump3D::CrowdMood crowdMood() const; // what the stands sound like now
+    Jump3D::WeatherMood weatherMood() const; // and the weather
     // Who stands on the stands: codes of the countries of the athletes, with repetitions, and
     // the country of the hill, whose people are always the most numerous.
     void setAudience(const QStringList &athletes,const QString &home);
@@ -256,7 +261,7 @@ private:
     QStringList m_nations; // in the order of the flags of the audience
     QString m_audienceKey,m_host,m_favourite; // ISO codes
     bool m_crowdByContest=true,m_soundMissing=false;
-    int m_chosenCrowd=60,m_spectators=0,m_crowdVolume=60,m_volumeBefore=60,m_jumperVolume=70,m_jumperBefore=70;
+    int m_chosenCrowd=60,m_spectators=0,m_crowdVolume=60,m_volumeBefore=60,m_jumperVolume=70,m_jumperBefore=70,m_weatherVolume=60,m_weatherBefore=60;
     Jump3D::Ear m_ear;std::shared_ptr<const Jump3D::JumpScore> m_score;std::shared_ptr<const Jump3D::JumpAnimation> m_scoreOf; // what is heard of this jump
     double m_importance=1;
     std::shared_ptr<const Jump3D::HillGeometry> m_crowdHill; // for which the usual number was chosen

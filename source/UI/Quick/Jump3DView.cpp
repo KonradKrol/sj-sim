@@ -199,6 +199,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     m_crowdByContest=settings.value("quickUi/jump3d/crowdByContest",true).toBool();m_chosenCrowd=qBound(0,settings.value("quickUi/jump3d/crowdSize",60).toInt(),100);
     m_crowdVolume=qBound(0,settings.value("quickUi/jump3d/crowdVolume",60).toInt(),100);if(m_crowdVolume>0)m_volumeBefore=m_crowdVolume;
     m_jumperVolume=qBound(0,settings.value("quickUi/jump3d/jumperVolume",70).toInt(),100);if(m_jumperVolume>0)m_jumperBefore=m_jumperVolume;
+    m_weatherVolume=qBound(0,settings.value("quickUi/jump3d/weatherVolume",60).toInt(),100);if(m_weatherVolume>0)m_weatherBefore=m_weatherVolume;
     m_playback.crowd=m_chosenCrowd;
     m_conditionsShown=settings.value("quickUi/jump3d/conditions",true).toBool();
     m_standingsShown=settings.value("quickUi/jump3d/standings",true).toBool();
@@ -537,11 +538,31 @@ void Jump3DView::setJumperVolume(int volume)
     m_jumperVolume=volume;if(volume>0)m_jumperBefore=volume;
     QSettings().setValue("quickUi/jump3d/jumperVolume",volume);emit settingsChanged();
 }
+void Jump3DView::setWeatherVolume(int volume)
+{
+    volume=qBound(0,volume,100);if(volume==m_weatherVolume)return;
+    m_weatherVolume=volume;if(volume>0)m_weatherBefore=volume;
+    QSettings().setValue("quickUi/jump3d/weatherVolume",volume);emit settingsChanged();
+}
 void Jump3DView::toggleSound()
 {
-    // Both come back as they were, also when one of them had been silent before.
-    if(const int crowd=m_crowdVolume,jumper=m_jumperVolume;crowd>0 || jumper>0){setCrowdVolume(0);setJumperVolume(0);m_volumeBefore=crowd;m_jumperBefore=jumper;}
-    else {setCrowdVolume(m_volumeBefore);setJumperVolume(m_jumperBefore);}
+    // All come back as they were, also when one of them had been silent before.
+    if(const int crowd=m_crowdVolume,jumper=m_jumperVolume,weather=m_weatherVolume;crowd>0 || jumper>0 || weather>0) {
+        setCrowdVolume(0);setJumperVolume(0);setWeatherVolume(0);m_volumeBefore=crowd;m_jumperBefore=jumper;m_weatherBefore=weather;
+    } else {setCrowdVolume(m_volumeBefore);setJumperVolume(m_jumperBefore);setWeatherVolume(m_weatherBefore);}
+}
+Jump3D::WeatherMood Jump3DView::weatherMood() const
+{
+    using E=Jump3D::Environment;Jump3D::WeatherMood mood;const auto &p=m_playback;const auto &e=p.environment;
+    mood.volume=float(m_weatherVolume)/100;mood.still=p.paused;mood.summer=e.plastic || (e.snow<.2f && e.season!=E::Winter);
+    mood.rain=e.weather==E::Rain?1.f:0.f;mood.snow=e.weather==E::HeavySnow?1.f:e.weather==E::LightSnow?.35f:0.f;mood.fog=e.weather==E::Fog?1.f:0.f;
+    mood.wind=1.2f; // a quiet day, when nothing is known
+    if(p.animation) { // the same wind that the jumper meets, along the whole hill
+        const double k=p.animation->script().k,t=p.waiting?std::fmod(clockMilliseconds()/1000.,3600.):std::max(0.,now());double sum=0;
+        for(double part:{.15,.5,.85}){const auto wind=p.animation->windAt(part*k,t);sum+=std::hypot(wind.head,wind.cross);}
+        mood.wind=float(sum/3);
+    }
+    return mood;
 }
 Jump3D::CrowdMood Jump3DView::crowdMood() const
 {
@@ -567,18 +588,18 @@ void Jump3DView::updateSound()
 {
     // Inside a widget the scene has a window of its own that is never shown: ask the real one.
     const QWindow *shown=window()?QQuickRenderControl::renderWindowFor(window()):nullptr;if(!shown)shown=window();
-    const bool heard=((m_crowdVolume>0 && m_playback.crowd>0) || m_jumperVolume>0) && m_ready && isVisible() && shown && shown->isVisible() && !(shown->windowStates()&Qt::WindowMinimized);
+    const bool heard=((m_crowdVolume>0 && m_playback.crowd>0) || m_jumperVolume>0 || m_weatherVolume>0) && m_ready && isVisible() && shown && shown->isVisible() && !(shown->windowStates()&Qt::WindowMinimized);
     if(!heard) {
         if(!m_sound)return;
         // Fades out before the sound card is released.
         if(!m_silent.isValid())m_silent.start();
-        if(m_silent.elapsed()<450){auto mood=crowdMood();mood.volume=0;m_sound->mixer().set(mood);m_sound->jumper().play(m_score,now(),false,m_ear,0);return;}
+        if(m_silent.elapsed()<450){auto mood=crowdMood();mood.volume=0;m_sound->mixer().set(mood);m_sound->jumper().play(m_score,now(),false,m_ear,0);auto weather=weatherMood();weather.volume=0;m_sound->weather().set(weather);return;}
         m_sound.reset();m_silent.invalidate();return;
     }
     m_silent.invalidate();
     if(!m_sound){m_sound=std::make_unique<Jump3DSound>();m_sound->open();}
     if(m_sound->failed()!=m_soundMissing){m_soundMissing=m_sound->failed();emit spectatorsChanged();}
-    m_sound->mixer().set(crowdMood());
+    m_sound->mixer().set(crowdMood());m_sound->weather().set(weatherMood());
     const auto jump=m_playback.celebration?nullptr:m_playback.animation;
     if(jump!=m_scoreOf){m_scoreOf=jump;m_score=jump?Jump3D::JumpScore::of(*jump,m_playback.environment.plastic):nullptr;}
     m_sound->jumper().play(m_score,m_playback.waiting?0:now(),jump && m_playback.running && !m_playback.paused && !m_playback.waiting,m_ear,float(m_jumperVolume)/100);

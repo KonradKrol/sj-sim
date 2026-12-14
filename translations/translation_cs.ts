@@ -28152,6 +28152,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Zvuk</translation>
         </message>
         <message>
+            <source>Głośność pogody</source>
+            <translation>Hlasitost počasí</translation>
+        </message>
+        <message>
+            <source>wyciszona</source>
+            <translation>ztlumeno</translation>
+        </message>
+        <message>
             <source>Głośność skoczka</source>
             <translation>Hlasitost skokana</translation>
         </message>
@@ -28172,8 +28180,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nebyly nalezeny reproduktory ani sluchátka, takže není nic slyšet.</translation>
         </message>
         <message>
-            <source>Odgłosy skoczka to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk.</source>
-            <translation>Zvuky skokana jsou šum lyží, vítr, doskok a brzdění. Klávesa M ztlumí a vrátí všechen zvuk.</translation>
+            <source>Skoczek to szum nart, lot, lądowanie i hamowanie. Pogoda to wiatr na skoczni, flagi, deszcz i śnieg. Klawisz M wycisza i przywraca cały dźwięk.</source>
+            <translation>Skokan je šum lyží, let, doskok a brzdění. Počasí je vítr na můstku, vlajky, déšť a sníh. Klávesa M ztlumí a vrátí všechen zvuk.</translation>
         </message>
 </context>
 <context>

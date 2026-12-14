@@ -90,7 +90,13 @@ Pane {
                     reading: value===0 ? qsTr("wyciszeni") : ""
                     onCommitted: panel.scene.crowdVolume=value
                 }
-                Label { objectName: "jump3DSoundNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: panel.scene.soundMissing ? qsTr("Nie znaleziono głośników ani słuchawek, więc nic nie słychać.") : qsTr("Odgłosy skoczka to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk."); color: Theme.muted; font.pointSize: Theme.caption }
+                Jump3DSlider {
+                    controlName: "jump3DWeatherVolume"; Layout.fillWidth: true
+                    caption: qsTr("Głośność pogody"); unit: "%"; step: 5; value: panel.scene.weatherVolume
+                    reading: value===0 ? qsTr("wyciszona") : ""
+                    onCommitted: panel.scene.weatherVolume=value
+                }
+                Label { objectName: "jump3DSoundNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: panel.scene.soundMissing ? qsTr("Nie znaleziono głośników ani słuchawek, więc nic nie słychać.") : qsTr("Skoczek to szum nart, lot, lądowanie i hamowanie. Pogoda to wiatr na skoczni, flagi, deszcz i śnieg. Klawisz M wycisza i przywraca cały dźwięk."); color: Theme.muted; font.pointSize: Theme.caption }
                 // Trial jumps belong to the playground outside competitions.
                 ColumnLayout {
                     visible: !panel.competition

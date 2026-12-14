@@ -1,5 +1,6 @@
 #pragma once
 #include "JumpAnimation.h"
+#include "SoundParts.h"
 #include <QMutex>
 #include <QPair>
 #include <QVector>
@@ -34,19 +35,12 @@ struct Ear {
 // they are heard. Like CrowdMixer it never waits or allocates when it is asked for sound.
 class JumperSound {
 public:
-    static constexpr int rate=48000;
+    static constexpr int rate=SoundParts::rate;
     // second: of the jump, now. moving: false when the picture stands still or nobody jumps.
     void play(const std::shared_ptr<const JumpScore> &score,double second,bool moving,const Ear &ear,float volume);
     void add(float *stereo,int frames); // to what is there already; the sum stays within -1..1
 private:
-    struct Filter {                  // state variable filter, stable while it is being tuned
-        float g=0,k=1,h=0,a=0,b=0;
-        void tune(float frequency,float q);
-        float band(float x) {const float high=(x-(k+g)*a-b)*h,v=g*high;const float m=v+a;a=m+v;const float w=g*m,l=w+b;b=l+w;return m*k;}
-        float low(float x) {const float before=b;band(x);return .5f*(b+before);}
-    };
-    struct Ring {float a=0,b=0,c=0,d=0,e=0;void tune(float frequency,float seconds);float run(float x) {const float y=x*e+c*a-d*b;b=a;a=y;return y;}}; // rings like a struck ski
-    struct Drift {float from=0,to=0,at=1;float next(float step,float target) {at+=step;if(at>=1){from=to;to=target;at=0;}return from+(to-from)*at*at*(3-2*at);}}; // wanders smoothly
+    using Filter=SoundParts::Filter;using Ring=SoundParts::Ring;using Drift=SoundParts::Drift;
     struct Blow {double age=1e9;float strength=0,tone=1;};
     float noise() {m_state^=m_state<<13;m_state^=m_state>>17;m_state^=m_state<<5;return float(qint32(m_state))*4.6566e-10f;}
     void act(int frames);

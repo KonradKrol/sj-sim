@@ -5,9 +5,8 @@
 namespace Jump3D {
 namespace {
 constexpr int block=64;              // frames between two decisions
-constexpr float tau=6.2831853f;
+using SoundParts::tau;using SoundParts::ease;
 constexpr double early=.030;         // the sound card needs longer than the screen
-float ease(float a,float b,float x) {x=std::clamp((x-a)/(b-a),0.f,1.f);return x*x*(3-2*x);}
 float fall(double age,double seconds) {return age>seconds*9?0.f:float(std::exp(-age/seconds));}
 }
 
@@ -29,8 +28,6 @@ std::shared_ptr<const JumpScore> JumpScore::of(const JumpAnimation &animation,bo
     return score;
 }
 
-void JumperSound::Filter::tune(float frequency,float q) {g=std::tan(3.14159265f*std::clamp(frequency,20.f,20000.f)/rate);k=1/q;h=1/(1+g*(g+k));}
-void JumperSound::Ring::tune(float frequency,float seconds) {const float r=std::exp(-1.f/(seconds*rate));c=2*r*std::cos(tau*frequency/rate);d=r*r;e=std::sin(tau*frequency/rate);}
 
 void JumperSound::play(const std::shared_ptr<const JumpScore> &score,double second,bool moving,const Ear &ear,float volume)
 {

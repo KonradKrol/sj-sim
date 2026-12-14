@@ -441,6 +441,21 @@ static void jump3DCrowdRegressions() {
         check(level(listen(a,.7f,false,a.takeoff()-.2),a.takeoff()+.5,a.duration())<.004,"a paused jump is silent");
         const auto fall=jump(6,Jump3D::Landing::Fall);const auto tumbling=listen(fall,.7f);check(level(tumbling,fall.landing(),fall.landing()+.25)>.05 && level(tumbling,fall.landing()+.5,fall.landing()+3)>.015,"a fall can be heard until the body stops");
     }
+    // The weather: silent when muted, louder with the wind, rain brighter than wind, quiet in a pause, never the same second twice.
+    {
+        struct Heard {double loud=0,bright=0,peak=0,change=0;};
+        const auto listen=[&](Jump3D::WeatherMood mood){
+            Jump3D::WeatherSound sound;sound.set(mood);QVector<float> all(2*48000*14);all.fill(0);for(int i=0;i<all.size()/2;i+=480)sound.add(all.data()+2*i,480);
+            Heard heard;double sum=0,steps=0,least=1e9,most=0;
+            for(int s=2;s<14;++s){double part=0;for(int i=2*48000*s;i<2*48000*(s+1);++i){const double x=all[i],d=x-all[i-2];part+=x*x;steps+=d*d;heard.peak=std::max(heard.peak,std::abs(x));}sum+=part;least=std::min(least,part);most=std::max(most,part);}
+            heard.loud=std::sqrt(sum/(2*48000*12));heard.bright=sum>0?std::sqrt(steps/sum):0;heard.change=least>0?most/least:0;return heard;
+        };
+        Jump3D::WeatherMood mood;mood.volume=.6f;mood.wind=1.5f;const auto light=listen(mood);mood.wind=4;const auto fresh=listen(mood);mood.wind=9;const auto storm=listen(mood);
+        mood.still=true;const auto still=listen(mood);mood.still=false;mood.wind=1.5f;mood.rain=1;const auto rain=listen(mood);mood.rain=0;mood.snow=1;const auto snow=listen(mood);mood.snow=0;mood.volume=0;const auto muted=listen(mood);mood.volume=1;mood.wind=14;mood.rain=1;const auto worst=listen(mood);
+        check(muted.loud<1e-7 && light.loud>.002 && fresh.loud>1.8*light.loud && storm.loud>1.8*fresh.loud && still.loud<.5*storm.loud,QString("loudness of the wind: muted %1 light %2 fresh %3 storm %4 paused %5").arg(muted.loud).arg(light.loud).arg(fresh.loud).arg(storm.loud).arg(still.loud));
+        check(rain.loud>1.8*light.loud && rain.bright>2*light.bright && snow.loud<rain.loud && snow.loud>light.loud,QString("rain %1 (%2) and snow %3 beside the wind %4 (%5)").arg(rain.loud).arg(rain.bright).arg(snow.loud).arg(light.loud).arg(light.bright));
+        check(storm.change>1.5 && worst.peak<.6,QString("gusts change the loudness %1 times, the worst weather reaches %2").arg(storm.change).arg(worst.peak));
+    }
     check(Jump3D::Ceremony::bangs(0,15)>15 && Jump3D::Ceremony::bangs(5,5)==0 && Jump3D::Ceremony::bangs(0,20)==Jump3D::Ceremony::bangs(0,8)+Jump3D::Ceremony::bangs(8,20),"fireworks are heard once");
     qInfo()<<"PASS: audience on the stands of the 3D view";
 }
@@ -526,9 +541,9 @@ static void jump3DTrialRegressions() {
     check(view.crowdByContest() && view.crowd()>0,"the usual number of spectators");const int usualCrowd=view.crowd();view.setImportance(.36);check(view.crowd()<usualCrowd,"fewer people at a training");view.setImportance(1);
     view.setCrowd(95);{Jump3DView later;check(!view.crowdByContest() && later.crowd()==95 && !later.crowdByContest(),"the choice about spectators survives a restart");}
     view.setImportance(.36);check(view.crowd()==95,"an own number is kept");view.setImportance(1);view.setCrowdByContest(true);check(view.crowd()==usualCrowd,"back to the usual number");
-    const int loudness=view.crowdVolume(),jumper=view.jumperVolume();check(jumper>0,"the jumper can be heard");view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0 && later.jumperVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness && view.jumperVolume()==jumper,"the sound comes back");
+    const int loudness=view.crowdVolume(),jumper=view.jumperVolume(),sky=view.weatherVolume();check(jumper>0 && sky>0,"the jumper and the weather can be heard");view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==0 && view.weatherVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0 && later.jumperVolume()==0 && later.weatherVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness && view.jumperVolume()==jumper && view.weatherVolume()==sky,"the sound comes back");
     view.setCrowdVolume(0);view.toggleSound();view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==jumper,"stands that were silent stay silent");view.setCrowdVolume(loudness);
-    {const auto mood=view.crowdMood();check(mood.cheer>0 && mood.volume>0,"the mood of the stands");}
+    {const auto mood=view.crowdMood();check(mood.cheer>0 && mood.volume>0,"the mood of the stands");const auto weather=view.weatherMood();check(weather.volume>0 && weather.wind>=0 && weather.wind<25,"the mood of the weather");}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";
 }
@@ -574,7 +589,7 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     // The athlete waits on the beam; nothing is decided before the jump is called.
     check(waitFor([&]{return view() && view()->waiting();},8000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
     check(waitFor([&]{return view()->soundPlaying();},4000),"the crowd is heard in the window of the competition");
-    {const int loudness=view()->crowdVolume(),jumper=view()->jumperVolume();view()->setCrowdVolume(0);view()->setJumperVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);view()->setJumperVolume(jumper);check(waitFor([&]{return view()->soundPlaying();},4000),"the sound comes back");}
+    {const int loudness=view()->crowdVolume(),jumper=view()->jumperVolume();const int weather=view()->weatherVolume();view()->setCrowdVolume(0);view()->setJumperVolume(0);view()->setWeatherVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);view()->setJumperVolume(jumper);view()->setWeatherVolume(weather);check(waitFor([&]{return view()->soundPlaying();},4000),"the sound comes back");}
     check(view()->environment()["dated"].toBool()==info.getScheduledDate().isValid(),"the season can follow the date of the competition");
     check(!item(content,"jump3DTrialJump") || !item(content,"jump3DTrialJump")->isVisible(),"a competition offers no trial jumps");
     const int gate=window.findChild<QSpinBox *>("spinBox_actualGate")->value();QMetaObject::invokeMethod(item(content,"jump3DGateUp"),"clicked");

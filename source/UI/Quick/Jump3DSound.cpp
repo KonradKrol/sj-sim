@@ -13,7 +13,7 @@ void Jump3DSound::open()
     m_worker=std::thread([this,silent]{
         QString error;
         if(!m_loaded){m_loaded=m_mixer.load(error);if(!m_loaded){qWarning().noquote()<<"3D sound:"<<error;m_state=Failed;return;}}
-        m_state=silent || m_device.start(Jump3D::CrowdMixer::rate,[this](float *stereo,int frames){m_mixer.render(stereo,frames);m_jumper.add(stereo,frames);})?Playing:Failed;
+        m_state=silent || m_device.start(Jump3D::CrowdMixer::rate,[this](float *stereo,int frames){m_mixer.render(stereo,frames);m_weather.add(stereo,frames);m_jumper.add(stereo,frames);})?Playing:Failed;
     });
 }
 
