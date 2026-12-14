@@ -20,7 +20,7 @@ float trackDepth(vec3 p,out float tilt) {
 }
 
 // Summer mats: overlapping rows of green plastic strands, combed down the hill and kept wet.
-vec3 matting(float d,float z,float near_,out float tilt) {
+vec3 matting(float d,float z,float half_,float near_,out float tilt) {
     float row=d/.28,id=floor(row),f=fract(row);
     float piece=hash(vec2(id,floor(z+hash(vec2(id,3.7))*2.)));
     float strands=texture(noiseMap,vec2(z*9.,d*.50+id*.37)).r,thin=texture(noiseMap,vec2(z*31.,d*1.3+id*.71)).r;
@@ -30,8 +30,11 @@ vec3 matting(float d,float z,float near_,out float tilt) {
     float worn=texture(noiseMap,vec2(d*.021,z*.13)).r;
     vec3 colour=mix(vec3(.013,.062,.046),vec3(.034,.112,.078),worn*.7+.3*piece);
     colour*=depth*(.55+.55*strands+.45*mix(.5,thin,near_));
-    // A white row every few metres helps the jumpers to judge their height.
-    float white=step(mod(id,18.),.5)*mix(.55,1.,near_);
+    // Short white rows in the middle, five metres apart, help the jumpers to judge their height.
+    // They begin some way above the construction point and end just behind the hill size.
+    float five=floor(d/5.+.5)*5.,marked=step(marks.x*.625,five)*step(five,marks.y+5.5)*step(abs(floor(five/.28)-id),.5);
+    float side=max(fwidth(z),.02),ragged=half_*.335+(piece-.5)*.10;
+    float white=marked*clamp((ragged-abs(z))/side+.5,0.,1.)*mix(.75,1.,near_);
     return mix(colour,vec3(.50,.56,.53)*depth*(.7+.5*strands),white*.80);
 }
 void main() {
@@ -42,7 +45,7 @@ void main() {
     vec4 wide=texture(noiseMap,vPosition.xz*.031),fine=texture(noiseMap,vPosition.xz*.37+wide.rg*.04);
     // Where snow lies: everywhere on a hill in snow, beside it as much as chosen.
     float beside=abs(vPosition.z)-halfWidthAt(vPosition.x),mats=0.,snowy=1.;
-    if(prepared){snowy=1.-nature.y;mats=nature.y*(1.-smoothstep(hillEnds.x+1.,hillEnds.x+1.6,vPosition.x));}
+    if(prepared){snowy=1.-nature.y;mats=nature.y*(1.-smoothstep(matsEnd()-.2,matsEnd()+.2,vPosition.x));}
     else {
         snowy=nature.x>.9999?1.:nature.x<.0001?0.:snowLies(smoothstep(.24,.76,wide.r*.50+fine.r*.18+texture(noiseMap,vPosition.xz*.0087).r*.32));
         snowy=max(snowy,(1.-nature.y)*(1.-smoothstep(1.2,4.2,beside+(wide.r-.5)*5.))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
@@ -106,7 +109,7 @@ void main() {
         slope+=(vec2(texture(noiseMap,vPosition.xz*1.7).gb)-.5)*.55*(1.-snowy)*(1.-mats);
         if(mats>0.) {
             float tilt;float near_=1.-smoothstep(.07,.30,fwidth(vUv.x));
-            bare=mix(bare,matting(vUv.x,vUv.y,near_,tilt),mats);slope.x+=tilt*mats;
+            bare=mix(bare,matting(vUv.x,vUv.y,halfWidthAt(vPosition.x),near_,tilt),mats);slope.x+=tilt*mats;
             slope.y+=(texture(noiseMap,vec2(vUv.y*9.,vUv.x*.5)).g-.5)*.5*near_*mats;
         }
         bare*=1.-.30*nature.w*(1.-mats);
@@ -129,8 +132,10 @@ void main() {
         albedo=mix(albedo,vec3(.030,.075,.045),twig*.85);
         // The construction point and the hill size: red lines across the whole landing area.
         // On the mats only their ends are painted, beside the jumpers' way.
-        albedo=mix(albedo,red,max(line(d,marks.x,.42),line(d,marks.y,.42))*inside*.95);
-        if(hillEnds.w>0.)albedo=mix(albedo,mix(vec3(.036,.041,.056),vec3(.80),nature.y),line(d,hillEnds.w,.40)*inside*.95); // distance needed to advance
+        float across=inside*mix(1.,smoothstep(half_*.66,half_*.67,edge),nature.y);
+        albedo=mix(albedo,red,max(line(d,marks.x,.42),line(d,marks.y,.42))*across*.95);
+        albedo=mix(albedo,vec3(.72,.76,.74),line(vPosition.x,fallLine(),.34)*inside*mats*.9);
+        if(hillEnds.w>0.)albedo=mix(albedo,mix(vec3(.036,.041,.056),vec3(.86,.43,.03),nature.y),line(d,hillEnds.w,.40)*inside*.95); // distance needed to advance
         if(marks.w>0.) { // projected line: distance needed for the lead
             float beat=line(d,marks.w,.30)*inside,halo=exp(-pow((d-marks.w)/.65,2.))*inside;
             albedo=mix(albedo,vec3(.04,.62,.16),beat);glow+=vec3(.10,1.,.28)*(beat*.75+halo*.10)*mix(1.25,1.,sunColour.w);

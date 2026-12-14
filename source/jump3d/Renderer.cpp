@@ -747,7 +747,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
     if(frame.spray>.02f && frame.phase==Phase::Landed && dt>0) {
         const float turn=frame.pose.heading/57.3f,amount=frame.spray*float(std::min(1.,frame.speed/8.));
         // Snow, or only water shaken off the wet mats.
-        const int count=std::min(90,int(amount*(40+std::abs(std::sin(turn))*70)*dt*60*(m_environment.plastic?frame.position.x()<m_geometry.xU()?.30f:.04f:1.f)));
+        const int count=std::min(90,int(amount*(40+std::abs(std::sin(turn))*70)*dt*60*(m_environment.plastic?frame.position.x()<m_geometry.xU()+14?.30f:.04f:1.f)));
         for(int i=0;i<count && m_spray.size()<sprayLimit;++i) {
             const auto &ski=scene.skier.bones[random()<.5f?Bone::SkiL:Bone::SkiR];
             const QVector3D at=ski.map(QVector3D(-1.f+2.2f*random()*(.45f+.55f*std::abs(std::sin(turn))),.01f,.05f*(random()*2-1)));
