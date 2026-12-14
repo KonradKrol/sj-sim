@@ -507,6 +507,16 @@ void CompetitionManagerWindow::updateToAdvanceDistanceLabel()
     else ui->label_toAdvancementDistance->setText(QString::number(manager->getToAdvanceLineDistance(), 'f', 1) + " m");
 }
 
+void CompetitionManagerWindow::refreshNextAthlete()
+{
+    manager->updateLastQualifiedResult();
+    manager->updateLeaderResult();
+    manager->updateLast10Judges();
+    updateToBeatDistanceLabel();
+    updateToAdvanceDistanceLabel();
+    updatePointsToTheLeaderLabel();
+}
+
 void CompetitionManagerWindow::updatePointsToTheLeaderLabel()
 {
     manager->updateActualCompetitorPointsToTheLeader();
@@ -665,6 +675,8 @@ void CompetitionManagerWindow::setupGoToNextButtonForNextGroup()
             tmManager->setupNextGroup();
             currentInputJumpManipulator = JumpManipulator();
             updateManipulationIndicator(false);
+            if(jump3DOpen)applyAutomaticGate(this);
+            refreshNextAthlete();
             enableCompetitionManagementButtons();
             ui->pushButton_goToNext->hide();
             focusCurrentJumper();
@@ -849,6 +861,7 @@ void CompetitionManagerWindow::setupGoToNextButtonForNextRound()
             teamResultsTreeModel->setTeams(&dynamic_cast<TeamCompetitionManager *>(manager)->getRoundsTeamsReference()[0]);
         currentInputJumpManipulator = JumpManipulator();
         updateManipulationIndicator(false);
+        refreshNextAthlete();
         enableCompetitionManagementButtons();
         ui->pushButton_goToNext->hide();
         focusCurrentJumper();
@@ -2129,7 +2142,6 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     const bool in3D=jump3DOpen && !skipRequested;
     const bool progressive=GlobalAppSettings::get()->getLiveCompetition() || in3D;
     jump3DCue=0;
-    const double toBeat=jump3DLine(manager->getToBeatLineDistance()),toAdvance=jump3DLine(manager->getToAdvanceLineDistance());
     const int startNumber=actualStartNumber();
     lastJumper=manager->getActualJumper();
     if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
@@ -2155,6 +2167,8 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     TeamCompetitionManager * tmManager = dynamic_cast<TeamCompetitionManager *>(manager);
     const bool skip=skipRequested;skipRequested=false;
     JumpData jump=simulateCurrentJump(skip);
+    // The automatic gate may have moved just now, so the lines of this jump are read only here.
+    const double toBeat=jump3DLine(manager->getToBeatLineDistance()),toAdvance=jump3DLine(manager->getToAdvanceLineDistance());
         notifyTeamDisqualification(jump);
     jump.setCompetition(manager->getCompetitionInfo());
     if(type == CompetitionRules::Individual){
@@ -2277,6 +2291,7 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     updateToBeatDistanceLabel();
     updateToAdvanceDistanceLabel();
     updatePointsToTheLeaderLabel();
+    if(jump3DOpen)applyAutomaticGate(this); // the next athlete is shown on the gate of the jump
 
     if(isVisible())checkRecords(jump);
     emit ui->comboBox_virtualClassification->currentIndexChanged(ui->comboBox_virtualClassification->currentIndex());
@@ -2354,6 +2369,7 @@ void CompetitionManagerWindow::on_pushButton_generateNewWinds_clicked()
         updateToAdvanceDistanceLabel();
     }
     updateAvgWindLabel();
+    if(jump3DOpen)applyAutomaticGate(this);
 }
 
 
