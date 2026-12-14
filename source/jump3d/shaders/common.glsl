@@ -31,8 +31,12 @@ layout(std140) uniform Frame {
     vec4 nature;            // snow around the hill 0..1, summer mats 0/1, season 0..3 from winter, wetness
     vec4 air;               // density of the air nearby, further away
     vec4 lightsAt[8];       // lamps reaching each of 32 sections along the hill, one bit each
+    vec4 bounceArea;        // picture of the light thrown back by the ground: first x, 1/length, 1/width, texels in a metre
+    vec4 frustum;             // half of the picture one metre away, nearest and furthest distance
+    vec4 skierRange[4];     // shadows of the jumper: nearest, furthest, size of the lamp (0: sun), 1/width
 };
 uniform sampler2D noiseMap;
+uniform sampler2D bounceMap; // a: height of the ground
 #define time camera.w
 // Distance in one byte for the haze: every step is two percent of it.
 float farness(float metres) {return log2(max(metres,1.))/8.1;}

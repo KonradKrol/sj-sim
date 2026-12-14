@@ -15,7 +15,7 @@ const QVector<Scenery> &Scenery::all()
         dusk.zenith={.030f,.068f,.190f};dusk.horizon={.20f,.25f,.44f};dusk.glow={.95f,.36f,.20f};
         dusk.ambientAbove={.105f,.155f,.290f};dusk.ambientBelow={.090f,.110f,.180f};dusk.exposure=.96f;
         result.append(dusk);
-        Scenery gold;gold.id="golden";gold.sunDirection=QVector3D(.80f,.245f,.50f).normalized();gold.sunColour={1.75f,1.06f,.56f};gold.sunShadows=true;
+        Scenery gold;gold.id="golden";gold.sunDirection=QVector3D(.80f,.245f,.50f).normalized();gold.sunColour={1.72f,1.12f,.68f};gold.sunShadows=true;
         gold.floodlights=.03f;gold.clouds=.62f;gold.gradient=.40f;gold.hillGlow=.02f;gold.haze=.05f;
         gold.zenith={.085f,.175f,.400f};gold.horizon={.52f,.47f,.49f};gold.glow={.95f,.50f,.18f};
         gold.ambientAbove={.200f,.285f,.470f};gold.ambientBelow={.250f,.235f,.270f};gold.exposure=.84f;

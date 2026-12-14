@@ -2,9 +2,20 @@ uniform sampler2DArrayShadow lightShadow;
 uniform sampler2DArrayShadow skierShadow;
 uniform sampler2DShadow sunShadow;
 
+#if DETAIL>0&&!defined(VERTEX)
+#define SOFT
+// The same shadow maps without the comparison: how far away the thing in front of the lamp is.
+uniform sampler2DArray lightDepth;
+uniform sampler2DArray skierDepth;
+uniform sampler2D sunDepth;
+// Points spread evenly over a circle, turned differently in every pixel.
+float speckle() {return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}
+vec2 disc(int i,int count,float turn) {float r=sqrt((float(i)+.5)/float(count)),a=float(i)*2.39996+turn*6.28319;return r*vec2(cos(a),sin(a));}
+#endif
+float fogAmount(float distance) {return 1.-exp(-distance*air.x-max(0.,distance-170.)*air.y);}
 vec3 fogged(vec3 colour,vec3 position) {
     vec3 ray=position-camera.xyz;float distance=length(ray);
-    float amount=1.-exp(-distance*air.x-max(0.,distance-170.)*air.y);
+    float amount=fogAmount(distance);
     return mix(colour,skyColour(normalize(vec3(ray.x,abs(ray.y)*.35+distance*.02,ray.z)))*mix(.92,1.15,sunColour.w),amount);
 }
 float hardwareTap(sampler2DArrayShadow map,vec3 uv,float layer,vec2 offset) {return texture(map,vec4(uv.xy+offset,layer,uv.z));}
@@ -14,6 +25,18 @@ float staticShadow(int i,vec3 position,vec3 normal) {
     vec3 uv=p.xyz/p.w*.5+.5;
     if(any(lessThan(uv.xy,vec2(.002)))||any(greaterThan(uv.xy,vec2(.998))))return 1.;
     uv.z-=.00022;
+#if DETAIL>1&&defined(SOFT)
+    // The further the pole or the tree is from the snow, the softer its shadow.
+    float turn=speckle(),range=lightPosition[i].w,here=2.*range/(range-uv.z*(range-2.)),sum=0.,before=0.,found=0.;
+    for(int n=0;n<6;++n){float d=texture(lightDepth,vec3(uv.xy+disc(n,6,turn)*.0075,float(i))).r;if(d<uv.z){before+=2.*range/(range-d*(range-2.));found+=1.;}}
+    if(found<.5)return 1.;
+    float soft=clamp(1.5*(here*found/before-1.)/(1.4*here),.0011,.0075);
+    for(int n=0;n<12;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,12,turn)*soft);
+    return sum/12.;
+#elif defined(SOFT)
+    float turn=speckle(),sum=0.;for(int n=0;n<7;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,7,turn)*.0021);
+    return sum/7.;
+#endif
     const float t=1.1/1024.;
     return .25*(hardwareTap(lightShadow,uv,float(i),vec2(-t,-t*.4))+hardwareTap(lightShadow,uv,float(i),vec2(t*.4,-t))+hardwareTap(lightShadow,uv,float(i),vec2(t,t*.4))+hardwareTap(lightShadow,uv,float(i),vec2(-t*.4,t)));
 }
@@ -23,7 +46,19 @@ float skierShadowAt(int slot,vec3 position,vec3 normal,float bias) {
     vec3 uv=p.xyz/p.w*.5+.5;
     if(any(lessThan(uv.xy,vec2(.004)))||any(greaterThan(uv.xy,vec2(.996)))||uv.z>1.)return 1.;
     uv.z-=.0006;
-    float sum=0.;const float t=1.25/768.;
+    float sum=0.;
+#ifdef SOFT
+    // Sharp at the skis, soft under an athlete high above the snow.
+    const int looks=DETAIL>1?12:8,taps=DETAIL>1?24:14;vec4 range=skierRange[slot];float turn=speckle(),before=0.,found=0.;
+    bool sun=range.z<=0.;float here=sun?mix(range.x,range.y,uv.z):range.x*range.y/(range.y-uv.z*(range.y-range.x));
+    for(int n=0;n<looks;++n){float d=texture(skierDepth,vec3(uv.xy+disc(n,looks,turn)*.055,float(slot))).r;if(d<uv.z){before+=sun?mix(range.x,range.y,d):range.x*range.y/(range.y-d*(range.y-range.x));found+=1.;}}
+    if(found<.5)return 1.;
+    before/=found;float wide=(sun?(here-before)*.016:range.z*(here-before)/before)*range.w;
+    wide=clamp(wide,.0019,.055);
+    for(int n=0;n<taps;++n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
+    return sum/float(taps);
+#endif
+    const float t=1.25/768.;
     for(int y=-1;y<=1;++y)for(int x=-1;x<=1;++x)sum+=hardwareTap(skierShadow,uv,float(slot),vec2(float(x),float(y))*t);
     return sum/9.;
 }
@@ -43,7 +78,16 @@ float ggx(float nh,float rough) {float a=rough*rough,a2=a*a,d=nh*nh*(a2-1.)+1.;r
 float sunVisible(vec3 position,vec3 normal) {
     vec4 p=sunMatrix*vec4(position+normal*.16,1.);vec3 uv=p.xyz*.5+.5;
     if(any(lessThan(uv.xy,vec2(.002)))||any(greaterThan(uv.xy,vec2(.998)))||uv.z>1.)return 1.;
-    uv.z-=.0007;float sum=0.;const float t=1.15/4096.;
+    uv.z-=.0007;float sum=0.;
+#ifdef SOFT
+    const int looks=DETAIL>1?10:6,taps=DETAIL>1?18:10;float turn=speckle(),before=0.,found=0.;
+    for(int n=0;n<looks;++n){float d=texture(sunDepth,uv.xy+disc(n,looks,turn)*.0021).r;if(d<uv.z-.0004){before+=d;found+=1.;}}
+    if(found<.5)return 1.;
+    float metre=length(vec3(sunMatrix[0][0],sunMatrix[1][0],sunMatrix[2][0]))*.5,wide=clamp((uv.z-before/found)*680.*.0055*metre+.00010,.00022,.0021);
+    for(int n=0;n<taps;++n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
+    return sum/float(taps);
+#endif
+    const float t=1.15/4096.;
     for(int y=-1;y<=1;++y)for(int x=-1;x<=1;++x)sum+=texture(sunShadow,vec3(uv.xy+vec2(float(x)+.3*float(y),float(y)-.3*float(x))*t,uv.z));
     return sum/9.;
 }
@@ -54,18 +98,26 @@ float bodyShadow(int light,vec3 position,vec3 normal,float bias) {
     for(int s=0;s<4;++s)if(casting[s]==light)return skierShadowAt(s,position,normal,bias);
     return 1.;
 }
-struct Light {vec3 diffuse,specular;};
-// wrap softens the terminator, shine scales the highlight.
-Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,float wrap,bool receiveStatic,float skierBias) {
-    Light sum=Light(vec3(0.),vec3(0.));
+struct Light {vec3 diffuse,specular,sun,glint;};
+// Crystals of the snow: facets that flash when they mirror a lamp into the camera.
+#ifdef SNOW
+vec3 facet,finer;float facetShare=0.,finerShare=0.;
+float flashes(vec3 h) {return facetShare*smoothstep(.9965,.9998,dot(facet,h))+finerShare*smoothstep(.9970,.9998,dot(finer,h));}
+#endif
+// wrap softens the terminator, in snow blue light gets further than red.
+Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,vec3 wrap,bool receiveStatic,float skierBias) {
+    Light sum=Light(vec3(0.),vec3(0.),vec3(0.),vec3(0.));
     bool close=distance(position,skier.xyz)<skier.w;
     float nv=max(dot(normal,view),.05);
     if(sunDirection.w>.5) {
-        vec3 l=sunDirection.xyz;float facing=(dot(normal,l)+wrap)/(1.+wrap);
-        if(facing>0.) {
+        vec3 l=sunDirection.xyz,facing=max((dot(normal,l)+wrap)/(1.+wrap),0.);
+        if(facing.b>0.) {
             vec3 arriving=sunColour.rgb*(close?bodyShadow(MAX_LIGHTS,position,normal,skierBias):1.)*sunVisible(position,normal);
             vec3 h=normalize(l+view);float nl=max(dot(normal,l),0.);
-            sum.diffuse+=arriving*facing;
+            sum.diffuse+=arriving*facing;sum.sun=sum.diffuse;
+#ifdef SNOW
+            sum.glint+=arriving*flashes(h);
+#endif
             sum.specular+=arriving*nl*ggx(max(dot(normal,h),0.),rough)*.25/max(.12,mix(nl*nv,1.,.35))*(.04+.96*pow(1.-max(dot(view,h),0.),5.));
         }
     }
@@ -76,8 +128,8 @@ Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,float wrap,boo
         if(l2>range*range)continue;
         vec3 l=d*inversesqrt(l2);
         float cone=smoothstep(lightDirection[i].w,lightColour[i].w,dot(-l,lightDirection[i].xyz));
-        float facing=(dot(normal,l)+wrap)/(1.+wrap);
-        if(cone<=.002||facing<=0.)continue;
+        vec3 facing=max((dot(normal,l)+wrap)/(1.+wrap),0.);
+        if(cone<=.002||facing.b<=0.)continue;
         float edge=1.-l2*l2/(range*range*range*range);
         float power=cone*edge*edge/(l2+25.);
         if(power*lightColour[i].g<.004)continue;
@@ -86,6 +138,9 @@ Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,float wrap,boo
         vec3 arriving=lightColour[i].rgb*(power*visible);
         sum.diffuse+=arriving*facing;
         vec3 h=normalize(l+view);float nl=max(dot(normal,l),0.);
+#ifdef SNOW
+        sum.glint+=arriving*flashes(h);
+#endif
         sum.specular+=arriving*nl*ggx(max(dot(normal,h),0.),rough)*.25/max(.12,mix(nl*nv,1.,.35))*(.04+.96*pow(1.-max(dot(view,h),0.),5.));
     }
     return sum;
@@ -96,6 +151,14 @@ vec3 ambient(vec3 position,vec3 normal) {
     // Light thrown back by the snow of the hill: from below and from the axis.
     float inward=.5-.5*sign(position.z)*normal.z*smoothstep(4.,16.,abs(position.z));
     vec3 below=ambientBelow.rgb+close*ambientAbove.w*vec3(.36,.39,.45)*mix(1.,inward,.6);
+    // Over the hill it is known how bright the ground is: the higher, the wider the piece that shines from below.
+    vec2 at=vec2((position.x-bounceArea.x)*bounceArea.y,position.z*bounceArea.z+.5),edge=min(at,1.-at)/bounceArea.yz;
+    float known=smoothstep(0.,6.,min(edge.x,edge.y))*smoothstep(-7.,1.,position.x);
+    if(known>0.) {
+        float high=max(.35,position.y-textureLod(bounceMap,at,1.).a);
+        vec3 seen=textureLod(bounceMap,at+normal.xz*high*.8*bounceArea.yz,log2(1.+high*bounceArea.w*1.6)).rgb;
+        below=mix(below,seen,known);
+    }
     return mix(below,above,smoothstep(-1.,1.,normal.y));
 }
 // What a glossy surface sees: sky, dark forest line and lit snow.
@@ -104,4 +167,14 @@ vec3 surroundings(vec3 position,vec3 d) {
     vec3 forest=ambientAbove.rgb*.22,snow=ambientBelow.rgb*2.2+close*ambientAbove.w*vec3(.62,.68,.78);
     vec3 result=mix(forest,skyColour(d)*mix(1.,1.6,sunColour.w),smoothstep(.10,.26,d.y));
     return mix(snow,result,smoothstep(-.10,.03,d.y));
+}
+// For the passes after the picture: distance and how much of this colour came from everywhere or from the sun.
+vec4 account(vec3 position,vec3 total,vec3 around,vec3 sun) {
+    float d=distance(camera.xyz,position);
+#if DETAIL>0
+    float clear=1.-fogAmount(d),all=max(dot(total,vec3(.3,.6,.1)),1e-4);
+    return vec4(farness(d),clear*clamp(dot(around,vec3(.3,.6,.1))/all,0.,1.),clear*clamp(dot(sun,vec3(.3,.6,.1))/all,0.,1.),1.);
+#else
+    return vec4(farness(d),0.,0.,1.);
+#endif
 }

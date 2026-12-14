@@ -1,16 +1,22 @@
 in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in float vOpen;flat in float vPrepared;
-layout(location=0) out vec4 result;layout(location=1) out float away;
+layout(location=0) out vec4 result;layout(location=1) out vec4 away;
 
 float line(float at,float centre,float width) {float w=max(fwidth(at),.01);return clamp((width*.5+w*.5-abs(at-centre))/w,0.,1.)*min(1.,width/w);}
 float hash(vec2 p) {p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 
-float trackDepth(vec3 p) {
+uniform sampler2D trackMap; // traces of the earlier jumpers and of the people who prepared the hill
+uniform vec4 trackArea;     // 1/width, 1/length
+// Trough of the skis with the snow pushed out to its sides; tilt: slope of the walls.
+float trackDepth(vec3 p,out float tilt) {
+    tilt=0.;
     if(track.w<=track.x||p.x<track.x||p.x>track.w)return 0.;
     float f=clamp((p.x-track.x)*track.y,0.,14.999);int i=int(f);
     float a=trackSide[i/4][i%4],b=trackSide[(i+1)/4][(i+1)%4],z=mix(a,b,f-float(i));
-    float w=max(fwidth(p.z),.004);
-    float d=min(abs(p.z-z-track.z),abs(p.z-z+track.z));
-    return (clamp((.062+w-d)/w,0.,1.)*min(1.,.12/w))*smoothstep(0.,1.5,p.x-track.x); // the skis come down on the snow gradually
+    float w=max(fwidth(p.z),.004),left=p.z-z-track.z,right=p.z-z+track.z,e=abs(left)<abs(right)?left:right,d=abs(e);
+    float shown=min(1.,.12/w)*smoothstep(0.,1.5,p.x-track.x); // the skis come down on the snow gradually
+    float wall=(smoothstep(.030,.055,d)-smoothstep(.055,.085,d))*1.1-(smoothstep(.085,.105,d)-smoothstep(.105,.16,d))*.55;
+    tilt=-sign(e)*wall*shown*(1.-smoothstep(.02,.08,w));
+    return clamp((.062+w-d)/w,0.,1.)*shown;
 }
 
 // Summer mats: overlapping rows of green plastic strands, combed down the hill and kept wet.
@@ -41,28 +47,55 @@ void main() {
         snowy=nature.x>.9999?1.:nature.x<.0001?0.:snowLies(smoothstep(.24,.76,wide.r*.50+fine.r*.18+texture(noiseMap,vPosition.xz*.0087).r*.32));
         snowy=max(snowy,(1.-nature.y)*(1.-smoothstep(1.2,4.2,beside+(wide.r-.5)*5.))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
     }
-    vec2 slope=(wide.gb-.5)*(prepared?.035:.30)+(fine.gb-.5)*(prepared?.09:.22);
-    float rake=0.;
+    vec2 footprint=max(abs(dFdx(vPosition.xz)),abs(dFdy(vPosition.xz)));float grainy=max(footprint.x,footprint.y);
+    vec2 slope=(wide.gb-.5)*(prepared?.05:.34)+(fine.gb-.5)*(prepared?.15:.26);
+    if(!prepared&&snowy>0.) {
+        // Wind carves long ridges into the snow that nobody treads.
+        vec2 blown=mat2(.94,.34,-.34,.94)*vPosition.xz;slope+=(texture(noiseMap,blown*vec2(.055,.21)+wide.rg*.05).gb-.5)*.34;
+    }
+    float rake=0.,pressed=0.,sunken=0.;
+    if(prepared&&snowy>0.) {
+        vec4 worn=texture(trackMap,vec2(vUv.y*trackArea.x+.5,vUv.x*trackArea.y));
+        slope+=(worn.gr*2.-1.)*vec2(.75,1.)*snowy;pressed=worn.b*snowy;sunken=worn.a*snowy;
+    }
+    // Snow broken by skis and frozen again: lumps of every size with flat snow between them.
+    float lumps=0.,hollow=0.;
+    float shownLumps=snowy*(1.-smoothstep(.022,.085,grainy))*(1.-.5*nature.w);
+    if(shownLumps>0.) {
+        float many=prepared?.30+.55*smoothstep(.40,.64,wide.r)+.45*smoothstep(.04,.5,pressed*.6+sunken):.12+.35*smoothstep(.50,.70,wide.r);
+        // Two turned layers, so that the pattern never repeats in sight.
+        vec4 big=texture(noiseMap,mat2(.87,.49,-.49,.87)*vPosition.xz*.57+wide.rg*.9),other=texture(noiseMap,mat2(.42,-.91,.91,.42)*vPosition.xz*.233+wide.gb*.7);
+        float h=big.r*.68+other.r*.32,from=.665-.20*many,at=clamp((h-from)/.11,0.,1.),edge=at*(1.-at)*46.;
+        lumps=at*at*(3.-2.*at);slope-=(mat2(.87,-.49,.49,.87)*(big.gb*2.-1.)*.72+mat2(.42,.91,-.91,.42)*(other.gb*2.-1.)*.20)*edge*.23*shownLumps;
+        hollow=(1.-lumps)*smoothstep(from-.18,from,h);
+#if DETAIL>0
+        float crumbly=snowy*(1.-smoothstep(.010,.035,grainy));
+        if(crumbly>0.) {
+            vec4 small=texture(noiseMap,vPosition.zx*1.87+fine.rg*.07);float f2=.66-.20*many-.10*lumps,a2=clamp((small.r-f2)/.15,0.,1.);
+            slope-=(small.bg*2.-1.)*a2*(1.-a2)*40.*.13*crumbly;hollow=max(hollow,(1.-a2)*smoothstep(f2-.2,f2,small.r)*.7*crumbly);
+            slope+=(texture(noiseMap,vPosition.xz*6.3).gb-.5)*.22*crumbly;
+        }
+#endif
+    }
     if(prepared) {
         // Fine grooves left by the preparation, running across the hill.
-        float groove=sin(vUv.x*38.+fine.r*1.6),keep=1.-smoothstep(.05,.14,fwidth(vUv.x));
-        rake=groove*keep;keep*=snowy;slope.x+=cos(vUv.x*38.+fine.r*1.6)*.055*keep;
-        slope.x+=(texture(noiseMap,vec2(vUv.x*.21,vUv.y*.012)).g-.5)*.12;
+        // They break off where skis have crossed them.
+        float at=vUv.x*27.+fine.r*2.6+wide.r*5.,broken=texture(noiseMap,vec2(vUv.x*.34,vUv.y*.085)).r,keep=1.-smoothstep(.07,.20,fwidth(vUv.x));
+        float strong=keep*snowy*smoothstep(.36,.62,broken)*(1.-.7*pressed)*(1.-.6*lumps);
+        rake=sin(at)*strong;slope.x+=(cos(at)+.45*cos(at*2.+.6))*.15*strong;
+        slope.x+=(texture(noiseMap,vec2(vUv.x*.21,vUv.y*.012)).g-.5)*.16;
     }
-    float grooveDepth=prepared?trackDepth(vPosition)*snowy:0.;
-    slope.y+=grooveDepth*.10*sin(vPosition.z*90.);
+    float walls=0.,grooveDepth=prepared?trackDepth(vPosition,walls)*snowy:0.;
+    slope.y+=walls*snowy;
     normal=normalize(normal+vec3(slope.x,0.,slope.y));
 
-    vec3 albedo=vec3(.86,.90,.96)*(.93+.10*fine.r+.02*rake);
+    vec3 albedo=vec3(.86,.90,.96)*(.93+.10*fine.r+.02*rake)*(1.-vec3(.13,.10,.06)*hollow*shownLumps);
     if(!prepared)albedo*=.90+.14*wide.r;
     else if(snowy>0.) {
         // Bands pressed across the hill and narrow tracks of earlier jumpers along it.
         float bands=texture(noiseMap,vec2(vUv.x*.145,vUv.y*.006)).r*.6+texture(noiseMap,vec2(vUv.x*.43,vUv.y*.011+.5)).r*.4;
-        albedo*=.885+.20*bands;
-        float used=smoothstep(marks.x*.62,marks.x*.80,vUv.x)*smoothstep(3.9,1.6,abs(vUv.y-.25)),thin=1.-smoothstep(.03,.12,fwidth(vUv.y));
-        float lines=texture(noiseMap,vec2(vUv.x*.0045,vUv.y*.62)).r*texture(noiseMap,vec2(vUv.x*.011+.3,vUv.y*1.13)).r;
-        float cut=smoothstep(.30,.42,lines)*used;used*=snowy;
-        albedo*=1.-cut*.085;slope.y+=(texture(noiseMap,vec2(vUv.x*.0045,vUv.y*.62)).b-.5)*.22*used*thin;
+        albedo*=.90+.17*bands;
+        albedo*=1.-vec3(.135,.095,.055)*pressed-sunken*.10; // pressed snow is bluer
     }
     if(snowy<.999) {
         // Grass, or the summer mats down to the end of the transition curve.
@@ -95,13 +128,14 @@ void main() {
         twig*=smoothstep(half_*.40,half_*.44,edge)*step(edge,half_-1.1)*snowy;
         albedo=mix(albedo,vec3(.030,.075,.045),twig*.85);
         // The construction point and the hill size: red lines across the whole landing area.
+        // On the mats only their ends are painted, beside the jumpers' way.
         albedo=mix(albedo,red,max(line(d,marks.x,.42),line(d,marks.y,.42))*inside*.95);
         if(hillEnds.w>0.)albedo=mix(albedo,mix(vec3(.036,.041,.056),vec3(.80),nature.y),line(d,hillEnds.w,.40)*inside*.95); // distance needed to advance
         if(marks.w>0.) { // projected line: distance needed for the lead
             float beat=line(d,marks.w,.30)*inside,halo=exp(-pow((d-marks.w)/.65,2.))*inside;
             albedo=mix(albedo,vec3(.04,.62,.16),beat);glow+=vec3(.10,1.,.28)*(beat*.75+halo*.10)*mix(1.25,1.,sunColour.w);
         }
-        albedo*=1.-grooveDepth*.30;
+        albedo*=1.-vec3(.30,.25,.18)*grooveDepth;
     }
     // Snow dust carried by the wind just above the surface.
     vec4 blow=windAt(vPosition.x);float strength=blow.w;
@@ -111,22 +145,24 @@ void main() {
     if(strength>.6&&nature.w<.5&&snowy>0.)dust=texture(noiseMap,stream+fine.rg*.02).r*texture(noiseMap,stream*vec2(2.3,1.7)+.37).r;
     dust=smoothstep(.22,.55,dust)*smoothstep(.6,4.5,strength)*exp(-far*.006)*snowy*(1.-nature.w);
 
-    float open=vOpen*bodyOcclusion(vPosition,normal);
+    float open=vOpen*bodyOcclusion(vPosition,normal)*(1.-.45*sunken-.35*grooveDepth)*(1.-.30*hollow*shownLumps);
     float wet=max(mats*.75,nature.w*.6*(1.-snowy));
-    Light light=floodlights(vPosition,normal,view,mix(.55,.34,wet),mix(.08,.22,snowy),true,.012);
+    // Each square of the snow as big as a pixel hides one crystal.
+    float shine=snowy*(1.-smoothstep(.022,.085,grainy))*(1.-.6*nature.w);
+    if(shine>0.) {
+        float size=exp2(ceil(log2(max(grainy*.62,.0022))));vec2 cell=floor(vPosition.xz/size),other=floor(vPosition.xz/size*.71+.3);
+        facet=normalize(vec3(hash(cell+7.1)-.5,.40,hash(cell+3.7)-.5));finer=normalize(vec3(hash(other+1.9)-.5,.44,hash(other+6.3)-.5));
+        float seen=.35+.65*hash(cell+8.8);facetShare=shine*step(.45,hash(cell))*3.4*seen;finerShare=shine*step(.72,hash(other+4.4))*4.2*seen;
+    }
+    Light light=floodlights(vPosition,normal,view,mix(mix(.55,.34,wet),.42,pressed),mix(vec3(.08),vec3(.15,.21,.34),snowy),true,.012);
     vec3 fill=ambient(vPosition,normal)*open;
     vec3 colour=albedo*(light.diffuse+fill)*(1.-dust*.35)+light.specular*mix(mix(.12,.80,wet),.55,snowy)+dust*.33*(light.diffuse+fill);
     if(wet>0.){float grazing=pow(1.-max(dot(normal,view),0.),4.);colour+=surroundings(vPosition,reflect(-view,normal))*grazing*.16*wet;}
     // Light leaking through the snow keeps shadows blue instead of black.
     colour+=vec3(.020,.045,.090)*light.diffuse*(1.-clamp(light.diffuse.g,0.,1.))*albedo*snowy;
-    // Single crystals flashing as the view moves.
-    float reach=1.-smoothstep(5.,26.,far);
-    if(reach>0.&&snowy>.5) {
-        vec2 cell=floor(vPosition.xz*150.);float pick=hash(cell);
-        vec3 facet=normalize(vec3(hash(cell+7.1)-.5,.55,hash(cell+3.7)-.5));
-        float flash=pow(max(0.,dot(reflect(-view,facet),normalize(vec3(sin(pick*6.28),1.1,cos(pick*6.28))))),90.);
-        colour+=min(vec3(2.2),light.diffuse*flash*step(.80,pick)*reach*5.);
-    }
+    colour+=min(light.glint,vec3(3.2));
+    // Against a low sun the snow glows.
+    colour+=light.sun*albedo*pow(max(dot(-view,sunDirection.xyz),0.),5.)*.55*snowy;
     result=vec4(fogged(colour+glow,vPosition),far);
-    away=farness(far);
+    away=account(vPosition,colour+glow,albedo*fill,albedo*light.sun);
 }

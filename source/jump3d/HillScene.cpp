@@ -26,8 +26,8 @@ Surface textured(float roughness=.5f,float glow=0) {return {1,1,1,1,roughness,0,
 HillScene::HillScene(const HillGeometry &geometry,int size,const HillScene *same):hill(geometry),stands(std::clamp(size,0,3))
 {
     m_rows=standRows();
-    if(same){atlas=same->atlas;needles=same->needles;panorama=same->panorama;terrain=same->terrain;landing=same->landing;}
-    else {paintAtlas();paintNeedles();paintPanorama();buildGround();}
+    if(same){atlas=same->atlas;needles=same->needles;panorama=same->panorama;tracks=same->tracks;tracksLength=same->tracksLength;terrain=same->terrain;landing=same->landing;}
+    else {paintAtlas();paintNeedles();paintPanorama();paintTracks();buildGround();}
     buildInrun();buildTower();buildMasts();buildBoards();buildStands();buildTrees();
 }
 
@@ -354,6 +354,53 @@ int HillScene::slopeRows() const
     return stands==3?5+int(std::lround(9*size)):stands==2?3+int(std::lround(7*size)):stands==1?2+int(std::lround(3*size)):2;
 }
 float HillScene::standsDepth() const {return 3.5f+m_rows*standDepth;}
+
+void HillScene::paintTracks()
+{
+    // Nobody jumps first on a hill: about thirty athletes have landed, and before them people
+    // pressed the snow with their skis, step by step across the slope.
+    constexpr int across=1024,along=2048;const auto &c=hill.certificate();
+    tracksLength=float(hill.distanceAt(hill.xEnd()))+4;const float dz=tracksWidth/across,dd=tracksLength/along;
+    QVector<float> height(across*along,0.f),pressed(across*along,0.f);std::mt19937 random(quint32(c.hs*97+c.k));std::uniform_real_distribution<float> r(0,1);std::normal_distribution<float> bell(0,1);
+    const auto hump=[](float v){v=std::abs(v);return v>=1?0.f:1-v*v*(3-2*v);};
+    const float half=tracksWidth*.5f;
+    for(int step=0;step<int(tracksLength*13);++step) { // prints of skis laid across the hill
+        const float d=r(random)*tracksLength,z=(r(random)-.5f)*tracksWidth,length=.7f+.5f*r(random),turn=(r(random)-.5f)*.24f,deep=.006f+.010f*r(random);
+        for(int i=std::max(0,int((z-length+half)/dz));i<=std::min(across-1,int((z+length+half)/dz));++i) {
+            const float s=(i+.5f)*dz-half-z,at=d+turn*s,end=hump(std::max(0.f,std::abs(s)/length-.8f)*5);
+            for(int j=std::max(0,int((at-.24f)/dd));j<=std::min(along-1,int((at+.24f)/dd));++j) {
+                const float e=(j+.5f)*dd-at;height[j*across+i]+=deep*end*(hump((e-.15f)/.12f)*.6f-hump(e/.13f));
+            }
+        }
+    }
+    const float k=float(c.k),bend=float(hill.distanceAt(hill.xU()));
+    for(int jumper=0;jumper<34;++jumper) {
+        const float land=std::clamp(k*.93f+bell(random)*k*.085f,k*.55f,float(c.hs)),z0=bell(random)*.55f,drift=bell(random)*.010f,swing=.10f+.25f*r(random),phase=r(random)*6.28f,spacing=.10f+.09f*r(random),fresh=.30f+.70f*r(random)*r(random);
+        const float brake=r(random)<.6f?bell(random)*.0011f:0,lead=(r(random)<.5f?-1:1)*.45f;
+        for(int j=std::max(0,int(land/dd)-6);j<along;++j) {
+            const float d=(j+.5f)*dd,since=d-land;const float over=std::max(0.f,d-bend);
+            const float middle=z0+drift*since+swing*std::sin(since*.035f+phase)*std::min(1.f,std::max(0.f,since)/45)+brake*over*over;
+            for(int ski=-1;ski<=1;ski+=2) {
+                const float own=since-ski*lead;if(own<0)continue; // telemark: one foot touches the snow first
+                const float dent=std::exp(-own*own*.9f),deep=fresh*(.020f+.034f*dent)*std::min(1.f,own*2.5f),wide=.050f+.020f*dent,centre=middle+ski*spacing;
+                for(int i=std::max(0,int((centre-.24f+half)/dz));i<=std::min(across-1,int((centre+.24f+half)/dz));++i) {
+                    const float e=(i+.5f)*dz-half-centre,trough=hump(std::max(0.f,std::abs(e)-wide*.5f)/(wide*.8f)),rim=hump((std::abs(e)-wide*1.9f)/.055f);
+                    float &h=height[j*across+i],&p=pressed[j*across+i];h=std::min(h*(1-trough),h)-deep*trough+deep*.42f*rim;p=std::max(p,trough*fresh);
+                }
+            }
+        }
+    }
+    tracks=QImage(across,along,QImage::Format_RGBA8888);
+    for(int j=0;j<along;++j) {
+        auto *row=tracks.scanLine(j);
+        for(int i=0;i<across;++i) {
+            const auto h=[&](int x,int y){return height[std::clamp(y,0,along-1)*across+std::clamp(x,0,across-1)];};
+            const float sz=(h(i-1,j)-h(i+1,j))/(2*dz),sd=(h(i,j-1)-h(i,j+1))/(2*dd);
+            const auto pack=[](float v){return quint8(std::clamp(v*.5f+.5f,0.f,1.f)*255+.5f);};
+            row[i*4]=pack(sz*1.1f);row[i*4+1]=pack(sd*2.2f);row[i*4+2]=quint8(std::clamp(pressed[j*across+i],0.f,1.f)*255);row[i*4+3]=quint8(std::clamp(-h(i,j)*16,0.f,1.f)*255);
+        }
+    }
+}
 
 void HillScene::buildStands()
 {
