@@ -1,4 +1,4 @@
-in vec2 uv;layout(location=0) out vec4 result;layout(location=1) out float away;
+in vec2 uv;layout(location=0) out vec4 result;layout(location=1) out vec4 away;
 float hash(vec2 p) {p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 uniform sampler2D panorama;
 uniform vec4 panoramaRange; // lowest and highest tangent
@@ -7,8 +7,15 @@ vec4 mountains(vec3 d) {
     if(v>=1.)return vec4(0.);
     vec2 at=vec2(atan(d.z,d.x)/(2.*PI),max(v,.002));at.x-=floor(at.x);
     vec4 t=textureLod(panorama,at,0.);
-    if(t.b<.02)return vec4(0.);
-    float shown=smoothstep(.02,.11,t.b),far=clamp((t.b-.118)/.882,0.,1.);
+    // The crest runs smoothly between the points of the picture: each of nine around is sky or mountain.
+    ivec2 size=textureSize(panorama,0);vec2 q=at*vec2(size),f=fract(q);ivec2 o=ivec2(floor(q));float shown=0.,far=0.;
+    vec2 w[3];w[0]=.5*(1.-f)*(1.-f);w[2]=.5*f*f;w[1]=1.-w[0]-w[2];
+    for(int y=0;y<3;++y)for(int x=0;x<3;++x) {
+        float b=texelFetch(panorama,ivec2((o.x+x-1+size.x)%size.x,clamp(o.y+y-1,0,size.y-1)),0).b;
+        if(b>.06){float k=w[x].x*w[y].y;shown+=k;far+=k*b;}
+    }
+    if(shown<.2)return vec4(0.);
+    far=clamp((far/shown-.118)/.882,0.,1.);shown=smoothstep(.28,.72,shown);
     vec3 n;n.xz=t.rg*2.-1.;n.y=sqrt(max(.02,1.-dot(n.xz,n.xz)));
     vec4 fine=texture(noiseMap,vec2(at.x*61.,v*9.));
     n=normalize(n+vec3(fine.g-.5,0.,fine.b-.5)*.35);
@@ -48,5 +55,5 @@ void main() {
     }
     colour+=sunColour.rgb*sunDirection.w*disc*smoothstep(.99955,.99975,dot(d,sunDirection.xyz))*9.;
     result=vec4(colour,900.);
-    away=farness(900.);
+    away=vec4(farness(900.),0.,0.,1.);
 }

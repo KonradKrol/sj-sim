@@ -1,5 +1,5 @@
 in vec3 vPosition;in vec3 vNormal;in vec3 vRest;in vec3 vRestNormal;in vec3 vAlong;flat in float vPart;in vec2 vRegion;flat in vec4 vBent;
-layout(location=0) out vec4 result;layout(location=1) out float away;
+layout(location=0) out vec4 result;layout(location=1) out vec4 away;
 uniform sampler2D atlas;
 uniform sampler2D bib;
 uniform vec4 flutter;
@@ -136,7 +136,7 @@ void main() {
     } else if(vRegion.x>.5){base=vec3(.016,.018,.024);rough=.6;} // cords and rubber
     else {base=vRegion.y>.5?lime*.8:vec3(.32,.35,.40);rough=.30;coat=.6;}
 
-    Light light=floodlights(vPosition,normal,view,max(rough,.07),part==0||part==2?.16:.06,false,.018);
+    Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2?.16:.06),false,.018);
     float nv=max(dot(normal,view),0.);
     vec3 fill=ambient(vPosition,normal)*open;
     // A television camera is exposed for the athlete: far shots at night lift the jumper from the dark forest.
@@ -153,5 +153,5 @@ void main() {
         colour+=seen*tint*(part==4&&rough<.1?max(fresnel,.55):fresnel*min(coat,1.));
     }
     result=vec4(fogged(colour,vPosition),-distance(camera.xyz,vPosition));
-    away=farness(distance(camera.xyz,vPosition));
+    away=account(vPosition,colour,base*fill,vec3(0.));
 }

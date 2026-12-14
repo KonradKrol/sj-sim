@@ -100,6 +100,12 @@
 <file>certificates/zhangjiakou-hs106.json</file>
 <file>certificates/zhangjiakou-hs140.json</file>
 <file>shaders/common.glsl</file>
+<file>shaders/resolve.frag</file>
+<file>shaders/soften.frag</file>
+<file>shaders/occlusion.frag</file>
+<file>shaders/distance.frag</file>
+<file>shaders/bounce.frag</file>
+<file>shaders/bounce.vert</file>
 <file>shaders/banner.vert</file>
 <file>shaders/crowd.frag</file>
 <file>shaders/crowd.vert</file>

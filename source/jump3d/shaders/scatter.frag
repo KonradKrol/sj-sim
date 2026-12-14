@@ -1,6 +1,16 @@
 // Haze glowing in the beams of the floodlights, at half resolution.
 in vec2 uv;layout(location=0) out vec4 result;
 uniform sampler2DMS distances;
+#if DETAIL>0
+const int steps=DETAIL>1?14:9;
+// Trees, towers and masts cut the beams.
+float beam(int i,vec3 p) {vec4 q=lightMatrix[i]*vec4(p,1.);vec3 u=q.xyz/max(q.w,.01)*.5+.5;return q.w<=0.||any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(lightShadow,vec4(u.xy,float(i),u.z-.0002));}
+float density(vec3 p) {return .45+1.1*textureLod(noiseMap,p.xz*.011+vec2(time*.006,p.y*.017),0.).r;}
+#else
+const int steps=6;
+float beam(int i,vec3 p) {return 1.;}
+float density(vec3 p) {return 1.;}
+#endif
 void main() {
     vec4 a=inverseViewProjection*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
     float far=min(exp2(texelFetch(distances,ivec2(uv*vec2(textureSize(distances))),0).r*8.1),260.);
@@ -11,15 +21,28 @@ void main() {
         vec3 toLight=lightPosition[i].xyz-camera.xyz;float closest=dot(toLight,d),h=max(.35,length(toLight-d*closest));
         if(h>120.)continue; // hardly a hundredth of the light nearby
         float from=atan(-closest,h),to=atan(far-closest,h);
-        const int steps=6;vec3 part=vec3(0.);
+        vec3 part=vec3(0.);
         for(int n=0;n<steps;++n) {
             float t=h*tan(mix(from,to,(float(n)+jitter)/float(steps)));
             vec3 p=camera.xyz+d*(closest+t),l=lightPosition[i].xyz-p;float l2=dot(l,l);
             float cosine=dot(-l*inversesqrt(l2),lightDirection[i].xyz);
             float cone=smoothstep(lightDirection[i].w,lightColour[i].w,cosine);
-            part+=(cone+.035)*exp(-l2*.00022);
+            part+=(cone*(cone>.01?beam(i,p):1.)+.035)*exp(-l2*.00022)*density(p);
         }
         sum+=lightColour[i].rgb*part*(to-from)/(float(steps)*h);
     }
-    result=vec4(sum*.00052*ambientBelow.w,1.);
+    sum*=.00052*ambientBelow.w;
+#if DETAIL>0
+    if(sunDirection.w>.5) {
+        // Shafts of the sun between the trees.
+        float reach=min(far,150.),lit=0.;
+        for(int n=0;n<steps*2;++n) {
+            vec3 p=camera.xyz+d*reach*(float(n)+jitter)/float(steps*2),u=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
+            lit+=(any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(sunShadow,vec3(u.xy,u.z-.0005)))*density(p);
+        }
+        float c=dot(d,sunDirection.xyz),phase=.06+.94*.19/pow(1.81-1.8*c,1.5)*.28;
+        sum+=sunColour.rgb*lit/float(steps*2)*reach*phase*(.00045+air.x*.55);
+    }
+#endif
+    result=vec4(sum,1.);
 }

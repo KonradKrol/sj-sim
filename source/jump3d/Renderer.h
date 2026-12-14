@@ -70,6 +70,9 @@ public:
     float quality() const {return m_scale;}
     QSize renderSize() const {return m_renderSize;}
     void setSamples(int samples) {m_wantedSamples=samples;}
+    // 0: the light of a fast picture, 1: soft shadows, contact shading, beams cut by trees, 2: the same with more care.
+    void setDetail(int detail) {m_wantedDetail=detail;}
+    int detail() const {return m_detail;}
     // Streaks of the background behind a following camera, 0 switches them off.
     void setMotionBlur(float shutter) {m_shutter=shutter;}
     // Time the graphics card needed for a recent picture, 0 when not measured yet.
@@ -81,6 +84,9 @@ private:
     GLuint texture(const QImage &image,bool repeat,bool mipmaps=true,float anisotropy=8);
     GLint uniform(GLuint program,const char *name);
     void findLights();
+    bool compile(int detail,QString &error); // the programs that look different with more detail
+    void renderBounce();
+    void resolve(int width,int height);
     Buffer upload(const Mesh &mesh);
     Buffer upload(const SkinMesh &mesh);
     void describe(const Mesh *);
@@ -145,6 +151,11 @@ private:
     GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
     GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_multisampleAway=0,m_resolved=0,m_resolvedColour=0;
     QSize m_size,m_renderSize;
+    int m_detail=-1,m_wantedDetail=0,m_refusedDetail=-1,m_sizedDetail=-1;
+    GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0;
+    GLuint m_tracks=0,m_plainDepth=0,m_multisampleTextures[2]{}; // colour and depth that shaders can read
+    Target m_bounce,m_near[3];                                   // distance, occlusion, occlusion without its pattern
+    bool m_bounceReady=false;QVector4D m_sunAhead;
     Target m_haze;
     struct Output {Target target;GLsync done=nullptr;};
     static constexpr int outputs=4; // shown, waiting, being drawn and the next one

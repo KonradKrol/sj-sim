@@ -3,6 +3,10 @@
 #include "../source/UI/Quick/Jump3DTrial.h"
 #include "../source/UI/Quick/Jump3DView.h"
 #include "../source/UI/Quick/QuickRaceStandings.h"
+#include "../source/jump3d/Renderer.h"
+#include <QOffscreenSurface>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
 
 // Every hill is checked for its shape and exact landings. Styles, falls and cameras are checked on
 // the hills that differ most: the smallest and the largest, flat, steep, old and with a rising outrun.
@@ -179,6 +183,33 @@ static void jump3DEnvironmentRegressions() {
     check(first.phase==Jump3D::Phase::Waiting && (first.position-jump.at(0).position).length()<1e-4f && (later.position-first.position).length()<1e-4f,"the waiting athlete stays on the beam");
     check(std::abs(later.pose.torso-first.pose.torso)>.01f && std::abs(later.pose.torso-first.pose.torso)<8 && std::abs(later.pose.head-first.pose.head)<20,"and moves a little");
     qInfo()<<"PASS: seasons, weather and the athlete on the beam";
+}
+
+static void jump3DLightRegressions() {
+    // Every quality level draws the same hill: more detail must not change how bright it is.
+    QSurfaceFormat format;format.setVersion(3,3);format.setProfile(QSurfaceFormat::CoreProfile);format.setDepthBufferSize(24);
+    QOffscreenSurface surface;surface.setFormat(format);surface.create();QOpenGLContext context;context.setFormat(format);
+    if(!context.create() || !context.makeCurrent(&surface)){qInfo()<<"SKIP: light and snow, no OpenGL 3.3 here";return;}
+    {
+        const Jump3D::HillGeometry hill(*Jump3DView::certificates().find("Engelberg",125,140));Jump3D::Renderer renderer;QString error;check(renderer.initialize(error),"the renderer starts: "+error);renderer.setHill(hill);
+        check(renderer.hillScene()->tracks.width()>=1024 && renderer.hillScene()->tracksLength>hill.distanceAt(hill.xEnd()),"earlier jumpers left traces on the whole landing area");
+        Jump3D::JumpScript script;script.distance=128;script.k=125;script.hs=140;script.gate=10;const Jump3D::JumpAnimation jump(script,hill);renderer.setAnimation(&jump);
+        const auto brightness=[](const QImage &image){double sum=0;for(int y=0;y<image.height();y+=3)for(int x=0;x<image.width();x+=3)sum+=qGray(image.pixel(x,y));return sum/((image.height()+2)/3)/((image.width()+2)/3);};
+        for(const char *hour:{"night","golden","day","dusk"})for(bool plastic:{false,true}) {
+            double usual=0;
+            for(int detail=0;detail<3;++detail) {
+                renderer.setDetail(detail);Jump3D::Scene scene;scene.scenery=hour;scene.number="7";scene.crowd=30;scene.frame=jump.at(jump.landing()+1.2);scene.skier=jump.skier(scene.frame);
+                scene.environment.plastic=plastic;if(plastic){scene.environment.season=Jump3D::Environment::Summer;scene.environment.snow=0;}
+                scene.view.eye=scene.skier.pelvis+QVector3D(7,1.5f,3);scene.view.target=scene.skier.pelvis;
+                QImage picture;for(int i=0;i<3;++i)picture=renderer.render(scene,QSize(480,270),1/60.,true);
+                const double now=brightness(picture);if(!detail)usual=now;
+                check(renderer.detail()==detail && now>8 && now<250 && std::abs(now/usual-1)<.12,QString("light and snow, %1, %2, detail %3: brightness %4 and %5").arg(hour).arg(plastic?"mats":"snow").arg(renderer.detail()).arg(usual,0,'f',1).arg(now,0,'f',1));
+            }
+        }
+        check(context.functions()->glGetError()==GL_NO_ERROR,"no OpenGL errors");
+    }
+    context.doneCurrent();
+    qInfo()<<"PASS: light, snow and mats at every quality";
 }
 
 static void jump3DCrowdRegressions() {
@@ -451,5 +482,5 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
 }
 
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
 }

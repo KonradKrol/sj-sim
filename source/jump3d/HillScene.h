@@ -20,6 +20,9 @@ public:
     static constexpr int maximumLights=16;
     // Stands: 0 usual, 3 the biggest, with room for most people on every bigger hill. Another scene of the same hill saves painting its pictures again.
     static constexpr int most=25000; // spectators
+    // Traces on the prepared hill: r,g slope across and along, b pressed snow, a depth.
+    QImage tracks;
+    static constexpr float tracksWidth=25.6f;float tracksLength=1; // metres
     explicit HillScene(const HillGeometry &hill,int stands=0,const HillScene *same=nullptr);
     float height(float x,float z) const; // natural snow, without the prepared landing hill
     float centreHeight(float x) const;
@@ -52,6 +55,7 @@ private:
     void paintAtlas();
     void paintNeedles();
     void paintPanorama();
+    void paintTracks();
     QRectF signArea(int distance) const;
     int standRows() const;
     int slopeRows() const; // standing beside the landing hill
