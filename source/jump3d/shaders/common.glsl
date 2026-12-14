@@ -29,7 +29,7 @@ layout(std140) uniform Frame {
     vec4 track;             // first x, 1/step, half spacing, last x (tracks of the skis)
     vec4 trackSide[4];
     vec4 nature;            // snow around the hill 0..1, summer mats 0/1, season 0..3 from winter, wetness
-    vec4 air;               // density of the air nearby, further away
+    vec4 air;               // density of the air nearby, further away, of the mist on the outrun, height of the outrun
     vec4 lightsAt[8];       // lamps reaching each of 32 sections along the hill, one bit each
     vec4 bounceArea;        // picture of the light thrown back by the ground: first x, 1/length, 1/width, texels in a metre
     vec4 frustum;             // half of the picture one metre away, nearest and furthest distance
@@ -94,6 +94,12 @@ float halfWidthAt(float x) {
 // The mats end a little behind the transition curve, after the line that a jumper has to pass on the feet.
 float fallLine() {return hillEnds.x+3.;}
 float matsEnd() {return hillEnds.x+14.;}
+// Clouds pass in front of the sun and their shadows travel over the hill: how much of its light gets through.
+float cloudGap(vec3 p) {
+    vec2 at=(p.xz-sunDirection.xz*(p.y/max(.2,sunDirection.y)))*.0019+time*vec2(.0105,.0047);
+    float cloud=textureLod(noiseMap,at,2.).r*.68+textureLod(noiseMap,at*2.7+.31,2.).r*.32;
+    return 1.-.66*min(1.,skyHorizon.w*1.4)*smoothstep(.46,.565,cloud);
+}
 // How close a point is to the brightly lit snow of the hill, 0..1.
 float nearHill(vec3 p) {
     float side=max(0.,abs(p.z)-halfWidthAt(p.x)-2.);

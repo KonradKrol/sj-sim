@@ -23,7 +23,8 @@ struct Scenery {
     QVector3D sunDirection{0,1,0},sunColour;
     bool sunShadows=false;
     float floodlights=1,stars=0,clouds=.4f,gradient=.42f,hillGlow=1,haze=1,exposure=1;
-    float mist=0; // additional density of the air
+    float mist=0,valley=0,veil=0; // additional density of the air, of the mist that lies on the outrun, how much of the sky is covered
+    float usual=.3f; // how bright the pictures of this hour usually are, for the exposure
     QVector3D zenith,horizon,glow,ambientAbove,ambientBelow;
     Scenery in(const Environment &environment) const; // the same hour under these clouds and above this ground
     static const QVector<Scenery> &all();

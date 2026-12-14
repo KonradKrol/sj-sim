@@ -836,8 +836,8 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     const auto &e=m_environment;if(std::abs(e.snow-m_snowShown)>.002f)m_bounceReady=false;
     m_snowShown+=(e.snow-m_snowShown)*float(m_first?1:1-std::exp(-5*seconds));
     const bool rain=e.weather==Environment::Rain;const float mist=m_scenery.mist;
-    store(u.nature,QVector3D(m_snowShown,e.plastic?1:0,float(e.season)),rain?1:0);store(u.air,QVector3D((m_scenery.floodlights>.5f?.0016f:.0009f)+mist,(m_scenery.floodlights>.5f?.0030f:.0013f)+mist*.4f,0)
-        *std::clamp(std::sqrt(std::tan(v.fieldOfView*.0087266f)/.30f),.40f,1.f),0); // a long lens is fitted with a filter against the haze
+    store(u.nature,QVector3D(m_snowShown,e.plastic?1:0,float(e.season)),rain?1:0);store(u.air,QVector3D((m_scenery.floodlights>.5f?.0016f:.0009f)+mist,(m_scenery.floodlights>.5f?.0030f:.0013f)+mist*.4f,m_scenery.valley)
+        *std::clamp(std::sqrt(std::tan(v.fieldOfView*.0087266f)/.30f),.40f,1.f),float(m_geometry.yU())); // a long lens is fitted with a filter against the haze
     const QVector3D flash=scene.ceremony>=0 && m_ceremony && !scene.reducedMotion?m_ceremony->flash(scene.ceremony):QVector3D();
     store(u.ambientAbove,m_scenery.ambientAbove+flash,m_scenery.hillGlow);store(u.ambientBelow,m_scenery.ambientBelow+flash*.5f,m_scenery.haze);
 }
@@ -1024,7 +1024,7 @@ void Renderer::drawWorld(const Scene &scene)
     for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     // The ground is expensive, so whatever hides it comes first.
     STAGE("ground");use(m_ground);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
-    STAGE("sky");use(m_sky);bind(4,m_panorama);set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,0,0});glDepthMask(GL_FALSE);screen();
+    STAGE("sky");use(m_sky);bind(4,m_panorama);set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,0});glDepthMask(GL_FALSE);screen();
     glDepthMask(GL_TRUE);
 }
 
@@ -1109,11 +1109,11 @@ QImage Renderer::render(const Scene &scene,QSize size,double seconds,bool wait)
 
 void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
 {
-    const auto &wanted=Scenery::byId(scene.scenery);const bool hour=wanted.id!=m_scenery.id || !m_sunReady;
+    const auto &wanted=Scenery::byId(scene.scenery);const bool hour=wanted.id!=m_scenery.id || !m_sunReady;const QVector3D sun=m_scenery.sunDirection;
     if(scene.environment.weather!=m_environment.weather)weather(scene.environment.weather);
     if(hour || scene.environment!=m_environment) {
         m_environment=scene.environment;m_scenery=wanted.in(m_environment);m_bounceReady=false;
-        if(hour){renderSunShadow();m_first=true;}
+        if(hour || sun!=m_scenery.sunDirection){renderSunShadow();m_first=true;}
     }
     if(m_wantedDetail!=m_detail && m_wantedDetail!=m_refusedDetail){QString error;if(!compile(m_wantedDetail,error)){qWarning("3D detail: %s",qPrintable(error));m_refusedDetail=m_wantedDetail;}}
     resize(m_picture<.995f?QSize(std::max(16,int(std::lround(size.width()*m_picture))),std::max(16,int(std::lround(size.height()*m_picture)))):size);paintBib(scene.number);placeBeam(m_animation?m_animation->script().gate:m_geometry.certificate().gates/2);

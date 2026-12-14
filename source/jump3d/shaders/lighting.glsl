@@ -14,9 +14,15 @@ float speckle() {return fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*shif
 vec2 disc(int i,int count,float turn) {float r=sqrt((float(i)+.5)/float(count)),a=float(i)*2.39996+turn*6.28319;return r*vec2(cos(a),sin(a));}
 #endif
 float fogAmount(float distance) {return 1.-exp(-distance*air.x-max(0.,distance-170.)*air.y);}
+// Cold mist lies in the valley: thin at the table, thicker with every metre down to the outrun.
+float fogTo(vec3 position) {
+    float far=distance(camera.xyz,position),a=max(camera.y-air.w,0.),b=max(position.y-air.w,0.),m=(a+b)*.5;
+    vec3 thin=1./(1.+vec3(a,m,b)*vec3(a,m,b)*.0075); // at both ends and in the middle of the way
+    return 1.-exp(-far*(air.x+air.z*dot(thin,vec3(.17,.66,.17)))-max(0.,far-170.)*air.y);
+}
 vec3 fogged(vec3 colour,vec3 position) {
     vec3 ray=position-camera.xyz;float distance=length(ray);
-    float amount=fogAmount(distance);
+    float amount=fogTo(position);
     return mix(colour,skyColour(normalize(vec3(ray.x,abs(ray.y)*.35+distance*.02,ray.z)))*mix(.92,1.15,sunColour.w),amount);
 }
 float hardwareTap(sampler2DArrayShadow map,vec3 uv,float layer,vec2 offset) {return texture(map,vec4(uv.xy+offset,layer,uv.z));}
@@ -98,7 +104,7 @@ float sunVisible(vec3 position,vec3 normal) {
 vec4 bodyShade=vec4(1.);float sunShade=1.;
 void castShadows(vec3 position,vec3 normal,float bias) {
     if(distance(position,skier.xyz)<skier.w)for(int s=0;s<4;++s)if(skierLight[s]>-.5)bodyShade[s]=skierShadowAt(s,position,normal,bias);
-    if(sunDirection.w>.5)sunShade=sunVisible(position,normal);
+    if(sunDirection.w>.5)sunShade=sunVisible(position,normal)*cloudGap(position);
 }
 // Shadow of the jumper from one light, the last one being the sun.
 float bodyShadow(int light) {return 1.-dot(vec4(equal(ivec4(skierLight),ivec4(light))),1.-bodyShade);}
@@ -176,7 +182,7 @@ vec3 surroundings(vec3 position,vec3 d) {
 vec4 account(vec3 position,vec3 total,vec3 around,vec3 sun) {
     float d=distance(camera.xyz,position);
 #if DETAIL>0
-    float clear=1.-fogAmount(d),all=max(dot(total,vec3(.3,.6,.1)),1e-4);
+    float clear=1.-fogTo(position),all=max(dot(total,vec3(.3,.6,.1)),1e-4);
     return vec4(farness(d),clear*clamp(dot(around,vec3(.3,.6,.1))/all,0.,1.),clear*clamp(dot(sun,vec3(.3,.6,.1))/all,0.,1.),1.);
 #else
     return vec4(farness(d),0.,0.,1.);
