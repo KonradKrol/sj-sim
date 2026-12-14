@@ -162,7 +162,7 @@ private:
     Target m_figure[3];GLuint m_figureExtra[2]{},m_skierSmall=0,m_join=0;QRect m_figureArea;int m_figureAge=0;
     QRect figureArea(const Scene &scene) const;
     QRectF share(const QRect &area) const;
-    void drawFigures(GLuint program,const Scene &scene,bool small);
+    void drawFigures(GLuint program,const Scene &scene,bool reduced);
     void renderFigures(const Scene &scene,bool hazy);
     QSize m_size,m_renderSize;
     int m_detail=-1,m_wantedDetail=0,m_refusedDetail=-1,m_sizedDetail=-1;
