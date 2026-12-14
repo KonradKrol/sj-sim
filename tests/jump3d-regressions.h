@@ -153,6 +153,32 @@ static void jump3DGeometryRegressions() {
         }
         check(leap<3.2,QString("no sudden change of the pose at the take-off: %1 degrees in a frame").arg(leap));
         check(quietest<1.6 && liveliest>3 && liveliest<14,QString("some flights are steady, others alive: %1 to %2 degrees").arg(quietest).arg(liveliest));
+        {
+            // A body, not a machine: both legs work on their own, the in-run is never frozen, no joint is thrown in a
+            // single frame, and no two landings are alike.
+            namespace Bone=Jump3D::Bone;using Body=Jump3D::Skeleton;
+            const auto at=[](const Jump3D::SkierTransforms &body,int bone){return body.bones[std::size_t(bone)].map(Body::joint(bone));};
+            const auto knee=[&](const Jump3D::SkierTransforms &body,bool right){const auto hip=at(body,right?Bone::ThighR:Bone::ThighL),middle=at(body,right?Bone::ShinR:Bone::ShinL),foot=at(body,right?Bone::BootR:Bone::BootL);return std::acos(std::clamp(QVector3D::dotProduct((hip-middle).normalized(),(foot-middle).normalized()),-1.f,1.f))*57.2958;};
+            double alone=1e9,still=1e9,thrown=0,straight=0;QString where;QVector<QVector<double>> landings;
+            for(int seed=1;seed<=12;++seed) {
+                const auto a=fly(seed,176);
+                double sum=0;int n=0;for(double t=a.takeoff()+.5;t<a.landing()-.7;t+=.02,++n){const auto body=a.skier(a.at(t));const double left=knee(body,false),right=knee(body,true);sum+=std::pow(left-right,2);straight=std::max({straight,left,right});}
+                alone=std::min(alone,std::sqrt(sum/n));
+                float low=1e9,high=-1e9;for(double t=a.takeoff()-4;t<a.takeoff()-.6;t+=.02){const auto body=a.skier(a.at(t));const float hand=(at(body,Bone::HandL)-at(body,Bone::HandR)).x();low=std::min(low,hand);high=std::max(high,hand);}
+                still=std::min(still,double(high-low));
+                QVector3D before[4],speed[4];int known=0;
+                for(double t=a.takeoff()-2;t<a.landing()+5;t+=1/120.,++known) {
+                    const auto f=a.at(t);const auto body=a.skier(f);const int joints[]{Bone::Head,Bone::HandL,Bone::HandR,Bone::Chest};
+                    for(int j=0;j<4;++j){const auto now=at(body,joints[j])-f.position,moving=(now-before[j])*120;if(known>1 && (moving-speed[j]).length()>thrown){thrown=(moving-speed[j]).length();where=QString("seed %1, %2 s from the landing").arg(seed).arg(t-a.landing());}before[j]=now;speed[j]=moving;}
+                }
+                const auto deep=a.at(a.landing()+.25).pose,later=a.at(a.landing()+1.3).pose;landings.append({deep.extension*100,deep.armOut*.5,(deep.armLeft-deep.armRight)*.5,deep.armSwing*.5,double(std::abs(later.stagger))*40});
+            }
+            double closest=1e9;for(int i=0;i<landings.size();++i)for(int j=0;j<i;++j){double sum=0;for(int k=0;k<landings[i].size();++k)sum+=std::pow(landings[i][k]-landings[j][k],2);closest=std::min(closest,std::sqrt(sum));}
+            check(alone>.8 && straight<172,QString("in the air each knee works on its own and is never locked: %1, %2 degrees").arg(alone).arg(straight));
+            check(still>.004,QString("the hands are never frozen in the in-run: %1 m").arg(still));
+            check(thrown<5,QString("no joint is thrown in a single frame: %1 m/s, %2").arg(thrown).arg(where));
+            check(closest>1.5,QString("no two landings are alike: %1").arg(closest));qInfo("movement: knees %.2f, straightest %.1f, in-run %.4f, thrown %.2f (%s), landings %.2f",alone,straight,still,thrown,qPrintable(where),closest);
+        }
         const auto tall=fly(3,195),tiny=fly(3,160);const auto head=[](const Jump3D::JumpAnimation &a){const auto f=a.at(a.landing()+1.2);return a.skier(f).head.y()-f.position.y();};
         const double ratio=head(tall)/head(tiny);check(ratio>1.15 && ratio<1.28,QString("a taller athlete is taller on the screen: %1").arg(ratio));
         // Every athlete sits on the same beam.
