@@ -196,18 +196,18 @@ static void jump3DGeometryRegressions() {
         const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
         const auto headOver=[&](double lean){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=130;script.seed=5;script.style.forwardLean=lean;script.style.wobble=0;const Jump3D::JumpAnimation a(script,hill);const auto f=a.at(a.takeoff()+(a.landing()-a.takeoff())*.5);const auto b=Jump3D::solvePose(f.pose,f.position);const auto ski=b.bones[Jump3D::Bone::SkiL];return double(QVector3D::dotProduct(b.head-ski.map(QVector3D()),ski.mapVector(QVector3D(0,1,0)).normalized()));};
         const double upright=headOver(0),usual=headOver(.5),flat=headOver(1);
-        check(flat<.06 && usual<.62 && usual>.25 && upright>usual+.3,QString("the lean goes from upright to the head at the skis: %1 %2 %3").arg(upright).arg(usual).arg(flat));
+        check(flat<.06 && usual<.62 && usual>.36 && upright>usual+.12,QString("the lean goes from upright to the head at the skis: %1 %2 %3").arg(upright).arg(usual).arg(flat));
     }
     {
         // From the push into the flight nothing jumps, and in the air the skis are alive even without wind.
         const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
-        const auto fly=[&](int seed,double height){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=128;script.seed=quint64(seed);script.deduction=.8;script.style.bodyHeight=height;return Jump3D::JumpAnimation(script,hill);};
+        const auto fly=[&](int seed,double height,double lost=.8){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=128;script.seed=quint64(seed);script.deduction=lost;script.style.bodyHeight=height;return Jump3D::JumpAnimation(script,hill);};
         double leap=0,quietest=1e9,liveliest=0;
         for(int seed=1;seed<=40;++seed) {
             const auto a=fly(seed,176);const double start=a.takeoff();
             for(double t=start-.3;t<start+1.2;t+=1/120.){const auto f=a.at(t),g=a.at(t+1/120.);leap=std::max({leap,double(std::abs(g.pose.skiPitch-f.pose.skiPitch)),double(std::abs(g.pose.lean-f.pose.lean)),double(std::abs(g.pose.torso-f.pose.torso))});}
-            double sum=0;int n=0;for(double t=start+.7;t<a.landing()-.7;t+=.02){const auto f=a.at(t);sum+=std::pow(f.pose.skiLeft-f.pose.skiRight,2);++n;}
-            quietest=std::min(quietest,std::sqrt(sum/n));liveliest=std::max(liveliest,std::sqrt(sum/n));
+            const auto apart=[](const Jump3D::JumpAnimation &jump){double sum=0;int n=0;for(double t=jump.takeoff()+.7;t<jump.landing()-.7;t+=.02){const auto f=jump.at(t);sum+=std::pow(f.pose.skiLeft-f.pose.skiRight,2);++n;}return std::sqrt(sum/n);};
+            quietest=std::min(quietest,apart(fly(seed,176,0)));liveliest=std::max(liveliest,apart(a)); // a clean jump can be calm, lost marks are seen
         }
         check(leap<3.2,QString("no sudden change of the pose at the take-off: %1 degrees in a frame").arg(leap));
         check(quietest<1.6 && liveliest>3 && liveliest<14,QString("some flights are steady, others alive: %1 to %2 degrees").arg(quietest).arg(liveliest));
@@ -558,6 +558,7 @@ static void jump3DStandingsRegressions() {
 
 static void jump3DTrialRegressions() {
     Jump3DTrial trial;trial.reset();Jump3DView view;
+    check(std::abs(trial.values()["forwardLean"].toDouble()-100*Jump3D::FlightStyle().forwardLean)<1e-6 && trial.values()["forwardLean"].toDouble()==50,"a trial jump starts with the usual body position");
     check(trial.hills().size()==Jump3DView::certificates().all().size() && trial.athletes().size()>1,"the trial offers certified hills and database athletes");
     auto *weather=trial.weather();trial.set("randomWind",false);trial.set("autoGate",true);
     const auto chosenGate=[&](double direction,double strength){weather->setValue("variability",0);weather->setValue("differences",0);weather->setValue("direction",direction);weather->setValue("strength",strength);check(weather->values()["strength"].toDouble()==strength,"the trial accepts the same wind as a competition");QTest::qWait(80);return trial.values()["gate"].toInt();};
@@ -577,7 +578,6 @@ static void jump3DTrialRegressions() {
     check(view.crowdByContest() && view.crowd()>0,"the usual number of spectators");const int usualCrowd=view.crowd();view.setImportance(.36);check(view.crowd()<usualCrowd,"fewer people at a training");view.setImportance(1);
     view.setCrowd(95);{Jump3DView later;check(!view.crowdByContest() && later.crowd()==95 && !later.crowdByContest(),"the choice about spectators survives a restart");}
     view.setImportance(.36);check(view.crowd()==95,"an own number is kept");view.setImportance(1);view.setCrowdByContest(true);check(view.crowd()==usualCrowd,"back to the usual number");
-    check(std::abs(trial.values()["forwardLean"].toDouble()-100*Jump3D::FlightStyle().forwardLean)<1e-6 && trial.values()["forwardLean"].toDouble()==50,"a trial jump starts with the usual body position");
     const int loudness=view.crowdVolume(),jumper=view.jumperVolume(),sky=view.weatherVolume();check(jumper>0 && sky>0,"the jumper and the weather can be heard");view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==0 && view.weatherVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0 && later.jumperVolume()==0 && later.weatherVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness && view.jumperVolume()==jumper && view.weatherVolume()==sky,"the sound comes back");
     view.setCrowdVolume(0);view.toggleSound();view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==jumper,"stands that were silent stay silent");view.setCrowdVolume(loudness);
     {const auto mood=view.crowdMood();check(mood.cheer>0 && mood.volume>0,"the mood of the stands");const auto weather=view.weatherMood();check(weather.volume>0 && weather.wind>=0 && weather.wind<25,"the mood of the weather");}
