@@ -169,6 +169,7 @@ private:
     double m_impact=0; // speed against the snow at the landing, m/s
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
+    double m_airLoss=0,m_snowLoss=0; // 0..1.1: how much of the lost style is seen in the air and at the landing
     Flaws m_flaws;
     Touch m_touch;
     Struggle m_struggle;

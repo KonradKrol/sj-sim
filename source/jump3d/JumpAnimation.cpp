@@ -73,8 +73,11 @@ JumpAnimation::JumpAnimation(const JumpScript &script,const HillGeometry &hill):
     m_samples.reserve(8000);
     {
         // One dominant flaw and a trace of another, chosen by the seed of the jump.
-        // Half a point is the usual scatter of the judges; mistakes are visible above it.
-        const double severity=std::clamp((script.deduction-.5)/2.6,0.0,1.0);
+        // Most jumps lose less than a point, so the first tenths already show and later ones add less.
+        // What the judges saw happened partly in the air and partly at the landing, rarely only in one place.
+        const double lost=1-std::exp(-std::max(0.,script.deduction+.15)/1.1),part=unit(script.seed,14);
+        m_airLoss=std::min(1.1,lost*(.62+.62*part));m_snowLoss=std::min(1.1,lost*(1.24-.62*part));
+        const double severity=std::min(1.,m_snowLoss);
         double *flaws[]{&m_flaws.sway,&m_flaws.squat,&m_flaws.backwards,&m_flaws.late,&m_flaws.apart};
         const int main=int(unit(script.seed,11)*5)%5,other=(main+1+int(unit(script.seed,12)*4))%5;
         *flaws[main]=severity;*flaws[other]=severity*.45;
@@ -83,7 +86,7 @@ JumpAnimation::JumpAnimation(const JumpScript &script,const HillGeometry &hill):
     m_size=float(std::clamp(script.style.bodyHeight,140.,215.)/FlightStyle::usualHeight);
     {
         // Most flights are alive, some exceptionally steady, above all the good ones, and a few restless.
-        const double chance=unit(script.seed,95),steady=.07+.14*std::clamp(m_quality,0.,1.),more=(chance-steady)/(1-steady);
+        const double chance=unit(script.seed,95),steady=.03+.17*std::max(0.,1-1.3*m_airLoss),more=(chance-steady)/(1-steady);
         m_life=chance<steady?.08+.24*chance/steady:more>.92?1.65:.70+.65*more;
     }
     chooseLanding();
@@ -417,14 +420,21 @@ void JumpAnimation::buildReactions()
 {
     const auto &style=m_script.style;const quint64 seed=m_script.seed;
     const double calm=m_quality,duration=m_landing-m_takeoff;
-    const double restless=(.25+1.5*style.wobble)*(.45+1.1*(1-calm))*(.45+.55*m_life);
-    // One visible correction in the air; stronger in a jump with low marks.
-    const double slip=m_takeoff+duration*(.25+.45*unit(seed,1)),slipSide=unit(seed,2)<.5?-1:1;
-    const double slipSize=std::max(0.0,.95-calm)*(.6+.8*unit(seed,3))*(.5+style.wobble);
+    const double restless=(.25+1.5*style.wobble)*(.46+1.45*m_airLoss)*(.45+.55*m_life);
+    // Visible corrections in the air: a dip to one side or the trunk that comes up. Lost marks bring
+    // more and stronger ones; a clean flight has at most a trace of one.
+    struct Lurch {double time,side,size,length,rears;};QVector<Lurch> lurches;
+    {
+        const int count=int(.35+3.4*m_airLoss+.9*unit(seed,1));
+        for(int k=0;k<count;++k) {
+            const auto any=[&](int n){return unit(seed,quint64(6200+k*8+n));};
+            lurches.append({m_takeoff+duration*(.20+.62*(k+.15+.7*any(0))/count),any(1)<.5?-1.:1.,(.15+.80*m_airLoss)*(k?.35+.65*any(2):.75+.5*any(2))*(.5+style.wobble),.10+.12*any(3),any(4)<.35?.5+.8*any(5):.25*(2*any(5)-1)});
+        }
+    }
     Spring pitch,roll,yaw,skiL,skiR,twistL,twistR,armL,armR,spread,squat,openL,openR,bendL,bendR,tailL,tailR,nod,wristL,wristR;
     // Long skis are never still in the air, not even without wind: each one floats on its own, and
     // from time to time one of them drops or turns and has to be caught with the foot.
-    const double lively=(.35+1.3*style.wobble)*(.82+.6*(1-calm))*m_life;
+    const double lively=(.35+1.3*style.wobble)*(.84+.85*m_airLoss)*m_life;
     struct Slip {double time;bool left;double drop,turn,edge;};
     QVector<Slip> slips;
     for(double t=m_takeoff+.30+.5*unit(seed,90);t<m_landing-.55;) {
@@ -439,7 +449,7 @@ void JumpAnimation::buildReactions()
     // the air and is pressed down by the impact.
     m_impact=impact;
     const double fallen=std::clamp(.55*(impact-2.4)+.9*std::max(0.,m_loft),0.,1.);
-    if(m_script.landing!=Landing::Fall)m_flaws.drop=fallen*std::clamp((m_script.deduction-.6)/1.9,0.,1.);
+    if(m_script.landing!=Landing::Fall)m_flaws.drop=fallen*std::clamp(1.35*m_snowLoss-.35,0.,1.);
     const auto &flaw=m_flaws;
     // The worse the landing, the longer the fight for the balance, see Struggle.
     const double fight=m_script.landing==Landing::Fall?0:std::clamp(std::max({1.0*flaw.sway,.75*flaw.backwards,.55*flaw.squat,.6*flaw.apart,.8*flaw.drop}),0.,1.);
@@ -481,8 +491,10 @@ void JumpAnimation::buildReactions()
             const double first=std::min(2.,m_touch.late/.03);
             roll.speed+=(m_touch.rightFirst?-1:1)*.17*first*(.6+.25*impact)+.16*(2*unit(seed,602)-1);pitch.speed+=.26*(2*unit(seed,603)-1);yaw.speed+=.10*(2*unit(seed,604)-1)+flaw.side*(.40*flaw.sway+.2*flaw.drop);
             attempt=t+.55+.5*unit(seed,606);
-            Struggle::Cause cause;cause.amount=std::max({.07+.10*(1-calm),fight,m_support.kind==NoSupport?0.:.30});cause.side=m_support.kind==NoSupport?flaw.side:m_support.right?1:-1;cause.impact=impact;
-            cause.sideways=std::clamp((flaw.sway+.45*flaw.drop+.5*flaw.late+.45*flaw.apart+.2*flaw.squat)/std::max(.12,fight),.15,1.);cause.backwards=std::clamp((flaw.backwards+.15*flaw.drop)/std::max(.12,fight),0.,1.);
+            Struggle::Cause cause;// Nobody stands like a post: nearly every landing has a small step, dip or lean of its own.
+            const double little=unit(seed,608)<.10?.05:.10+.13*unit(seed,609)+.16*m_snowLoss;
+            cause.amount=std::max({little,fight,m_support.kind==NoSupport?0.:.30});cause.side=m_support.kind==NoSupport?flaw.side:m_support.right?1:-1;cause.impact=impact;
+            cause.sideways=std::clamp(.30+.5*unit(seed,610)*(1-fight)+(flaw.sway+.45*flaw.drop+.5*flaw.late+.45*flaw.apart+.2*flaw.squat)/std::max(.12,fight),.15,1.);cause.backwards=std::clamp(.35*unit(seed,611)*(1-fight)+(flaw.backwards+.15*flaw.drop)/std::max(.12,fight),0.,1.);
             m_struggle.build(cause,seed);
         }
         const bool snow=i>=touchdown;
@@ -508,9 +520,9 @@ void JumpAnimation::buildReactions()
                 able=t+.27+.36*any(5);++answers;
             }
         }
-        if(t>=attempt && m_script.landing!=Landing::Fall && (air?t<m_landing-.75:t<m_landing+1.7)) {
+        if(t>=attempt && m_script.landing!=Landing::Fall && (air?t<m_landing-.75:t<m_landing+2.6)) {
             const auto any=[&](int k){return unit(seed,quint64(4000+tries*8+k));};const auto both=[&](int k){return 2*any(k)-1;};
-            const double size=(air?nerve:.55+.5*(1-calm))*(.65+.7*any(0)),length=.24+.30*any(1);const bool right=any(2)<.5;++tries;
+            const double size=(air?nerve*(.85+.5*m_airLoss):.70+.95*m_snowLoss)*(.65+.7*any(0)),length=.24+.30*any(1);const bool right=any(2)<.5;++tries;
             switch(air?int(any(3)*5.99):int(any(3)*2.99)) {
             case 0:moves.add(t,length,{{Moves::ArmL,.17*both(4)},{Moves::ArmR,.17*both(5)},{Moves::Swing,4.5*both(6)},{Moves::ElbowL,7*any(7)},{Moves::ElbowR,7*any(5)}},size);break;
             case 1:moves.add(t,length,{{Moves::Twist,3.4*both(4)},{Moves::Split,6*both(5)},{Moves::Look,3*both(6)}},size);break;
@@ -519,7 +531,7 @@ void JumpAnimation::buildReactions()
             case 4:moves.add(t,length,{{Moves::OpenL,.028*both(4)},{Moves::OpenR,.028*both(5)},{Moves::AnkleL,.030*both(6)},{Moves::AnkleR,.030*both(7)}},size);break;
             default:moves.add(t,length*1.3,{{Moves::Hip,-2.6*any(4)},{Moves::ArmL,-.08*any(5)},{Moves::ArmR,-.08*any(6)},{Moves::AnkleL,-.02},{Moves::AnkleR,-.02},{Moves::Knee,.004*any(7)}},size);break; // presses forward again
             }
-            attempt=t+length+.18+.95*any(7);
+            attempt=t+length+.16+.95*any(7)/(1+.8*(air?m_airLoss:m_snowLoss));
         }
         moves.run(t,step);
         while(slipped<slips.size() && t>=slips[slipped].time) {
@@ -537,18 +549,19 @@ void JumpAnimation::buildReactions()
         // Nervous right after the take-off and again when preparing the landing.
         const double tense=1+.9*(1-between(t,m_takeoff+.3,m_takeoff+1.1))+.5*between(t,m_landing-.7,m_landing-.1);
         const double power=hold*restless*tense*(1+1.6*turbulence);
-        const double burst=std::exp(-std::pow((t-slip)/.16,2))*slipSize*hold;
+        double burst=0,burstLeft=0,burstRight=0,burstRoll=0,burstPitch=0;
+        if(air)for(const auto &l:lurches)if(const double near_=std::abs(t-l.time)/l.length;near_<3){const double now=std::exp(-near_*near_)*l.size*hold;burst+=now;(l.side<0?burstLeft:burstRight)+=now;burstRoll+=now*l.side;burstPitch+=now*l.rears;}
         const auto n=[&](int stream,double frequency){return noise(seed,stream,t*frequency);};
         const double wind=hold;
-        pitch.drive(wind*(.075*gustHead+.008*s.head)+power*.026*n(1,1.3)+.20*afloat*(skiL.value+skiR.value)+moves[Moves::Pitch],snow?5.2:6.5,snow?.72:.42,step);
+        pitch.drive(wind*(.075*gustHead+.008*s.head)+power*.026*n(1,1.3)+.15*burstPitch+.20*afloat*(skiL.value+skiR.value)+moves[Moves::Pitch],snow?5.2:6.5,snow?.72:.42,step);
         squat.drive(0,7.5-2.2*flaw.squat,.42-.10*flaw.squat,step);
         const double losing=air?flaw.drop*between(t,m_landing-.95,m_landing-.25):0; // the last metres of a fall from high above
-        roll.drive(wind*(.085*gustCross+.014*s.cross)+power*.036*n(2,1.1)+burst*.22*slipSide+losing*(.16*flaw.side+.16*n(11,1.6))+.34*afloat*(skiL.value-skiR.value)+moves[Moves::Roll],snow?4.6:6,snow?.74:.38,step);
+        roll.drive(wind*(.085*gustCross+.014*s.cross)+power*.036*n(2,1.1)+burstRoll*.23+losing*(.16*flaw.side+.16*n(11,1.6))+.34*afloat*(skiL.value-skiR.value)+moves[Moves::Roll],snow?4.6:6,snow?.74:.38,step);
         yaw.drive(wind*(-.030*gustCross-.010*s.cross)+power*.012*n(3,.8),5,.5,step);
-        skiL.drive(wind*(.085*gustHead+.030*gustCross)+power*.035*n(4,2.3)-burst*.30*std::max(0.0,-slipSide)+moves[Moves::AnkleL],15,.22,step);
-        skiR.drive(wind*(.085*gustHead-.030*gustCross)+power*.035*n(5,2.1)-burst*.30*std::max(0.0,slipSide)+moves[Moves::AnkleR],15,.22,step);
-        twistL.drive(wind*.060*gustCross+power*.045*n(6,2.6)+burst*.35*std::max(0.0,-slipSide)+moves[Moves::EdgeL],13,.25,step);
-        twistR.drive(wind*.060*gustCross+power*.045*n(7,2.4)+burst*.35*std::max(0.0,slipSide)+moves[Moves::EdgeR],13,.25,step);
+        skiL.drive(wind*(.085*gustHead+.030*gustCross)+power*.035*n(4,2.3)-burstLeft*.30+moves[Moves::AnkleL],15,.22,step);
+        skiR.drive(wind*(.085*gustHead-.030*gustCross)+power*.035*n(5,2.1)-burstRight*.30+moves[Moves::AnkleR],15,.22,step);
+        twistL.drive(wind*.060*gustCross+power*.045*n(6,2.6)+burstLeft*.35+moves[Moves::EdgeL],13,.25,step);
+        twistR.drive(wind*.060*gustCross+power*.045*n(7,2.4)+burstRight*.35+moves[Moves::EdgeR],13,.25,step);
         const auto floating=[&](int stream){const double both=n(stream%10+40,.8);return free*(.030*both+.048*n(stream,.75)+.040*n(stream+1,2.2)+.012*speedy*n(stream+2,6.3));};
         skiL.speed+=225*floating(20)*step;skiR.speed+=225*floating(30)*step;
         twistL.speed+=169*free*(.050*n(23,1.0)+.040*n(24,2.8))*step;twistR.speed+=169*free*(.050*n(33,.9)+.040*n(34,3.0))*step;
@@ -570,8 +583,8 @@ void JumpAnimation::buildReactions()
         wristR.drive(air?afloat*(.10+std::max(0.,roll.value)*2.2-std::max(0.,-roll.value)*.9+.09*n(18,1.5)+rough*.10*n(19,6.1)):0,16,.40,step);
         // Arms counter the roll: the hand on the falling side opens.
         const double reflex=1.1; // the rest is done on purpose, a little later
-        armL.drive(std::max(0.0,-roll.value)*reflex+moves[Moves::ArmL]+.12*std::abs(gustHead)*wind+power*.06*(1+n(8,1.7))+burst*.9+losing*(.55+.45*n(12,2.3)),9,.5,step);
-        armR.drive(std::max(0.0,roll.value)*reflex+moves[Moves::ArmR]+.12*std::abs(gustHead)*wind+power*.06*(1+n(9,1.9))+burst*.9+losing*(.55+.45*n(13,2.1)),9,.5,step);
+        armL.drive(std::max(0.0,-roll.value)*reflex+moves[Moves::ArmL]+.12*std::abs(gustHead)*wind+power*.06*(1+n(8,1.7))+burstLeft*1.05+burstRight*.45+losing*(.55+.45*n(12,2.3)),9,.5,step);
+        armR.drive(std::max(0.0,roll.value)*reflex+moves[Moves::ArmR]+.12*std::abs(gustHead)*wind+power*.06*(1+n(9,1.9))+burstRight*1.05+burstLeft*.45+losing*(.55+.45*n(13,2.1)),9,.5,step);
         spread.drive(wind*(-.012*gustHead)+power*.012*n(10,1.2),snow?3:8,snow?.55:.4,step);
         // In a storm the jumper fights harder instead of tumbling: every reaction has a soft limit.
         const auto within=[](double value,double limit){return float(limit*std::tanh(value/limit));};
@@ -1166,7 +1179,9 @@ Frame JumpAnimation::at(double time) const
     f.wind={s.head,s.cross};f.turbulence=s.turbulence;
     f.phase=time<m_departure?Phase::Waiting:time<m_takeoff?Phase::Inrun:time<m_landing?Phase::Flight:time<m_stop?Phase::Landed:Phase::Finished;
     f.groundAngle=s.angle;
-    f.pose=poseAt(time,s);f.bendLeft=s.bendLeft;f.bendRight=s.bendRight;f.tailLeft=s.tailLeft;f.tailRight=s.tailRight;
+    f.pose=poseAt(time,s);
+    for(float *wrist:{&f.pose.wristLeft,&f.pose.wristRight})if(const float over=std::abs(*wrist)-26;over>0)*wrist=std::copysign(26+12*std::tanh(over/12),*wrist); // a wrist stops gently
+    f.bendLeft=s.bendLeft;f.bendRight=s.bendRight;f.tailLeft=s.tailLeft;f.tailRight=s.tailRight;
     f.load=float(load(time));
     if(time>=m_landing && m_script.landing!=Landing::Fall){const double t=time-m_landing;f.slap=float(.040*std::clamp(m_impact/3.6,.4,1.4)*std::exp(-t*6.5)*std::sin(t*2*pi*5.2+.25));}
     for(int i=0;i<m_support.count;++i) { // a hand that slides over rough snow

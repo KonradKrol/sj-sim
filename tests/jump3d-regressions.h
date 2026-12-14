@@ -240,6 +240,17 @@ static void jump3DGeometryRegressions() {
             const double mean=sum/bad,scatter=std::sqrt(std::max(0.,square/bad-mean*mean));
             check(mean<.55 && scatter>.12 && back>.25 && back<.75,QString("a fight for the balance is no pendulum: the other side %1 of the first, scatter %2, most %3 m").arg(mean).arg(scatter).arg(back));
             qInfo("landings: wrist %.3f m, other side %.2f +- %.2f, most %.2f m",missed,mean,scatter,back);
+            // What the judges take off can be seen, from the first tenths of a point on, in the air and at the landing.
+            double air[4]{},ground[4]{};const double losses[]{0,.5,1.1,2.2};int calmLandings=0;
+            for(int k=0;k<4;++k)for(int seed=1;seed<=40;++seed) {
+                const auto a=land(seed*977,Jump3D::Landing::Telemark,losses[k],128);double low=1e9,high=-1e9,most=0;
+                for(double t=a.takeoff()+1.1;t<a.landing()-.6;t+=.03){const double roll=a.at(t).pose.bodyRoll;low=std::min(low,roll);high=std::max(high,roll);}
+                for(double t=a.landing()+.05;t<a.landing()+2.2;t+=.03){const auto p=a.at(t).pose;most=std::max(most,double(std::hypot(p.bodyRoll+p.bend*.5f,p.bodyPitch)));}
+                air[k]+=(high-low)/40;ground[k]+=most/40;if(k==0)calmLandings+=most<2;
+            }
+            check(air[0]>4 && air[1]>1.5*air[0] && air[2]>1.15*air[1] && air[3]>1.08*air[2] && air[3]<32,QString("swings in the air follow the lost marks: %1 %2 %3 %4").arg(air[0]).arg(air[1]).arg(air[2]).arg(air[3]));
+            check(ground[0]>4 && ground[1]>1.3*ground[0] && ground[2]>1.15*ground[1] && ground[3]>1.08*ground[2] && ground[3]<24 && calmLandings<8,QString("wobbles of the landing follow the lost marks: %1 %2 %3 %4, %5 stand like a post").arg(ground[0]).arg(ground[1]).arg(ground[2]).arg(ground[3]).arg(calmLandings));
+            qInfo("wobbles: air %.1f %.1f %.1f %.1f, landing %.1f %.1f %.1f %.1f degrees",air[0],air[1],air[2],air[3],ground[0],ground[1],ground[2],ground[3]);
             // The flight position is not there at once.
             double half=0,later=0;for(int seed=1;seed<=20;++seed){const auto a=fly(seed,176);half+=a.at(a.takeoff()+.45).pose.lean/20;later+=a.at(a.takeoff()+1.3).pose.lean/20;}
             check(half>later+12 && later<18,QString("the way into the flight takes about a second: %1 and %2 degrees").arg(half).arg(later));
