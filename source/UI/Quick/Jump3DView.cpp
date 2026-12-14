@@ -117,7 +117,8 @@ private:
                 const auto shot=ceremony->view(scene.ceremony,aspect,p.reducedMotion);
                 scene.view=Jump3D::View();scene.view.eye=shot.eye;scene.view.target=shot.target;scene.view.fieldOfView=shot.fieldOfView;
             }
-            renderer.setQuality(scale);renderer.setSamples(p.quality==Jump3DView::Highest?8:4);renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
+            // A picture drawn half as large again has nine samples in every point with four: more are not visible.
+            renderer.setQuality(scale);renderer.setSamples(p.quality==Jump3DView::Highest && scale<1.35f?8:4);renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
             int shown=-1,waiting=-1;{QMutexLocker lock(&m_mutex);shown=m_shown;waiting=m_picture.slot;}
             Jump3D::Picture picture;
             if(m_shared)picture=renderer.renderShared(scene,p.size,seconds,shown,waiting);else picture.image=renderer.render(scene,p.size,seconds);

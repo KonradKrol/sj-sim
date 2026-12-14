@@ -2,7 +2,7 @@
 in vec2 uv;layout(location=0) out vec4 result;
 uniform sampler2DMS distances;
 #if DETAIL>0
-const int steps=DETAIL>1?14:9;
+const int steps=DETAIL>1?8:6;
 // Trees, towers and masts cut the beams.
 float beam(int i,vec3 p) {vec4 q=lightMatrix[i]*vec4(p,1.);vec3 u=q.xyz/max(q.w,.01)*.5+.5;return q.w<=0.||any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(lightShadow,vec4(u.xy,float(i),u.z-.0002));}
 float density(vec3 p) {return .45+1.1*textureLod(noiseMap,p.xz*.011+vec2(time*.006,p.y*.017),0.).r;}
@@ -14,8 +14,13 @@ float density(vec3 p) {return 1.;}
 void main() {
     vec4 a=inverseViewProjection*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
     float far=min(exp2(texelFetch(distances,ivec2(uv*vec2(textureSize(distances))),0).r*8.1),260.);
+#if DETAIL>0
+    // Sixteen neighbours start at sixteen depths, the next pass joins them: together a hundred steps.
+    ivec2 q=ivec2(gl_FragCoord.xy)&3;int x=q.x^q.y;float jitter=(float((x&1)*8+(q.y&1)*4+(x>>1)*2+(q.y>>1))+.5)/16.;
+#else
     float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-    vec3 sum=vec3(0.);int count=int(windGrid.w);
+#endif
+    vec3 sum=vec3(0.);int count=ambientBelow.w*sunColour.w>.0005?lampCount():0;
     for(int i=0;i<count;++i) {
         // Equi-angular steps concentrate samples around the lamp.
         vec3 toLight=lightPosition[i].xyz-camera.xyz;float closest=dot(toLight,d),h=max(.35,length(toLight-d*closest));

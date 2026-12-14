@@ -2,7 +2,7 @@ in vec2 uv;layout(location=0) out vec4 result;
 uniform sampler2D scene,bloom,haze;
 uniform vec4 settings; // shutter, exposure, vignette, sharpening
 uniform vec4 texel;
-uniform vec4 modes; // the picture is enlarged, there is haze
+uniform vec4 modes; // the picture is enlarged, there is haze (2: smooth already)
 vec3 film(vec3 x) {x*=.82;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 fold(vec3 c) {return c/(1.+max(c.r,max(c.g,c.b)));} // bright lamps must not ring
 vec3 unfold(vec3 c) {return c/max(1.-max(c.r,max(c.g,c.b)),1e-3);}
@@ -52,7 +52,8 @@ void main() {
     }
     vec3 mist=vec3(0.);
     vec2 h=texel.xy*2.2;
-    if(modes.y>.5)mist=(texture(haze,at).rgb+texture(haze,at+vec2(h.x,h.y)).rgb+texture(haze,at+vec2(-h.x,h.y)).rgb+texture(haze,at+vec2(h.x,-h.y)).rgb+texture(haze,at-vec2(h.x,h.y)).rgb)*.2;
+    if(modes.y>1.5)mist=texture(haze,at).rgb; // joined already
+    else if(modes.y>.5)mist=(texture(haze,at).rgb+texture(haze,at+vec2(h.x,h.y)).rgb+texture(haze,at+vec2(-h.x,h.y)).rgb+texture(haze,at+vec2(h.x,-h.y)).rgb+texture(haze,at-vec2(h.x,h.y)).rgb)*.2;
     colour+=mist+texture(bloom,at).rgb*.16;
     colour*=settings.y;
     vec2 c=at-.5;c.x*=texel.z/texel.w;

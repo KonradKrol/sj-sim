@@ -152,11 +152,11 @@ private:
     GLuint m_multisample=0,m_multisampleColour=0,m_multisampleDepth=0,m_multisampleAway=0,m_resolved=0,m_resolvedColour=0;
     QSize m_size,m_renderSize;
     int m_detail=-1,m_wantedDetail=0,m_refusedDetail=-1,m_sizedDetail=-1;
-    GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0;
+    GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0,m_settle=0,m_cover=0,m_spread=0;
     GLuint m_tracks=0,m_plainDepth=0,m_multisampleTextures[2]{}; // colour and depth that shaders can read
     Target m_bounce,m_near[3];                                   // distance, occlusion, occlusion without its pattern
     bool m_bounceReady=false;QVector4D m_sunAhead;
-    Target m_haze;
+    Target m_haze,m_rawHaze,m_coarse,m_skierCover;
     struct Output {Target target;GLsync done=nullptr;};
     static constexpr int outputs=4; // shown, waiting, being drawn and the next one
     Output m_outputs[outputs];int m_lastOutput=-1;

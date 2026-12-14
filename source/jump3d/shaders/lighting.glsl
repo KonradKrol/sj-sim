@@ -1,5 +1,6 @@
 uniform sampler2DArrayShadow lightShadow;
 uniform sampler2DArrayShadow skierShadow;
+uniform sampler2D skierCover; // the four lights side by side: zero where the jumper hides nothing at all
 uniform sampler2DShadow sunShadow;
 
 #if DETAIL>0&&!defined(VERTEX)
@@ -31,10 +32,14 @@ float staticShadow(int i,vec3 position,vec3 normal) {
     for(int n=0;n<6;++n){float d=texture(lightDepth,vec3(uv.xy+disc(n,6,turn)*.0075,float(i))).r;if(d<uv.z){before+=2.*range/(range-d*(range-2.));found+=1.;}}
     if(found<.5)return 1.;
     float soft=clamp(1.5*(here*found/before-1.)/(1.4*here),.0011,.0075);
-    for(int n=0;n<12;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,12,turn)*soft);
+    for(int n=11;n>6;--n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,12,turn)*soft);
+    if(sum<.001||sum>4.999)return sum*.2; // the rim of the circle agrees, so does the middle
+    for(int n=0;n<7;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,12,turn)*soft);
     return sum/12.;
 #elif defined(SOFT)
-    float turn=speckle(),sum=0.;for(int n=0;n<7;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,7,turn)*.0021);
+    float turn=speckle(),sum=0.;for(int n=6;n>2;--n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,7,turn)*.0021);
+    if(sum<.001||sum>3.999)return sum*.25; // the rim of the circle agrees, so does the middle
+    for(int n=0;n<3;++n)sum+=hardwareTap(lightShadow,uv,float(i),disc(n,7,turn)*.0021);
     return sum/7.;
 #endif
     const float t=1.1/1024.;
@@ -44,7 +49,7 @@ float skierShadowAt(int slot,vec3 position,vec3 normal,float bias) {
     vec4 p=skierMatrix[slot]*vec4(position+normal*bias,1.);
     if(p.w<=0.)return 1.;
     vec3 uv=p.xyz/p.w*.5+.5;
-    if(any(lessThan(uv.xy,vec2(.004)))||any(greaterThan(uv.xy,vec2(.996)))||uv.z>1.)return 1.;
+    if(any(lessThan(uv.xy,vec2(.004)))||any(greaterThan(uv.xy,vec2(.996)))||uv.z>1.||texture(skierCover,vec2((uv.x+float(slot))*.25,uv.y)).r<=0.)return 1.;
     uv.z-=.0006;
     float sum=0.;
 #ifdef SOFT
@@ -55,7 +60,9 @@ float skierShadowAt(int slot,vec3 position,vec3 normal,float bias) {
     if(found<.5)return 1.;
     before/=found;float wide=(sun?(here-before)*.016:range.z*(here-before)/before)*range.w;
     wide=clamp(wide,.0019,.055);
-    for(int n=0;n<taps;++n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
+    for(int n=taps-1;n>taps-7;--n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
+    if(found>float(looks)-.5&&sum<.001)return 0.;
+    for(int n=0;n<taps-6;++n)sum+=hardwareTap(skierShadow,uv,float(slot),disc(n,taps,turn)*wide);
     return sum/float(taps);
 #endif
     const float t=1.25/768.;
@@ -84,7 +91,9 @@ float sunVisible(vec3 position,vec3 normal) {
     for(int n=0;n<looks;++n){float d=texture(sunDepth,uv.xy+disc(n,looks,turn)*.0021).r;if(d<uv.z-.0004){before+=d;found+=1.;}}
     if(found<.5)return 1.;
     float metre=length(vec3(sunMatrix[0][0],sunMatrix[1][0],sunMatrix[2][0]))*.5,wide=clamp((uv.z-before/found)*680.*.0055*metre+.00010,.00022,.0021);
-    for(int n=0;n<taps;++n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
+    for(int n=taps-1;n>taps-6;--n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
+    if(sum<.001||sum>4.999)return sum*.2;
+    for(int n=0;n<taps-5;++n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
     return sum/float(taps);
 #endif
     const float t=1.15/4096.;
@@ -92,12 +101,15 @@ float sunVisible(vec3 position,vec3 normal) {
     return sum/9.;
 }
 
-// Shadow of the jumper from one light, the last one being the sun.
-float bodyShadow(int light,vec3 position,vec3 normal,float bias) {
-    ivec4 casting=ivec4(skierLight);
-    for(int s=0;s<4;++s)if(casting[s]==light)return skierShadowAt(s,position,normal,bias);
-    return 1.;
+// Shadows that are asked for once, at the beginning of a shader: in the middle of it, between all the
+// numbers of the material, the same questions take the card twice as long.
+vec4 bodyShade=vec4(1.);float sunShade=1.;
+void castShadows(vec3 position,vec3 normal,float bias) {
+    if(distance(position,skier.xyz)<skier.w)for(int s=0;s<4;++s)if(skierLight[s]>-.5)bodyShade[s]=skierShadowAt(s,position,normal,bias);
+    if(sunDirection.w>.5)sunShade=sunVisible(position,normal);
 }
+// Shadow of the jumper from one light, the last one being the sun.
+float bodyShadow(int light) {return 1.-dot(vec4(equal(ivec4(skierLight),ivec4(light))),1.-bodyShade);}
 struct Light {vec3 diffuse,specular,sun,glint;};
 // Crystals of the snow: facets that flash when they mirror a lamp into the camera.
 #ifdef SNOW
@@ -105,14 +117,13 @@ vec3 facet,finer;float facetShare=0.,finerShare=0.;
 float flashes(vec3 h) {return facetShare*smoothstep(.9965,.9998,dot(facet,h))+finerShare*smoothstep(.9970,.9998,dot(finer,h));}
 #endif
 // wrap softens the terminator, in snow blue light gets further than red.
-Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,vec3 wrap,bool receiveStatic,float skierBias) {
+Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,vec3 wrap,bool receiveStatic) {
     Light sum=Light(vec3(0.),vec3(0.),vec3(0.),vec3(0.));
-    bool close=distance(position,skier.xyz)<skier.w;
     float nv=max(dot(normal,view),.05);
     if(sunDirection.w>.5) {
         vec3 l=sunDirection.xyz,facing=max((dot(normal,l)+wrap)/(1.+wrap),0.);
         if(facing.b>0.) {
-            vec3 arriving=sunColour.rgb*(close?bodyShadow(MAX_LIGHTS,position,normal,skierBias):1.)*sunVisible(position,normal);
+            vec3 arriving=sunColour.rgb*bodyShadow(MAX_LIGHTS)*sunShade;
             vec3 h=normalize(l+view);float nl=max(dot(normal,l),0.);
             sum.diffuse+=arriving*facing;sum.sun=sum.diffuse;
 #ifdef SNOW
@@ -121,7 +132,7 @@ Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,vec3 wrap,bool
             sum.specular+=arriving*nl*ggx(max(dot(normal,h),0.),rough)*.25/max(.12,mix(nl*nv,1.,.35))*(.04+.96*pow(1.-max(dot(view,h),0.),5.));
         }
     }
-    int count=int(windGrid.w),lamps=lampsAt(position.x);
+    int count=lampCount(),lamps=lampsAt(position.x);
     for(int i=0;i<count;++i) {
         if((lamps&(1<<i))==0)continue;
         vec3 d=lightPosition[i].xyz-position;float l2=dot(d,d),range=lightPosition[i].w;
@@ -133,7 +144,7 @@ Light floodlights(vec3 position,vec3 normal,vec3 view,float rough,vec3 wrap,bool
         float edge=1.-l2*l2/(range*range*range*range);
         float power=cone*edge*edge/(l2+25.);
         if(power*lightColour[i].g<.004)continue;
-        float visible=close?bodyShadow(i,position,normal,skierBias):1.;
+        float visible=bodyShadow(i);
         if(receiveStatic)visible*=staticShadow(i,position,normal);
         vec3 arriving=lightColour[i].rgb*(power*visible);
         sum.diffuse+=arriving*facing;

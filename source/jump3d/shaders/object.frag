@@ -4,6 +4,7 @@ uniform sampler2D atlas;
 void main() {
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
     if(!gl_FrontFacing)normal=-normal;
+    castShadows(vPosition,normal,.03);
     vec3 base=vColour.rgb;base*=base;
     if(vMaterial.a>.5){vec3 t=texture(atlas,vUv).rgb;base=t*t;}
     float rough=max(.10,vMaterial.r),metal=vMaterial.g,glow=vMaterial.b*vMaterial.b*46.;
@@ -19,7 +20,7 @@ void main() {
     }
     vec4 grain=texture(noiseMap,vPosition.xy*.9+vPosition.z*.9);
     base*=.88+.24*grain.r;
-    Light light=floodlights(vPosition,normal,view,rough,vec3(.05),true,.03);
+    Light light=floodlights(vPosition,normal,view,rough,vec3(.05),true);
     vec3 reflection=surroundings(vPosition,reflect(-view,normal));
     float fresnel=.04+.96*pow(1.-max(dot(normal,view),0.),5.)*(1.-rough);
     vec3 fill=base*(1.-metal*.7)*ambient(vPosition,normal)*vColour.a,colour=base*(1.-metal*.7)*light.diffuse+fill;
