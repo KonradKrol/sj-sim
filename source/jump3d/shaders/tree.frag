@@ -1,15 +1,18 @@
 in vec2 vUv;centroid in vec3 vLight;centroid in vec3 vPosition;flat in float vCard;centroid in vec3 vBase;centroid in float vSnow;flat in float vKind;
 #ifndef DEPTH
-layout(location=0) out vec4 result;layout(location=1) out vec4 away;
+layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
 #endif
 uniform sampler2D needles;
 void main() {
+#ifndef DEPTH
+    way=vec2(0.);
+#endif
     vec4 branch=vCard>.5?texture(needles,vUv):vec4(sqrt(vBase),1.);
 #ifdef DEPTH
     if(branch.a<.4)discard;
 #else
-    float sharp=vCard>.5?clamp((branch.a-.42)/max(fwidth(branch.a),.0001)+.5,0.,1.):1.;
-    if(sharp<.02)discard;
+    float sharp=vCard>.5?clamp((branch.a-.42)/max(span(branch.a),.0001)+.5,0.,1.):1.;
+    if(sharp<.5)discard;
     vec3 base=branch.rgb*branch.rgb;
     // Old snow on the upper side of the branches.
     float patch_=texture(noiseMap,vPosition.xz*.6+vPosition.y*.31).r;
@@ -28,8 +31,7 @@ void main() {
     }
     float white=vCard>.5?vSnow*smoothstep(.40,.62,patch_+.10):smoothstep(.36,.74,twigs)*.62;
     base=mix(base*1.35,vec3(.60,.66,.74),white*.80*lying);
-    // Alpha below one softens the edge; solid parts carry their distance like everything else.
-    result=vec4(fogged(base*vLight*1.15,vPosition),sharp<1.?sharp*.99:max(1.5,distance(camera.xyz,vPosition)));
+    result=vec4(fogged(base*vLight*1.15,vPosition),1.);
     away=vec4(farness(distance(camera.xyz,vPosition)),.35*(1.-fogAmount(distance(camera.xyz,vPosition))),0.,1.);
 #endif
 }

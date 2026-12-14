@@ -50,7 +50,7 @@ Pane {
                 RowLayout {
                     Layout.fillWidth: true
                     Label { text: qsTr("Jakość obrazu"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true }
-                    HelpDot { explanation: qsTr("Płynna i Wyraźna zmniejszają dokładność, gdy karta graficzna nie nadąża. Wysoka rysuje każdy piksel ekranu. Najwyższa dodatkowo wygładza krawędzie i wymaga mocnej karty.") }
+                    HelpDot { explanation: qsTr("Wyższy poziom ma dokładniejsze cienie, światło i śnieg. Na każdym poziomie ostrość tła dopasowuje się do karty graficznej, żeby ruch był płynny. Płynna obniża też rozdzielczość obrazu.") }
                 }
                 SChoice { objectName: "jump3DQuality"; Layout.fillWidth: true; model: [qsTr("Płynna"),qsTr("Wyraźna"),qsTr("Wysoka"),qsTr("Najwyższa")]; currentIndex: panel.scene.quality; Accessible.name: qsTr("Jakość obrazu"); onActivated: function(index){panel.scene.quality=index} }
                 Label { objectName: "jump3DMeasured"; visible: !panel.competition && panel.scene.framesPerSecond>0; text: qsTr("Teraz: %1 klatek na sekundę, %2 × %3 pikseli").arg(Math.round(panel.scene.framesPerSecond)).arg(panel.scene.pictureSize.width).arg(panel.scene.pictureSize.height); color: Theme.muted; font.pointSize: Theme.caption-1; Layout.fillWidth: true; wrapMode: Text.WordWrap }

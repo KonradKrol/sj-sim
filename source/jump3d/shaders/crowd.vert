@@ -5,10 +5,10 @@ layout(location=2) in vec2 uv;       // x: part of the body
 layout(location=5) in vec4 place;    // xyz, size
 layout(location=6) in vec4 look;     // turn, seed, country, 1: carries a flag
 uniform vec4 mood;                   // noise 0..1, share of movement, country of the jumper, clock of the movement
-uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps
+uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps; y: last step of the clock
 uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered
 uniform vec4 team[24];               // two colours for every country
-out vec3 vPosition;out vec3 vShade;out vec3 vColour;out vec2 vUv;flat out float vTeam;
+out vec2 vWay;out vec3 vPosition;out vec3 vShade;out vec3 vColour;out vec2 vUv;flat out float vTeam;
 float any(float n) {return fract(sin(look.y*917.3+n*37.71)*43758.5453);}
 float joy() {
     float own=look.z>=0.&&abs(look.z-mood.z)<.5?1.:0.;
@@ -41,23 +41,27 @@ vec3 lit(vec3 world,vec3 n,float wrap) {
     }
     return light;
 }
+float hopAt(float clock) {return mood.y*.20*smoothstep(.45,1.,joy())*max(0.,sin(clock*(6.2+1.4*any(7.))+any(8.)*6.28));}
+float leanAt(float clock) {return mood.y*(.035*sin(clock*1.7+any(13.)*6.28)+.05*joy()*sin(clock*3.1+any(14.)*6.28));}
+#ifdef FLAG
+// The cloth follows the pole with a delay and streams away from its movement and with the wind.
+vec3 cloth(float clock,out vec3 n) {
+    float u=position.x,v=position.y,size=(.95+.75*any(9.)*any(9.))*(1.-.7*lowered()),wide=size*.73;
+    vec3 hand=handAt(),now=poleAt(clock),before=poleAt(clock-.11);float tall=1.55+.5*any(10.);
+    vec3 stream=toWorld((before-now)*tall)*5.5+windAt(place.x).xyz*.30+vec3(0.,-.75,0.)+toWorld(vec3(-.25,0.,.15));
+    vec3 direction=normalize(stream),side=normalize(cross(direction,vec3(0.,1.,0.))+vec3(1e-4));
+    vec3 p=toWorld(hand+poleAt(clock-.16*u)*(tall-v*wide))+direction*u*size;
+    float run=u*7.-clock*8.+any(11.)*6.28;p+=side*sin(run+v*1.6)*.075*u*size;p.y-=.05*u*u*size;
+    n=normalize(cross(direction,vec3(0.,1.,0.)+side*cos(run+v*1.6)*.5*u));
+    return place.xyz+vec3(0.,hopAt(clock),0.)+p*place.w;
+}
+#endif
 void main() {
-    float clock=mood.w,e=joy(),hop=mood.y*.20*smoothstep(.45,1.,e)*max(0.,sin(clock*(6.2+1.4*any(7.))+any(8.)*6.28));
+    float clock=mood.w,e=joy(),hop=hopAt(clock);
     float close=distance(camera.xyz,place.xyz+vec3(0.,1.2,0.));
     vUv=position.xy;vTeam=look.z;
 #ifdef FLAG
-    // The cloth follows the pole with a delay and streams away from its movement and with the wind.
-    float u=position.x,v=position.y,size=(.95+.75*any(9.)*any(9.))*(1.-.7*lowered()),wide=size*.73;
-    vec3 hand=handAt(),now=poleAt(clock),before=poleAt(clock-.11);float tall=1.55+.5*any(10.);
-    vec3 blow=windAt(place.x).xyz;
-    vec3 stream=toWorld((before-now)*tall)*5.5+blow*.30+vec3(0.,-.75,0.)+toWorld(vec3(-.25,0.,.15));
-    vec3 direction=normalize(stream);
-    vec3 side=normalize(cross(direction,vec3(0.,1.,0.))+vec3(1e-4));
-    vec3 held=hand+poleAt(clock-.16*u)*(tall-v*wide);
-    vec3 p=toWorld(held)+direction*u*size;
-    float run=u*7.-clock*8.+any(11.)*6.28;p+=side*sin(run+v*1.6)*.075*u*size;p.y-=.05*u*u*size;
-    vec3 n=normalize(cross(direction,vec3(0.,1.,0.)+side*cos(run+v*1.6)*.5*u));if(dot(n,camera.xyz-place.xyz)<0.)n=-n;
-    vec3 world=place.xyz+vec3(0.,hop,0.)+p*place.w;
+    vec3 n,m;vec3 world=cloth(clock,n),old=cloth(clock-applause.y,m);if(dot(n,camera.xyz-place.xyz)<0.)n=-n;
     vColour=vec3(1.);vShade=lit(world,n,.75);
 #else
     int part=int(uv.x+.5);vec3 p=position,n=normal;
@@ -76,8 +80,8 @@ void main() {
         vec3 pole=poleAt(clock),across=normalize(cross(pole,vec3(1.,0.,0.)));
         p=look.w>.5?handAt()+pole*(p.y*(1.75+.5*any(10.))-.20)+(vec3(1.,0.,0.)*p.x+across*p.z):vec3(0.);
     }
-    if(part!=1){float lean=mood.y*(.035*sin(clock*1.7+any(13.)*6.28)+.05*e*sin(clock*3.1+any(14.)*6.28));p.z+=lean*max(0.,p.y-.7);}
-    vec3 world=place.xyz+(toWorld(p)+vec3(0.,hop,0.))*place.w;n=toWorld(n);
+    vec3 q0=p;if(part!=1){float high=max(0.,p.y-.7);p.z+=leanAt(clock)*high;q0.z+=leanAt(clock-applause.y)*high;}
+    vec3 world=place.xyz+(toWorld(p)+vec3(0.,hop,0.))*place.w,old=place.xyz+(toWorld(q0)+vec3(0.,hopAt(clock-applause.y),0.))*place.w;n=toWorld(n);
     // Clothes: winter jackets in many colours, hats and scarves in the colours of a country.
     float pick=any(20.);vec3 jacket=pick<.22?vec3(.020,.026,.045):pick<.38?vec3(.16,.020,.028):pick<.52?vec3(.018,.060,.17):pick<.62?vec3(.32,.33,.35):pick<.71?vec3(.24,.14,.018):pick<.80?vec3(.022,.095,.060):pick<.88?vec3(.10,.030,.13):vec3(.050,.055,.062);
     jacket*=.75+.6*any(21.);
@@ -102,5 +106,6 @@ void main() {
     if(part==6)vColour+=vec3(9.)*shot*(1.-sunColour.w*.0)*step(.3,ambientAbove.w);
 #endif
     vPosition=world;
+    vWay=wayFrom(old,viewProjection*vec4(world,1.));
     gl_Position=close<2.6?vec4(0.,0.,-2.,1.):viewProjection*vec4(world,1.); // nobody stands in front of the camera
 }

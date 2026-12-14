@@ -1,8 +1,8 @@
 // Haze glowing in the beams of the floodlights, at half resolution.
 in vec2 uv;layout(location=0) out vec4 result;
-uniform sampler2DMS distances;
+uniform sampler2D distances;
 #if DETAIL>0
-const int steps=DETAIL>1?8:6;
+const int steps=4;
 // Trees, towers and masts cut the beams.
 float beam(int i,vec3 p) {vec4 q=lightMatrix[i]*vec4(p,1.);vec3 u=q.xyz/max(q.w,.01)*.5+.5;return q.w<=0.||any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(lightShadow,vec4(u.xy,float(i),u.z-.0002));}
 float density(vec3 p) {return .45+1.1*textureLod(noiseMap,p.xz*.011+vec2(time*.006,p.y*.017),0.).r;}
@@ -13,28 +13,25 @@ float density(vec3 p) {return 1.;}
 #endif
 void main() {
     vec4 a=inverseViewProjection*vec4(uv*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
-    float far=min(exp2(texelFetch(distances,ivec2(uv*vec2(textureSize(distances))),0).r*8.1),260.);
-#if DETAIL>0
-    // Sixteen neighbours start at sixteen depths, the next pass joins them: together a hundred steps.
-    ivec2 q=ivec2(gl_FragCoord.xy)&3;int x=q.x^q.y;float jitter=(float((x&1)*8+(q.y&1)*4+(x>>1)*2+(q.y>>1))+.5)/16.;
-#else
-    float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-#endif
+    float far=min(exp2(texelFetch(distances,ivec2(uv*vec2(textureSize(distances,0))),0).r*8.1),260.);
+    // Sixteen neighbours start at sixteen depths, the next pass joins them, and every picture starts elsewhere.
+    ivec2 q=ivec2(gl_FragCoord.xy)&3;int x=q.x^q.y;float jitter=(float((x&1)*8+(q.y&1)*4+(x>>1)*2+(q.y>>1))+.5)/16.;jitter=fract(jitter+shift.w*.618034);
     vec3 sum=vec3(0.);int count=ambientBelow.w*sunColour.w>.0005?lampCount():0;
     for(int i=0;i<count;++i) {
         // Equi-angular steps concentrate samples around the lamp.
         vec3 toLight=lightPosition[i].xyz-camera.xyz;float closest=dot(toLight,d),h=max(.35,length(toLight-d*closest));
         if(h>120.)continue; // hardly a hundredth of the light nearby
         float from=atan(-closest,h),to=atan(far-closest,h);
-        vec3 part=vec3(0.);
-        for(int n=0;n<steps;++n) {
-            float t=h*tan(mix(from,to,(float(n)+jitter)/float(steps)));
+        int many=h<30.?steps:steps/2; // far from a lamp its light changes slowly along the way
+        float part=0.;vec3 middle=camera.xyz+d*closest;
+        for(int n=0;n<many;++n) {
+            float t=h*tan(mix(from,to,(float(n)+jitter)/float(many)));
             vec3 p=camera.xyz+d*(closest+t),l=lightPosition[i].xyz-p;float l2=dot(l,l);
             float cosine=dot(-l*inversesqrt(l2),lightDirection[i].xyz);
             float cone=smoothstep(lightDirection[i].w,lightColour[i].w,cosine);
-            part+=(cone*(cone>.01?beam(i,p):1.)+.035)*exp(-l2*.00022)*density(p);
+            part+=(cone*(cone>.01?beam(i,p):1.)+.035)*exp(-l2*.00022);if(n==many/2)middle=p;
         }
-        sum+=lightColour[i].rgb*part*(to-from)/(float(steps)*h);
+        sum+=lightColour[i].rgb*part*density(middle)*(to-from)/(float(many)*h); // the air changes over tens of metres: one look at it is enough
     }
     sum*=.00052*ambientBelow.w;
 #if DETAIL>0

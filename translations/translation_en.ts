@@ -27887,8 +27887,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Picture quality</translation>
         </message>
         <message>
-            <source>Płynna i Wyraźna zmniejszają dokładność, gdy karta graficzna nie nadąża. Wysoka rysuje każdy piksel ekranu. Najwyższa dodatkowo wygładza krawędzie i wymaga mocnej karty.</source>
-            <translation>Smooth and Clear lower the detail when the graphics card cannot keep up. High draws every pixel of the screen. Highest also smooths the edges and needs a powerful card.</translation>
+            <source>Wyższy poziom ma dokładniejsze cienie, światło i śnieg. Na każdym poziomie ostrość tła dopasowuje się do karty graficznej, żeby ruch był płynny. Płynna obniża też rozdzielczość obrazu.</source>
+            <translation>A higher level has more detailed shadows, light and snow. At every level the sharpness of the background adapts to the graphics card to keep the motion fluid. Smooth also lowers the resolution of the picture.</translation>
         </message>
         <message>
             <source>Płynna</source>

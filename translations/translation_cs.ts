@@ -27888,8 +27888,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Kvalita obrazu</translation>
         </message>
         <message>
-            <source>Płynna i Wyraźna zmniejszają dokładność, gdy karta graficzna nie nadąża. Wysoka rysuje każdy piksel ekranu. Najwyższa dodatkowo wygładza krawędzie i wymaga mocnej karty.</source>
-            <translation>Plynulá a Zřetelná snižují detaily, když grafická karta nestíhá. Vysoká kreslí každý pixel obrazovky. Nejvyšší navíc vyhlazuje hrany a vyžaduje výkonnou kartu.</translation>
+            <source>Wyższy poziom ma dokładniejsze cienie, światło i śnieg. Na każdym poziomie ostrość tła dopasowuje się do karty graficznej, żeby ruch był płynny. Płynna obniża też rozdzielczość obrazu.</source>
+            <translation>Vyšší úroveň má podrobnější stíny, světlo a sníh. Na každé úrovni se ostrost pozadí přizpůsobuje grafické kartě, aby byl pohyb plynulý. Plynulá také snižuje rozlišení obrazu.</translation>
         </message>
         <message>
             <source>Płynna</source>

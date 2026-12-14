@@ -4,21 +4,27 @@ layout(location=5) in vec4 place;    // xyz, size
 layout(location=6) in vec4 motion;   // velocity relative to the camera, opacity
 uniform vec4 lens;                   // width, height, shutter, pixel scale
 uniform vec4 tint[16];               // sparks of fireworks, then confetti
-out vec2 vUv;out vec4 vColour;
+uniform vec4 picture,window;         // window.z: part of the time between two pictures with the shutter open, w: that time
+out vec2 vUv;out vec4 vColour;out float vFar;
 void main() {
-    vec4 a=viewProjection*vec4(place.xyz,1.),b=viewProjection*vec4(place.xyz-motion.xyz*lens.z,1.);
+    vec4 a=viewProjection*vec4(place.xyz,1.),b=viewProjection*vec4(place.xyz-motion.xyz*lens.z,1.);a.xy-=shift.xy*a.w;b.xy-=shift.xy*b.w;vFar=0.;
     vec4 nothing=vec4(0.,0.,-2.,1.);
     if(a.w<.12||b.w<.12){gl_Position=nothing;vColour=vec4(0.);vUv=corner;return;}
-    vec2 sa=a.xy/a.w*lens.xy,sb=b.xy/b.w*lens.xy,line=sa-sb;float stretch=length(line);
+    vec2 sa=a.xy/a.w*lens.xy,sb=b.xy/b.w*lens.xy;
+    if(window.z>0.) { // the way across the window since the last picture, with the turn of the camera
+        vec4 c=previousViewProjection*vec4(place.xyz-motion.xyz*window.w-camera.xyz+cameraBefore.xyz,1.);
+        if(c.w>.12)sb-=(sa-c.xy/c.w*lens.xy)*window.z;
+    }
+    vec2 line=sa-sb;float stretch=length(line);
     vec2 u=stretch>.01?line/stretch:vec2(1.,0.),v=vec2(-u.y,u.x);
     float radius=place.w*lens.w/a.w,shown=max(radius,.75);
     float fade=min(1.,radius*radius/(shown*shown)*1.6)*shown*2./(shown*2.+stretch);
     // Rain is seen as streaks, not as single drops.
     int code=motion.w<0.?int(-motion.w):-1;float opacity=code<0?motion.w:fract(-motion.w);
     if(code>=0)fade=min(1.,radius/shown*1.15);
-    else if(nature.w>.5)fade=min(1.,radius/shown*1.3)*smoothstep(.12,1.2,a.w)*min(1.,stretch/6.);
+    else if(nature.w>.5)fade=min(1.,radius/shown*.95)*smoothstep(.12,1.2,a.w)*min(1.,stretch/6.);
     vec2 at=(corner.x>0.?sa:sb)+(u*corner.x+v*corner.y)*shown;
-    vUv=corner;gl_Position=vec4(at/lens.xy*a.w,a.z,a.w);
+    vUv=corner;gl_Position=vec4(at.x/lens.x*a.w,at.y/lens.y*a.w*picture.x,a.z,a.w);vFar=distance(camera.xyz,place.xyz);
     if(code>=0&&code<8){vColour=vec4(tint[code].rgb*(code==6?6.:5.),opacity*fade);return;} // they shine themselves
     vec3 light=ambient(place.xyz,vec3(0.,1.,0.))*1.3+sunColour.rgb*.45*sunDirection.w;int count=int(windGrid.w);
     for(int i=0;i<count;++i) {

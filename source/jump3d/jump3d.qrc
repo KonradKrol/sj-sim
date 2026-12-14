@@ -114,8 +114,10 @@
 <file>shaders/depth.vert</file>
 <file>shaders/empty.frag</file>
 <file>shaders/final.frag</file>
+<file>shaders/figure.frag</file>
 <file>shaders/flag.frag</file>
 <file>shaders/flag.vert</file>
+<file>shaders/gather.frag</file>
 <file>shaders/ground.frag</file>
 <file>shaders/ground.vert</file>
 <file>shaders/grow.frag</file>
