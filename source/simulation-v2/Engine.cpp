@@ -100,7 +100,8 @@ JumpResult Engine::simulate(const JumpRequest &input,RandomSource &rng,const Wea
     result.flight.precipitationKind=weather.precipitationKind();
     result.measuredDistance=std::round(result.flight.distance*2)/2;
     result.landingProbabilities=landingModel.probabilities(result.flight.distance,input.hill.realHs,result.flight.meanAbsoluteCrosswind);
-    result.landing=landingModel.sample(result.flight.distance,input.hill.realHs,result.flight.meanAbsoluteCrosswind,rng);
+    if(input.event==EventKind::Training || input.event==EventKind::Trial)result.landingProbabilities=LandingModel::inPractice(result.landingProbabilities);
+    result.landing=LandingModel::sample(result.landingProbabilities,rng);
     if(input.manipulation.landing)result.landing=*input.manipulation.landing;
     result.judges=landingModel.judges(input.athlete.landing,result.landing,result.flight.distance,input.hill.k,input.hill.realHs,rng,input.hill.hs);
     for(std::size_t i=0;i<result.judges.size();++i)if(input.manipulation.judges[i])result.judges[i]=*input.manipulation.judges[i];

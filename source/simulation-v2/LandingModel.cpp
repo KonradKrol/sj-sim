@@ -50,9 +50,22 @@ LandingProbabilities LandingModel::probabilities(double distance,double realHs,d
     return {{{std::max(0.0,1-fall-support-twoFeet),twoFeet,support,fall}}};
 }
 
+LandingProbabilities LandingModel::inPractice(LandingProbabilities p)
+{
+    auto &telemark=p.values[std::size_t(LandingKind::Telemark)],&twoFeet=p.values[std::size_t(LandingKind::TwoFeet)];
+    const double ordinary=telemark+twoFeet;
+    twoFeet=std::max(twoFeet,ordinary*practiceTwoFeet); // very long jumps end on two feet more often anyway
+    telemark=ordinary-twoFeet;
+    return p;
+}
+
 LandingKind LandingModel::sample(double distance,double realHs,double crosswind,RandomSource &rng) const
 {
-    const auto p=probabilities(distance,realHs,crosswind);
+    return sample(probabilities(distance,realHs,crosswind),rng);
+}
+
+LandingKind LandingModel::sample(const LandingProbabilities &p,RandomSource &rng)
+{
     const double draw=rng.unit();double cumulative=0;
     for(std::size_t i=0;i<p.values.size();++i) {cumulative+=p.values[i];if(draw<cumulative)return static_cast<LandingKind>(i);}
     return LandingKind::Fall;

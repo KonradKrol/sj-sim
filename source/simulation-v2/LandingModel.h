@@ -34,7 +34,12 @@ class LandingModel {
 public:
     explicit LandingModel(LandingParameters = {});
     LandingProbabilities probabilities(double distance, double realHs, double crosswind) const;
+    // Trainings and trial rounds: nobody needs marks there, so most ordinary landings are on two feet.
+    // Supports and falls stay as likely as in a contest.
+    static constexpr double practiceTwoFeet=.70;
+    static LandingProbabilities inPractice(LandingProbabilities);
     LandingKind sample(double distance, double realHs, double crosswind, RandomSource &) const;
+    static LandingKind sample(const LandingProbabilities &, RandomSource &);
     // Mark of a faultless athlete for this length and kind of landing, without any randomness.
     // What a real jump has less was lost for its style.
     double cleanMark(LandingKind, double distance, double k, double realHs, double nominalHs=0) const;

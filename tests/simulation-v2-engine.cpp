@@ -178,6 +178,26 @@ int main()
         near(ugly.flight.distance,elegant.flight.distance,1e-12,"landing class changes no distance");
         check(ugly.landing==elegant.landing && elegant.score.judges>ugly.score.judges,"landing class affects marks only, not fall probability");
         request.athlete.landing=2;
+        {
+            // Trainings and trial rounds: about 70 % of the ordinary landings on two feet; supports, falls and contests stay as they are.
+            int seen[4][4]{};const EventKind events[]{EventKind::Competition,EventKind::Qualification,EventKind::Training,EventKind::Trial};bool same=true;
+            for(int seed=0;seed<4000;++seed) {
+                LandingKind contest{};double length=0;
+                for(int e=0;e<4;++e) {
+                    auto jump=request;jump.event=events[e];SeededRandom random(seed);const auto result=engine.simulate(jump,random,varying,measurement);++seen[e][int(result.landing)];
+                    if(e==0){contest=result.landing;length=result.flight.distance;}
+                    else if(result.flight.distance==length)same=same && (e==1?result.landing==contest:(int(result.landing)>1)==(int(contest)>1) && (int(contest)<2 || result.landing==contest) && !(contest==LandingKind::TwoFeet && result.landing==LandingKind::Telemark));
+                }
+            }
+            const auto share=[&](int e){return double(seen[e][1])/(seen[e][0]+seen[e][1]);};
+            std::cout<<"two feet: contest "<<share(0)<<" qualification "<<share(1)<<" training "<<share(2)<<" trial "<<share(3)<<"; supports and falls "<<seen[0][2]+seen[0][3]<<" and "<<seen[2][2]+seen[2][3]<<std::endl;
+            check(same && share(2)>.66 && share(2)<.78 && share(3)>.66 && share(3)<.78 && share(0)<.5 && share(1)<.5,"two feet are usual in trainings and trial rounds only");
+            for(double distance=60;distance<170;distance+=1) {
+                const auto usual=landing.probabilities(distance,134,1.5),practice=LandingModel::inPractice(usual);
+                near(practice.values[0]+practice.values[1],usual.values[0]+usual.values[1],1e-12,"practice keeps the share of ordinary landings");
+                check(practice.values[2]==usual.values[2] && practice.values[3]==usual.values[3],"practice keeps supports and falls");
+            }
+        }
 
         auto scoring=ScoringRules();std::array<double,5> marks{{18,19,19.5,17.5,18.5}};
         hill.headwindPoints=9.26;auto scored=scoreJump(120,marks,.39,hill,scoring);
