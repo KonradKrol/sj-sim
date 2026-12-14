@@ -9,6 +9,7 @@ void main() {
     vec3 base=vColour.rgb;base*=base;
     if(vMaterial.a>.5){vec3 t=texture(atlas,vUv).rgb;base=t*t;}
     float rough=max(.10,vMaterial.r),metal=vMaterial.g,glow=vMaterial.b*vMaterial.b*46.;
+    if(vMaterial.a>.05&&vMaterial.a<.15){float on=smoothstep(.05,.8,sunColour.w);glow*=on*mix(1.,.55,nature.y);base=vMaterial.a<.115?base*mix(.45,1.,on):mix(vec3(.018,.024,.032),base,on);} // by day a strip is dull plastic and a window dark glass
     if(vMaterial.a>.15&&vMaterial.a<.45&&nature.y>.5) {
         // Without snow: bare roofs and steps, and the summer track of ceramic studs between rubber mesh.
         if(vMaterial.a<.25){base=mix(vec3(.052,.056,.064),base,snowLies(.25+.5*texture(noiseMap,vPosition.xz*.21).r));rough=.6;}
@@ -16,7 +17,10 @@ void main() {
             vec2 cell=vUv*vec2(26.,26.);cell.x+=.5*mod(floor(cell.y),2.);float shown=1.-smoothstep(.25,.9,max(span(cell.x),span(cell.y)));
             vec2 q=fract(cell)-.5;float round_=dot(q,q);
             if(vMaterial.a<.35)base=vec3(.030,.034,.038)*mix(.85,mix(.35,1.35,smoothstep(.06,.16,round_)),shown); // holes of the mesh
-            else {base=vec3(.50,.55,.57)*mix(.92,mix(1.10,.62,smoothstep(.10,.20,round_)),shown);rough=.22;}
+            else {
+                // Porcelain greyed by skis and water, darker where the dirt stays between the studs.
+                float dirt=texture(noiseMap,vUv*vec2(.11,2.3)).r*.6+texture(noiseMap,vUv*vec2(.9,5.)).r*.4;
+                base=vec3(.235,.250,.252)*mix(.86,mix(1.12,.40,smoothstep(.10,.20,round_)),shown)*mix(.66,1.18,smoothstep(.36,.64,dirt));rough=.38;}
         }
     }
     vec4 grain=texture(noiseMap,vPosition.xy*.9+vPosition.z*.9);

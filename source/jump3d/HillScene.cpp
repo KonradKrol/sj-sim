@@ -19,7 +19,7 @@ float noise(float x,float y)
 }
 float fractal(float x,float y) {return noise(x,y)*.55f+noise(x*2.1f+7,y*2.1f+3)*.28f+noise(x*4.3f,y*4.3f+11)*.14f;}
 const Surface concrete{.46f,.48f,.52f,1,.85f},steel{.40f,.44f,.50f,1,.42f,.75f},darkSteel{.10f,.12f,.16f,1,.5f,.5f},timber{.36f,.22f,.12f,1,.75f},
-    snow{.90f,.94f,1.f,1,.75f,0,0,.2f},ice{.62f,.76f,.88f,1,.12f,0,0,.4f},lamp{1,.97f,.90f,1,.4f,0,1},strip{.70f,.90f,1.f,1,.4f,0,.30f},warm{1.f,.70f,.36f,1,.3f,0,.16f},glass{.05f,.07f,.10f,1,.08f,.2f};
+    snow{.90f,.94f,1.f,1,.75f,0,0,.2f},ice{.62f,.76f,.88f,1,.12f,0,0,.4f},lamp{1,.97f,.90f,1,.4f,0,1},strip{.70f,.84f,.92f,1,.4f,0,.17f,.1f},warm{1.f,.70f,.36f,1,.3f,0,.14f,.13f},glass{.05f,.07f,.10f,1,.08f,.2f};
 Surface textured(float roughness=.5f,float glow=0) {return {1,1,1,1,roughness,0,glow,1};}
 }
 

@@ -8,6 +8,7 @@ namespace Jump3D {
 
 // Material byte meanings: roughness, metalness, glow, texture weight. Weights below one half name
 // surfaces that look different without snow: .2 lying snow, .3 bed of the inrun, .4 its tracks.
+// .1 is a light strip and .13 a window, both switched on together with the floodlights.
 struct Surface {
     float r=1,g=1,b=1,occlusion=1;
     float roughness=.7f,metal=0,glow=0,textured=0;
