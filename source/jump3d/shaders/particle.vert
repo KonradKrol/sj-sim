@@ -1,6 +1,6 @@
 // Snow crystals and spray. Each quad is stretched along its motion seen by the camera.
 layout(location=0) in vec2 corner;
-layout(location=5) in vec4 place;    // xyz, size
+layout(location=5) in vec4 place;    // xyz, size; negative: snow thrown up by the skis, lit like a thick cloud
 layout(location=6) in vec4 motion;   // velocity relative to the camera, opacity
 uniform vec4 lens;                   // width, height, shutter, pixel scale
 uniform vec4 tint[16];               // sparks of fireworks, then confetti
@@ -17,7 +17,7 @@ void main() {
     }
     vec2 line=sa-sb;float stretch=length(line);
     vec2 u=stretch>.01?line/stretch:vec2(1.,0.),v=vec2(-u.y,u.x);
-    float radius=place.w*lens.w/a.w,shown=max(radius,.75);
+    float radius=abs(place.w)*lens.w/a.w,shown=max(radius,.75);
     float fade=min(1.,radius*radius/(shown*shown)*1.6)*shown*2./(shown*2.+stretch);
     // Rain is seen as streaks, not as single drops.
     int code=motion.w<0.?int(-motion.w):-1;float opacity=code<0?motion.w:fract(-motion.w);
@@ -32,5 +32,6 @@ void main() {
         vec3 l=d*inversesqrt(l2);float cone=smoothstep(lightDirection[i].w,lightColour[i].w,dot(-l,lightDirection[i].xyz)),edge=1.-l2*l2/(range*range*range*range);
         light+=lightColour[i].rgb*cone*edge*edge/(l2+25.);
     }
-    vColour=vec4(light*(code<0?vec3(1.15):tint[min(code,15)].rgb),opacity*fade);if(code>=0)vUv*=.55; // confetti has edges
+    vec3 own=vec3(1.15);if(place.w<0.){float lump=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);own=mix(vec3(.33,.39,.49),vec3(.74,.79,.86),lump*lump);} // lumps in the shade of the others
+    vColour=vec4(light*(code<0?own:tint[min(code,15)].rgb),opacity*fade);if(code>=0)vUv*=.55; // confetti has edges
 }

@@ -89,6 +89,9 @@ public:
     double landing() const {return m_landing;}
     double standstill() const {return m_stop;}
     double duration() const {return m_stop+(m_tumble.isEmpty()?3:4.8);} // after a fall the athlete sits up and waves
+    double impact() const {return m_impact;} // speed against the snow at the landing, m/s
+    // When this ski has fallen flat on the snow.
+    double touchdown(bool right) const {return m_landing+(m_script.landing==Landing::Fall?0:(right!=m_touch.rightFirst?m_touch.late:0)+.7*(right?m_touch.slapRight:m_touch.slapLeft));}
     double takeoffSpeed() const {return m_takeoffSpeed;}
     double maximumHeight() const {return m_maximumHeight;}
     double middleHeight() const {return m_middleHeight;} // average of the middle part of the flight

@@ -13,4 +13,4 @@ void over(vec3 colour,float a,float cover,float far) {
     const float snow=.8;vec3 black=shown(colour*picture.y),white=shown(colour*picture.y+snow*through);
     result=vec4(black,1.);kept=vec4(clamp((white-black)/shown(vec3(snow)),0.,1.),1.);
 }
-void main() {float r=dot(vUv,vUv);over(vColour.rgb,vColour.a*smoothstep(1.,.15,r),.6,vFar);}
+void main() {float r=dot(vUv,vUv);over(vColour.rgb,vColour.a*smoothstep(1.,.15,r),.9,vFar);}

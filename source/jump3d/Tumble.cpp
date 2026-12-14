@@ -263,7 +263,7 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
             }
         }
         for(int i=0;i<All;++i)s.v[i]=(s.x[i]-s.before[i])*(1/substep);
-        contact+=(std::min(1.,touched/1.4)-contact)*substep/.06;
+        contact+=(std::min(1.,touched/substep/gravity)-contact)*substep/.06; // 1: the snow carries the whole weight, or stops a blow
 
         if(tick%every==0) {
             Stored f;f.points=stored(s.x);const V hip=(s.x[HipL]+s.x[HipR])*.5+behind*(1-ease(0,1.2,t));double slope;

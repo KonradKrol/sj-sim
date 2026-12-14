@@ -189,7 +189,7 @@ private:
     struct Trail {QVector<QVector3D> points;float age=0,life=0,height=0;QVector3D head;double distance=0,side=0;};
     QVector<Flake> m_snow; // or drops of rain
     void weather(int kind);
-    QVector<Spray> m_spray;
+    QVector<Spray> m_spray;double m_sprayTime=0; // up to which second of the jump the snow was thrown
     QVector<Trail> m_wind;
     QVector<float> m_dynamic;
     QVector<TreeInstance> m_chosenTrees[2];
