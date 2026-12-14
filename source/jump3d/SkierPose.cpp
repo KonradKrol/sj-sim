@@ -121,7 +121,9 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     // The hips stay where the standing leg carries them when the other foot leaves the snow.
     const QVector3D hip=(ankles[0]+ankles[1]-up*(p.raiseLeft+p.raiseRight))*.5f+along(p.lean)*(p.extension*leg);
 
-    const auto spine=[&](int bone,float angle,const QVector3D &joint){out.bones[std::size_t(bone)]=place(joint,along(angle),facing(angle),Skeleton::joint(bone));};
+    // The trunk twists from the hips to the shoulders, the head turns on top of it.
+    const auto turned=[&](float angle,float by){return rotated(facing(angle),along(angle),-by*degree);};
+    const auto spine=[&](int bone,float angle,const QVector3D &joint){const float share=bone==Bone::Chest?1.f:bone==Bone::Lumbar?.45f:0.f;out.bones[std::size_t(bone)]=place(joint,along(angle),turned(angle,p.twist*share),Skeleton::joint(bone));};
     spine(Bone::Pelvis,p.torso+p.curve,hip);
     const QVector3D lumbar=out.bones[Bone::Pelvis].map(Skeleton::joint(Bone::Lumbar));
     spine(Bone::Lumbar,p.torso,lumbar);
@@ -129,18 +131,18 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     const float chestAngle=p.torso-p.curve;
     spine(Bone::Chest,chestAngle,chest);
     const QVector3D neck=out.bones[Bone::Chest].map(Skeleton::joint(Bone::Head));
-    out.gaze=along(p.head);out.up=-facing(p.head);
+    out.up=-facing(p.head);out.gaze=rotated(along(p.head),out.up,-(p.twist+p.look)*degree);
     out.bones[Bone::Head]=place(neck,out.up,out.gaze,Skeleton::joint(Bone::Head));
     out.head=neck+out.up*.115f+out.gaze*.07f;out.chest=chest;out.pelvis=hip;
 
-    const QVector3D chestUp=along(chestAngle),chestFront=facing(chestAngle);
+    const QVector3D chestUp=along(chestAngle),chestFront=turned(chestAngle,p.twist),across=rotated(bodyRight,chestUp,-p.twist*degree);
     for(int i=0;i<2;++i) {
         const int side=i?1:-1;
         const int arm=i?Bone::ArmR:Bone::ArmL,fore=i?Bone::ForearmR:Bone::ForearmL,hand=i?Bone::HandR:Bone::HandL;
         const QVector3D shoulder=out.bones[Bone::Chest].map(Skeleton::joint(arm));
         const float swing=(p.armSwing+side*p.armSplit)*degree,open=(p.armOut+(i?p.armRight:p.armLeft))*degree,bend=std::max(0.f,p.elbow)*degree;
         QVector3D upper=chestUp*-std::cos(swing)+chestFront*std::sin(swing);
-        upper=upper*std::cos(open)+bodyRight*(side*std::sin(open));
+        upper=upper*std::cos(open)+across*(side*std::sin(open));
         QVector3D towards=chestFront-upper*QVector3D::dotProduct(chestFront,upper);
         if(towards.lengthSquared()<1e-4f)towards=chestUp-upper*QVector3D::dotProduct(chestUp,upper);
         towards=rotated(towards.normalized(),upper,-side*p.elbowTurn*degree);

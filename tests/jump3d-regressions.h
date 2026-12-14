@@ -204,6 +204,22 @@ static void jump3DEnvironmentRegressions() {
             check(fastest<9,QString("in-run position %1 is taken smoothly: %2 m/s").arg(i).arg(fastest));
         }
     }
+    // Movement: nobody freezes between the table and the end of the outrun, and nothing jerks.
+    for(int seed=1;seed<=6;++seed)for(double length:{98.,134.}) {
+        Jump3D::JumpScript own=script;own.k=125;own.hs=140;own.seed=quint64(seed);own.distance=length;own.deduction=length>120?.3:1.4;const Jump3D::JumpAnimation a(own,hill);
+        const auto joints=[&](double time){return Jump3D::pointsOf(a.skier(a.at(time)));};const QString name=QString("jump %1 to %2 m").arg(seed).arg(length);
+        const auto liveliness=[&](double from,double to){float least=9;for(double t=from;t+1<to;t+=.5){QVector3D low(9,9,9),high(-9,-9,-9);for(double k=0;k<1;k+=.05){const auto p=joints(t+k);const QVector3D hand=p.wrist[0]-p.waist;for(int i=0;i<3;++i){low[i]=std::min(low[i],hand[i]);high[i]=std::max(high[i],hand[i]);}}least=std::min(least,(high-low).length());}return least;};
+        check(liveliness(a.takeoff()+.5,a.landing())>.02f,name+": the body is alive in the air");check(liveliness(a.landing()+.4,a.standstill()+2)>.02f,name+": the body is alive on the outrun");
+        float fastest=0,turning=0;auto last=joints(0);double before=a.at(0).pose.torso;
+        for(double t=1/120.;t<a.standstill()+2;t+=1/120.) {
+            const auto now=joints(t);const double trunk=a.at(t).pose.torso;
+            for(int i=0;i<2;++i)fastest=std::max(fastest,((now.wrist[i]-now.waist)-(last.wrist[i]-last.waist)).length()*120);
+            turning=std::max(turning,float(std::abs(trunk-before))*120);last=now;before=trunk;
+        }
+        check(fastest<14 && turning<420,name+QString(": no jerks, hands %1 m/s, trunk %2 degrees/s").arg(fastest).arg(turning));
+        const auto telemark=a.at(a.landing()+.9).pose;check(telemark.torso>82 && telemark.torso<108 && telemark.armOut>55,name+QString(": an upright telemark with open arms, trunk %1").arg(telemark.torso));
+        check(std::abs(a.at(a.standstill()).pose.heading)>45 && std::abs(a.at(a.standstill()-3).pose.heading)<8,name+": stops with the skis across the track");
+    }
     // The model of the jumper: complete, skinned without gaps and the bib everywhere outside the suit.
     for(float coarse:{1.f,2.f}) {
         const auto skier=Jump3D::buildSkier(coarse);int parts[10]{};bool weighted=true,sound=true;float hem=9,top=0;
