@@ -183,6 +183,27 @@ static void jump3DEnvironmentRegressions() {
     const auto first=jump.waiting(0),later=jump.waiting(6.3);
     check(first.phase==Jump3D::Phase::Waiting && (first.position-jump.at(0).position).length()<1e-4f && (later.position-first.position).length()<1e-4f,"the waiting athlete stays on the beam");
     check(std::abs(later.pose.torso-first.pose.torso)>.01f && std::abs(later.pose.torso-first.pose.torso)<8 && std::abs(later.pose.head-first.pose.head)<20,"and moves a little");
+    // Five positions on the inrun: each one looks different, all of them ride the same track and
+    // leave the table in the same way, so the choice never changes the jump.
+    {
+        const auto ride=[&](int inrun){Jump3D::JumpScript own=script;own.style.inrun=inrun;return Jump3D::JumpAnimation(own,hill);};
+        const auto joints=[](const Jump3D::JumpAnimation &a,double time){return Jump3D::pointsOf(a.skier(a.at(time)));};
+        QVector<Jump3D::BodyPoints> crouched;const auto usual=ride(0);const double cruising=usual.takeoff()-1;
+        for(int i=0;i<Jump3D::FlightStyle::InrunCount;++i) {
+            const auto a=ride(i);const auto p=joints(a,cruising);crouched.append(p);
+            check(a.takeoff()==usual.takeoff() && a.landing()==usual.landing() && (joints(a,a.takeoff()+1).wrist[1]-joints(usual,a.takeoff()+1).wrist[1]).length()<1e-3f,QString("in-run position %1 leaves the jump as it was").arg(i));
+            const auto up=(p.neck-p.waist).normalized();
+            check(std::abs(QVector3D::dotProduct(up,a.at(cruising).pose.skiPitch<0?QVector3D(0,1,0):QVector3D(1,0,0)))<.9f && p.neck.y()>p.knee[0].y()-.15f,QString("in-run position %1 is a crouch").arg(i));
+            for(int side=0;side<2;++side)check((p.wrist[side]-p.ankle[side]).length()>.25f && p.wrist[side].x()<p.shoulder[side].x(),QString("in-run position %1 keeps the hands behind the shoulders").arg(i));
+            for(int other=0;other<i;++other) {
+                float apart=0;for(int side=0;side<2;++side)apart=std::max({apart,(p.wrist[side]-crouched[other].wrist[side]).length(),(p.elbow[side]-crouched[other].elbow[side]).length()});
+                check(apart>.07f,QString("in-run positions %1 and %2 differ: %3 m").arg(other).arg(i).arg(apart));
+            }
+            // From the beam to the table without a jerk.
+            float fastest=0;auto last=joints(a,0);for(double t=.02;t<a.takeoff();t+=.02){const auto now=joints(a,t);fastest=std::max(fastest,((now.wrist[0]-now.waist)-(last.wrist[0]-last.waist)).length()/.02f);last=now;}
+            check(fastest<9,QString("in-run position %1 is taken smoothly: %2 m/s").arg(i).arg(fastest));
+        }
+    }
     // The model of the jumper: complete, skinned without gaps and the bib everywhere outside the suit.
     for(float coarse:{1.f,2.f}) {
         const auto skier=Jump3D::buildSkier(coarse);int parts[10]{};bool weighted=true,sound=true;float hem=9,top=0;

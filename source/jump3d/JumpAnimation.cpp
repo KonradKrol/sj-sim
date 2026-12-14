@@ -477,8 +477,21 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
         pose->extension=std::clamp(((foot+rise*pose->extension)/m_size-foot)/rise,.40f,.95f);
     }
     const Pose released=make(.165f,111,.655f,60,15,2,-46,17,5);
-    const Pose rising=make(.165f,103,.605f,36,15,-1,-30,14,6);
-    const Pose crouch=make(.165f,100,.515f,12,14,-6,-9,9,4);
+    Pose rising=make(.165f,103,.605f,36,15,-1,-30,14,6);
+    Pose crouch=make(.165f,99,.550f,11,14,-7,-9,9,4);
+    // Every jumper sits in the tracks in their own way.
+    const auto arms_=[](Pose &pose,float swing,float out,float elbow,float turn,float wrist) {pose.armSwing=swing;pose.armOut=out;pose.elbow=elbow;pose.elbowTurn=turn;pose.wristLeft=pose.wristRight=wrist;};
+    switch(style.inrun) {
+    case FlightStyle::Compact:
+        crouch=make(.160f,98,.580f,12,16,-5,0,0,0);arms_(crouch,-9,21,56,98,0);arms_(rising,-26,19,30,92,0);break;
+    case FlightStyle::HandsHigh:
+        crouch=make(.170f,99,.555f,9,13,-9,0,0,0);arms_(crouch,-19,21,26,118,-34);arms_(rising,-34,19,15,110,-18);break;
+    case FlightStyle::WideArms:
+        crouch=make(.172f,99,.540f,7,17,-14,0,0,0);arms_(crouch,-14,38,44,82,-34);arms_(rising,-30,33,24,60,-18);break;
+    case FlightStyle::Deep:
+        crouch=make(.165f,102,.470f,4,19,-4,0,0,0);arms_(crouch,-19,22,12,60,-12);crouch.armRight=20;crouch.armLeft=-8;crouch.armSplit=-5;rising.extension=.56f;break;
+    default:break;
+    }
     Pose pushed=make(.165f,72,.985f,44,5,4,-8,10,4);pushed.heel=9;
     // Lean: upright riders keep the hips and the head high over the skis, an average jumper lies
     // flat with the chest just above them, the extreme ones hang so far in front that the head
@@ -608,7 +621,7 @@ Pose JumpAnimation::poseAt(double time,const Sample &s) const
     Pose p=keyed(time);
     const Pose trunk=keyed(time-.035),arms=keyed(time-.07);
     p.torso=trunk.torso;p.curve=trunk.curve;p.head=trunk.head;
-    p.armSwing=arms.armSwing;p.armOut=arms.armOut;p.elbow=arms.elbow;p.armSplit=arms.armSplit;
+    p.armSwing=arms.armSwing;p.armOut=arms.armOut;p.elbow=arms.elbow;p.elbowTurn=arms.elbowTurn;p.armSplit=arms.armSplit;
 
     // Skis: glued to the track, then lifted against the airflow, then back to the slope.
     const float ground=-s.angle*degrees;

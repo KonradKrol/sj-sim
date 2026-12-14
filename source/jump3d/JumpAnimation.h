@@ -19,6 +19,11 @@ struct FlightStyle {
     double wobble=.5;       // unsteadiness in the air
     double forwardLean=.5;  // how flat the body lies over the skis
     double asymmetry=0;     // -1 .. 1: pushes off and drifts to the left .. to the right
+    // The position on the inrun; it changes the look only. Classic: straight arms along the trunk.
+    // Compact: hands on the back. HandsHigh: arms raised behind. WideArms: elbows away from the body.
+    // Deep: low over the skis with one arm further out.
+    enum Inrun {Classic,Compact,HandsHigh,WideArms,Deep,InrunCount};
+    int inrun=Classic;
     bool rightFootFirst=false; // the foot in front in a telemark
     double flightHeight=.5; // 0: as low as the snow allows, 1: high start that sinks with distance
     // Centimetres. The skis grow with the athlete: the rules tie their length to the body height.

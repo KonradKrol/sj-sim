@@ -27968,6 +27968,50 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nájezd a čáry na sněhu</translation>
         </message>
         <message>
+            <source>Pozycja na najeździe</source>
+            <translation>Pozice na nájezdu</translation>
+        </message>
+        <message>
+            <source>Klasyczna</source>
+            <translation>Klasická</translation>
+        </message>
+        <message>
+            <source>Zwarta</source>
+            <translation>Kompaktní</translation>
+        </message>
+        <message>
+            <source>Dłonie wysoko</source>
+            <translation>Ruce vysoko</translation>
+        </message>
+        <message>
+            <source>Szerokie ramiona</source>
+            <translation>Široké paže</translation>
+        </message>
+        <message>
+            <source>Głęboki przysiad</source>
+            <translation>Hluboký dřep</translation>
+        </message>
+        <message>
+            <source>Wyprostowane ręce wzdłuż tułowia.</source>
+            <translation>Natažené paže podél těla.</translation>
+        </message>
+        <message>
+            <source>Ręce zgięte, dłonie na plecach.</source>
+            <translation>Pokrčené paže, ruce na zádech.</translation>
+        </message>
+        <message>
+            <source>Dłonie uniesione nad plecami.</source>
+            <translation>Ruce zvednuté nad zády.</translation>
+        </message>
+        <message>
+            <source>Łokcie daleko od tułowia.</source>
+            <translation>Lokty daleko od těla.</translation>
+        </message>
+        <message>
+            <source>Nisko nad nartami, jedna ręka odstawiona.</source>
+            <translation>Nízko nad lyžemi, jedna paže odtažená.</translation>
+        </message>
+        <message>
             <source>Noga z przodu w telemarku</source>
             <translation>Přední noha v telemarku</translation>
         </message>

@@ -27967,6 +27967,50 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Gate and lines on the snow</translation>
         </message>
         <message>
+            <source>Pozycja na najeździe</source>
+            <translation>In-run position</translation>
+        </message>
+        <message>
+            <source>Klasyczna</source>
+            <translation>Classic</translation>
+        </message>
+        <message>
+            <source>Zwarta</source>
+            <translation>Compact</translation>
+        </message>
+        <message>
+            <source>Dłonie wysoko</source>
+            <translation>Hands high</translation>
+        </message>
+        <message>
+            <source>Szerokie ramiona</source>
+            <translation>Wide arms</translation>
+        </message>
+        <message>
+            <source>Głęboki przysiad</source>
+            <translation>Deep crouch</translation>
+        </message>
+        <message>
+            <source>Wyprostowane ręce wzdłuż tułowia.</source>
+            <translation>Straight arms along the body.</translation>
+        </message>
+        <message>
+            <source>Ręce zgięte, dłonie na plecach.</source>
+            <translation>Bent arms, hands on the back.</translation>
+        </message>
+        <message>
+            <source>Dłonie uniesione nad plecami.</source>
+            <translation>Hands raised above the back.</translation>
+        </message>
+        <message>
+            <source>Łokcie daleko od tułowia.</source>
+            <translation>Elbows far from the body.</translation>
+        </message>
+        <message>
+            <source>Nisko nad nartami, jedna ręka odstawiona.</source>
+            <translation>Low over the skis, one arm held out.</translation>
+        </message>
+        <message>
             <source>Noga z przodu w telemarku</source>
             <translation>Front foot in the telemark</translation>
         </message>
