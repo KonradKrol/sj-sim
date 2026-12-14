@@ -134,7 +134,7 @@ private:
     bool m_initialized=false,m_first=true,m_sunReady=false;
     GLuint m_uniformBuffer=0;
     QVector<std::pair<std::pair<GLuint,const char *>,GLint>> m_locations;
-    GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
+    GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0,m_meter=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;QImage m_lettering;
     // The podium: steps with their lettering, flags on the masts, bibs of the best.
@@ -170,6 +170,7 @@ private:
     GLuint m_tracks=0,m_plainDepth=0,m_gather=0;
     Target m_bounce,m_near[3];                                   // distance, occlusion, occlusion without its pattern
     bool m_bounceReady=false;QVector4D m_sunAhead;
+    Target m_measured; // brightness of the picture, for the exposure
     Target m_haze,m_rawHaze,m_coarse,m_skierCover;
     struct Output {Target target;GLsync done=nullptr;};
     static constexpr int outputs=4; // shown, waiting, being drawn and the next one

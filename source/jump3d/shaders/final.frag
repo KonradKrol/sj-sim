@@ -6,6 +6,8 @@ uniform vec4 area;         // where the jumper is
 uniform sampler2D bloom;
 uniform vec4 settings;     // shutter, exposure, vignette, sharpening
 uniform vec4 texel;        // x: the picture is smaller than the window, z, w: its size
+uniform vec4 focus;        // x: blur of what is far behind the jumper in points, y: distance of the jumper
+uniform sampler2D meter;   // one point: the exposure that the camera has chosen
 vec3 unfold(vec3 c) {return c/max(1.-max(c.r,max(c.g,c.b)),1e-3);}
 vec3 seen(vec2 at) {vec3 c=texture(scene,at).rgb;return c*c;}
 // Enlarging with a bicubic filter in five readings: edges stay clean where a linear one would blur them.
@@ -35,16 +37,21 @@ void main() {
     vec2 at=vec2(uv.x,1.-uv.y); // rows of the image run downwards
     vec3 centre=seen(at),colour=vec3(0.);vec4 front=jumper(at);
     bool streaks=false;
-    if(settings.x>0.&&front.a<.99) {
+    if((settings.x>0.||focus.x>0.)&&front.a<.99) {
         // Background streaks of a following camera; the jumper stays sharp.
         vec2 size=vec2(textureSize(distant,0));ivec2 q=ivec2((at+shift.xy*.5)*size),last=ivec2(size)-1;
-        float far=texelFetch(distant,clamp(q,ivec2(0),last),0).r;if(far<0.)far=60.;
+        float far=texelFetch(distant,clamp(q,ivec2(0),last),0).r;bool covered=far<0.;if(covered)far=60.; // behind the jumper nothing is known
         vec2 move=(at-cameFrom(at,far).xy)*settings.x;
         float long_=length(move*texel.zw);move*=min(1.,46./max(long_,1e-4));
-        if(long_>.7) {
-            int count=int(clamp(long_*.42+2.,3.,10.));
-            float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5,total=1.;colour=unfold(centre);
-            for(int i=0;i<count;++i) {
+        float soft=focus.x*abs(1.-focus.y/max(far,.5));soft=soft>.75?min(soft,focus.x*1.5):0.; // sharp is only what is as far as the jumper
+        if(long_>.7||soft>0.) {
+            int count=int(clamp(max(long_*.38+2.,soft>0.?soft*1.3+4.:0.),3.,10.));
+            float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5,total=covered?.02:1.;colour=unfold(centre)*total;
+            if(soft>0.)for(int i=0;i<count;++i) {
+                float part=(float(i)+.5)/float(count),r=soft*sqrt(part),a=float(i)*2.39996+jitter*6.28319;
+                vec2 o=at+move*(part+jitter*.7/float(count)-.5)+vec2(cos(a),sin(a))*r/texel.zw;
+                float w=within(o)?max(0.,1.-texture(figure,o).a*4.):1.;colour+=unfold(seen(o))*w;total+=w;
+            } else for(int i=0;i<count;++i) {
                 vec2 o=at+move*((float(i)+.5+jitter*.7)/float(count)-.5);
                 float w=within(o)?max(0.,1.-texture(figure,o).a*4.):1.;colour+=unfold(seen(o))*w;total+=w;
             }
@@ -54,7 +61,7 @@ void main() {
     colour=streaks?colour/(1.+max(colour.r,max(colour.g,colour.b))):crisp(at,centre);
     colour=unfold(colour*(1.-front.a)+front.rgb);
     colour+=texture(bloom,at).rgb*.085;
-    colour*=settings.y;
+    colour*=settings.y*texelFetch(meter,ivec2(0),0).r;
     vec2 c=at-.5;c.x*=texel.z/texel.w;
     colour=shown(colour*(1.-settings.z*smoothstep(.25,1.05,length(c))));
     float grain=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;

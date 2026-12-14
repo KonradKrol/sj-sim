@@ -60,7 +60,8 @@ void CameraDirector::prepare(const JumpAnimation &animation)
         m_front[i]=lookout(animation,V(end,0,-judges*3.4f),1.9f,7.f,.12f*k);
         // TV 2: beside the lower part of the landing hill. The jumper flies towards it and lands
         // right in front of it, so the angle goes from the front quarter to the pure side.
-        m_slope[i]=lookout(animation,beside(.86f*k,-judges),5.f,std::max(8.5f,.10f*k),.05f*k);
+        // It stands well below, so a long lens pulls the steep hill up behind the jumper.
+        m_slope[i]=lookout(animation,beside(1.10f*k,-judges),5.5f,std::max(9.5f,.12f*k),.05f*k);
     }
     m_prepared=true;
 }
@@ -202,10 +203,10 @@ CameraDirector::Shot CameraDirector::broadcast(CameraKind kind,const JumpAnimati
         shot.size=8.f-3.5f*ease(land+2.4,stop+.6,frame.time);shot.target=body+V(0,.45f,0);return shot;
     }
     if(kind==CameraKind::Tower) {
-        shot.eye=m_tower[other];shot.target=body+V(0,-1.1f*(1-flight)-.2f,0);shot.size=8.f-2.2f*flight+2.8f*slid;
+        shot.eye=m_tower[other];shot.target=body+V(0,-.9f*(1-flight)-.2f,0);shot.size=6.7f-1.8f*flight+2.8f*slid;
     } else {
         shot.eye=m_slope[other];shot.targetRate=20;
-        shot.target=body+V(0,-.30f,0);shot.size=6.6f-1.5f*flight+2.2f*slid;
+        shot.target=body+V(0,-.30f,0);shot.size=5.9f-1.2f*flight+2.2f*slid;
     }
     return shot;
 }

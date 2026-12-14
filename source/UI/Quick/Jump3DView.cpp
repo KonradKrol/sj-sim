@@ -121,7 +121,7 @@ private:
             // Every level keeps the picture fluid: a slower card sees fewer points at once and needs a few
             // more pictures to show all of them. The jumper always has every point of the picture.
             struct Level {double busy,longest;float least,most;};
-            static constexpr Level levels[]{{.78,13,.45f,.8f},{.86,14,.48f,1},{.95,15,.48f,1},{1.05,16,.48f,1.5f}};
+            static constexpr Level levels[]{{.78,13,.45f,.8f},{.86,14,.48f,1},{.95,15,.48f,1},{1.05,16,.44f,1.5f}};
             const double pixels=double(p.size.width())*p.size.height();const Level &wish=levels[std::clamp(p.quality,0,3)];
             if(level!=p.quality){level=p.quality;scale=usual[std::clamp(level,0,3)];whole=share[std::clamp(level,0,3)];adjusted=previous;}
             renderer.setQuality(scale,whole*(p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(1.5e6/pixels))):1));renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
@@ -189,7 +189,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     }
     applyControls();
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
-    m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",false).toBool();
+    m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",true).toBool();
     m_byDate=settings.value("quickUi/jump3d/environmentByDate",true).toBool();
     if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
         auto &e=m_chosenEnvironment;e.season=qBound(0,stored[0].toInt(),3);e.weather=qBound(0,stored[1].toInt(),4);e.snow=float(qBound(0,stored[2].toInt(),100)/100.);e.plastic=stored[3].toInt()==1;

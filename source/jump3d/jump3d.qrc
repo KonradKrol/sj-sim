@@ -131,6 +131,7 @@
 <file>shaders/scatter.frag</file>
 <file>shaders/settle.frag</file>
 <file>shaders/screen.vert</file>
+<file>shaders/meter.frag</file>
 <file>shaders/shrink.frag</file>
 <file>shaders/skier.frag</file>
 <file>shaders/skier.vert</file>

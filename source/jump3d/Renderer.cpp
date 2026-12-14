@@ -59,13 +59,13 @@ Renderer::~Renderer()
 {
     if(!m_initialized)return;
     for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
-    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
+    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
     const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
     release(m_bounce);for(auto &t:m_near)release(t);release(m_small);for(auto &t:m_distances)release(t);for(auto &t:m_memory)release(t);for(auto &t:m_figure)release(t);glDeleteTextures(2,m_figureExtra);
     if(m_plainDepth)glDeleteSamplers(1,&m_plainDepth);
-    release(m_haze);release(m_rawHaze);release(m_coarse);release(m_skierCover);for(auto &o:m_outputs){release(o.target);if(o.done)glDeleteSync(o.done);}for(auto &t:m_bloom)release(t);
+    release(m_haze);release(m_rawHaze);release(m_measured);release(m_coarse);release(m_skierCover);for(auto &o:m_outputs){release(o.target);if(o.done)glDeleteSync(o.done);}for(auto &t:m_bloom)release(t);
     glDeleteQueries(4,m_timer);glDeleteBuffers(1,&m_uniformBuffer);glDeleteBuffers(readbacks,m_readback);glDeleteVertexArrays(1,&m_emptyVao);
 }
 
@@ -88,7 +88,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
     const GLuint block=glGetUniformBlockIndex(result,"Frame");if(block!=GL_INVALID_INDEX)glUniformBlockBinding(result,block,0);
     glUseProgram(result);
     const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"skierCover",13},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",14},{"source",4},{"distances",15},{"nations",4},
-        {"bounceMap",8},{"trackMap",9},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6}};
+        {"bounceMap",8},{"trackMap",9},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6},{"meter",9}};
     for(const auto &s:samplers){const GLint at=glGetUniformLocation(result,s.first);if(at>=0)glUniform1i(at,s.second);}
     return result;
 }
@@ -149,7 +149,7 @@ bool Renderer::initialize(QString &error)
     m_depth=program("depth.vert","empty.frag",{},error);m_treeDepth=program("tree.vert","tree.frag","#define DEPTH\n",error);m_skierDepth=program("skier.vert","empty.frag","#define DEPTH\n",error);
     m_distance=program("screen.vert","distance.frag",{},error);m_soften=program("screen.vert","soften.frag",{},error);m_settle=program("screen.vert","settle.frag",{},error);
     m_cover=program("screen.vert","cover.frag",{},error);m_spread=program("screen.vert","spread.frag",{},error);m_gather=program("screen.vert","gather.frag",{},error);m_join=program("screen.vert","figure.frag",{},error);
-    m_shrink=program("screen.vert","shrink.frag",{},error);m_grow=program("screen.vert","grow.frag",{},error);m_final=program("screen.vert","final.frag",{},error);
+    m_meter=program("screen.vert","meter.frag",{},error);m_shrink=program("screen.vert","shrink.frag",{},error);m_grow=program("screen.vert","grow.frag",{},error);m_final=program("screen.vert","final.frag",{},error);
     if(!error.isEmpty() || !compile(0,error))return false;
     glGenSamplers(1,&m_plainDepth);
     for(const GLenum p:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glSamplerParameteri(m_plainDepth,p,GL_NEAREST);
@@ -1132,6 +1132,10 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     // Glow around lamps and bright snow.
     const Target &picture=m_memory[m_turn];const float shutter=scene.reducedMotion || m_first || scene.view.cut?0.f:m_shutter;m_blurTime=shutter*float(std::min(seconds,.04));m_between=float(seconds);
     const QRectF around=share(m_figureArea);const QVector4D area(float(around.left()),float(around.top()),float(around.right()),float(around.bottom()));
+    // The exposure settles within a second, at once after a cut.
+    if(!m_measured.fbo)m_measured=target(1,1,GL_RGBA16F,GL_RGBA,GL_HALF_FLOAT);
+    glBindFramebuffer(GL_FRAMEBUFFER,m_measured.fbo);glViewport(0,0,1,1);use(m_meter);bind(4,picture.colour);glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+    const int asked=int(m_uniforms->shift[3]);set(m_meter,"pace",{m_first || scene.view.cut?1.f:float(1-std::exp(-seconds*2.6)),.15f+.7f*std::fmod(asked*.618f,1.f),.15f+.7f*std::fmod(asked*.383f,1.f),m_scenery.usual});screen();glDisable(GL_BLEND);
     STAGE("bloom");use(m_shrink);bind(7,m_figure[m_turn].colour);set(m_shrink,"area",area);GLuint source=picture.colour;float sw=float(picture.width),sh=float(picture.height);
     for(int i=0;i<m_bloom.size();++i) {
         const auto &t=m_bloom[i];glBindFramebuffer(GL_FRAMEBUFFER,t.fbo);glViewport(0,0,t.width,t.height);bind(4,source);
@@ -1146,7 +1150,12 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     glDisable(GL_BLEND);
     STAGE("final");glBindFramebuffer(GL_FRAMEBUFFER,output.fbo);glViewport(0,0,output.width,output.height);use(m_final);
     bind(4,picture.colour);bind(5,m_distances[m_turn].colour);bind(7,m_figure[m_turn].colour);set(m_final,"area",area);bind(6,m_bloom.isEmpty()?0:m_bloom.first().colour);
-    set(m_final,"settings",{shutter,m_scenery.exposure,.42f,.55f});set(m_final,"texel",{m_size.width()<output.width?1.f:0.f,0,float(m_size.width()),float(m_size.height())});screen();
+    set(m_final,"settings",{shutter,m_scenery.exposure,.42f,.55f});set(m_final,"texel",{m_size.width()<output.width?1.f:0.f,0,float(m_size.width()),float(m_size.height())});
+    // A long lens close to the jumper cannot keep the forest sharp as well, a wide one can.
+    const float distance=(scene.skier.pelvis-scene.view.eye).length(),shownHeight=2*distance*std::tan(scene.view.fieldOfView*.00872665f);
+    const bool focused=m_detail>0 && !scene.view.firstPerson && scene.ceremony<0 && !area.isNull() && around.width()>0;
+    set(m_final,"focus",{focused?std::min(.0052f*m_size.height(),.0105f*m_size.height()/std::max(.5f,shownHeight))*std::clamp((48-scene.view.fieldOfView)/10,0.f,1.f):0.f,distance,0,0});
+    bind(9,m_measured.colour);screen();
     STAGE("particles");drawParticles(scene,output.width,output.height,false);
     glDepthMask(GL_TRUE);m_first=false;
 }
