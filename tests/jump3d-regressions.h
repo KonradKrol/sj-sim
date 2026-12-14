@@ -267,6 +267,7 @@ static void jump3DGeometryRegressions() {
         const double shortMark=landing.cleanMark(SimulationV2::LandingKind::Telemark,90,125,140,140),longMark=landing.cleanMark(SimulationV2::LandingKind::Telemark,135,125,140,140);
         check(shortMark<longMark-2,"a faultless short jump gets lower marks");
         const auto lost=[&](double distance,double mark){JumpData jump;jump.setDistance(distance);jump.setLanding(::Landing(::Landing::TelemarkLanding));jump.setJudges(QVector<double>(5,mark));return Jump3DScript::from(jump,125,140,nullptr,model).deduction;};
+        {Jumper athletes[12];for(int i=0;i<12;++i){athletes[i].setName(QString::number(i*7));JumpData jump;jump.setJumper(&athletes[i]);jump.setDistance(120);jump.setLanding(::Landing(::Landing::TelemarkLanding));jump.setJudges(QVector<double>(5,18));check(Jump3DScript::from(jump,125,140,nullptr,model).style.inrun==Jump3D::FlightStyle::Classic,"everybody rides in the classic position in a contest");}}
         check(std::abs(lost(90,shortMark))<.01 && lost(135,shortMark)>2,"only marks lost for style make the jumper unsteady");
         // 17.5 for two feet is an excellent jump, 17.5 for a telemark far down the hill is not; and no
         // kind of landing brings mistakes more often than another.

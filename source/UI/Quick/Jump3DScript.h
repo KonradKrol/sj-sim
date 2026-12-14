@@ -53,10 +53,9 @@ inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shar
         constexpr double usual=.48,spread[]{1,.82,.68,1};
         script.deduction=usual+(script.deduction-usual)*spread[int(kind)];
     }
-    // Everybody has a favourite foot; the same athlete always uses the same one.
-    if(const auto *jumper=jump.getJumper()) { // habits that stay with the athlete
-        const auto habit=qHash(jumper->getIDStr());script.style.rightFootFirst=habit%5>1;script.style.inrun=int(habit/5%Jump3D::FlightStyle::InrunCount);
-    }
+    // Everybody has a favourite foot; the same athlete always uses the same one. On the inrun all
+    // keep the classic position, the others can be chosen for a trial jump.
+    if(const auto *jumper=jump.getJumper())script.style.rightFootFirst=qHash(jumper->getIDStr())%5>1;
     const auto data=jump.getSimulationV2Data();
     script.startSeconds=std::max(0.,data.value("startSeconds").toDouble());script.secondsPerK=model.flight.secondsPerK;
     script.seed=data.contains("seed")?quint64(qHash(data.value("seed").toString()))+1:quint64(jump.getDistance()*10)*7919+quint64(jump.getGate());
