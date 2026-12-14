@@ -143,7 +143,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
         upper=upper*std::cos(open)+bodyRight*(side*std::sin(open));
         QVector3D towards=chestFront-upper*QVector3D::dotProduct(chestFront,upper);
         if(towards.lengthSquared()<1e-4f)towards=chestUp-upper*QVector3D::dotProduct(chestUp,upper);
-        towards.normalize();
+        towards=rotated(towards.normalized(),upper,-side*p.elbowTurn*degree);
         const QVector3D lower=upper*std::cos(bend)+towards*std::sin(bend),lowerFront=towards*std::cos(bend)-upper*std::sin(bend);
         const QVector3D rest=Skeleton::armDirection(side);
         const QVector3D elbow=shoulder+upper*Skeleton::upperArm,wrist=elbow+lower*Skeleton::forearm;

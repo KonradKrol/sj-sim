@@ -50,7 +50,9 @@ inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shar
         script.deduction=SimulationV2::LandingModel(model.landing).cleanMark(kind,script.distance,k,hs,hs)-sum/marks.size();
     }
     // Everybody has a favourite foot; the same athlete always uses the same one.
-    if(const auto *jumper=jump.getJumper())script.style.rightFootFirst=qHash(jumper->getIDStr())%5>1;
+    if(const auto *jumper=jump.getJumper()) { // habits that stay with the athlete
+        const auto habit=qHash(jumper->getIDStr());script.style.rightFootFirst=habit%5>1;script.style.inrun=int(habit/5%Jump3D::FlightStyle::InrunCount);
+    }
     const auto data=jump.getSimulationV2Data();
     script.startSeconds=std::max(0.,data.value("startSeconds").toDouble());script.secondsPerK=model.flight.secondsPerK;
     script.seed=data.contains("seed")?quint64(qHash(data.value("seed").toString()))+1:quint64(jump.getDistance()*10)*7919+quint64(jump.getGate());
