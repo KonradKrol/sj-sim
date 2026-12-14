@@ -16,13 +16,14 @@ uniform mat4 depthMatrix;
 #endif
 // How loose the suit is here: tight at the collar, the cuffs and over the shoulders.
 float loose(vec3 p,float arm,float along) {
-    float body=smoothstep(.20,.36,p.y)*(1.-smoothstep(1.34,1.46,p.y))*mix(1.,.55,smoothstep(.10,.0,abs(p.y-.56)));
+    float body=smoothstep(.20,.36,p.y)*(1.-smoothstep(1.34,1.46,p.y))*mix(1.,.80,smoothstep(.14,.0,abs(p.y-.56)));
     return mix(body,smoothstep(.06,.16,along)*(1.-smoothstep(.44,.52,along))*.75,arm);
 }
-// Waves that run down the fabric and grow towards its free end, metres.
+// The air pulls the fabric tight along the limb: its waves are long folds that run down the leg or
+// the sleeve and wander slowly around it, never rings across. Metres.
 float waves(float down,float around,float gust) {
-    float a=sin(down*41.-time*61.+around*2.1),b=sin(down*73.-time*97.+around*4.3+1.7),c=sin(down*23.-time*37.-around*1.3);
-    return (a*.55+b*.30*(1.+gust)+c*.50)*(.55+.45*sin(time*7.3+down*5.+around));
+    float a=sin(around*2.+down*5.-time*9.),b=sin(around*3.-down*8.-time*17.+1.7),c=sin(around*5.+down*11.-time*31.);
+    return a*.60+b*.40+c*.28*gust;
 }
 void main() {
     mat4 m=bone[int(bones.x)]*weights.x+bone[int(bones.y)]*weights.y+bone[int(bones.z)]*weights.z+bone[int(bones.w)]*weights.w;
@@ -36,8 +37,8 @@ void main() {
         vec3 world=normalize(mat3(m)*normal);float facing=dot(world,airflow.xyz),q=airflow.w;
         float along=dot(position-vec3(0.,1.435,.185*side),line),slack=loose(position,arm,along);
         float behind=smoothstep(-.25,.75,facing),down=arm>.5?along:1.45-position.y,around=atan(position.x,(position.z-side*(arm>.5?.185+along*.643:.095))*side);
-        float size=q*slack*(.0011+.0024*behind)*(1.+1.5*flutter.y)*(.6+.55*down),e=.006;
-        float filled=q*slack*(.0135*behind-.0035*smoothstep(.2,.9,-facing));
+        float size=q*slack*(.0008+.0016*behind)*(1.+.9*flutter.y),e=.006,turn=.06;
+        float filled=q*slack*(.0100*behind-.0030*smoothstep(.2,.9,-facing));
         float here=waves(down,around,flutter.y);
         p+=normal*(filled+size*here);
         // Bent hips pull the seat of the trousers flat, from the waist straight to the thighs.
@@ -47,7 +48,8 @@ void main() {
         // The bib hangs free at the waist: the air lifts its hem more than the suit below.
         if(vest)p+=normal*q*smoothstep(1.24,1.06,position.y)*(.0035+.0075*behind+.0035*(1.+here));
         // The light shows the waves better than the outline does.
-        n=normalize(normal-line*clamp((waves(down+e,around,flutter.y)-here)/e*size*1.6,-.6,.6));
+        vec3 across=vec3(cos(around),0.,-sin(around)*side);
+        n=normalize(normal-line*clamp((waves(down+e,around,flutter.y)-here)/e*size*1.6,-.4,.4)-across*clamp((waves(down,around+turn,flutter.y)-here)/(turn*.055)*size*1.3,-.4,.4));
     }
     if(info.x>5.5&&info.x<6.5) { // the ski is stiff at the binding and soft towards both ends
         float along=p.x>0.?max(0.,p.x-.15)/1.22:max(0.,-p.x-.15)/.90;

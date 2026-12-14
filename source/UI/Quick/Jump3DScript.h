@@ -48,6 +48,10 @@ inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shar
         double sum=0;for(double mark:marks)sum+=mark;
         const auto kind=static_cast<SimulationV2::LandingKind>(qBound(0,int(script.landing),3));
         script.deduction=SimulationV2::LandingModel(model.landing).cleanMark(kind,script.distance,k,hs,hs)-sum/marks.size();
+        // The judges disagree more about two feet and a supported landing than about a telemark.
+        // Measured against the usual spread of its own kind, none of them looks unsteady more often.
+        constexpr double usual=.48,spread[]{1,.82,.68,1};
+        script.deduction=usual+(script.deduction-usual)*spread[int(kind)];
     }
     // Everybody has a favourite foot; the same athlete always uses the same one.
     if(const auto *jumper=jump.getJumper()) { // habits that stay with the athlete
