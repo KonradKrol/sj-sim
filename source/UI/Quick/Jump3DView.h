@@ -1,6 +1,7 @@
 #pragma once
 #include "../../jump3d/Cameras.h"
 #include "../../jump3d/CrowdSound.h"
+#include "../../jump3d/JumperSound.h"
 #include <QDate>
 #include <QElapsedTimer>
 #include <QImage>
@@ -79,6 +80,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool crowdByContest READ crowdByContest WRITE setCrowdByContest NOTIFY settingsChanged)
     Q_PROPERTY(int spectators READ spectators NOTIFY spectatorsChanged)
     Q_PROPERTY(int crowdVolume READ crowdVolume WRITE setCrowdVolume NOTIFY settingsChanged)
+    Q_PROPERTY(int jumperVolume READ jumperVolume WRITE setJumperVolume NOTIFY settingsChanged)
     Q_PROPERTY(bool soundMissing READ soundMissing NOTIFY spectatorsChanged)
     // Known before the jump: wind sections with the forecast, distances to lead and to advance.
     Q_PROPERTY(QVariantMap conditions READ conditions NOTIFY stateChanged)
@@ -169,7 +171,9 @@ public:
     void setImportance(double share); // 1 for a contest, less for qualifications and trainings
     int spectators() const {return m_spectators;} // on the stands in the picture
     int crowdVolume() const {return m_crowdVolume;} // 0..100
+    int jumperVolume() const {return m_jumperVolume;} // 0..100: skis, wind and landing
     void setCrowdVolume(int volume);
+    void setJumperVolume(int volume);
     Q_INVOKABLE void toggleSound(); // silence and back
     bool soundMissing() const {return m_soundMissing;}
     bool soundPlaying() const;
@@ -234,7 +238,7 @@ private:
     void startPlayback(double from);
     void resizePicture();
     double now() const; // animation second
-    void frameArrived(QSize rendered,int spectators);
+    void frameArrived(QSize rendered,int spectators,const Jump3D::Ear &ear);
     void applyCrowd();
     void updateSound();
     Jump3DPlayback m_playback;
@@ -252,7 +256,8 @@ private:
     QStringList m_nations; // in the order of the flags of the audience
     QString m_audienceKey,m_host,m_favourite; // ISO codes
     bool m_crowdByContest=true,m_soundMissing=false;
-    int m_chosenCrowd=60,m_spectators=0,m_crowdVolume=60,m_volumeBefore=60;
+    int m_chosenCrowd=60,m_spectators=0,m_crowdVolume=60,m_volumeBefore=60,m_jumperVolume=70,m_jumperBefore=70;
+    Jump3D::Ear m_ear;std::shared_ptr<const Jump3D::JumpScore> m_score;std::shared_ptr<const Jump3D::JumpAnimation> m_scoreOf; // what is heard of this jump
     double m_importance=1;
     std::shared_ptr<const Jump3D::HillGeometry> m_crowdHill; // for which the usual number was chosen
     std::unique_ptr<Jump3DSound> m_sound;

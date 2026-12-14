@@ -134,6 +134,28 @@ static void jump3DGeometryRegressions() {
         }
     }
     {
+        // A person holds the camera: late at the surprises, never out of the picture, calm when the viewer wants it and when the jump is paused.
+        const Jump3D::HillGeometry hill(*Jump3DView::certificates().find("Engelberg",125,140));const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);
+        double tracks[2]{},apart=0;QVector<QVector3D> first;
+        for(int seed:{3,4})for(bool steady:{false,true}) {
+            Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=130;script.seed=quint64(seed);const Jump3D::JumpAnimation animation(script,hill);Jump3D::CameraChoice choice;choice.steady=steady;
+            director.restart();double sum=0,most=0,jerk=0;int count=0;QVector3D last,before;
+            for(double t=0;t<animation.duration();t+=1/60.) {
+                const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/60.);
+                const QVector3D sight=(view.target-view.eye).normalized(),to=body.pelvis*.7f+body.head*.3f-view.eye;const double lens=2*std::tan(view.fieldOfView*.00872665),aside=QVector3D::crossProduct(sight,to.normalized()).length()/lens;
+                most=std::max(most,aside);sum+=aside;++count;
+                const QVector3D place=sight/float(lens);if(view.cut)last=before=QVector3D();else if(!before.isNull() && (view.eye-body.pelvis).length()>25)jerk=std::max(jerk,double((place-2*last+before).length()));
+                before=view.cut?QVector3D():last;last=place;
+                if(!steady && t>animation.takeoff()+1 && t<animation.takeoff()+3){if(seed==3)first.append(view.target-body.pelvis);else if(!first.isEmpty()){apart=std::max(apart,double((first.takeFirst()-(view.target-body.pelvis)).length()));}}
+            }
+            tracks[steady]=sum/count;check(most<.42 && jerk<.035,QString("camera operator %1 steady %2: aside %3, jerk %4").arg(seed).arg(steady).arg(most).arg(jerk));
+        }
+        check(tracks[0]>tracks[1]+.004 && apart>.1,QString("the operator is a person: %1 against %2, two jumps %3").arg(tracks[0]).arg(tracks[1]).arg(apart));
+        Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=130;script.seed=3;const Jump3D::JumpAnimation animation(script,hill);const double t=animation.landing()+1;director.restart();Jump3D::View view;QVector3D rest;
+        for(int i=0;i<240;++i){view=director.update({},animation,animation.at(t),animation.skier(animation.at(t)),1.78,1/60.);if(i==200)rest=view.target;}
+        check((view.target-rest).length()<.002,"the picture of a paused jump stands still");
+    }
+    {
         // Lying flat at the extreme means a head below the skis; an upright rider stays high above them.
         const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
         const auto headOver=[&](double lean){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=130;script.seed=5;script.style.forwardLean=lean;script.style.wobble=0;const Jump3D::JumpAnimation a(script,hill);const auto f=a.at(a.takeoff()+(a.landing()-a.takeoff())*.5);const auto b=Jump3D::solvePose(f.pose,f.position);const auto ski=b.bones[Jump3D::Bone::SkiL];return double(QVector3D::dotProduct(b.head-ski.map(QVector3D()),ski.mapVector(QVector3D(0,1,0)).normalized()));};
@@ -363,6 +385,26 @@ static void jump3DCrowdRegressions() {
         mood.applause=false;mood.waiting=true;mood.cheer=.2f;mixer.set(mood);for(int i=0;i<400;++i){mixer.render(sound.data(),480);if(i>=150 && mixer.clapping())++after;}
         check(early==0 && late>120 && after==0,QString("applause of %1 people: %2 before the landing, %3 after it, %4 before the next jump").arg(people).arg(early).arg(late).arg(after));
     }
+    // The jumper: skis that get louder down the track, wind, a landing that comes exactly when the skis hit the snow.
+    {
+        const Jump3D::HillGeometry hill(*Jump3DView::certificates().find("Engelberg",125,140));
+        const auto jump=[&](int seed,Jump3D::Landing landing){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=131;script.seed=quint64(seed);script.landing=landing;script.deduction=landing==Jump3D::Landing::Fall?6:.5;return Jump3D::JumpAnimation(script,hill);};
+        const auto listen=[&](const Jump3D::JumpAnimation &a,float volume,bool plastic=false,double paused=-1){
+            const auto score=Jump3D::JumpScore::of(a,plastic);Jump3D::JumperSound sound;Jump3D::Ear ear;QVector<float> all;
+            for(double t=0;t<a.duration();t+=.04){QVector<float> part(2*1920);sound.play(score,paused>=0?std::min(t,paused):t,paused<0 || t<paused,ear,volume);sound.add(part.data(),1920);all+=part;}
+            for(float x:all)check(std::isfinite(x) && std::abs(x)<=1,"the sound of the jumper stays in its range");
+            return all;
+        };
+        const auto level=[](const QVector<float> &sound,double from,double to){double sum=0;int count=0;for(int i=int(from*48000)*2;i<int(to*48000)*2 && i<sound.size();++i){sum+=double(sound[i])*sound[i];++count;}return std::sqrt(sum/std::max(1,count));};
+        for(int seed:{1,2,3})for(bool plastic:{false,true}) {
+            const auto a=jump(seed,seed==3?Jump3D::Landing::TwoFeet:Jump3D::Landing::Telemark);const auto sound=listen(a,.7f,plastic);
+            const double beam=level(sound,.5,a.departure()-.1),slow=level(sound,a.departure()+.5,a.departure()+1.3),fast=level(sound,a.takeoff()-.8,a.takeoff()-.1),flight=level(sound,a.takeoff()+1,a.landing()-.3),before=level(sound,a.landing()-.15,a.landing()-.05),hit=level(sound,a.landing(),a.landing()+.2),rest=level(sound,a.standstill()+1.2,a.duration());
+            check(beam<.004 && slow>beam && fast>3*slow && flight>.01 && hit>3*before && hit>2*flight && rest<.004,QString("sounds of jump %1: beam %2 slow %3 fast %4 flight %5 landing %6 rest %7").arg(seed).arg(beam).arg(slow).arg(fast).arg(flight).arg(hit).arg(rest));
+        }
+        const auto a=jump(5,Jump3D::Landing::Telemark);check(level(listen(a,0),0,a.duration())<1e-6,"a muted jumper is silent");
+        check(level(listen(a,.7f,false,a.takeoff()-.2),a.takeoff()+.5,a.duration())<.004,"a paused jump is silent");
+        const auto fall=jump(6,Jump3D::Landing::Fall);const auto tumbling=listen(fall,.7f);check(level(tumbling,fall.landing(),fall.landing()+.25)>.05 && level(tumbling,fall.landing()+.5,fall.landing()+3)>.015,"a fall can be heard until the body stops");
+    }
     check(Jump3D::Ceremony::bangs(0,15)>15 && Jump3D::Ceremony::bangs(5,5)==0 && Jump3D::Ceremony::bangs(0,20)==Jump3D::Ceremony::bangs(0,8)+Jump3D::Ceremony::bangs(8,20),"fireworks are heard once");
     qInfo()<<"PASS: audience on the stands of the 3D view";
 }
@@ -448,7 +490,8 @@ static void jump3DTrialRegressions() {
     check(view.crowdByContest() && view.crowd()>0,"the usual number of spectators");const int usualCrowd=view.crowd();view.setImportance(.36);check(view.crowd()<usualCrowd,"fewer people at a training");view.setImportance(1);
     view.setCrowd(95);{Jump3DView later;check(!view.crowdByContest() && later.crowd()==95 && !later.crowdByContest(),"the choice about spectators survives a restart");}
     view.setImportance(.36);check(view.crowd()==95,"an own number is kept");view.setImportance(1);view.setCrowdByContest(true);check(view.crowd()==usualCrowd,"back to the usual number");
-    const int loudness=view.crowdVolume();view.toggleSound();check(view.crowdVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness,"the sound comes back");
+    const int loudness=view.crowdVolume(),jumper=view.jumperVolume();check(jumper>0,"the jumper can be heard");view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0 && later.jumperVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness && view.jumperVolume()==jumper,"the sound comes back");
+    view.setCrowdVolume(0);view.toggleSound();view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==jumper,"stands that were silent stay silent");view.setCrowdVolume(loudness);
     {const auto mood=view.crowdMood();check(mood.cheer>0 && mood.volume>0,"the mood of the stands");}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";
@@ -495,7 +538,7 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     // The athlete waits on the beam; nothing is decided before the jump is called.
     check(waitFor([&]{return view() && view()->waiting();},8000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
     check(waitFor([&]{return view()->soundPlaying();},4000),"the crowd is heard in the window of the competition");
-    {const int loudness=view()->crowdVolume();view()->setCrowdVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);check(waitFor([&]{return view()->soundPlaying();},4000),"the sound comes back");}
+    {const int loudness=view()->crowdVolume(),jumper=view()->jumperVolume();view()->setCrowdVolume(0);view()->setJumperVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);view()->setJumperVolume(jumper);check(waitFor([&]{return view()->soundPlaying();},4000),"the sound comes back");}
     check(view()->environment()["dated"].toBool()==info.getScheduledDate().isValid(),"the season can follow the date of the competition");
     check(!item(content,"jump3DTrialJump") || !item(content,"jump3DTrialJump")->isVisible(),"a competition offers no trial jumps");
     const int gate=window.findChild<QSpinBox *>("spinBox_actualGate")->value();QMetaObject::invokeMethod(item(content,"jump3DGateUp"),"clicked");

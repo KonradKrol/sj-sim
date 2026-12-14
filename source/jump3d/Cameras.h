@@ -1,7 +1,9 @@
 #pragma once
 #include "HillGeometry.h"
 #include "JumpAnimation.h"
+#include "JumperSound.h"
 #include "Renderer.h"
+#include <QVector2D>
 
 namespace Jump3D {
 
@@ -33,6 +35,7 @@ struct CameraChoice {
     CameraKind flight=CameraKind::Tower;
     InrunCamera inrun=InrunCamera::Gate;
     CameraControl flightControl,inrunControl;
+    bool steady=false;      // without the movements of an operator, for people who prefer less motion
     static constexpr double handover=.7; // seconds after the take-off
     // Whether the inrun camera is on the air at this moment of a jump.
     bool showsInrun(const JumpAnimation &animation,double time) const {return inrun!=InrunCamera::Same && time<animation.takeoff()+handover;}
@@ -42,10 +45,12 @@ struct CameraChoice {
 class CameraDirector {
 public:
     void setScene(const HillScene *scene,const HillGeometry &hill);
-    void restart() {m_started=false;}
+    void restart() {m_started=false;m_fresh=true;m_earDistance=-1;}
     View overview(double seconds,double zoom=1) const;
     // The athlete on the beam before the jump. Cameras that stand far away hand over to a closer one.
     View portrait(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds,double waited);
+    // What the microphone of the camera hears of the jumper. Called once for every picture.
+    Ear ear(const View &view,const SkierTransforms &skier,double seconds);
     View update(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds);
 private:
     // size: height of the picture at the jumper in metres; rates: how quickly the operator follows.
@@ -61,6 +66,10 @@ private:
     View free(const Frame &frame,const SkierTransforms &skier,double seconds,bool half=false);
     View stand(const Frame &frame,const SkierTransforms &skier,double seconds);
     void prepare(const JumpAnimation &animation);
+    // The person behind the camera: reacts late, corrects the framing, breathes, feels the landing nearby.
+    // carried: 0 on a tripod, 1 on the shoulder. grip: how much of it can be seen.
+    void human(View &view,const JumpAnimation &animation,const Frame &frame,float carried,float grip,bool still,double seconds);
+    void zoom(float wanted,float quickness,double seconds);
     QVector3D beside(float x,float across) const; // place beside the landing hill, across: -1 judges, +1 the other side
     float clearance(const QVector3D &at) const; // height of the snow or the inrun under a camera
     // Lowest place above the ground from which the flight can be seen from the given distance on.
@@ -77,6 +86,8 @@ private:
     QVector3D m_eye,m_target,m_up{0,1,0},m_offset,m_shift;
     float m_fieldOfView=30,m_lift=0,m_further=1;
     CameraControl m_control;
+    bool m_steady=false,m_fresh=true;float m_zoomSpeed=0,m_nature=0;double m_clock=0;QVector3D m_sight;QVector2D m_pace,m_slip,m_slipSpeed; // of the operator, in heights of the picture
+    float m_earDistance=-1;
 };
 
 }

@@ -76,13 +76,21 @@ Pane {
                 }
                 SCheck { objectName: "jump3DCrowdByContest"; text: qsTr("Dobieraj liczbę do zawodów"); checked: panel.scene.crowdByContest; Layout.fillWidth: true; onClicked: panel.scene.crowdByContest=checked }
                 Label { visible: panel.scene.crowdByContest; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Zależy od kraju, wielkości skoczni i rangi: na treningach jest mniej osób niż na konkursie."); color: Theme.muted; font.pointSize: Theme.caption }
+                Divider {}
+                SectionTitle { text: qsTr("Dźwięk") }
+                Jump3DSlider {
+                    controlName: "jump3DJumperVolume"; Layout.fillWidth: true
+                    caption: qsTr("Głośność skoczka"); unit: "%"; step: 5; value: panel.scene.jumperVolume
+                    reading: value===0 ? qsTr("wyciszony") : ""
+                    onCommitted: panel.scene.jumperVolume=value
+                }
                 Jump3DSlider {
                     controlName: "jump3DCrowdVolume"; Layout.fillWidth: true
                     caption: qsTr("Głośność kibiców"); unit: "%"; step: 5; value: panel.scene.crowdVolume
                     reading: value===0 ? qsTr("wyciszeni") : ""
                     onCommitted: panel.scene.crowdVolume=value
                 }
-                Label { objectName: "jump3DSoundNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: panel.scene.soundMissing ? qsTr("Nie znaleziono głośników ani słuchawek, więc kibiców nie słychać.") : qsTr("Najgłośniej jest, gdy skacze zawodnik gospodarzy. Klawisz M wycisza i przywraca dźwięk."); color: Theme.muted; font.pointSize: Theme.caption }
+                Label { objectName: "jump3DSoundNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: panel.scene.soundMissing ? qsTr("Nie znaleziono głośników ani słuchawek, więc nic nie słychać.") : qsTr("Skoczek to szum nart, wiatr, lądowanie i hamowanie. Klawisz M wycisza i przywraca cały dźwięk."); color: Theme.muted; font.pointSize: Theme.caption }
                 // Trial jumps belong to the playground outside competitions.
                 ColumnLayout {
                     visible: !panel.competition

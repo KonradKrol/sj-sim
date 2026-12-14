@@ -77,7 +77,7 @@ private:
                 QMutexLocker lock(&m_mutex);
                 while(!m_stop && (!m_taken || !m_playback.hill || m_playback.size.isEmpty()))m_wake.wait(&m_mutex);
                 if(m_stop)return;
-                p=m_playback;m_taken=false;
+                p=m_playback;m_taken=false;p.cameras.steady=p.reducedMotion;
             }
             if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision) {
@@ -117,6 +117,7 @@ private:
                 const auto shot=ceremony->view(scene.ceremony,aspect,p.reducedMotion);
                 scene.view=Jump3D::View();scene.view.eye=shot.eye;scene.view.target=shot.target;scene.view.fieldOfView=shot.fieldOfView;
             }
+            const Jump3D::Ear ear=director.ear(scene.view,scene.skier,p.paused?0:seconds);
             // Every level keeps the picture fluid: a slower card sees fewer points at once and needs a few
             // more pictures to show all of them. The jumper always has every point of the picture.
             struct Level {double busy,longest;float least,most;};
@@ -144,7 +145,7 @@ private:
                 if(picture.isNull()){m_taken=true;continue;}
                 m_picture=picture;
             }
-            QMetaObject::invokeMethod(m_view,[view=m_view,rendered=renderer.renderSize(),people=renderer.spectators()]{view->frameArrived(rendered,people);},Qt::QueuedConnection);
+            QMetaObject::invokeMethod(m_view,[view=m_view,rendered=renderer.renderSize(),people=renderer.spectators(),ear]{view->frameArrived(rendered,people,ear);},Qt::QueuedConnection);
         }
     }
     Jump3DView *m_view;
@@ -197,6 +198,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
     m_crowdByContest=settings.value("quickUi/jump3d/crowdByContest",true).toBool();m_chosenCrowd=qBound(0,settings.value("quickUi/jump3d/crowdSize",60).toInt(),100);
     m_crowdVolume=qBound(0,settings.value("quickUi/jump3d/crowdVolume",60).toInt(),100);if(m_crowdVolume>0)m_volumeBefore=m_crowdVolume;
+    m_jumperVolume=qBound(0,settings.value("quickUi/jump3d/jumperVolume",70).toInt(),100);if(m_jumperVolume>0)m_jumperBefore=m_jumperVolume;
     m_playback.crowd=m_chosenCrowd;
     m_conditionsShown=settings.value("quickUi/jump3d/conditions",true).toBool();
     m_standingsShown=settings.value("quickUi/jump3d/standings",true).toBool();
@@ -529,7 +531,18 @@ void Jump3DView::setCrowdVolume(int volume)
     QSettings().setValue("quickUi/jump3d/crowdVolume",volume);emit settingsChanged();
 }
 bool Jump3DView::soundPlaying() const {return m_sound && m_sound->playing();}
-void Jump3DView::toggleSound() {setCrowdVolume(m_crowdVolume>0?0:m_volumeBefore);}
+void Jump3DView::setJumperVolume(int volume)
+{
+    volume=qBound(0,volume,100);if(volume==m_jumperVolume)return;
+    m_jumperVolume=volume;if(volume>0)m_jumperBefore=volume;
+    QSettings().setValue("quickUi/jump3d/jumperVolume",volume);emit settingsChanged();
+}
+void Jump3DView::toggleSound()
+{
+    // Both come back as they were, also when one of them had been silent before.
+    if(const int crowd=m_crowdVolume,jumper=m_jumperVolume;crowd>0 || jumper>0){setCrowdVolume(0);setJumperVolume(0);m_volumeBefore=crowd;m_jumperBefore=jumper;}
+    else {setCrowdVolume(m_volumeBefore);setJumperVolume(m_jumperBefore);}
+}
 Jump3D::CrowdMood Jump3DView::crowdMood() const
 {
     Jump3D::CrowdMood mood;const auto &p=m_playback;
@@ -554,18 +567,21 @@ void Jump3DView::updateSound()
 {
     // Inside a widget the scene has a window of its own that is never shown: ask the real one.
     const QWindow *shown=window()?QQuickRenderControl::renderWindowFor(window()):nullptr;if(!shown)shown=window();
-    const bool heard=m_crowdVolume>0 && m_playback.crowd>0 && m_ready && isVisible() && shown && shown->isVisible() && !(shown->windowStates()&Qt::WindowMinimized);
+    const bool heard=((m_crowdVolume>0 && m_playback.crowd>0) || m_jumperVolume>0) && m_ready && isVisible() && shown && shown->isVisible() && !(shown->windowStates()&Qt::WindowMinimized);
     if(!heard) {
         if(!m_sound)return;
         // Fades out before the sound card is released.
         if(!m_silent.isValid())m_silent.start();
-        if(m_silent.elapsed()<450){auto mood=crowdMood();mood.volume=0;m_sound->mixer().set(mood);return;}
+        if(m_silent.elapsed()<450){auto mood=crowdMood();mood.volume=0;m_sound->mixer().set(mood);m_sound->jumper().play(m_score,now(),false,m_ear,0);return;}
         m_sound.reset();m_silent.invalidate();return;
     }
     m_silent.invalidate();
     if(!m_sound){m_sound=std::make_unique<Jump3DSound>();m_sound->open();}
     if(m_sound->failed()!=m_soundMissing){m_soundMissing=m_sound->failed();emit spectatorsChanged();}
     m_sound->mixer().set(crowdMood());
+    const auto jump=m_playback.celebration?nullptr:m_playback.animation;
+    if(jump!=m_scoreOf){m_scoreOf=jump;m_score=jump?Jump3D::JumpScore::of(*jump,m_playback.environment.plastic):nullptr;}
+    m_sound->jumper().play(m_score,m_playback.waiting?0:now(),jump && m_playback.running && !m_playback.paused && !m_playback.waiting,m_ear,float(m_jumperVolume)/100);
     // Moments that are heard once. Going to the result or starting a replay skips them.
     const auto &p=m_playback;const double t=now();
     if(p.revision!=m_heardRevision){m_heardRevision=p.revision;m_heard=t;return;}
@@ -629,8 +645,9 @@ void Jump3DView::setMotionBlur(bool shown)
 }
 void Jump3DView::setReducedMotion(bool reduced) {if(reduced!=m_playback.reducedMotion){m_playback.reducedMotion=reduced;publish();emit settingsChanged();}}
 
-void Jump3DView::frameArrived(QSize rendered,int spectators)
+void Jump3DView::frameArrived(QSize rendered,int spectators,const Jump3D::Ear &ear)
 {
+    m_ear=ear;
     if(spectators!=m_spectators){m_spectators=spectators;emit spectatorsChanged();}
     if(!m_ready){m_ready=true;emit stateChanged();
         if(m_playback.running && !m_playback.paused){m_playback.started=clockMilliseconds();publish();}

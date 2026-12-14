@@ -1,4 +1,4 @@
-# Sounds of the crowd
+# Sounds of the 3D view
 
 Every file was cut, filtered, evened out in loudness and saved again as MP3 for Sj.Sim.
 
@@ -10,3 +10,5 @@ Every file was cut, filtered, evened out in loudness and saved again as MP3 for 
 | `hurray.mp3`, `claps.mp3` | [Clapping hurray](https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg), voices multiplied, single claps cut out | starlite (PDSounds) | Public domain |
 | `airhorn.mp3` | [Crowd applause and airhorns, F1 British Grand Prix 2012](https://freesound.org/people/WebbFilmsUK/sounds/200809/), one part, low tones removed | WebbFilmsUK | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `vuvuzela.mp3`, `cowbell.mp3`, `drum.mp3`, `ooh.mp3`, `swell.mp3` | synthesised for Sj.Sim | | |
+
+The jumper has no recordings: skis, wind, landing and braking are computed while the jump is shown, in `JumperSound.cpp`.

@@ -8,6 +8,12 @@ using V=QVector3D;
 float ease(double a,double b,double x) {x=std::clamp((x-a)/(b-a),0.,1.);return float(x*x*(3-2*x));}
 // The same picture showing more of the surroundings.
 float wider(float degrees,float times,float most) {return std::min(most,float(2*std::atan(std::tan(degrees*.00872665)*times)/.0174533));}
+// Wanders smoothly between -1 and 1, the same way for the same number.
+float wander(quint64 seed,int stream,double t)
+{
+    const auto at=[&](qint64 i){quint64 x=seed*0x9E3779B97F4A7C15ull+quint64(i)*0xBF58476D1CE4E5B9ull+quint64(stream)*0x94D049BB133111EBull;x^=x>>30;x*=0xBF58476D1CE4E5B9ull;x^=x>>27;x*=0x94D049BB133111EBull;x^=x>>31;return double(x>>12)/double(1ull<<51)-1;};
+    const double whole=std::floor(t),f=t-whole;const qint64 i=qint64(whole);return float(at(i)+(at(i+1)-at(i))*f*f*f*(f*(f*6-15)+10));
+}
 template<class T> T follow(const T &from,const T &to,double rate,double seconds) {return from+(to-from)*float(1-std::exp(-rate*seconds));}
 }
 
@@ -75,6 +81,7 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
     if(!m_prepared || (!m_started && m_position<0))prepare(animation);
     const bool cut=!m_started || kind!=m_kind || jumpInTime || control.mirrored!=m_control.mirrored;
     if(cut){m_started=false;m_position=-1;}
+    const bool still=frame.time==m_time && m_started;m_steady=choice.steady;m_nature=float(animation.script().seed%9973);
     m_kind=kind;m_control=control;m_further=cut?float(control.zoom):follow(m_further,float(control.zoom),9,seconds);
     View view;
     if(inrun)switch(choice.inrun) {
@@ -95,6 +102,11 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
     }
     view.cut=view.cut || cut;
     if(aspect<1.6)view.fieldOfView=float(2*std::atan(std::tan(view.fieldOfView*.00872665)*std::min(1.35,1.6/std::max(.6,aspect)))/.0174533);
+    // Who holds the camera: somebody on a platform, somebody with the camera on the shoulder, a drone or the viewer.
+    if(!inrun && choice.flight==CameraKind::Closeups)human(view,animation,frame,m_position==0 || m_position==4?1.f:0.f,1,still,seconds);
+    else if(inrun?choice.inrun<=InrunCamera::Rail:choice.flight<=CameraKind::Front)human(view,animation,frame,!inrun && m_position==1?.8f:0.f,inrun && choice.inrun==InrunCamera::Rail?.6f:1.f,still,seconds);
+    else if(!inrun && choice.flight==CameraKind::Chase)human(view,animation,frame,.35f,.45f,still,seconds);
+    else if(inrun?choice.inrun==InrunCamera::Stand:choice.flight==CameraKind::Stand)human(view,animation,frame,0,.55f,still,seconds);
     m_started=true;m_time=frame.time;
     return view;
 }
@@ -111,8 +123,10 @@ View CameraDirector::portrait(const CameraChoice &choice,const JumpAnimation &an
     const double start=m_hill.gateLeft(animation.script().gate),at=start-(4.9-1.0*closeness);const auto p=m_hill.inrun(at);const float a=float(m_hill.inrunAngle(at));
     Shot shot;shot.keepsAway=false;shot.target=skier.pelvis*.45f+skier.head*.55f;shot.size=2.15f-.35f*closeness;shot.targetRate=6;shot.widest=60;
     shot.eye=V(float(p.x())+std::sin(a)*1.45f,float(p.y())+std::cos(a)*1.45f,side()*(float(m_hill.certificate().b1)*.5f+1.05f+4.f*turn));
+    m_steady=choice.steady;m_nature=float(animation.script().seed%9973);
     View view=operate(shot,frame,seconds);view.cut=view.cut || cut;m_started=true;m_time=frame.time;
     if(aspect<1.6)view.fieldOfView=float(2*std::atan(std::tan(view.fieldOfView*.00872665)*std::min(1.35,1.6/std::max(.6,aspect)))/.0174533);
+    human(view,animation,frame,1,1,false,seconds);
     return view;
 }
 
@@ -247,13 +261,82 @@ View CameraDirector::operate(const Shot &shot,const Frame &frame,double seconds)
     const float rate=shot.targetRate;
     m_target=smooth?follow(m_target,target,rate,seconds)+(frame.phase==Phase::Waiting?V():V(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0)*float(frame.speed*.75/rate*(1-std::exp(-rate*seconds)))):target;
     m_eye.setY(std::max(m_eye.y(),clearance(m_eye)+.7f));
-    // A hand on the camera: barely visible, slow.
-    const double t=frame.time;const float farOff=(m_target-m_eye).length();
-    const V shake(0,float(.0011*std::sin(t*2.7)+.0007*std::sin(t*6.1+1)),float(.0011*std::sin(t*2.1+2)));
-    const float wanted=float(2*std::atan(size*.5/std::max(1.f,farOff))/.0174533);
-    m_fieldOfView=smooth?follow(m_fieldOfView,std::min(wanted,shot.widest),shot.keepsAway?5:9,seconds):std::min(wanted,shot.widest);
-    view.eye=m_eye;view.target=m_target+shake*farOff;view.fieldOfView=std::clamp(m_fieldOfView,1.6f,shot.widest);view.cut=cut;
+    // Nobody frames two jumps alike; the lens is turned by hand: late, quickly, gently at the end.
+    const float own=m_steady?1.f:1+.07f*wander(quint64(m_nature),40+m_kind*8+position,.5)+.025f*wander(quint64(m_nature),41,m_clock*.45);
+    const float wanted=std::min(shot.widest,float(2*std::atan(size*own*.5/std::max(1.f,(m_target-m_eye).length()))/.0174533));
+    if(!smooth){m_fieldOfView=wanted;m_zoomSpeed=0;}
+    else if(m_steady)m_fieldOfView=follow(m_fieldOfView,wanted,shot.keepsAway?5:9,seconds);
+    else zoom(wanted,shot.keepsAway?5.2f:12.f,seconds);
+    view.eye=m_eye;view.target=m_target;view.fieldOfView=std::clamp(m_fieldOfView,1.6f,shot.widest);view.cut=cut;
     return view;
+}
+
+void CameraDirector::zoom(float wanted,float quickness,double seconds)
+{
+    // A spring in the logarithm: twice as close takes as long everywhere.
+    float at=std::log(std::max(.5f,m_fieldOfView));const float to=std::log(std::max(.5f,wanted));
+    for(double left=std::min(seconds,.25);left>1e-6;left-=1/120.){const float h=float(std::min(left,1/120.));m_zoomSpeed+=(quickness*quickness*(to-at)-1.5f*quickness*m_zoomSpeed)*h;at+=m_zoomSpeed*h;}
+    m_fieldOfView=std::exp(at);
+}
+
+void CameraDirector::human(View &view,const JumpAnimation &animation,const Frame &frame,float carried,float grip,bool still,double seconds)
+{
+    if(m_steady)return;
+    const quint64 seed=quint64(m_nature)+quint64(m_kind)*977+quint64(std::max(0,m_position))*131;
+    const V line=view.target-view.eye;const float farOff=std::max(.3f,line.length());const V sight=line/farOff;
+    const V across=V::crossProduct(sight,V(0,1,0)).normalized(),raised=V::crossProduct(across,sight);
+    const float lens=2*std::tan(view.fieldOfView*.00872665f),height=lens*farOff; // of the picture: as an angle and in metres at the jumper
+    const V to=frame.position+V(0,.8f,0)-view.eye;const float away=std::max(.5f,to.length());const V aim=to/away;
+    const double since=frame.time-animation.landing();
+    if(view.cut || m_fresh) {
+        // The operator has followed the jumper before the picture goes on the air, though never perfectly.
+        m_fresh=false;m_sight=aim;m_pace=QVector2D();m_slipSpeed=QVector2D();m_slip=QVector2D(.05f*wander(seed,1,m_clock+.5),.04f*wander(seed,2,m_clock+.5));m_clock+=seconds;
+        if(frame.phase!=Phase::Waiting){const V v(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);const V turn=v*float(frame.speed)/away/lens;m_pace={V::dotProduct(turn,across),V::dotProduct(turn,raised)};}
+    } else if(!still && seconds>1e-5) {
+        m_clock+=seconds;
+        // Eyes and hands need a moment: whatever the jumper does unexpectedly, the camera does later,
+        // a little too far, and comes back. A steady movement is followed without a mistake.
+        const V turned=(aim-m_sight)/float(seconds)/lens;m_sight=aim;
+        QVector2D pace(V::dotProduct(turned,across),V::dotProduct(turned,raised));if(pace.length()>9)pace*=9/pace.length();
+        const QVector2D change=(pace-m_pace)*float(1-std::exp(-seconds/.075));m_pace+=change;m_slipSpeed-=change*1.15f;
+        if(m_time<animation.landing() && since>=0)m_slipSpeed+=QVector2D(.10f*wander(seed,3,.5),animation.script().landing==Landing::Fall?.34f:.07f); // nobody expects a fall
+        if(m_slipSpeed.length()>1.1f)m_slipSpeed*=1.1f/m_slipSpeed.length();
+        for(double left=std::min(seconds,.25);left>1e-6;left-=1/120.){const float h=float(std::min(left,1/120.));constexpr float hand=6.2f;m_slipSpeed-=(m_slip*hand*hand+m_slipSpeed*(2*.56f*hand))*h;m_slip+=m_slipSpeed*h;}
+    }
+    const double t=m_clock;const auto noise=[&](int stream,double frequency){return wander(seed,stream,t*frequency);};
+    const auto bounded=[](QVector2D v,float most){const float size=v.length();return size>1e-5f?v*(most*std::tanh(size/most)/size):v;};
+    QVector2D shift=bounded(m_slip,.11f)+bounded(m_pace*.020f,.045f);                 // the mistake, and more room ahead of the jumper
+    shift+=QVector2D(.024f*noise(5,.37)+.009f*noise(6,1.1),.018f*noise(7,.41)+.007f*noise(8,1.3)); // the framing is never finished
+    // Small tremors of the hands: the longer the lens, the more of them.
+    const float tremor=(.00013f+.0024f*carried)/lens;
+    shift+=QVector2D(noise(10,carried>.5f?1.9:4.3)+.5f*noise(11,carried>.5f?4.1:7.9),noise(12,carried>.5f?2.2:4.9)+.5f*noise(13,carried>.5f?4.7:8.7))*tremor;
+    // The landing shakes the ground and the platform; a jumper rushing past brings the air with them.
+    const float hard=float(std::clamp(animation.impact()/3.4,.5,1.5));
+    if(since>=0 && since<1.2) {
+        const float felt=hard*(.0080f+.030f*std::min(1.f,11/away)*std::min(1.f,11/away))*float(std::exp(-since*7.5));
+        shift+=QVector2D(.45f*float(std::sin(since*43+1)),-float(std::sin(since*55)))*felt;
+    }
+    const float rush=float(std::min(1.3,frame.speed/24))*std::exp(-away*away/16);
+    if(rush>.01f)shift+=QVector2D(noise(14,11),noise(15,12.5))*(.016f*rush);
+    // Whoever has the jumper near the edge of the picture already makes no further mistakes.
+    const float ahead=std::max(.1f,V::dotProduct(aim,sight)),off=std::hypot(V::dotProduct(aim,across),V::dotProduct(aim,raised))/ahead/lens;
+    shift*=grip*std::clamp((.40f-off)/.22f,0.f,1.f);
+    if(off>.45f)view.fieldOfView=wider(view.fieldOfView,off/.45f,100); // and shows more in a hurry
+    view.target+=(across*shift.x()+raised*shift.y())*height;
+    if(carried>.01f) { // a camera on the shoulder moves with the breath and the steps
+        const V step=across*(.030f*noise(20,.55)+.008f*noise(21,1.7))+V(0,.016f*noise(22,.62)+.006f*noise(23,1.9),0);
+        view.eye+=step*carried*grip;view.target+=step*carried*grip*.75f;
+        view.up=(view.up+across*(.010f*noise(24,.43)*carried*grip)).normalized();
+    }
+}
+
+Ear CameraDirector::ear(const View &view,const SkierTransforms &skier,double seconds)
+{
+    const V to=skier.pelvis-view.eye;Ear ear;ear.distance=std::max(.3f,to.length());
+    // The microphone does not turn with the lens: who races past goes from one side to the other.
+    ear.pan=view.firstPerson?0.f:std::clamp(to.x()/ear.distance*std::clamp(view.eye.z()/2.5f,-1.f,1.f),-1.f,1.f);
+    if(m_earDistance>=0 && !view.cut && seconds>1e-4)ear.approach=std::clamp((m_earDistance-ear.distance)/float(seconds),-32.f,32.f);
+    m_earDistance=ear.distance;ear.onboard=view.firstPerson?1.f:m_kind==int(CameraKind::Chase)?.45f:0.f;return ear;
 }
 
 View CameraDirector::chase(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds)
