@@ -52,6 +52,8 @@ vec3 skyColour(vec3 d) {
     sky+=sunColour.rgb*(pow(near_,24.)*.035+pow(near_,240.)*.16);
     return sky;
 }
+// Lamps that are switched off are not asked at all.
+int lampCount() {return sunColour.w>.002?int(windGrid.w):0;}
 int lampsAt(float x) {int i=int(clamp((x-windGrid.x)*windGrid.y+.5,0.,31.));return int(lightsAt[i/4][i%4]);}
 vec4 windAt(float x) {
     float p=clamp((x-windGrid.x)*windGrid.y,0.,30.999);int i=int(p);

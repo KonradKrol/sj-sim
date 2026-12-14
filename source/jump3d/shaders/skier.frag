@@ -21,7 +21,7 @@ float lettering(vec2 at,vec2 size,vec4 area) {
 }
 
 void main() {
-    vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
+    vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);castShadows(vPosition,normal,.018);
     int part=int(vPart+.5);
     vec3 p=vRest,base=vec3(.5);
     // The head is modelled in a slightly larger scale.
@@ -163,7 +163,7 @@ void main() {
     } else if(vRegion.x>.5){base=vec3(.016,.018,.024);rough=.6;} // cords and rubber
     else {base=vRegion.y>.5?lime*.8:vec3(.32,.35,.40);rough=.30;coat=.6;}
 
-    Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2||part==8?.16:.06),false,.018);
+    Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2||part==8?.16:.06),false);
     float nv=max(dot(normal,view),0.);
     vec3 fill=ambient(vPosition,normal)*open;
     // A television camera is exposed for the athlete: far shots at night lift the jumper from the dark forest.
@@ -180,5 +180,5 @@ void main() {
         colour+=seen*tint*(part==4&&rough<.1?max(fresnel,.55):fresnel*min(coat,1.));
     }
     result=vec4(fogged(colour,vPosition),-distance(camera.xyz,vPosition));
-    away=account(vPosition,colour,base*fill,vec3(0.));
+    away=account(vPosition,colour,base*fill,vec3(0.));away.a=0.; // the streaks leave the jumper out
 }

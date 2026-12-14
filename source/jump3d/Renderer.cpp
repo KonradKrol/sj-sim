@@ -34,7 +34,7 @@ static GLuint profileQuery=0;static const char *profileName=nullptr;static QVect
 
 namespace Jump3D {
 namespace {
-constexpr int lightShadowSize=1024,sunShadowSize=4096,skierShadowSize=768,sunLayer=HillScene::maximumLights;
+constexpr int lightShadowSize=1024,sunShadowSize=4096,skierShadowSize=768,skierCoverSize=64,sunLayer=HillScene::maximumLights;
 constexpr GLint shadowDepth=0x81A5;     // GL_DEPTH_COMPONENT16: centimetres at the ranges of the shadow maps
 constexpr GLenum packedColour=0x8C3A; // GL_R11F_G11F_B10F: half the memory, enough for soft light
 constexpr int treeSteps=128,snowCount=5200,sprayLimit=2600,trailCount=64,trailPoints=26;
@@ -62,14 +62,14 @@ Renderer::~Renderer()
 {
     if(!m_initialized)return;
     for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
-    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_shrink,m_grow,m_final,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve})if(p)glDeleteProgram(p);
+    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve})if(p)glDeleteProgram(p);
     const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_resolvedColour,m_multisampleAway,m_nations,m_places,m_hoisted,m_tracks,m_multisampleTextures[0],m_multisampleTextures[1]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint renderbuffers[]{m_multisampleColour,m_multisampleDepth};glDeleteRenderbuffers(2,renderbuffers);
     const GLuint fbos[]{m_multisample,m_resolved,m_shadowFbo};glDeleteFramebuffers(3,fbos);
     release(m_bounce);for(auto &t:m_near)release(t);
     if(m_plainDepth)glDeleteSamplers(1,&m_plainDepth);
-    release(m_haze);for(auto &o:m_outputs){release(o.target);if(o.done)glDeleteSync(o.done);}for(auto &t:m_bloom)release(t);
+    release(m_haze);release(m_rawHaze);release(m_coarse);release(m_skierCover);for(auto &o:m_outputs){release(o.target);if(o.done)glDeleteSync(o.done);}for(auto &t:m_bloom)release(t);
     glDeleteQueries(4,m_timer);glDeleteBuffers(1,&m_uniformBuffer);glDeleteBuffers(readbacks,m_readback);glDeleteVertexArrays(1,&m_emptyVao);
 }
 
@@ -91,7 +91,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
     if(!ok){char log[2048];GLsizei size=0;glGetProgramInfoLog(result,sizeof(log),&size,log);if(error.isEmpty())error=QString::fromLatin1(vertex+"+"+fragment)+": "+QString::fromLocal8Bit(log,size);glDeleteProgram(result);return 0;}
     const GLuint block=glGetUniformBlockIndex(result,"Frame");if(block!=GL_INVALID_INDEX)glUniformBlockBinding(result,block,0);
     glUseProgram(result);
-    const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",7},{"source",4},{"distances",4},{"nations",4},
+    const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"skierCover",13},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",7},{"source",4},{"distances",4},{"nations",4},
         {"bounceMap",8},{"trackMap",9},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7}};
     for(const auto &s:samplers){const GLint at=glGetUniformLocation(result,s.first);if(at>=0)glUniform1i(at,s.second);}
     return result;
@@ -143,7 +143,8 @@ bool Renderer::initialize(QString &error)
     m_sky=program("screen.vert","sky.frag",{},error);m_bounceProgram=program("bounce.vert","bounce.frag",{},error);
     m_particle=program("particle.vert","particle.frag",{},error);m_ribbon=program("ribbon.vert","ribbon.frag",{},error);
     m_depth=program("depth.vert","empty.frag",{},error);m_treeDepth=program("tree.vert","tree.frag","#define DEPTH\n",error);m_skierDepth=program("skier.vert","empty.frag","#define DEPTH\n",error);
-    m_distance=program("screen.vert","distance.frag",{},error);m_soften=program("screen.vert","soften.frag",{},error);m_resolve=program("screen.vert","resolve.frag",{},error);
+    m_distance=program("screen.vert","distance.frag",{},error);m_soften=program("screen.vert","soften.frag",{},error);m_settle=program("screen.vert","settle.frag",{},error);
+    m_cover=program("screen.vert","cover.frag",{},error);m_spread=program("screen.vert","spread.frag",{},error);m_resolve=program("screen.vert","resolve.frag",{},error);
     m_shrink=program("screen.vert","shrink.frag",{},error);m_grow=program("screen.vert","grow.frag",{},error);m_final=program("screen.vert","final.frag",{},error);
     if(!error.isEmpty() || !compile(0,error))return false;
     glGenSamplers(1,&m_plainDepth);
@@ -183,6 +184,7 @@ bool Renderer::initialize(QString &error)
     m_lightShadow=shadowMap(GL_TEXTURE_2D_ARRAY,lightShadowSize,HillScene::maximumLights);
     m_skierShadow=shadowMap(GL_TEXTURE_2D_ARRAY,skierShadowSize,4);
     m_sunShadow=shadowMap(GL_TEXTURE_2D,sunShadowSize,1);
+    for(auto *t:{&m_coarse,&m_skierCover})*t=target(skierCoverSize*4,skierCoverSize,GL_R8,GL_RED,GL_UNSIGNED_BYTE);
     m_skierMesh=upload(buildSkier());m_distantSkier=upload(buildSkier(2));
 
     const auto dynamic=[&](Buffer &b,bool instanced) {
@@ -577,6 +579,13 @@ void Renderer::renderSkierShadows(const Scene &scene)
         glBindVertexArray(m_distantSkier.vao);glDrawElements(GL_TRIANGLES,m_distantSkier.count,GL_UNSIGNED_INT,nullptr);
     }
     glDisable(GL_POLYGON_OFFSET_FILL);
+    // Most of the snow is nowhere near the shadow: a coarse picture of it tells where not to look.
+    glDisable(GL_DEPTH_TEST);glDisable(GL_BLEND);glViewport(0,0,m_coarse.width,m_coarse.height);
+    const auto bind=[&](int unit,GLenum kind,GLuint id){glActiveTexture(GLenum(GL_TEXTURE0+unit));glBindTexture(kind,id);};
+    bind(2,GL_TEXTURE_2D_ARRAY,m_skierShadow);glBindFramebuffer(GL_FRAMEBUFFER,m_coarse.fbo);use(m_cover);
+    set(m_cover,"layer",{float(std::min<int>(4,order.size())),float(skierShadowSize)/skierCoverSize,1.f/skierShadowSize,float(skierCoverSize)});screen();
+    bind(4,GL_TEXTURE_2D,m_coarse.colour);glBindFramebuffer(GL_FRAMEBUFFER,m_skierCover.fbo);use(m_spread);screen();
+    glEnable(GL_DEPTH_TEST);
 }
 
 void Renderer::bodyForces(GLuint program,const Scene &scene)
@@ -634,7 +643,7 @@ void Renderer::resize(QSize size)
     for(auto &t:m_near)release(t);
     if(detail>0) {
         // The same two in a form that the shaders can read.
-        glGenTextures(2,m_multisampleTextures);const GLenum kinds[]{colours,GL_DEPTH_COMPONENT24},places[]{GL_COLOR_ATTACHMENT0,GL_DEPTH_ATTACHMENT};glActiveTexture(GL_TEXTURE4);
+        glGenTextures(2,m_multisampleTextures);const GLenum kinds[]{packedColour,GL_DEPTH_COMPONENT24},places[]{GL_COLOR_ATTACHMENT0,GL_DEPTH_ATTACHMENT};glActiveTexture(GL_TEXTURE4);
         for(int i=0;i<2;++i) {
             glBindTexture(GL_TEXTURE_2D_MULTISAMPLE,m_multisampleTextures[i]);m_multisampleTexture(GL_TEXTURE_2D_MULTISAMPLE,m_samples,kinds[i],w,h,GL_TRUE);
             glBindFramebuffer(GL_FRAMEBUFFER,m_multisample);glFramebufferTexture2D(GL_FRAMEBUFFER,places[i],GL_TEXTURE_2D_MULTISAMPLE,m_multisampleTextures[i],0);
@@ -649,7 +658,8 @@ void Renderer::resize(QSize size)
     glDeleteTextures(1,&m_resolvedColour);
     Target resolved=target(w,h,colours,distances?GL_RGBA:GL_RGB,GL_HALF_FLOAT);glDeleteFramebuffers(1,&m_resolved);m_resolved=resolved.fbo;m_resolvedColour=resolved.colour;
     // Haze is soft: more than a quarter of a million points would not be visible.
-    const float soft=std::min(.5f,660.f/float(w));release(m_haze);m_haze=target(std::max(8,int(w*soft)),std::max(8,int(h*soft)),packedColour,GL_RGB,GL_HALF_FLOAT);
+    const float soft=std::min(.5f,(detail>1?560.f:detail>0?400.f:660.f)/float(w));release(m_haze);release(m_rawHaze);m_haze=target(std::max(8,int(w*soft)),std::max(8,int(h*soft)),packedColour,GL_RGB,GL_HALF_FLOAT);
+    if(detail>0)m_rawHaze=target(m_haze.width,m_haze.height,packedColour,GL_RGB,GL_HALF_FLOAT);
     for(auto &t:m_bloom)release(t);
     m_bloom.clear();for(int i=0,bw=w/4,bh=h/4;i<5 && bw>7 && bh>7;++i,bw/=2,bh/=2)m_bloom.append(target(bw,bh,packedColour,GL_RGB,GL_HALF_FLOAT));
 }
@@ -865,7 +875,7 @@ void Renderer::drawWorld(const Scene &scene)
 {
     const auto bind=[&](int unit,GLenum kind,GLuint id){glActiveTexture(GLenum(GL_TEXTURE0+unit));glBindTexture(kind,id);};
     bind(0,GL_TEXTURE_2D,m_noise);bind(1,GL_TEXTURE_2D_ARRAY,m_lightShadow);bind(2,GL_TEXTURE_2D_ARRAY,m_skierShadow);bind(3,GL_TEXTURE_2D,m_sunShadow);bind(4,GL_TEXTURE_2D,m_atlas);bind(5,GL_TEXTURE_2D,m_bib);
-    bind(8,GL_TEXTURE_2D,m_bounce.colour);bind(9,GL_TEXTURE_2D,m_tracks);
+    bind(8,GL_TEXTURE_2D,m_bounce.colour);bind(9,GL_TEXTURE_2D,m_tracks);bind(13,GL_TEXTURE_2D,m_skierCover.colour);
     if(m_detail>0){bind(10,GL_TEXTURE_2D_ARRAY,m_lightShadow);bind(11,GL_TEXTURE_2D_ARRAY,m_skierShadow);bind(12,GL_TEXTURE_2D,m_sunShadow);for(GLuint i=10;i<13;++i)glBindSampler(i,m_plainDepth);}
     glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);glDepthMask(GL_TRUE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);
     QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.skier.bones[std::size_t(i)]);
@@ -986,8 +996,9 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     else {STAGE("resolve");glBindFramebuffer(GL_READ_FRAMEBUFFER,m_multisample);glBindFramebuffer(GL_DRAW_FRAMEBUFFER,m_resolved);glBlitFramebuffer(0,0,w,h,0,0,w,h,GL_COLOR_BUFFER_BIT,GL_NEAREST);}
 
     const auto bind=[&](int unit,GLuint id){glActiveTexture(GLenum(GL_TEXTURE0+unit));glBindTexture(GL_TEXTURE_2D,id);};
-    glBindFramebuffer(GL_FRAMEBUFFER,m_haze.fbo);glViewport(0,0,m_haze.width,m_haze.height);
+    const bool joined=beams && m_rawHaze.fbo;glBindFramebuffer(GL_FRAMEBUFFER,joined?m_rawHaze.fbo:m_haze.fbo);glViewport(0,0,m_haze.width,m_haze.height);
     STAGE("haze");if(beams){glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_MULTISAMPLE,m_multisampleAway);use(m_scatter);screen();}else {glClearColor(0,0,0,0);glClear(GL_COLOR_BUFFER_BIT);}
+    if(joined){glBindFramebuffer(GL_FRAMEBUFFER,m_haze.fbo);use(m_settle);bind(4,m_rawHaze.colour);screen();}
     // Glow around lamps and bright snow.
     STAGE("bloom");use(m_shrink);GLuint source=m_resolvedColour;float sw=float(w),sh=float(h);
     for(int i=0;i<m_bloom.size();++i) {
@@ -1002,7 +1013,7 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     glDisable(GL_BLEND);
     STAGE("final");glBindFramebuffer(GL_FRAMEBUFFER,output.fbo);glViewport(0,0,output.width,output.height);use(m_final);
     bind(4,m_resolvedColour);bind(6,m_bloom.isEmpty()?0:m_bloom.first().colour);bind(7,m_haze.colour);
-    set(m_final,"settings",{scene.reducedMotion || m_first || scene.view.cut?0.f:m_shutter,m_scenery.exposure,.42f,std::clamp(1.15f-.75f*m_scale,.25f,.8f)});set(m_final,"texel",{1.f/m_haze.width,1.f/m_haze.height,float(w),float(h)});set(m_final,"modes",{m_scale<.995f?1.f:0.f,beams?1.f:0.f,0,0});screen();
+    set(m_final,"settings",{scene.reducedMotion || m_first || scene.view.cut?0.f:m_shutter,m_scenery.exposure,.42f,std::clamp(1.15f-.75f*m_scale,.25f,.8f)});set(m_final,"texel",{1.f/m_haze.width,1.f/m_haze.height,float(w),float(h)});set(m_final,"modes",{m_scale<.995f?1.f:0.f,beams?joined?2.f:1.f:0.f,0,0});screen();
     glDepthMask(GL_TRUE);m_first=false;
 }
 

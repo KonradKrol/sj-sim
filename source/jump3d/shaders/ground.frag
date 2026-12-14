@@ -40,7 +40,7 @@ vec3 matting(float d,float z,float half_,float near_,out float tilt) {
 void main() {
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
     float far=distance(camera.xyz,vPosition);
-    bool prepared=vPrepared>.5;
+    bool prepared=vPrepared>.5;castShadows(vPosition,normal,.012);
     // Relief of the snow: wide drifts, wind ripples and grains.
     vec4 wide=texture(noiseMap,vPosition.xz*.031),fine=texture(noiseMap,vPosition.xz*.37+wide.rg*.04);
     // Where snow lies: everywhere on a hill in snow, beside it as much as chosen.
@@ -159,7 +159,7 @@ void main() {
         facet=normalize(vec3(hash(cell+7.1)-.5,.40,hash(cell+3.7)-.5));finer=normalize(vec3(hash(other+1.9)-.5,.44,hash(other+6.3)-.5));
         float seen=.35+.65*hash(cell+8.8);facetShare=shine*step(.45,hash(cell))*3.4*seen;finerShare=shine*step(.72,hash(other+4.4))*4.2*seen;
     }
-    Light light=floodlights(vPosition,normal,view,mix(mix(.55,.34,wet),.42,pressed),mix(vec3(.08),vec3(.15,.21,.34),snowy),true,.012);
+    Light light=floodlights(vPosition,normal,view,mix(mix(.55,.34,wet),.42,pressed),mix(vec3(.08),vec3(.15,.21,.34),snowy),true);
     vec3 fill=ambient(vPosition,normal)*open;
     vec3 colour=albedo*(light.diffuse+fill)*(1.-dust*.35)+light.specular*mix(mix(.12,.80,wet),.55,snowy)+dust*.33*(light.diffuse+fill);
     if(wet>0.){float grazing=pow(1.-max(dot(normal,view),0.),4.);colour+=surroundings(vPosition,reflect(-view,normal))*grazing*.16*wet;}

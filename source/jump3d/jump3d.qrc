@@ -100,6 +100,8 @@
 <file>certificates/zhangjiakou-hs106.json</file>
 <file>certificates/zhangjiakou-hs140.json</file>
 <file>shaders/common.glsl</file>
+<file>shaders/cover.frag</file>
+<file>shaders/spread.frag</file>
 <file>shaders/resolve.frag</file>
 <file>shaders/soften.frag</file>
 <file>shaders/occlusion.frag</file>
@@ -125,6 +127,7 @@
 <file>shaders/ribbon.frag</file>
 <file>shaders/ribbon.vert</file>
 <file>shaders/scatter.frag</file>
+<file>shaders/settle.frag</file>
 <file>shaders/screen.vert</file>
 <file>shaders/shrink.frag</file>
 <file>shaders/skier.frag</file>

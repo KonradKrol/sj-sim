@@ -4,7 +4,7 @@ layout(location=0) out vec4 result;
 void main() {
     vec3 normal=normalize(vNormal),light=vec3(0.);
     if(sunDirection.w>.5)light+=sunColour.rgb*max(0.,dot(normal,sunDirection.xyz))*sunVisible(vPosition,normal);
-    int count=int(windGrid.w);
+    int count=lampCount();
     for(int i=0;i<count;++i) {
         vec3 d=lightPosition[i].xyz-vPosition;float l2=dot(d,d),range=lightPosition[i].w;if(l2>range*range)continue;
         vec3 l=d*inversesqrt(l2);float cone=smoothstep(lightDirection[i].w,lightColour[i].w,dot(-l,lightDirection[i].xyz)),edge=1.-l2*l2/(range*range*range*range);
