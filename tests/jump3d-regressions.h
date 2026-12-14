@@ -166,6 +166,14 @@ static void jump3DGeometryRegressions() {
         check(shortMark<longMark-2,"a faultless short jump gets lower marks");
         const auto lost=[&](double distance,double mark){JumpData jump;jump.setDistance(distance);jump.setLanding(::Landing(::Landing::TelemarkLanding));jump.setJudges(QVector<double>(5,mark));return Jump3DScript::from(jump,125,140,nullptr,model).deduction;};
         check(std::abs(lost(90,shortMark))<.01 && lost(135,shortMark)>2,"only marks lost for style make the jumper unsteady");
+        // 17.5 for two feet is an excellent jump, 17.5 for a telemark far down the hill is not; and no
+        // kind of landing brings mistakes more often than another.
+        const auto scored=[&](::Landing::Type type,const QVector<double> &marks,double distance){JumpData jump;jump.setDistance(distance);jump.setLanding(::Landing(type));jump.setJudges(marks);return Jump3DScript::from(jump,125,140,nullptr,model).deduction;};
+        const auto same=[&](::Landing::Type type,double mark,double distance){return scored(type,QVector<double>(5,mark),distance);};
+        check(same(::Landing::BothLegsLanding,17.5,125)<-1 && same(::Landing::BothLegsLanding,17.5,138)<-.5 && same(::Landing::TelemarkLanding,17.5,138)>.6,"marks are judged against the same kind of landing");
+        double often[3]{};const ::Landing::Type types[]{::Landing::TelemarkLanding,::Landing::BothLegsLanding,::Landing::SupportLanding};
+        for(int kind=0;kind<3;++kind){SimulationV2::SeededRandom random(21);for(int n=0;n<6000;++n){const auto marks=landing.judges(n%5,static_cast<SimulationV2::LandingKind>(kind),130,125,140,random,140);often[kind]+=scored(types[kind],QVector<double>(marks.begin(),marks.end()),130)>1.2;}often[kind]/=6000;}
+        check(often[0]>.05 && std::abs(often[1]-often[0])<.035 && std::abs(often[2]-often[0])<.035,QString("every kind of landing is unsteady equally often: %1 %2 %3").arg(often[0]).arg(often[1]).arg(often[2]));
     }
     qInfo()<<"PASS: 3D hill shape and exact landing";
 }

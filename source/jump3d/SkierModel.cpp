@@ -41,31 +41,32 @@ float tube(const V &p,const V &a,const V &b,float ra,float rb,float deep)
 
 // Jumpers are light and their suit is one size too big: the fabric hangs from the shoulders and
 // the hips in plain surfaces, no muscle shows through it.
-float torsoField(const V &p)
+float torsoField(const V &point)
 {
+    constexpr float slim=.95f;const V p(point.x()/slim,point.y(),point.z()/slim);
     float d=tube(p,{-.002f,.955f,0},{-.002f,1.16f,0},.126f,.112f,.66f);
     d=blend(d,ellipsoid(p,{-.006f,1.285f,0},{.092f,.185f,.140f}),.09f);
     // Shoulders slope down from the neck.
     d=blend(d,cone(p,{-.010f,1.418f,.03f},{-.006f,1.414f,.154f},.055f,.042f),.06f);
     d=blend(d,cone(p,{-.020f,1.492f,.020f},{-.014f,1.434f,.126f},.036f,.028f),.05f);
     // The seat: the fabric falls from the back to the thighs like a curtain, flat and as wide as the hips.
-    d=blend(d,roundBox(p,{-.026f,.940f,0},{.052f,.165f,.118f},.048f),.06f);
+    d=blend(d,roundBox(p,{-.025f,.940f,0},{.0495f,.165f,.113f},.046f),.06f);
     // Low crotch.
-    d=blend(d,ellipsoid(p,{.004f,.885f,0},{.058f,.080f,.075f}),.05f);
+    d=blend(d,ellipsoid(p,{.003f,.885f,0},{.055f,.079f,.072f}),.05f);
     d=blend(d,cone(p,{-.008f,1.43f,0},{.012f,1.532f,0},.055f,.053f),.035f);
-    return d;
+    return d*slim;
 }
 float armField(const V &p)
 {
-    return blend(cone(p,shoulder+V(0,-.012f,.002f),elbow,.043f,.039f),cone(p,elbow,wrist+armLine*.004f,.039f,.037f),.02f);
+    return blend(cone(p,shoulder+V(0,-.012f,.002f),elbow,.0405f,.0367f),cone(p,elbow,wrist+armLine*.004f,.0367f,.0348f),.004f);
 }
+// One plain tube from the hip to the cuff. Joining shorter pieces would leave a ring at every joint.
 float legField(const V &p)
 {
-    const float z=Skeleton::hipWidth;
-    float d=tube(p,{-.002f,.945f,z-.006f},{.004f,.555f,z},.068f,.054f,1.06f);
-    d=blend(d,tube(p,{.004f,.555f,z},{-.012f,.28f,z},.054f,.053f,1.06f),.05f);
-    // The wide cuff hangs behind the calf down to the heel.
-    return blend(d,tube(p,{-.012f,.28f,z},{-.026f,.130f,z},.053f,.060f,1.14f),.05f);
+    const float y=p.y(),thigh=step(.40f,.93f,y),cuff=step(.40f,.14f,y); // the cuff hangs behind the calf down to the heel
+    const float radius=.0493f+.0117f*thigh+.0072f*cuff,deep=1.07f+.10f*cuff;
+    const float x=.004f-.006f*step(.60f,.95f,y)-.032f*step(.56f,.12f,y),z=Skeleton::hipWidth-.009f*step(.60f,.95f,y);
+    return std::hypot((p.x()-x)/deep,p.z()-z,std::max({0.f,y-.945f,.12f-y}))-radius;
 }
 // Few and large folds, where the spare fabric has to go.
 float folds(const V &p)
@@ -74,7 +75,7 @@ float folds(const V &p)
     const float knee=std::exp(-std::pow((p.y()-.54f)/.055f,2))*back,seat=std::exp(-std::pow((p.y()-.80f)/.035f,2))*back,ankle=std::exp(-std::pow((p.y()-.235f)/.035f,2));
     const float wave=std::sin(p.y()*74+p.z()*9);
     const float along=V::dotProduct(p-elbow,armLine),joint=std::exp(-along*along/.0035f)*(p.z()>.25f?1.f:0.f);
-    return (knee*.0032f+ankle*.0026f)*wave+seat*.0040f+joint*.0014f*std::sin(along*95+p.x()*12);
+    return (knee*.0010f+ankle*.0012f)*wave+seat*.0026f+joint*.0014f*std::sin(along*95+p.x()*12);
 }
 float suitBody(const V &point)
 {
@@ -92,14 +93,13 @@ float bootField(const V &p) // right boot, ankle at (0,.12,.095)
 {
     const float z=Skeleton::hipWidth;const V q((p.x()-.02f),p.y(),(p.z()-z)*1.12f);
     float d=cone(q,{-.045f,.058f,0},{.105f,.047f,0},.054f,.044f);
-    d=blend(d,cone(q,{-.028f,.10f,0},{-.026f,.235f,0},.054f,.050f),.045f);
+    d=blend(d,cone(q,{-.028f,.10f,0},{-.024f,.228f,0},.051f,.042f),.045f);
     d=blend(d,roundBox(q,{.020f,.014f,0},{.150f,.014f,.047f},.010f),.012f);
     
     // Buckles and the stiff spoiler at the back of the shaft.
-    for(float y:{.105f,.140f,.182f})d=blend(d,roundBox(q,{.022f,y,.006f},{.016f,.0065f,.052f},.005f),.006f);
-    d=blend(d,cone(q,{-.027f,.222f,0},{-.026f,.234f,0},.0555f,.0555f),.012f); // padded collar
-    d=blend(d,cone(q,{.030f,.098f,0},{.012f,.225f,0},.021f,.018f),.012f); // tongue
-    return blend(d,roundBox(q,{-.076f,.165f,0},{.011f,.050f,.028f},.010f),.02f);
+    for(float y:{.105f,.140f})d=blend(d,roundBox(q,{.022f,y,.006f},{.016f,.0065f,.052f},.005f),.006f);
+        d=blend(d,cone(q,{.030f,.098f,0},{.004f,.205f,0},.021f,.016f),.012f); // tongue
+    return blend(d,roundBox(q,{-.073f,.140f,0},{.009f,.036f,.026f},.008f),.02f);
 }
 float gloveField(const V &point)
 {
@@ -261,7 +261,7 @@ void addVest(SkinMesh &mesh,float coarse)
         const float h=hem+j*.496f/rows,up=std::max(0.f,h-turn)/.150f,a=i*6.2831853f/around;
         const V from(-.006f,std::min(h,turn),0),way(std::cos(a)*std::cos(up),std::sin(up),std::sin(a)*std::cos(up));
         const float spare=gap+.012f*step(1.20f,hem,h)*(.55f+.45f*std::cos(2*a))+.0022f*std::sin(a*5+h*19)*step(1.30f,1.10f,h);
-        const auto surface=[&](const V &q){const V m(q.x(),q.y(),std::abs(q.z()));return blend(torsoField(m),cone(m,shoulder+V(0,-.012f,.002f),shoulder+armLine*.05f,.043f,.042f),.048f)-.008f;};
+        const auto surface=[&](const V &q){const V m(q.x(),q.y(),std::abs(q.z()));return blend(torsoField(m),cone(m,shoulder+V(0,-.012f,.002f),shoulder+armLine*.05f,.0405f,.0396f),.048f)-.008f;};
         float t=.32f;for(int k=0;k<40;++k){const float d=surface(from+way*t)-spare;t-=d*.9f;if(std::abs(d)<1e-5f)break;}
         points[j*(around+1)+i]={from+way*t,{},0,-1};
     }

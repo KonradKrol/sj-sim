@@ -58,10 +58,10 @@ void main() {
         // Knees and elbows gather the fabric behind the joint, the hips in front, the cuffs always.
         float knee=p.y-.552,hip=p.y-.925+.30*max(0.,side-.05),cloak=1.-arm;
         float behind=mix(back,1.,.25*smoothstep(.1,.5,vBent.x));
-        slope.x+=cloak*creases(knee,.075,.052,wild)*behind*(.10+.85*vBent.x);
+        slope.x+=cloak*creases(knee,.075,.052,wild)*behind*(.02+.93*vBent.x);
         slope.x+=cloak*creases(hip,.075,.058,wild)*front*(.04+.74*vBent.y)*step(.80,p.y);
-        slope.x+=cloak*creases(p.y-.215,.045,.044,wild)*.30;
-        slope.x+=cloak*creases(p.y-.835,.040,.060,wild)*back*.45*(1.-vBent.y);
+        slope.x+=cloak*creases(p.y-.215,.045,.044,wild)*(.10+.22*vBent.x);
+        slope.x+=cloak*creases(p.y-.835,.040,.060,wild)*back*.22*(1.-vBent.y);
         slope.x+=arm*creases(along-.290,.060,.046,wild)*mix(.35,1.,front)*(.08+.92*vBent.z);
         slope.x+=arm*creases(along-.480,.035,.038,wild)*.24;
         // Over a bent knee and a bent back the suit is stretched smooth.
