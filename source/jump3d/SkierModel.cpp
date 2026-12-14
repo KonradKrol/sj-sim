@@ -32,46 +32,61 @@ float step(float a,float b,float x) {x=std::clamp((x-a)/(b-a),0.f,1.f);return x*
 const V shoulder(0,1.435f,Skeleton::shoulderWidth),armLine(0,-.766f,.643f);
 const V elbow=shoulder+armLine*Skeleton::upperArm,wrist=elbow+armLine*Skeleton::forearm;
 
+// A limb of the suit: a tube that can be deeper than it is wide.
+float tube(const V &p,const V &a,const V &b,float ra,float rb,float deep)
+{
+    const auto flat=[&](const V &v){return V(v.x()/deep,v.y(),v.z());};
+    return cone(flat(p),flat(a),flat(b),ra,rb)*std::min(1.f,deep);
+}
+
+// Jumpers are light and their suit is one size too big: the fabric hangs from the shoulders and
+// the hips in plain surfaces, no muscle shows through it.
 float torsoField(const V &p)
 {
-    float d=ellipsoid(p,{-.004f,.985f,0},{.116f,.118f,.158f});
-    d=blend(d,ellipsoid(p,{0,1.11f,0},{.100f,.135f,.134f}),.07f);
-    d=blend(d,ellipsoid(p,{-.006f,1.29f,0},{.122f,.175f,.166f}),.07f);
+    float d=tube(p,{-.002f,.955f,0},{-.002f,1.16f,0},.126f,.112f,.66f);
+    d=blend(d,ellipsoid(p,{-.006f,1.285f,0},{.092f,.185f,.140f}),.09f);
     // Shoulders slope down from the neck.
-    d=blend(d,cone(p,{-.010f,1.418f,.03f},{-.006f,1.412f,.160f},.070f,.056f),.06f);
-    d=blend(d,cone(p,{-.020f,1.492f,.020f},{-.014f,1.436f,.135f},.044f,.036f),.05f);
-    d=blend(d,ellipsoid(p,{-.052f,.955f,.070f},{.082f,.092f,.084f}),.05f);
-    d=blend(d,cone(p,{-.008f,1.43f,0},{.012f,1.535f,0},.064f,.059f),.035f);
+    d=blend(d,cone(p,{-.010f,1.418f,.03f},{-.006f,1.414f,.154f},.055f,.042f),.06f);
+    d=blend(d,cone(p,{-.020f,1.492f,.020f},{-.014f,1.434f,.126f},.036f,.028f),.05f);
+    // The seat: the fabric falls from the back to the thighs like a curtain, flat and as wide as the hips.
+    d=blend(d,roundBox(p,{-.026f,.940f,0},{.052f,.165f,.118f},.048f),.06f);
+    // Low crotch.
+    d=blend(d,ellipsoid(p,{.004f,.885f,0},{.058f,.080f,.075f}),.05f);
+    d=blend(d,cone(p,{-.008f,1.43f,0},{.012f,1.532f,0},.055f,.053f),.035f);
     return d;
 }
 float armField(const V &p)
 {
-    return blend(cone(p,shoulder+V(0,-.012f,.002f),elbow,.054f,.046f),cone(p,elbow,wrist+armLine*.01f,.047f,.037f),.02f);
+    return blend(cone(p,shoulder+V(0,-.012f,.002f),elbow,.043f,.039f),cone(p,elbow,wrist+armLine*.004f,.039f,.037f),.02f);
 }
 float legField(const V &p)
 {
     const float z=Skeleton::hipWidth;
-    float d=cone(p,{0,.955f,z-.004f},{.008f,.555f,z},.094f,.061f);
-    d=blend(d,cone(p,{.006f,.555f,z},{-.008f,.30f,z},.060f,.056f),.03f);
-    d=blend(d,cone(p,{-.010f,.30f,z},{-.026f,.165f,z},.056f,.069f),.03f);
-    d=blend(d,ellipsoid(p,{-.024f,.43f,z},{.050f,.115f,.050f}),.03f);
-    return blend(d,ellipsoid(p,{.030f,.80f,z},{.066f,.15f,.066f}),.04f);
+    float d=tube(p,{-.002f,.945f,z-.006f},{.004f,.555f,z},.068f,.054f,1.06f);
+    d=blend(d,tube(p,{.004f,.555f,z},{-.012f,.28f,z},.054f,.053f,1.06f),.05f);
+    // The wide cuff hangs behind the calf down to the heel.
+    return blend(d,tube(p,{-.012f,.28f,z},{-.026f,.130f,z},.053f,.060f,1.14f),.05f);
 }
-// Loose fabric: soft folds where the suit gathers.
+// Few and large folds, where the spare fabric has to go.
 float folds(const V &p)
 {
-    const float knee=std::exp(-std::pow((p.y()-.56f)/.07f,2)),hip=std::exp(-std::pow((p.y()-.93f)/.07f,2)),ankle=std::exp(-std::pow((p.y()-.27f)/.06f,2));
-    const float wave=std::sin(p.y()*118+std::sin(p.x()*31+p.z()*17)*1.3f);
-    const float along=V::dotProduct(p-elbow,armLine),joint=std::exp(-along*along/.0045f)*(p.z()>.25f?1.f:0.f);
-    return (knee+hip*.6f+ankle*.9f)*wave*.0026f+joint*.0022f*std::sin(along*150+p.x()*20);
+    const float back=step(.02f,-.05f,p.x());
+    const float knee=std::exp(-std::pow((p.y()-.54f)/.055f,2))*back,seat=std::exp(-std::pow((p.y()-.80f)/.035f,2))*back,ankle=std::exp(-std::pow((p.y()-.235f)/.035f,2));
+    const float wave=std::sin(p.y()*74+p.z()*9);
+    const float along=V::dotProduct(p-elbow,armLine),joint=std::exp(-along*along/.0035f)*(p.z()>.25f?1.f:0.f);
+    return (knee*.0032f+ankle*.0026f)*wave+seat*.0040f+joint*.0014f*std::sin(along*95+p.x()*12);
+}
+float suitBody(const V &point)
+{
+    const V p(point.x(),point.y(),std::abs(point.z()));
+    const float d=blend(torsoField(p),armField(p),.048f);
+    return blend(d,legField(p),.05f)-.008f;
 }
 float suitField(const V &point)
 {
     const V p(point.x(),point.y(),std::abs(point.z()));
-    float d=blend(torsoField(p),armField(p),.048f);
-    d=blend(d,legField(p),.045f);
-    d=std::max(d,.168f+.10f*p.x()-p.y()); // the cuffs fall over the boots
-    return d-.008f+folds(p);
+    const float cuff=.150f+.42f*std::max(0.f,p.x()+.02f)-p.y(); // low at the heel, open above the instep
+    return std::max(suitBody(p)+folds(p),cuff);
 }
 float bootField(const V &p) // right boot, ankle at (0,.12,.095)
 {
@@ -101,36 +116,63 @@ float gloveField(const V &point)
     }
     return blend(d,blend(cone(p,at(.03f,.038f,-.006f),at(.075f,.060f,-.018f),.018f,.0150f),cone(p,at(.075f,.060f,-.018f),at(.115f,.062f,-.028f),.0150f,.0125f),.006f),.014f);
 }
-const V skull(.012f,1.662f,0),neckBase(.010f,1.545f,0);
+const V neckBase(.010f,1.545f,0);
 constexpr float headScale=.93f;
 V headPoint(const V &p) {return neckBase+(p-neckBase)/headScale;}
+// Egg-shaped shell that covers the forehead, the ears and the nape.
+float shellField(const V &p)
+{
+    float d=ellipsoid(p,{.004f,1.668f,0},{.150f,.136f,.119f});
+    d=blend(d,ellipsoid(p,{-.050f,1.632f,0},{.102f,.112f,.104f}),.06f);
+    return blend(d,ellipsoid(p,{-.004f,1.602f,p.z()>0?.068f:-.068f},{.070f,.074f,.046f}),.05f);
+}
 float helmetField(const V &point)
 {
     const V p=headPoint(point);
-    float shell=ellipsoid(p,skull,{.143f,.138f,.121f});
-    shell=blend(shell,ellipsoid(p,skull+V(-.060f,-.028f,0),{.105f,.105f,.102f}),.05f);
-    shell=blend(shell,ellipsoid(p,{-.010f,1.585f,p.z()>0?.072f:-.072f},{.070f,.075f,.036f}),.03f); // ear covers
-    const float opening=roundBox(p,{.135f,1.600f,0},{.100f,.112f,.094f},.045f);
-    shell=carve(shell,opening,.016f);
-    shell=carve(shell,ellipsoid(p,skull+V(-.005f,-.015f,0),{.118f,.120f,.102f}),.01f);
-    // Two air channels along the crown.
-    const float z=std::abs(p.z())-.040f;
-    return shell+.0030f*std::exp(-z*z/.00004f)*step(1.70f,1.74f,p.y());
+    float d=shellField(p);
+    d=carve(d,roundBox(p,{.240f,1.560f,0},{.190f,.148f,.200f},.052f),.016f); // the opening, straight through
+    d=carve(d,ellipsoid(p,{.000f,1.650f,0},{.126f,.118f,.096f}),.010f);
+    d=std::max(d,1.540f+.16f*std::max(0.f,-p.x())-p.y()); // lower edge, higher at the nape
+    // A shallow ridge runs back from the forehead on both sides of the crown.
+    const float z=std::abs(p.z())-.046f;
+    return d-.0030f*std::exp(-z*z/.00010f)*step(1.71f,1.76f,p.y());
 }
-float visorField(const V &point)
+// Outline of the goggles seen from the front, with room for the nose: below zero inside.
+float goggles(const V &p)
+{
+    const float z=std::abs(p.z()),y=p.y()-1.6520f;constexpr float r=.034f;
+    const float qz=z-.086f+r,qy=std::abs(y)-.0455f+r;
+    const float box=std::hypot(std::max(qz,0.f),std::max(qy,0.f))+std::min(std::max(qz,qy),0.f)-r;
+    return carve(box,std::hypot(p.z(),y+.064f)-.032f,.018f);
+}
+float lensSurface(const V &p) {return ellipsoid(p,{.030f,1.655f,0},{.122f,.190f,.112f});}
+float lensField(const V &point)
 {
     const V p=headPoint(point);
-    const float lens=ellipsoid(p,{.040f,1.655f,0},{.116f,.064f,.102f});
-    return std::max(carve(lens,ellipsoid(p,{.026f,1.655f,0},{.108f,.072f,.090f}),.004f),.030f-p.x());
+    return std::max({std::abs(lensSurface(p)+.002f)-.005f,goggles(p),.02f-p.x()});
+}
+// Thick frame around the lens and the strap that runs over the helmet.
+float frameField(const V &point)
+{
+    const V p=headPoint(point);const float out=lensSurface(p),edge=goggles(p);
+    const float a=std::max(std::abs(out+.004f)-.0075f,0.f),b=std::max(std::abs(edge-.002f)-.0035f,0.f);
+    const float frame=std::max(std::hypot(a,b)-.0050f,.02f-p.x());
+    const float width=.0185f-.004f*step(.0f,-.12f,p.x());
+    const float strap=std::max({std::abs(shellField(p)+.004f)-.0085f,std::abs(p.y()-1.655f-.05f*std::min(0.f,p.x()))-width,p.x()-.100f});
+    return blend(frame,strap,.006f);
 }
 float faceField(const V &point)
 {
-    const V p=headPoint(point);
-    float d=ellipsoid(p,{.018f,1.640f,0},{.094f,.122f,.080f});
-    d=blend(d,ellipsoid(p,{.065f,1.568f,0},{.050f,.048f,.050f}),.04f); // jaw
-    d=blend(d,cone(p,{.112f,1.640f,0},{.131f,1.612f,0},.010f,.014f),.018f); // nose
-    d=blend(d,cone(p,{0,1.50f,0},{.008f,1.60f,0},.056f,.056f),.03f);
-    return d;
+    const V p=headPoint(point);const V q(p.x(),p.y(),std::abs(p.z()));
+    float d=ellipsoid(p,{.012f,1.650f,0},{.096f,.112f,.078f});
+    d=blend(d,ellipsoid(p,{.040f,1.585f,0},{.066f,.062f,.058f}),.04f); // jaw
+    d=blend(d,ellipsoid(p,{.088f,1.546f,0},{.020f,.017f,.024f}),.025f); // chin
+    d=blend(d,ellipsoid(q,{.070f,1.618f,.036f},{.026f,.022f,.024f}),.025f); // cheeks
+    d=blend(d,cone(p,{.104f,1.650f,0},{.130f,1.612f,0},.009f,.0125f),.014f); // nose
+    d=blend(d,ellipsoid(q,{.117f,1.608f,.011f},{.011f,.008f,.008f}),.010f);
+    d=blend(d,ellipsoid(p,{.103f,1.5865f,0},{.012f,.0065f,.024f}),.008f); // lips
+    d=blend(d,ellipsoid(p,{.100f,1.5745f,0},{.012f,.0070f,.021f}),.008f);
+    return blend(d,cone(p,{0,1.49f,0},{.004f,1.60f,0},.054f,.056f),.03f);
 }
 
 struct Weights {
@@ -198,6 +240,56 @@ void bindSuit(const V &point,Weights &w,quint8 *region)
         }
     }
     region[0]=quint8(arm*255);region[1]=quint8(step(.99f,.90f,y)*255);
+}
+
+// The bib: a loose vest worn over the suit, with a deep neck and wide openings for the arms.
+// Positive inside the fabric.
+float vestCut(const V &p)
+{
+    const float z=std::abs(p.z()),front=step(-.02f,.02f,p.x());
+    const float neck=std::hypot(z/.084f,std::min(0.f,p.y()-1.500f)/(.095f*front+.048f*(1-front)))-1; // and nothing higher up the neck
+    const float arm=std::hypot(std::min(0.f,z-.196f)/.062f,(p.y()-1.372f)/.118f)-1; // everything beyond belongs to the arm
+    return std::min(neck*.06f,arm*.06f);
+}
+void addVest(SkinMesh &mesh,float coarse)
+{
+    const int around=int(112/coarse)/4*4,rows=int(64/coarse);
+    constexpr float hem=1.062f,turn=1.335f,gap=.0085f;
+    struct Point {V p,n;float cut;int id;};QVector<Point> points((around+1)*(rows+1));
+    for(int j=0;j<=rows;++j)for(int i=0;i<=around;++i) {
+        // Rays from the spine: level up to the armpits, then rising over the shoulders.
+        const float h=hem+j*.496f/rows,up=std::max(0.f,h-turn)/.150f,a=i*6.2831853f/around;
+        const V from(-.006f,std::min(h,turn),0),way(std::cos(a)*std::cos(up),std::sin(up),std::sin(a)*std::cos(up));
+        const float spare=gap+.012f*step(1.20f,hem,h)*(.55f+.45f*std::cos(2*a))+.0022f*std::sin(a*5+h*19)*step(1.30f,1.10f,h);
+        const auto surface=[&](const V &q){const V m(q.x(),q.y(),std::abs(q.z()));return blend(torsoField(m),cone(m,shoulder+V(0,-.012f,.002f),shoulder+armLine*.05f,.043f,.042f),.048f)-.008f;};
+        float t=.32f;for(int k=0;k<40;++k){const float d=surface(from+way*t)-spare;t-=d*.9f;if(std::abs(d)<1e-5f)break;}
+        points[j*(around+1)+i]={from+way*t,{},0,-1};
+    }
+    const auto at=[&](int i,int j)->Point &{return points[std::clamp(j,0,rows)*(around+1)+(i+around)%around];};
+    for(int j=0;j<=rows;++j)for(int i=0;i<=around;++i){auto &v=points[j*(around+1)+i];v.n=V::crossProduct(at(i,j+1).p-at(i,j-1).p,at(i+1,j).p-at(i-1,j).p).normalized();v.cut=vestCut(v.p);}
+    FieldMesh sheet;
+    const auto add=[&](const V &p,const V &n){sheet.positions.append(p);sheet.normals.append(n);return quint32(sheet.positions.size()-1);};
+    const auto corner=[&](Point &v){if(v.id<0)v.id=int(add(v.p,v.n));return quint32(v.id);};
+    const auto triangle=[&](Point &a,Point &b,Point &c) {
+        Point *corners[3]{&a,&b,&c};QVector<quint32> kept;QVector<Point> edge;
+        for(int k=0;k<3;++k) {
+            Point &u=*corners[k],&v=*corners[(k+1)%3];if(u.cut>=0)kept.append(corner(u));
+            if((u.cut>=0)!=(v.cut>=0)){const float f=u.cut/(u.cut-v.cut);const Point m{u.p+(v.p-u.p)*f,(u.n+(v.n-u.n)*f).normalized(),0,-1};kept.append(add(m.p,m.n));edge.append(m);}
+        }
+        if(kept.size()<3)return;
+        for(int k=2;k<kept.size();++k)sheet.indices<<kept[0]<<kept[k-1]<<kept[k];
+        // The fabric has an edge: it turns in towards the suit.
+        if(edge.size()==2) {
+            const quint32 k=add(edge[0].p,edge[0].n);add(edge[1].p,edge[1].n);add(edge[1].p-edge[1].n*.010f,edge[1].n);add(edge[0].p-edge[0].n*.010f,edge[0].n);
+            sheet.indices<<k<<k+1<<k+2<<k<<k+2<<k+3<<k<<k+2<<k+1<<k<<k+3<<k+2;
+        }
+    };
+    for(int j=0;j<rows;++j)for(int i=0;i<around;++i) {
+        Point &a=at(i,j),&b=at(i+1,j),&c=at(i+1,j+1),&d=at(i,j+1);
+        triangle(a,c,b);triangle(a,d,c);
+        if(!j){const V up(0,.002f,0);const quint32 k=add(a.p,a.n);add(b.p,b.n);add(b.p-b.n*.018f+up,b.n);add(a.p-a.n*.018f+up,a.n);sheet.indices<<k<<k+1<<k+2<<k<<k+2<<k+3<<k<<k+2<<k+1<<k<<k+3<<k+2;}
+    }
+    append(mesh,sheet,Vest,[](const V &p,Weights &w,quint8 *region){bindSuit(p,w,region);region[0]=region[1]=0;});
 }
 
 void addSkis(SkinMesh &mesh)
@@ -269,16 +361,18 @@ void addSkis(SkinMesh &mesh)
 SkinMesh buildSkier(float coarse)
 {
     SkinMesh mesh;mesh.vertices.reserve(int(60000/(coarse*coarse)));mesh.indices.reserve(int(320000/(coarse*coarse)));
-    append(mesh,polygonize(suitField,{-.20f,.20f,-.60f},{.20f,1.60f,.60f},.0125f*coarse),Suit,bindSuit);
+    append(mesh,polygonize(suitField,{-.20f,.10f,-.60f},{.20f,1.60f,.60f},.0115f*coarse),Suit,bindSuit);
+    addVest(mesh,coarse);
     const auto rigid=[](int bone){return [bone](const V &,Weights &w,quint8 *){w.add(bone,1);};};
     const auto boot=polygonize(bootField,{-.15f,-.01f,-.01f},{.21f,.38f,.19f},.0075f*coarse);
     const auto bootOn=[](int foot,int shin){return [=](const V &p,Weights &w,quint8 *){const float up=step(.085f,.175f,p.y());w.add(foot,1-up);w.add(shin,up);};}; // the shaft follows the shin
     append(mesh,boot,Boot,bootOn(Bone::BootR,Bone::ShinR));append(mesh,boot,Boot,bootOn(Bone::BootL,Bone::ShinL),true);
     const auto glove=polygonize(gloveField,wrist+V(-.07f,-.18f,-.06f),wrist+V(.09f,.07f,.16f),.0050f*coarse);
     append(mesh,glove,Glove,rigid(Bone::HandR));append(mesh,glove,Glove,rigid(Bone::HandL),true);
-    append(mesh,polygonize(helmetField,{-.19f,1.48f,-.15f},{.18f,1.82f,.15f},.0065f*coarse),Helmet,rigid(Bone::Head));
-    append(mesh,polygonize(visorField,{.0f,1.57f,-.12f},{.17f,1.74f,.12f},.0045f*coarse),Visor,rigid(Bone::Head));
-    append(mesh,polygonize(faceField,{-.10f,1.49f,-.11f},{.17f,1.78f,.11f},.0065f*coarse),Face,rigid(Bone::Head));
+    append(mesh,polygonize(helmetField,{-.19f,1.48f,-.15f},{.18f,1.82f,.15f},.0050f*coarse),Helmet,rigid(Bone::Head));
+    append(mesh,polygonize(lensField,{.0f,1.57f,-.12f},{.18f,1.74f,.12f},.0045f*coarse),Visor,rigid(Bone::Head));
+    append(mesh,polygonize(frameField,{-.17f,1.57f,-.14f},{.18f,1.74f,.14f},.0042f*coarse),Strap,rigid(Bone::Head));
+    append(mesh,polygonize(faceField,{-.10f,1.47f,-.11f},{.17f,1.78f,.11f},.0050f*coarse),Face,rigid(Bone::Head));
     addSkis(mesh);
     return mesh;
 }

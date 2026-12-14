@@ -132,7 +132,7 @@ private:
     QVector<std::pair<std::pair<GLuint,const char *>,GLint>> m_locations;
     GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
-    QString m_bibNumber;
+    QString m_bibNumber;QImage m_lettering;
     // The podium: steps with their lettering, flags on the masts, bibs of the best.
     std::unique_ptr<Ceremony> m_ceremony;
     GLuint m_banner=0,m_places=0,m_hoisted=0;

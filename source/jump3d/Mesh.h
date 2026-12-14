@@ -39,7 +39,7 @@ struct SkinMesh {
     QVector<SkinVertex> vertices;
     QVector<quint32> indices;
 };
-enum Part:quint8 {Suit,Boot,Glove,Helmet,Visor,Face,Ski,Binding};
+enum Part:quint8 {Suit,Boot,Glove,Helmet,Visor,Face,Ski,Binding,Vest,Strap};
 SkinMesh buildSkier(float coarse=1); // 2: a quarter of the triangles, for shadows and distant shots
 
 using Field=std::function<float(const QVector3D &)>;

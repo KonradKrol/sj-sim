@@ -554,7 +554,8 @@ void HillScene::paintAtlas()
     // Top sheet of the skis, read along the ski.
     const QRect sheet(1024,512,1024,64);QLinearGradient gradient(sheet.topLeft(),sheet.topRight());
     gradient.setColorAt(0,QColor("#0a1730"));gradient.setColorAt(.45,QColor("#1746b8"));gradient.setColorAt(.8,QColor("#27a3ff"));gradient.setColorAt(1,QColor("#d8ee85"));
-    p.fillRect(sheet,gradient);p.setFont(font(58,130));p.setPen(QColor("#f1f6ff"));p.drawText(sheet.adjusted(590,0,0,0),Qt::AlignVCenter|Qt::AlignLeft,"SJ·SIM");p.setFont(font(40,120));p.drawText(sheet.adjusted(120,0,0,0),Qt::AlignVCenter|Qt::AlignLeft,"NORDWAND 242");
+    p.fillRect(sheet,gradient);p.setRenderHint(QPainter::SmoothPixmapTransform);const QImage word(":/jump3d/textures/wordmark.png");
+    p.drawImage(QRect(sheet.x()+590,sheet.y()+5,300,54),word);p.drawImage(QRect(sheet.x()+100,sheet.y()+9,240,46),word);
 }
 
 void HillScene::paintNeedles()

@@ -660,12 +660,25 @@ void Renderer::paintBib(const QString &number)
     m_bib=bib(number);
 }
 
+// Left: the bib. Right: lettering for the suit, the helmet and the skis, white with the shape in alpha.
 GLuint Renderer::bib(const QString &number)
 {
-    QImage image(256,256,QImage::Format_RGBA8888);image.fill(QColor("#f4f7fc"));QPainter p(&image);p.setRenderHint(QPainter::Antialiasing);
-    p.fillRect(0,0,256,46,QColor("#16336b"));p.fillRect(0,222,256,34,QColor("#d8ee85"));
-    QFont f("Barlow Condensed");f.setWeight(QFont::Black);f.setPixelSize(36);p.setFont(f);p.setPen(Qt::white);p.drawText(QRect(0,0,256,46),Qt::AlignCenter,"SJ.SIM");
-    f.setPixelSize(number.size()>2?150:182);p.setFont(f);p.setPen(QColor("#0b1730"));p.drawText(QRect(0,44,256,180),Qt::AlignCenter,number);p.end();
+    const auto font=[](int size,QFont::Weight weight=QFont::Black){QFont f("Barlow Condensed");f.setWeight(weight);f.setPixelSize(size);return f;};
+    if(m_lettering.isNull()) {
+        m_lettering=QImage(512,512,QImage::Format_ARGB32_Premultiplied);m_lettering.fill(Qt::transparent);
+        QPainter p(&m_lettering);p.setRenderHints(QPainter::Antialiasing|QPainter::SmoothPixmapTransform);
+        p.drawImage(QRect(6,3,500,150),QImage(":/jump3d/textures/wordmark.png"));p.drawImage(QRect(3,163,314,187),QImage(":/jump3d/textures/logo.png"));
+        QFont f=font(66);f.setStretch(128);f.setLetterSpacing(QFont::PercentageSpacing,104);const int wide=QFontMetrics(f).horizontalAdvance("KONRAD KRÓL");if(wide>500)f.setPixelSize(66*500/wide);
+        p.setFont(f);p.setPen(Qt::white);p.drawText(QRect(0,360,512,70),Qt::AlignCenter,"KONRAD KRÓL");
+    }
+    QImage image(1024,512,QImage::Format_RGBA8888);image.fill(QColor(255,255,255,0));
+    for(int y=0;y<512;++y)for(int x=0;x<512;++x)image.setPixelColor(512+x,y,QColor(255,255,255,qAlpha(m_lettering.pixel(x,y))));
+    QPainter p(&image);p.setRenderHints(QPainter::Antialiasing|QPainter::SmoothPixmapTransform);
+    p.fillRect(0,0,512,512,QColor("#f6f8fc"));p.fillRect(0,0,512,226,QColor("#0c2a5e"));p.fillRect(0,226,512,8,QColor("#d8ee85"));
+    p.drawImage(QRect(96,122,320,97),m_lettering,QRect(0,0,512,155));
+    QFont f=font(230);const int wide=QFontMetrics(f).horizontalAdvance(number);if(wide>330)f.setPixelSize(230*330/wide);
+    p.setFont(f);p.setPen(QColor("#0b1730"));p.drawText(QRect(0,232,512,204),Qt::AlignCenter,number);
+    f=font(44,QFont::Bold);f.setLetterSpacing(QFont::PercentageSpacing,106);p.setFont(f);p.setPen(QColor("#0c2a5e"));p.drawText(QRect(0,430,512,50),Qt::AlignCenter,"KONRAD KRÓL");p.end();
     return texture(image,false);
 }
 
