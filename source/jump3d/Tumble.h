@@ -11,8 +11,8 @@ namespace Jump3D {
 // can come off and slide on their own. The same seed always gives the same fall.
 class Tumble {
 public:
-    // Two moments of the flight give the positions and the velocities at the touchdown.
-    void build(const HillGeometry &hill,const SkierTransforms &before,const SkierTransforms &touch,double interval,double groundAngle,quint64 seed);
+    // Two moments of the flight give the positions and the movement of the joints at the touchdown, `flying` the speed of the whole.
+    void build(const HillGeometry &hill,const SkierTransforms &before,const SkierTransforms &touch,double interval,const QVector3D &flying,double groundAngle,quint64 seed);
     bool isEmpty() const {return m_frames.isEmpty();}
     double rest() const {return m_rest;}         // the body stops, seconds after the touchdown
     double bodyContact() const {return m_contact;} // hips, trunk or head reach the snow

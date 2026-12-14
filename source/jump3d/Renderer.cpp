@@ -672,8 +672,10 @@ void Renderer::bodyForces(GLuint program,const Scene &scene)
         const QVector3D u=bones[std::size_t(a)].mapVector(QVector3D(0,1,0)).normalized(),v=bones[std::size_t(b)].mapVector(QVector3D(0,1,0)).normalized();
         return std::clamp(std::acos(std::clamp(QVector3D::dotProduct(u,v),-1.f,1.f))/most,0.f,1.f);
     };
+    bool apart=false; // a ski that came off in a fall: its cords are torn
+    if(f.phase==Phase::Landed || f.phase==Phase::Finished)for(int i=0;i<2;++i)apart=apart || (bones[std::size_t(i?Bone::BootR:Bone::BootL)].map(Skeleton::joint(i?Bone::BootR:Bone::BootL))-bones[std::size_t(i?Bone::SkiR:Bone::SkiL)].map(QVector3D(-.10f,.08f,0))).length()>.5f;
     set(program,"pose",{bent(Bone::ThighL,Bone::ShinL,1.7f),bent(Bone::ThighR,Bone::ShinR,1.7f),bent(Bone::Pelvis,Bone::ThighL,1.8f),bent(Bone::Pelvis,Bone::ThighR,1.8f)});
-    set(program,"arms",{bent(Bone::ArmL,Bone::ForearmL,1.1f),bent(Bone::ArmR,Bone::ForearmR,1.1f),f.chatter,0});
+    set(program,"arms",{bent(Bone::ArmL,Bone::ForearmL,1.1f),bent(Bone::ArmR,Bone::ForearmR,1.1f),f.chatter,apart?1.f:0.f});
 }
 
 void Renderer::release(Target &t) {if(t.fbo)glDeleteFramebuffers(1,&t.fbo);if(t.colour)glDeleteTextures(1,&t.colour);t=Target();}

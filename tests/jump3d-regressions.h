@@ -107,6 +107,13 @@ static void jump3DGeometryRegressions() {
         const auto end=animation.at(animation.duration());
         check(finite && lowest>0 && animation.tumble().bodyContact()>0 && end.position.x()<hill.xEnd() && end.speed<.5,QString("%1 fall %2 ends on the snow: lowest %3").arg(certificate.id).arg(seed).arg(lowest));
         check(animation.standstill()==again.standstill() && animation.skier(end).pelvis==again.skier(again.at(again.duration())).pelvis,"the same jump always falls the same way");
+        // The snow does not stop the body at once: it runs down the hill about as fast as it flew and stops before the boards.
+        {
+            const auto hipsAt=[&](double t){const auto p=Jump3D::pointsOf(animation.skier(animation.at(t)));return (p.hip[0]+p.hip[1])*.5f;};
+            const auto fast=[&](double t){return double((hipsAt(t+.05)-hipsAt(t-.05)).length())*10;};
+            const double flying=fast(animation.landing()-.1),sliding=fast(animation.landing()+.4),later=fast(animation.landing()+1.2),place=hipsAt(animation.standstill()).x();
+            check(sliding>.92*flying && later>.84*flying && place>hill.xU()+15 && place<hill.xEnd()-.5,QString("%1 fall %2 keeps the speed of the flight: %3, %4 and %5 m/s, stops at %6 of %7 m").arg(certificate.id).arg(seed).arg(flying).arg(sliding).arg(later).arg(place).arg(hill.xEnd()));
+        }
         // A slide, not a somersault: the hips stay low, the head never hangs under them and no joint snaps within one frame.
         double thrown=0,under=1,snap=0;QVector3D trunk;
         for(double t=animation.landing()+.1;t<animation.standstill();t+=1/60.) {

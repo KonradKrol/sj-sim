@@ -90,11 +90,17 @@ Pose limbs(double hip,double extension,double torso,double curve,double swing,do
 }
 }
 
-void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const SkierTransforms &touch,double interval,double groundAngle,quint64 seed)
+void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const SkierTransforms &touch,double interval,const QVector3D &flying,double groundAngle,quint64 seed)
 {
     m_frames.clear();m_contact=-1;
     Solver s;const auto earlier=read(pointsOf(first));s.x=read(pointsOf(touch));
     for(int i=0;i<All;++i){s.w[i]=1/mass[i];s.v[i]=(s.x[i]-earlier[i])*(1/interval);}
+    // The joints were busy with the landing: what they do is added to the speed of the flight, not taken from it.
+    for(const auto &part:{std::pair<int,int>{0,Body},std::pair<int,int>{Body,All}}) {
+        V mean;double weight=0;for(int i=part.first;i<part.second;++i){mean+=s.v[i]*mass[i];weight+=mass[i];}
+        mean=mean*(1/weight);
+        for(int i=part.first;i<part.second;++i){const V own=s.v[i]-mean;const double l=own.length();s.v[i]=V(flying)+own*(l>3?3/l:1.);}
+    }
     const auto start=s.x;const auto apart=[&](int a,int b){return (start[std::size_t(b)]-start[std::size_t(a)]).length();};
 
     // The snow as a table: the profile is asked for twenty joints nearly a thousand times a second.
@@ -118,7 +124,7 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
         for(int i=0;i<Body;++i)s.v[i]+=turn.cross(s.x[i]-centre);
     }
     // How the jumper slides: feet first and a little across, on the back or on one hip, slowly turning.
-    const double across=(chance(seed,40)*2-1)*.85,drift=(chance(seed,41)*2-1)*.45,hip=side*(kind==0?.15+.55*chance(seed,42):kind==1?.55+.65*chance(seed,42):.9+.5*chance(seed,42)),settles=.55+.9*chance(seed,43);
+    const double across=(chance(seed,40)*2-1)*.85,drift=(chance(seed,41)*2-1)*.45,hip=side*(kind==0?.15+.55*chance(seed,42):kind==1?.55+.65*chance(seed,42):.9+.5*chance(seed,42)),settles=.55+.9*chance(seed,43),spare=9+16*chance(seed,44);
     const double release[2]{.25+.9*chance(seed,5),.5+1.6*chance(seed,6)};const int loose=chance(seed,7)<.5?0:1;const bool both=chance(seed,8)<.6;
 
     // Everything that keeps the body together: bones, the reach of the joints and the bindings.
@@ -165,6 +171,11 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
         const double t=tick*substep,since=m_contact<0?0:t-m_contact,down=still?t-m_rest:0;
         Frame3 pelvis=s.pelvis(),chest=s.chest();
         V centre,speed;double total=0;for(int i=0;i<Body;++i){centre+=s.x[i]*mass[i];speed+=s.v[i]*mass[i];total+=mass[i];}centre=centre*(1/total);speed=speed*(1/total);
+        if(tick%every==0) {
+            Stored f;f.points=stored(s.x);const V hip=(s.x[HipL]+s.x[HipR])*.5+behind*(1-ease(0,1.2,t));double slope;
+            f.position=QVector3D(float(hip.x),float(ground(hip.x,slope)),float(hip.z));f.speed=float(std::hypot(speed.x,speed.y,speed.z));f.contact=float(contact);
+            m_frames.append(f);
+        }
 
         // Muscles: first a fight for balance, then limbs spread to brake, finally only rest.
         if(tick%16==0) {
@@ -216,7 +227,7 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
             if(chest.front.dot(face)>.3)over=0;
             // The back and the belly hold the trunk up against the blow; tired later, they only keep it from folding.
             {const V hips=(s.x[HipL]+s.x[HipR])*.5,moving=(s.v[HipL]+s.v[HipR])*.5,d=s.x[Neck]-hips;const V spinning=d.cross(s.v[Neck]-moving)*(1/std::max(.05,d.dot(d)));
-                const double tense=1-.72*ease(.45,1.3,t);upright=(d.unit().cross(head)*190-spinning*20)*(tense*ease(1.2,4.5,speed.length()));
+                const double tense=1-.70*ease(1.1,2.6,t);upright=(d.unit().cross(head)*190-spinning*20)*(tense*ease(1.2,4.5,speed.length()));
                 const double l=upright.length();if(l>130)upright=upright*(130/l);}
             guided=(chest.up.cross(head)+pelvis.up.cross(head)*.6+around(chest.front)*1.1+around(pelvis.front)*1.1)*strength;steady=strength/26;
         }
@@ -284,6 +295,8 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
             s.v[std::size_t(TipL+i)]+=V(.3,.3+.5*chance(seed,30+i),r*(.9+1.3*chance(seed,32+i)));s.v[std::size_t(TailL+i)]+=V(0,.2+.3*chance(seed,34+i),r*(.3+.5*chance(seed,36+i)));s.v[std::size_t(TopL+i)]+=V(0,.3,r*.8);
         }
 
+        // The snow of the outrun is deep enough for everybody to stop before the boards, evenly and not at the last moment.
+        const double soft=centre.x>hill.xU()-5?std::clamp(1.15*speed.dot(speed)/(2*gravity*std::max(3.,end-spare-centre.x))-.26,0.,.60):0;
         double touched=0;
         for(int pass=0;pass<2;++pass) {
             hold();
@@ -300,7 +313,7 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
                 V slide=s.x[i]-s.before[i];slide-=normal*slide.dot(normal);const double path=slide.length();if(path<1e-12)continue;
                 const bool outrun=s.x[i].x>hill.xU()-12;
                 if(i<Body) {
-                    const double rub=((outrun?.62:.36)+(i==Head||i==Neck?-.1:0))*depth*(still?2:1);
+                    const double rub=((outrun?.235+soft:.13)+(i==Head||i==Neck?-.04:0))*depth*(still?2:1);
                     s.x[i]-=slide*std::min(1.,rub/path);
                     if(i<KneeL || i==KneeL || i==KneeR)touched+=depth/substep*mass[i]/total;
                     if(m_contact<0 && i<ElbowL && t>.05)m_contact=t;
@@ -309,7 +322,7 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
                     const bool worn=s.worn[std::size_t(ski)];
                     // Digging tips start the fall over the front, a catching edge the one to the side.
                     const bool caught=m_contact<0 && t<.40 && (kind==2?i<TailL:kind==1 && ski==(side>0?1:0));
-                    const double run=(caught?(kind==2?.12:.08):worn?.06:outrun?.50:.28)*depth,edge=(caught?.42:worn?.13:outrun?.55:.32)*depth;
+                    const double run=(caught?(kind==2?.12:.08):worn?.05:outrun?.25+soft:.12)*depth,edge=(caught?.42:worn?.11:outrun?.32+soft:.20)*depth;
                     s.x[i]-=axis*(forward*std::min(1.,run/std::max(1e-12,std::abs(forward))));const double l=across.length();if(l>1e-12)s.x[i]-=across*std::min(1.,edge/l);
                 }
             }
@@ -330,11 +343,6 @@ void Tumble::build(const HillGeometry &hill,const SkierTransforms &first,const S
         }
         contact+=(std::min(1.,touched/substep/gravity)-contact)*substep/.06; // 1: the snow carries the whole weight, or stops a blow
 
-        if(tick%every==0) {
-            Stored f;f.points=stored(s.x);const V hip=(s.x[HipL]+s.x[HipR])*.5+behind*(1-ease(0,1.2,t));double slope;
-            f.position=QVector3D(float(hip.x),float(ground(hip.x,slope)),float(hip.z));f.speed=float(std::hypot(speed.x,speed.y,speed.z));f.contact=float(contact);
-            m_frames.append(f);
-        }
         if(!still) {
             resting=speed.length()<.45?resting+substep:0;
             if((resting>.25 && (chest.front.y>.15 || resting>2.5)) || t>19){still=true;m_rest=t;}

@@ -280,7 +280,9 @@ void JumpAnimation::buildFall(const HillGeometry &hill)
     constexpr double interval=1/120.;const int touch=int(std::lround(m_landing/step));
     const auto posed=[&](double t){const Sample s=sample(t);return solvePose(poseAt(t,s),QVector3D(s.x,s.y,s.z));};
     const auto before=posed(m_landing-interval-1e-4),landed=posed(m_landing-1e-4);
-    m_tumble.build(hill,before,landed,interval,m_samples[std::min(touch,int(m_samples.size())-1)].angle,m_script.seed);
+    // The speed of the flight itself: the joints alone, busy with the landing, would tell too little.
+    const Sample late=sample(m_landing-1e-4),early=sample(m_landing-.05);const QVector3D flying=QVector3D(late.x-early.x,late.y-early.y,late.z-early.z)/(.05f-1e-4f);
+    m_tumble.build(hill,before,landed,interval,flying,m_samples[std::min(touch,int(m_samples.size())-1)].angle,m_script.seed);
     m_samples.resize(touch);
     for(int i=0;i*step<m_tumble.length();++i) {
         const auto motion=m_tumble.motion(i*step);const double x=motion.position.x(),distance=hill.distanceAt(x);
