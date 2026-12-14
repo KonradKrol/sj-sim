@@ -4,6 +4,7 @@
 #include "../source/UI/Quick/Jump3DView.h"
 #include "../source/UI/Quick/QuickRaceStandings.h"
 #include "../source/jump3d/Renderer.h"
+#include "../source/jump3d/Mesh.h"
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
@@ -182,6 +183,17 @@ static void jump3DEnvironmentRegressions() {
     const auto first=jump.waiting(0),later=jump.waiting(6.3);
     check(first.phase==Jump3D::Phase::Waiting && (first.position-jump.at(0).position).length()<1e-4f && (later.position-first.position).length()<1e-4f,"the waiting athlete stays on the beam");
     check(std::abs(later.pose.torso-first.pose.torso)>.01f && std::abs(later.pose.torso-first.pose.torso)<8 && std::abs(later.pose.head-first.pose.head)<20,"and moves a little");
+    // The model of the jumper: complete, skinned without gaps and the bib everywhere outside the suit.
+    for(float coarse:{1.f,2.f}) {
+        const auto skier=Jump3D::buildSkier(coarse);int parts[10]{};bool weighted=true,sound=true;float hem=9,top=0;
+        for(const auto &v:skier.vertices){++parts[v.part];weighted=weighted && v.weights[0]+v.weights[1]+v.weights[2]+v.weights[3]==255;
+            const float length=std::sqrt(v.normal[0]*v.normal[0]+v.normal[1]*v.normal[1]+v.normal[2]*v.normal[2]);sound=sound && std::abs(length-1)<.02f && std::isfinite(v.position[0]+v.position[1]+v.position[2]);
+            if(v.part==Jump3D::Vest){hem=std::min(hem,v.position[1]);top=std::max(top,v.position[1]);sound=sound && std::abs(v.position[2])<.21f;}}
+        for(quint32 i:skier.indices)sound=sound && i<quint32(skier.vertices.size());
+        check(std::all_of(parts,parts+10,[](int n){return n>200;}) && weighted && sound,QString("the model of the jumper is complete, detail %1").arg(coarse));
+        check(hem>1.03f && hem<1.08f && top>1.44f && top<1.55f,"the bib reaches from the waist to the shoulders");
+        check(skier.indices.size()/3<(coarse>1?45000:160000),"the model of the jumper stays light");
+    }
     qInfo()<<"PASS: seasons, weather and the athlete on the beam";
 }
 

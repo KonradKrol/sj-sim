@@ -10,6 +10,15 @@ float creases(float at,float reach,float spacing,float shift) {
 }
 float band(float x,float a,float b) {float w=fwidth(x)*.75+1e-5;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
 float above(float x,float a) {float w=fwidth(x)*.75+1e-5;return smoothstep(a-w,a+w,x);}
+// Direction along the surface; any one where the surface faces the end of the limb.
+vec3 aside(vec3 along,vec3 normal) {vec3 t=along-normal*dot(along,normal);float size=length(t);return size>.05?t/size:normalize(cross(normal,vec3(.31,.83,.46)));}
+// Lettering of the suit, the helmet and the skis: the right half of the picture with the number.
+// at: metres from the middle, to the right and down, as the reader sees it.
+const vec4 wordmark=vec4(.5,0.,.5,.3047),sign_=vec4(.5,.3125,.3125,.3770),author=vec4(.5,.7031,.5,.1367);
+float lettering(vec2 at,vec2 size,vec4 area) {
+    vec2 uv=at/size+.5;vec2 inside=step(vec2(0.),uv)*step(uv,vec2(1.));
+    return texture(bib,area.xy+clamp(uv,.004,.996)*area.zw).a*inside.x*inside.y;
+}
 
 void main() {
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
@@ -22,66 +31,54 @@ void main() {
     if(part==0) {
         rough=.55;sheen=.6;
         float side=abs(p.z),arm=above(vRegion.x,.5),leg=vRegion.y;
-        base=navy;
-        // Torso: a light chevron rising to the shoulders.
-        float chevron=p.y-1.285-side*.62;
-        vec3 body=mix(navy,white,above(chevron,.0));body=mix(body,lime,band(chevron,-.030,.004));
-        // Trousers: light outer seam, knee panel, darker seat.
-        float outer=side-.095,seam=atan(p.x,outer);
-        vec3 trousers=mix(navy,lime,band(seam,-.16,.16)*step(0.,outer));
-        trousers=mix(trousers,white,band(p.y,.275,.345));trousers=mix(trousers,lime,band(p.y,.260,.273)+band(p.y,.347,.360));
-        base=mix(body,trousers,above(leg,.45));
-        // Sleeves.
+        // One colour, a dark panel along the inner side of the legs and under the arms.
+        vec3 cloth_=vec3(.010,.075,.34),dark=navy*.8;
+        float outer=side-.095,seam=atan(p.x,outer),hand=p.z<0.?-1.:1.;
         float along=dot(vec3(0.,p.y-1.435,side-.185),vec3(0.,-.766,.643));
-        vec3 sleeve=mix(white,navy,above(along,.135));sleeve=mix(sleeve,lime,band(along,.115,.135)+band(along,.47,.50));
-        base=mix(base,sleeve,arm);
-        base=mix(base,navy*1.6,above(p.y,1.482)*(1.-arm)); // collar
-        // Start number.
-        float vest=(1.-arm)*band(p.y,1.045,1.405)*(1.-above(side,.150))*step(.18,abs(vRestNormal.x));
-        if(vest>0.) {
-            vec2 uv=vec2(.5+(vRestNormal.x>0.?-p.z:p.z)/.30,1.-(p.y-1.045)/.36);
-            
-            vec4 t=texture(bib,uv);base=mix(base,t.rgb*t.rgb*(1.-.35*band(abs(uv.y-.5),.483,.487)),vest);rough=mix(rough,.5,vest);sheen*=1.-vest;
-        }
+        float around=atan(p.x,dot(vec2(p.y-1.435,side-.185),vec2(.643,.766))); // of the arm: 0 outside, 90 degrees in front
+        float inner=leg*above(abs(seam),2.30+.35*smoothstep(.75,.95,p.y));
+        base=mix(cloth_,dark,max(inner*(1.-arm),arm*above(abs(around),2.35)));
+        base=mix(base,dark,max(arm*above(along,.505),above(p.y,1.492)*(1.-arm))); // cuffs of the sleeves and the collar
+        // Lettering down the shins, on the thighs and along the sleeves.
+        float shin=(1.02-seam)*.062;
+        float word=lettering(vec2((.405-p.y)*hand,shin),vec2(.215,.0655),wordmark)*leg*(1.-arm);
+        float patch_=lettering(vec2(-hand*(1.35-seam)*.070,.735-p.y),vec2(.082,.0495),sign_)*leg*(1.-arm);
+        float name_=lettering(vec2(hand*(along-.400),(.55-around)*.044),vec2(.175,.0250),author)*arm;
+        float badge=lettering(vec2(hand*(along-.155),(.45-around)*.048),vec2(.130,.0397),wordmark)*arm;
+        base=mix(base,white,max(max(word,patch_),max(name_,badge)));
         // The folds follow the body: along a limb and around it.
-        vec3 t1=normalize(vAlong-normal*dot(vAlong,normal)),t2=cross(normal,t1);
+        vec3 t1=aside(vAlong,normal),t2=cross(normal,t1);
         float down=mix(1.45-p.y,along,arm),front=smoothstep(-.03,.045,p.x),back=1.-front;
         float turned=arm>.5?atan(p.x,side-.185-along*.643):atan(p.x,leg>.5?side-.095:p.z);
         vec2 cloth=vec2(turned*.16+arm*.37,down*1.1+(p.z<0.?.43:0.));
         // Long soft folds drift with the air, short ones tremble, the weave itself stays.
         vec4 a=texture(noiseMap,cloth*vec2(1.7,.75)-vec2(0.,time*.35*flutter.x)),b=texture(noiseMap,cloth*vec2(3.1,1.9)-vec2(0.,time*.9*flutter.x)),c=texture(noiseMap,cloth*vec2(31.,27.));
-        vec2 slope=(a.bg-.5)*vec2(.80,1.25)*(.75+.6*flutter.y)+(b.bg-.5)*vec2(.45,.60)+(c.bg-.5)*.12;
+        vec2 slope=(a.bg-.5)*vec2(.42,.70)*(.75+.6*flutter.y)+(b.bg-.5)*vec2(.14,.20)+(c.bg-.5)*.07;
         float wild=(a.r-.5)*.030+turned*.0035;
         // Knees and elbows gather the fabric behind the joint, the hips in front, the cuffs always.
         float knee=p.y-.552,hip=p.y-.925+.30*max(0.,side-.05),cloak=1.-arm;
         float behind=mix(back,1.,.25*smoothstep(.1,.5,vBent.x));
-        slope.x+=cloak*creases(knee,.085,.027,wild)*behind*(.14+1.10*vBent.x);
-        slope.x+=cloak*creases(hip,.070,.031,wild)*front*(.06+.80*vBent.y)*step(.80,p.y);
-        slope.x+=cloak*creases(p.y-.235,.055,.024,wild)*.42;
-        slope.x+=cloak*creases(p.y-1.045,.045,.026,wild)*front*.55*vBent.y*(1.-above(p.y,1.05));
-        slope.x+=arm*creases(along-.290,.062,.023,wild)*mix(.35,1.,front)*(.22+1.15*vBent.z);
-        slope.x+=arm*creases(along-.470,.040,.021,wild)*.34;
+        slope.x+=cloak*creases(knee,.075,.052,wild)*behind*(.10+.85*vBent.x);
+        slope.x+=cloak*creases(hip,.075,.058,wild)*front*(.04+.74*vBent.y)*step(.80,p.y);
+        slope.x+=cloak*creases(p.y-.215,.045,.044,wild)*.30;
+        slope.x+=cloak*creases(p.y-.835,.040,.060,wild)*back*.45*(1.-vBent.y);
+        slope.x+=arm*creases(along-.290,.060,.046,wild)*mix(.35,1.,front)*(.08+.92*vBent.z);
+        slope.x+=arm*creases(along-.480,.035,.038,wild)*.24;
         // Over a bent knee and a bent back the suit is stretched smooth.
         float tight=cloak*(smoothstep(.12,.02,abs(knee))*front*vBent.x+smoothstep(.16,.04,abs(p.y-.93))*back*vBent.y);
         slope*=1.-.75*tight;
         slope=clamp(slope,-.95,.95);
         normal=normalize(normal+t1*slope.x+t2*slope.y);
         open=(.80+.40*a.r)*(1.-.30*min(1.,abs(slope.x)));
-        // Panels are sewn together: a groove with a row of stitches beside it.
-        float seams=band(abs(fract(atan(p.z,p.x)/1.5708)-.5),.492,.5)*cloak*(1.-leg);
-        float sewn=leg*cloak,edge=abs(abs(seam)-.22),inner=abs(seam)>2.2?abs(abs(seam)-2.9):1.,yoke=abs(p.y-.905+.22*max(0.,-p.x));
-        float groove=max(sewn*max(band(edge,-.02,.022)*step(0.,outer),band(inner,-.02,.030)),cloak*band(yoke,-.003,.0022)*back);
-        float panel=cloak*leg*front*band(max(abs(p.y-.555)/.105,abs(seam-1.5708)/.95),.975,1.010);
-        groove=max(groove,max(panel,arm*band(abs(turned+1.5708),-.02,.03)));
+        // Panels are sewn together: a groove along the inner side of the legs and under the arms.
+        float groove=leg*cloak*band(abs(abs(seam)-2.20-.35*smoothstep(.75,.95,p.y)),-.02,.022);
+        groove=max(groove,arm*band(abs(abs(around)-2.35),-.02,.03));
         float close=smoothstep(.0022,.0007,fwidth(down));
-        float stitch=close*step(.45,fract(down*190.))*(sewn*step(0.,outer)*band(edge,.045,.075)+.4*cloak*back*band(yoke,.0050,.0066));
-        base=mix(base*(1.-.55*groove),white*.55,stitch*.8);
-        base*=1.-.35*seams;
+        base*=1.-.5*groove;
         // Zip from the collar to the belt, visible below and above the number.
-        float zip=cloak*step(.0,p.x)*step(.90,p.y)*(1.-vest),teeth=step(.5,fract(p.y*260.));
+        float zip=cloak*step(.0,p.x)*step(.93,p.y)*step(p.y,1.07),teeth=step(.5,fract(p.y*260.));
         base=mix(base,mix(vec3(.02),vec3(.45,.47,.50),teeth*close),zip*band(abs(p.z),-.01,.0032));
         base*=1.-.45*zip*band(abs(p.z),.0032,.0075);
-        base*=1.-.22*smoothstep(.06,0.,abs(side-.17))*step(1.25,p.y)*step(p.y,1.42); // armpit
     } else if(part==1) {
         base=mix(vec3(.75,.80,.87),vec3(.025,.035,.06),above(p.y,.085)*(1.-above(p.y,.12))+above(.030,p.y));
         base=mix(base,vec3(.02,.03,.05),step(p.x,-.072));
@@ -105,38 +102,68 @@ void main() {
         vec3 t1=normalize(cross(normal,vec3(.31,.83,.46)));normal=normalize(normal+t1*(knit.g-.5)*.35+cross(normal,t1)*(knit.b-.5)*.35);
         rough=.55;sheen=.2;
     } else if(part==3) {
-        float z=abs(p.z),crown=p.y-1.66;
-        base=mix(white,navy*1.2,above(z,.052)*(1.-above(z,.074)));
-        base=mix(base,lime,1.-above(z,.022));
-        base=mix(base,vec3(.02,.03,.05),above(1.588,p.y));
-        // Strap of the goggles.
-        base=mix(base,vec3(.015,.02,.03),band(crown+p.x*.05,-.030,.012)*step(p.x,.075));
-        base=mix(base,lime,band(crown+p.x*.05,-.0115,-.0065)*step(p.x,.075));
-        // Openings for the air beside the stripe.
-        base=mix(base,vec3(.006),band(abs(z-.037),-.01,.0042)*band(fract((p.x+.11)*14.),.18,.62)*step(.085,crown)*band(p.x,-.075,.067));
+        float z=abs(p.z),crown=p.y-1.662,hand=p.z<0.?-1.:1.,rise=atan(crown,p.x);
+        vec3 royal=vec3(.010,.075,.34);
+        // White shell, blue sides that sweep up to the nape.
+        float sweep=crown+.030+.55*p.x+.9*max(0.,-p.x-.02);
+        base=mix(white,royal,above(-sweep,.0));
+        base=mix(base,lime,band(sweep,.0,.006));
+        base=mix(base,navy,lettering(vec2(-p.z,(.80-rise)*.142),vec2(.112,.0675),sign_)*step(0.,p.x+.05));
+        base=mix(base,navy,lettering(vec2(hand*(p.x+.008),1.7130-p.y),vec2(.118,.0360),wordmark)*above(z,.045)*step(.0,sweep));
+        base=mix(base,vec3(.02,.03,.05),above(1.556,p.y));
+        // Openings for the air on the crown.
+        base=mix(base,vec3(.006),band(abs(z-.046),-.01,.0040)*band(fract((p.x+.11)*13.),.22,.60)*step(.095,crown)*band(p.x,-.095,.045));
         rough=.16;coat=1.;
-        vec3 inside=vec3(.015);base=mix(base,inside,step(dot(vRestNormal,p-vec3(.012,1.655,0.)),0.));
+        // Padding inside.
+        float lining=above(-dot(normalize(vRestNormal),normalize(p-vec3(.002,1.650,0.))),.12);base=mix(base,vec3(.013,.015,.020),lining);rough=mix(rough,.9,lining);coat*=1.-lining;
     } else if(part==4) {
-        float rim=max(abs(p.y-1.655)/.052,abs(p.z)/.092);
-        base=mix(vec3(.010,.012,.020),vec3(.012),above(rim,.90));
-        rough=above(rim,.90)>.5?.5:.045;coat=above(rim,.90)>.5?.2:2.;
+        base=vec3(.010,.012,.020);rough=.045;coat=2.;
+    } else if(part==9) {
+        // White frame, foam behind it, dark elastic strap with lettering.
+        float hand=p.z<0.?-1.:1.,strap=above(.088,p.x);
+        base=mix(white,vec3(.012,.016,.028),strap);
+        base=mix(base,white,strap*max(lettering(vec2(hand*(p.x+.012),1.6520-p.y+.05*min(0.,p.x)),vec2(.086,.0235),wordmark),lettering(vec2(p.z,1.6465-p.y),vec2(.086,.0235),wordmark)*step(p.x,-.10)));
+        rough=mix(.28,.7,strap);coat=mix(.7,0.,strap);
     } else if(part==5) {
-        base=mix(vec3(.55,.33,.23),vec3(.016,.022,.036),max(above(p.y,1.70),above(1.580,p.y)));
-        base=mix(base,vec3(.40,.15,.12),band(p.y,1.590,1.600)*step(.09,p.x)*step(abs(p.z),.022));
-        rough=.5;
+        float z=abs(p.z);
+        base=vec3(.56,.335,.235);
+        // Frost on the cheeks and the nose, lips.
+        base=mix(base,vec3(.60,.235,.17),.55*smoothstep(.030,.008,distance(p,vec3(.086,1.616,p.z<0.?-.040:.040)))+.5*smoothstep(.024,.006,distance(p,vec3(.140,1.612,0.))));
+        base=mix(base,vec3(.40,.15,.13),.8*smoothstep(1.1,.8,length(vec2((p.y-1.5805)/.0135,z/.025)))*step(.085,p.x));
+        base*=1.-.6*smoothstep(.0016,.0004,abs(p.y-1.5805+.10*z*z/.025))*step(z,.022)*step(.095,p.x);
+        // Dark balaclava below the jaw and the strap that holds the helmet.
+        float jaw=p.y-1.5415+.17*(p.x-.02);
+        base=mix(base,vec3(.014,.018,.030),max(above(.018,p.x),above(-jaw,0.)));
+        base=mix(base,vec3(.010,.012,.018),band(dot(vec2(p.x-.030,p.y-1.572),vec2(.80,.60)),-.0065,.0065)*step(.016,z));
+        rough=.48;
     } else if(part==6) {
         if(vRestNormal.y>.5) {
             float f=(p.x+1.05)/2.42;
             base=texture(atlas,vec2(.5+clamp(f,.004,.996)*.5,.25+(.5+clamp(p.z/.112,-.48,.48))*.03125)).rgb;base*=base;
         } else if(vRestNormal.y<-.5) {
-            base=mix(vec3(.03,.045,.08),lime*.9,band(p.x,.30,.95)*step(abs(p.z),.050));
+            // Black running base, coloured towards the tip with the name in large letters.
+            base=mix(vec3(.016,.020,.030),lime*.9,above(p.x,.24));
+            float hand=vRest.z<0.?-1.:1.;
+            base=mix(base,navy*.6,lettering(vec2(p.x-.62,p.z),vec2(.62,.088),wordmark));
             base*=1.-.6*band(abs(p.z),.0,.004);
         } else base=vec3(.55,.58,.62);
         rough=.22;coat=.8;
+    } else if(part==8) {
+        // The bib: thin shiny fabric, printed on both sides.
+        bool front=p.x>-.006;vec2 uv=vec2(.5+(front?-p.z:p.z)/.330,1.-(p.y-1.056)/.424);
+        vec2 flat_=vec2(p.z/.660,p.y/.424);
+        vec4 t=textureGrad(bib,vec2(clamp(uv.x,.004,.996)*.5,clamp(uv.y,.004,.996)),dFdx(flat_),dFdy(flat_));base=t.rgb*t.rgb;
+        vec4 a=texture(noiseMap,vec2(p.z*1.9+(front?0.:.4),p.y*1.3-time*.4*flutter.x)),b=texture(noiseMap,vec2(p.z*4.3+(front?.3:.7),p.y*2.1-time*.9*flutter.x));
+        vec3 t1=aside(vAlong,normal),t2=cross(normal,t1);
+        vec2 slope=(a.bg-.5)*vec2(.62,1.05)*(.7+.8*flutter.y)+(b.bg-.5)*vec2(.30,.44);
+        float bow=(p.y-1.13)+.10*abs(p.z);slope.x+=creases(bow,.055,.050,(a.r-.5)*.04)*.55*vBent.y*(front?1.:.1);
+        slope=clamp(slope,-.8,.8);normal=normalize(normal+t1*slope.x+t2*slope.y);open=.82+.36*a.r;
+        base*=1.-.35*band(p.y,1.0715,1.0735); // hem
+        rough=.42;sheen=.25;
     } else if(vRegion.x>.5){base=vec3(.016,.018,.024);rough=.6;} // cords and rubber
     else {base=vRegion.y>.5?lime*.8:vec3(.32,.35,.40);rough=.30;coat=.6;}
 
-    Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2?.16:.06),false,.018);
+    Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2||part==8?.16:.06),false,.018);
     float nv=max(dot(normal,view),0.);
     vec3 fill=ambient(vPosition,normal)*open;
     // A television camera is exposed for the athlete: far shots at night lift the jumper from the dark forest.

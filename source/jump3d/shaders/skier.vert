@@ -28,7 +28,8 @@ void main() {
     vec3 p=position;
     vec3 n=normal;float side=position.z<0.?-1.:1.,arm=step(127.,info.y);
     vec3 line=arm>.5?vec3(0.,-.766,.643*side):vec3(0.,-1.,0.); // from the body towards the hand or the foot
-    if(info.x<.5) {
+    bool vest=info.x>7.5&&info.x<8.5;
+    if(info.x<.5||vest) {
         // The air presses the suit against the body where it hits it and lifts it behind: there it
         // is filled like a sail and the free fabric flutters.
         vec3 world=normalize(mat3(m)*normal);float facing=dot(world,airflow.xyz),q=airflow.w;
@@ -38,6 +39,11 @@ void main() {
         float filled=q*slack*(.0135*behind-.0035*smoothstep(.2,.9,-facing));
         float here=waves(down,around,flutter.y);
         p+=normal*(filled+size*here);
+        // Bent hips pull the seat of the trousers flat, from the waist straight to the thighs.
+        float hips=side<0.?pose.z:pose.w,low=(position.y-.925)/.085;
+        p-=normal*hips*.030*exp(-low*low)*smoothstep(.0,-.055,position.x)*(1.-arm);
+        // The bib hangs free at the waist: the air lifts its hem more than the suit below.
+        if(vest)p+=normal*q*smoothstep(1.24,1.06,position.y)*(.0035+.0075*behind+.0035*(1.+here));
         // The light shows the waves better than the outline does.
         n=normalize(normal-line*clamp((waves(down+e,around,flutter.y)-here)/e*size*1.6,-.6,.6));
     }
@@ -49,8 +55,8 @@ void main() {
     }
     vec4 world=m*vec4(p,1.);
     vPosition=world.xyz;vNormal=mat3(m)*n;vAlong=mat3(m)*line;vBent=side<0.?vec4(pose.x,pose.z,arms.x,0.):vec4(pose.y,pose.w,arms.y,0.);vRest=position;vRestNormal=normal;vPart=info.x;vRegion=info.yz/255.;
-    bool hidden=flutter.z>.5&&(info.x>2.5&&info.x<5.5||info.x<.5&&position.y>.98&&info.y<40.)||flutter.w>.5&&(info.x<.5||info.x>1.5&&info.x<5.5);
-    bool loose_=arms.w>.5&&info.x>6.5&&info.w>127.; // the cords between the boots and the skis
+    bool hidden=flutter.z>.5&&(info.x>2.5&&info.x<5.5||info.x>7.5||info.x<.5&&position.y>.98&&info.y<40.)||flutter.w>.5&&(info.x<.5||info.x>1.5&&info.x<5.5||info.x>7.5);
+    bool loose_=arms.w>.5&&info.x>6.5&&info.x<7.5&&info.w>127.; // the cords between the boots and the skis
 #ifdef DEPTH
     gl_Position=loose_?vec4(0.,0.,-2.,1.):depthMatrix*world;
 #else

@@ -136,6 +136,8 @@
 <file>sounds/applause.mp3</file>
 <file>sounds/cheer.mp3</file>
 <file>sounds/claps.mp3</file>
+<file>textures/logo.png</file>
+<file>textures/wordmark.png</file>
 <file>sounds/cowbell.mp3</file>
 <file>sounds/drum.mp3</file>
 <file>sounds/hurray.mp3</file>
