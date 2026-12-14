@@ -3,6 +3,7 @@
 #include "../source/UI/Quick/Jump3DTrial.h"
 #include "../source/UI/Quick/Jump3DView.h"
 #include "../source/UI/Quick/QuickRaceStandings.h"
+#include <QtMath>
 #include "../source/jump3d/Renderer.h"
 #include "../source/jump3d/Mesh.h"
 #include <QOffscreenSurface>
@@ -106,6 +107,17 @@ static void jump3DGeometryRegressions() {
         const auto end=animation.at(animation.duration());
         check(finite && lowest>0 && animation.tumble().bodyContact()>0 && end.position.x()<hill.xEnd() && end.speed<.5,QString("%1 fall %2 ends on the snow: lowest %3").arg(certificate.id).arg(seed).arg(lowest));
         check(animation.standstill()==again.standstill() && animation.skier(end).pelvis==again.skier(again.at(again.duration())).pelvis,"the same jump always falls the same way");
+        // A slide, not a somersault: the hips stay low, the head never hangs under them and no joint snaps within one frame.
+        double thrown=0,under=1,snap=0;QVector3D trunk;
+        for(double t=animation.landing()+.1;t<animation.standstill();t+=1/60.) {
+            const auto p=Jump3D::pointsOf(animation.skier(animation.at(t)));const QVector3D hips=(p.hip[0]+p.hip[1])*.5f,up=(p.neck-hips).normalized();
+            const double x=std::max(.5f,hips.x()),slope=hill.landingY(x+.5)-hill.landingY(x-.5),flat=1/std::sqrt(1+slope*slope);
+            if(t>animation.landing()+.4)thrown=std::max(thrown,double(hips.y())-hill.landingY(x));
+            under=std::min(under,flat*(up.y()-slope*up.x()));
+            if(!trunk.isNull())snap=std::max(snap,qRadiansToDegrees(std::acos(std::clamp(double(QVector3D::dotProduct(up,trunk)),-1.,1.))));
+            trunk=up;
+        }
+        check(thrown<1.1 && under>-.55 && snap<11,QString("%1 fall %2 is a slide: hips up to %3 m, trunk down to %4, %5 degrees in a frame").arg(certificate.id).arg(seed).arg(thrown).arg(under).arg(snap));
     }
     // Every camera, from both sides, near and far: above the snow and looking at the jumper.
     for(const auto &certificate:jump3DVariedHills()) {
