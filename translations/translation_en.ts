@@ -28182,6 +28182,22 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Skoczek to szum nart, lot, lądowanie i hamowanie. Pogoda to wiatr na skoczni, flagi, deszcz i śnieg. Klawisz M wycisza i przywraca cały dźwięk.</source>
             <translation>The jumper is the sound of the skis, the flight, the landing and the braking. The weather is the wind on the hill, the flags, the rain and the snow. The M key mutes all sound and brings it back.</translation>
         </message>
+    <message>
+        <source>Rodzaj skoku</source>
+        <translation>Kind of jump</translation>
+    </message>
+    <message>
+        <source>Trening</source>
+        <translation>Training</translation>
+    </message>
+    <message>
+        <source>Skoczek walczy o noty: zwykle ląduje telemarkiem i cieszy się z dobrego skoku.</source>
+        <translation>The jumper fights for marks: usually lands with a telemark and celebrates a good jump.</translation>
+    </message>
+    <message>
+        <source>Noty się nie liczą: skoczek ląduje na luzie, zwykle na dwie nogi.</source>
+        <translation>Marks do not count: the jumper lands casually, usually on two feet.</translation>
+    </message>
 </context>
 <context>
     <name>Jump3DWindow</name>

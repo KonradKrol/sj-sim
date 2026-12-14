@@ -111,6 +111,9 @@ Pane {
                     SChoice { objectName: "jump3DHill"; Layout.fillWidth: true; searchable: true; model: panel.trial.hills; currentIndex: panel.values.hill; Accessible.name: qsTr("Skocznia"); onActivated: function(index){panel.trial.set("hill",index);if(!panel.competition)panel.trial.showHill(panel.scene)} }
                     Label { text: qsTr("Zawodnik"); color: Theme.ink; font.pointSize: Theme.caption }
                     SChoice { objectName: "jump3DAthlete"; Layout.fillWidth: true; searchable: true; model: panel.trial.athletes; currentIndex: panel.values.athlete; Accessible.name: qsTr("Zawodnik"); onActivated: function(index){panel.trial.set("athlete",index)} }
+                    Label { text: qsTr("Rodzaj skoku"); color: Theme.ink; font.pointSize: Theme.caption }
+                    SChoice { objectName: "jump3DEvent"; Layout.fillWidth: true; model: [qsTr("Trening"),qsTr("Konkurs")]; currentIndex: panel.values.contest; Accessible.name: qsTr("Rodzaj skoku"); onActivated: function(index){panel.trial.set("contest",index)} }
+                    Label { objectName: "jump3DEventNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.muted; font.pointSize: Theme.caption; text: panel.values.contest ? qsTr("Skoczek walczy o noty: zwykle ląduje telemarkiem i cieszy się z dobrego skoku.") : qsTr("Noty się nie liczą: skoczek ląduje na luzie, zwykle na dwie nogi.") }
                     Jump3DSlider { controlName: "jump3DOverall"; Layout.fillWidth: true; caption: qsTr("Umiejętności"); minimum: 1; value: panel.values.overall; onCommitted: panel.trial.set("overall",value) }
                     Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Forma"); minimum: 1; value: panel.values.form; onCommitted: panel.trial.set("form",value) }
                     Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Lądowanie"); maximum: 4; value: panel.values.landing; onCommitted: panel.trial.set("landing",value) }

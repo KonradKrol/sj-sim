@@ -43,6 +43,7 @@ struct JumpScript {
     // the same kind of landing. Short jumps get low marks without being unsteady.
     double deduction=.3;
     Landing landing=Landing::Telemark;
+    bool practice=false; // a training or a trial round: nobody needs the marks and the landing costs no effort
     int gate=1;
     WindFunction wind;   // continuous field of the simulation engine
     double startSeconds=0,secondsPerK=4;
@@ -94,6 +95,7 @@ public:
     double standstill() const {return m_stop;}
     double duration() const {return m_stop+(m_tumble.isEmpty()?3:4.8);} // after a fall the athlete sits up
     double bodyDown() const {return m_tumble.isEmpty()?-1:m_landing+m_tumble.bodyContact();} // when a falling body reaches the snow, negative without a fall
+    double ease() const {return m_ease;} // 0..1: how carelessly the jumper lands
     double impact() const {return m_impact;} // speed against the snow at the landing, m/s
     // When this ski has fallen flat on the snow.
     double touchdown(bool right) const {return m_landing+(m_script.landing==Landing::Fall?0:(right!=m_touch.rightFirst?m_touch.late:0)+.7*(right?m_touch.slapRight:m_touch.slapLeft));}
@@ -170,6 +172,7 @@ private:
     double m_impact=0; // speed against the snow at the landing, m/s
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
+    double m_ease=0; // of a landing in a training: 1 for a short jump, little near the hill size
     double m_airLoss=0,m_snowLoss=0; // 0..1.1: how much of the lost style is seen in the air and at the landing
     Flaws m_flaws;
     Touch m_touch;

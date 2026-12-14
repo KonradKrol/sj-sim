@@ -28183,6 +28183,22 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Skoczek to szum nart, lot, lądowanie i hamowanie. Pogoda to wiatr na skoczni, flagi, deszcz i śnieg. Klawisz M wycisza i przywraca cały dźwięk.</source>
             <translation>Skokan je šum lyží, let, doskok a brzdění. Počasí je vítr na můstku, vlajky, déšť a sníh. Klávesa M ztlumí a vrátí všechen zvuk.</translation>
         </message>
+    <message>
+        <source>Rodzaj skoku</source>
+        <translation>Druh skoku</translation>
+    </message>
+    <message>
+        <source>Trening</source>
+        <translation>Trénink</translation>
+    </message>
+    <message>
+        <source>Skoczek walczy o noty: zwykle ląduje telemarkiem i cieszy się z dobrego skoku.</source>
+        <translation>Skokan bojuje o známky: obvykle dopadá telemarkem a z dobrého skoku se raduje.</translation>
+    </message>
+    <message>
+        <source>Noty się nie liczą: skoczek ląduje na luzie, zwykle na dwie nogi.</source>
+        <translation>Známky se nepočítají: skokan dopadá uvolněně, obvykle na obě nohy.</translation>
+    </message>
 </context>
 <context>
     <name>Jump3DWindow</name>

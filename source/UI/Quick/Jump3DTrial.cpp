@@ -14,7 +14,7 @@ QString quickPicture(const QPixmap &pixmap);
 
 namespace {
 struct Limit {const char *key;double low,high,normal;};
-constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"height",150,205,176},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"inrun",0,4,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
+constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"height",150,205,176},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"inrun",0,4,0},{"contest",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
 constexpr const char *settingsKey="quickUi/jump3d/trial";
 }
 
@@ -167,6 +167,7 @@ bool Jump3DTrial::jump(Jump3DView *view)
     const auto field=m_weather.field();
     const double start=60+random.unit()*1800;const int gate=qBound(1,m_values["gate"].toInt(),certificate->gates);
     simulator.setCompetitionRules(&venue.rules);simulator.setManipulator(&venue.manipulation);simulator.setGate(gate);simulator.setCompetitionStartGate(gate);simulator.setDSQBaseProbability(0);simulator.setJumpsImportance(5);
+    const bool practice=m_values["contest"].toInt()==0;simulator.setSimulationEvent(practice?SimulationV2::EventKind::Training:SimulationV2::EventKind::Competition);
     simulator.setSimulationWeather(field,std::make_shared<SimulationV2::FieldWindMeasurement>(certificate->k,venue.rules,Playground::measurementParameters(balance)));
     simulator.setSimulationSeed(random.next());simulator.setSimulationTime(start);simulator.setWinds(SimulationV2::fieldWindSnapshot(*field,certificate->k,start));
     simulator.simulateJump();
@@ -176,7 +177,7 @@ bool Jump3DTrial::jump(Jump3DView *view)
     m_flag=quickPicture(CountryFlagsManager::getFlagPixmap(athlete.getCountryCode().toLower()));
 
     auto script=Jump3DScript::from(m_jump,certificate->k,certificate->hs,field,Playground::engineParameters(balance));
-    script.style.asymmetry=m_values["asymmetry"].toDouble()/100;script.style.rightFootFirst=m_values["leadFoot"].toInt()==1;script.style.inrun=m_values["inrun"].toInt();
+    script.practice=practice;script.style.asymmetry=m_values["asymmetry"].toDouble()/100;script.style.rightFootFirst=m_values["leadFoot"].toInt()==1;script.style.inrun=m_values["inrun"].toInt();
     script.style.skiSpread=m_values["skiSpread"].toDouble()/100;script.style.parallelSkis=m_values["parallelSkis"].toDouble()/100;script.style.wobble=m_values["wobble"].toDouble()/100;
     script.style.bodyHeight=m_values["height"].toDouble();
     script.style.forwardLean=m_values["forwardLean"].toDouble()/100;script.style.flightHeight=m_values["flightHeight"].toDouble()/100;

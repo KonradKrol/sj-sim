@@ -1654,7 +1654,9 @@ void QuickBridge::openJump3D(QObject *object)
         if(jump.getJumper())view->setFavourite(jump.getJumper()->getCountryCode());
         if(!c || !hill){window->setJump3DOpen(false);return;}
         const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
-        view->play(Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel()),*c,QString::number(number),toBeat,toAdvance,
+        auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel());
+        const auto series=window->getManager()->getCompetitionInfo()->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
+        view->play(script,*c,QString::number(number),toBeat,toAdvance,
             window->property("simulationWindPreview").toList(),forecast.isValid()?forecast.toDouble():shown?shown->text().section(' ',0,0).toDouble():0);
     });
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});

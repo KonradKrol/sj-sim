@@ -199,6 +199,27 @@ static void jump3DGeometryRegressions() {
         check(flat<.06 && usual<.62 && usual>.36 && upright>usual+.12,QString("the lean goes from upright to the head at the skis: %1 %2 %3").arg(upright).arg(usual).arg(flat));
     }
     {
+        // In a training the jumper lands carelessly: hardly bent legs, hanging arms, no celebration; the shorter the jump the more so.
+        const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
+        struct Look {double legs=0,arms=0,tilt=0;bool cheers=false;};
+        const auto landed=[&](Jump3D::Landing kind,double distance,bool practice) {
+            Look look;constexpr int jumps=15;
+            for(int seed=1;seed<=jumps;++seed) {
+                Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=distance;script.seed=quint64(seed);script.landing=kind;script.practice=practice;const Jump3D::JumpAnimation a(script,hill);
+                double legs=2,arms=0,tilt=0;for(double t=a.landing();t<a.landing()+1.5;t+=.01){const auto pose=a.at(t).pose;legs=std::min(legs,double(pose.extension));arms=std::max(arms,double(pose.armOut));tilt=std::max(tilt,double(std::abs(pose.bodyRoll)));}
+                look.legs+=legs/jumps;look.arms+=arms/jumps;look.tilt+=tilt/jumps;look.cheers|=a.cheer()!=Jump3D::JumpAnimation::NoCheer;
+            }
+            return look;
+        };
+        for(const auto kind:{Jump3D::Landing::TwoFeet,Jump3D::Landing::Telemark}) {
+            const Look shortest=landed(kind,100,true),longest=landed(kind,138,true),contest=landed(kind,100,false),record=landed(kind,138,false);
+            check(shortest.legs>.76 && shortest.legs>contest.legs+.12 && shortest.arms<35 && contest.arms>shortest.arms+30 && shortest.tilt<contest.tilt*.75,QString("a training landing costs no effort: legs %1 %2, arms %3 %4, tilt %5 %6").arg(shortest.legs).arg(contest.legs).arg(shortest.arms).arg(contest.arms).arg(shortest.tilt).arg(contest.tilt));
+            check(longest.legs<shortest.legs-.08 && longest.legs>record.legs+.06 && !longest.cheers && record.cheers,QString("a long training jump needs a little more: legs %1, in a contest %2").arg(longest.legs).arg(record.legs));
+        }
+        Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=100;script.practice=true;
+        for(const auto kind:{Jump3D::Landing::Support,Jump3D::Landing::Fall}){script.landing=kind;check(Jump3D::JumpAnimation(script,hill).ease()==0,"a support and a fall stay serious in a training");}
+    }
+    {
         // From the push into the flight nothing jumps, and in the air the skis are alive even without wind.
         const auto &certificate=*Jump3DView::certificates().find("Engelberg",125,140);const Jump3D::HillGeometry hill(certificate);
         const auto fly=[&](int seed,double height,double lost=.8){Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=128;script.seed=quint64(seed);script.deduction=lost;script.style.bodyHeight=height;return Jump3D::JumpAnimation(script,hill);};
@@ -563,6 +584,7 @@ static void jump3DTrialRegressions() {
     auto *weather=trial.weather();trial.set("randomWind",false);trial.set("autoGate",true);
     const auto chosenGate=[&](double direction,double strength){weather->setValue("variability",0);weather->setValue("differences",0);weather->setValue("direction",direction);weather->setValue("strength",strength);check(weather->values()["strength"].toDouble()==strength,"the trial accepts the same wind as a competition");QTest::qWait(80);return trial.values()["gate"].toInt();};
     const int head=chosenGate(0,8),calm=chosenGate(0,0),tail=chosenGate(180,8);check(head<calm && calm<tail,QString("automatic gate follows the wind: %1 %2 %3").arg(head).arg(calm).arg(tail));
+    check(trial.values()["contest"].toInt()==0,"a trial jump is a training until a contest is chosen");trial.set("contest",1);check(trial.values()["contest"].toInt()==1,"the kind of the jump can be chosen");trial.set("contest",0);
     trial.set("autoGate",false);trial.set("gate",999);check(trial.values()["gate"].toInt()==trial.values()["gates"].toInt(),"trial gate stays within the hill");
     trial.set("gate",12);trial.set("overall",90);check(trial.jump(&view) && view.hasJump() && trial.busy(),"a trial jump starts");check(view.conditions()["sections"].toList().size()==6 && view.conditions()["toBeat"].toDouble()>0,"the wind and the distance to beat are known before the jump");
     check(!trial.summary().contains("distance") && !trial.summary().contains("points"),"a trial does not reveal its result in advance");
