@@ -26,6 +26,9 @@ Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
     const int chosen=qMax(0,index(saved.value("hillId").toString())>=0?index(saved.value("hillId").toString()):index("zakopane-hs140"));
     m_values["hill"]=chosen;reset();
     for(auto it=saved.cbegin();it!=saved.cend();++it)if(m_values.contains(it.key()))m_values[it.key()]=it.value();
+    // Saved before the middle of the scale moved towards upright: an own choice keeps its look, the usual position is the new one.
+    if(const double old=m_values["forwardLean"].toDouble();saved.contains("forwardLean") && !saved.contains("leanScale") && std::abs(old-50)>.5)
+        m_values["forwardLean"]=double(qRound(100*(std::sqrt(.04+.032*old)-.2)/1.6));
     m_values["hill"]=chosen;if(const auto *c=hill()){m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);m_values["gate"]=qBound(1,m_values["gate"].toInt(),c->gates);}
     m_values["athlete"]=qBound(0,m_values["athlete"].toInt(),qMax(0,int(athletes().size())-1));
     changeHill();restoreWeather(saved.value("wind").toMap());
@@ -50,7 +53,8 @@ void Jump3DTrial::store()
 {
     auto saved=m_values;const auto w=m_weather.values();QVariantMap wind;
     for(const auto *key:{"preset","modified","strength","direction","variability","differences"})wind[key]=w[key];
-    saved["wind"]=wind;if(const auto *c=hill())saved["hillId"]=c->id;QSettings().setValue(settingsKey,saved);
+    saved["wind"]=wind;if(const auto *c=hill())saved["hillId"]=c->id;
+    saved["leanScale"]=2;QSettings().setValue(settingsKey,saved);
 }
 
 void Jump3DTrial::restoreWeather(const QVariantMap &saved)

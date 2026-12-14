@@ -19,7 +19,7 @@ struct FlightStyle {
     double skiSpread=.5;    // how far apart the skis are
     double parallelSkis=.65;// 0: V with the tails together, 1: H with parallel skis
     double wobble=.5;       // unsteadiness in the air
-    double forwardLean=.5;  // how flat the body lies over the skis
+    double forwardLean=.5;  // how flat the body lies over the skis: 0 upright, 1 flat; the usual jumper stays nearer to upright
     double asymmetry=0;     // -1 .. 1: pushes off and drifts to the left .. to the right
     // The position on the inrun; it changes the look only. Classic: straight arms along the trunk.
     // Compact: hands on the back. HandsHigh: arms raised behind. WideArms: elbows away from the body.

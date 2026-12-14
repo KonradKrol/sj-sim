@@ -807,7 +807,7 @@ void JumpAnimation::buildBalance()
 Pose JumpAnimation::aim(double time,const Sample &s) const
 {
     const auto &style=m_script.style;
-    const float spread=float(style.skiSpread-.5)*2,flat=float(style.forwardLean-.5)*2;
+    const float spread=float(style.skiSpread-.5)*2,flat=float(style.forwardLean*(.2+.8*style.forwardLean)-.5)*2; // the middle of the scale is .3 of the way to flat
     const float quality=float(m_quality);
     static const auto make=[](float spacing,float lean,float extension,float torso,float curve,float head,float swing,float out,float elbow) {
         Pose p;p.spacing=spacing;p.lean=lean;p.extension=extension;p.torso=torso;p.curve=curve;p.head=head;p.armSwing=swing;p.armOut=out;p.elbow=elbow;return p;
