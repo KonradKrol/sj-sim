@@ -28782,6 +28782,82 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
             <translation>Mění pouze obraz. Vítr a výsledky zůstávají stejné.</translation>
         </message>
+    <message>
+        <source>Słońce i chmury</source>
+        <translation>Slunce a mraky</translation>
+    </message>
+    <message>
+        <source>Cienie chmur suną po zeskoku.</source>
+        <translation>Stíny mraků kloužou po doskočišti.</translation>
+    </message>
+    <message>
+        <source>Ciężkie chmury</source>
+        <translation>Těžké mraky</translation>
+    </message>
+    <message>
+        <source>Niskie, ciemne chmury i mało światła.</source>
+        <translation>Nízké, tmavé mraky a málo světla.</translation>
+    </message>
+    <message>
+        <source>Morze mgieł</source>
+        <translation>Moře mlhy</translation>
+    </message>
+    <message>
+        <source>Mgła leży w dolinie. Skoczek rusza ponad nią i ląduje w środku.</source>
+        <translation>V údolí leží mlha. Skokan startuje nad ní a přistává uvnitř.</translation>
+    </message>
+    <message>
+        <source>Siarczysty mróz</source>
+        <translation>Třeskutý mráz</translation>
+    </message>
+    <message>
+        <source>W powietrzu lśnią kryształki lodu, w nocy nad reflektorami stoją słupy światła. Skocznia jest pokazana zimą.</source>
+        <translation>Ve vzduchu se třpytí ledové krystalky a v noci stojí nad reflektory sloupy světla. Můstek je zobrazen v zimě.</translation>
+    </message>
+    <message>
+        <source>Zawieja</source>
+        <translation>Sněhová vánice při zemi</translation>
+    </message>
+    <message>
+        <source>Wiatr pędzi śnieg pasmami po zeskoku. Skocznia jest pokazana zimą.</source>
+        <translation>Vítr žene po doskočišti pásy sněhu. Můstek je zobrazen v zimě.</translation>
+    </message>
+    <message>
+        <source>Burza z piorunami</source>
+        <translation>Bouřka s blesky</translation>
+    </message>
+    <message>
+        <source>Deszcz i grzmoty. Animacje są ograniczone, więc niebo rozjaśnia się powoli, bez błysków.</source>
+        <translation>Déšť a hromy. Animace jsou omezené, proto se obloha rozjasňuje pomalu, bez záblesků.</translation>
+    </message>
+    <message>
+        <source>Deszcz, grzmoty i błyskawice. Obraz chwilami mocno błyska.</source>
+        <translation>Déšť, hromy a blesky. Obraz chvílemi silně bliká.</translation>
+    </message>
+    <message>
+        <source>Ekstremalna śnieżyca</source>
+        <translation>Extrémní sněhová bouře</translation>
+    </message>
+    <message>
+        <source>Śnieg pędzi poziomo i zasłania skocznię. Skocznia jest pokazana zimą.</source>
+        <translation>Sníh letí vodorovně a zakrývá můstek. Můstek je zobrazen v zimě.</translation>
+    </message>
+    <message>
+        <source>Ekstremalna ulewa</source>
+        <translation>Extrémní liják</translation>
+    </message>
+    <message>
+        <source>Ściana deszczu i krople na obiektywie kamery.</source>
+        <translation>Stěna deště a kapky na objektivu kamery.</translation>
+    </message>
+    <message>
+        <source>Upał</source>
+        <translation>Vedro</translation>
+    </message>
+    <message>
+        <source>Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.</source>
+        <translation>Vzduch se chvěje nad vyschlou trávou. Můstek je zobrazen v létě.</translation>
+    </message>
 </context>
 <context>
     <name>Jump3DNext</name>

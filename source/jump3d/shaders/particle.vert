@@ -5,9 +5,9 @@ layout(location=6) in vec4 motion;   // velocity relative to the camera, opacity
 uniform vec4 lens;                   // width, height, shutter, pixel scale
 uniform vec4 tint[16];               // sparks of fireworks, then confetti
 uniform vec4 picture,window;         // window.z: part of the time between two pictures with the shutter open, w: that time
-out vec2 vUv;out vec4 vColour;out float vFar;
+out vec2 vUv;out vec4 vColour;out float vFar;flat out float vRag;
 void main() {
-    vec4 a=viewProjection*vec4(place.xyz,1.),b=viewProjection*vec4(place.xyz-motion.xyz*lens.z,1.);a.xy-=shift.xy*a.w;b.xy-=shift.xy*b.w;vFar=0.;
+    vec4 a=viewProjection*vec4(place.xyz,1.),b=viewProjection*vec4(place.xyz-motion.xyz*lens.z,1.);a.xy-=shift.xy*a.w;b.xy-=shift.xy*b.w;vFar=0.;vRag=0.;
     vec4 nothing=vec4(0.,0.,-2.,1.);
     if(a.w<.12||b.w<.12){gl_Position=nothing;vColour=vec4(0.);vUv=corner;return;}
     vec2 sa=a.xy/a.w*lens.xy,sb=b.xy/b.w*lens.xy;
@@ -15,6 +15,10 @@ void main() {
     if(window.z>0.&&kind!=20) { // the way across the window since the last picture, with the turn of the camera
         vec4 c=previousViewProjection*vec4(place.xyz-motion.xyz*window.w-camera.xyz+cameraBefore.xyz,1.);
         if(c.w>.12)sb-=(sa-c.xy/c.w*lens.xy)*window.z;
+    }
+    if(kind==22) { // a rag of snow dragged over the ground: long, low and torn off in the direction of the wind
+        vec4 tail=viewProjection*vec4(place.xyz-vec3(storm.y,.05,storm.z)*place.w*3.4,1.);tail.xy-=shift.xy*tail.w;if(tail.w<.12){gl_Position=nothing;vColour=vec4(0.);vUv=corner;return;}
+        sb=tail.xy/tail.w*lens.xy;
     }
     vec2 line=sa-sb;float stretch=length(line);
     vec2 u=stretch>.01?line/stretch:vec2(1.,0.),v=vec2(-u.y,u.x);
@@ -34,6 +38,8 @@ void main() {
         vec3 l=d*inversesqrt(l2);float cone=smoothstep(lightDirection[i].w,lightColour[i].w,dot(-l,lightDirection[i].xyz)),edge=1.-l2*l2/(range*range*range*range);
         light+=lightColour[i].rgb*(cone*edge*edge/(l2+25.)*(.72+1.5*pow(max(0.,dot(ray,l)),4.)));
     }
+    if(code==22){vColour=vec4(light*.86,opacity);vFar=-vFar;vRag=fract(float(gl_InstanceID)*.61803);return;}
+    if(code==21){float flare=fract(-motion.w);vColour=vec4(light*(1.5+9.*flare*flare)+vec3(.02),fade);vUv*=.8;return;} // a crystal of ice turns its face to a lamp or to the sun
     if(code==20){vColour=vec4(light*.028+vec3(.0015),opacity*fade);vUv*=.5;return;} // a crow: every quad is a wing or the body
     vec3 own=vec3(1.15);if(place.w<0.){float lump=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);own=mix(vec3(.33,.39,.49),vec3(.74,.79,.86),lump*lump);} // lumps in the shade of the others
     vColour=vec4(light*(code<0?own:tint[min(code,15)].rgb),opacity*fade);if(code>=0)vUv*=.55; // confetti has edges

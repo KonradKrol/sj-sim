@@ -173,6 +173,18 @@ void main() {
     float dust=0.;
     if(strength>.6&&nature.w<.5&&snowy>0.)dust=texture(noiseMap,stream+fine.rg*.02).r*texture(noiseMap,stream*vec2(2.3,1.7)+.37).r;
     dust=smoothstep(.22,.55,dust)*smoothstep(.6,4.5,strength)*exp(-far*.006)*snowy*(1.-nature.w);
+    float ropes=0.,bare=0.;
+    if(weather.x>0.&&snowy>0.) {
+        // Snow runs over the ground in long ropes that meander, join and tear, gust after gust.
+        vec2 to=storm.yz,aside=vec2(-to.y,to.x);float along=dot(vPosition.xz,to),beside_=dot(vPosition.xz,aside),run=hillEnds.z;
+        beside_+=(texture(noiseMap,vec2(along*.013-run*.0125,beside_*.011)).r-.5)*5.;
+        float thin=texture(noiseMap,vec2(along*.030-run*.05,beside_*.31)).r*.58+texture(noiseMap,vec2(along*.085-run*.12,beside_*.93+.3)).r*.42;
+        float lee=texture(noiseMap,vec2((along+.35)*.030-run*.05,(beside_+.12)*.31)).r;
+        float gusts=smoothstep(.36,.62,texture(noiseMap,vec2(along*.0071-run*.0125,beside_*.0093+.6)).r);
+        bare=weather.x*snowy*exp(-far*.004)*(.55+.45*gusts)*smoothstep(.66,.40,thin);
+        ropes=weather.x*smoothstep(.40,.60,thin+.06*gusts)*(.34+.66*gusts)*snowy*smoothstep(.02,.18,max(dot(view,normal),.02))*exp(-far*.0035);
+        slope=vec2(lee-thin)*ropes*3.;normal=normalize(normal+vec3(to.x*slope.x,0.,to.y*slope.x));
+    }
 
     float open=vOpen*bodyOcclusion(vPosition,normal)*(1.-.45*sunken-.35*grooveDepth)*(1.-.20*hollow*shownLumps);
     float wet=max(mats*.75,nature.w*.6*(1.-snowy));
@@ -186,10 +198,11 @@ void main() {
     Light light=floodlights(vPosition,normal,view,mix(mix(mix(.55,.34,wet),.42,pressed),.27,ice*.8),mix(vec3(.08),vec3(.15,.21,.34),snowy),true);
     vec3 fill=ambient(vPosition,normal)*open;
     vec3 colour=albedo*(light.diffuse+fill)*(1.-dust*.35)+light.specular*mix(mix(.12,.80,wet),.55,snowy)+dust*.33*(light.diffuse+fill);
+    if(bare>0.)colour=mix(colour*(1.-bare*mix(vec3(.30,.25,.19),vec3(.62,.55,.44),clamp(sunDirection.w,0.,1.))),vec3(.93,.94,.96)*(light.diffuse*.86+fill*1.15),min(.92,ropes)); // polished by the wind between the ropes
     if(wet>0.){float grazing=pow(1.-max(dot(normal,view),0.),4.);colour+=surroundings(vPosition,reflect(-view,normal))*grazing*.16*wet;}
     // Light leaking through the snow keeps shadows blue instead of black.
     colour+=vec3(.018,.032,.054)*light.diffuse*(1.-clamp(light.diffuse.g,0.,1.))*albedo*snowy;
-    colour+=min(light.glint*2.4,vec3(9.)); // a crystal flashes in some of the joined pictures only
+    colour+=min(light.glint*(2.4+3.4*weather.y)*(1.-ropes),vec3(9.)); // a crystal flashes in some of the joined pictures only
     // Against a low sun the snow glows.
     colour+=light.sun*albedo*pow(max(dot(-view,sunDirection.xyz),0.),5.)*.55*snowy;
     result=vec4(fogged(colour+glow,vPosition),far);

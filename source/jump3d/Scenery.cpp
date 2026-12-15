@@ -1,5 +1,6 @@
 #include "Scenery.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace Jump3D {
@@ -42,6 +43,56 @@ Environment Environment::at(int month,int day)
     return e;
 }
 
+const Environment::Air &Environment::air(int weather)
+{
+    static const std::array<Air,WeatherCount> all=[] {
+        std::array<Air,WeatherCount> a;const auto set=[&](int kind,float veil,float gloom,float mist,float valley,float fall,float size){a[std::size_t(kind)]={veil,gloom,mist,valley,fall,size};return &a[std::size_t(kind)];};
+        set(Dry,0,0,0,.0016f,0,1);set(LightSnow,0,0,0,.0022f,1,1);set(HeavySnow,.86f,0,.0036f,.0036f,2.5f,1.9f);
+        set(Rain,.80f,0,.0015f,.0034f,1.5f,1)->wet=true;set(Fog,.90f,0,.0080f,.0022f,.25f,1);
+        Air *x=set(Clouds,0,0,0,.0012f,0,1);x->blow=3;x->broken=1;
+        x=set(Overcast,.92f,.46f,.0002f,.0014f,0,1);x->blow=2;
+        x=set(Thunder,.95f,.74f,.0011f,.0026f,2.2f,1.1f);x->wet=true;x->blow=7;x->pour=.40f;x->thunder=1;
+        x=set(Drifting,0,0,.0014f,.0018f,.8f,.85f);x->blow=10;x->drift=1;x->broken=.45f;
+        x=set(Frost,0,0,.0003f,.0030f,1.5f,.42f);x->frost=1;
+        x=set(SeaOfFog,0,0,0,0,0,1);x->sea=1;
+        x=set(Blizzard,.97f,.06f,.0125f,.0040f,6,2.3f);x->blow=14;x->drift=1;x->pour=.12f;
+        x=set(Downpour,.96f,.52f,.0050f,.0050f,4.8f,1.35f);x->wet=true;x->blow=5;x->pour=1;
+        x=set(Heat,0,0,.0007f,.0004f,.045f,.6f);x->heat=1;
+        return a;
+    }();
+    return all[std::size_t(std::clamp(weather,0,WeatherCount-1))];
+}
+
+Environment Environment::suited() const
+{
+    Environment e=*this;
+    if(weather==Heat && season!=Summer)e=at(7,20);
+    else if((weather==Drifting || weather==Frost || weather==Blizzard) && season!=Winter && (plastic || snow<.5f))e=at(1,15);
+    e.weather=weather;return e;
+}
+
+Lightning Lightning::last(double second)
+{
+    constexpr double every=6.5;Lightning l;
+    const auto any=[](qint64 cell,int k){quint64 x=(quint64(cell)*8+quint64(k)+3)*0x9E3779B97F4A7C15ull;x^=x>>30;x*=0xBF58476D1CE4E5B9ull;x^=x>>27;x*=0x94D049BB133111EBull;x^=x>>31;return double(x>>11)/double(1ull<<53);};
+    for(qint64 cell=qint64(second/every),stop=std::max<qint64>(-1,cell-40);cell>stop;--cell) {
+        const double time=(double(cell)+.1+.8*any(cell,1))*every;if(time>second || any(cell,0)>.82)continue;
+        l.number=cell+1;l.since=second-time;l.close=float(any(cell,2));l.bearing=float((any(cell,3)<.5?0:3.14159)+(any(cell,3+4)-.5)*2.2);break;
+    }
+    return l;
+}
+
+float Lightning::glare(bool gentle) const
+{
+    if(number==0 || since>2.5)return 0;
+    const float strong=.45f+.55f*close,t=float(since);
+    if(gentle)return .16f*strong*std::min(1.f,t/.35f)*std::exp(-std::max(0.f,t-.35f)/.55f);
+    // The main stroke and at most two more through the same channel: never more than three in a second.
+    const auto stroke=[&](float at,float size,float fades){return t<at?0.f:size*std::min(1.f,(t-at)/.012f)*std::exp(-(t-at)/fades);};
+    const float second=.36f+.05f*float(number%4),third=second+.38f;
+    return strong*std::min(1.f,stroke(0,1,.085f)+stroke(second,number%3?.65f:0.f,.07f)+stroke(third,number%5>2?.45f:0.f,.16f));
+}
+
 Scenery Scenery::in(const Environment &e) const
 {
     Scenery s=*this;const auto mix=[](const QVector3D &a,const QVector3D &b,float f){return a+(b-a)*f;};
@@ -56,12 +107,24 @@ Scenery Scenery::in(const Environment &e) const
         if(e.season==Environment::Winter){s.sunColour=QVector3D(1.80f,1.60f,1.34f);s.exposure*=1.06f;}
     }
     // Clouds take the sun and the colours away and spread the light evenly.
-    constexpr float veils[]{0,0,.86f,.80f,.90f},mists[]{0,0,.0036f,.0015f,.0080f},valleys[]{.0016f,.0022f,.0036f,.0034f,.0022f};
-    const int weather=std::clamp(e.weather,0,4);const float veil=veils[weather];s.mist=mists[weather];s.veil=veil;s.usual*=(.45f+.55f*bright)*(1-.40f*veil*(s.sunShadows?1.f:.3f));s.valley=valleys[weather]*(e.season==Environment::Summer && weather<2?.35f:1.f);
+    s.air=Environment::air(e.weather);const auto &air=s.air;const float veil=air.veil;s.mist=air.mist;s.veil=veil;s.usual*=(.45f+.55f*bright)*(1-.40f*veil*(s.sunShadows?1.f:.3f));s.valley=air.valley*(e.season==Environment::Summer && veil<.01f?.35f:1.f);
     const float light=.2126f*s.horizon.x()+.7152f*s.horizon.y()+.0722f*s.horizon.z()+.10f*(s.sunColour.x()+s.sunColour.y())*.5f;const bool dark=s.floodlights>.5f;const QVector3D grey(light*(dark?.70f:.95f),light*(dark?.88f:1.f),light*(dark?1.32f:1.07f)); // clouds at night stay blue
     s.zenith=mix(s.zenith,grey*.78f,veil);s.horizon=mix(s.horizon,grey,veil*.9f);s.glow*=1-.92f*veil;s.stars*=std::max(0.f,1-1.3f*veil);s.gradient=s.gradient+(.75f-s.gradient)*veil;
     const float above=s.ambientAbove.y();s.ambientAbove=mix(s.ambientAbove,QVector3D(above*.88f,above,above*1.16f)*(1+.75f*std::min(1.f,s.sunColour.y())),veil);
     s.ambientBelow*=1+.35f*veil*std::min(1.f,s.sunColour.y());s.sunColour*=1-.93f*veil;s.clouds*=1-veil;s.haze*=1+1.4f*veil;
+    if(air.gloom>0) { // heavy clouds let little light through, at night it hardly matters
+        const float g=air.gloom*(dark?.35f:1.f);const QVector3D lead(.955f,.99f,1.03f);
+        s.zenith*=lead*(1-.72f*g);s.horizon*=lead*(1-.58f*g);s.ambientAbove*=lead*(1-.55f*g);s.ambientBelow*=1-.52f*g;s.usual*=1-.34f*g;
+    }
+    if(air.broken>0)s.clouds+=(1-s.clouds)*(dark?.65f:1.f)*air.broken;
+    if(air.frost>0) { // clean and cold
+        s.zenith*=QVector3D(.80f,.93f,1.12f);s.horizon*=QVector3D(.96f,1.f,1.05f);s.ambientAbove*=QVector3D(.90f,1.f,1.13f);s.ambientBelow*=QVector3D(.93f,1.f,1.10f);s.clouds*=.35f;s.haze*=1.5f;
+    }
+    if(air.heat>0 && !dark) { // a bleached sky over a dry meadow
+        s.sunColour*=QVector3D(1.16f,1.06f,.92f);s.zenith=mix(s.zenith,QVector3D(.34f,.43f,.55f)*light,.42f);s.horizon=mix(s.horizon,QVector3D(1.02f,.93f,.78f)*light,.50f);
+        s.ambientAbove*=QVector3D(1.08f,1.02f,.92f);s.clouds*=.30f;s.exposure*=1.07f;
+    }
+    if(air.sea>0){s.clouds*=.45f;s.haze*=.6f;}
     return s;
 }
 

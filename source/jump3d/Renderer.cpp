@@ -50,7 +50,7 @@ struct Renderer::Uniforms {
     float skierMatrix[4][16],skierLight[4],skier[4],occluder[6][4],wind[32][4],windGrid[4],marks[4],hill[4],hillEnds[4];
     float sunMatrix[16],sunDirection[4],sunColour[4],skyZenith[4],skyHorizon[4],skyGlow[4],ambientAbove[4],ambientBelow[4];
     float track[4],trackSide[4][4],nature[4],air[4],lightsAt[8][4];
-    float bounceArea[4],lens[4],skierRange[4][4],shift[4],cameraBefore[4],backwards[16];
+    float bounceArea[4],lens[4],skierRange[4][4],shift[4],cameraBefore[4],backwards[16],storm[4],weather[4],sea[4],bolt[4];
 };
 
 Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uniforms.get(),0,sizeof(Uniforms));}
@@ -232,11 +232,12 @@ Renderer::Buffer Renderer::upload(const Mesh &mesh)
 
 void Renderer::weather(int kind)
 {
-    constexpr int count[]{0,snowCount,snowCount*5/2,snowCount*3/2,snowCount/4};
-    m_snow.resize(count[std::clamp(kind,0,4)]);
+    const auto &air=Environment::air(kind);
+    m_snow.resize(int(snowCount*air.fall));m_veils.resize(air.drift>0?420:air.pour>=1?170:0);
+    for(auto &v:m_veils){v.position=QVector3D(random()*64,random(),random()*64);v.size=.35f+.75f*random();}
     for(auto &f:m_snow) {
         f.position=QVector3D(random()*46,random()*26,random()*46);
-        f.size=kind==Environment::Rain?.0022f+.0012f*random():(kind==Environment::HeavySnow?1.9f:1.f)*(.0035f+.0065f*random()*random());
+        f.size=air.size*(air.wet?.0022f+.0012f*random():.0035f+.0065f*random()*random());
     }
 }
 
@@ -681,7 +682,7 @@ void Renderer::bodyForces(GLuint program,const Scene &scene)
     // Snow that stays on the clothes: a little on the legs after the landing, a lot after a fall.
     const double landed=m_animation?f.time-m_animation->landing():-1;const bool real=landed>0 && !m_environment.plastic;
     const auto grown=[](double a,double b,double x){x=std::clamp((x-a)/(b-a),0.,1.);return float(x*x*(3-2*x));};
-    set(program,"snowed",{real && m_animation->script().landing==Landing::Fall?.56f*grown(.5,4.,landed):0.f,real?.62f*grown(0,1.6,landed):0.f,!m_environment.plastic && m_environment.weather==Environment::HeavySnow?.30f:0.f,0});
+    set(program,"snowed",{real && m_animation->script().landing==Landing::Fall?.56f*grown(.5,4.,landed):0.f,real?.62f*grown(0,1.6,landed):0.f,m_environment.plastic?0.f:m_environment.weather==Environment::Blizzard?.62f:m_environment.weather==Environment::HeavySnow?.30f:0.f,0});
     set(program,"bend",{f.bendLeft,f.bendRight,f.tailLeft,f.tailRight});
     set(program,"flutter",{float(std::min(1.,f.speed/27.)),float(f.phase==Phase::Flight?.25+.75*f.turbulence:.2),scene.view.firstPerson?1.f:0.f,scene.view.skisOnly?1.f:0.f});
     // The air as the body meets it: the wind against its own speed.
@@ -832,7 +833,19 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
         store(u.wind[i],world,world.length());gust=std::max(gust,world.length());
     }
     u.windGrid[2]=float(scene.frame.turbulence);
-    m_drift+=seconds*(.4+gust);u.hillEnds[2]=float(std::fmod(m_drift,400.));
+    {
+        // The wind of the weather blows where the one of the competition does, only harder, and in gusts.
+        const auto &air=m_scenery.air;QVector3D real;for(int i=10;i<26;++i)real+=QVector3D(u.wind[i][0],0,u.wind[i][2])/16;
+        const QVector3D wanted=(real+QVector3D(-.16f,0,.42f)).normalized();m_blowing=fresh && m_first?wanted:(m_blowing+(wanted-m_blowing)*float(1-std::exp(-seconds*.5))).normalized();
+        const double t=scene.clock;const float gusty=float(.74+.16*std::sin(t*.61+1.3*std::sin(t*.23))+.10*std::sin(t*1.9+2*std::sin(t*.47))+.07*std::sin(t*4.3));
+        m_storm=air.blow*gusty;m_thick=air.blow>10 || air.pour>=1?float(1+.42*std::sin(t*.37+1.7*std::sin(t*.19))*(.6+.4*std::sin(t*.83))):1.f;
+        u.storm[0]=m_storm;u.storm[1]=m_blowing.x();u.storm[2]=m_blowing.z();u.storm[3]=air.broken;
+        u.weather[0]=air.drift;u.weather[1]=air.frost;u.weather[2]=air.heat*(m_scenery.sunShadows && !scene.reducedMotion?1.f:0.f);u.weather[3]=air.pour;
+        u.sea[0]=float(m_geometry.yU())*.56f;u.sea[1]=1.7f;u.sea[2]=air.sea*.0155f*std::clamp(std::sqrt(std::tan(v.fieldOfView*.0087266f)/.30f),.45f,1.f);
+        const Lightning l=air.thunder>0 && scene.sky>=0?Lightning::last(scene.sky):Lightning{};u.sea[3]=air.thunder*l.glare(scene.reducedMotion);
+        const float high=.10f+.12f*l.close;u.bolt[0]=std::cos(l.bearing)*std::cos(high);u.bolt[1]=std::sin(high);u.bolt[2]=std::sin(l.bearing)*std::cos(high);u.bolt[3]=float(l.number%97);
+    }
+    m_drift+=seconds*(.4+gust+m_storm);u.hillEnds[2]=float(std::fmod(m_drift,400.));
     u.marks[3]=float(scene.toBeat);u.hillEnds[3]=float(scene.toAdvance);
     // Spheres that stand in for the body when it darkens the snow below.
     const auto &b=scene.skier.bones;const QVector3D knees=(b[Bone::ShinL].map(Skeleton::joint(Bone::ShinL))+b[Bone::ShinR].map(Skeleton::joint(Bone::ShinR)))*.5f;
@@ -857,11 +870,12 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     store(u.skyZenith,m_scenery.zenith,m_scenery.stars);store(u.skyHorizon,m_scenery.horizon,m_scenery.clouds);store(u.skyGlow,m_scenery.glow,m_scenery.gradient);
     const auto &e=m_environment;if(std::abs(e.snow-m_snowShown)>.002f)m_bounceReady=false;
     m_snowShown+=(e.snow-m_snowShown)*float(m_first?1:1-std::exp(-5*seconds));
-    const bool rain=e.weather==Environment::Rain;const float mist=m_scenery.mist;
+    const bool rain=m_scenery.air.wet;const float mist=m_scenery.mist*m_thick;
     store(u.nature,QVector3D(m_snowShown,e.plastic?1:0,float(e.season)),rain?1:0);store(u.air,QVector3D((m_scenery.floodlights>.5f?.0016f:.0009f)+mist,(m_scenery.floodlights>.5f?.0030f:.0013f)+mist*.4f,m_scenery.valley)
         *std::clamp(std::sqrt(std::tan(v.fieldOfView*.0087266f)/.30f),.40f,1.f),float(m_geometry.yU())); // a long lens is fitted with a filter against the haze
     const QVector3D flash=scene.ceremony>=0 && m_ceremony && !scene.reducedMotion?m_ceremony->flash(scene.ceremony):QVector3D();
-    store(u.ambientAbove,m_scenery.ambientAbove+flash,m_scenery.hillGlow);store(u.ambientBelow,m_scenery.ambientBelow+flash*.5f,m_scenery.haze);
+    const QVector3D glare=QVector3D(.56f,.64f,.92f)*u.sea[3]*(m_scenery.floodlights>.5f?.75f:.62f); // lightning
+    store(u.ambientAbove,m_scenery.ambientAbove+flash+glare,m_scenery.hillGlow);store(u.ambientBelow,m_scenery.ambientBelow+flash*.5f+glare*.45f,m_scenery.haze);
 }
 
 void Renderer::updateParticles(const Scene &scene,double seconds)
@@ -869,22 +883,42 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
     const float dt=float(std::clamp(seconds,0.,.05));const QVector3D eye=scene.view.eye;
     const QVector3D cameraVelocity=m_first || scene.view.cut || dt<=0?QVector3D():(eye-m_lastEye)/std::max(dt,1e-3f);m_lastEye=eye;
     const auto &u=*m_uniforms;
-    const auto windAt=[&](float x){const float p=std::clamp((x-u.windGrid[0])*u.windGrid[1],0.f,30.999f);const int i=int(p);const float f=p-i;return QVector3D(u.wind[i][0]+(u.wind[i+1][0]-u.wind[i][0])*f,u.wind[i][1]+(u.wind[i+1][1]-u.wind[i][1])*f,u.wind[i][2]+(u.wind[i+1][2]-u.wind[i][2])*f);};
+    const QVector3D storm=m_blowing*m_storm;const auto &air=m_scenery.air;
+    const auto windAt=[&](float x){const float p=std::clamp((x-u.windGrid[0])*u.windGrid[1],0.f,30.999f);const int i=int(p);const float f=p-i;return storm+QVector3D(u.wind[i][0]+(u.wind[i+1][0]-u.wind[i][0])*f,u.wind[i][1]+(u.wind[i+1][1]-u.wind[i][1])*f,u.wind[i][2]+(u.wind[i+1][2]-u.wind[i][2])*f);};
     QVector3D forward=(scene.view.target-eye).normalized();
     const QVector3D low=eye+forward*17-QVector3D(23,13,23),box(46,26,46);
-    m_dynamic.resize((m_snow.size()+sprayLimit+100)*8);
+    m_dynamic.resize((m_snow.size()+m_veils.size()+sprayLimit+100)*8);
     float *out=m_dynamic.data();
     const auto add=[&](const QVector3D &p,float size,const QVector3D &velocity,float opacity){*out++=p.x();*out++=p.y();*out++=p.z();*out++=size;*out++=velocity.x();*out++=velocity.y();*out++=velocity.z();*out++=opacity;};
-    const double t=scene.clock;int n=0;const bool rain=m_environment.weather==Environment::Rain;
+    const double t=scene.clock;int n=0;const bool rain=air.wet;
     for(auto &f:m_snow) {
         const float phase=float(n++)*1.7f;
         const QVector3D swirl(std::sin(float(t)*1.3f+phase)*.16f,std::sin(float(t)*1.9f+phase*1.3f)*.10f,std::cos(float(t)*1.1f+phase*.7f)*.16f);
-        const QVector3D velocity=rain?windAt(f.position.x())*.8f-QVector3D(0,8.2f+f.size*400,0):windAt(f.position.x())*.95f+swirl-QVector3D(0,.32f+f.size*38,0);
+        const QVector3D velocity=rain?windAt(f.position.x())*.8f-QVector3D(0,8.2f+f.size*400,0):windAt(f.position.x())*.95f+swirl*(1+.35f*m_storm)-QVector3D(0,(.32f+f.size*38)*(air.frost>0?.28f:air.heat>0?.10f:1.f),0);
         f.position+=velocity*dt;
         for(int a=0;a<3;++a){float &value=f.position[a];const float start=low[a],size=box[a];value-=std::floor((value-start)/size)*size;}
         const QVector3D q=(f.position-low)/23.f-QVector3D(1,.565f,1);
         const float edge=std::clamp(2.6f*(1-std::max(std::abs(q.x()),std::abs(q.z()))),0.f,1.f);
-        add(f.position,f.size,velocity-cameraVelocity,(rain?.30f:.55f)*edge);
+        if(air.frost>0) { // thin plates of ice: nearly always dark, for a moment as bright as a mirror
+            const float turn=std::sin(float(t)*(1.1f+.9f*std::sin(phase*3.1f))*2.2f+phase*5.3f),flare=turn>.80f?(turn-.80f)/.20f:0.f;if(flare<=0)continue;
+            add(f.position,f.size*(.6f+.5f*flare),velocity-cameraVelocity,-(21+std::min(.96f,flare*flare*edge)));continue;
+        }
+        add(f.position,f.size,velocity-cameraVelocity,(rain?.30f+.10f*air.pour:.55f)*edge);
+    }
+    if(!m_veils.isEmpty()) {
+        // Snow that the wind drags over the ground, the spray of a downpour.
+        const QVector3D corner=eye+forward*24-QVector3D(32,0,32);
+        for(auto &v:m_veils) {
+            v.position+=QVector3D(storm.x(),0,storm.z())*dt*(.55f+.35f*v.position.y())*(air.pour>=1?.35f:1.f);
+            for(int a:{0,2}){float &value=v.position[a];const float start=corner[a];value-=std::floor((value-start)/64)*64;}
+            const float x=v.position.x(),z=v.position.z(),side=std::abs(z);const bool hill=x>=0 && x<float(m_geometry.xEnd()) && side<m_hill->halfWidth(x)+.6f;
+            if(x<0 && side<3.2f)continue;
+            const float ground=hill?float(m_geometry.landingY(x)):m_hill->height(x,z);
+            const QVector3D at(x,ground+(.10f+.55f*v.position.y())*v.size*1.25f,z),to=at-eye;const float far=to.length(),ahead=QVector3D::dotProduct(to,forward);if(ahead<.6f)continue;
+            const float rim=std::clamp(2.4f*(1-std::max(std::abs(x-corner.x()-32),std::abs(z-corner.z()-32))/32),0.f,1.f),close=air.pour>=1?std::clamp((far-6.5f)/7.f,0.f,1.f):std::clamp((far-2.2f)/5.f,0.f,1.f);
+            const float pulse=.45f+.55f*std::sin(float(t)*.9f+v.position.y()*37.f+x*.06f);
+            const float thick=(air.pour>=1?.082f:.26f)*rim*close*pulse;if(thick>.004f)add(at,v.size*(air.pour>=1?1.1f:.62f),-cameraVelocity,-(22+thick));
+        }
     }
     // Snow thrown up by the skis.
     const auto &frame=scene.frame;
@@ -964,7 +998,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
             const double beat=std::sin(scene.clock*(resting?3.1:1.75));
             if(beat>.15)for(int i=often(float(34*beat));i>0;--i) {
                 const QVector3D mouth=scene.skier.head+scene.skier.gaze*.055f-scene.skier.up*.075f;
-                m_spray.append({mouth+scatter(.012f),scene.skier.gaze*(.75f+.35f*random())-scene.skier.up*.18f+scatter(.16f),0,.8f+.8f*random(),.016f+.010f*random(),6.5f,.085f,-.18f});
+                m_spray.append({mouth+scatter(.012f),scene.skier.gaze*(.75f+.35f*random())-scene.skier.up*.18f+scatter(.16f)+storm*.35f,0,(.8f+.8f*random())*(1+.8f*air.frost),.016f+.010f*random(),6.5f,.085f*(1+1.1f*air.frost),-.18f});
             }
         }
     }
@@ -972,15 +1006,21 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
         // Thousands breathe on the stands: whoever is near the camera has a small cloud in front of the mouth.
         if(m_present>0)for(int i=often(1100);i>0;--i) {
             const auto &p=m_people[std::min(m_present-1,int(random()*float(m_present)))];const QVector3D face(std::cos(p.turn),0,std::sin(p.turn)),mouth=QVector3D(p.x,p.y+1.56f*p.size,p.z)+face*.16f,to=mouth-eye;
-            if(to.lengthSquared()<46*46 && QVector3D::dotProduct(to,forward)>0)for(int k=0;k<3;++k)m_spray.append({mouth+scatter(.06f),face*(.35f+.3f*random())+scatter(.2f),0,.9f+1.0f*random(),.035f+.02f*random(),5.5f,.075f,-.10f});
+            if(to.lengthSquared()<46*46 && QVector3D::dotProduct(to,forward)>0)for(int k=0;k<3;++k)m_spray.append({mouth+scatter(.06f),face*(.35f+.3f*random())+scatter(.2f)+storm*.35f,0,.9f+1.0f*random(),.035f+.02f*random(),5.5f+2.5f*air.frost,.075f*(1-.15f*air.frost),-.10f});
         }
         // A gust shakes old snow off a spruce: a thin veil drifts away below the branches.
-        const float gust=windAt(frame.position.x()).length();
+        const float gust=std::min(6.f,windAt(frame.position.x()).length());
         if(m_snowShown>.5f && !m_chosenTrees[0].isEmpty())for(int i=often(.35f+1.6f*std::max(0.f,gust-1.2f));i>0;--i) {
             const auto &t=m_chosenTrees[0][std::min(int(m_chosenTrees[0].size())-1,int(random()*float(m_chosenTrees[0].size())))];const float at=.30f+.45f*random(),around=6.283f*random();
             const QVector3D branch(t.x+std::cos(around)*t.scale*.13f*(1-at),t.y+t.scale*at,t.z+std::sin(around)*t.scale*.13f*(1-at));
             for(int k=0;k<34;++k)m_spray.append({branch+scatter(t.scale*.09f),QVector3D(0,-.4f-1.2f*random(),0)+scatter(.9f),0,1.4f+1.6f*random(),.05f+.10f*random(),3.2f,.07f+.07f*random(),1.1f+.9f*random()});
         }
+    }
+    if(air.pour>=1 && dt>0 && m_spray.size()<sprayLimit-300)for(int i=often(2600);i>0;--i) { // drops burst on the ground
+        const float reach=3+19*std::sqrt(random()),aside=(random()-.5f)*1.5f;const QVector3D flat=QVector3D(forward.x(),0,forward.z()).normalized(),at=eye+(flat*std::cos(aside)+QVector3D(-flat.z(),0,flat.x())*std::sin(aside))*reach;
+        const float x=at.x(),z=at.z();if(x<0)continue;
+        const bool hill=x<float(m_geometry.xEnd()) && std::abs(z)<m_hill->halfWidth(x)+.6f;const float ground=hill?float(m_geometry.landingY(x)):m_hill->height(x,z);if(std::abs(ground-eye.y())>16)continue;
+        for(int k=0;k<2;++k)m_spray.append({QVector3D(x,ground+.02f,z),QVector3D((random()-.5f)*1.5f,.9f+1.1f*random(),(random()-.5f)*1.5f),0,.10f+.10f*random(),.004f+.005f*random(),1.4f,.50f,9.8f});
     }
     for(int i=0;i<m_spray.size();) {
         auto &s=m_spray[i];s.age+=dt;
@@ -995,7 +1035,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
     const double flown=m_animation && scene.ceremony<0 && scene.crowd>=15 && !scene.reducedMotion?frame.time-m_animation->landing()-.45:-1;
     if(flown>0 && flown<11) {
         const quint64 seed=m_animation->script().seed;const auto any=[&](int bird,int n){quint64 x=(seed+quint64(bird)*131+quint64(n)*7919+17)*0x9E3779B97F4A7C15ull;x^=x>>31;x*=0xBF58476D1CE4E5B9ull;x^=x>>29;return float(x>>40)/float(1<<24);};
-        const float low=float(m_geometry.xEnd()),middle=float(m_geometry.xU())*.45f,shutter=rain?.022f:.009f;
+        const float low=float(m_geometry.xEnd()),middle=float(m_geometry.xU())*.45f,shutter=rain?.022f:air.blow>10?.014f:.009f;
         for(int flock=0;flock<2;++flock) {
             // one above the forest beside the hill, one at the end of the valley
             const float side=(any(900,3)<.5f)==(flock==1)?1.f:-1.f,x0=flock?low+22+12*any(901,1):middle+20*any(900,1),z0=flock?side*(6+16*any(901,2)):side*(m_hill->halfWidth(x0)+24+8*any(900,2)),y0=m_hill->height(x0,z0)+16;
@@ -1080,7 +1120,7 @@ void Renderer::drawWorld(const Scene &scene)
     for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     // The ground is expensive, so whatever hides it comes first.
     STAGE("ground");use(m_ground);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
-    STAGE("sky");use(m_sky);bind(4,m_panorama);set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,0});glDepthMask(GL_FALSE);screen();
+    STAGE("sky");use(m_sky);bind(4,m_panorama);set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,m_scenery.air.gloom});glDepthMask(GL_FALSE);screen();
     glDepthMask(GL_TRUE);
 }
 
@@ -1093,7 +1133,7 @@ void Renderer::drawParticles(const Scene &scene,int width,int height,bool glow)
     bind(0,m_noise);bind(15,m_distances[m_turn].colour);
     if(!glow && m_trails.count>0){use(m_ribbon);set(m_ribbon,"picture",picture);set(m_ribbon,"window",{1.f/width,1.f/height,0,0});glBindVertexArray(m_trails.vao);glDrawArrays(GL_TRIANGLES,0,m_trails.count);}
     use(m_particle);const float h=height*.5f;set(m_particle,"picture",picture);set(m_particle,"window",{1.f/width,1.f/height,m_between>0?m_blurTime/m_between:0.f,m_between});
-    set(m_particle,"lens",{width*.5f,h,m_environment.weather==Environment::Rain?.022f:.009f,h/std::tan(scene.view.fieldOfView*.00872665f)});
+    set(m_particle,"lens",{width*.5f,h,m_scenery.air.wet?.022f:m_scenery.air.blow>10?.014f:.009f,h/std::tan(scene.view.fieldOfView*.00872665f)});
     if(scene.ceremony>=0 && m_ceremony){const auto tints=m_ceremony->palette();glUniform4fv(uniform(m_particle,"tint"),Ceremony::tints,reinterpret_cast<const float *>(tints.constData()));}
     glBindVertexArray(m_flakes.vao);glDrawArraysInstanced(GL_TRIANGLE_STRIP,0,4,m_flakes.instanceCount);
     glDisable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE); // a blend of two colours must not stay set: nothing is drawn into several textures then

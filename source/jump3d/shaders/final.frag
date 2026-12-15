@@ -26,6 +26,23 @@ vec3 crisp(vec2 at,vec3 c) {
     vec3 low=min(c,min(min(a,b),min(d,e))),high=max(c,max(max(a,b),max(d,e))),room=(high-low)*.12;
     return clamp(c+(c-(a+b+d+e)*.25)*settings.w*1.6,max(low-room,0.),min(high+room,.995));
 }
+// Drops on the glass of the camera: each bends the picture behind it, some run down.
+vec2 glass(vec2 at,out float shine) {
+    shine=0.;vec2 moved=vec2(0.);float wide=texel.z/texel.w;
+    for(int layer=0;layer<2;++layer) {
+        float n=layer==0?5.:11.;vec2 p=at*vec2(wide,1.)*n;vec2 cell=floor(p);
+        float seed=dot(cell,vec2(12.71,41.37))+float(layer)*7.7,h=fract(sin(seed)*43758.5453),t=time*(.10+.10*h)+h*17.,age=fract(t),turn=floor(t);
+        float own=fract(sin(seed*1.7+turn*3.13)*24634.63);if(own>(layer==0?.34:.52)*weather.w)continue;
+        vec2 place=vec2(fract(own*57.3+h),fract(own*91.7+h*3.));float size=(layer==0?.17:.15)*(.5+.5*fract(own*133.7))*smoothstep(0.,.03,age)*smoothstep(1.,.72,age);
+        float runs=layer==0&&fract(own*311.)<.6?smoothstep(.25,.95,age)*.8:0.;
+        vec2 q=p-cell-mix(vec2(.24),vec2(.76),place)+vec2(0.,.30-runs);q.y*=q.y<0.&&runs>0.?.55:.88;
+        float r=length(q)/max(size,.001);if(r>=1.)continue;
+        // Too close to be sharp: soft rims and only a hint of the world turned upside down.
+        float edge=smoothstep(1.,.45,r);
+        moved-=q/vec2(wide,1.)/n*1.35*edge;shine+=edge*(.07*q.y/size+.07*smoothstep(.5,.1,length(q/size+vec2(.25,-.30))));
+    }
+    return moved;
+}
 bool within(vec2 at) {return all(greaterThan(at,area.xy))&&all(lessThan(at,area.zw));}
 vec4 jumper(vec2 at) {
     if(!within(at))return vec4(0.);
@@ -35,6 +52,16 @@ vec4 jumper(vec2 at) {
 }
 void main() {
     vec2 at=vec2(uv.x,1.-uv.y); // rows of the image run downwards
+    float shine=0.;
+    if(weather.w>0.)at=clamp(at+glass(at,shine),vec2(.002),vec2(.998));
+    if(weather.z>0.) {
+        // Hot air rises from the ground: whatever is further away trembles.
+        ivec2 size=textureSize(distant,0);float far=abs(texelFetch(distant,clamp(ivec2((at+shift.xy*.5)*vec2(size)),ivec2(0),size-1),0).r);
+        float hot=smoothstep(14.,150.,far)*(far>700.?.35:1.)*smoothstep(.0,.35,at.y);
+        vec2 up=at*vec2(21.,34.)+vec2(0.,time*2.1);
+        at+=vec2(sin(up.x*2.1+sin(up.y*.9+time*1.3)*1.8+up.y)+.6*sin(up.x*4.7-up.y*1.9),.7*sin(up.y*1.6+sin(up.x*1.3)*2.1))*hot*weather.z*.00115;
+        at=clamp(at,vec2(.001),vec2(.999));
+    }
     vec3 centre=seen(at),colour=vec3(0.);vec4 front=jumper(at);
     bool streaks=false;
     if((settings.x>0.||focus.x>0.)&&front.a<.99) {
@@ -60,7 +87,7 @@ void main() {
     }
     colour=streaks?colour/(1.+max(colour.r,max(colour.g,colour.b))):crisp(at,centre);
     colour=unfold(colour*(1.-front.a)+front.rgb);
-    colour+=texture(bloom,at).rgb*.085;
+    colour+=texture(bloom,at).rgb*.085;colour*=1.+shine;
     colour*=settings.y*texelFetch(meter,ivec2(0),0).r;
     vec2 c=at-.5;c.x*=texel.z/texel.w;
     colour=shown(colour*(1.-settings.z*smoothstep(.25,1.05,length(c))));

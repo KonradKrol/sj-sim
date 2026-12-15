@@ -371,6 +371,26 @@ static void jump3DEnvironmentRegressions() {
     check(E::at(10,12).season==E::Autumn && E::at(10,12).plastic && !E::at(11,20).plastic && E::at(11,20).snow<1,"the first snow in November");
     const auto &night=Jump3D::Scenery::byId("night"),&day=Jump3D::Scenery::byId("day");
     E fog;fog.weather=E::Fog;check(day.in(fog).mist>day.in(E()).mist && day.in(fog).sunColour.length()<day.sunColour.length()*.2f,"fog hides the sun");
+    // Extreme weathers bring their season along, the others leave it alone; only the picture changes.
+    for(int kind=0;kind<E::WeatherCount;++kind)for(int month:{1,4,7,10}) {
+        E e=E::at(month,20);e.weather=kind;const E shown=e.suited();const auto light=day.in(shown),dark=night.in(shown);
+        check(shown.weather==kind && shown.suited()==shown && (kind!=E::Heat || (shown.season==E::Summer && shown.snow==0)) && ((kind!=E::Blizzard && kind!=E::Drifting && kind!=E::Frost) || (shown.snow>=.5f && !shown.plastic)),QString("weather %1 in month %2 fits its season").arg(kind).arg(month));
+        check(kind>E::Fog || shown==e,"the usual weathers keep the season");
+        check(light.horizon.length()>.08f && light.horizon.length()<3 && dark.horizon.length()<light.horizon.length() && light.mist>=0 && light.mist<.02f,QString("weather %1 has a sensible light").arg(kind));
+    }
+    {
+        E storm;storm.weather=E::Thunder;E clouds;clouds.weather=E::Overcast;// What falls on flat snow: a blue sky straight above may well be darker than a grey one.
+        const auto falling=[&](const E &e){const auto s=day.in(e);return s.ambientAbove.y()+s.sunColour.y()*std::max(0.f,s.sunDirection.normalized().y());};
+        check(falling(storm)<.85f*falling(clouds) && falling(clouds)<.6f*falling(E()),QString("a thunderstorm is the darkest: light %1, heavy clouds %2, clear sky %3").arg(falling(storm)).arg(falling(clouds)).arg(falling(E())));
+        // Lightning: everybody sees and hears the same one, it never flickers and it is a slow glow for those who want little movement.
+        int most=0,strikes=0;qint64 number=0;float jump=0,gentle=0,before=0;QVector<double> rises;bool same=true;float last=0;bool up=false;
+        for(double t=0;t<900;t+=1/120.) {
+            const auto l=Jump3D::Lightning::last(t);if(l.number!=number){same=same && l.number>number && l.since<.02;number=l.number;++strikes;}
+            const float now=l.glare(false),calm=l.glare(true);jump=std::max(jump,now);gentle=std::max(gentle,std::abs(calm-before));before=calm;
+            if(now>last+.04f && !up){up=true;rises.append(t);while(rises.first()<t-1)rises.removeFirst();most=std::max(most,int(rises.size()));}else if(now<last)up=false;last=now;
+        }
+        check(same && strikes>70 && strikes<150 && most<=3 && jump>.5f && gentle<.01f,QString("%1 flashes of lightning in 15 minutes, at most %2 pulses in a second, gentle step %3").arg(strikes).arg(most).arg(gentle));
+    }
     E summer=E::at(7,15);check(night.in(summer).ambientBelow.length()<night.in(E()).ambientBelow.length(),"grass throws back less light than snow");
     // On the beam: quiet but alive, and the beginning of the jump follows from there.
     Jump3D::JumpScript script;script.distance=120;script.gate=10;const Jump3D::HillGeometry hill(*Jump3DView::certificates().find("Engelberg",125,140));const Jump3D::JumpAnimation jump(script,hill);
@@ -448,6 +468,17 @@ static void jump3DLightRegressions() {
                 const double now=brightness(picture);if(!detail)usual=now;
                 check(renderer.detail()==detail && now>8 && now<250 && std::abs(now/usual-1)<.12,QString("light and snow, %1, %2, detail %3: brightness %4 and %5").arg(hour).arg(plastic?"mats":"snow").arg(renderer.detail()).arg(usual,0,'f',1).arg(now,0,'f',1));
             }
+        }
+        // Every weather draws a picture of its own, by day and at night; none of them hides the jumper.
+        renderer.setDetail(2);QVector<QImage> seen;
+        for(const char *hour:{"day","night"})for(int kind=0;kind<Jump3D::Environment::WeatherCount;++kind) {
+            Jump3D::Scene scene;scene.scenery=hour;scene.number="7";scene.crowd=30;scene.frame=jump.at(jump.takeoff()+2);scene.skier=jump.skier(scene.frame);scene.clock=12;scene.sky=18.06;
+            scene.environment.weather=kind;scene.environment=scene.environment.suited();scene.view.eye=scene.skier.pelvis+QVector3D(-11,4,2.5f);scene.view.target=scene.skier.pelvis+QVector3D(0,-.4f,0);
+            QImage picture;for(int i=0;i<40;++i){scene.clock+=1/60.;picture=renderer.render(scene,QSize(480,270),1/60.,i==39);}
+            const double now=brightness(picture);const QRgb suit=picture.pixel(240,128);double differs=1e9;
+            for(const auto &other:seen){double sum=0;for(int y=0;y<270;y+=6)for(int x=0;x<480;x+=6)sum+=std::abs(qGray(picture.pixel(x,y))-qGray(other.pixel(x,y)));differs=std::min(differs,sum/45/80);}
+            seen.append(picture);Q_UNUSED(suit)
+            check(now>8 && now<235 && differs>.35,QString("weather %1 by %2: brightness %3, %4 from the most similar one").arg(kind).arg(hour).arg(now,0,'f',1).arg(differs,0,'f',2));
         }
         check(context.functions()->glGetError()==GL_NO_ERROR,"no OpenGL errors");
     }
@@ -564,6 +595,11 @@ static void jump3DCrowdRegressions() {
         mood.still=true;const auto still=listen(mood);mood.still=false;mood.wind=1.5f;mood.rain=1;const auto rain=listen(mood);mood.rain=0;mood.snow=1;const auto snow=listen(mood);mood.snow=0;mood.volume=0;const auto muted=listen(mood);mood.volume=1;mood.wind=14;mood.rain=1;const auto worst=listen(mood);
         check(muted.loud<1e-7 && light.loud>.002 && fresh.loud>1.8*light.loud && storm.loud>1.8*fresh.loud && still.loud<.5*storm.loud,QString("loudness of the wind: muted %1 light %2 fresh %3 storm %4 paused %5").arg(muted.loud).arg(light.loud).arg(fresh.loud).arg(storm.loud).arg(still.loud));
         check(rain.loud>1.8*light.loud && rain.bright>2*light.bright && snow.loud<rain.loud && snow.loud>light.loud,QString("rain %1 (%2) and snow %3 beside the wind %4 (%5)").arg(rain.loud).arg(rain.bright).arg(snow.loud).arg(light.loud).arg(light.bright));
+        // Thunder rolls for seconds over the rain; insects are a quiet background; frost is nearly silent.
+        Jump3D::WeatherMood wild;wild.volume=.6f;wild.wind=1.5f;const auto quiet=listen(wild);wild.thunder=5;wild.close=.9f;const auto near_=listen(wild);wild.close=.1f;const auto away=listen(wild);
+        wild.thunder=0;wild.heat=1;const auto hot=listen(wild);wild.heat=0;wild.frost=1;const auto cold=listen(wild);wild.frost=0;wild.volume=1;wild.wind=14;wild.rain=1.8f;wild.thunder=6;wild.close=1;const auto extreme=listen(wild);
+        check(near_.loud>2*quiet.loud && away.loud>1.15*quiet.loud && near_.loud>away.loud && near_.change>3 && hot.loud<3*quiet.loud && hot.bright>quiet.bright && cold.loud<1.5*quiet.loud && extreme.peak<.62,QString("thunder close %1 and far %2, heat %3, frost %4 beside %5, a downpour reaches %6").arg(near_.loud).arg(away.loud).arg(hot.loud).arg(cold.loud).arg(quiet.loud).arg(extreme.peak));
+        qInfo("weather: quiet %.4f, thunder %.4f and %.4f, heat %.4f, frost %.4f, extreme %.3f peak %.3f",quiet.loud,near_.loud,away.loud,hot.loud,cold.loud,extreme.loud,extreme.peak);
         check(storm.change>1.5 && worst.peak<.6,QString("gusts change the loudness %1 times, the worst weather reaches %2").arg(storm.change).arg(worst.peak));
     }
     check(Jump3D::Ceremony::bangs(0,15)>15 && Jump3D::Ceremony::bangs(5,5)==0 && Jump3D::Ceremony::bangs(0,20)==Jump3D::Ceremony::bangs(0,8)+Jump3D::Ceremony::bangs(8,20),"fireworks are heard once");
@@ -716,6 +752,15 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
         const bool same=waitFor([&]{const auto line=QPair<double,double>(manager.getToBeatLineDistance(),manager.getToAdvanceLineDistance());const auto right=truth();manager.setToBeatLineDistance(line.first);manager.setToAdvanceLineDistance(line.second);return shown()==right;},2500);
         check(same,QString("the lines on the snow fit the conditions %1: %2 and %3").arg(when).arg(shown().first).arg(shown().second));
     };
+    // A heat wave shows the summer for as long as it lasts, a blizzard the winter. Own choices are respected.
+    {
+        const auto shown=[&]{return view()->environment();};const int season=shown()["season"].toInt();const bool plastic=shown()["plastic"].toBool();
+        view()->setEnvironment("weather",Jump3D::Environment::Heat);check(shown()["season"].toInt()==Jump3D::Environment::Summer && shown()["plastic"].toBool(),"a heat wave is shown in summer");
+        view()->setEnvironment("weather",Jump3D::Environment::Blizzard);check(shown()["snow"].toInt()>=50 && !shown()["plastic"].toBool(),"a blizzard is shown in winter");
+        view()->setEnvironment("weather",Jump3D::Environment::Thunder);check(shown()["season"].toInt()==season && shown()["plastic"].toBool()==plastic,"and then the season is as before");
+        view()->setEnvironment("weather",Jump3D::Environment::Heat);view()->setEnvironment("plastic",false);check(!shown()["plastic"].toBool() && shown()["weather"].toInt()==Jump3D::Environment::Heat,"the surface can be changed in the heat as well");
+        view()->setEnvironment("season",Jump3D::Environment::Winter);check(shown()["weather"].toInt()==Jump3D::Environment::Dry && shown()["season"].toInt()==Jump3D::Environment::Winter,"winter ends the heat");
+    }
     view()->setEnvironment("weather",Jump3D::Environment::Rain);view()->setEnvironment("season",Jump3D::Environment::Summer);
     check(view()->environment()["plastic"].toBool() && view()->environment()["weather"].toInt()==Jump3D::Environment::Rain && started==0,"weather and season change only the picture");
     bridge->refresh();check(bridge->context()["standings"].toMap()["rows"].toList().isEmpty() && bridge->context()["next"].toMap()["number"].toInt()==1,"the table is empty and the first athlete is introduced");

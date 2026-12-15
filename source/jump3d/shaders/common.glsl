@@ -37,6 +37,10 @@ layout(std140) uniform Frame {
     vec4 shift;             // how far this picture is moved, points of it in one point of the window, its number 0..63
     vec4 cameraBefore;      // place and clock of the picture before
     mat4 backwards;         // from the space in front of this camera straight into the picture before: exact where nothing moves
+    vec4 storm;             // wind that belongs to the weather: its strength, its direction along and across; depth of the shadows of single clouds
+    vec4 weather;           // snow running over the ground, crystals in the air, heat, rain on the lens: 0..1 each
+    vec4 sea;               // fog lying in the valley: height of its top, softness of it, density (0: none); w: lightning at this moment
+    vec4 bolt;              // where the lightning is, its number
 };
 uniform sampler2D noiseMap;
 uniform sampler2D bounceMap; // a: height of the ground
@@ -82,9 +86,12 @@ vec4 windAt(float x) {
     float p=clamp((x-windGrid.x)*windGrid.y,0.,30.999);int i=int(p);
     return mix(wind[i],wind[i+1],p-float(i));
 }
+// The same with the wind of a storm: for whatever only shows the weather.
+vec4 airAt(float x) {vec4 w=windAt(x);w.xz+=storm.yz*storm.x;w.w=length(w.xyz);return w;}
 // Colour of the open ground: old grass in winter, fresh in spring, deep in summer, brown in autumn.
 vec3 meadow() {
-    return nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.080,.135,.032):nature.z<2.5?vec3(.056,.096,.031):vec3(.128,.108,.040);
+    vec3 grass=nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.080,.135,.032):nature.z<2.5?vec3(.056,.096,.031):vec3(.128,.108,.040);
+    return mix(grass,vec3(.168,.146,.080),.60*weather.z); // burnt by the sun
 }
 // Whether snow lies on a place with this noise (0..1, even distribution): the share of nature.x.
 float snowLies(float place) {return smoothstep(-.035,.035,nature.x*1.15-.075-place);}
@@ -96,9 +103,10 @@ float fallLine() {return hillEnds.x+3.;}
 float matsEnd() {return hillEnds.x+14.;}
 // Clouds pass in front of the sun and their shadows travel over the hill: how much of its light gets through.
 float cloudGap(vec3 p) {
-    vec2 at=(p.xz-sunDirection.xz*(p.y/max(.2,sunDirection.y)))*.0019+time*vec2(.0105,.0047);
+    vec2 at=(p.xz-sunDirection.xz*(p.y/max(.2,sunDirection.y)))*mix(.0019,.0026,storm.w)+time*vec2(.0105,.0047)*(1.+2.*storm.w);
     float cloud=textureLod(noiseMap,at,2.).r*.68+textureLod(noiseMap,at*2.7+.31,2.).r*.32;
-    return 1.-.66*min(1.,skyHorizon.w*1.4)*smoothstep(.46,.565,cloud);
+    float gap=1.-mix(.66,.93,storm.w)*min(1.,skyHorizon.w*1.4)*smoothstep(mix(.46,.475,storm.w),mix(.565,.535,storm.w),cloud);
+    return sea.z>0.?gap*mix(.07,1.,smoothstep(-16.,3.,p.y-sea.x)):gap; // little sun comes through the fog in the valley
 }
 // How close a point is to the brightly lit snow of the hill, 0..1.
 float nearHill(vec3 p) {

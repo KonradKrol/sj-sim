@@ -16,7 +16,7 @@ void main() {
     p.x+=look.y*height;
     vec3 world=place.xyz+p*place.w;
 #ifndef DEPTH
-    vec4 blow=windAt(world.x);
+    vec4 blow=airAt(world.x);
     // The crown bends with the mean wind and swings in its gusts; branches tremble.
     float phase=time*(1.5+.5*look.w)+look.w*40.+world.x*.11;
     float bend=height*height*place.w;

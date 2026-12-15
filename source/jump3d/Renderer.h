@@ -32,6 +32,7 @@ struct Scene {
     Environment environment;
     QString number;                      // printed on the bib
     double clock=0;                      // seconds for flags and snow, also while the jumper waits
+    double sky=-1;                       // second of the thunderstorm, negative: no lightning
     int crowd=60;                        // how many spectators came, see turnout()
     std::shared_ptr<const Audience> audience; // whose flags they carry
     int favourite=-1;                    // index of the jumper's country among these flags
@@ -187,6 +188,8 @@ private:
     GLuint m_timer[4]{};bool m_timerUsed[4]{};int m_timerIndex=0;double m_gpuMilliseconds=0;
 
     struct Flake {QVector3D position;float size;};
+    QVector<Flake> m_veils;          // snow or spray carried low over the ground
+    QVector3D m_blowing{-.35f,0,.94f};float m_storm=0,m_thick=0; // direction and strength of the wind that belongs to the weather, how thick the air is now
     struct Spray {QVector3D position,velocity;float age,life,size,grow=2.6f,opacity=.55f,weight=6.2f;};
     struct Trail {QVector<QVector3D> points;float age=0,life=0,height=0;QVector3D head;double distance=0,side=0;};
     QVector<Flake> m_snow; // or drops of rain

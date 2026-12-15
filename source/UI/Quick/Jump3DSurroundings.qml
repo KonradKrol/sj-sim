@@ -19,13 +19,36 @@ ColumnLayout {
         Accessible.name: qsTr("Pora dnia")
         onActivated: function(index){part.scene.scenery=part.sceneries[index]}
     }
+    // From calm days to extremes. "kind" is the number kept in the settings.
+    readonly property var weathers: [
+        {kind:0,name:qsTr("Bez opadów")},
+        {kind:5,name:qsTr("Słońce i chmury"),says:qsTr("Cienie chmur suną po zeskoku.")},
+        {kind:6,name:qsTr("Ciężkie chmury"),says:qsTr("Niskie, ciemne chmury i mało światła.")},
+        {kind:4,name:qsTr("Mgła")},
+        {kind:10,name:qsTr("Morze mgieł"),says:qsTr("Mgła leży w dolinie. Skoczek rusza ponad nią i ląduje w środku.")},
+        {kind:1,name:qsTr("Lekki śnieg")},
+        {kind:2,name:qsTr("Gęsty śnieg")},
+        {kind:3,name:qsTr("Deszcz")},
+        {kind:9,name:qsTr("Siarczysty mróz"),says:qsTr("W powietrzu lśnią kryształki lodu, w nocy nad reflektorami stoją słupy światła. Skocznia jest pokazana zimą.")},
+        {kind:8,name:qsTr("Zawieja"),says:qsTr("Wiatr pędzi śnieg pasmami po zeskoku. Skocznia jest pokazana zimą.")},
+        {kind:7,name:qsTr("Burza z piorunami"),says:part.scene.reducedMotion ? qsTr("Deszcz i grzmoty. Animacje są ograniczone, więc niebo rozjaśnia się powoli, bez błysków.") : qsTr("Deszcz, grzmoty i błyskawice. Obraz chwilami mocno błyska.")},
+        {kind:11,name:qsTr("Ekstremalna śnieżyca"),says:qsTr("Śnieg pędzi poziomo i zasłania skocznię. Skocznia jest pokazana zimą.")},
+        {kind:12,name:qsTr("Ekstremalna ulewa"),says:qsTr("Ściana deszczu i krople na obiektywie kamery.")},
+        {kind:13,name:qsTr("Upał"),says:qsTr("Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.")}
+    ]
+    readonly property int weatherPlace: weathers.findIndex(function(w){return w.kind===part.now.weather})
     Caption { text: qsTr("Pogoda") }
     SChoice {
         objectName: "jump3DWeather"; Layout.fillWidth: true
-        model: [qsTr("Bez opadów"),qsTr("Lekki śnieg"),qsTr("Gęsty śnieg"),qsTr("Deszcz"),qsTr("Mgła")]
-        currentIndex: part.now.weather
+        model: part.weathers.map(function(w){return w.name})
+        currentIndex: part.weatherPlace
         Accessible.name: qsTr("Pogoda")
-        onActivated: function(index){part.scene.setEnvironment("weather",index)}
+        onActivated: function(index){part.scene.setEnvironment("weather",part.weathers[index].kind)}
+    }
+    Label {
+        objectName: "jump3DWeatherNote"; visible: text.length>0
+        text: part.weatherPlace>=0 && part.weathers[part.weatherPlace].says || ""
+        color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap
     }
     SCheck { objectName: "jump3DByDate"; visible: part.now.dated; text: qsTr("Pora roku i śnieg według daty konkursu"); checked: part.now.byDate; Layout.fillWidth: true; onClicked: part.scene.setEnvironment("byDate",checked) }
     Caption { text: qsTr("Pora roku") }

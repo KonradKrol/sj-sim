@@ -40,11 +40,21 @@ void main() {
         float reach=min(far,150.),lit=0.;
         for(int n=0;n<steps*2;++n) {
             vec3 p=camera.xyz+d*reach*(float(n)+jitter)/float(steps*2),u=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
-            lit+=(any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(sunShadow,vec3(u.xy,u.z-.0005)))*density(p);
+            lit+=(any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(sunShadow,vec3(u.xy,u.z-.0005)))*density(p)*(storm.w>0.?mix(1.,cloudGap(p),storm.w):1.);
         }
         float c=dot(d,sunDirection.xyz),phase=.06+.94*.19/pow(1.81-1.8*c,1.5)*.28;
-        sum+=sunColour.rgb*lit/float(steps*2)*reach*phase*(.00045+air.x*.55);
+        sum+=sunColour.rgb*lit/float(steps*2)*reach*phase*(.00045+air.x*.55)*(1.+.9*storm.w+.8*weather.y);
     }
 #endif
+    if(weather.y>0.&&sunColour.w>.2) {
+        // Ice crystals float flat in the calm cold air and mirror every lamp: pillars of light stand above the floodlights.
+        vec2 flat_=normalize(d.xz+1e-6);float rise=d.y/max(.02,length(d.xz));
+        for(int i=0;i<lampCount();++i) {
+            vec3 to=lightPosition[i].xyz-camera.xyz;float reach=length(to.xz);if(reach<6.||far<min(reach-4.,220.))continue;
+            vec2 way=to.xz/reach;if(dot(way,flat_)<.5)continue;
+            float aside=way.x*flat_.y-way.y*flat_.x,above=rise-to.y/reach,width=.0030+.34/reach;
+            sum+=lightColour[i].rgb*(exp(-aside*aside/(width*width))*exp(-abs(above)*(above>0.?5.2:15.))*smoothstep(-.10,.0,above)/(reach+26.))*.021*weather.y;
+        }
+    }
     result=vec4(sum,1.);
 }

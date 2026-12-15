@@ -52,9 +52,10 @@ void main() {
         vec3 lit=mix(skyHorizon.rgb*1.1,skyHorizon.rgb+sunColour.rgb*.16,smoothstep(-.2,1.,dot(d,sunDirection.xyz)));
         if(sunDirection.w>.5) {
             // By day they have a body: bright where the sun reaches them, grey and heavy below.
-            vec2 drift=time*vec2(.0030,.0013),sun=normalize(sunDirection.xz+1e-4)*.32;
+            vec2 drift=time*vec2(.0030,.0013)*(1.+2.2*storm.w),sun=normalize(sunDirection.xz+1e-4)*.32;
             float here=texture(noiseMap,plane*.085+drift).r*.62+texture(noiseMap,plane*.27+drift*1.7).r*.26+texture(noiseMap,plane*.83+drift*2.2).r*.12;
             float before=texture(noiseMap,(plane+sun)*.085+drift).r*.70+texture(noiseMap,(plane+sun)*.27+drift*1.7).r*.30;
+            here+=.035*storm.w;before+=.035*storm.w;
             float body=smoothstep(.43,.54,here),thick=smoothstep(.46,.64,here),bright=clamp(.5+(here-before)*5.5,0.,1.);
             float grey=dot(skyHorizon.rgb,vec3(.3,.6,.1));
             lit=mix(vec3(grey)*vec3(.60,.63,.68),vec3(grey)*1.02+sunColour.rgb*(.10+.10*smoothstep(0.,1.,dot(d,sunDirection.xyz))),clamp(bright*.75+.45*(1.-thick),0.,1.));
@@ -65,13 +66,41 @@ void main() {
         if(panoramaRange.z>.01) {
             vec2 low=plane*vec2(.11,.16)+time*vec2(.0042,.0018);float layer=texture(noiseMap,low).r*.6+texture(noiseMap,low*2.9+.4).r*.28+texture(noiseMap,low*8.3).r*.12;
             colour*=1.+panoramaRange.z*smoothstep(.02,.25,d.y)*mix(.17,-.30,smoothstep(.38,.64,layer));
+            if(panoramaRange.w>0.) {
+                // Heavy clouds hang low: dark bellies, torn edges, and they move on quickly.
+                vec2 under=plane*vec2(.21,.30)+time*vec2(.0095,.0042);float belly=texture(noiseMap,under).r*.55+texture(noiseMap,under*2.7+.21).r*.30+texture(noiseMap,under*7.1).r*.15;
+                colour*=1.+panoramaRange.w*exp(-air.x*230.)*smoothstep(.02,.34,d.y)*mix(.34,-.58,smoothstep(.40,.60,belly));
+            }
         }
+    }
+    if(sea.w>.001) {
+        // Lightning: the clouds around it light up, the channel itself is thin and broken.
+        vec3 flat_=normalize(vec3(bolt.x,0.,bolt.z)),right=vec3(-flat_.z,0.,flat_.x);float ahead=dot(d,flat_);
+        float lump=texture(noiseMap,d.xz/(abs(d.y)+.2)*.33+bolt.w*.17).r;
+        colour+=vec3(.60,.68,1.)*sea.w*(.10+1.2*exp(-dot(d-bolt.xyz,d-bolt.xyz)*5.))*(.35+1.3*lump)*(.25+.75*skyHorizon.g+.35*skyZenith.b);
+        if(ahead>.3&&d.y>0.&&d.y<.75) {
+            float high=d.y/ahead,side=dot(d,right)/ahead,at=bolt.w*.371;
+            float path=(textureLod(noiseMap,vec2(high*.55,at),0.).r-.5)*.34+(textureLod(noiseMap,vec2(high*2.3,at+.3),0.).r-.5)*.11+(textureLod(noiseMap,vec2(high*8.,at+.6),0.).r-.5)*.035;
+            float fork=path+(textureLod(noiseMap,vec2(high*1.4,at+.8),0.).r-.35)*.5*smoothstep(.42,.12,high);
+            float width=max(.0011,fwidth(side)*.8),shine=exp(-pow((side-path)/width,2.))+.45*exp(-pow((side-fork)/(width*.7),2.))*step(high,.42)*step(.10,high);
+            colour+=vec3(.82,.88,1.)*(shine*9.+.10*exp(-abs(side-path)*26.))*sea.w*smoothstep(.72,.40,high)*smoothstep(.12,.30,sea.w);
+        }
+    }
+    if(weather.y>0.&&sunDirection.w>.5) {
+        // Ice crystals in the air: a ring at 22 degrees around the sun, its two companions and a pillar.
+        float near_=dot(d,sunDirection.xyz),angle=acos(clamp(near_,-1.,1.))*57.2958,off=angle-22.;
+        vec3 ring=vec3(exp(-pow((off+.4)/.75,2.))+.30*smoothstep(0.,.8,off)*exp(-off*.16),exp(-pow((off-.15)/.85,2.))+.30*smoothstep(.2,1.,off)*exp(-off*.16),exp(-pow((off-.7)/1.0,2.))+.30*smoothstep(.5,1.4,off)*exp(-off*.16));
+        vec2 flat2=normalize(d.xz),sun2=normalize(sunDirection.xz);float aside=acos(clamp(dot(flat2,sun2),-1.,1.))*57.2958*sqrt(max(.05,1.-sunDirection.y*sunDirection.y)),level=(asin(d.y)-asin(sunDirection.y))*57.2958;
+        vec3 dogs=vec3(exp(-pow((aside-22.2)/1.3,2.)),exp(-pow((aside-22.9)/1.5,2.)),exp(-pow((aside-23.8)/2.1,2.)))*exp(-pow(level/1.7,2.));
+        float pillar=exp(-pow(aside/.9,2.))*exp(-abs(level)*.10)*step(0.,d.y);
+        colour+=sunColour.rgb*weather.y*smoothstep(-.02,.06,d.y)*(ring*.085+dogs*.55+pillar*.14);
     }
     float disc=1.;
     if(d.y<.62) {
         vec4 m=mountains(d);colour=mix(colour,m.rgb,m.a);disc=1.-m.a;
     }
     colour+=sunColour.rgb*sunDirection.w*disc*smoothstep(.99955,.99975,dot(d,sunDirection.xyz))*9.;
+    if(sea.z>0.){vec3 far_=camera.xyz+d*1500.;colour=mix(colour,seaColour(d),1.-exp(-seaBetween(far_,1500.)));}
     result=vec4(colour,900.);
     away=vec4(farness(900.),0.,0.,1.);
 }

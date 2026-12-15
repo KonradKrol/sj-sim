@@ -28781,6 +28781,82 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
             <translation>Changes the picture only. Wind and results stay the same.</translation>
         </message>
+    <message>
+        <source>Słońce i chmury</source>
+        <translation>Sun and clouds</translation>
+    </message>
+    <message>
+        <source>Cienie chmur suną po zeskoku.</source>
+        <translation>The shadows of clouds glide over the landing slope.</translation>
+    </message>
+    <message>
+        <source>Ciężkie chmury</source>
+        <translation>Heavy clouds</translation>
+    </message>
+    <message>
+        <source>Niskie, ciemne chmury i mało światła.</source>
+        <translation>Low, dark clouds and little light.</translation>
+    </message>
+    <message>
+        <source>Morze mgieł</source>
+        <translation>Sea of fog</translation>
+    </message>
+    <message>
+        <source>Mgła leży w dolinie. Skoczek rusza ponad nią i ląduje w środku.</source>
+        <translation>Fog lies in the valley. The jumper starts above it and lands inside it.</translation>
+    </message>
+    <message>
+        <source>Siarczysty mróz</source>
+        <translation>Bitter frost</translation>
+    </message>
+    <message>
+        <source>W powietrzu lśnią kryształki lodu, w nocy nad reflektorami stoją słupy światła. Skocznia jest pokazana zimą.</source>
+        <translation>Ice crystals glitter in the air, and at night pillars of light stand above the floodlights. The hill is shown in winter.</translation>
+    </message>
+    <message>
+        <source>Zawieja</source>
+        <translation>Drifting snow</translation>
+    </message>
+    <message>
+        <source>Wiatr pędzi śnieg pasmami po zeskoku. Skocznia jest pokazana zimą.</source>
+        <translation>The wind drives ribbons of snow over the landing slope. The hill is shown in winter.</translation>
+    </message>
+    <message>
+        <source>Burza z piorunami</source>
+        <translation>Thunderstorm</translation>
+    </message>
+    <message>
+        <source>Deszcz i grzmoty. Animacje są ograniczone, więc niebo rozjaśnia się powoli, bez błysków.</source>
+        <translation>Rain and thunder. Animations are reduced, so the sky lights up slowly, without flashes.</translation>
+    </message>
+    <message>
+        <source>Deszcz, grzmoty i błyskawice. Obraz chwilami mocno błyska.</source>
+        <translation>Rain, thunder and lightning. The picture flashes strongly at times.</translation>
+    </message>
+    <message>
+        <source>Ekstremalna śnieżyca</source>
+        <translation>Extreme blizzard</translation>
+    </message>
+    <message>
+        <source>Śnieg pędzi poziomo i zasłania skocznię. Skocznia jest pokazana zimą.</source>
+        <translation>Snow flies sideways and hides the hill. The hill is shown in winter.</translation>
+    </message>
+    <message>
+        <source>Ekstremalna ulewa</source>
+        <translation>Extreme downpour</translation>
+    </message>
+    <message>
+        <source>Ściana deszczu i krople na obiektywie kamery.</source>
+        <translation>A wall of rain and drops on the camera lens.</translation>
+    </message>
+    <message>
+        <source>Upał</source>
+        <translation>Heat wave</translation>
+    </message>
+    <message>
+        <source>Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.</source>
+        <translation>The air trembles over dry grass. The hill is shown in summer.</translation>
+    </message>
 </context>
 <context>
     <name>Jump3DNext</name>

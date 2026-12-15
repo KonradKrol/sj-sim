@@ -4,7 +4,7 @@ layout(location=5) in vec4 place;  // xyz, size
 layout(location=6) in vec4 look;   // hue, phase
 out vec2 vWay;out vec3 vPosition;out vec3 vNormal;out vec2 vUv;flat out float vHue;
 void shape(vec2 at,float clock,out vec3 p) {
-    vec4 blow=windAt(place.x);float strength=blow.w;
+    vec4 blow=airAt(place.x);float strength=blow.w;
     vec3 direction=normalize(blow.xyz+vec3(.0008,0.,.0006));
     float lift=1.-exp(-strength*strength*.16); // hangs in calm air
     float along=at.x*place.w,width=place.w*.62;

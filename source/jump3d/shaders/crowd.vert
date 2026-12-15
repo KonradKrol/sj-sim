@@ -54,7 +54,7 @@ float leanAt(float clock) {return mood.y*(.035*sin(clock*1.7+any(13.)*6.28)+.05*
 vec3 cloth(float clock,out vec3 n) {
     float u=position.x,v=position.y,size=(.95+.75*any(9.)*any(9.))*(1.-.7*lowered()),wide=size*.73;
     vec3 hand=handAt(),now=poleAt(clock),before=poleAt(clock-.11);float tall=1.55+.5*any(10.);
-    vec3 stream=toWorld((before-now)*tall)*5.5+windAt(place.x).xyz*.30+vec3(0.,-.75,0.)+toWorld(vec3(-.25,0.,.15));
+    vec3 stream=toWorld((before-now)*tall)*5.5+airAt(place.x).xyz*.30+vec3(0.,-.75,0.)+toWorld(vec3(-.25,0.,.15));
     vec3 direction=normalize(stream),side=normalize(cross(direction,vec3(0.,1.,0.))+vec3(1e-4));
     vec3 p=toWorld(hand+poleAt(clock-.16*u)*(tall-v*wide))+direction*u*size;
     float run=u*7.-clock*8.+any(11.)*6.28;p+=side*sin(run+v*1.6)*.075*u*size;p.y-=.05*u*u*size;

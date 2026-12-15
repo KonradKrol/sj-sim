@@ -14,16 +14,30 @@ float speckle() {return fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*shif
 vec2 disc(int i,int count,float turn) {float r=sqrt((float(i)+.5)/float(count)),a=float(i)*2.39996+turn*6.28319;return r*vec2(cos(a),sin(a));}
 #endif
 float fogAmount(float distance) {return 1.-exp(-distance*air.x-max(0.,distance-170.)*air.y);}
+// The fog in the valley has a top like a sea: from above a white surface, from below a grey ceiling.
+float seaTop(vec2 p) {return sea.x+(textureLod(noiseMap,p*.0041+time*vec2(.0021,.0009),2.).r-.5)*15.+(textureLod(noiseMap,p*.016-time*vec2(.0030,.0017),1.).r-.5)*4.5;}
+float seaBetween(vec3 position,float far) {
+    vec2 h=clamp(vec2(camera.y-seaTop(camera.xz),position.y-seaTop(position.xz))/sea.y,-40.,40.),s=-log(1.+exp(-h));float d=h.y-h.x;
+    return far*sea.z*(abs(d)<.02?1./(1.+exp(h.x)):clamp((s.y-s.x)/d,0.,1.));
+}
+vec3 seaColour(vec3 ray) {
+    float below=smoothstep(0.,26.,sea.x-camera.y),shade=1.;
+    if(ray.y<-.01&&below<1.){vec2 q=camera.xz+ray.xz*((sea.x-camera.y)/ray.y);q=clamp(q,-2500.,2500.);shade=.62+.50*textureLod(noiseMap,q*.0041+time*vec2(.0021,.0009),1.).r+.26*textureLod(noiseMap,q*.016-time*vec2(.0030,.0017),1.).r;}
+    vec3 lit=ambientAbove.rgb*1.5+sunColour.rgb*(.16+.40*max(0.,sunDirection.y)+.30*pow(max(0.,dot(ray,sunDirection.xyz)),6.));
+    lit+=ambientAbove.w*vec3(.055,.062,.078);
+    return lit*mix(mix(shade,1.,below),.62,below);
+}
 // Cold mist lies in the valley: thin at the table, thicker with every metre down to the outrun.
 float fogTo(vec3 position) {
     float far=distance(camera.xyz,position),a=max(camera.y-air.w,0.),b=max(position.y-air.w,0.),m=(a+b)*.5;
     vec3 thin=1./(1.+vec3(a,m,b)*vec3(a,m,b)*.0075); // at both ends and in the middle of the way
-    return 1.-exp(-far*(air.x+air.z*dot(thin,vec3(.17,.66,.17)))-max(0.,far-170.)*air.y);
+    return 1.-exp(-far*(air.x+air.z*dot(thin,vec3(.17,.66,.17)))-max(0.,far-170.)*air.y-(sea.z>0.?seaBetween(position,far):0.));
 }
 vec3 fogged(vec3 colour,vec3 position) {
     vec3 ray=position-camera.xyz;float distance=length(ray);
-    float amount=fogTo(position);
-    return mix(colour,skyColour(normalize(vec3(ray.x,abs(ray.y)*.35+distance*.02,ray.z)))*mix(.92,1.15,sunColour.w),amount);
+    float amount=fogTo(position);vec3 haze=skyColour(normalize(vec3(ray.x,abs(ray.y)*.35+distance*.02,ray.z)))*mix(.92,1.15,sunColour.w);
+    if(sea.z>0.)haze=mix(haze,seaColour(ray/max(distance,.01)),clamp((1.-exp(-seaBetween(position,distance)))/max(amount,.001),0.,1.));
+    return mix(colour,haze,amount);
 }
 float hardwareTap(sampler2DArrayShadow map,vec3 uv,float layer,vec2 offset) {return texture(map,vec4(uv.xy+offset,layer,uv.z));}
 float staticShadow(int i,vec3 position,vec3 normal) {
