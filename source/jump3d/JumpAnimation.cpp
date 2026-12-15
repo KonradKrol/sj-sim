@@ -380,21 +380,31 @@ void JumpAnimation::chooseCheer()
 {
     // Five simple gestures for a good jump; most are made while the skis run out, the others after the stop.
     const auto any=[&](int k){return unit(m_script.seed,quint64(860+k));};
+    auto &g=m_letGo;g.right=any(14)<.7;
+    const auto lengthOf=[&](int kind){static const double lengths[AngerCount]{1.05,1.25,1.0,1.9,1.7,1.3};return lengths[kind]+.35*any(15);};
     if(resigned()) {
-        // No celebration: many wave it off with one hand or shake the head, the others only let the arms hang.
-        auto &g=m_letGo;const double kind=any(13);if(kind>.72)return;
-        g.wave=kind<.42;g.right=any(14)<.7;g.length=g.wave?1.05:1.25+.35*any(15);const double start=m_landing+m_touch.gather+.35+.75*any(16);
+        // No celebration: many wave it off with one hand, others shake the head, slap a thigh, put the hands
+        // on the hips, look back up the hill or drop the arms; some only let the arms hang.
+        const double kind=any(13);if(kind>.82)return;
+        g.kind=kind<.30?Wave:kind<.45?ShakeHead:kind<.56?SlapThigh:kind<.65?HandsOnHips:kind<.74?LookBack:ArmsDrop;g.length=lengthOf(g.kind);
+        const double start=m_landing+m_touch.gather+.35+.75*any(16);
         g.from=start+g.length<m_stop-2.1?start:m_stop+.4+.4*any(16);return;
+    }
+    // A poor contest jump that was not given up: about half of the jumpers show a quiet sign of anger after the stop.
+    const bool poor=!m_script.practice && m_script.landing!=Landing::Fall && m_script.landing!=Landing::Support && (m_quality<.5 || m_script.distance<m_script.k*.9);
+    if(poor) {
+        if(any(17)<.5){const double kind=any(13);g.kind=kind<.3?ShakeHead:kind<.55?SlapThigh:kind<.78?HandsOnHips:LookBack;g.length=lengthOf(g.kind);g.from=m_stop+.5+.5*any(16);}
+        return;
     }
     if(m_script.practice || m_script.landing==Landing::Fall || m_script.landing==Landing::Support || m_quality<=.72 || m_script.distance<m_script.k*1.02)return;
     auto &c=m_cheer;c.kind=Cheer(std::min(int(any(0)*CheerCount),CheerCount-1));c.right=any(1)<.72;
-    const double length=(c.kind==FistPump?1.15:c.kind==FistsInFront?1.3:c.kind==HandsOnHelmet?2.1:1.6)+.5*any(2),start=m_landing+m_touch.gather+.85+.7*any(3);
+    const double length=(c.kind==FistPump?1.15:c.kind==FistsInFront?1.3:c.kind==HandsOnHelmet?2.1:c.kind==Clap?2.0:c.kind==Wings?2.2:c.kind==Salute?1.7:1.6)+.5*any(2),start=m_landing+m_touch.gather+.85+.7*any(3);
     c.from=any(4)<.65 && start+length<m_stop-2.1?start:m_stop+.55+.3*any(3);c.to=c.from+length;
 }
 
 void JumpAnimation::celebrate(Pose &p,double time) const
 {
-    const double t=time-m_cheer.from,length=m_cheer.to-m_cheer.from;const float own=float(unit(m_script.seed,866)),much=float(between(t,0,m_cheer.kind==BothArmsUp || m_cheer.kind==OneArmUp || m_cheer.kind==HandsOnHelmet?.44:.30)*(1-between(t,length-.46,length)));
+    const double t=time-m_cheer.from,length=m_cheer.to-m_cheer.from;const float own=float(unit(m_script.seed,866)),much=float(between(t,0,m_cheer.kind==BothArmsUp || m_cheer.kind==OneArmUp || m_cheer.kind==HandsOnHelmet || m_cheer.kind==Wings || m_cheer.kind==Clap?.44:.30)*(1-between(t,length-.46,length)));
     // One arm on its own: swing, out and elbow of the active one and of the other.
     const auto arms=[&](float swing,float out,float elbow,float swing2,float out2,float elbow2){
         const float right=m_cheer.right?swing:swing2,left=m_cheer.right?swing2:swing;
@@ -413,6 +423,26 @@ void JumpAnimation::celebrate(Pose &p,double time) const
         arms(52-30*pull,18+8*pull,112,50-28*pull,20+8*pull,108);p.torso-=(5+9*pull)*much;p.curve+=5*pull*much;p.extension-=.04f*pull*much;p.head-=(4-14*float(between(t,.6,.9)))*much;break;
     }
     case OneArmUp:arms(166,9+6*own,8,8,18,20);p.torso+=3*much;p.head+=8*much;p.bend+=(m_cheer.right?-5.f:5.f)*much;break;
+    case Salute: { // the hand goes to the edge of the helmet, a short nod to the stands
+        const float nod=float(between(t,.45,.62)*(1-between(t,.75,.95)));
+        arms(72,60,142,4,16,18);p.elbowTurn-=48*much;p.head-=(2+6*nod)*much;p.torso-=3*nod*much;p.look+=(m_cheer.right?6.f:-6.f)*much;break;
+    }
+    case Wings: { // the arms out like wings, the body sways like a plane in a turn
+        const float sway=float(std::sin((t-.3)*2.6)*between(t,.3,.7));
+        arms(12,84,6,12,84,6);p.bodyRoll+=7*sway*much;p.bend-=4*sway*much;p.head+=6*much;p.torso+=2*much;break;
+    }
+    case PointAtFans: { // a straight arm points at the stands, the shoulders turn with it
+        const float side=m_cheer.right?1.f:-1.f,jab=float(between(t,.25,.42)*(1-between(t,.55,.75)));
+        arms(112+6*jab,28,4,10,18,22);p.twist+=10*side*much;p.look+=8*side*much;p.head+=5*much;break;
+    }
+    case Clap: { // the hands meet over the head a few times
+        const float clap=float(.5+.5*std::cos(std::max(0.,t-.45)*pi*2*2.4));
+        arms(150,6+16*clap,40,150,6+16*clap,40);p.head+=9*much;p.torso+=3*much;break;
+    }
+    case Roar: { // the fists at the shoulders, bent forward, a short shout
+        const float shout=float(between(t,.25,.40)*(1-between(t,.95,1.25))),shake=float(std::sin(t*pi*2*5.5))*shout;
+        arms(34+3*shake,50,118,34-3*shake,50,118);p.torso-=(4+7*shout)*much;p.head+=(4+8*shout)*much;p.extension-=.03f*shout*much;break;
+    }
     default:arms(128,46,132,126,48,134);p.torso+=2*much;p.head+=(4-14*float(between(t,.7,1.1)))*much;break; // cannot believe it
     }
 }
@@ -420,9 +450,33 @@ void JumpAnimation::celebrate(Pose &p,double time) const
 void JumpAnimation::letGo(Pose &p,double time) const
 {
     const double t=time-m_letGo.from,length=m_letGo.length;const float much=float(between(t,0,.26)*(1-between(t,length-.36,length)));
-    if(!m_letGo.wave){p.look+=float(13*std::sin(t*pi*2/.62))*much;p.head-=4*much;return;}
+    const float side=m_letGo.right?1.f:-1.f;
+    // One arm on its own, as in a celebration: swing, out and elbow of the active one.
+    const auto arm=[&](float swing,float out,float elbow,float weight){
+        const float w=much*weight,now=p.armSwing+side*p.armSplit,s=(swing-now)*w*.5f;p.armSwing+=s;p.armSplit+=side*s;
+        (m_letGo.right?p.armRight:p.armLeft)+=(out-(m_letGo.right?p.armRight:p.armLeft))*w;(m_letGo.right?p.elbowRight:p.elbowLeft)+=(elbow-(m_letGo.right?p.elbowRight:p.elbowLeft))*w;
+    };
+    switch(m_letGo.kind) {
+    case ShakeHead:p.look+=float(13*std::sin(t*pi*2/.62))*much;p.head-=4*much;return;
+    case SlapThigh: { // the hand comes up and falls on the thigh
+        const float up=float(between(t,.10,.34)*(1-between(t,.38,.48)));
+        arm(-4+46*up,16-4*up,18+52*up,1);p.torso-=(2+4*float(between(t,.38,.50)))*much;p.head-=5*much;return;
+    }
+    case HandsOnHips: // both hands on the hips, the elbows out, the head a little down
+        p.armSwing+=(-5-p.armSwing)*much;p.armSplit*=1-much;p.armOut*=1-much;p.armLeft+=(50-p.armLeft)*much;p.armRight+=(50-p.armRight)*much;
+        p.elbow*=1-much;p.elbowLeft+=(110-p.elbowLeft)*much;p.elbowRight+=(110-p.elbowRight)*much;p.elbowTurn+=(90-p.elbowTurn)*much;p.head-=7*much;p.torso+=2*much;return;
+    case LookBack: { // turns round to the landing hill, as if the jump could still be found there
+        const float back=float(between(t,.15,.60)*(1-between(t,length-.70,length-.25)));
+        p.twist+=16*side*back*much;p.look+=48*side*back*much;p.head+=(6*back-5*(1-back))*much;return;
+    }
+    case ArmsDrop: { // the arms come up a little and fall down hard
+        const float lift=float(between(t,.05,.30)*(1-between(t,.42,.56)));
+        p.armSwing+=(28*lift-p.armSwing*.5f)*much;p.armLeft+=26*lift*much;p.armRight+=26*lift*much;p.torso-=5*float(between(t,.45,.7))*much;p.head-=6*much;return;
+    }
+    default:break;
+    }
     // One hand comes up loosely and throws the whole jump away.
-    const float flick=float(between(t,.32,.50)),side=m_letGo.right?1.f:-1.f,now=p.armSwing+side*p.armSplit,swing=(50-72*flick-now)*much*.5f;
+    const float flick=float(between(t,.32,.50)),now=p.armSwing+side*p.armSplit,swing=(50-72*flick-now)*much*.5f;
     p.armSwing+=swing;p.armSplit+=side*swing;(m_letGo.right?p.armRight:p.armLeft)+=(10+8*flick)*much;(m_letGo.right?p.elbowRight:p.elbowLeft)+=(56-44*flick)*much;
     p.twist+=side*(3-6*flick)*much;p.head-=5*flick*much;
 }

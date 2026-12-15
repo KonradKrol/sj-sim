@@ -111,11 +111,14 @@ public:
     enum Casual {NoCasual=-1,Upstanding,SkiingHome,Stroll,Sprawled,Stretched,Sinking,Drooping,Crumpled,CasualCount};
     Casual casual() const {return m_touch.casual;}
     enum Support {NoSupport=-1,HandBehind,BothBehind,HandBeside,HandInFront,BothInFront,TwoTouches,SeatAndHand,SupportCount};
-    enum Cheer {NoCheer=-1,FistPump,BothArmsUp,FistsInFront,OneArmUp,HandsOnHelmet,CheerCount};
+    enum Cheer {NoCheer=-1,FistPump,BothArmsUp,FistsInFront,OneArmUp,HandsOnHelmet,Salute,Wings,PointAtFans,Clap,Roar,CheerCount};
+    // After a jump that went wrong: quiet signs of anger, never a celebration.
+    enum Anger {Wave,ShakeHead,SlapThigh,HandsOnHips,LookBack,ArmsDrop,AngerCount};
     Support support() const {return m_support.kind;}
     Cheer cheer() const {return m_cheer.kind;}
     bool resigned() const {return m_script.resigned && m_ease>0;} // lands as if it did not matter any more
-    int gaveUpWith() const {return m_letGo.from<0?0:m_letGo.wave?1:2;} // nothing, a wave of the hand, a shake of the head
+    int gaveUpWith() const {return m_letGo.from<0?0:m_letGo.kind==Wave?1:2;} // nothing, a wave of the hand, another sign of anger
+    int anger() const {return m_letGo.from<0?-1:m_letGo.kind;}
     double cheerFrom() const {return m_cheer.from;}
     const QVector<Struggle::Stamp> &stamps() const {return m_struggle.stamps();} // skis put down again, seconds after the landing
     struct Touched {double from,to;bool right;};
@@ -186,7 +189,7 @@ private:
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
     double m_ease=0; // of a landing in a training: 1 for a short jump, little near the hill size; of one that was given up
-    struct LetGo {double from=-1,length=0;bool wave=false,right=true;}; // what a jumper does who has given up: waves it off or shakes the head
+    struct LetGo {double from=-1,length=0;int kind=Wave;bool right=true;}; // what a jumper does who has given up or is angry about the jump
     LetGo m_letGo;
     double m_airLoss=0,m_snowLoss=0; // 0..1.1: how much of the lost style is seen in the air and at the landing
     Flaws m_flaws;
