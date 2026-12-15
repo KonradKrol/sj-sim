@@ -198,6 +198,22 @@ int main()
                 check(practice.values[2]==usual.values[2] && practice.values[3]==usual.values[3],"practice keeps supports and falls");
             }
         }
+        {
+            // Far below the own level some athletes let the landing go, at worst every second one. A low gate is no failure.
+            double before=0;
+            for(double lost=0;lost<70;lost+=1) {const double share=LandingModel::givingUp(110-lost,110,120);check(share>=before && share<=.5 && (lost>7 || share==0) && (lost<24 || share==.5),"the further below the own level, the more give up");before=share;}
+            check(LandingModel::givingUp(121,180,120)==0 && LandingModel::givingUp(70,70,120)==0 && LandingModel::givingUp(70,60,120)==0,"a long jump and a usual short one are never let go");
+            struct Gust:ConstantWeather {double strength=0;Wind wind(double,double seconds) const override {return {std::abs(seconds-1000)<30?strength:0,0};}} gust;
+            const auto jumps=[&](int gate,double strength,EventKind event,double &length){
+                auto jump=request;jump.event=event;jump.startSeconds=1000;jump.scoring.juryGate=gate;gust.strength=strength;int gone=0;length=0;constexpr int count=3000;
+                for(int seed=0;seed<count;++seed){SeededRandom random(seed);const auto result=engine.simulate(jump,random,gust,measurement);gone+=result.gaveUp;length+=result.flight.distance/count;check(!result.gaveUp || result.landing==LandingKind::TwoFeet,"who gives up lands on both feet");}
+                return double(gone)/count;
+            };
+            double usual=0,low=0,hit=0,training=0;const int gate=request.scoring.juryGate;
+            const double calmShare=jumps(gate,0,EventKind::Competition,usual),lowShare=jumps(1,0,EventKind::Competition,low),hitShare=jumps(gate,-5,EventKind::Competition,hit),trainingShare=jumps(gate,-5,EventKind::Training,training);
+            std::cout<<"given up: usual "<<calmShare<<" at "<<usual<<" m, low gate "<<lowShare<<" at "<<low<<" m, gust from behind "<<hitShare<<" at "<<hit<<" m"<<std::endl;
+            check(calmShare<.05 && low<usual-8 && lowShare<.05 && hitShare>.15 && hitShare<=.5 && trainingShare==0,"a gust makes athletes give up, a low gate does not");
+        }
 
         auto scoring=ScoringRules();std::array<double,5> marks{{18,19,19.5,17.5,18.5}};
         hill.headwindPoints=9.26;auto scored=scoreJump(120,marks,.39,hill,scoring);

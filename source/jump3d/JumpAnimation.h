@@ -44,6 +44,7 @@ struct JumpScript {
     double deduction=.3;
     Landing landing=Landing::Telemark;
     bool practice=false; // a training or a trial round: nobody needs the marks and the landing costs no effort
+    bool resigned=false; // the jump failed and the jumper does not fight for the landing any more
     int gate=1;
     WindFunction wind;   // continuous field of the simulation engine
     double startSeconds=0,secondsPerK=4;
@@ -104,10 +105,17 @@ public:
     // How both feet come to the snow. Nobody is judged by it, so everybody does it in an own way.
     enum Manner {Crouch,WideLegs,Upright,HalfStep,Seated,Forward,MannerCount};
     Manner manner() const {return m_touch.manner;}
+    // How somebody lands who does not care. The first four stand up early and are done at once, the
+    // others stretch the flight until they are low over the snow and take their time after it.
+    // Sprawled and Crumpled are the ugly ones.
+    enum Casual {NoCasual=-1,Upstanding,SkiingHome,Stroll,Sprawled,Stretched,Sinking,Drooping,Crumpled,CasualCount};
+    Casual casual() const {return m_touch.casual;}
     enum Support {NoSupport=-1,HandBehind,BothBehind,HandBeside,HandInFront,BothInFront,TwoTouches,SeatAndHand,SupportCount};
     enum Cheer {NoCheer=-1,FistPump,BothArmsUp,FistsInFront,OneArmUp,HandsOnHelmet,CheerCount};
     Support support() const {return m_support.kind;}
     Cheer cheer() const {return m_cheer.kind;}
+    bool resigned() const {return m_script.resigned && m_ease>0;} // lands as if it did not matter any more
+    int gaveUpWith() const {return m_letGo.from<0?0:m_letGo.wave?1:2;} // nothing, a wave of the hand, a shake of the head
     double cheerFrom() const {return m_cheer.from;}
     const QVector<Struggle::Stamp> &stamps() const {return m_struggle.stamps();} // skis put down again, seconds after the landing
     struct Touched {double from,to;bool right;};
@@ -143,7 +151,7 @@ private:
         float armsOut=0,armsSwing=0,elbow=0,side=0,split2=0; // where the arms are and how much the left one differs
         float tiltLeft=3,tiltRight=3;        // the tails touch the snow before the tips
         double slapLeft=.06,slapRight=.06,late=.03;bool rightFirst=false; // how fast the skis fall flat, how much later the other foot comes
-        Manner manner=Crouch;float turn=0,dip=0,wave=0,hand=0; // of both feet together: shoulders and hips to a side, a second dip of the knees, the weight goes from foot to foot, one arm does more than the other
+        Casual casual=NoCasual;Manner manner=Crouch;float turn=0,dip=0,wave=0,hand=0; // of both feet together: shoulders and hips to a side, a second dip of the knees, the weight goes from foot to foot, one arm does more than the other
         int arms=0;                          // 0: straight out to the sides, 1: forwards and then apart, 2: kept low until the snow
     };
     void chooseLanding();
@@ -160,6 +168,7 @@ private:
     void placeHands();
     void chooseCheer();
     void celebrate(Pose &pose,double time) const;
+    void letGo(Pose &pose,double time) const;
     Sample sample(double time) const;
     double load(double time) const;
     // Where the jumper wants to be, and the body on the way there: every joint is driven by a
@@ -176,7 +185,9 @@ private:
     double m_impact=0; // speed against the snow at the landing, m/s
     double m_departure=0,m_takeoff=0,m_landing=0,m_stop=0,m_takeoffSpeed=0,m_maximumHeight=0,m_residual=0;
     double m_quality=.7,m_loft=0,m_middleHeight=0,m_tableWind=0,m_disorder=0,m_tablePitch=0,m_life=1; float m_size=1; // life: how much skis and body move in this flight, 1 usually // loft -1..1: pressed low flight .. high floating one
-    double m_ease=0; // of a landing in a training: 1 for a short jump, little near the hill size
+    double m_ease=0; // of a landing in a training: 1 for a short jump, little near the hill size; of one that was given up
+    struct LetGo {double from=-1,length=0;bool wave=false,right=true;}; // what a jumper does who has given up: waves it off or shakes the head
+    LetGo m_letGo;
     double m_airLoss=0,m_snowLoss=0; // 0..1.1: how much of the lost style is seen in the air and at the landing
     Flaws m_flaws;
     Touch m_touch;

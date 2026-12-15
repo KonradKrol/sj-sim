@@ -59,6 +59,12 @@ LandingProbabilities LandingModel::inPractice(LandingProbabilities p)
     return p;
 }
 
+double LandingModel::givingUp(double distance,double usual,double k)
+{
+    const auto rising=[](double x){x=std::clamp(x,0.0,1.0);return x*x*(3-2*x);};
+    return mostGiveUp*rising(((usual-distance)/k-.065)/.125)*rising((1-distance/k)/.06);
+}
+
 LandingKind LandingModel::sample(double distance,double realHs,double crosswind,RandomSource &rng) const
 {
     return sample(probabilities(distance,realHs,crosswind),rng);

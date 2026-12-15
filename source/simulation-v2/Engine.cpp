@@ -103,12 +103,35 @@ JumpResult Engine::simulate(const JumpRequest &input,RandomSource &rng,const Wea
     if(input.event==EventKind::Training || input.event==EventKind::Trial)result.landingProbabilities=LandingModel::inPractice(result.landingProbabilities);
     result.landing=LandingModel::sample(result.landingProbabilities,rng);
     if(input.manipulation.landing)result.landing=*input.manipulation.landing;
+    else if(result.landing==LandingKind::Telemark && input.event!=EventKind::Training && input.event!=EventKind::Trial && result.flight.distance<input.hill.k) {
+        // A stream of its own: everybody who fights gets the same marks as ever.
+        const double nerve=SeededRandom(responseSeed^0x5E516E0FF1CEull).unit();
+        if(nerve<LandingModel::mostGiveUp && nerve<LandingModel::givingUp(result.flight.distance,usualDistance(input,weather),input.hill.k)) {result.landing=LandingKind::TwoFeet;result.gaveUp=true;}
+    }
     result.judges=landingModel.judges(input.athlete.landing,result.landing,result.flight.distance,input.hill.k,input.hill.realHs,rng,input.hill.hs);
     for(std::size_t i=0;i<result.judges.size();++i)if(input.manipulation.judges[i])result.judges[i]=*input.manipulation.judges[i];
     const double measuredWind=measurement.measure(weather,result.flight,input.startSeconds);
     if(!std::isfinite(measuredWind) || std::abs(measuredWind)>100)throw std::invalid_argument("Invalid measured wind");
     result.score=scoreJump(result.measuredDistance,result.judges,std::clamp(input.manipulation.measuredWind.apply(measuredWind),-100.0,100.0),input.hill,input.scoring);
     return result;
+}
+
+double Engine::usualDistance(const JumpRequest &input,const WeatherField &weather) const
+{
+    struct Average:WeatherField {
+        const WeatherField &real;Wind mean;
+        explicit Average(const WeatherField &field):real(field) {}
+        Wind wind(double,double) const override {return mean;}
+        double precipitation(double seconds) const override {return real.precipitation(seconds);}
+        PrecipitationKind precipitationKind() const override {return real.precipitationKind();}
+    } average(weather);
+    constexpr double times[]{-300,-200,-100,100,200},places[]{.1,.35,.6,.85};
+    for(double time:times)for(double place:places) {
+        const auto wind=weather.wind(place*input.hill.k,std::max(0.0,input.startSeconds+time));
+        average.mean.head+=wind.head/20;average.mean.cross+=wind.cross/20;
+    }
+    auto usual=input;usual.manipulation={};
+    return previewDistance(usual,average);
 }
 
 double Engine::previewDistance(const JumpRequest &input,const WeatherField &weather) const

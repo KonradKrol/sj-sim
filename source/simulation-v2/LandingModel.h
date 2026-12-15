@@ -38,6 +38,11 @@ public:
     // Supports and falls stay as likely as in a contest.
     static constexpr double practiceTwoFeet=.70;
     static LandingProbabilities inPractice(LandingProbabilities);
+    // A contest jump far shorter than what the same athlete usually reaches from the same gate:
+    // some let it go and land on both feet, at worst every second one. A short jump from a low
+    // gate is no failure, and a long one is never let go.
+    static constexpr double mostGiveUp=.50;
+    static double givingUp(double distance,double usual,double k); // share of them, 0..mostGiveUp
     LandingKind sample(double distance, double realHs, double crosswind, RandomSource &) const;
     static LandingKind sample(const LandingProbabilities &, RandomSource &);
     // Mark of a faultless athlete for this length and kind of landing, without any randomness.

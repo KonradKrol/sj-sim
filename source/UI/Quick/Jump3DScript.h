@@ -59,6 +59,7 @@ inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shar
     const auto data=jump.getSimulationV2Data();
     script.startSeconds=std::max(0.,data.value("startSeconds").toDouble());script.secondsPerK=model.flight.secondsPerK;
     script.seed=data.contains("seed")?quint64(qHash(data.value("seed").toString()))+1:quint64(jump.getDistance()*10)*7919+quint64(jump.getGate());
+    script.resigned=data.value("gaveUp").toBool();
     script.wind=wind(jump,std::move(field),k);
     return script;
 }
