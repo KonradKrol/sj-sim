@@ -41,7 +41,7 @@ bool HillCertificate::fromJson(const QJsonObject &json,HillCertificate &result,Q
     c.e1=read("e1",10,250);c.es=read("es",0,80,false);c.e2=read("e2",5,250,false,c.e1-c.es);
     c.t=read("t",1,15);c.gamma=read("gamma",15,45);c.alpha=read("alpha",4,15);c.r1=read("r1",10,250);
     c.h=read("h",2,200);c.n=read("n",5,300);c.s=read("s",0,8);
-    c.l1=read("l1",0,160,false);c.l2=read("l2",0,80,false);
+    c.l1=read("l1",0,160,false);c.l2=read("l2",0,100,false);
     c.beta=read("beta",10,45);c.beta0=read("beta0",0,15,false,c.beta/6);
     c.betaP=read("betaP",10,45,false,c.beta);c.betaL=read("betaL",5,45,false,c.beta);
     c.rL=read("rL",0,1000,false);c.r2=read("r2",10,400);c.r2L=read("r2L",10,1000,false,c.r2);
@@ -85,7 +85,13 @@ const HillCertificate *CertificateLibrary::find(const QString &hillName,double k
         // The same place can own several hills; the size decides which one it is.
         if(!name.isEmpty() && wanted.startsWith(name) && std::abs(c.k-k)<=.04*c.k && std::abs(c.hs-hs)<=.055*c.hs && (!best || std::abs(c.hs-hs)<std::abs(best->hs-hs)))best=&c;
     }
-    return best;
+    if(best || hs<=0)return best;
+    // A hill whose construction point was entered differently is still the same one when its name
+    // and its size belong to a single certificate only.
+    int count=0;
+    for(const auto &c:m_certificates)for(const auto &match:c.matches)
+        if(const QString name=folded(match);!name.isEmpty() && wanted.startsWith(name) && std::abs(c.hs-hs)<=.012*c.hs){if(&c!=best){best=&c;++count;}break;}
+    return count==1?best:nullptr;
 }
 
 }

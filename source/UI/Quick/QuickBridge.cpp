@@ -1656,6 +1656,7 @@ void QuickBridge::openJump3D(QObject *object)
         const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
         auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel());
         const auto series=window->getManager()->getCompetitionInfo()->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
+        if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
         view->play(script,*c,QString::number(number),toBeat,toAdvance,
             window->property("simulationWindPreview").toList(),forecast.isValid()?forecast.toDouble():shown?shown->text().section(' ',0,0).toDouble():0);
     });
@@ -1672,7 +1673,7 @@ bool QuickBridge::awaitJump3D()
     const auto next=window->jump3DNext();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
     const auto *certificate=hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;
     if(!next.athlete || !certificate)return false;
-    Jump3D::JumpScript script;script.k=hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
+    Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
     const auto field=window->raceWeather();const double seconds=window->raceSeconds();
     if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
     const auto forecast=window->getManager()->property("predictedMeasuredWind");
