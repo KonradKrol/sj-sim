@@ -28291,6 +28291,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Powtórkę włączysz też klawiszem R albo P.</source>
             <translation>Opakování spustíte také klávesou R nebo P.</translation>
         </message>
+        <message>
+            <source>Wszystkie klawisze (H)</source>
+            <translation>Všechny klávesy (H)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28841,6 +28845,70 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Wyślij skok na Discorda</source>
             <translation>Poslat skok na Discord</translation>
+        </message>
+        <message>
+            <source>Klawisze</source>
+            <translation>Klávesy</translation>
+        </message>
+        <message>
+            <source>Skok, następny zawodnik albo pauza w trakcie skoku</source>
+            <translation>Skok, další závodník nebo pauza během skoku</translation>
+        </message>
+        <message>
+            <source>W pauzie: klatka wstecz i naprzód</source>
+            <translation>V pauze: snímek zpět a vpřed</translation>
+        </message>
+        <message>
+            <source>Powtórka ostatniego skoku</source>
+            <translation>Opakování posledního skoku</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja w konkursie</source>
+            <translation>Pořadí v soutěži</translation>
+        </message>
+        <message>
+            <source>Kamera lotu</source>
+            <translation>Kamera letu</translation>
+        </message>
+        <message>
+            <source>Kamera rozbiegu</source>
+            <translation>Kamera nájezdu</translation>
+        </message>
+        <message>
+            <source>Kamera całego skoku; ten sam klawisz ją wyłącza</source>
+            <translation>Kamera celého skoku; stejná klávesa ji vypne</translation>
+        </message>
+        <message>
+            <source>Przybliż i oddal, także kółkiem myszy</source>
+            <translation>Přiblížit a oddálit, také kolečkem myši</translation>
+        </message>
+        <message>
+            <source>Z drugiej strony skoczni; domyślny widok kamery</source>
+            <translation>Z druhé strany můstku; výchozí pohled kamery</translation>
+        </message>
+        <message>
+            <source>Zapisz widok kamery</source>
+            <translation>Uložit pohled kamery</translation>
+        </message>
+        <message>
+            <source>Zapisz obraz w folderze Obrazy/Sj.Sim</source>
+            <translation>Uložit obrázek do složky Obrázky/Sj.Sim</translation>
+        </message>
+        <message>
+            <source>Wycisz albo włącz dźwięk</source>
+            <translation>Ztlumit nebo zapnout zvuk</translation>
+        </message>
+        <message>
+            <source>Pokaż albo ukryj tę listę</source>
+            <translation>Zobrazit nebo skrýt tento seznam</translation>
+        </message>
+        <message>
+            <source>Zapisano obraz: %1</source>
+            <translation>Obrázek uložen: %1</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać obrazu.</source>
+            <translation>Obrázek se nepodařilo uložit.</translation>
         </message>
     </context>
 <context>

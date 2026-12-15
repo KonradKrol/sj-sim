@@ -79,6 +79,12 @@ Popup {
         if(Theme.motion===0)seat()
         else curtain.restart()
     }
+    property bool helpShown: false
+    // The picture as it is now, into the pictures folder.
+    function savePicture() {
+        const path=scene.picturePath()
+        scene.grabToImage(function(result){toast.show(result.saveToFile(path) ? qsTr("Zapisano obraz: %1").arg(path) : qsTr("Nie udało się zapisać obrazu."))})
+    }
     function toggleStandings() {
         if(tableTime && settled && !scene.playing)standingsClosed=!standingsClosed
         else scene.standingsShown=!scene.standingsShown
@@ -147,7 +153,7 @@ Popup {
             const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_9 ? event.key-Qt.Key_1 : event.key===Qt.Key_0 ? 9 : -1
             // Shift with a digit gives the sign printed above it.
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand,Qt.Key_Asterisk].indexOf(event.key)) : -1
-            if(event.key===Qt.Key_Escape)popup.close()
+            if(event.key===Qt.Key_Escape){if(popup.helpShown)popup.helpShown=false;else popup.close()}
             else if(!control && event.key===Qt.Key_M){if(!event.isAutoRepeat)scene.toggleSound()}
             else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R && event.key!==Qt.Key_K)event.accepted=false // the ceremony has its own camera
             else if(control && event.key===Qt.Key_S)scene.saveView()
@@ -168,6 +174,9 @@ Popup {
                 if(shift)scene.turnBy(across*5,up*4);else scene.moveBy(across*.05,up*.05)
             }
             else if(scene.freedom===Jump3DView.Turns && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
+            else if(event.key===Qt.Key_H || event.key===Qt.Key_Question){if(!event.isAutoRepeat)popup.helpShown=!popup.helpShown}
+            else if(event.key===Qt.Key_C){if(!event.isAutoRepeat)popup.savePicture()}
+            else if((event.key===Qt.Key_Comma || event.key===Qt.Key_Period) && scene.paused)scene.stepBy(event.key===Qt.Key_Comma ? -1/30 : 1/30)
             else if((event.key===Qt.Key_P || event.key===Qt.Key_R) && scene.hasJump && popup.settled){if(!event.isAutoRepeat){autoReplay.stop();scene.replay()}}
             else event.accepted=false
         }
@@ -397,6 +406,65 @@ Popup {
                         Jump3DReading { caption: scene.headWind>=0 ? qsTr("Wiatr pod narty") : qsTr("Wiatr w plecy"); widest: "8,8"; captionWidest: qsTr("Wiatr pod narty"); unit: "m/s"; value: Math.abs(scene.headWind); decimals: 1; valueColor: scene.headWind>=0 ? "#d3f07e" : "#ff9a88" }
                     }
                 }
+            }
+
+            // Every key of the picture in one place.
+            Item {
+                id: help
+                objectName: "jump3DHelp"
+                z: 5
+                property real progress: popup.helpShown ? 1 : 0
+                Behavior on progress { NumberAnimation { duration: Theme.motion*2; easing.type: Easing.OutCubic } }
+                opacity: progress; visible: progress>0
+                anchors.centerIn: parent
+                width: Math.min(parent.width-Theme.dp(24),Theme.dp(470)); height: Math.min(parent.height-Theme.dp(24),helpColumn.implicitHeight+Theme.dp(36))
+                Jump3DGlass { anchors.fill: parent }
+                MouseArea { anchors.fill: parent; onClicked: popup.helpShown=false }
+                Column {
+                    id: helpColumn
+                    anchors { fill: parent; margins: Theme.dp(18) }
+                    spacing: Theme.dp(10)
+                    Label { text: qsTr("Klawisze"); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
+                    Repeater {
+                        model: [
+                            [qsTr("Spacja"),qsTr("Skok, następny zawodnik albo pauza w trakcie skoku")],
+                            [", .",qsTr("W pauzie: klatka wstecz i naprzód")],
+                            ["R  P",qsTr("Powtórka ostatniego skoku")],
+                            ["K",qsTr("Klasyfikacja w konkursie")],
+                            ["1–9  0",qsTr("Kamera lotu")],
+                            ["Shift 1–7",qsTr("Kamera rozbiegu")],
+                            ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],
+                            ["+  −",qsTr("Przybliż i oddal, także kółkiem myszy")],
+                            ["S  D",qsTr("Z drugiej strony skoczni; domyślny widok kamery")],
+                            ["Ctrl S",qsTr("Zapisz widok kamery")],
+                            ["C",qsTr("Zapisz obraz w folderze Obrazy/Sj.Sim")],
+                            ["M",qsTr("Wycisz albo włącz dźwięk")],
+                            ["H",qsTr("Pokaż albo ukryj tę listę")],
+                            ["Esc",qsTr("Zamknij")]
+                        ]
+                        delegate: RowLayout {
+                            width: helpColumn.width; spacing: Theme.dp(14)
+                            Label { text: modelData[0]; color: Theme.signal; font.family: Theme.mono; font.pointSize: Theme.caption; font.weight: Font.DemiBold; Layout.preferredWidth: Theme.dp(80) }
+                            Label { text: modelData[1]; color: Theme.snow; font.pointSize: Theme.caption; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                        }
+                    }
+                }
+            }
+
+            // A short message at the bottom of the picture, for example where a picture was saved.
+            Item {
+                id: toast
+                objectName: "jump3DToast"
+                z: 5
+                function show(text){toastText.text=text;toastTime.restart()}
+                opacity: toastTime.running ? 1 : 0; visible: opacity>0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: actions.height+Theme.dp(24) }
+                width: Math.min(parent.width-Theme.dp(32),toastText.implicitWidth+Theme.dp(32)); height: toastText.implicitHeight+Theme.dp(16)
+                Accessible.role: Accessible.AlertMessage; Accessible.name: toastText.text
+                Jump3DGlass { anchors.fill: parent }
+                Label { id: toastText; anchors.centerIn: parent; width: parent.width-Theme.dp(32); horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle; color: Theme.snow; font.pointSize: Theme.caption }
+                Timer { id: toastTime; interval: 3200 }
             }
 
             // A replay as on television: a band sweeps over the cut into it, a mark stays in the corner.
@@ -634,6 +702,7 @@ Popup {
                 scene: scene; trial: trial; competition: popup.competition
                 jumpAllowed: popup.settled && !popup.jumping
                 onCloseRequested: {popup.panelOpen=false;scene.forceActiveFocus()}
+                onHelpRequested: {popup.helpShown=true;scene.forceActiveFocus()}
                 onJumpRequested: popup.trialJump()
             }
         }

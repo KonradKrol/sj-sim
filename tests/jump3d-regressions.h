@@ -956,12 +956,27 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(item(content,"jump3DGateDown"),"clicked");QTest::qWait(350);inStep("after a change of the gate");
     {const auto before=window.property("simulationWindPreviewTime");QMetaObject::invokeMethod(item(content,"jump3DWait"),"clicked");check(waitFor([&]{return window.property("simulationWindPreviewTime")!=before;},2000),"thirty seconds pass");QTest::qWait(350);inStep("after thirty seconds");}
     const int before=jumps();QTest::keyClick(quick,Qt::Key_R);QTest::qWait(300);check(view()->replaying() && jumps()==before,"R starts a replay, which changes no results");
-    check(waitFor([&]{return view()->slowMotion();},6000),"the television replay slows the take-off down");view()->skipToResult();
+    check(waitFor([&]{return view()->slowMotion();},6000),"the television replay slows the take-off down");
+    {
+        // In a pause the comma and the full stop move the picture by single frames.
+        QTest::keyClick(quick,Qt::Key_Space);QTest::qWait(120);const double at=view()->moment();
+        QTest::keyClick(quick,Qt::Key_Period);QTest::keyClick(quick,Qt::Key_Period);QTest::qWait(60);const double forward=view()->moment();
+        QTest::keyClick(quick,Qt::Key_Comma);QTest::qWait(60);const double back=view()->moment();
+        check(view()->paused() && forward>at+.002 && back<forward-.001,QString("frames step in a pause: %1, %2, %3 s").arg(at,0,'f',3).arg(forward,0,'f',3).arg(back,0,'f',3));
+        QTest::keyClick(quick,Qt::Key_Space);
+    }
+    view()->skipToResult();
     check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isEnabled() && next->isVisible();},4000),"the next jump is available after a replay");
 
     // Closing in the middle finishes the jump in the ordinary screen.
     if(!view()->waiting()){QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return view()->waiting();},3000),"the result can be left at once");}
     const bool shown=view()->standingsShown();QTest::keyClick(quick,Qt::Key_K);check(view()->standingsShown()!=shown,"K shows and hides the table");QTest::keyClick(quick,Qt::Key_K);
+    {
+        // H lists every key over the picture and Esc first hides the list, not the window.
+        auto *help=item(content,"jump3DHelp");QTest::keyClick(quick,Qt::Key_H);
+        check(waitFor([&]{return help && help->opacity()>.99;},2000),"H shows the list of keys");
+        QTest::keyClick(quick,Qt::Key_Escape);check(waitFor([&]{return help->opacity()<.01;},2000) && view(),"Esc hides the list of keys and leaves the view open");
+    }
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
     check(waitFor([&]{return started==2;},4000),"the next jump starts inside the preview");QTest::qWait(400);
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");

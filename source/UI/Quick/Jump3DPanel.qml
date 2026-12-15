@@ -13,6 +13,7 @@ Pane {
     property bool jumpAllowed: true
     readonly property var values: trial.values
     signal closeRequested()
+    signal helpRequested()
     signal jumpRequested()
     padding: 0
     background: Rectangle { color: Theme.surface; Rectangle { width: 1; height: parent.height; color: Theme.divider } }
@@ -74,6 +75,7 @@ Pane {
                 SChoice { objectName: "jump3DReplayStyle"; Layout.fillWidth: true; model: [qsTr("Klasyczna telewizyjna"),qsTr("Zbliżenia w zwolnionym tempie"),qsTr("Długi obiektyw z wieży"),qsTr("Zwykłe kamery")]; currentIndex: panel.scene.replayStyle; Accessible.name: qsTr("Sposób pokazania powtórki"); onActivated: function(index){panel.scene.replayStyle=index} }
                 SCheck { objectName: "jump3DAutoReplay"; text: qsTr("Pokazuj powtórkę po każdym skoku"); checked: panel.scene.autoReplay; Layout.fillWidth: true; onClicked: panel.scene.autoReplay=checked }
                 Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.muted; font.pointSize: Theme.caption; text: qsTr("Powtórkę włączysz też klawiszem R albo P.") }
+                SButton { objectName: "jump3DKeys"; text: qsTr("Wszystkie klawisze (H)"); dense: true; onClicked: panel.helpRequested() }
                 Divider {}
                 SectionTitle { text: qsTr("Kibice") }
                 Jump3DSlider {

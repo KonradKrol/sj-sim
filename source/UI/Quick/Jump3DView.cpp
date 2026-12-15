@@ -3,6 +3,8 @@
 #include "../../jump3d/Ceremony.h"
 #include <QCursor>
 #include <QDir>
+#include <QDateTime>
+#include <QStandardPaths>
 #include <QFileInfo>
 #include <QOpenGLContext>
 #include <QQuickRenderControl>
@@ -362,6 +364,21 @@ void Jump3DView::startPlayback(double from)
 {
     m_playback.paused=false;m_playback.from=from;m_playback.started=clockMilliseconds();m_playback.running=true;++m_playback.revision;
     m_finished=false;m_cue=0;m_timer.start();publish();tick();emit stateChanged();
+}
+
+void Jump3DView::stepBy(double seconds)
+{
+    if(!m_playback.paused || !m_playback.animation || !m_playback.running || m_playback.waiting)return;
+    const double end=m_playback.plan?m_playback.plan->length():m_playback.animation->duration()+2;
+    m_playback.from=std::clamp(m_playback.from+seconds,0.,end);publish();
+    const auto &a=*m_playback.animation;m_frame=a.at(std::max(0.,now()));m_phase=int(m_frame.phase);emit telemetryChanged();
+}
+
+QString Jump3DView::picturePath() const
+{
+    QString folder=QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);if(folder.isEmpty())folder=QDir::homePath();
+    folder+="/Sj.Sim";QDir().mkpath(folder);
+    return folder+"/"+QDateTime::currentDateTime().toString("'skok-3d-'yyyyMMdd-HHmmss'.png'");
 }
 
 void Jump3DView::setPaused(bool paused)

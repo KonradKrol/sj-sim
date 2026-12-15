@@ -142,6 +142,9 @@ public:
     void celebrate(const QVector<Winner> &winners);
     Q_INVOKABLE void replay();
     Q_INVOKABLE void skipToResult(); // the jumper already stands on the outrun
+    Q_INVOKABLE void stepBy(double seconds); // while paused: a frame forwards or back
+    double moment() const {return now();} // seconds of the jump on screen
+    Q_INVOKABLE QString picturePath() const; // a new file for a saved picture, in the pictures folder
 
     static const Jump3D::CertificateLibrary &certificates();
 

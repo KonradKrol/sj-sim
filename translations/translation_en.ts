@@ -28290,6 +28290,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Powtórkę włączysz też klawiszem R albo P.</source>
             <translation>The R or P key also starts a replay.</translation>
         </message>
+        <message>
+            <source>Wszystkie klawisze (H)</source>
+            <translation>All keys (H)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28840,6 +28844,70 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Wyślij skok na Discorda</source>
             <translation>Send the jump to Discord</translation>
+        </message>
+        <message>
+            <source>Klawisze</source>
+            <translation>Keys</translation>
+        </message>
+        <message>
+            <source>Skok, następny zawodnik albo pauza w trakcie skoku</source>
+            <translation>Jump, next athlete or pause during the jump</translation>
+        </message>
+        <message>
+            <source>W pauzie: klatka wstecz i naprzód</source>
+            <translation>When paused: a frame back and forward</translation>
+        </message>
+        <message>
+            <source>Powtórka ostatniego skoku</source>
+            <translation>Replay of the last jump</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja w konkursie</source>
+            <translation>Standings in a competition</translation>
+        </message>
+        <message>
+            <source>Kamera lotu</source>
+            <translation>Flight camera</translation>
+        </message>
+        <message>
+            <source>Kamera rozbiegu</source>
+            <translation>In-run camera</translation>
+        </message>
+        <message>
+            <source>Kamera całego skoku; ten sam klawisz ją wyłącza</source>
+            <translation>Whole-jump camera; the same key turns it off</translation>
+        </message>
+        <message>
+            <source>Przybliż i oddal, także kółkiem myszy</source>
+            <translation>Zoom in and out, also with the mouse wheel</translation>
+        </message>
+        <message>
+            <source>Z drugiej strony skoczni; domyślny widok kamery</source>
+            <translation>From the other side of the hill; the camera&apos;s default view</translation>
+        </message>
+        <message>
+            <source>Zapisz widok kamery</source>
+            <translation>Save the camera view</translation>
+        </message>
+        <message>
+            <source>Zapisz obraz w folderze Obrazy/Sj.Sim</source>
+            <translation>Save the picture to Pictures/Sj.Sim</translation>
+        </message>
+        <message>
+            <source>Wycisz albo włącz dźwięk</source>
+            <translation>Mute or unmute the sound</translation>
+        </message>
+        <message>
+            <source>Pokaż albo ukryj tę listę</source>
+            <translation>Show or hide this list</translation>
+        </message>
+        <message>
+            <source>Zapisano obraz: %1</source>
+            <translation>Picture saved: %1</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać obrazu.</source>
+            <translation>The picture could not be saved.</translation>
         </message>
     </context>
 <context>
