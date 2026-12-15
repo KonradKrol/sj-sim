@@ -1,4 +1,5 @@
 #pragma once
+#include "../source/global/UserDataPaths.h"
 
 #include "../source/simulation-v2/ProfileDraft.h"
 
@@ -253,7 +254,7 @@ static void simulationV2SeasonEditorRegressions(MainWindow &main)
     auto *timer=manager.findChild<QTimer *>("seasonAutosaveTimer");check(timer && timer->interval()==15000,"automatic saving uses a fifteen second idle delay");
     manager.setAutosaveEnabled(false);check(!manager.autosaveEnabled() && !timer->isActive(),"turning off automatic saving cancels the pending save");
     SimulationSave anotherSave;check(anotherSave.getAutosaveEnabled(),"automatic saving preference is independent for each season save");
-    QFile saved(QCoreApplication::applicationDirPath()+"/simulationSaves/"+saveName+".json");
+    QFile saved(UserDataPaths::path("Saves/"+saveName+".json"));
     auto stored=[&](){check(saved.open(QIODevice::ReadOnly),"season autosave file is readable");const auto root=QJsonDocument::fromJson(saved.readAll()).object();saved.close();return root.value("simulation-save").toObject();};
     check(!stored().value("autosave-enabled").toBool(true),"automatic saving preference is stored in this season");
     check(stored().value("jumpers-lists").toArray().at(0).toObject().value("country-limits").toObject().value("POL").toInt()==3,"season file stores roster country limits");

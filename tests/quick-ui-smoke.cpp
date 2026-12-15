@@ -2601,6 +2601,11 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--team-weekend-only")){teamWeekendRegressions();return 0;}
     if(app.arguments().contains("--rule-catalog-models-only")){ruleCatalogModelRegressions();return 0;}
     if(app.arguments().contains("--visual-profiles-only")){visualProfileRegressions();return 0;}
+    if(app.arguments().contains("--simulation-v2-season-only")){
+        app.setProperty("sjSimDataRoot",data.path()+"/library");
+        QString error;
+        check(UserDataPaths::initialize(error),"isolated season library initialized: "+error);
+    }
     MainWindow main; applicationWindow=&main; main.setParentApplication(&app); new QuickUi(&main);
     check(QApplication::font().family()=="Barlow","bundled interface font is active");
     check(main.findChild<QuickBridge *>()->version()=="2.4.0","one release version is shared with the interface");
@@ -2650,6 +2655,7 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--race-auto-gate-only")){raceAutoGateRegressions(main);return 0;}
     if(app.arguments().contains("--season-presentation-only")){seasonPresentationRegressions(main);return 0;}
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
+    if(app.arguments().contains("--jump3d-playback-only")){jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-only")){jump3DRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-contest-weather-only")){simulationV2ContestWeatherRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-competition-only")){simulationV2CompetitionRegressions();simulationV2CanonicalCompetitionRegressions(main);return 0;}

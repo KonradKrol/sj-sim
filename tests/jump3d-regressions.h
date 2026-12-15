@@ -814,7 +814,8 @@ static void jump3DStandingsRegressions() {
 
 static void jump3DTrialRegressions() {
     Jump3DTrial trial;trial.reset();Jump3DView view;
-    check(std::abs(trial.values()["forwardLean"].toDouble()-100*Jump3D::FlightStyle().forwardLean)<1e-6 && trial.values()["forwardLean"].toDouble()==50,"a trial jump starts with the usual body position");
+    check(trial.values()["appearance"].toMap()==AthleteAppearance{}.toJson().toVariantMap(),
+          "a trial jump starts with the editor's default style");
     check(trial.hills().size()==Jump3DView::certificates().all().size() && trial.athletes().size()>1,"the trial offers certified hills and database athletes");
     // Colours of the jumper: #rrggbb only, kept by the other resets, the usual outfit unless chosen.
     {
@@ -823,12 +824,14 @@ static void jump3DTrialRegressions() {
         const O red=O::from({{"skis","#ff0000"},{"helmet","nonsense"}});
         check(!usual.ownSkis && red.ownSkis && (red.skis-QVector3D(1,0,0)).length()<1e-4f && red.helmet==usual.helmet && usual.legs.z()>usual.legs.x(),"chosen skis are drawn in their colour, a wrong colour stays the usual one");
         check(O::from({{"legs","#000000"}}).legs.length()<1e-6f && !O::from({{"legs","#000000"}}).ownSkis && (O::from({{"gloves","#808080"}}).gloves-QVector3D(.2158605f,.2158605f,.2158605f)).length()<1e-3f,"colours become linear light");
-        check(trial.outfit().size()==O::keys().size() && trial.outfit()["helmet"].toString()==O::usual()[O::keys().indexOf("helmet")],"the trial starts in the usual outfit");
-        trial.set("outfit.helmet","#D7262E");trial.set("outfit.legs","not a colour");trial.set("wobble",70);trial.reset();
-        check(trial.outfit()["helmet"].toString()=="#d7262e" && trial.outfit()["legs"].toString()==O::usual()[O::keys().indexOf("legs")] && trial.values()["wobble"].toDouble()==50,"a wrong colour is refused and the other settings are reset without the colours");
+        check(trial.outfit().size()==O::keys().size() && trial.outfit()["helmet"].toString()==AthleteAppearance{}.helmet,"the trial starts in the usual outfit");
+        trial.set("outfit.helmet","#D7262E");trial.set("outfit.legs","not a colour");trial.setAppearance("stability",-4);
+        check(trial.values()["appearance"].toMap()["stability"].toInt()==-4,"the trial uses the editor’s stability scale");
+        trial.reset();
+        check(trial.outfit()["helmet"].toString()=="#d7262e" && trial.outfit()["legs"].toString()==AthleteAppearance{}.suit && trial.values()["appearance"].toMap()["stability"].toInt()==0,"a wrong colour is refused and the other settings are reset without the colours");
         {Jump3DTrial later;check(later.outfit()["helmet"].toString()=="#d7262e","the colours survive a restart");}
         Jump3DView dressed;dressed.setOutfit(trial.outfit());check(dressed.outfit()["helmet"].toString()=="#d7262e","the view wears the colours of the trial");
-        trial.resetOutfit();check(trial.outfit()["helmet"].toString()==O::usual()[O::keys().indexOf("helmet")],"the usual colours come back");
+        trial.resetOutfit();check(trial.outfit()["helmet"].toString()==AthleteAppearance{}.helmet,"the usual colours come back");
     }
     auto *weather=trial.weather();trial.set("randomWind",false);trial.set("autoGate",true);
     const auto chosenGate=[&](double direction,double strength){weather->setValue("variability",0);weather->setValue("differences",0);weather->setValue("direction",direction);weather->setValue("strength",strength);check(weather->values()["strength"].toDouble()==strength,"the trial accepts the same wind as a competition");QTest::qWait(80);return trial.values()["gate"].toInt();};
