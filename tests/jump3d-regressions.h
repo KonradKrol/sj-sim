@@ -111,7 +111,8 @@ static void jump3DGeometryRegressions() {
         {
             const auto hipsAt=[&](double t){const auto p=Jump3D::pointsOf(animation.skier(animation.at(t)));return (p.hip[0]+p.hip[1])*.5f;};
             const auto fast=[&](double t){return double((hipsAt(t+.05)-hipsAt(t-.05)).length())*10;};
-            const double flying=fast(animation.landing()-.1),sliding=fast(animation.landing()+.4),later=fast(animation.landing()+1.2),place=hipsAt(animation.standstill()).x();
+            const double flying=fast(animation.landing()-.1),sliding=fast(animation.landing()+.4),later=fast(animation.landing()+1.2);
+            double place=0;for(double t=animation.landing();t<animation.standstill();t+=.1)place=std::max(place,double(hipsAt(t).x())); // a steep rising outrun sends the body back down
             check(sliding>.92*flying && later>.84*flying && place>hill.xU()+15 && place<hill.xEnd()-.5,QString("%1 fall %2 keeps the speed of the flight: %3, %4 and %5 m/s, stops at %6 of %7 m").arg(certificate.id).arg(seed).arg(flying).arg(sliding).arg(later).arg(place).arg(hill.xEnd()));
         }
         // A slide, not a somersault: the hips stay low, the head never hangs under them and no joint snaps within one frame.
@@ -247,6 +248,19 @@ static void jump3DGeometryRegressions() {
             check(shortest.legs>.76 && shortest.legs>contest.legs+.12 && shortest.arms<35 && contest.arms>shortest.arms+30 && shortest.tilt<contest.tilt*.75,QString("a training landing costs no effort: legs %1 %2, arms %3 %4, tilt %5 %6").arg(shortest.legs).arg(contest.legs).arg(shortest.arms).arg(contest.arms).arg(shortest.tilt).arg(contest.tilt));
             check(longest.legs<shortest.legs-.08 && longest.legs>record.legs+.06 && !longest.cheers && record.cheers,QString("a long training jump needs a little more: legs %1, in a contest %2").arg(longest.legs).arg(record.legs));
         }
+        {
+            // Both feet come down in many ways: by the position, by the rhythm and by what the arms do.
+            for(bool practice:{false,true}) {
+                int manners[Jump3D::JumpAnimation::MannerCount]{};QVector<QVector<QVector3D>> all;
+                for(int seed=1;seed<=40;++seed) {
+                    Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=118;script.seed=quint64(seed);script.landing=Jump3D::Landing::TwoFeet;script.practice=practice;const Jump3D::JumpAnimation a(script,hill);++manners[a.manner()];
+                    QVector<QVector3D> places;for(double t=0;t<2;t+=.2){const auto p=Jump3D::pointsOf(a.skier(a.at(a.landing()+t)));for(const auto &point:{p.head,p.wrist[0],p.wrist[1],p.knee[0],p.knee[1],p.hip[0]})places.append(point-(p.ankle[0]+p.ankle[1])*.5f);}all.append(places);
+                }
+                double apart=0,closest=1e9;int pairs=0;for(int i=0;i<all.size();++i)for(int k=0;k<i;++k,++pairs){double sum=0;for(int n=0;n<all[i].size();++n)sum+=(all[i][n]-all[k][n]).length()/all[i].size();apart+=sum;closest=std::min(closest,sum);}
+                const int rarest=*std::min_element(std::begin(manners),std::end(manners));
+                check(rarest>0 && apart/pairs>(practice?.075:.14) && closest>.025,QString("landings on both feet differ, training %1: %2 m on average, %3 m at least, rarest manner %4 times").arg(practice).arg(apart/pairs).arg(closest).arg(rarest));
+            }
+        }
         Jump3D::JumpScript script;script.k=125;script.hs=140;script.distance=100;script.practice=true;
         for(const auto kind:{Jump3D::Landing::Support,Jump3D::Landing::Fall}){script.landing=kind;check(Jump3D::JumpAnimation(script,hill).ease()==0,"a support and a fall stay serious in a training");}
     }
@@ -317,8 +331,8 @@ static void jump3DGeometryRegressions() {
                 for(double t=a.landing()+.05;t<a.landing()+2.2;t+=.03){const auto p=a.at(t).pose;most=std::max(most,double(std::hypot(p.bodyRoll+p.bend*.5f,p.bodyPitch)));}
                 air[k]+=(high-low)/40;ground[k]+=most/40;if(k==0)calmLandings+=most<2;
             }
-            check(air[0]>4 && air[1]>1.5*air[0] && air[2]>1.15*air[1] && air[3]>1.08*air[2] && air[3]<32,QString("swings in the air follow the lost marks: %1 %2 %3 %4").arg(air[0]).arg(air[1]).arg(air[2]).arg(air[3]));
-            check(ground[0]>4 && ground[1]>1.3*ground[0] && ground[2]>1.15*ground[1] && ground[3]>1.08*ground[2] && ground[3]<24 && calmLandings<8,QString("wobbles of the landing follow the lost marks: %1 %2 %3 %4, %5 stand like a post").arg(ground[0]).arg(ground[1]).arg(ground[2]).arg(ground[3]).arg(calmLandings));
+            check(air[0]>1.5 && air[0]<4.5 && air[1]>1.5*air[0] && air[2]>1.15*air[1] && air[3]>1.08*air[2] && air[3]<32,QString("swings in the air follow the lost marks: %1 %2 %3 %4").arg(air[0]).arg(air[1]).arg(air[2]).arg(air[3]));
+            check(ground[0]>2 && ground[0]<5 && ground[1]>1.3*ground[0] && ground[2]>1.15*ground[1] && ground[3]>1.08*ground[2] && ground[3]<24 && calmLandings<20,QString("wobbles of the landing follow the lost marks: %1 %2 %3 %4, %5 stand like a post").arg(ground[0]).arg(ground[1]).arg(ground[2]).arg(ground[3]).arg(calmLandings));
             qInfo("wobbles: air %.1f %.1f %.1f %.1f, landing %.1f %.1f %.1f %.1f degrees",air[0],air[1],air[2],air[3],ground[0],ground[1],ground[2],ground[3]);
             // The flight position is not there at once.
             double half=0,later=0;for(int seed=1;seed<=20;++seed){const auto a=fly(seed,176);half+=a.at(a.takeoff()+.45).pose.lean/20;later+=a.at(a.takeoff()+1.3).pose.lean/20;}

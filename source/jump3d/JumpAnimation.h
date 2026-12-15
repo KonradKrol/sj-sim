@@ -101,6 +101,9 @@ public:
     double touchdown(bool right) const {return m_landing+(m_script.landing==Landing::Fall?0:(right!=m_touch.rightFirst?m_touch.late:0)+.7*(right?m_touch.slapRight:m_touch.slapLeft));}
     double takeoffSpeed() const {return m_takeoffSpeed;}
     // How the jumper is supported by the hands after a bad landing and how a good jump is celebrated.
+    // How both feet come to the snow. Nobody is judged by it, so everybody does it in an own way.
+    enum Manner {Crouch,WideLegs,Upright,HalfStep,Seated,Forward,MannerCount};
+    Manner manner() const {return m_touch.manner;}
     enum Support {NoSupport=-1,HandBehind,BothBehind,HandBeside,HandInFront,BothInFront,TwoTouches,SeatAndHand,SupportCount};
     enum Cheer {NoCheer=-1,FistPump,BothArmsUp,FistsInFront,OneArmUp,HandsOnHelmet,CheerCount};
     Support support() const {return m_support.kind;}
@@ -140,6 +143,7 @@ private:
         float armsOut=0,armsSwing=0,elbow=0,side=0,split2=0; // where the arms are and how much the left one differs
         float tiltLeft=3,tiltRight=3;        // the tails touch the snow before the tips
         double slapLeft=.06,slapRight=.06,late=.03;bool rightFirst=false; // how fast the skis fall flat, how much later the other foot comes
+        Manner manner=Crouch;float turn=0,dip=0,wave=0,hand=0; // of both feet together: shoulders and hips to a side, a second dip of the knees, the weight goes from foot to foot, one arm does more than the other
         int arms=0;                          // 0: straight out to the sides, 1: forwards and then apart, 2: kept low until the snow
     };
     void chooseLanding();
