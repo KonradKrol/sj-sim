@@ -446,7 +446,7 @@ void JumpAnimation::buildInrunMoves()
         default:moves.add(t,length,{{Moves::Hip,-1.5},{Moves::Knee,-.008},{Moves::Pitch,.03}},little);break;                             // lower against the air
         }
     }
-    moves.add(m_takeoff-.56-.06*any(),.22+.05*any(),{{Moves::Knee,-.012-.016*any()},{Moves::Hip,-.8-1.8*any()},{Moves::Swing,-2.5*any()}});  // gathers for the push
+    moves.add(m_takeoff-.50-.05*any(),.20+.04*any(),{{Moves::Knee,-.012-.016*any()},{Moves::Hip,-.8-1.8*any()},{Moves::Swing,-2.5*any()}});  // gathers for the push
     const int begin=std::max(0,int((m_departure+.8)/step)),leaving=int(std::lround(m_takeoff/step));
     for(int i=begin;i<leaving && i<m_samples.size();++i) {
         auto &s=m_samples[i];const double t=i*step,keep=1-between(t,m_takeoff-.27,m_takeoff-.03),rolling=between(t,m_departure+.9,m_departure+2.4)*keep;
@@ -680,13 +680,14 @@ void JumpAnimation::buildEntry()
             speed+=(frequency*frequency*(force-value)-2*damping*frequency*speed)*step;value+=speed*step;
         }
     };
-    int number=0;const double tempo=.60+.27*unit(seed,97); // some press into the flight sooner, others take their time, but nobody is there at once
-    const auto part=[&](double onset,double lag,double frequency,double damping,double loose=1) {
+    int number=0;const double tempo=.68+.27*unit(seed,97); // some press into the flight sooner, others take their time, but nobody is there at once
+    const auto part=[&](double onset,double lag,double frequency,double damping,double loose=1,double waits=1) {
         const int i=number++;const double d=m_disorder*loose;
-        return Part{onset+.045*d*unit(seed,40+i),lag,frequency*tempo*(1+.14*d*(2*unit(seed,50+i)-1)),std::clamp(damping-.18*d*unit(seed,60+i),.40,.95),.13+.15*unit(seed,quint64(640+i)),.50+.50*unit(seed,quint64(650+i))};
+        return Part{onset+.045*d*unit(seed,40+i),lag,frequency*tempo*(1+.14*d*(2*unit(seed,50+i)-1)),std::clamp(damping-.18*d*unit(seed,60+i),.40,.95),waits*(.13+.15*unit(seed,quint64(640+i))),.50+.50*unit(seed,quint64(650+i))};
     };
+    // The V is nearly there within half a second; only its last part waits for the air.
     Part lean=part(-.125,.050,8.8,.86,.6),reach=part(-.02,.050,9.0,.60),trunk=part(-.085,.050,9.0,.80,.8),arms=part(-.095,.060,8.0,.62),heel=part(-.075,.045,10.5,.85),
-         left=part(-.005,.055,10.2,.66),right=part(-.005,.055,10.2,.66),raiseLeft=part(-.030,.055,9.2,.66,1.5),raiseRight=part(-.030,.055,9.2,.66,1.5);
+         left=part(-.005,.045,14.,.66,1,.4),right=part(-.005,.045,14.,.66,1,.4),raiseLeft=part(-.030,.055,9.2,.66,1.5),raiseRight=part(-.030,.055,9.2,.66,1.5);
     m_entry.clear();
     for(double t=-entryBefore;t<entryLength;t+=step) {
         for(Part *p:{&lean,&reach,&trunk,&arms,&heel,&left,&right,&raiseLeft,&raiseRight})p->move(t);
@@ -907,12 +908,14 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         crouch=make(.165f,102,.470f,4,19,-4,0,0,0);arms_(crouch,-19,22,12,60,-12);crouch.armRight=20;crouch.armLeft=-8;crouch.armSplit=-5;rising.extension=.56f;break;
     default:break;
     }
-    Pose pushed=make(.165f,72,.985f,44,5,4,-8,10,4);pushed.heel=9;
+    // The crouch holds almost to the edge; the push is short and hard, the knees nearly straight
+    // and the chest high in front of the feet when the skis leave the table.
+    Pose pushed=make(.165f,76,.990f,50,5,4,-8,10,4);pushed.heel=9;
     // Lean: upright riders keep the hips and the head high over the skis, an average jumper lies
     // flat with the chest just above them, the extreme ones hang so far in front that the head
     // sinks between the skis, below their level.
     const float forward=std::max(0.f,flat),upright=std::max(0.f,-flat);
-    Pose flying=make(.245f,11-16*forward+14*upright,.984f,-2-25*forward+17*upright,4-2*forward,-40-10*forward+4*upright,-9-7*forward+3*upright,17-5*forward,6);
+    Pose flying=make(.245f,11-16*forward+14*upright,.990f,-2-25*forward+17*upright,4-2*forward,-40-10*forward+4*upright,-9-7*forward+3*upright,17-5*forward,6);
     // V: tails almost together and tips far apart. H: skis nearly parallel, as wide as the hips
     // allow and lying flatter on the air. Most jumpers of today are closer to the H.
     const float parallel=float(std::clamp(style.parallelSkis,0.,1.)),opening=1-parallel;
@@ -1076,7 +1079,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         flying.torso+=yielding*(-1.5f*own(2)*early+2.8f*own(3)*end)+6.6f*yielding*drift(62,.60);
         flying.curve+=3.f*drift(64,.45);flying.head+=5.5f*drift(66,.70);
         flying.extension=std::min(.994f,flying.extension+.009f*drift(68,.65)-.008f*own(4)*end);
-        flying.vHalf+=-1.5f*own(5)*early+1.5f*own(6)*opening-.9f*own(7)*end+2.4f*drift(70,.50);
+        flying.vHalf+=-.8f*own(5)*early+1.5f*own(6)*opening-.9f*own(7)*end+2.4f*drift(70,.50);
         flying.skiEdge+=3.2f*drift(72,.75);flying.heel+=2.6f*drift(74,.6);
         flying.armOut+=6.5f*drift(76,.8)+2.5f*own(8)*end;flying.armSwing+=6.f*drift(78,.65);
         // The jumper steers with the hands and the shoulders: each hand on its own, always a little.
@@ -1116,7 +1119,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
     const double together=std::max(m_landing+m_touch.gather,propped?m_support.until+1.:0.);
     struct Key {double time;const Pose *pose;};
     const Key keys[]{
-        {0,&sitting},{m_departure-.62,&sitting},{m_departure-.02,&leaning},{m_departure+.26,&released},{m_departure+.70,&rising},{m_departure+1.45,&crouch},{m_takeoff-.38,&crouch},{m_takeoff+.015,&inAir},
+        {0,&sitting},{m_departure-.62,&sitting},{m_departure-.02,&leaning},{m_departure+.26,&released},{m_departure+.70,&rising},{m_departure+1.45,&crouch},{m_takeoff-.31,&crouch},{m_takeoff+.005,&inAir},
         {m_landing-ready,&inAir},{m_landing-.10,&raising},{m_landing+.03,&contact},{lowest,&deep},{propped?m_support.until:lowest+1e-5,propped?&resting:&deep},{std::max(m_landing+m_touch.hold,propped?m_support.until+.42:0.),&hold},
         {fall?m_stop:together,fall?&hold:&gather},{together+.75,fall?&hold:&gliding},{together+1.,fall?&hold:&gliding},{std::max(together+1.1,m_stop-2.5),fall?&hold:&gliding},{std::max(together+1.2,m_stop-1.3),fall?&hold:&braking},
         {m_stop+.05,fall?&hold:&braking},{m_stop+.8,fall?&hold:&standing}};
@@ -1130,7 +1133,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         if(keys[i+1].pose==&inAir && keys[i].pose==&crouch) {
             // The push goes through the body from the hips to the feet, fastest just before the edge.
             const auto later=[&](float Pose::*member,double power){p.*member=crouch.*member+(inAir.*member-crouch.*member)*float(smooth(std::pow(f,power)));};
-            later(&Pose::torso,.84);later(&Pose::curve,.84);later(&Pose::lean,1.08);later(&Pose::extension,1.22);later(&Pose::heel,1.6);
+            later(&Pose::torso,.84);later(&Pose::curve,.84);later(&Pose::lean,1.08);later(&Pose::extension,1.05);later(&Pose::heel,1.6);
         }
         return p;
     };
@@ -1211,7 +1214,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         const float open=float(1-between(time,m_landing-.40,m_landing-.02));
         p.openLeft+=open*s.openLeft*degrees;p.openRight+=open*s.openRight*degrees;p.spacing+=open*tail*std::max({0.f,s.openLeft,s.openRight});
     }
-    if(time<m_landing){const float more=s.spread*float(between(time,m_takeoff+.2,m_takeoff+.8)*(1-between(time,m_landing-.40,m_landing-.02)));p.vHalf+=more*degrees;p.spacing+=std::max(0.f,more);}
+    if(time<m_landing){const float more=s.spread*float(between(time,m_takeoff+.1,m_takeoff+.5)*(1-between(time,m_landing-.40,m_landing-.02)));p.vHalf+=more*degrees;p.spacing+=std::max(0.f,more);}
     else p.spacing+=std::max(-.03f,s.spread*.32f)*float(between(time,m_landing,m_landing+.25)); // skis drifting apart on the snow
     if(time>=m_landing && !fall) { // skis lie on the snow
         const float keep=float(1-between(time,m_landing,m_landing+.12));
