@@ -15,7 +15,8 @@ namespace Jump3D {
 enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone};
 // What shows the inrun, until a moment after the take-off. Gate: from the gate, then beside the
 // edge of the table. Table: from below the table. Rail: rides beside the jumper. Same: the flight camera.
-enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half};
+// Below: the whole hill from the outrun, as a spectator sees it before the jump.
+enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half,Below};
 
 // What the viewer changed in one camera.
 struct CameraControl {
@@ -30,6 +31,9 @@ struct CameraControl {
     double rise=3.5;        // metres above the snow or the track
     double aside=6;         // metres beside the edge of the hill, negative: above it
     double turn=0,tilt=0;   // looks past the jumper to the right and up, in halves of the picture's height
+    // Every camera with a place of its own: degrees around the jumper, to the right and up. The eyes
+    // of the jumper turn on the spot.
+    double around=0,over=0;
 };
 
 struct CameraChoice {
@@ -47,7 +51,7 @@ class CameraDirector {
 public:
     void setScene(const HillScene *scene,const HillGeometry &hill);
     void restart() {m_started=false;m_fresh=true;m_earDistance=-1;}
-    View overview(double seconds,double zoom=1) const;
+    View overview(double seconds,const CameraControl &control={}) const;
     // The athlete on the beam before the jump. Cameras that stand far away hand over to a closer one.
     View portrait(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds,double waited);
     // What the microphone of the camera hears of the jumper. Called once for every picture.
@@ -67,10 +71,15 @@ private:
     View firstPerson(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
     View free(const Frame &frame,const SkierTransforms &skier,double seconds,bool half=false);
     View stand(const Frame &frame,const SkierTransforms &skier,double seconds);
+    View below(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
     void prepare(const JumpAnimation &animation);
     // The person behind the camera: reacts late, corrects the framing, breathes, feels the landing nearby.
     // carried: 0 on a tripod, 1 on the shoulder. grip: how much of it can be seen.
     void human(View &view,const JumpAnimation &animation,const Frame &frame,float carried,float grip,bool still,double seconds);
+    // What the camera shows, seen from another side: the viewer turns it around the jumper.
+    // Eyes and a view of the whole hill turn on the spot.
+    void orbit(View &view,const QVector3D &body,bool onSpot,double seconds);
+    float orbited(View &view,const QVector3D &body,bool onSpot,float around,float over) const; // returns how much higher it has to stand
     void zoom(float wanted,float quickness,double seconds);
     QVector3D beside(float x,float across) const; // place beside the landing hill, across: -1 judges, +1 the other side
     float clearance(const QVector3D &at) const; // height of the snow or the inrun under a camera
@@ -89,6 +98,8 @@ private:
     float m_fieldOfView=30,m_lift=0,m_further=1;
     CameraControl m_control;
     bool m_steady=false,m_fresh=true;float m_zoomSpeed=0,m_nature=0;double m_clock=0;QVector3D m_sight;QVector2D m_pace,m_slip,m_slipSpeed; // of the operator, in heights of the picture
+    double m_stroll=0; // seconds of the view from below
+    float m_around=0,m_over=0,m_orbitLift=0; // of a camera turned by the viewer
     float m_earDistance=-1;
     QVector3D m_orbit,m_orbitSpeed;float m_bank=0; // of the drone: angle from behind, distance, height; how much it leans
 };

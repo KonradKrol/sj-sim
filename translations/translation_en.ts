@@ -28202,6 +28202,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
 <context>
     <name>Jump3DWindow</name>
         <message>
+            <source>Skocznia z dołu</source>
+            <translation>Hill from below</translation>
+        </message>
+        <message>
+            <source>Cała skocznia widziana z wybiegu, przed skokiem i podczas najazdu</source>
+            <translation>The whole hill seen from the outrun, before the jump and during the inrun</translation>
+        </message>
+        <message>
             <source>Animacja skoku w 3D</source>
             <translation>3D animation of the jump</translation>
         </message>
@@ -28350,8 +28358,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Default view</translation>
         </message>
         <message>
-            <source>Przywróć odległość i kierunek tej kamery (klawisz 0)</source>
-            <translation>Restore the distance and direction of this camera (key 0)</translation>
+            <source>Przywróć odległość i kierunek tej kamery (klawisz D)</source>
+            <translation>Restore the distance and direction of this camera (key D)</translation>
+        </message>
+        <message>
+            <source>Ctrl i prawy przycisk myszy: obrót kamery.</source>
+            <translation>Ctrl and the right mouse button: turn the camera.</translation>
         </message>
         <message>
             <source>Przeciągnij obraz, aby obrócić kamerę</source>

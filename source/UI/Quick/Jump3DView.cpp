@@ -33,7 +33,7 @@ constexpr double lowestView=-20,highestView=85;
 bool same(const Jump3D::CameraControl &a,const Jump3D::CameraControl &b)
 {
     return std::abs(a.zoom-b.zoom)<=.01 && a.mirrored==b.mirrored && std::abs(a.azimuth-b.azimuth)<=.5 && std::abs(a.elevation-b.elevation)<=.5 && std::abs(a.along-b.along)<=.003 && std::abs(a.rise-b.rise)<=.05 && std::abs(a.aside-b.aside)<=.05
-        && std::abs(a.turn-b.turn)<=.01 && std::abs(a.tilt-b.tilt)<=.01 && std::abs(a.right-b.right)<=.02 && std::abs(a.up-b.up)<=.02;
+        && std::abs(a.turn-b.turn)<=.01 && std::abs(a.tilt-b.tilt)<=.01 && std::abs(a.right-b.right)<=.02 && std::abs(a.up-b.up)<=.02 && std::abs(a.around-b.around)<=.5 && std::abs(a.over-b.over)<=.5;
 }
 double boundedZoom(double zoom) {return std::isfinite(zoom) && zoom>0?std::clamp(zoom,.3,3.):1;}
 }
@@ -109,7 +109,7 @@ private:
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             const double aspect=double(p.size.width())/p.size.height();
-            scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl.zoom);
+            scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl);
             if(const auto *ceremony=p.celebration?renderer.ceremony():nullptr) {
                 scene.ceremony=std::max(0.,time);scene.windTrails=false;scene.toBeat=scene.toAdvance=-1;
                 scene.frame=Jump3D::Frame();scene.frame.phase=Jump3D::Phase::Finished;scene.frame.position=ceremony->centre();
@@ -178,11 +178,11 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
         const auto stored=settings.value(savedViewKey(i)).toStringList();
         if(stored.size()>=7) {
             QVector<double> n;bool valid=true;for(const auto &text:stored){bool ok=false;n.append(text.toDouble(&ok));valid=valid && ok && std::isfinite(n.last());}
-            n.resize(11); // views saved before the positions could be moved are shorter
+            n.resize(13); // views saved before the positions could be moved and every camera turned are shorter
             if(valid) {
                 control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson;control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
                 control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=qBound(-25.,n[6],40.);
-                control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);
+                control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);control.around=std::remainder(n[11],360.);control.over=qBound(-60.,n[12],90.);
             }
         }
         m_saved[i]=control;
@@ -396,7 +396,7 @@ int Jump3DView::freedom(int slot)
 QString Jump3DView::savedViewKey(int slot)
 {
     // The numbers under which views are stored never change, also when a camera is added.
-    const int number=slot<Half?slot:slot==Half?20:slot==Drone?22:slot==CameraCount+InrunHalf?21:8+slot-CameraCount;
+    const int number=slot<Half?slot:slot==Half?20:slot==Drone?22:slot==CameraCount+InrunHalf?21:slot==CameraCount+InrunBelow?23:8+slot-CameraCount;
     return QString("quickUi/jump3d/savedView%1").arg(number);
 }
 void Jump3DView::applyControls()
@@ -406,14 +406,16 @@ void Jump3DView::applyControls()
 void Jump3DView::store(int slot)
 {
     const auto &c=m_saved[slot]=m_controls[slot];const auto text=[](double value){return QString::number(value,'f',4);};
-    QSettings().setValue(savedViewKey(slot),QStringList{text(c.zoom),QString::number(int(c.mirrored)),text(c.azimuth),text(c.elevation),text(c.along),text(c.rise),text(c.aside),text(c.turn),text(c.tilt),text(c.right),text(c.up)});
+    QSettings().setValue(savedViewKey(slot),QStringList{text(c.zoom),QString::number(int(c.mirrored)),text(c.azimuth),text(c.elevation),text(c.along),text(c.rise),text(c.aside),text(c.turn),text(c.tilt),text(c.right),text(c.up),text(c.around),text(c.over)});
 }
 void Jump3DView::controlChanged()
 {
-    if(!isFree(slot()))store(slot());
+    if(const int i=slot();!isFree(i)) { // the distance and the side at once, a turned view only when it is saved
+        const auto shown=m_controls[i];m_controls[i].around=m_saved[i].around;m_controls[i].over=m_saved[i].over;store(i);m_controls[i]=shown;
+    }
     applyControls();publish();emit settingsChanged();
 }
-bool Jump3DView::viewUnsaved() const {return isFree(slot()) && !same(control(),m_saved[slot()]);}
+bool Jump3DView::viewUnsaved() const {return !same(control(),m_saved[slot()]);}
 void Jump3DView::saveView() {if(viewUnsaved()){store(slot());emit settingsChanged();}}
 void Jump3DView::restoreSavedViews()
 {
@@ -426,7 +428,7 @@ void Jump3DView::turnBy(double across,double up)
     auto &c=m_controls[slot()];const double side=c.mirrored?-1:1;
     if(freedom()==Travels){c.azimuth=std::remainder(c.azimuth+side*across,360.);c.elevation=qBound(lowestView,c.elevation+up,highestView);}
     else if(freedom()==Turns){c.turn=qBound(-1.4,c.turn+across/90*width()/std::max(1.,height()),1.4);c.tilt=qBound(-.8,c.tilt+up/55,.8);} // the jumper never leaves the picture
-    else return;
+    else {c.around=std::remainder(c.around+across,360.);c.over=qBound(-60.,c.over+up,90.);} // a camera with a place of its own goes around the jumper
     controlChanged();
 }
 void Jump3DView::moveBy(double right,double up,double away)

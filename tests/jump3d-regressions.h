@@ -603,6 +603,11 @@ static void jump3DTrialRegressions() {
     const int loudness=view.crowdVolume(),jumper=view.jumperVolume(),sky=view.weatherVolume();check(jumper>0 && sky>0,"the jumper and the weather can be heard");view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==0 && view.weatherVolume()==0,"silence");{Jump3DView later;check(later.crowdVolume()==0 && later.jumperVolume()==0 && later.weatherVolume()==0,"silence survives a restart");}view.toggleSound();check(view.crowdVolume()==loudness && view.jumperVolume()==jumper && view.weatherVolume()==sky,"the sound comes back");
     view.setCrowdVolume(0);view.toggleSound();view.toggleSound();check(view.crowdVolume()==0 && view.jumperVolume()==jumper,"stands that were silent stay silent");view.setCrowdVolume(loudness);
     {const auto mood=view.crowdMood();check(mood.cheer>0 && mood.volume>0,"the mood of the stands");const auto weather=view.weatherMood();check(weather.volume>0 && weather.wind>=0 && weather.wind<25,"the mood of the weather");}
+    view.resetView();view.saveView();
+    // A camera with a place of its own can be turned as well, and keeps that only when it is saved.
+    view.setCamera(Jump3DView::Tower);view.resetView();view.saveView();check(!view.viewChanged() && view.freedom()==Jump3DView::Fixed,"the usual view of a fixed camera");
+    view.turnBy(50,12);check(view.viewChanged() && view.viewUnsaved(),"every camera can be turned");trial.clear();trial.jump(&view);check(!view.viewChanged() && !view.viewUnsaved(),"a turned view lasts for one jump");
+    view.turnBy(-30,5);view.saveView();trial.clear();trial.jump(&view);check(view.viewChanged() && !view.viewUnsaved(),"a saved turn stays");{Jump3DView later;later.setCamera(Jump3DView::Tower);check(later.viewChanged() && !later.viewUnsaved(),"and survives a restart");}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";
 }

@@ -28203,6 +28203,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
 <context>
     <name>Jump3DWindow</name>
         <message>
+            <source>Skocznia z dołu</source>
+            <translation>Můstek zdola</translation>
+        </message>
+        <message>
+            <source>Cała skocznia widziana z wybiegu, przed skokiem i podczas najazdu</source>
+            <translation>Celý můstek viděný z dojezdu, před skokem i během nájezdu</translation>
+        </message>
+        <message>
             <source>Animacja skoku w 3D</source>
             <translation>3D animace skoku</translation>
         </message>
@@ -28351,8 +28359,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Výchozí pohled</translation>
         </message>
         <message>
-            <source>Przywróć odległość i kierunek tej kamery (klawisz 0)</source>
-            <translation>Obnovit vzdálenost a směr této kamery (klávesa 0)</translation>
+            <source>Przywróć odległość i kierunek tej kamery (klawisz D)</source>
+            <translation>Obnovit vzdálenost a směr této kamery (klávesa D)</translation>
+        </message>
+        <message>
+            <source>Ctrl i prawy przycisk myszy: obrót kamery.</source>
+            <translation>Ctrl a pravé tlačítko myši: otáčení kamery.</translation>
         </message>
         <message>
             <source>Przeciągnij obraz, aby obrócić kamerę</source>

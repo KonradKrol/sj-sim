@@ -106,7 +106,7 @@ public:
     Q_ENUM(Quality)
     enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,CameraCount};
     Q_ENUM(Camera)
-    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunCameraCount};
+    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunBelow,InrunCameraCount};
     Q_ENUM(InrunCamera)
     enum Freedom {Fixed,Travels,Turns}; // what the camera on the air does by itself
     Q_ENUM(Freedom)
@@ -146,7 +146,7 @@ public:
     bool inrunOnAir() const {return m_inrunOnAir;}
     int freedom() const {return freedom(slot());}
     // Fixed cameras remember their distance and side at once. Free ones keep a changed view for
-    // this jump only, until it is saved.
+    // this jump only, until it is saved, and so does every camera that was turned.
     double zoom() const {return control().zoom;}
     bool mirrored() const {return control().mirrored;}
     bool viewUnsaved() const;
@@ -154,8 +154,8 @@ public:
     void setMirrored(bool mirrored);
     bool viewChanged() const;
     Q_INVOKABLE void zoomBy(double steps); // positive: closer, one step of the mouse wheel
-    // Free cameras only. Turning: degrees around the jumper, or of the look from a standing camera.
-    // Moving: shares of the height of the picture, and metres away from the hill for a standing one.
+    // Turning: degrees around the jumper, or of the look from a standing camera and from the eyes
+    // of the jumper. Moving, free cameras only: shares of the height of the picture, and metres away from the hill for a standing one.
     Q_INVOKABLE void turnBy(double across,double up);
     Q_INVOKABLE void moveBy(double right,double up,double away=0);
     Q_INVOKABLE void resetView();
