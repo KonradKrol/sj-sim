@@ -5,6 +5,7 @@ import QtQuick.Layouts 1.15
 GridLayout {
     id: parameters
     property var certificate: ({})
+    property var baseline: ({})
     signal edited(string key, var value, bool topLevel)
     columns: width>=Theme.dp(620) ? 3 : width>=Theme.dp(370) ? 2 : 1
     rowSpacing: Theme.dp(5)
@@ -37,6 +38,7 @@ GridLayout {
             readonly property string key: modelData[0]
             readonly property bool topLevel: modelData.length===4
             readonly property var fieldValue: topLevel ? parameters.certificate[key] : (parameters.certificate.parameters || {})[key]
+            readonly property var referenceValue: topLevel ? parameters.baseline[key] : (parameters.baseline.parameters || {})[key]
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.preferredWidth: Theme.dp(145)
@@ -51,6 +53,10 @@ GridLayout {
                 text: field.fieldValue===undefined ? "" : String(field.fieldValue)
                 placeholderText: field.modelData[2]
                 Accessible.name: field.modelData[1]
+                hoverEnabled: true
+                ToolTip.visible: hovered && field.referenceValue!==undefined
+                ToolTip.delay: 450
+                ToolTip.text: field.modelData[1] + " · " + qsTr("Profil bazowy: %1 %2").arg(Number(field.referenceValue).toLocaleString(Qt.locale(Theme.localeName),"f",1)).arg(field.modelData[2]).trim()
                 onEditingFinished: {
                     const value=Number(text.replace(",","."))
                     if (text.trim().length && Number.isFinite(value) && value!==field.fieldValue)

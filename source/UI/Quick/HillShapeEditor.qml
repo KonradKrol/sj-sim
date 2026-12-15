@@ -39,16 +39,25 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Label {
-            text: editor.preview.certified ? qsTr("Z certyfikatu FIS")
+            leftPadding: editor.preview.certified ? Theme.dp(8) : 0
+            rightPadding: leftPadding
+            topPadding: editor.preview.certified ? Theme.dp(4) : 0
+            bottomPadding: topPadding
+            text: editor.preview.certified ? qsTr("Certyfikat FIS")
                 : editor.mode==="custom" ? qsTr("Profil własny · parametry")
                 : editor.mode==="simple" ? qsTr("Profil własny")
                 : editor.preview.reference ? qsTr("Profil archiwalny") : qsTr("Profil domyślny")
             color: Theme.accent
             font.weight: Font.DemiBold
             font.pointSize: Theme.body
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
+            background: Rectangle {
+                visible: !!editor.preview.certified
+                color: Theme.selection
+                border.color: Theme.divider
+                radius: Theme.dp(5)
+            }
         }
+        Item { Layout.fillWidth: true }
         HelpDot { explanation: qsTr("Przekrój określa geometrię w widoku 3D. K i HS widoczne na rysunku pozwalają porównać odcinki dwóch skoczni.") }
     }
 
@@ -178,6 +187,7 @@ ColumnLayout {
                 visible: editor.mode==="custom"
                 Layout.fillWidth: true
                 certificate: editor.geometry.certificate || ({})
+                baseline: editor.preview.baseline || ({})
                 onEdited: function(key,value,topLevel) {
                     const certificate=Object.assign({},editor.geometry.certificate)
                     if (topLevel) certificate[key]=value

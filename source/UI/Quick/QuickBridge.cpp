@@ -1726,6 +1726,12 @@ QVariantMap QuickBridge::hillShape(const QVariantMap &values) const
     const auto *reference=library.find(profile.name,profile.k,profile.hs);
     const auto certificate=library.geometry(profile);
     if(!certificate)return {{"error",tr("Podgląd 3D jest dostępny dla skoczni od K10 do K350 i do HS400.")}};
+    auto baseline=certificate;
+    if(reference)baseline=*reference;
+    else if(!profile.geometry.isEmpty()){
+        auto neutral=profile;neutral.geometry={};
+        baseline=library.geometry(neutral);
+    }
     const Jump3D::HillGeometry geometry(*certificate);
     const auto point=[](double x,double y){return QVariantMap{{"x",x},{"y",y}};};
     QVariantList inrun,landing;
@@ -1744,6 +1750,7 @@ QVariantMap QuickBridge::hillShape(const QVariantMap &values) const
     return {{"inrun",inrun},{"landing",landing},{"k",point(kX,geometry.landingY(kX))},
         {"hs",point(hsX,geometry.landingY(hsX))},{"end",geometry.xU()},
         {"certificate",certificate->toJson().toVariantMap()},
+        {"baseline",baseline?baseline->toJson().toVariantMap():QVariantMap{}},
         {"reference",reference!=nullptr},{"certifiedReference",certified(reference)},
         {"certified",profile.geometry.isEmpty() && certified(reference)},
         {"angleAtK",geometry.landingAngle(kX)*57.29577951308232}};
