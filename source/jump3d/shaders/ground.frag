@@ -156,6 +156,9 @@ void main() {
         float across=inside*mix(1.,smoothstep(half_*.66,half_*.67,edge),nature.y);
         albedo=mix(albedo,red,max(line(d,marks.x,.42),line(d,marks.y,.42))*across*.95);
         albedo=mix(albedo,vec3(.72,.76,.74),line(vPosition.x,fallLine(),.34)*inside*mats*.9);
+        // Needles and the shade under the twigs of the fall line.
+        float fallen=texture(noiseMap,vPosition.xz*vec2(2.1,1.3)).r;
+        albedo=mix(albedo,vec3(.040,.085,.048),line(vPosition.x+(fallen-.5)*.22,fallLine(),.17)*inside*snowy*smoothstep(.30,.58,fallen)*.78);
         if(hillEnds.w>0.)albedo=mix(albedo,mix(vec3(.036,.041,.056),vec3(.86,.43,.03),nature.y),line(d,hillEnds.w,.40)*inside*.95); // distance needed to advance
         if(marks.w>0.) { // projected line: distance needed for the lead
             float beat=line(d,marks.w,.30)*inside,halo=exp(-pow((d-marks.w)/.65,2.))*inside;

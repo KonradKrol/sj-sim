@@ -152,6 +152,37 @@ static void jump3DGeometryRegressions() {
             look(choice,QString("inrun camera %1 side %2 zoom %3").arg(camera).arg(mirrored).arg(zoom),true,animation.takeoff()+Jump3D::CameraChoice::handover);
         }
     }
+    for(const auto &certificate:jump3DVariedHills()) {
+        // The viewer can turn every camera around the jumper. The jumper keeps the place in the picture, the camera stays above the snow and moves softly.
+        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);using Kind=Jump3D::CameraKind;
+        Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=5;const Jump3D::JumpAnimation animation(script,hill);
+        const auto steep=[&](const Jump3D::View &view,const QVector3D &body){return std::acos(std::clamp(double(QVector3D::dotProduct((view.target-view.eye).normalized(),(body-view.eye).normalized())),-1.,1.))/(view.fieldOfView*.00872665);};
+        double moved=0,low=1e9,jerk=0;int around=0;
+        for(const auto kind:{Kind::Tower,Kind::Slope,Kind::Front,Kind::Closeups,Kind::Chase,Kind::Drone})for(const auto &turn:{std::pair{-150.,5.},std::pair{-70.,30.},std::pair{60.,-10.}}) {
+            Jump3D::CameraDirector plain,turned;plain.setScene(&scenery,hill);turned.setScene(&scenery,hill);Jump3D::CameraChoice usual;usual.flight=kind;auto other=usual;
+            for(auto *control:{&other.flightControl,&other.inrunControl}){control->around=turn.first;control->over=turn.second;}
+            QVector3D last,before;int count=0;double side=0;
+            for(double t=0;t<animation.standstill()+1;t+=1/60.) {
+                const auto frame=animation.at(t);const auto body=animation.skier(frame);const QVector3D middle=body.pelvis*.7f+body.head*.3f;const auto a=plain.update(usual,animation,frame,body,1.78,1/60.),b=turned.update(other,animation,frame,body,1.78,1/60.);
+                moved=std::max(moved,steep(b,middle)-steep(a,middle));low=std::min(low,double(b.eye.y()-scenery.height(b.eye.x(),b.eye.z())));
+                const QVector3D step=b.eye-last;if(b.cut)count=0;if(++count>2)jerk=std::max(jerk,double((step-before).length()));before=step;last=b.eye;
+                side=std::max(side,double((a.eye-middle).normalized().distanceToPoint((b.eye-middle).normalized())));
+            }
+            around+=side>.8;
+        }
+        check(moved<.25 && low>.3 && jerk<.7 && around==18,QString("%1 every camera turns around the jumper: place %2, height %3 m, jerk %4 m, %5 turned").arg(certificate.id).arg(moved).arg(low).arg(jerk).arg(around));
+        // Before the jump: the whole hill from below, from the table to the start house.
+        Jump3D::CameraDirector director;director.setScene(&scenery,hill);Jump3D::CameraChoice choice;choice.inrun=Jump3D::InrunCamera::Below;double worst=0,height=1e9;
+        for(double t=0;t<20;t+=.5) {
+            const auto frame=animation.waiting(t);const auto view=director.update(choice,animation,frame,animation.skier(frame),1.78,.5);
+            for(const QVector3D &point:{QVector3D(float(hill.start().x()),float(hill.start().y()),0),QVector3D(0,float(hill.landingY(0)),0),QVector3D(float(certificate.n),float(hill.landingY(certificate.n)),0)})worst=std::max(worst,steep(view,point));
+            height=std::min(height,double(view.eye.y()-hill.landingY(view.eye.x())));
+        }
+        check(worst<1 && height>1.4 && height<6,QString("%1 the whole hill is seen from below: %2 of the picture, %3 m above the snow").arg(certificate.id).arg(worst).arg(height));
+        // The fall line lies where the rules want it, from one side of the outrun to the other.
+        const auto &twigs=scenery.twigs;float left=0,right=0;bool there=twigs.size()>30;for(const auto &t:twigs){left=std::min(left,t.z);right=std::max(right,t.z);there=there && std::abs(t.x-float(hill.xU())-Jump3D::HillScene::fallLine)<.2f && std::abs(t.y-float(hill.landingY(t.x)))<.2f;}
+        const float wide=scenery.halfWidth(float(hill.xU())+3);check(there && left<-wide+1.2f && right>wide-1.2f,certificate.id+" spruce twigs mark the fall line across the outrun");
+    }
     for(const auto &certificate:jump3DVariedHills())for(bool steady:{false,true}) {
         // The drone stays near the jumper, shows them from both sides, flies smoothly and ends in front of them.
         const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);

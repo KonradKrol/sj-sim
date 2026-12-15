@@ -194,7 +194,7 @@ private:
     QVector<Spray> m_spray;double m_sprayTime=0; // up to which second of the jump the snow was thrown
     QVector<Trail> m_wind;
     QVector<float> m_dynamic;
-    QVector<TreeInstance> m_chosenTrees[2];
+    QVector<TreeInstance> m_chosenTrees[2],m_trodden; // m_trodden: the fall line after the jumper
     QVector<std::pair<int,const TreeInstance *>> m_treeOrder[2]; // step of distance
     QVector3D m_lastEye;double m_drift=0;
     bool m_trackStarted=false;

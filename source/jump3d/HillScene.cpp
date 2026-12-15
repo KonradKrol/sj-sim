@@ -510,6 +510,11 @@ void HillScene::buildTrees()
         const TreeInstance tree{px,height(px,pz)-.25f,pz,tall,r(random)*6.283f,(r(random)-.5f)*.06f,.75f+.5f*r(random),r(random)};
         (away<46 && px>-120 && px<end+30?nearTrees:farTrees).append(tree);
     }
+    const float line=float(hill.xU())+fallLine,reach=halfWidth(line)-.55f;
+    for(float z=-reach;z<=reach;z+=.30f+.12f*r(random)) {
+        const float x=line+(r(random)-.5f)*.14f;
+        twigs.append({x,float(hill.landingY(x))-.03f,z,.26f+.20f*r(random),r(random)*6.283f,(r(random)-.5f)*1.1f,.80f+.35f*r(random),2+r(random)});
+    }
 }
 
 QRectF HillScene::signArea(int distance) const

@@ -38,7 +38,7 @@ void main() {
 #else
     vLight=vec3(0.);
 #endif
-    vPosition=world;vKind=look.w;vUv=uv;vCard=material.a;vBase=colour.rgb;vSnow=smoothstep(.0,.75,n.y)*(.75+.5*look.w);
+    vPosition=world;vKind=look.w;vUv=uv;vCard=material.a;vBase=colour.rgb;vSnow=smoothstep(.0,.75,n.y)*(.75+.5*fract(look.w));
 #ifdef DEPTH
     gl_Position=depthMatrix*vec4(world,1.);
 #else

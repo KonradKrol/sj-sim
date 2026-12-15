@@ -264,6 +264,15 @@ void Renderer::selectTrees(const Scene &scene)
         const float farOff=(QVector3D(x,y,z)-eye).length();const int detail=farOff<52?0:1,step=std::min(treeSteps-1,int(farOff*.25f));
         m_treeOrder[detail].append({step,&t});++count[detail][step];
     }
+    // The twigs of the fall line. Where the skis have crossed it they lie in the snow.
+    m_trodden.clear();if(!m_environment.plastic)m_trodden=m_hill->twigs;
+    const bool crossed=scene.frame.phase!=Phase::Waiting && scene.ceremony<0;
+    for(auto &t:m_trodden) {
+        if(crossed && t.x<scene.frame.position.x()+1.2f && std::abs(t.z-scene.frame.position.z())<.34f && scene.frame.phase!=Phase::Inrun){t.lean=(t.lean<0?-1.f:1.f)*2.6f;t.scale*=.45f;}
+        const float w=m[3]*t.x+m[7]*t.y+m[11]*t.z+m[15],farOff=(QVector3D(t.x,t.y,t.z)-eye).length();
+        if(w<.1f || farOff>150 || std::abs(m[0]*t.x+m[4]*t.y+m[8]*t.z+m[12])>w+widest)continue;
+        const int detail=farOff<9?0:1,step=std::min(treeSteps-1,int(farOff*.25f));m_treeOrder[detail].append({step,&t});++count[detail][step];
+    }
     // From the nearest to the furthest: hidden branches are rejected without drawing them.
     for(int i=0;i<2;++i) {
         int at=0;for(int &c:count[i]){const int here=c;c=at;at+=here;}

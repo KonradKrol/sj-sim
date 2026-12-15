@@ -31,6 +31,10 @@ public:
     Mesh terrain,landing,structures;
     Mesh trees[2]; // detailed and distant spruce
     QVector<TreeInstance> nearTrees,farTrees;
+    // Fall line of the competition rules (art. 417.4): spruce twigs in a row across the outrun, at the
+    // lowest point of the transition curve. Only on snow, on the grass behind the mats it is painted.
+    static constexpr float fallLine=3; // metres behind the end of the transition curve, as in common.glsl
+    QVector<TreeInstance> twigs;
     QVector<FlagInstance> flags;
     QVector<Seat> seats; // on the stands beside and behind the outrun, the best places first
     QVector<FloodLight> lights;

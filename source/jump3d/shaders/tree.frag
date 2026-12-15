@@ -17,9 +17,11 @@ void main() {
     // Old snow on the upper side of the branches.
     float patch_=texture(noiseMap,vPosition.xz*.6+vPosition.y*.31).r;
     float lying=smoothstep(.0,.16,nature.x*1.15-smoothstep(.22,.78,texture(noiseMap,vec2(vPosition.x+vPosition.z,vPosition.y)*.23).r*.6+patch_*.4));
+    lying*=step(vKind,1.5); // the twigs of the fall line are fresh
     float twigs=vCard>.5?0.:texture(noiseMap,vec2((vPosition.x-vPosition.z)*3.1,vPosition.y*.34)).r*.5+texture(noiseMap,vec2((vPosition.x+vPosition.z)*7.3,vPosition.y*1.1)).r*.5;
     // Bare needles by the season; larches turn gold in autumn.
     vec3 needle=(nature.z<.5?vec3(.020,.044,.026):nature.z<1.5?vec3(.030,.068,.026):nature.z<2.5?vec3(.022,.056,.022):vec3(.027,.052,.022))*(.60+.85*patch_);
+    if(vKind>1.5)needle=vec3(.030,.078,.034)*(.75+.6*patch_);
     if(vKind<.15&&nature.z>.5)needle=nature.z>2.5?vec3(.200,.118,.024)*(.65+.7*patch_):needle*vec3(1.6,1.45,1.);
     if(vCard>.5) {
         base=mix(vec3(dot(base,vec3(.3,.6,.1))),base,.80)*.90;
