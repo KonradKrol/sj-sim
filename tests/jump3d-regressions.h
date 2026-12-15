@@ -23,10 +23,12 @@ static void jump3DGeometryRegressions() {
     const auto &library=Jump3DView::certificates();
     check(library.errors().isEmpty() && !library.all().isEmpty(),"hill certificates load without errors: "+library.errors().join("; "));
     check(library.find("Engelberg",125,140)!=nullptr,"the Engelberg hill finds its certificate");
-    check(!library.find("Engelberg",90,100) && !library.find("Zakopane",64,70),"a hill without a certificate never borrows another shape");
+    check(!library.find("Engelberg",90,100) && !library.find("Karpacz",85,94),"a hill without a certificate never borrows another shape");
     const auto found=[&](const QString &name,double k,double hs){const auto *c=library.find(name,k,hs);return c?c->id:QString();};
     check(found("Vikersund",200,225)=="vikersund-hs225" && found("Vikersund",200,240)=="vikersund-hs240","two hills of one place are told apart by their size");
     check(found("Rasnov",90,97)=="rasnov-hs97" && found("Garmisch-Partenkirchen",125,142)=="garmisch-partenkirchen-hs142","database names find their certificates");
+    check(library.all().size()>=132 && found("Zakopane",64,70)=="zakopane-hs70" && found("Zakopane",95,105)=="zakopane-hs105" && found("Bischofsgrun",64,71)=="bischofsgruen-hs71" && found("Klingenthal",77,85)=="klingenthal-hs85" && found("Tschagguns",97,108)=="tschagguns-hs103" && found("Villach",90,98)=="villach-hs98" && found("Garmisch-Partenkirchen",80,89)=="garmisch-partenkirchen-hs89","the small hills from the FIS list find their certificates as well");
+    check(found("Akureyri",120,300)=="akureyri-hs300" && found("Akureyri",253.5,300)=="akureyri-hs300" && found("Akureyri",120,200).isEmpty(),"another K of the same hill does not switch the 3D view off");
     QStringList varied;for(const auto &c:jump3DVariedHills())varied<<c.id;
     for(const auto &certificate:library.all()) {
         const Jump3D::HillGeometry hill(certificate);const auto audit=hill.audit();

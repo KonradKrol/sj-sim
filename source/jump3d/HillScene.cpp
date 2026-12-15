@@ -540,7 +540,12 @@ void HillScene::paintAtlas()
     p.fillRect(boards[0],QColor("#16304f"));
     {QPainterPath wave;wave.moveTo(0,640);wave.cubicTo(170,540,330,650,512,545);wave.lineTo(512,640);p.fillPath(wave,QColor("#24456b"));}
     p.fillRect(boards[1],QColor("#b3b886"));p.setFont(font(112));p.setPen(QColor("#0b1e3a"));p.drawText(boards[1],Qt::AlignCenter,"Sj.Sim");
-    p.fillRect(boards[2],QColor("#dfe3e3"));QFont name=font(54);p.setFont(name);p.setPen(QColor("#0b1e3a"));p.drawText(boards[2].adjusted(14,0,-14,0),Qt::AlignCenter|Qt::TextWordWrap,c.name.isEmpty()?place:c.name);
+    p.fillRect(boards[2],QColor("#dfe3e3"));p.setPen(QColor("#0b1e3a"));
+    {   // Long names get smaller letters instead of losing a line.
+        const QString name=c.name.isEmpty()?place:c.name;const QRect room=boards[2].adjusted(14,4,-14,-4);int size=54;
+        for(;size>24;size-=2){const QRect needed=QFontMetrics(font(size)).boundingRect(QRect(0,0,room.width(),1000),Qt::AlignCenter|Qt::TextWordWrap,name);if(needed.height()<=room.height() && needed.width()<=room.width())break;}
+        p.setFont(font(size));p.drawText(room,Qt::AlignCenter|Qt::TextWordWrap,name);
+    }
     {   // Banner behind the start beam.
         const QRect banner(1024,640,1024,384);p.fillRect(banner,QColor("#0b1e3a"));
         QPainterPath wave;wave.moveTo(1024,1024);wave.cubicTo(1300,820,1640,1010,2048,790);wave.lineTo(2048,1024);p.fillPath(wave,QColor("#24456b"));
