@@ -8,6 +8,7 @@ Pane {
     property bool selected: false
     property bool compact: false
     readonly property var rows: selected ? backend.ordered : backend.library
+    implicitHeight: topPadding+bottomPadding
     padding: Theme.dp(compact ? 4 : 10)
     background: Rectangle { color: pane.selected ? Theme.surface : Theme.raised; radius: Theme.radius; border.color: pane.selected ? Theme.outline : Theme.divider }
     contentItem: ColumnLayout {
