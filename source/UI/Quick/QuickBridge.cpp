@@ -597,6 +597,25 @@ Jumper *pairPartner(AbstractCompetitionManager *manager,const Jumper *jumper)
     }
     return nullptr;
 }
+// What makes the latest jump stand out, as television marks it: the longest of the competition so far
+// and a landing past the hill size.
+QVariantMap latestJumpMark(AbstractCompetitionManager *manager)
+{
+    QVector<JumpData> jumps;
+    for(const auto &result:manager->getResults()->getResultsReference()) {
+        jumps+=result.getJumps();for(const auto &member:result.getTeamJumpersResults())jumps+=member.getJumps();
+    }
+    int latest=-1;double latestTime=-1;
+    for(int i=0;i<jumps.size();++i){const double time=jumps[i].getSimulationV2Data().value("startSeconds").toDouble(-1);if(time>latestTime){latestTime=time;latest=i;}}
+    if(latest<0 || !jumps[latest].getJumper())return {};
+    double before=0;for(int i=0;i<jumps.size();++i)if(i!=latest)before=std::max(before,jumps[i].getDistance());
+    const double distance=jumps[latest].getDistance(),hs=manager->getCompetitionInfo()->getHill()->getHSPoint();
+    QVariantMap mark{{"name",jumps[latest].getJumper()->getNameAndSurname()}};
+    if(jumps.size()>=4 && distance>before)mark["longest"]=true;
+    if(hs>0 && distance>=hs)mark["hillSize"]=hs;
+    return mark.size()>1?mark:QVariantMap();
+}
+
 const JumpData *roundJump(AbstractCompetitionManager *manager,Jumper *jumper)
 {
     auto *result=jumper?manager->getResults()->getResultOfIndividualJumper(jumper):nullptr;const int round=manager->getActualRound();
@@ -731,6 +750,7 @@ void QuickBridge::refresh() {
             else {
                 const bool begun=manager->getActualStartListIndex()>0 || stage>0 || manager->checkRoundEnd() || manager->checkCompetitionEnd(); // the last jump belongs to this part of the round
                 context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,16,flagSource);
+                if(begun)if(const auto mark=latestJumpMark(manager);!mark.isEmpty())context["jumpMark"]=mark;
                 // Both athletes of a knockout pair have jumped: their duel for the picture.
                 if(auto *latest=const_cast<Jumper *>(window->latestJumper());begun && latest)if(auto *other=pairPartner(manager,latest)) {
                     const auto *mine=roundJump(manager,latest),*theirs=roundJump(manager,other);auto *ko=dynamic_cast<IndividualCompetitionManager *>(manager)->getKOManager();
@@ -754,6 +774,13 @@ void QuickBridge::refresh() {
                         if(context.contains("previousPosition"))shown["place"]=context.value("previousPosition");
                     }
                     if(team)shown["team"]=team->getActualTeam()->getCountryCode();
+                    else {
+                        // The athletes after this one, as the commentators announce them.
+                        const auto &statuses=manager->getStartListStatusesReference();QStringList following;
+                        for(int i=manager->getActualStartListIndex()+1;i<statuses.size() && following.size()<3;++i)
+                            if(statuses[i].getJumpStatus()==StartListCompetitorStatus::Unfinished && statuses[i].getJumper() && statuses[i].getJumper()!=next.athlete)following.append(statuses[i].getJumper()->getNameAndSurname());
+                        if(!following.isEmpty())shown["following"]=following;
+                    }
                     context["next"]=shown;
                 }
             }

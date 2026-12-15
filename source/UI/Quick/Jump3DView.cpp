@@ -374,6 +374,18 @@ void Jump3DView::stepBy(double seconds)
     const auto &a=*m_playback.animation;m_frame=a.at(std::max(0.,now()));m_phase=int(m_frame.phase);emit telemetryChanged();
 }
 
+QVariantMap Jump3DView::flightData() const
+{
+    const auto &a=m_jump.animation;
+    if(!a)return {};
+    if(m_flightOf!=a.get()) {
+        double highest=0;
+        for(double t=a->takeoff();t<a->landing();t+=.02)highest=std::max(highest,a->at(t).height);
+        m_flight={{"seconds",a->landing()-a->takeoff()},{"height",highest},{"landingSpeed",a->at(a->landing()).speed*3.6}};m_flightOf=a.get();
+    }
+    return m_flight;
+}
+
 QString Jump3DView::picturePath() const
 {
     QString folder=QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);if(folder.isEmpty())folder=QDir::homePath();

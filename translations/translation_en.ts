@@ -27727,6 +27727,26 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Lider</source>
             <translation>Leader</translation>
         </message>
+    <message>
+            <source>W powietrzu</source>
+            <translation>In the air</translation>
+        </message>
+        <message>
+            <source>Najwyżej</source>
+            <translation>Highest</translation>
+        </message>
+        <message>
+            <source>Przy lądowaniu</source>
+            <translation>At landing</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu</source>
+            <translation>Longest jump of the competition</translation>
+        </message>
+        <message>
+            <source>Za HS %1 m</source>
+            <translation>Past HS %1 m</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DPanel</name>
@@ -29223,6 +29243,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Zawodnik czeka na belce na lepszy wiatr.</source>
             <translation>The athlete waits on the bar for better wind.</translation>
+        </message>
+    <message>
+            <source>Następni: %1</source>
+            <translation>Next: %1</translation>
         </message>
     </context>
 <context>

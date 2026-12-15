@@ -27728,6 +27728,26 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Lider</source>
             <translation>Vedoucí</translation>
         </message>
+    <message>
+            <source>W powietrzu</source>
+            <translation>Ve vzduchu</translation>
+        </message>
+        <message>
+            <source>Najwyżej</source>
+            <translation>Nejvýše</translation>
+        </message>
+        <message>
+            <source>Przy lądowaniu</source>
+            <translation>Při doskoku</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu</source>
+            <translation>Nejdelší skok soutěže</translation>
+        </message>
+        <message>
+            <source>Za HS %1 m</source>
+            <translation>Za HS %1 m</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DPanel</name>
@@ -29224,6 +29244,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Zawodnik czeka na belce na lepszy wiatr.</source>
             <translation>Závodník čeká na lavici na lepší vítr.</translation>
+        </message>
+    <message>
+            <source>Następni: %1</source>
+            <translation>Další: %1</translation>
         </message>
     </context>
 <context>

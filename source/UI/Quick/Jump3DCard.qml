@@ -9,6 +9,10 @@ Pane {
     objectName: "jump3DCard"
     property var summary: ({})
     property bool trial: false
+    property var flight: ({}) // from the 3D view: seconds in the air, the highest point and the speed at landing
+    property var mark: ({})   // the longest jump of the competition, a landing past the hill size
+    readonly property bool marked: !trial && !out && !!mark.name && mark.name===summary.name
+    function decimal(value){return Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)}
     readonly property var visibility: summary.visibility || ({})
     readonly property bool out: !!summary.dsq || !!summary.dns
     function shows(key){return visibility[key]!==false && summary[key]!==undefined && summary[key]!==""}
@@ -34,6 +38,20 @@ Pane {
     contentItem: Column {
         id: content
         spacing: Theme.dp(6)
+        // Television marks a special jump with a tag above the name.
+        Row {
+            objectName: "jump3DMark"
+            spacing: Theme.dp(6)
+            visible: card.marked
+            component Tag: Rectangle {
+                property alias text: tagText.text
+                radius: Theme.dp(3); color: Theme.signal
+                implicitWidth: tagText.implicitWidth+Theme.dp(12); implicitHeight: tagText.implicitHeight+Theme.dp(4)
+                Label { id: tagText; anchors.centerIn: parent; color: Theme.stadium; font.pointSize: Theme.caption-1; font.weight: Font.Bold; font.capitalization: Font.AllUppercase }
+            }
+            Tag { visible: !!card.mark.longest; text: qsTr("Najdłuższy skok konkursu") }
+            Tag { visible: card.mark.hillSize>0; text: qsTr("Za HS %1 m").arg(Number(card.mark.hillSize || 0).toLocaleString(Qt.locale(Theme.localeName),'f',0)) }
+        }
         RowLayout {
             width: parent.width; spacing: Theme.dp(10)
             Image { source: card.summary.flag || ""; visible: source.toString().length>0; Layout.preferredWidth: Theme.dp(28); Layout.preferredHeight: Theme.dp(20); sourceSize.width: 56; sourceSize.height: 40; fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
@@ -85,6 +103,14 @@ Pane {
             Fact { caption: qsTr("Belka"); value: card.summary.gate || "—" }
             Fact { objectName: "jump3DWind"; visible: card.shows("wind"); caption: qsTr("Wiatr"); value: card.signedText(card.summary.wind,card.summary.windValue); valueColor: card.signedColor(card.summary.windValue) }
             Fact { visible: card.shows("compensation"); caption: qsTr("Rekomp."); value: card.signedText(card.summary.compensation,card.summary.compensationValue); valueColor: card.signedColor(card.summary.compensationValue) }
+        }
+        Flow {
+            objectName: "jump3DFlight"
+            width: parent.width; spacing: Theme.dp(16)
+            visible: !card.out && card.flight.seconds>0
+            Fact { caption: qsTr("W powietrzu"); value: card.decimal(card.flight.seconds)+" s" }
+            Fact { caption: qsTr("Najwyżej"); value: card.decimal(card.flight.height)+" m" }
+            Fact { caption: qsTr("Przy lądowaniu"); value: card.decimal(card.flight.landingSpeed)+" km/h" }
         }
         Jump3DReveal {
             width: parent.width; shown: card.shows("points") && (card.shows("totalPoints") || leader.text.length>0)

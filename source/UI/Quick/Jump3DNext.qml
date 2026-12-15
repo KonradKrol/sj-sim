@@ -61,6 +61,13 @@ Pane {
             Fact { caption: qsTr("Poprzedni skok"); value: card.athlete.distance ? card.points(card.athlete.distance)+" m" : "" }
             Fact { caption: qsTr("Do lidera"); value: card.gap }
         }
+        Label {
+            objectName: "jump3DFollowing"
+            width: parent.width; elide: Text.ElideRight
+            visible: !!card.athlete.following && card.athlete.following.length>0
+            text: visible ? qsTr("Następni: %1").arg(card.athlete.following.join(" · ")) : ""
+            color: Theme.muted; font.pointSize: Theme.caption
+        }
         Rectangle { width: parent.width; height: 1; color: Theme.divider }
         RowLayout {
             width: parent.width; spacing: Theme.dp(6)

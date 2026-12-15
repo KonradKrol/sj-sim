@@ -68,6 +68,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool slowMotion READ slowMotion NOTIFY telemetryChanged) // a replay runs slower than the jump did
     // The athletes of a knockout pair meet at the bottom after this jump.
     Q_PROPERTY(bool pairMeeting READ pairMeeting NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap flightData READ flightData NOTIFY stateChanged) // seconds in the air, the highest point, the speed at landing
     // The best of a finished competition stand on the podium.
     Q_PROPERTY(bool celebrating READ celebrating NOTIFY stateChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
@@ -144,6 +145,7 @@ public:
     Q_INVOKABLE void skipToResult(); // the jumper already stands on the outrun
     Q_INVOKABLE void stepBy(double seconds); // while paused: a frame forwards or back
     double moment() const {return now();} // seconds of the jump on screen
+    QVariantMap flightData() const;
     Q_INVOKABLE QString picturePath() const; // a new file for a saved picture, in the pictures folder
 
     static const Jump3D::CertificateLibrary &certificates();
@@ -301,6 +303,7 @@ private:
     float m_gale=0,m_fog=0; // chosen over every weather, 0..1
     QStringList m_nations; // in the order of the flags of the audience
     QString m_audienceKey,m_host,m_favourite; // ISO codes
+    mutable const Jump3D::JumpAnimation *m_flightOf=nullptr;mutable QVariantMap m_flight;
     bool m_crowdByContest=true,m_soundMissing=false;
     int m_chosenCrowd=60,m_spectators=0,m_crowdVolume=60,m_volumeBefore=60,m_jumperVolume=70,m_jumperBefore=70,m_weatherVolume=60,m_weatherBefore=60;
     Jump3D::Ear m_ear;std::shared_ptr<const Jump3D::JumpScore> m_score;std::shared_ptr<const Jump3D::JumpAnimation> m_scoreOf; // what is heard of this jump
