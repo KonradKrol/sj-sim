@@ -28834,6 +28834,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Zwolnione tempo</source>
             <translation>Zpomalený záběr</translation>
         </message>
+        <message>
+            <source>Wyślij ten skok na Discorda razem z obrazem 3D</source>
+            <translation>Poslat tento skok na Discord i s 3D obrázkem</translation>
+        </message>
+        <message>
+            <source>Wyślij skok na Discorda</source>
+            <translation>Poslat skok na Discord</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>

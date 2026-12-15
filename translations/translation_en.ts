@@ -28833,6 +28833,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Zwolnione tempo</source>
             <translation>Slow motion</translation>
         </message>
+        <message>
+            <source>Wyślij ten skok na Discorda razem z obrazem 3D</source>
+            <translation>Send this jump to Discord with the 3D picture</translation>
+        </message>
+        <message>
+            <source>Wyślij skok na Discorda</source>
+            <translation>Send the jump to Discord</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>

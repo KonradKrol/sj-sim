@@ -1743,6 +1743,10 @@ bool QuickBridge::celebrateJump3D()
     if(winners.isEmpty())return false;
     view->celebrate(winners);return true;
 }
+void QuickBridge::publishJump3D(const QVariant &picture)
+{
+    if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->publishLatestJump(picture.value<QImage>());
+}
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
 void QuickBridge::skipCurrentJump() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->skipCurrentJump();});}

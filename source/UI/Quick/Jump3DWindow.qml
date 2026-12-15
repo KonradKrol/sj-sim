@@ -583,6 +583,19 @@ Popup {
                     Jump3DButton { objectName: "jump3DPause"; visible: scene.playing; text: scene.paused ? qsTr("Wznów") : qsTr("Pauza"); hint: qsTr("Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)"); onClicked: {scene.paused=!scene.paused;scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: scene.replaying ? qsTr("Zakończ powtórkę") : qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: {popup.skipped=true;scene.skipToResult();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; text: qsTr("Podium"); hint: qsTr("Zobacz najlepszych na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
+                    // Out of the way: only an icon, and only when a Discord webhook is set in the settings.
+                    Jump3DButton {
+                        objectName: "jump3DPublish"
+                        readonly property var publishControl: popup.competition ? ui.find("pushButton_publishJumpDiscord") : null
+                        visible: !scene.playing && scene.hasJump && !!publishControl && publishControl.values.enabled!==false
+                        enabled: popup.settled && !sending
+                        property bool sending: false
+                        text: ""; plain: true; implicitWidth: implicitHeight; leftPadding: 0; rightPadding: 0
+                        hint: qsTr("Wyślij ten skok na Discorda razem z obrazem 3D")
+                        Accessible.name: qsTr("Wyślij skok na Discorda")
+                        Image { anchors.centerIn: parent; source: "qrc:/ui/icons/discord.svg"; sourceSize: Qt.size(Theme.dp(18),Theme.dp(18)); opacity: parent.enabled ? .78 : .35 }
+                        onClicked: {sending=true;scene.grabToImage(function(result){sending=false;ui.publishJump3D(result.image)});scene.forceActiveFocus()}
+                    }
                     Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz R)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: {autoReplay.stop();scene.replay();scene.forceActiveFocus()} }
                     Jump3DButton {
                         objectName: "jump3DPrimary"

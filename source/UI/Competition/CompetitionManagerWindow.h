@@ -105,6 +105,7 @@ public:
     // What the 3D view has to know about the athlete who jumps next.
     struct Jump3DNext {Jumper *athlete=nullptr;int number=0,gate=1;double toBeat=-1,toAdvance=-1;};
     Jump3DNext jump3DNext();
+    void publishLatestJump(const QImage &picture=QImage()); // to the Discord webhook, with a picture if there is one
     int startNumber(const Jumper *jumper) const; // of the first round, also when nobody has asked for it before
     const Jumper *latestJumper() const { return lastJumper; }
     const Team *latestTeam() const { return lastTeam; }

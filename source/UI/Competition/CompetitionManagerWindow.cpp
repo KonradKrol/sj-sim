@@ -125,18 +125,7 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
     auto *publishJump=new QPushButton(tr("Opublikuj ostatni skok na Discordzie…"),ui->pushButton_sendResultsWebhook->parentWidget());
     publishJump->setObjectName("pushButton_publishJumpDiscord");publishJump->hide();
     publishJump->setEnabled(DiscordWebhook::isValidUrl(GlobalAppSettings::get()->getDiscordWebhookUrl()));
-    connect(publishJump,&QPushButton::clicked,this,[this]{
-        // The latest jump is the one with the latest simulated start time; it is read from the
-        // current results so no pointer kept from an earlier preview can be stale.
-        JumpData *latest=nullptr;double latestTime=-1;
-        const auto visit=[&](CompetitionSingleResult &result){
-            for(auto &jump:result.getJumpsReference()){const double time=jump.getSimulationV2Data().value("startSeconds").toDouble(-1);if(time>latestTime){latestTime=time;latest=&jump;}}
-        };
-        if(this->manager && this->manager->getResults())for(auto &result:this->manager->getResults()->getResultsReference()){
-            visit(result);for(auto &member:result.getTeamJumpersResultsReference())visit(member);
-        }
-        ResultsImage::publishJump(this,latest);
-    });
+    connect(publishJump,&QPushButton::clicked,this,[this]{publishLatestJump();});
 
     auto *automaticGate=new QCheckBox(tr("Auto-belka"),this);
     automaticGate->setObjectName("checkBox_automaticRaceGate");automaticGate->hide();
@@ -1690,6 +1679,20 @@ int CompetitionManagerWindow::startNumber(const Jumper *jumper) const
         for(int i=0;i<order.size();++i)if(order[i]==jumper)return i+1;
     }
     return 1;
+}
+
+void CompetitionManagerWindow::publishLatestJump(const QImage &picture)
+{
+    // The latest jump is the one with the latest simulated start time; it is read from the
+    // current results so no pointer kept from an earlier preview can be stale.
+    JumpData *latest=nullptr;double latestTime=-1;
+    const auto visit=[&](CompetitionSingleResult &result){
+        for(auto &jump:result.getJumpsReference()){const double time=jump.getSimulationV2Data().value("startSeconds").toDouble(-1);if(time>latestTime){latestTime=time;latest=&jump;}}
+    };
+    if(manager && manager->getResults())for(auto &result:manager->getResults()->getResultsReference()){
+        visit(result);for(auto &member:result.getTeamJumpersResultsReference())visit(member);
+    }
+    ResultsImage::publishJump(this,latest,picture);
 }
 
 CompetitionManagerWindow::Jump3DNext CompetitionManagerWindow::jump3DNext()

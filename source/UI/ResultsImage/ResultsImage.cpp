@@ -607,13 +607,20 @@ bool publishClassification(QWidget *parent,Classification *classification)
     return true;
 }
 
-bool publishJump(QWidget *parent,JumpData *jump)
+bool publishJump(QWidget *parent,JumpData *jump,const QImage &picture)
 {
     if(!jump || !jump->getJumper()){QMessageBox::information(parent,QObject::tr("Discord"),QObject::tr("Nie ma jeszcze skoku do opublikowania."));return false;}
     if(!discordReady(parent))return false;
     const QPointer<QWidget> owner(parent);
-    DiscordWebhook::get()->send(GlobalAppSettings::get()->getDiscordWebhookUrl(),QString(),{},
-        [owner](bool ok,const QString &message){reportDiscordResult(owner,ok,message);},QJsonArray{jumpEmbed(jump)});
+    QJsonObject embed=jumpEmbed(jump);QVector<QPair<QString,QByteArray>> files;
+    if(!picture.isNull()) {
+        // Wide enough to read on a phone, small enough to send quickly.
+        const QImage shown=picture.width()>1600?picture.scaledToWidth(1600,Qt::SmoothTransformation):picture;
+        QByteArray bytes;QBuffer buffer(&bytes);buffer.open(QIODevice::WriteOnly);shown.convertToFormat(QImage::Format_RGB32).save(&buffer,"PNG");
+        files.append({QStringLiteral("skok-3d.png"),bytes});embed.insert("image",QJsonObject{{"url","attachment://skok-3d.png"}});
+    }
+    DiscordWebhook::get()->send(GlobalAppSettings::get()->getDiscordWebhookUrl(),QString(),files,
+        [owner](bool ok,const QString &message){reportDiscordResult(owner,ok,message);},QJsonArray{embed});
     return true;
 }
 }
