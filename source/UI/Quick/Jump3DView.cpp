@@ -172,7 +172,10 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     const QSettings settings;
     m_playback.scenery=Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id;
     m_playback.cameras.flight=Jump3D::CameraKind(qBound(0,settings.value("quickUi/jump3d/flightCamera",0).toInt(),CameraCount-1));
-    m_playback.cameras.inrun=Jump3D::InrunCamera(qBound(0,settings.value("quickUi/jump3d/inrunCamera",0).toInt(),InrunCameraCount-1));
+    const int inrun=settings.value("quickUi/jump3d/inrunCamera",0).toInt();
+    m_playback.cameras.inrun=Jump3D::InrunCamera(inrun==7?int(InrunGate):qBound(0,inrun,InrunCameraCount-1));
+    // The hill from below was once a camera of the inrun; it shows the whole jump now.
+    m_playback.cameras.whole=Jump3D::WholeCamera(qBound(0,settings.value("quickUi/jump3d/wholeCamera",inrun==7?int(WholeBelow):int(WholeNone)).toInt(),WholeCameraCount-1));
     for(int i=0;i<viewCount;++i) {
         auto &control=m_controls[i]=usualControl(i);
         const auto stored=settings.value(savedViewKey(i)).toStringList();
@@ -180,7 +183,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
             QVector<double> n;bool valid=true;for(const auto &text:stored){bool ok=false;n.append(text.toDouble(&ok));valid=valid && ok && std::isfinite(n.last());}
             n.resize(13); // views saved before the positions could be moved and every camera turned are shorter
             if(valid) {
-                control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson;control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
+                control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson && !(i>=wholeSlot && Jump3D::CameraChoice::oneSided(Jump3D::WholeCamera(i-wholeSlot+1)));control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
                 control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=qBound(-25.,n[6],40.);
                 control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);control.around=std::remainder(n[11],360.);control.over=qBound(-60.,n[12],90.);
             }
@@ -281,7 +284,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
     auto prepared=script;prepared.distance=std::clamp(script.distance,8.,double(hill.hs)*1.28);
     m_playback.animation=std::make_shared<Jump3D::JumpAnimation>(prepared,*m_playback.hill);++m_playback.revision;
     m_playback.waiting=m_playback.running=m_called=true;m_playback.paused=false;m_finished=true;m_replay=false;m_cue=Stopped;
-    m_phase=int(Jump3D::Phase::Waiting);m_inrunOnAir=m_playback.cameras.inrun!=Jump3D::InrunCamera::Same;
+    m_phase=int(Jump3D::Phase::Waiting);m_inrunOnAir=m_playback.cameras.whole==Jump3D::WholeCamera::None && m_playback.cameras.inrun!=Jump3D::InrunCamera::Same;
     m_timer.start();publish();emit stateChanged();emit telemetryChanged();emit settingsChanged();
 }
 
@@ -379,6 +382,18 @@ void Jump3DView::setInrunCamera(int camera)
     m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
     applyControls();publish();emit settingsChanged();
 }
+void Jump3DView::setWholeCamera(int camera)
+{
+    camera=qBound(0,camera,WholeCameraCount-1);if(camera==wholeCamera())return;
+    m_playback.cameras.whole=Jump3D::WholeCamera(camera);QSettings().setValue("quickUi/jump3d/wholeCamera",camera);
+    m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
+    applyControls();publish();emit settingsChanged();
+}
+bool Jump3DView::mirrorable() const
+{
+    const int i=slot();
+    return i!=FirstPerson && !(i>=wholeSlot && Jump3D::CameraChoice::oneSided(Jump3D::WholeCamera(i-wholeSlot+1)));
+}
 Jump3D::CameraControl Jump3DView::usualControl(int slot)
 {
     Jump3D::CameraControl control;
@@ -396,12 +411,14 @@ int Jump3DView::freedom(int slot)
 QString Jump3DView::savedViewKey(int slot)
 {
     // The numbers under which views are stored never change, also when a camera is added.
-    const int number=slot<Half?slot:slot==Half?20:slot==Drone?22:slot==CameraCount+InrunHalf?21:slot==CameraCount+InrunBelow?23:8+slot-CameraCount;
+    // The hill from below keeps the number it had as a camera of the inrun.
+    const int number=slot<Half?slot:slot==Half?20:slot==Drone?22:slot==CameraCount+InrunHalf?21:slot>=wholeSlot?23+slot-wholeSlot:8+slot-CameraCount;
     return QString("quickUi/jump3d/savedView%1").arg(number);
 }
 void Jump3DView::applyControls()
 {
     m_playback.cameras.flightControl=m_controls[camera()];m_playback.cameras.inrunControl=m_controls[CameraCount+inrunCamera()];
+    if(wholeCamera()!=WholeNone)m_playback.cameras.wholeControl=m_controls[wholeSlot+wholeCamera()-1];
 }
 void Jump3DView::store(int slot)
 {
@@ -444,7 +461,7 @@ void Jump3DView::moveBy(double right,double up,double away)
 }
 void Jump3DView::setMirrored(bool mirrored)
 {
-    if(mirrored==control().mirrored || slot()==FirstPerson)return;
+    if(mirrored==control().mirrored || !mirrorable())return;
     m_controls[slot()].mirrored=mirrored;controlChanged();
 }
 void Jump3DView::resetView() {m_controls[slot()]=usualControl(slot());controlChanged();}
@@ -577,6 +594,7 @@ Jump3D::CrowdMood Jump3DView::crowdMood() const
 {
     Jump3D::CrowdMood mood;const auto &p=m_playback;
     mood.people=p.crowd>0?m_spectators:0;mood.volume=float(m_crowdVolume)/100;mood.quiet=p.paused;
+    mood.amid=!p.celebration && Jump3D::CameraChoice::amid(p.cameras.whole)?1.f:0.f; // a camera among the people hears them up close
     if(p.audience && p.favourite>=0 && p.favourite<p.audience->shares.size()) {
         const auto &shares=p.audience->shares;mood.own=std::sqrt(shares[p.favourite]/std::max(.01f,*std::max_element(shares.cbegin(),shares.cend())));
         mood.home=!m_host.isEmpty() && m_favourite==m_host;mood.supporters=Jump3D::supportersOf(m_favourite);

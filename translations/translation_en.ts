@@ -28202,12 +28202,112 @@ Close the previous Sj.Sim window and try again.</translation></message></context
 <context>
     <name>Jump3DWindow</name>
         <message>
-            <source>Skocznia z dołu</source>
-            <translation>Hill from below</translation>
+            <source>Jedna kamera od belki do zatrzymania. Zastępuje dwie pozostałe, dopóki jej nie wyłączysz (Ctrl i cyfra, Ctrl 0 wyłącza).</source>
+            <translation>One camera from the gate to the stop. It replaces the other two until you switch it off (Ctrl and a digit, Ctrl 0 switches it off).</translation>
         </message>
         <message>
-            <source>Cała skocznia widziana z wybiegu, przed skokiem i podczas najazdu</source>
-            <translation>The whole hill seen from the outrun, before the jump and during the inrun</translation>
+            <source>Trybuna z lewej</source>
+            <translation>Stand on the left</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców po lewej stronie wybiegu. Tłum słychać z bliska.</source>
+            <translation>Among the fans on the left of the outrun. The crowd is heard up close.</translation>
+        </message>
+        <message>
+            <source>Trybuna na końcu</source>
+            <translation>Stand at the end</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców za końcem wybiegu, na wprost skoczni. Tłum słychać z bliska.</source>
+            <translation>Among the fans behind the end of the outrun, facing the hill. The crowd is heard up close.</translation>
+        </message>
+        <message>
+            <source>Trybuna z prawej</source>
+            <translation>Stand on the right</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców po prawej stronie wybiegu. Tłum słychać z bliska.</source>
+            <translation>Among the fans on the right of the outrun. The crowd is heard up close.</translation>
+        </message>
+        <message>
+            <source>Teraz pokazuje kamera całego skoku</source>
+            <translation>The whole-jump camera is showing now</translation>
+        </message>
+        <message>
+            <source>Cały skok</source>
+            <translation>Whole jump</translation>
+        </message>
+        <message>
+            <source>Wyłączona</source>
+            <translation>Off</translation>
+        </message>
+        <message>
+            <source>Rozbieg i lot pokazują kamery wybrane obok</source>
+            <translation>The inrun and the flight are shown by the cameras chosen beside it</translation>
+        </message>
+        <message>
+            <source>Cała skocznia z wybiegu, po lądowaniu patrzy za skoczkiem</source>
+            <translation>The whole hill from the outrun; after the landing it follows the jumper</translation>
+        </message>
+        <message>
+            <source>Oczami sędziego</source>
+            <translation>Judge's eyes</translation>
+        </message>
+        <message>
+            <source>Z okna środkowej budki na wieży sędziowskiej</source>
+            <translation>From the window of the middle booth in the judges' tower</translation>
+        </message>
+        <message>
+            <source>Oczami trenera</source>
+            <translation>Coach's eyes</translation>
+        </message>
+        <message>
+            <source>Z podestu trenerów obok progu</source>
+            <translation>From the coaches' platform beside the table</translation>
+        </message>
+        <message>
+            <source>Następny skoczek</source>
+            <translation>Next jumper</translation>
+        </message>
+        <message>
+            <source>Z boku toru, kilka metrów nad belką</source>
+            <translation>Beside the track, a few metres above the gate</translation>
+        </message>
+        <message>
+            <source>Kamera na linie</source>
+            <translation>Cable camera</translation>
+        </message>
+        <message>
+            <source>Jedzie nad zeskokiem przed skoczkiem</source>
+            <translation>Rides above the landing hill ahead of the jumper</translation>
+        </message>
+        <message>
+            <source>Na narcie</source>
+            <translation>On the ski</translation>
+        </message>
+        <message>
+            <source>Na czubku narty, patrzy na skoczka</source>
+            <translation>On the tip of a ski, looking at the jumper</translation>
+        </message>
+        <message>
+            <source>W śniegu</source>
+            <translation>In the snow</translation>
+        </message>
+        <message>
+            <source>Zakopana obok punktu K, tuż nad śniegiem</source>
+            <translation>Buried beside the K point, just above the snow</translation>
+        </message>
+        <message>
+            <source>Przed twarzą</source>
+            <translation>In front of the face</translation>
+        </message>
+        <message>
+            <source>Na wysięgniku przed kaskiem: twarz i tułów z bliska</source>
+            <translation>On a boom in front of the helmet: face and chest up close</translation>
+        </message>
+        <message>
+            <source>Skocznia z dołu</source>
+            <translation>Hill from below</translation>
         </message>
         <message>
             <source>Animacja skoku w 3D</source>

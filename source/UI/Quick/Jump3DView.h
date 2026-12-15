@@ -65,6 +65,8 @@ class Jump3DView : public QQuickItem {
     // belong to the camera that is on the air at the moment.
     Q_PROPERTY(int camera READ camera WRITE setCamera NOTIFY settingsChanged)
     Q_PROPERTY(int inrunCamera READ inrunCamera WRITE setInrunCamera NOTIFY settingsChanged)
+    Q_PROPERTY(int wholeCamera READ wholeCamera WRITE setWholeCamera NOTIFY settingsChanged)
+    Q_PROPERTY(bool mirrorable READ mirrorable NOTIFY settingsChanged)
     Q_PROPERTY(bool inrunOnAir READ inrunOnAir NOTIFY settingsChanged)
     Q_PROPERTY(int freedom READ freedom NOTIFY settingsChanged)
     Q_PROPERTY(bool viewUnsaved READ viewUnsaved NOTIFY settingsChanged)
@@ -106,8 +108,11 @@ public:
     Q_ENUM(Quality)
     enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,CameraCount};
     Q_ENUM(Camera)
-    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunBelow,InrunCameraCount};
+    enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunCameraCount};
     Q_ENUM(InrunCamera)
+    // One camera for the whole jump, over both others until it is switched off.
+    enum WholeCamera {WholeNone,WholeBelow,WholeJudge,WholeStandsLeft,WholeStandsMiddle,WholeStandsRight,WholeCoach,WholeCable,WholeSki,WholeFace,WholeNext,WholeSnow,WholeCameraCount};
+    Q_ENUM(WholeCamera)
     enum Freedom {Fixed,Travels,Turns}; // what the camera on the air does by itself
     Q_ENUM(Freedom)
     explicit Jump3DView(QQuickItem *parent=nullptr);
@@ -143,6 +148,9 @@ public:
     void setCamera(int camera);
     int inrunCamera() const {return int(m_playback.cameras.inrun);}
     void setInrunCamera(int camera);
+    int wholeCamera() const {return int(m_playback.cameras.whole);}
+    void setWholeCamera(int camera);
+    bool mirrorable() const; // the camera on the air can show the other side of the hill
     bool inrunOnAir() const {return m_inrunOnAir;}
     int freedom() const {return freedom(slot());}
     // Fixed cameras remember their distance and side at once. Free ones keep a changed view for
@@ -225,7 +233,8 @@ protected:
 private:
     friend class Jump3DThread;
     void publish();
-    int slot() const {return m_inrunOnAir?CameraCount+inrunCamera():camera();} // place of the camera on the air in m_controls
+    // Place of the camera on the air in m_controls.
+    int slot() const {return wholeCamera()!=WholeNone?wholeSlot+wholeCamera()-1:m_inrunOnAir?CameraCount+inrunCamera():camera();}
     static Jump3D::CameraControl usualControl(int slot);
     static bool isFree(int slot) {return freedom(slot)!=Fixed;}
     static int freedom(int slot);
@@ -247,8 +256,8 @@ private:
     void applyCrowd();
     void updateSound();
     Jump3DPlayback m_playback;
-    static constexpr int viewCount=CameraCount+InrunCameraCount;
-    Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun
+    static constexpr int wholeSlot=CameraCount+InrunCameraCount,viewCount=wholeSlot+WholeCameraCount-1;
+    Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump
     bool m_inrunOnAir=false;
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;

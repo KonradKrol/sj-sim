@@ -25,6 +25,7 @@ struct CrowdMood {
     bool quiet=false;    // the picture stands still
     Supporters supporters; // of the jumper
     float volume=.6f;    // chosen by the user, 0..1
+    float amid=0;        // the ear stands among the people: 1 in the middle of the stands
 };
 
 // Sounds of the stands, mixed from short recordings. It knows nothing about the sound card:

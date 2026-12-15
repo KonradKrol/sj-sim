@@ -179,11 +179,12 @@ void HillScene::buildInrun()
     structures.box(house+V(-3.0f,.9f,0),{2.2f,0,0},{0,1.7f,0},{0,0,2.6f},wood);
     structures.box(house+V(-2.8f,2.75f,0),{2.9f,0,0},{0,.16f,0},{0,0,3.2f},darkSteel);structures.box(house+V(-2.8f,3.02f,0),{2.85f,0,0},{0,.14f,0},{0,0,3.15f},snow);
     structures.quad(house+V(-.79f,.1f,1.5f),house+V(-.79f,.1f,-1.5f),house+V(-.79f,2.1f,-1.5f),house+V(-.79f,2.1f,1.5f),warm);
-    // Coaches' platform beside the table.
-    const float deck=-1.4f,px=-4.5f,pz=-float(c.b2)*.5f-4.2f;
+    // Coaches' platform beside the table, raised so that they see the flight over the knoll.
+    const float deck=4.6f,px=-4.5f,pz=-float(c.b2)*.5f-4.2f;coaches={px,deck+.12f,pz};
     structures.box({px,deck,pz},{3.6f,0,0},{0,.09f,0},{0,0,2.1f},timber);structures.box({px,deck+.12f,pz},{3.5f,0,0},{0,.03f,0},{0,0,2.0f},snow);
     for(float x:{px-3.5f,px,px+3.5f})for(float z:{pz-2.f,pz+2.f}){structures.tube({x,height(x,z)-.6f,z},{x,deck,z},.09f,.09f,8,steel);structures.tube({x,deck,z},{x,deck+1.1f,z},.025f,.025f,6,steel);}
     for(float h:{.55f,1.1f})for(float z:{pz-2.f,pz+2.f})structures.tube({px-3.5f,deck+h,z},{px+3.5f,deck+h,z},.02f,.02f,6,steel);
+    for(float z:{pz-2.f,pz+2.f})for(float s:{-1.f,1.f})structures.tube({px+s*3.5f,height(px+s*3.5f,z)+.3f,z},{px,deck-.15f,z},.045f,.045f,6,steel); // braces
 }
 
 Mesh HillScene::startBeam(float left) const

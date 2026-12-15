@@ -175,7 +175,7 @@ static void jump3DGeometryRegressions() {
         }
         check(moved<.25 && low>.3 && jerk<.7 && around==18,QString("%1 every camera turns around the jumper: place %2, height %3 m, jerk %4 m, %5 turned").arg(certificate.id).arg(moved).arg(low).arg(jerk).arg(around));
         // Before the jump: the whole hill from below, from the table to the start house.
-        Jump3D::CameraDirector director;director.setScene(&scenery,hill);Jump3D::CameraChoice choice;choice.inrun=Jump3D::InrunCamera::Below;double worst=0,height=1e9;
+        Jump3D::CameraDirector director;director.setScene(&scenery,hill);Jump3D::CameraChoice choice;choice.whole=Jump3D::WholeCamera::Below;double worst=0,height=1e9;
         for(double t=0;t<20;t+=.5) {
             const auto frame=animation.waiting(t);const auto view=director.update(choice,animation,frame,animation.skier(frame),1.78,.5);
             for(const QVector3D &point:{QVector3D(float(hill.start().x()),float(hill.start().y()),0),QVector3D(0,float(hill.landingY(0)),0),QVector3D(float(certificate.n),float(hill.landingY(certificate.n)),0)})worst=std::max(worst,steep(view,point));
@@ -216,6 +216,32 @@ static void jump3DGeometryRegressions() {
             }
             double closest=1e9;for(int a=0;a<paths.size();++a)for(int b=0;b<a;++b){double sum=0;const int n=std::min(paths[a].size(),paths[b].size());for(int k=0;k<n;++k)sum+=(paths[a][k]-paths[b][k]).length()/n;closest=std::min(closest,sum);}
             check(left<-1 && right>1 && ahead>=2 && leanMost>.03 && closest>1.2,QString("%1 the plans of the drone differ: sides %2 %3, %4 end in front, leans %5, the two most alike %6 m apart").arg(certificate.id).arg(left).arg(right).arg(ahead).arg(leanMost).arg(closest));
+        }
+    }
+    {
+        // Cameras of the whole jump, from the beam to the stop: each one stays above the snow, keeps the
+        // jumper in the picture nearly all the time and moves without a jolt. The ones in a booth or on
+        // the jumper stay there.
+        const char *names[]{"","below","judge","left stands","stands at the end","right stands","coach","cable","ski","face","next jumper","snow"};
+        const auto steep=[](const Jump3D::View &view,const QVector3D &body){return std::acos(std::clamp(double(QVector3D::dotProduct((view.target-view.eye).normalized(),(body-view.eye).normalized())),-1.,1.))/(view.fieldOfView*.00872665);};
+        for(const auto &certificate:jump3DVariedHills()) {
+            const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
+            Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=7;const Jump3D::JumpAnimation animation(script,hill);
+            for(int c=1;c<=int(Jump3D::WholeCamera::Snow);++c)for(bool mirrored:{false,true}) {
+                const auto camera=Jump3D::WholeCamera(c);const bool onJumper=camera==Jump3D::WholeCamera::Ski || camera==Jump3D::WholeCamera::Face;
+                Jump3D::CameraDirector director;director.setScene(&scenery,hill);Jump3D::CameraChoice choice;choice.whole=camera;choice.wholeControl.mirrored=mirrored;
+                double low=1e9,away=0,jerk=0,missed=0,count=0;bool valid=true;QVector3D last,before;
+                for(double t=0;t<animation.standstill()+2;t+=1/30.) {
+                    const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/30.);
+                    valid=valid && std::isfinite(view.eye.x()+view.eye.y()+view.eye.z()+view.target.x()+view.target.y()+view.target.z()+view.fieldOfView) && view.fieldOfView>1 && view.fieldOfView<101;
+                    if(!onJumper){low=std::min(low,double(view.eye.y()-scenery.height(view.eye.x(),view.eye.z())));if(view.eye.x()>=0 && view.eye.x()<hill.xEnd())low=std::min(low,view.eye.y()-hill.landingY(view.eye.x()));}
+                    away=std::max(away,double((view.eye-(onJumper?body.head:camera==Jump3D::WholeCamera::Judge?scenery.towerCentre:view.eye)).length()));
+                    missed+=steep(view,body.pelvis*.6f+body.head*.4f)>.95;++count;
+                    const QVector3D step=view.eye-last;if(count>2 && !onJumper)jerk=std::max(jerk,double((step-before).length()));before=step;last=view.eye;
+                }
+                const double share=missed/count,allowed=camera==Jump3D::WholeCamera::Snow?.08:.02;
+                check(valid && (onJumper || low>.1) && away<3.5 && jerk<.05 && share<allowed,QString("%1 the camera of the whole jump \"%2\"%3 shows the jumper: %4 m above the snow, %5 m from its place, jerk %6 m, %7 of the time outside the picture").arg(certificate.id).arg(names[c]).arg(mirrored?" (other side)":"").arg(low).arg(away).arg(jerk).arg(share));
+            }
         }
     }
     {
@@ -741,6 +767,12 @@ static void jump3DTrialRegressions() {
     trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-usual)<1e-9,"without saving the next jump takes the saved view");
     view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.zoomBy(-3);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
     {Jump3DView later;check(later.camera()==Jump3DView::Stand && later.inrunCamera()==Jump3DView::InrunSame && std::abs(later.zoom()-chosen)<1e-3,"cameras and the saved view survive a restart");}
+    // A camera of the whole jump goes over both others until it is switched off; a booth has one side only.
+    view.setWholeCamera(Jump3DView::WholeJudge);check(view.wholeCamera()==Jump3DView::WholeJudge && !view.inrunOnAir() && !view.mirrorable(),"the judge's eyes go over the other cameras, from one side only");
+    view.setMirrored(true);check(!view.mirrored(),"the judges' tower cannot change sides");
+    view.setWholeCamera(Jump3DView::WholeSnow);check(view.mirrorable(),"the camera in the snow can be on either side");
+    {Jump3DView later;check(later.wholeCamera()==Jump3DView::WholeSnow,"the camera of the whole jump survives a restart");}
+    view.setWholeCamera(Jump3DView::WholeNone);check(view.wholeCamera()==Jump3DView::WholeNone && view.camera()==Jump3DView::Stand,"switched off, the chosen cameras come back");
     // The number of spectators follows the hill until somebody chooses it.
     check(view.crowdByContest() && view.crowd()>0,"the usual number of spectators");const int usualCrowd=view.crowd();view.setImportance(.36);check(view.crowd()<usualCrowd,"fewer people at a training");view.setImportance(1);
     view.setCrowd(95);{Jump3DView later;check(!view.crowdByContest() && later.crowd()==95 && !later.crowdByContest(),"the choice about spectators survives a restart");}

@@ -90,8 +90,10 @@ void CrowdMixer::act(int frames)
     const auto side=[&]{return random()*1.8f-.9f;};
     // Trumpets: more of them for the own jumper, most when the hosts jump on a full hill.
     const float spirit=(.10f+.90f*cheer)*(.25f+.75f*own)*noise,brought=m.ceremony?std::max(.7f,m.supporters.horns):m.supporters.horns;
-    if(often(8.5f*brought*crowd*crowd*spirit))start(Vuvuzela,(.085f+.140f*random())*(.7f+.5f*cheer),side(),.88+.34*random(),0,random()<.4f?.22+.3*random():.7+1.7*random());
-    if(often(4.2f*m.supporters.bells*crowd*spirit))start(Cowbell,(.05f+.10f*random())*(.7f+.5f*cheer),side(),.72+.75*random(),0,.6+1.8*random());
+    // Among the people the ones nearby stand out: more single sounds, and louder.
+    const float among=1+m.amid; // among the people they are heard more often
+    if(often(8.5f*brought*crowd*crowd*spirit*among))start(Vuvuzela,(.085f+.140f*random())*(.7f+.5f*cheer)*(1+.5f*m.amid),side(),.88+.34*random(),0,random()<.4f?.22+.3*random():.7+1.7*random());
+    if(often(4.2f*m.supporters.bells*crowd*spirit*among))start(Cowbell,(.05f+.10f*random())*(.7f+.5f*cheer)*(1+.5f*m.amid),side(),.72+.75*random(),0,.6+1.8*random());
     // The drummers keep the beat while their jumper gets ready and after a good jump.
     const float drumming=m.supporters.drums*own*ease(.30f,.60f,loud)*(m.waiting?1.f:ease(.35f,.7f,cheer));
     m_beat-=time;
@@ -144,16 +146,17 @@ void CrowdMixer::mix(float *stereo,int frames)
         }
     }
     // Single sounds come back from the forest and the hill, so they do not stand next to the ear.
-    static const int delays[echoes]{1693,2311,3169,4451};
+    static const int delays[echoes]{1693,2311,3169,4451};const float echo=.55f*(1-.5f*m_mood.amid);
     for(int i=0;i<frames;++i) {
         float back[echoes];
         for(int k=0;k<echoes;++k){back[k]=m_echo[k][(m_echoAt+longest-delays[k])%longest];m_damp[k]+=(back[k]-m_damp[k])*.42f;}
         const float sum=(m_damp[0]+m_damp[1]+m_damp[2]+m_damp[3])*.5f;
         for(int k=0;k<echoes;++k)m_echo[k][m_echoAt]=m_dry[i]*.5f+(m_damp[k]-sum)*.66f;
         m_echoAt=(m_echoAt+1)%longest;
-        stereo[2*i]+=(back[0]-back[2])*.55f;stereo[2*i+1]+=(back[1]-back[3])*.55f;
+        stereo[2*i]+=(back[0]-back[2])*echo;stereo[2*i+1]+=(back[1]-back[3])*echo;
     }
-    const float volume=m_mood.volume*m_mood.volume*2.2f;
+    // In the middle of the stands the crowd is much louder and closer: less of it comes from the forest.
+    const float volume=m_mood.volume*m_mood.volume*2.2f*(1+1.6f*m_mood.amid);
     for(int i=0;i<frames;++i) {
         m_volume+=(volume-m_volume)*smooth;
         for(int c=0;c<2;++c){float &x=stereo[2*i+c];x=std::tanh(x*m_volume);} // the loudest moments stay clean

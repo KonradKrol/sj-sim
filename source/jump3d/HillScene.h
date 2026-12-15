@@ -39,6 +39,7 @@ public:
     QVector<Seat> seats; // on the stands beside and behind the outrun, the best places first
     QVector<FloodLight> lights;
     QVector3D towerCentre;
+    QVector3D coaches; // middle of the floor of the coaches' platform beside the table
     // The start beam with its banner, so many metres of inrun before the table. It follows the gate.
     Mesh startBeam(float left) const;
     static constexpr int atlasSize=2048;

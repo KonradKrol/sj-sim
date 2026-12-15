@@ -15,8 +15,15 @@ namespace Jump3D {
 enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone};
 // What shows the inrun, until a moment after the take-off. Gate: from the gate, then beside the
 // edge of the table. Table: from below the table. Rail: rides beside the jumper. Same: the flight camera.
-// Below: the whole hill from the outrun, as a spectator sees it before the jump.
-enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half,Below};
+enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half};
+// One camera from the beam to the stop, in place of both others until it is switched off.
+// Below: the whole hill from the outrun. Judge: through the window of the middle judges' booth.
+// Stands: among the people in the stands on the left of the outrun, behind its end and on its right,
+// left and right as seen from the outrun looking up the hill. Coach: from the coaches' platform beside the table. Cable: rides on a rope over
+// the landing hill ahead of the jumper. Ski: on the tip of a ski, looking back at the jumper.
+// Face: on a boom in front of the helmet. Next: the next jumper beside the track at the top of the
+// inrun. Snow: buried in the snow beside the K point.
+enum class WholeCamera {None,Below,Judge,StandsLeft,StandsMiddle,StandsRight,Coach,Cable,Ski,Face,Next,Snow};
 
 // What the viewer changed in one camera.
 struct CameraControl {
@@ -39,11 +46,18 @@ struct CameraControl {
 struct CameraChoice {
     CameraKind flight=CameraKind::Tower;
     InrunCamera inrun=InrunCamera::Gate;
-    CameraControl flightControl,inrunControl;
+    WholeCamera whole=WholeCamera::None;
+    CameraControl flightControl,inrunControl,wholeControl;
     bool steady=false;      // without the movements of an operator, for people who prefer less motion
     static constexpr double handover=.7; // seconds after the take-off
     // Whether the inrun camera is on the air at this moment of a jump.
-    bool showsInrun(const JumpAnimation &animation,double time) const {return inrun!=InrunCamera::Same && time<animation.takeoff()+handover;}
+    bool showsInrun(const JumpAnimation &animation,double time) const {return whole==WholeCamera::None && inrun!=InrunCamera::Same && time<animation.takeoff()+handover;}
+    // Cameras of the whole jump that stand in one place and turn there, like the eyes of a person.
+    static bool turnsOnSpot(WholeCamera camera) {return camera!=WholeCamera::Cable && camera!=WholeCamera::Ski && camera!=WholeCamera::Face;}
+    // A place that exists only on one side of the hill.
+    static bool oneSided(WholeCamera camera) {return camera==WholeCamera::Judge || camera==WholeCamera::Coach || amid(camera);}
+    // Among the people in the stands: they are heard much louder and closer.
+    static bool amid(WholeCamera camera) {return camera==WholeCamera::StandsLeft || camera==WholeCamera::StandsMiddle || camera==WholeCamera::StandsRight;}
 };
 
 // Turns the moving jumper into a view. Smoothed like an operator's hand, so it keeps state.
@@ -74,6 +88,14 @@ private:
     View free(const Frame &frame,const SkierTransforms &skier,double seconds,bool half=false);
     View stand(const Frame &frame,const SkierTransforms &skier,double seconds);
     View below(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
+    View wholeJump(WholeCamera camera,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
+    // A person who looks at the jumper from one place: turns the head a moment later. lens: vertical degrees,
+    // the widest. focus: metres around a distant jumper that stay in view, as the eyes fix on them; 0: never.
+    View eyes(const QVector3D &eye,const Frame &frame,const SkierTransforms &skier,float lens,float rate,double seconds,float focus=0);
+    View cable(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
+    View onSki(const Frame &frame,const SkierTransforms &skier,double seconds);
+    View inSnow(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
+    View atFace(const Frame &frame,const SkierTransforms &skier,double seconds);
     void prepare(const JumpAnimation &animation);
     // The person behind the camera: reacts late, corrects the framing, breathes, feels the landing nearby.
     // carried: 0 on a tripod, 1 on the shoulder. grip: how much of it can be seen.
@@ -96,6 +118,9 @@ private:
     int m_position=-1;
     double m_time=0;
     QVector3D m_tower[2],m_slope[2],m_front[2]; // places of the fixed cameras, [1]: mirrored
+    QVector3D m_stands[3]; // eyes among the people: left of the outrun, behind its end, right
+    QVector<float> m_rope; // height of the snow under the cable camera, smoothed, every metre from m_ropeFrom
+    float m_ropeFrom=0,m_lead=0,m_carriage=0; // where the carriage of the cable camera is
     QVector3D m_eye,m_target,m_up{0,1,0},m_offset,m_shift;
     float m_fieldOfView=30,m_lift=0,m_further=1;
     CameraControl m_control;
@@ -104,6 +129,7 @@ private:
     float m_around=0,m_over=0,m_orbitLift=0; // of a camera turned by the viewer
     float m_earDistance=-1;
     QVector3D m_orbit,m_orbitSpeed,m_back;float m_bank=0; // of the drone: angle from behind, distance, height; the way back along the jumper's path; how much it leans
+    QVector3D m_mount,m_mountUp; // of a camera on the jumper: where it looks and its top, both smoothed in the body
 };
 
 }

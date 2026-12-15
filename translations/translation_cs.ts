@@ -28203,12 +28203,112 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
 <context>
     <name>Jump3DWindow</name>
         <message>
-            <source>Skocznia z dołu</source>
-            <translation>Můstek zdola</translation>
+            <source>Jedna kamera od belki do zatrzymania. Zastępuje dwie pozostałe, dopóki jej nie wyłączysz (Ctrl i cyfra, Ctrl 0 wyłącza).</source>
+            <translation>Jedna kamera od lavice až po zastavení. Nahrazuje obě ostatní, dokud ji nevypnete (Ctrl a číslice, Ctrl 0 ji vypne).</translation>
         </message>
         <message>
-            <source>Cała skocznia widziana z wybiegu, przed skokiem i podczas najazdu</source>
-            <translation>Celý můstek viděný z dojezdu, před skokem i během nájezdu</translation>
+            <source>Trybuna z lewej</source>
+            <translation>Tribuna vlevo</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców po lewej stronie wybiegu. Tłum słychać z bliska.</source>
+            <translation>Mezi diváky vlevo od dojezdu. Dav je slyšet zblízka.</translation>
+        </message>
+        <message>
+            <source>Trybuna na końcu</source>
+            <translation>Tribuna na konci</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców za końcem wybiegu, na wprost skoczni. Tłum słychać z bliska.</source>
+            <translation>Mezi diváky za koncem dojezdu, čelem k můstku. Dav je slyšet zblízka.</translation>
+        </message>
+        <message>
+            <source>Trybuna z prawej</source>
+            <translation>Tribuna vpravo</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców po prawej stronie wybiegu. Tłum słychać z bliska.</source>
+            <translation>Mezi diváky vpravo od dojezdu. Dav je slyšet zblízka.</translation>
+        </message>
+        <message>
+            <source>Teraz pokazuje kamera całego skoku</source>
+            <translation>Teď ukazuje kamera celého skoku</translation>
+        </message>
+        <message>
+            <source>Cały skok</source>
+            <translation>Celý skok</translation>
+        </message>
+        <message>
+            <source>Wyłączona</source>
+            <translation>Vypnutá</translation>
+        </message>
+        <message>
+            <source>Rozbieg i lot pokazują kamery wybrane obok</source>
+            <translation>Nájezd a let ukazují kamery vybrané vedle</translation>
+        </message>
+        <message>
+            <source>Cała skocznia z wybiegu, po lądowaniu patrzy za skoczkiem</source>
+            <translation>Celý můstek z dojezdu, po přistání sleduje skokana</translation>
+        </message>
+        <message>
+            <source>Oczami sędziego</source>
+            <translation>Očima rozhodčího</translation>
+        </message>
+        <message>
+            <source>Z okna środkowej budki na wieży sędziowskiej</source>
+            <translation>Z okna prostřední kabiny na věži rozhodčích</translation>
+        </message>
+        <message>
+            <source>Oczami trenera</source>
+            <translation>Očima trenéra</translation>
+        </message>
+        <message>
+            <source>Z podestu trenerów obok progu</source>
+            <translation>Z trenérské plošiny vedle odrazového stolu</translation>
+        </message>
+        <message>
+            <source>Następny skoczek</source>
+            <translation>Další skokan</translation>
+        </message>
+        <message>
+            <source>Z boku toru, kilka metrów nad belką</source>
+            <translation>Vedle stopy, pár metrů nad lavicí</translation>
+        </message>
+        <message>
+            <source>Kamera na linie</source>
+            <translation>Lanová kamera</translation>
+        </message>
+        <message>
+            <source>Jedzie nad zeskokiem przed skoczkiem</source>
+            <translation>Jede nad doskočištěm před skokanem</translation>
+        </message>
+        <message>
+            <source>Na narcie</source>
+            <translation>Na lyži</translation>
+        </message>
+        <message>
+            <source>Na czubku narty, patrzy na skoczka</source>
+            <translation>Na špičce lyže, dívá se na skokana</translation>
+        </message>
+        <message>
+            <source>W śniegu</source>
+            <translation>Ve sněhu</translation>
+        </message>
+        <message>
+            <source>Zakopana obok punktu K, tuż nad śniegiem</source>
+            <translation>Zahrabaná vedle bodu K, těsně nad sněhem</translation>
+        </message>
+        <message>
+            <source>Przed twarzą</source>
+            <translation>Před obličejem</translation>
+        </message>
+        <message>
+            <source>Na wysięgniku przed kaskiem: twarz i tułów z bliska</source>
+            <translation>Na výložníku před helmou: obličej a hrudník zblízka</translation>
+        </message>
+        <message>
+            <source>Skocznia z dołu</source>
+            <translation>Můstek zdola</translation>
         </message>
         <message>
             <source>Animacja skoku w 3D</source>
