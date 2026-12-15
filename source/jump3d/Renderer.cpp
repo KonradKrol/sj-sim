@@ -569,8 +569,8 @@ QRect Renderer::figureArea(const Scene &scene) const
 
 QRectF Renderer::share(const QRect &r) const {return QRectF(double(r.x())/m_size.width(),double(r.y())/m_size.height(),double(r.width())/m_size.width(),double(r.height())/m_size.height());}
 
-const QStringList &Outfit::keys() {static const QStringList all{"skis","skiTips","boots","straps","legs","sleeves","gloves","helmet"};return all;}
-const QStringList &Outfit::usual() {static const QStringList all{"#203f70","#b3b886","#e1e7f0","#292f3a","#28436d","#28436d","#242932","#e7ecf3"};return all;}
+const QStringList &Outfit::keys() {static const QStringList all{"skis","boots","straps","legs","sleeves","gloves","helmet"};return all;}
+const QStringList &Outfit::usual() {static const QStringList all{"#203f70","#e1e7f0","#292f3a","#28436d","#28436d","#242932","#e7ecf3"};return all;}
 QString Outfit::checked(const QString &colour)
 {
     QString c=colour.trimmed().toLower();if(!c.startsWith('#'))c.prepend('#');
@@ -582,17 +582,17 @@ Outfit Outfit::from(const QVariantMap &colours)
 {
     // From the bytes of the screen to the light that the shader works with.
     const auto linear=[](const QString &hex){const QColor c(hex);const auto f=[](double v){return float(v<=.04045?v/12.92:std::pow((v+.055)/1.055,2.4));};return QVector3D(f(c.redF()),f(c.greenF()),f(c.blueF()));};
-    Outfit o{Outfit::Raw{}};QVector3D *places[]{&o.skis,&o.skiTips,&o.boots,&o.straps,&o.legs,&o.sleeves,&o.gloves,&o.helmet};bool same=true;
+    Outfit o{Outfit::Raw{}};QVector3D *places[]{&o.skis,&o.boots,&o.straps,&o.legs,&o.sleeves,&o.gloves,&o.helmet};bool same=true;
     for(int i=0;i<keys().size();++i) {
         QString c=checked(colours.value(keys()[i]).toString());if(c.isEmpty())c=usual()[i];
-        *places[i]=linear(c);if(i<2)same=same && c==usual()[i];
+        *places[i]=linear(c);if(i==0)same=c==usual()[i];
     }
     o.ownSkis=!same;return o;
 }
 
 void Renderer::dress(GLuint program,const Outfit &o)
 {
-    const std::pair<const char *,const QVector3D *> colours[]{{"skiColour",&o.skis},{"tipColour",&o.skiTips},{"bootColour",&o.boots},{"strapColour",&o.straps},{"legColour",&o.legs},{"sleeveColour",&o.sleeves},{"gloveColour",&o.gloves},{"helmetColour",&o.helmet}};
+    const std::pair<const char *,const QVector3D *> colours[]{{"skiColour",&o.skis},{"bootColour",&o.boots},{"strapColour",&o.straps},{"legColour",&o.legs},{"sleeveColour",&o.sleeves},{"gloveColour",&o.gloves},{"helmetColour",&o.helmet}};
     for(const auto &[name,c]:colours)glUniform3f(uniform(program,name),c->x(),c->y(),c->z());
     glUniform1f(uniform(program,"ownSkis"),o.ownSkis?1.f:0.f);
 }

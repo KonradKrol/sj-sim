@@ -27735,10 +27735,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <translation>Skis</translation>
     </message>
     <message>
-        <source>Przody nart</source>
-        <translation>Ski tips</translation>
-    </message>
-    <message>
         <source>Buty</source>
         <translation>Boots</translation>
     </message>

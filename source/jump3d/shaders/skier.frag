@@ -12,7 +12,7 @@ uniform sampler2D bib;
 uniform vec4 flutter;
 uniform vec3 accent;
 // What the jumper wears; ownSkis: 0 keeps the printed top sheet of the usual skis.
-uniform vec3 skiColour,tipColour,bootColour,strapColour,legColour,sleeveColour,gloveColour,helmetColour;uniform float ownSkis;
+uniform vec3 skiColour,bootColour,strapColour,legColour,sleeveColour,gloveColour,helmetColour;uniform float ownSkis;
 // Letters stay readable: light on dark colours, dark on light ones.
 vec3 letters(vec3 under,vec3 light,vec3 dark,float middle) {return mix(light,dark,smoothstep(middle-.03,middle+.03,dot(under,vec3(.2126,.7152,.0722))));}
 uniform vec4 snowed; // snow on the clothes after a fall, on the legs after the landing, on everything that looks up in heavy snowfall
@@ -156,14 +156,14 @@ void main() {
         if(vRestNormal.y>.5) {
             float f=(p.x+1.05)/2.42;
             if(ownSkis>.5) {
-                // The chosen colour darkens a little towards the tail and turns into the second one at the tip.
-                vec3 c=mix(skiColour*.55,skiColour,smoothstep(0.,.45,f));c=mix(c,mix(skiColour,tipColour,.5),smoothstep(.45,.8,f));c=mix(c,tipColour,smoothstep(.8,1.,f));
+                // The chosen colour darkens a little towards the tail and brightens a little at the tip.
+                vec3 c=mix(skiColour*.55,skiColour,smoothstep(0.,.45,f));c=mix(c,min(skiColour*1.22+.015,vec3(1.)),.6*smoothstep(.8,1.,f));
                 float word=max(lettering(vec2(p.x-.70,p.z),vec2(.66,.094),wordmark),lettering(vec2(p.x+.53,p.z),vec2(.53,.076),wordmark));
                 base=mix(c,letters(c,white,navy,.18),word);
             } else {base=texture(atlas,vec2(.5+clamp(f,.004,.996)*.5,.25+(.5+clamp(p.z/.112,-.48,.48))*.03125)).rgb;base*=base;}
         } else if(vRestNormal.y<-.5) {
             // Black running base, coloured towards the tip with the name in large letters.
-            vec3 tip=tipColour*.42;base=mix(vec3(.016,.020,.030),tip,above(p.x,.24));
+            vec3 tip=(ownSkis>.5?skiColour:vec3(.451,.479,.238))*.42;base=mix(vec3(.016,.020,.030),tip,above(p.x,.24));
             float hand=vRest.z<0.?-1.:1.;
             base=mix(base,letters(tip,white*.7,navy*.6,.08),lettering(vec2(p.x-.62,p.z),vec2(.62,.088),wordmark));
             base*=1.-.6*band(abs(p.z),.0,.004);

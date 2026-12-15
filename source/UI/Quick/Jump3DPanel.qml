@@ -188,7 +188,7 @@ Pane {
                         Layout.fillWidth: true; spacing: Theme.dp(6)
                         Repeater {
                             model: [
-                                {key:"skis",name:qsTr("Narty")},{key:"skiTips",name:qsTr("Przody nart")},
+                                {key:"skis",name:qsTr("Narty")},
                                 {key:"boots",name:qsTr("Buty")},{key:"straps",name:qsTr("Paski butów")},
                                 {key:"legs",name:qsTr("Nogawki kombinezonu")},{key:"sleeves",name:qsTr("Rękawy i góra kombinezonu")},
                                 {key:"gloves",name:qsTr("Rękawiczki")},{key:"helmet",name:qsTr("Kask")}

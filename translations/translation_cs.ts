@@ -27736,10 +27736,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <translation>Lyže</translation>
     </message>
     <message>
-        <source>Przody nart</source>
-        <translation>Špičky lyží</translation>
-    </message>
-    <message>
         <source>Buty</source>
         <translation>Boty</translation>
     </message>
