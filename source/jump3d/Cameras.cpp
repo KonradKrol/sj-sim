@@ -241,11 +241,12 @@ CameraDirector::Shot CameraDirector::gate(const JumpAnimation &animation,const F
 
 CameraDirector::Shot CameraDirector::table(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
 {
-    // One camera a little beyond the edge, beside the knoll: from the far figure on the beam to
-    // the push seen from nearby, almost from the side.
+    // One camera beyond the edge, beside the knoll and a little below the table: from the far figure
+    // on the beam to the push seen almost from the side. It stands well away with a long lens, like
+    // on television, so the hill behind the jumper comes closer and turns into a blur.
     const V body=skier.pelvis*.65f+skier.head*.35f;Shot shot;shot.target=body;shot.keepsAway=false;
-    const float x=4.2f;shot.eye=V(x,0,side()*std::max(4.6f,m_scene->halfWidth(x)-.1f)); // inside the flags beside the table
-    shot.eye.setY(std::max(clearance(shot.eye)+1.6f,.75f));
+    const float x=7.5f;shot.eye=V(x,0,side()*std::max(11.f,m_scene->halfWidth(x)+7.5f));
+    shot.eye.setY(std::max(clearance(shot.eye)+3.1f,-1.f));
     const double start=m_hill.gateLeft(animation.script().gate),left=frame.time<animation.takeoff()?m_hill.inrunLeftAt(std::min(0.f,frame.position.x())):0;
     shot.size=6.2f-2.7f*ease(start,0,left)+1.4f*ease(animation.takeoff()+.1,animation.takeoff()+CameraChoice::handover,frame.time);
     shot.targetRate=26;shot.widest=60;return shot;
@@ -319,14 +320,15 @@ CameraDirector::Shot CameraDirector::closeups(const JumpAnimation &animation,con
         // A long crane on the right side; travels with the flight and lets the jumper come closer.
         const float flight=float(std::clamp((x+12)/(m_hill.xAt(animation.script().distance)+12),0.,1.15));
         const float along=std::max(-9.f,-7.f+(x+7)*.76f),half=m_scene->halfWidth(std::max(0.f,along));
-        eye=V(along+9.f*flight,0,side()*(half+10.5f-.8f*flight));
+        eye=V(along+9.f*flight,0,side()*(half+15.f-.8f*flight));
         eye.setY(std::max(clearance(eye)+3.4f+1.4f*std::sin(flight*3.1416f)-1.2f*flight,3.2f-7.f*flight)); // never below the edge of the table
         target=body+V(1.1f*(1-flight),.1f,0);size=5.4f-1.0f*std::sin(std::min(1.f,flight)*3.1416f);break;
     }
     case 3: {
-        // Below the landing point, beside the hill: the jumper comes down towards the camera.
-        const float at=std::min(float(m_hill.xAt(animation.script().distance))+12.5f,float(m_hill.xEnd()-8));
-        eye=V(at,0,side()*(m_scene->halfWidth(at)+.9f));eye.setY(clearance(eye)+2.5f);
+        // Well below the landing point, beside the hill, with a long lens: the jumper comes down
+        // towards the camera and the hill behind is pressed together.
+        const float at=std::min(float(m_hill.xAt(animation.script().distance))+24.f,float(m_hill.xEnd()-8));
+        eye=V(at,0,side()*(m_scene->halfWidth(at)+1.6f));eye.setY(clearance(eye)+3.2f);
         target=body+V(0,-.25f,0);size=5.6f-1.1f*ease(land-1.3,land-.1,frame.time)+2.6f*ease(land+.5,land+2.2,frame.time);break;
     }
     default: {
