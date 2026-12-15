@@ -60,7 +60,7 @@ bool SimulationProfileDraft::apply(const QJsonObject &json) {
 void SimulationProfileDraft::setValue(const QString &key,const QVariant &value) {
     if(!loaded)return;
     const QSet<QString> athleteKeys{"name","surname","country","overall","form","landing","birthYear","personalBest","photoPath"};
-    const QSet<QString> hillKeys{"name","country","k","hs","record","gatePoints","headwindPoints"};
+    const QSet<QString> hillKeys{"name","country","k","hs","record","gatePoints","headwindPoints","geometry"};
     if(!(kind==DataPack::Jumpers?athleteKeys:hillKeys).contains(key))return;
     auto json=kind==DataPack::Jumpers?athlete.getSimulationProfile()->toJson():hill.getSimulationProfile()->toJson();
     if(json.value(key)==QJsonValue::fromVariant(value) && (key!="photoPath" || json["portrait"].toString().isEmpty())) {
@@ -68,8 +68,37 @@ void SimulationProfileDraft::setValue(const QString &key,const QVariant &value) 
         return;
     }
     json[key]=QJsonValue::fromVariant(value);if(key=="photoPath")json["portrait"]="";
+    if(key=="geometry"){
+        const auto shape=json["geometry"].toObject();
+        if(shape.isEmpty())json.remove("geometry");
+        else if(shape["mode"]=="custom"){
+            const auto parameters=shape["certificate"].toObject()["parameters"].toObject();
+            json["k"]=parameters["K"];
+            json["hs"]=parameters["HS"];
+        }
+    }
     apply(json);
 }
+QVariantList SimulationProfileDraft::profiles() const
+{
+    QVariantList values;
+    if(!appearanceSources)return values;
+    for(int i=0;i<appearanceSources->size();++i)
+        if(auto *jumper=appearanceSources->at(i))
+            values.append(QVariantMap{{"id",jumper->getIDStr()},{"label",jumper->getNameAndSurname()},{"index",i}});
+    return values;
+}
+
+void SimulationProfileDraft::copyAppearance(int index,bool includeColours)
+{
+    if(!appearanceSources || index<0 || index>=appearanceSources->size())return;
+    const auto *source=appearanceSources->at(index);
+    const auto profile=source?source->getSimulationProfile():std::nullopt;
+    auto values=(profile?profile->appearance:AthleteAppearance{}).toJson().toVariantMap();
+    if(!includeColours)for(const auto *key:{"suit","helmet","skiColour"})values.remove(key);
+    setAppearance(values);
+}
+
 void SimulationProfileDraft::setAppearance(const QVariantMap &values)
 {
     if(!loaded || kind!=DataPack::Jumpers)return;

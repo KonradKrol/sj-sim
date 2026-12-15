@@ -56,7 +56,7 @@ ColumnLayout {
                 sourceComponent: workspace.appearanceOpen ? athleteAppearance : athleteProfile
                 onLoaded: athleteScroll.contentItem.contentY=0
             }
-            Component { id: athleteAppearance; AthleteAppearanceEditor { backend: workspace.backend } }
+            Component { id: athleteAppearance; AthleteAppearanceEditor { backend: workspace.backend; profiles: workspace.backend.profiles } }
             Component { id: athleteProfile; AthletePatches { backend: workspace.backend } }
         }
     }

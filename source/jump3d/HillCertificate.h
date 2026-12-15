@@ -3,13 +3,16 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <optional>
+
+struct HillProfile;
 
 namespace Jump3D {
 
 // One FIS certificate of jumping hill, with the symbols used on the document.
 // Lengths in metres, angles in degrees. Adding a hill means adding a JSON file.
 struct HillCertificate {
-    QString id,place,name,number,country,validUntil;
+    QString id,place,name,number,country,validUntil,document;
     QStringList matches;
     bool circularInrun=false; // older certificates: plain radius r1 instead of the cubic parabola
     int gates=0;
@@ -21,6 +24,7 @@ struct HillCertificate {
     double zU=0,p=0,outrunSlope=0,outrunRadius=0; // a rising outrun starts with this radius
     double b1=0,b2=0,bK=0,bU=0,d=0,q=0,v0=0;
 
+    QJsonObject toJson() const;
     static bool fromJson(const QJsonObject &json,HillCertificate &certificate,QString &error);
 };
 
@@ -32,6 +36,7 @@ public:
     const QStringList &errors() const {return m_errors;}
     // The certificate of exactly this hill, or null. A hill is never shown with a borrowed shape.
     const HillCertificate *find(const QString &hillName,double k,double hs) const;
+    std::optional<HillCertificate> geometry(const HillProfile &profile) const;
 private:
     void read(const QString &folder);
     QVector<HillCertificate> m_certificates;

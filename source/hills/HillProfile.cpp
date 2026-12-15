@@ -1,4 +1,6 @@
 #include "HillProfile.h"
+#include "../jump3d/HillCertificate.h"
+#include "../jump3d/HillGeometry.h"
 #include "../simulator/Hill.h"
 #include <QObject>
 #include <QJsonArray>
@@ -12,8 +14,10 @@ double HillProfile::automaticPointsAtK(double k){return Hill::calculatePointsFor
 double HillProfile::automaticPointsPerMetre(double k){return Hill::calculatePointsForMeter(k);}
 QJsonObject HillProfile::toJson()const {
     QJsonArray values;for(int value:perks)values.append(value);
-    return {{"perkLevels",4},{"id",id},{"name",name},{"country",country},{"sourceId",sourceId},{"k",k},{"hs",hs},{"record",record},
+    QJsonObject result{{"perkLevels",4},{"id",id},{"name",name},{"country",country},{"sourceId",sourceId},{"k",k},{"hs",hs},{"record",record},
         {"pointsAtK",automaticPointsAtK(k)},{"pointsPerMetre",automaticPointsPerMetre(k)},{"gatePoints",gatePoints},{"headwindPoints",headwindPoints},{"tailwindPoints",automaticTailwindPoints(headwindPoints)},{"perks",values}};
+    if(!geometry.isEmpty())result["geometry"]=geometry;
+    return result;
 }
 bool HillProfile::fromJson(const QJsonObject &json,HillProfile &profile,QString &error){
     const auto fail=[&](const QString &message){error=message;return false;};
@@ -33,6 +37,26 @@ bool HillProfile::fromJson(const QJsonObject &json,HillProfile &profile,QString 
     const auto values=json["perks"].toArray();
     if(values.size()!=3 && values.size()!=4 && values.size()!=5)return fail(QObject::tr("Nieprawidłowy zestaw perków skoczni."));
     for(int i=0;i<values.size();++i){double value=values[i].toDouble(99);if(!values[i].isDouble() || !std::isfinite(value) || value!=std::floor(value) || value< -4 || value>4)return fail(QObject::tr("Nieprawidłowy poziom perka."));p.perks[std::size_t(i)]=int(value);}
+    if(json.contains("geometry")){
+        if(!json["geometry"].isObject())return fail(QObject::tr("Nieprawidłowy profil 3D skoczni."));
+        p.geometry=json["geometry"].toObject();
+        if(p.geometry["mode"]=="simple"){
+            const auto levels=p.geometry["levels"].toArray();
+            if(levels.size()!=6)return fail(QObject::tr("Profil 3D wymaga sześciu ustawień."));
+            for(const auto &level:levels){
+                const double number=level.toDouble(4);
+                if(number< -3 || number>3 || number!=std::floor(number))return fail(QObject::tr("Poziomy profilu muszą mieścić się od −3 do +3."));
+            }
+        }else if(p.geometry["mode"]=="custom"){
+            Jump3D::HillCertificate certificate;
+            QString problem;
+            if(!Jump3D::HillCertificate::fromJson(p.geometry["certificate"].toObject(),certificate,problem))
+                return fail(QObject::tr("Sprawdź parametry profilu 3D. %1").arg(problem));
+            const Jump3D::HillGeometry shape(certificate);
+            if(!std::isfinite(shape.xEnd()) || !std::isfinite(shape.yU()) || shape.xP()<=0 || shape.xL()<=shape.xP() || shape.xU()<=shape.xL())
+                return fail(QObject::tr("Parametry nie tworzą poprawnego przekroju skoczni."));
+        }else if(!p.geometry.isEmpty())return fail(QObject::tr("Nieznany tryb profilu 3D."));
+    }
     profile=p;error.clear();return true;
 }
 double HillProfile::realHs()const {

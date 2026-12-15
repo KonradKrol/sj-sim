@@ -1,4 +1,7 @@
 #include "HillCertificate.h"
+#include "HillGeometry.h"
+#include "../hills/HillProfile.h"
+#include <QCryptographicHash>
 #include <algorithm>
 #include <QDir>
 #include <QFile>
@@ -16,12 +19,27 @@ QString folded(const QString &text)
 }
 }
 
+QJsonObject HillCertificate::toJson() const
+{
+    QJsonObject parameters{{"K",k},{"HS",hs},{"e1",e1},{"e2",e2},{"es",es},{"t",t},
+        {"gamma",gamma},{"alpha",alpha},{"r1",r1},{"h",h},{"n",n},{"s",s},{"l1",l1},{"l2",l2},
+        {"a",a},{"beta0",beta0},{"betaP",betaP},{"beta",beta},{"betaL",betaL},{"rL",rL},{"r2L",r2L},
+        {"r2",r2},{"P",p},{"delta",outrunSlope},{"ru",outrunRadius},{"b1",b1},{"b2",b2},
+        {"bK",bK},{"bU",bU},{"d",d},{"q",q}};
+    if(v0>0)parameters["V0"]=v0;
+    if(zU>0)parameters["zU"]=zU;
+    return {{"format","sjsim-hill-certificate"},{"version",1},{"id",id},{"place",place},{"name",name},
+        {"certificate",number},{"document",document},{"country",country},{"validUntil",validUntil},
+        {"inrunCurve",circularInrun?"circle":"cubic"},{"gates",gates},{"gateSpacing",gateSpacing},
+        {"matches",QJsonArray::fromStringList(matches)},{"parameters",parameters}};
+}
+
 bool HillCertificate::fromJson(const QJsonObject &json,HillCertificate &result,QString &error)
 {
     if(json["format"].toString()!="sjsim-hill-certificate" || json["version"].toInt()!=1){error="Unknown certificate format";return false;}
     HillCertificate c;
     c.id=json["id"].toString();c.place=json["place"].toString();c.name=json["name"].toString();
-    c.number=json["certificate"].toString();c.country=json["country"].toString();c.validUntil=json["validUntil"].toString();
+    c.number=json["certificate"].toString();c.country=json["country"].toString();c.validUntil=json["validUntil"].toString();c.document=json["document"].toString();
     for(const auto &value:json["matches"].toArray())c.matches.append(value.toString());
     if(c.matches.isEmpty())c.matches.append(c.place);
     c.circularInrun=json["inrunCurve"].toString("cubic")=="circle";
@@ -92,6 +110,73 @@ const HillCertificate *CertificateLibrary::find(const QString &hillName,double k
     for(const auto &c:m_certificates)for(const auto &match:c.matches)
         if(const QString name=folded(match);!name.isEmpty() && wanted.startsWith(name) && std::abs(c.hs-hs)<=.012*c.hs){if(&c!=best){best=&c;++count;}break;}
     return count==1?best:nullptr;
+}
+
+std::optional<HillCertificate> CertificateLibrary::geometry(const HillProfile &profile) const
+{
+    const auto *reference=find(profile.name,profile.k,profile.hs);
+    if(profile.geometry.isEmpty() && reference)return *reference;
+
+    HillCertificate result;
+    if(profile.geometry["mode"]=="custom"){
+        QString error;
+        if(!HillCertificate::fromJson(profile.geometry["certificate"].toObject(),result,error))return std::nullopt;
+    }else{
+        if(profile.k<10 || profile.k>350 || profile.hs>400)return std::nullopt;
+        if(reference)result=*reference;
+        else{
+            result.k=profile.k;result.hs=profile.hs;
+            result.gamma=profile.k>=170?36:35;
+            result.alpha=11;
+            result.s=std::clamp(.026*profile.k,1.1,5.);
+            result.t=std::clamp(.055*profile.k,2.,8.);
+            result.r1=std::clamp(.70*profile.k,20.,140.);
+            result.e1=std::clamp(.73*profile.k+12,21.,245.);
+            result.e2=std::max(result.t+8,result.e1-.21*profile.k);
+            result.es=result.e1-result.e2;
+            result.gateSpacing=.60;
+            result.gates=1+int(result.es/result.gateSpacing);
+            result.betaP=37;result.beta=34.5;result.betaL=31.5;result.beta0=6;
+            result.l1=.13*profile.k;result.l2=std::max(1.,profile.hs-profile.k);
+            result.r2=std::clamp(.85*profile.k,15.,175.);result.r2L=1.1*result.r2;
+            result.outrunRadius=std::max(20.,result.r2);result.a=std::clamp(.68*profile.k,20.,150.);
+            result.b1=2.7;result.b2=std::max(2.8,.07*profile.k);result.bK=std::max(5.,.19*profile.k);
+            result.bU=result.bK+2;result.d=std::max(3.,.59*profile.k);result.q=std::max(3.,.35*profile.k);
+        }
+
+        const auto levels=profile.geometry["levels"].toArray();
+        const auto level=[&](int index){return index<levels.size()?levels.at(index).toInt():0;};
+        const double ratio=reference?result.h/result.n:.575;
+        result.k=profile.k;result.hs=profile.hs;
+        result.n=profile.k/(1.005*std::hypot(1.,ratio));
+        result.h=result.n*ratio;
+        result.gamma=std::clamp(result.gamma+2.3*level(0),16.,44.);
+        result.s=std::clamp(result.s+.004*profile.k*level(1),.5,7.8);
+        result.beta0=std::clamp(result.beta0+1.6*level(2),.4,14.);
+        result.l1=std::clamp(result.l1+.025*profile.k*level(2),.045*profile.k,.28*profile.k);
+        result.beta=std::clamp(result.beta+1.1*level(3),27.,39.);
+        result.betaP=std::clamp(std::max(result.betaP,result.beta+1.4),result.beta+1.4,43.);
+        result.betaL=std::clamp(result.betaL+level(4)*1.0,22.,result.beta-.3);
+        result.rL=0;
+        result.r2=std::clamp(result.r2*(1+.11*level(4)),10.,400.);
+        result.r2L=std::clamp(result.r2L*(1+.11*level(4)),10.,400.);
+        result.a=std::clamp(result.a*(1+.145*level(5)),20.,250.);
+        // Solve for L with the FIS distance ruler, so editing the form does not move HS.
+        double low=.005,high=std::max(2.,2*(result.hs-result.k));
+        for(int i=0;i<24;++i){
+            result.l2=(low+high)*.5;
+            const HillGeometry shape(result);
+            if(shape.distanceAt(shape.xL())<result.hs)low=result.l2;
+            else high=result.l2;
+        }
+        const HillGeometry shape(result);
+        result.p=std::clamp(shape.distanceAt(shape.xP()),5.,320.);
+    }
+    result.place=profile.name;result.name=profile.name;result.country=profile.country;
+    result.number.clear();result.document.clear();result.validUntil.clear();result.matches.clear();
+    const auto bytes=QJsonDocument(result.toJson()).toJson(QJsonDocument::Compact);
+    result.id=profile.id+'-'+QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex().left(16));
+    return result;
 }
 
 }

@@ -44,6 +44,9 @@
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
 #include <QComboBox>
+#include <QFileDialog>
+#include <QSaveFile>
+#include <QJsonDocument>
 #include <QDialog>
 #include <QDoubleSpinBox>
 #include <QSpinBox>
@@ -695,7 +698,9 @@ void QuickBridge::refresh() {
         context["windPreviewTime"]=window->property("simulationWindPreviewTime");
         context["nextKoEditable"]=dynamic_cast<IndividualCompetitionManager *>(manager) && manager->checkRoundEnd() && !manager->checkCompetitionEnd() && manager->getActualRound()<manager->effectiveRoundsCount() && manager->getCompetitionRules()->getRoundsReference()[manager->getActualRound()].getKO();
         if(auto *hill=manager->getCompetitionInfo()->getHill()) {
-            context["jump3DAvailable"]=Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint())!=nullptr;
+            const auto profile=hill->getSimulationProfile();
+            context["jump3DAvailable"]=Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()) ||
+                (profile && (profile->geometry["mode"]=="custom" || (profile->k>=10 && profile->k<=350 && profile->hs<=400)));
             context["hillName"]=hill->getName();context["hillSize"]=hill->getHSPoint();
             context["ceremony"]=manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Competition && manager->checkCompetitionEnd();
         }
@@ -1701,6 +1706,72 @@ QStringList startingCountries(AbstractCompetitionManager *manager) // of everybo
     return codes;
 }
 }
+namespace {
+std::optional<Jump3D::HillCertificate> raceHillShape(const Hill *hill)
+{
+    if(!hill)return std::nullopt;
+    const auto &library=Jump3DView::certificates();
+    if(const auto profile=hill->getSimulationProfile())return library.geometry(*profile);
+    if(const auto *certificate=library.find(hill->getName(),hill->getKPoint(),hill->getHSPoint()))return *certificate;
+    return std::nullopt;
+}
+}
+
+QVariantMap QuickBridge::hillShape(const QVariantMap &values) const
+{
+    HillProfile profile;
+    QString error;
+    if(!HillProfile::fromJson(QJsonObject::fromVariantMap(values),profile,error))return {{"error",error}};
+    const auto &library=Jump3DView::certificates();
+    const auto *reference=library.find(profile.name,profile.k,profile.hs);
+    const auto certificate=library.geometry(profile);
+    if(!certificate)return {{"error",tr("Podgląd 3D jest dostępny dla skoczni od K10 do K350 i do HS400.")}};
+    const Jump3D::HillGeometry geometry(*certificate);
+    const auto point=[](double x,double y){return QVariantMap{{"x",x},{"y",y}};};
+    QVariantList inrun,landing;
+    for(int i=0;i<=80;++i){
+        const auto at=geometry.inrun(certificate->e1*(1-i/80.));
+        inrun.append(point(at.x(),at.y()));
+    }
+    for(int i=0;i<=160;++i){
+        const double x=geometry.xEnd()*i/160.;
+        landing.append(point(x,geometry.landingY(x)));
+    }
+    const double kX=geometry.xAt(certificate->k),hsX=geometry.xAt(certificate->hs);
+    const auto certified=[](const Jump3D::HillCertificate *value){
+        return value && (!value->number.isEmpty() || !value->document.isEmpty());
+    };
+    return {{"inrun",inrun},{"landing",landing},{"k",point(kX,geometry.landingY(kX))},
+        {"hs",point(hsX,geometry.landingY(hsX))},{"end",geometry.xU()},
+        {"certificate",certificate->toJson().toVariantMap()},
+        {"reference",reference!=nullptr},{"certifiedReference",certified(reference)},
+        {"certified",profile.geometry.isEmpty() && certified(reference)},
+        {"angleAtK",geometry.landingAngle(kX)*57.29577951308232}};
+}
+
+QVariantMap QuickBridge::importHillShape() const
+{
+    const auto path=QFileDialog::getOpenFileName(m_window,tr("Wczytaj profil skoczni 3D"),{},tr("Profile JSON (*.json)"));
+    if(path.isEmpty())return {};
+    QFile file(path);
+    if(!file.open(QIODevice::ReadOnly) || file.size()>128*1024)return {{"error",tr("Nie można wczytać pliku profilu.")}};
+    const auto document=QJsonDocument::fromJson(file.readAll());
+    Jump3D::HillCertificate certificate;
+    QString error;
+    if(!Jump3D::HillCertificate::fromJson(document.object(),certificate,error))
+        return {{"error",tr("Nieprawidłowy plik profilu. %1").arg(error)}};
+    return {{"certificate",certificate.toJson().toVariantMap()}};
+}
+
+bool QuickBridge::exportHillShape(const QVariantMap &values) const
+{
+    const auto path=QFileDialog::getSaveFileName(m_window,tr("Zapisz profil skoczni 3D"),"profil-skoczni.json",tr("Profile JSON (*.json)"));
+    if(path.isEmpty())return true;
+    const QByteArray bytes=QJsonDocument(QJsonObject::fromVariantMap(values)).toJson();
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(bytes)==bytes.size() && file.commit();
+}
+
 void QuickBridge::openJump3D(QObject *object)
 {
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
@@ -1710,9 +1781,9 @@ void QuickBridge::openJump3D(QObject *object)
     const int event=window->getManager()->getCompetitionInfo()->getSerieType(); // trainings are watched by few
     view->setImportance(event==CompetitionInfo::Competition?1:event==CompetitionInfo::Qualifications?.72:event==CompetitionInfo::TrialRound?.62:.36);
     connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
-    const auto certificate=[window]{auto *hill=window->getManager()->getCompetitionInfo()->getHill();return hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;};
+    const auto certificate=[window]{return raceHillShape(window->getManager()->getCompetitionInfo()->getHill());};
     connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){
-        const auto *c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
+        const auto c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
         if(hill)view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
         if(jump.getJumper())view->setFavourite(jump.getJumper()->getCountryCode());
         if(!c || !hill){window->setJump3DOpen(false);return;}
@@ -1729,7 +1800,7 @@ void QuickBridge::openJump3D(QObject *object)
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
     if(auto *hill=window->getManager()->getCompetitionInfo()->getHill())view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
-    if(const auto *c=certificate())view->showHill(*c);
+    if(const auto c=certificate())view->showHill(*c);
     window->setJump3DOpen(true);refresh();
 }
 bool QuickBridge::awaitJump3D()
@@ -1737,7 +1808,7 @@ bool QuickBridge::awaitJump3D()
     auto *view=qobject_cast<Jump3DView *>(m_jump3DView.data());auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
     if(!view || !window || !window->getManager() || view->playing())return false;
     const auto next=window->jump3DNext();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
-    const auto *certificate=hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;
+    const auto certificate=raceHillShape(hill);
     if(!next.athlete || !certificate)return false;
     Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
     Jump3DScript::applyAppearance(script,next.athlete);

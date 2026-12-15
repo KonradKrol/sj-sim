@@ -10,6 +10,7 @@
 // Never writes the authoring pack or modifies a running session's source catalog.
 class SimulationProfileDraft : public QObject {
     Q_OBJECT
+    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY uiChanged)
     Q_PROPERTY(QVariantMap profile READ profile NOTIFY uiChanged)
     Q_PROPERTY(QVariantList selectedPerks READ selectedPerks NOTIFY changed)
     Q_PROPERTY(QVariantList countries READ countries CONSTANT)
@@ -21,6 +22,8 @@ public:
     void load(const Jumper &,const QString &directory);
     void load(const Hill &);
     void clear();
+    void setAppearanceSources(const QVector<Jumper *> *sources) {appearanceSources=sources;}
+    QVariantList profiles() const;
     void setFormDiagnostic(const QVariantMap &value);
     Jumper configuredJumper() const {return athlete;}
     Hill configuredHill() const {return hill;}
@@ -32,6 +35,7 @@ public:
     QString message() const {return error;}
     Q_INVOKABLE void setValue(const QString &key,const QVariant &value);
     Q_INVOKABLE void setAppearance(const QVariantMap &values);
+    Q_INVOKABLE void copyAppearance(int index,bool includeColours);
     Q_INVOKABLE void setPerk(int pair,int side,int level,bool toggle=true);
     Q_INVOKABLE void reset();
     Q_INVOKABLE void choosePhoto();
@@ -45,6 +49,7 @@ signals:
     void uiChanged();
 private:
     DataPack::Kind kind;
+    const QVector<Jumper *> *appearanceSources=nullptr;
     Jumper athlete,originalAthlete;
     Hill hill,originalHill;
     QString directory,error;

@@ -31,6 +31,9 @@
 <file>HillStudio.qml</file>
 <file>DropdownIndicator.qml</file>
 <file>HillEditor.qml</file>
+<file>HillShapeEditor.qml</file>
+<file>HillShapeParameters.qml</file>
+<file>HillShapePlot.qml</file>
 <file>SimulationDraftWorkspace.qml</file>
 <file>HillLibrary.qml</file>
 <file>ReorderHandle.qml</file>

@@ -184,6 +184,9 @@ public:
     Q_INVOKABLE void skipCurrentJump();
     // 3D preview of the race: connects a view, then plays the current athlete's real jump.
     Q_INVOKABLE void openJump3D(QObject *view);
+    Q_INVOKABLE QVariantMap hillShape(const QVariantMap &profile) const;
+    Q_INVOKABLE QVariantMap importHillShape() const;
+    Q_INVOKABLE bool exportHillShape(const QVariantMap &certificate) const;
     Q_INVOKABLE void closeJump3D();
     Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam

@@ -246,6 +246,7 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
     jumperEditor->hide();
     ui->verticalLayout_jumperEditor->addWidget(jumperEditor);
     athleteDraft=new SimulationProfileDraft(DataPack::Jumpers,this);
+    athleteDraft->setAppearanceSources(&simulationSave->getJumpersReference());
     athleteDraft->setObjectName("seasonAthleteDraft");
     athleteProfileEditor=createSimulationProfileEditor(athleteDraft,false,this);
     athleteProfileEditor->setProperty("simulationDraft",QVariant::fromValue<QObject *>(athleteDraft));

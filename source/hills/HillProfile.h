@@ -12,6 +12,7 @@ struct HillProfile {
     // prevailing headwind/tailwind (weather traits affect automatic proposals).
     // Sign chooses a side; magnitude 1..4 selects its strength; zero means neither.
     std::array<int,5> perks{{0,0,0,0,0}};
+    QJsonObject geometry;
     static HillProfile create();
     static double automaticTailwindPoints(double headwindPoints);
     static double automaticPointsAtK(double k);
