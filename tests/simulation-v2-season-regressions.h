@@ -308,7 +308,7 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     rules.setCompetitionType(CompetitionRules::Team);rules.setJumpersInTeamCount(4);
     auto *team=new CompetitionInfo(save->getHillsReference()[0]);team->setRules(rules);team->setScheduledDate(QDate(2027,1,5));
     CompetitionRules qualificationRules;bool foundQualification=false;
-    for(const auto &preset:GlobalDatabase::get()->getEditableCompetitionRules())if(preset.getName()=="Qualifications"){qualificationRules=preset;foundQualification=true;break;}
+    for(const auto &preset:save->getCompetitionRulesReference())if(preset.getName()=="Qualifications"){qualificationRules=preset;foundQualification=true;break;}
     check(foundQualification,"Qualifications preset is available");qualificationRules.setHasDsq(false);
     auto *qualification=new CompetitionInfo(save->getHillsReference()[0]);qualification->setRules(qualificationRules);qualification->setSerieType(CompetitionInfo::Qualifications);qualification->setScheduledDate(QDate(2027,1,6));
     calendar->setCompetitions({individual,team,qualification});save->getActualSeason()->setCalendars({calendar});save->getActualSeason()->setActualCalendar(calendar);save->getActualSeason()->setDatesEnabled(true);
@@ -388,7 +388,7 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     check(GlobalDatabase::get()->packsSnapshot()==globals,"season creation and competition never mutate global source packs");
     {
         CompetitionRules koRules;bool foundKO=false;
-        for(const auto &preset:GlobalDatabase::get()->getEditableCompetitionRules())if(preset.getName()=="Classical KO"){koRules=preset;foundKO=true;break;}
+        for(const auto &preset:save->getCompetitionRulesReference())if(preset.getName()=="Classical KO"){koRules=preset;foundKO=true;break;}
         check(foundKO,"Classical KO preset is available for qualification transition regression");
         auto *koEvent=new CompetitionInfo(save->getHillsReference()[0]);koEvent->setRules(koRules);koEvent->setScheduledDate(QDate(2027,1,6));koEvent->setAdvancementCompetition(qualification);
         calendar->getCompetitionsReference().append(koEvent);save->updateNextCompetitionIndex();
