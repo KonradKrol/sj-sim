@@ -186,17 +186,37 @@ static void jump3DGeometryRegressions() {
         const auto &twigs=scenery.twigs;float left=0,right=0;bool there=twigs.size()>30;for(const auto &t:twigs){left=std::min(left,t.z);right=std::max(right,t.z);there=there && std::abs(t.x-float(hill.xU())-Jump3D::HillScene::fallLine)<.2f && std::abs(t.y-float(hill.landingY(t.x)))<.2f;}
         const float wide=scenery.halfWidth(float(hill.xU())+3);check(there && left<-wide+1.2f && right>wide-1.2f,certificate.id+" spruce twigs mark the fall line across the outrun");
     }
-    for(const auto &certificate:jump3DVariedHills())for(bool steady:{false,true}) {
-        // The drone stays near the jumper, shows them from both sides, flies smoothly and ends in front of them.
-        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::CameraDirector director;director.setScene(&scenery,hill);
-        Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=11;const Jump3D::JumpAnimation animation(script,hill);
-        Jump3D::CameraChoice choice;choice.flight=Jump3D::CameraKind::Drone;choice.steady=steady;double left=0,right=0,furthest=0,jerk=0,lean=0;QVector3D last,before,place;bool ahead=false;int count=0;
-        for(double t=animation.takeoff()+Jump3D::CameraChoice::handover+.01;t<animation.standstill()+3;t+=1/60.) {
-            const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/60.);const QVector3D from=view.eye-body.pelvis,step=view.eye-last;
-            left=std::min(left,double(from.z()));right=std::max(right,double(from.z()));furthest=std::max(furthest,double(from.length()));lean=std::max(lean,std::abs(std::atan2(double(view.up.z()),double(view.up.y()))));
-            if(++count>2)jerk=std::max(jerk,double((step-before).length()));before=step;last=view.eye;ahead=view.eye.x()>body.pelvis.x()+2;
+    {
+        // The drone flies one of ten plans. Each one stays near the jumper, keeps them in the picture,
+        // stays above the snow and flies smoothly; together they show both sides, the front and the plans differ.
+        constexpr int routes=Jump3D::CameraDirector::droneRoutes;int seeds[routes]{};
+        for(int seed=1,found=0;found<routes && seed<2000;++seed){int &s=seeds[Jump3D::CameraDirector::droneRoute(quint64(seed))];if(!s){s=seed;++found;}}
+        check(std::find(std::begin(seeds),std::end(seeds),0)==std::end(seeds),"every plan of the drone belongs to some jumps");
+        int counted[routes]{};for(int seed=1;seed<=1000;++seed)++counted[Jump3D::CameraDirector::droneRoute(quint64(seed))];
+        check(*std::min_element(std::begin(counted),std::end(counted))>70,"the drone chooses its plans evenly");
+        for(const auto &certificate:jump3DVariedHills()) {
+            const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
+            double left=0,right=0,leanMost=0;int ahead=0;QVector<QVector<QVector3D>> paths;
+            for(int route=0;route<routes;++route)for(bool steady:{false,true}) {
+                Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=quint64(seeds[route]);const Jump3D::JumpAnimation animation(script,hill);
+                Jump3D::CameraDirector director;director.setScene(&scenery,hill);
+                Jump3D::CameraChoice choice;choice.flight=Jump3D::CameraKind::Drone;choice.steady=steady;double furthest=0,jerk=0,lean=0,low=1e9,outside=0;QVector3D last,before;int count=0;QVector<QVector3D> path;
+                for(double t=animation.takeoff()+Jump3D::CameraChoice::handover+.01;t<animation.standstill()+3;t+=1/60.) {
+                    const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/60.);const QVector3D from=view.eye-body.pelvis,step=view.eye-last;
+                    left=std::min(left,double(from.z()));right=std::max(right,double(from.z()));furthest=std::max(furthest,double(from.length()));lean=std::max(lean,std::abs(std::atan2(double(view.up.z()),double(view.up.y()))));
+                    low=std::min(low,double(view.eye.y()-scenery.height(view.eye.x(),view.eye.z())));if(view.eye.x()>=0 && view.eye.x()<hill.xEnd())low=std::min(low,view.eye.y()-hill.landingY(view.eye.x()));
+                    // Where the jumper is in the picture: 1 is the edge.
+                    const QVector3D sight=(view.target-view.eye).normalized(),across=QVector3D::crossProduct(sight,view.up).normalized(),up=QVector3D::crossProduct(across,sight);
+                    const float depth=QVector3D::dotProduct(-from,sight),lens=std::tan(view.fieldOfView*.00872665f);
+                    outside=std::max(outside,depth<=.1f?9.:std::max(std::abs(QVector3D::dotProduct(-from,across)/depth/(lens*1.78f)),std::abs(QVector3D::dotProduct(-from,up)/depth/lens)));
+                    if(++count>2)jerk=std::max(jerk,double((step-before).length()));before=step;last=view.eye;if(count%30==0)path.append(from);
+                }
+                const auto end=animation.at(animation.standstill()+3);ahead+=!steady && last.x()>animation.skier(end).pelvis.x()+2;if(!steady){paths.append(path);leanMost=std::max(leanMost,lean);}
+                check(furthest<16 && jerk<.14 && lean<.30 && (!steady || lean<.02) && low>.5 && outside<.75,QString("%1 drone plan %2%3 stays near the jumper and flies smoothly: %4 m away, jerk %5 m, leans %6, %7 m above the snow, the jumper %8 from the middle to the edge").arg(certificate.id).arg(route).arg(steady?" (calm)":"").arg(furthest).arg(jerk).arg(lean).arg(low).arg(outside));
+            }
+            double closest=1e9;for(int a=0;a<paths.size();++a)for(int b=0;b<a;++b){double sum=0;const int n=std::min(paths[a].size(),paths[b].size());for(int k=0;k<n;++k)sum+=(paths[a][k]-paths[b][k]).length()/n;closest=std::min(closest,sum);}
+            check(left<-1 && right>1 && ahead>=2 && leanMost>.03 && closest>1.2,QString("%1 the plans of the drone differ: sides %2 %3, %4 end in front, leans %5, the two most alike %6 m apart").arg(certificate.id).arg(left).arg(right).arg(ahead).arg(leanMost).arg(closest));
         }
-        check(left<-1 && right>1 && furthest<14 && jerk<.14 && ahead && lean<.30 && (steady?lean<.02:lean>.03),QString("%1 the drone circles the jumper smoothly: sides %2 %3, %4 m away, jerk %5 m, leans %6").arg(certificate.id).arg(left).arg(right).arg(furthest).arg(jerk).arg(lean));
     }
     {
         // The winter sun stands lower than the summer one, clouds hide the sky and take the sun.

@@ -28474,8 +28474,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Drone</translation>
         </message>
         <message>
-            <source>Nurkuje za skoczkiem, zmienia stronę w locie i okrąża go po zatrzymaniu</source>
-            <translation>Dives behind the jumper, changes sides in the air and circles them after the stop</translation>
+            <source>Przy każdym skoku leci inną z dziesięciu tras: za skoczkiem, z boku, z góry, przed nim albo dookoła</source>
+            <translation>Flies one of ten routes, a different one for every jump: behind the jumper, beside, above, in front or around</translation>
         </message>
         <message>
             <source>TV 1</source>

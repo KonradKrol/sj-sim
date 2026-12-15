@@ -296,7 +296,7 @@ Popup {
                             {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Leci ze skoczkiem. Obracasz ją i przesuwasz myszą."),key:"7"},
                             {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą."),key:"8"},
                             {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"9"},
-                            {name:qsTr("Dron"),note:qsTr("Nurkuje za skoczkiem, zmienia stronę w locie i okrąża go po zatrzymaniu"),key:"0"}]
+                            {name:qsTr("Dron"),note:qsTr("Przy każdym skoku leci inną z dziesięciu tras: za skoczkiem, z boku, z góry, przed nim albo dookoła"),key:"0"}]
                         onChosen: function(index){scene.camera=index;scene.forceActiveFocus()}
                     }
                 }

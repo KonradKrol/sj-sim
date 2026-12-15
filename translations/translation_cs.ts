@@ -28475,8 +28475,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Dron</translation>
         </message>
         <message>
-            <source>Nurkuje za skoczkiem, zmienia stronę w locie i okrąża go po zatrzymaniu</source>
-            <translation>Letí střemhlav za skokanem, během letu mění stranu a po zastavení ho obletí</translation>
+            <source>Przy każdym skoku leci inną z dziesięciu tras: za skoczkiem, z boku, z góry, przed nim albo dookoła</source>
+            <translation>Při každém skoku letí jinou z deseti tras: za skokanem, z boku, shora, před ním nebo kolem něj</translation>
         </message>
         <message>
             <source>TV 1</source>
