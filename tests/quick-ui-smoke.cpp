@@ -2546,6 +2546,7 @@ static void interactionRegressions(MainWindow &main) {
 #include "simulation-v2-contest-weather-regressions.h"
 #include "live-presentation-regressions.h"
 #include "jump3d-regressions.h"
+#include "visual-profiles-regressions.h"
 #include "season-presentation-regressions.h"
 #include "form-engine-ui-regressions.h"
 #include "classification-popup-regressions.h"
@@ -2599,9 +2600,11 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--production-persistence-only")){productionPersistenceRegressions();return 0;}
     if(app.arguments().contains("--team-weekend-only")){teamWeekendRegressions();return 0;}
     if(app.arguments().contains("--rule-catalog-models-only")){ruleCatalogModelRegressions();return 0;}
+    if(app.arguments().contains("--visual-profiles-only")){visualProfileRegressions();return 0;}
     MainWindow main; applicationWindow=&main; main.setParentApplication(&app); new QuickUi(&main);
     check(QApplication::font().family()=="Barlow","bundled interface font is active");
     check(main.findChild<QuickBridge *>()->version()=="2.4.0","one release version is shared with the interface");
+    if(app.arguments().contains("--visual-editor-only")){visualEditorRegressions(main);return 0;}
     if(app.arguments().contains("--readme-screenshots")) {
         scene(&main)->rootContext()->contextProperty("appearance").value<QuickAppearance *>()->setReducedMotion(true);
         main.findChild<QuickBridge *>()->launch("dismissWelcome");QTest::qWait(600);
