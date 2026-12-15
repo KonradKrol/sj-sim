@@ -9,9 +9,20 @@ out vec2 vUv;centroid out vec3 vLight;centroid out vec3 vPosition;flat out float
 #ifdef DEPTH
 uniform mat4 depthMatrix;
 #endif
+float hash(vec2 q) {return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float lumps(vec2 q) {vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 void main() {
     float c=cos(look.x),s=sin(look.x);mat2 turn=mat2(c,s,-s,c);
-    vec3 p=position,n=normal;p.xz=turn*p.xz;n.xz=turn*n.xz;
+    vec3 p=position,n=normal;
+    if(material.a>.5) {
+        // No two spruces alike: the whorls reach further on one side, here and there they are short or
+        // nearly gone and the dark core shows, and some crowns hang lower than others.
+        float r=length(p.xz),seed=look.w*97.;vec2 d=p.xz/max(r,1e-4);
+        float lump=lumps(d*1.8+vec2(seed,p.y*11.)),gap=lumps(d*2.6+vec2(seed*.7+9.,p.y*19.));
+        float k=(.80+.42*lump)*(.90+.20*(.5+.5*dot(d,vec2(cos(seed),sin(seed)))))*mix(.50,1.,smoothstep(.22,.40,gap));
+        p.xz*=k;p.y-=r*r*1.1*fract(seed*.37);
+    }
+    p.xz=turn*p.xz;n.xz=turn*n.xz;
     float height=p.y;
     p.x+=look.y*height;
     vec3 world=place.xyz+p*place.w;
