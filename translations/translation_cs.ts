@@ -28243,7 +28243,47 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <source>Noty się nie liczą: skoczek ląduje na luzie, zwykle na dwie nogi.</source>
         <translation>Známky se nepočítají: skokan dopadá uvolněně, obvykle na obě nohy.</translation>
     </message>
-</context>
+    <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania</source>
+            <translation>Způsob zobrazení</translation>
+        </message>
+        <message>
+            <source>Telewizyjne powtórki dzielą skok na kilka ujęć i zwalniają wybicie oraz lądowanie. Klasyczna: odbicie z belki, wybicie z boku, lot i lądowanie. Zbliżenia: bardzo wolne wybicie i lądowanie z bliska, lot zza skoczka. Długi obiektyw: jedno ujęcie z wieży przez cały skok. Zwykłe kamery: skok jeszcze raz, tak jak był pokazany.</source>
+            <translation>Televizní opakování rozdělí skok do několika záběrů a zpomalí odraz i doskok. Klasický: odraz ze závory, odraz z boku, let a doskok. Detaily: velmi pomalý odraz a doskok zblízka, let zpoza skokana. Dlouhý objektiv: jeden záběr z věže po celý skok. Běžné kamery: skok znovu, tak jak byl ukázán.</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Klasický televizní</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Detaily ve zpomaleném záběru</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Dlouhý objektiv z věže</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Běžné kamery</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki</source>
+            <translation>Způsob zobrazení opakování</translation>
+        </message>
+        <message>
+            <source>Pokazuj powtórkę po każdym skoku</source>
+            <translation>Po každém skoku ukázat opakování</translation>
+        </message>
+        <message>
+            <source>Powtórkę włączysz też klawiszem R albo P.</source>
+            <translation>Opakování spustíte také klávesou R nebo P.</translation>
+        </message>
+    </context>
 <context>
     <name>Jump3DWindow</name>
         <message>
@@ -28719,8 +28759,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Skok za %1 s</translation>
         </message>
         <message>
-            <source>Pokaż lub ukryj klasyfikację (klawisz R)</source>
-            <translation>Zobrazit nebo skrýt pořadí (klávesa R)</translation>
+            <source>Pokaż lub ukryj klasyfikację (klawisz K)</source>
+            <translation>Zobrazit nebo skrýt pořadí (klávesa K)</translation>
         </message>
         <message>
             <source>Wznów</source>
@@ -28735,8 +28775,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Zastavit obraz, například pro nastavení kamery (mezerník)</translation>
         </message>
         <message>
-            <source>Obejrzyj ostatni skok jeszcze raz (klawisz P)</source>
-            <translation>Přehrát poslední skok znovu (klávesa P)</translation>
+            <source>Obejrzyj ostatni skok jeszcze raz (klawisz R)</source>
+            <translation>Podívat se na poslední skok znovu (klávesa R)</translation>
         </message>
         <message>
             <source>Wróć do konkursu</source>
@@ -28778,7 +28818,15 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Zobacz najlepszych na podium (spacja)</source>
             <translation>Podívejte se na nejlepší na stupních vítězů (mezerník)</translation>
         </message>
-</context>
+    <message>
+            <source>Zakończ powtórkę</source>
+            <translation>Ukončit opakování</translation>
+        </message>
+        <message>
+            <source>Zwolnione tempo</source>
+            <translation>Zpomalený záběr</translation>
+        </message>
+    </context>
 <context>
     <name>Jump3DTrial</name>
         <message>

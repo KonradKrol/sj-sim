@@ -40,7 +40,7 @@ Popup {
     readonly property bool tableTime: roundPause || complete
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
-    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying)
+    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running)
     readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,ui.context.windValue,nameNode ? nameNode.values.text : "",
         beatNode ? beatNode.values.text : "",advanceNode ? advanceNode.values.text : ""].join("|") : ""
     // The lines on the snow follow the same values as the panel with the conditions.
@@ -85,7 +85,7 @@ Popup {
     }
     function trialJump() {
         if(jumping || scene.playing)return
-        trialShown=true;trial.jump(scene)
+        trialShown=true;skipped=false;autoReplay.stop();trial.jump(scene)
         if(small)panelOpen=false
     }
     onOpened: {
@@ -99,7 +99,14 @@ Popup {
     onAboutToHide: if(competition){ui.setLiveConfigurationOpen(false);ui.closeJump3D()}
     // Neither settings nor a replay may be interrupted by an automatic jump.
     onBlockedChanged: ui.setLiveConfigurationOpen(blocked)
-    onJumpingChanged: if(jumping){starting=false;notices.clear()}
+    onJumpingChanged: if(jumping){starting=false;notices.clear();skipped=false}
+    // After a jump that was watched to its end, its television replay follows by itself, if wished.
+    property bool skipped: false
+    Timer { id: autoReplay; interval: 900; onTriggered: if(popup.opened && scene.hasJump && popup.settled && !scene.playing)scene.replay() }
+    Connections {
+        target: scene
+        function onCueReached(cue,replay) {if(cue===Jump3DView.Stopped && !replay && scene.autoReplay && !popup.skipped && !scene.celebrating)autoReplay.restart()}
+    }
     onNextKeyChanged: if(atBeam)seatAgain.restart()
     onRoundPauseChanged: {standingsClosed=false;if(!roundPause && opened)Qt.callLater(popup.beginRound)}
     ListModel { id: notices }
@@ -113,7 +120,7 @@ Popup {
     Timer {
         readonly property bool automatic: !!ui.context.automaticPlayback
         interval: popup.opening ? 3600 : (automatic ? Math.max(900,Number(ui.context.liveWaitSeconds || 5)*550) : 4500)+(notices.count>0 && !automatic ? 2000 : 0)
-        running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready
+        running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready && !autoReplay.running
         onTriggered: popup.showNext(false)
     }
     Timer {
@@ -142,13 +149,13 @@ Popup {
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand,Qt.Key_Asterisk].indexOf(event.key)) : -1
             if(event.key===Qt.Key_Escape)popup.close()
             else if(!control && event.key===Qt.Key_M){if(!event.isAutoRepeat)scene.toggleSound()}
-            else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R)event.accepted=false // the ceremony has its own camera
+            else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R && event.key!==Qt.Key_K)event.accepted=false // the ceremony has its own camera
             else if(control && event.key===Qt.Key_S)scene.saveView()
             else if(control && digit>=0)scene.wholeCamera=digit===9 || scene.wholeCamera===digit+1 ? Jump3DView.WholeNone : digit+1 // the same keys again switch it off
             else if(control)event.accepted=false
             else if(inrun>=0 && inrun<popup.inrunOrder.length)scene.inrunCamera=popup.inrunOrder[inrun]
             else if(digit>=0 && !shift)scene.camera=digit
-            else if(popup.competition && event.key===Qt.Key_R){if(!event.isAutoRepeat)popup.toggleStandings()}
+            else if(popup.competition && event.key===Qt.Key_K){if(!event.isAutoRepeat)popup.toggleStandings()}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canJump){if(!event.isAutoRepeat){if(popup.atBeam)popup.nextJump();else popup.showNext(false)}}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canCelebrate){if(!event.isAutoRepeat)popup.celebrate()}
@@ -161,7 +168,7 @@ Popup {
                 if(shift)scene.turnBy(across*5,up*4);else scene.moveBy(across*.05,up*.05)
             }
             else if(scene.freedom===Jump3DView.Turns && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
-            else if((event.key===Qt.Key_P || event.key===Qt.Key_R) && scene.hasJump && popup.settled)scene.replay()
+            else if((event.key===Qt.Key_P || event.key===Qt.Key_R) && scene.hasJump && popup.settled){if(!event.isAutoRepeat){autoReplay.stop();scene.replay()}}
             else event.accepted=false
         }
         Jump3DView {
@@ -392,6 +399,57 @@ Popup {
                 }
             }
 
+            // A replay as on television: a band sweeps over the cut into it, a mark stays in the corner.
+            Item {
+                id: replayMark
+                objectName: "jump3DReplayMark"
+                readonly property bool shown: scene.replaying
+                opacity: shown ? 1 : 0; visible: opacity>0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+                anchors { right: parent.right; rightMargin: Theme.dp(popup.small ? 4 : 18) }
+                y: closeButton.height+Theme.dp(12)
+                width: replayColumn.implicitWidth+Theme.dp(30); height: replayColumn.implicitHeight+Theme.dp(14)
+                Accessible.role: Accessible.StaticText; Accessible.name: replayTitle.text+(scene.slowMotion ? ". "+replaySlow.text : "")
+                Jump3DGlass { anchors.fill: parent }
+                Rectangle { width: Theme.dp(4); height: parent.height-Theme.dp(14); x: Theme.dp(10); anchors.verticalCenter: parent.verticalCenter; color: Theme.signal }
+                Column {
+                    id: replayColumn
+                    x: Theme.dp(20); anchors.verticalCenter: parent.verticalCenter
+                    Label { id: replayTitle; text: qsTr("Powtórka"); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; font.capitalization: Font.AllUppercase }
+                    Label {
+                        id: replaySlow
+                        text: qsTr("Zwolnione tempo"); color: Theme.signal; font.pointSize: Theme.caption; font.weight: Font.DemiBold
+                        opacity: scene.slowMotion ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.motion } }
+                    }
+                }
+            }
+            Item {
+                id: sweep
+                anchors.fill: parent
+                visible: band.x<width && band.x+band.width>0 && sweeping.running
+                Accessible.ignored: true
+                property bool replaying: scene.replaying
+                onReplayingChanged: if(Theme.motion>0 && popup.opened)sweeping.restart()
+                Rectangle {
+                    id: band
+                    width: parent.width*.42; height: parent.height*1.6; y: -parent.height*.3
+                    rotation: 14; x: -width*1.6
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Qt.rgba(Theme.signal.r,Theme.signal.g,Theme.signal.b,0) }
+                        GradientStop { position: .18; color: Theme.signal }
+                        GradientStop { position: .62; color: Qt.darker(Theme.stadium,1.4) }
+                        GradientStop { position: 1; color: Qt.rgba(Theme.stadium.r,Theme.stadium.g,Theme.stadium.b,0) }
+                    }
+                    Label {
+                        anchors.centerIn: parent; rotation: -14
+                        text: "Sj.Sim"; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.heading*1.6; font.weight: Theme.displayWeight
+                    }
+                }
+                NumberAnimation { id: sweeping; target: band; property: "x"; from: -band.width*1.6; to: sweep.width+band.width*.6; duration: Theme.motion*4; easing.type: Easing.InOutQuad }
+            }
+
             Jump3DCard {
                 id: card
                 anchors { left: parent.left; bottom: parent.bottom; bottomMargin: popup.small ? actions.height+Theme.dp(8) : 0 }
@@ -511,11 +569,11 @@ Popup {
                         anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(4); rightPadding: Theme.dp(4)
                         text: qsTr("Skok za %1 s").arg(remaining); color: Theme.snow; font.pointSize: Theme.body
                     }
-                    Jump3DButton { objectName: "jump3DTable"; visible: popup.competition && !popup.small; text: qsTr("Klasyfikacja"); toggled: popup.standingsShown; hint: qsTr("Pokaż lub ukryj klasyfikację (klawisz R)"); onClicked: {popup.toggleStandings();scene.forceActiveFocus()} }
+                    Jump3DButton { objectName: "jump3DTable"; visible: popup.competition && !popup.small; text: qsTr("Klasyfikacja"); toggled: popup.standingsShown; hint: qsTr("Pokaż lub ukryj klasyfikację (klawisz K)"); onClicked: {popup.toggleStandings();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPause"; visible: scene.playing; text: scene.paused ? qsTr("Wznów") : qsTr("Pauza"); hint: qsTr("Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)"); onClicked: {scene.paused=!scene.paused;scene.forceActiveFocus()} }
-                    Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: scene.skipToResult() }
+                    Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: scene.replaying ? qsTr("Zakończ powtórkę") : qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: {popup.skipped=true;scene.skipToResult();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; text: qsTr("Podium"); hint: qsTr("Zobacz najlepszych na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
-                    Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz P)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: scene.replay() }
+                    Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz R)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: {autoReplay.stop();scene.replay();scene.forceActiveFocus()} }
                     Jump3DButton {
                         objectName: "jump3DPrimary"
                         visible: !scene.playing && (popup.competition || !popup.panelOpen) // the panel has its own button

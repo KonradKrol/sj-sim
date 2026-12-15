@@ -59,6 +59,27 @@ struct CameraChoice {
     // Among the people in the stands: they are heard much louder and closer.
     static bool amid(WholeCamera camera) {return camera==WholeCamera::StandsLeft || camera==WholeCamera::StandsMiddle || camera==WholeCamera::StandsRight;}
 };
+// Television replays: the jump cut into shots, slowed down around the take-off and the landing.
+// Classic: the push from the beam, the take-off from the side, the flight and the landing in one shot.
+// Details: very slow close-ups of the take-off and of the landing, the flight from behind.
+// OneTake: one long lens from far beside the hill follows the whole jump and slows down twice.
+enum class ReplayStyle {Classic,Details,OneTake};
+// Places that only replays use. Usual: a camera of the live picture, given by the choice.
+enum class ReplayCamera {Usual,TableSide,TableLow,LandingSide,FlightSide};
+struct ReplayShot {double from=0,to=0;float rateFrom=1,rateTo=1;ReplayCamera camera=ReplayCamera::Usual;CameraChoice choice;bool cut=true;};
+class ReplayPlan {
+public:
+    ReplayPlan(ReplayStyle style,const JumpAnimation &animation);
+    double second(double wall) const; // second of the jump shown at this second of the replay
+    float rate(double wall) const;    // how fast the jump runs there; 1: as fast as it happened
+    int shotAt(double wall) const;
+    const ReplayShot &shot(int index) const {return m_shots[index];}
+    int shots() const {return int(m_shots.size());}
+    double length() const {return m_length;} // seconds of the replay
+private:
+    void add(double from,double to,float rateFrom,float rateTo,ReplayCamera camera,const CameraChoice &choice={},bool cut=true);
+    QVector<ReplayShot> m_shots;QVector<double> m_starts,m_walls;double m_length=0;
+};
 
 // Turns the moving jumper into a view. Smoothed like an operator's hand, so it keeps state.
 class CameraDirector {
@@ -73,6 +94,8 @@ public:
     // What the microphone of the camera hears of the jumper. Called once for every picture.
     Ear ear(const View &view,const SkierTransforms &skier,double seconds);
     View update(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds);
+    // One shot of a replay; cut: it begins now. seconds: of the jump, so slow motion slows the operator too.
+    View replay(const ReplayShot &shot,bool cut,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds,bool steady);
 private:
     // size: height of the picture at the jumper in metres; rates: how quickly the operator follows.
     struct Shot {int position=0;QVector3D eye,target;float size=3,eyeRate=7,targetRate=16;bool keepsAway=true;float widest=72;};
@@ -81,6 +104,7 @@ private:
     Shot rail(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot broadcast(CameraKind kind,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot closeups(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
+    Shot replayShot(ReplayCamera camera,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     View operate(const Shot &shot,const Frame &frame,double seconds);
     View chase(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
     View drone(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);
@@ -129,6 +153,7 @@ private:
     float m_around=0,m_over=0,m_orbitLift=0; // of a camera turned by the viewer
     float m_earDistance=-1;
     QVector3D m_orbit,m_orbitSpeed,m_back;float m_bank=0; // of the drone: angle from behind, distance, height; the way back along the jumper's path; how much it leans
+    QVector3D m_replayEye; // of the long lens of a replay
     QVector3D m_mount,m_mountUp; // of a camera on the jumper: where it looks and its top, both smoothed in the body
 };
 

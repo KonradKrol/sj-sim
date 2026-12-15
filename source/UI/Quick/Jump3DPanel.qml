@@ -65,6 +65,16 @@ Pane {
                     WindKey { tint: "#9fd4ff"; text: qsTr("boczny") }
                 }
                 Divider {}
+                SectionTitle { text: qsTr("Powtórka") }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Sposób pokazania"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true }
+                    HelpDot { explanation: qsTr("Telewizyjne powtórki dzielą skok na kilka ujęć i zwalniają wybicie oraz lądowanie. Klasyczna: odbicie z belki, wybicie z boku, lot i lądowanie. Zbliżenia: bardzo wolne wybicie i lądowanie z bliska, lot zza skoczka. Długi obiektyw: jedno ujęcie z wieży przez cały skok. Zwykłe kamery: skok jeszcze raz, tak jak był pokazany.") }
+                }
+                SChoice { objectName: "jump3DReplayStyle"; Layout.fillWidth: true; model: [qsTr("Klasyczna telewizyjna"),qsTr("Zbliżenia w zwolnionym tempie"),qsTr("Długi obiektyw z wieży"),qsTr("Zwykłe kamery")]; currentIndex: panel.scene.replayStyle; Accessible.name: qsTr("Sposób pokazania powtórki"); onActivated: function(index){panel.scene.replayStyle=index} }
+                SCheck { objectName: "jump3DAutoReplay"; text: qsTr("Pokazuj powtórkę po każdym skoku"); checked: panel.scene.autoReplay; Layout.fillWidth: true; onClicked: panel.scene.autoReplay=checked }
+                Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.muted; font.pointSize: Theme.caption; text: qsTr("Powtórkę włączysz też klawiszem R albo P.") }
+                Divider {}
                 SectionTitle { text: qsTr("Kibice") }
                 Jump3DSlider {
                     controlName: "jump3DCrowd"; Layout.fillWidth: true

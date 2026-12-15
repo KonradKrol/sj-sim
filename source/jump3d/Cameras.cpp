@@ -299,6 +299,110 @@ CameraDirector::Shot CameraDirector::broadcast(CameraKind kind,const JumpAnimati
     return shot;
 }
 
+ReplayPlan::ReplayPlan(ReplayStyle style,const JumpAnimation &animation)
+{
+    const double start=animation.departure(),off=animation.takeoff(),land=animation.landing(),flight=land-off;
+    const auto choice=[](InrunCamera inrun,CameraKind flight=CameraKind::Tower,WholeCamera whole=WholeCamera::None){CameraChoice c;c.inrun=inrun;c.flight=flight;c.whole=whole;return c;};
+    const float flying=float(std::clamp(flight/5.5,.5,1.)); // a long flight runs a little faster, so that the replay does not drag
+    switch(style) {
+    case ReplayStyle::Classic:
+        add(start-.35,start+1.5,1,1,ReplayCamera::Usual,choice(InrunCamera::Gate));
+        add(off-.80,off+.45,.32f,.32f,ReplayCamera::TableSide);
+        add(off+.45,land+.70,flying,flying,ReplayCamera::Usual,choice(InrunCamera::Same,CameraKind::Slope));
+        add(land+.70,land+2.6,.75f,1,ReplayCamera::Usual,choice(InrunCamera::Same,CameraKind::Front));
+        break;
+    case ReplayStyle::Details:
+        add(start-.50,start+1.1,1,1,ReplayCamera::Usual,choice(InrunCamera::Gate,CameraKind::Tower,WholeCamera::Face));
+        add(std::max(start+1.1,off-2.4),off-.32,1,1,ReplayCamera::Usual,choice(InrunCamera::Rail));
+        add(off-.32,off+.32,.17f,.17f,ReplayCamera::TableLow);
+        add(off+.32,std::max(off+.9,land-.75),flying*.9f,flying*.9f,ReplayCamera::Usual,choice(InrunCamera::Same,CameraKind::Chase));
+        add(std::max(off+.9,land-.75),land+.55,.26f,.26f,ReplayCamera::LandingSide);
+        add(land+.55,land+2.4,1,1,ReplayCamera::Usual,choice(InrunCamera::Same,CameraKind::Front));
+        break;
+    case ReplayStyle::OneTake: {
+        add(start-.30,start+1.2,1,1,ReplayCamera::Usual,choice(InrunCamera::Gate));
+        const double middle=std::max(off+.6,(off+land)*.5),late=std::max(middle+.2,land-.45);
+        add(off-.75,off-.30,1,.32f,ReplayCamera::FlightSide);
+        add(off-.30,off+.35,.32f,.32f,ReplayCamera::FlightSide,{},false);
+        add(off+.35,middle,.32f,.8f*flying+.2f,ReplayCamera::FlightSide,{},false);
+        add(middle,late,.8f*flying+.2f,.32f,ReplayCamera::FlightSide,{},false);
+        add(late,land+.5,.32f,.32f,ReplayCamera::FlightSide,{},false);
+        add(land+.5,land+1.9,.32f,1,ReplayCamera::FlightSide,{},false);
+        break;
+    }
+    }
+}
+
+void ReplayPlan::add(double from,double to,float rateFrom,float rateTo,ReplayCamera camera,const CameraChoice &choice,bool cut)
+{
+    if(to<=from+.05)return;
+    ReplayShot shot;shot.from=from;shot.to=to;shot.rateFrom=rateFrom;shot.rateTo=rateTo;shot.camera=camera;shot.choice=choice;shot.cut=cut;
+    // The rate changes evenly within a shot, so its length on the screen follows from the mean rate.
+    const double wall=2*(to-from)/double(rateFrom+rateTo);
+    m_shots.append(shot);m_starts.append(m_length);m_walls.append(wall);m_length+=wall;
+}
+
+int ReplayPlan::shotAt(double wall) const
+{
+    int i=0;while(i+1<m_shots.size() && wall>=m_starts[i+1])++i;
+    return i;
+}
+
+double ReplayPlan::second(double wall) const
+{
+    if(m_shots.isEmpty())return wall;
+    const int i=shotAt(wall);const auto &s=m_shots[i];const double w=std::max(0.,wall-m_starts[i]),length=m_walls[i];
+    if(w>=length)return s.to+(w-length)*s.rateTo;
+    return s.from+s.rateFrom*w+double(s.rateTo-s.rateFrom)*w*w/(2*length);
+}
+
+float ReplayPlan::rate(double wall) const
+{
+    if(m_shots.isEmpty())return 1;
+    const int i=shotAt(wall);const auto &s=m_shots[i];const double w=std::clamp((wall-m_starts[i])/m_walls[i],0.,1.);
+    return float(s.rateFrom+(s.rateTo-s.rateFrom)*w);
+}
+
+View CameraDirector::replay(const ReplayShot &shot,bool cut,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds,bool steady)
+{
+    if(cut)restart();
+    if(shot.camera==ReplayCamera::Usual){auto choice=shot.choice;choice.steady=steady;View view=update(choice,animation,frame,skier,aspect,seconds);view.cut=view.cut || cut;return view;}
+    const int kind=300+int(shot.camera);
+    if(!m_prepared || (!m_started && m_position<0))prepare(animation);
+    const bool fresh=!m_started || kind!=m_kind;if(fresh){m_started=false;m_position=-1;}
+    if(fresh && shot.camera==ReplayCamera::FlightSide) {
+        // Far beside the middle of the hill, high enough to see the whole flight over the knoll and the boards.
+        // The place of the tower camera sees the whole flight past the trees; a little higher, for a long lens.
+        m_replayEye=m_tower[0]+V(0,3.f,0);
+    }
+    m_steady=steady;m_nature=float(animation.script().seed%9973);m_kind=kind;m_control=CameraControl();m_further=1;
+    View view=operate(replayShot(shot.camera,animation,frame,skier),frame,seconds);view.cut=view.cut || fresh || cut;
+    if(aspect<1.6)view.fieldOfView=float(2*std::atan(std::tan(view.fieldOfView*.00872665)*std::min(1.35,1.6/std::max(.6,aspect)))/.0174533);
+    human(view,animation,frame,0,.6f,false,seconds);
+    m_started=true;m_time=frame.time;
+    return view;
+}
+
+CameraDirector::Shot CameraDirector::replayShot(ReplayCamera camera,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
+{
+    const V body=skier.pelvis*.6f+skier.head*.4f;Shot shot;shot.target=body;shot.keepsAway=false;
+    const float landingX=float(m_hill.xAt(animation.script().distance));
+    switch(camera) {
+    case ReplayCamera::TableSide: // far beside the edge, at the height of the table: the push seen from the side through a long lens
+        shot.eye=V(-1.f,.75f,side()*(float(m_hill.certificate().b1)*.5f+16.f));shot.size=2.7f;shot.targetRate=30;shot.widest=30;break;
+    case ReplayCamera::TableLow: // on a boom just past the edge, a little below it: the jumper leaps up past the lens
+        shot.eye=V(3.2f,-.35f,side()*(float(m_hill.certificate().b1)*.5f+2.4f));shot.size=3.f;shot.targetRate=28;shot.widest=56;break;
+    case ReplayCamera::LandingSide: { // low inside the boards beside the landing point, the skis meet the snow in front of the lens
+        const float x=std::min(landingX+2.5f,float(m_hill.xEnd()-6));shot.eye=V(x,0,side()*std::max(4.f,m_scene->halfWidth(x)-1.6f));shot.eye.setY(clearance(shot.eye)+.8f);
+        shot.size=3.3f+1.2f*ease(animation.landing()+.3,animation.landing()+1.2,frame.time);shot.targetRate=22;shot.widest=40;break;
+    }
+    default: // far beside the middle of the hill, high, one long lens for the whole jump
+        shot.eye=m_replayEye;
+        shot.size=4.6f+1.6f*ease(animation.landing()+.2,animation.landing()+1.8,frame.time);shot.targetRate=16;shot.widest=40;break;
+    }
+    return shot;
+}
+
 CameraDirector::Shot CameraDirector::closeups(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
 {
     const V body=skier.pelvis*.7f+skier.head*.3f;const float x=frame.position.x();

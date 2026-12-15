@@ -24,7 +24,10 @@ struct Jump3DPlayback {
     bool running=false;               // false: overview of the hill
     bool paused=false;                // the picture stands at the second "from"
     bool waiting=false;               // the athlete sits on the beam until the jump begins
-    double second(double moment) const {return from+(paused?0:(moment-started)/1000.);}
+    // Seconds of the jump, or with a plan of the replay, at a moment of the common clock.
+    double position(double moment) const {return from+(paused?0:(moment-started)/1000.);}
+    double second(double moment) const {return plan?plan->second(position(moment)):position(moment);}
+    std::shared_ptr<const Jump3D::ReplayPlan> plan; // a television replay: its own shots and slow motion
     Jump3D::CameraChoice cameras;
     QString scenery="night",number="1";
     Jump3D::Outfit outfit;            // of the jumper
@@ -57,6 +60,10 @@ class Jump3DView : public QQuickItem {
     // The next athlete of the competition sits on the beam; the last jump can still be replayed.
     Q_PROPERTY(bool waiting READ waiting NOTIFY stateChanged)
     Q_PROPERTY(bool replaying READ replaying NOTIFY stateChanged)
+    // How a replay is shown: one of three television plans or the usual cameras. After every jump by itself, if wished.
+    Q_PROPERTY(int replayStyle READ replayStyle WRITE setReplayStyle NOTIFY settingsChanged)
+    Q_PROPERTY(bool autoReplay READ autoReplay WRITE setAutoReplay NOTIFY settingsChanged)
+    Q_PROPERTY(bool slowMotion READ slowMotion NOTIFY telemetryChanged) // a replay runs slower than the jump did
     // The best of a finished competition stand on the podium.
     Q_PROPERTY(bool celebrating READ celebrating NOTIFY stateChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
@@ -138,6 +145,13 @@ public:
     bool playing() const {return m_playback.running && !m_playback.waiting && !m_finished;}
     bool waiting() const {return m_playback.waiting;}
     bool replaying() const {return m_replay && playing();}
+    enum ReplayStyle {ReplayClassic,ReplayDetails,ReplayOneTake,ReplayUsual,ReplayStyleCount};
+    Q_ENUM(ReplayStyle)
+    int replayStyle() const {return m_replayStyle;}
+    void setReplayStyle(int style);
+    bool autoReplay() const {return m_autoReplay;}
+    void setAutoReplay(bool automatic);
+    bool slowMotion() const {return m_slowMotion;}
     bool celebrating() const {return bool(m_playback.celebration);}
     bool finished() const {return m_finished;}
     bool hasJump() const {return bool(m_jump.animation);}
@@ -292,6 +306,7 @@ private:
     struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;} m_jump;
     bool m_conditionsShown=true,m_standingsShown=true;
     bool m_ready=false,m_finished=false,m_replay=false,m_called=false;
+    int m_replayStyle=ReplayClassic;bool m_autoReplay=false,m_slowMotion=false;
     int m_phase=0,m_cue=0,m_counted=0;
     double m_framesPerSecond=0;
     QSize m_pictureSize;

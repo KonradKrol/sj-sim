@@ -70,7 +70,7 @@ private:
     void loop(Jump3D::Renderer &renderer)
     {
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
-        int revision=-1,stands=0;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
+        int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
             {
@@ -81,7 +81,7 @@ private:
             }
             if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision) {
-                animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();
+                animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();shot=-1;
                 renderer.setCelebration(p.celebration.get());
             }
             // As fast as the screen, slower while another program is being used.
@@ -97,7 +97,9 @@ private:
             const double seconds=std::clamp((steady-before)/1000.,0.,.1);
             Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.outfit=p.outfit;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
             const double time=p.second(steady);
-            if(!p.paused)clock+=seconds;
+            // A replay in slow motion slows down everything in the picture, the operator too.
+            const double wall=p.position(steady),rate=p.plan && p.running && !p.paused?double(p.plan->rate(wall)):1,played=seconds*rate;
+            if(!p.paused)clock+=played;
             scene.clock=clock;scene.sky=p.paused?-1:steady/1000;
             if(animation && p.waiting){scene.frame=animation->waiting(p.reducedMotion?0:time);held=scene.frame.pose;sat=true;}
             else if(animation) {
@@ -109,7 +111,9 @@ private:
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             const double aspect=double(p.size.width())/p.size.height();
-            scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl);
+            const int shotNow=p.plan && animation && p.running && !p.waiting?p.plan->shotAt(wall):-1;
+            if(shotNow>=0){scene.view=director.replay(p.plan->shot(shotNow),shotNow!=shot && p.plan->shot(shotNow).cut,*animation,scene.frame,scene.skier,aspect,p.paused?0:played,p.reducedMotion);shot=shotNow;}
+            else{shot=-1;scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl);}
             if(const auto *ceremony=p.celebration?renderer.ceremony():nullptr) {
                 scene.ceremony=std::max(0.,time);scene.windTrails=false;scene.toBeat=scene.toAdvance=-1;
                 scene.frame=Jump3D::Frame();scene.frame.phase=Jump3D::Phase::Finished;scene.frame.position=ceremony->centre();
@@ -127,7 +131,7 @@ private:
             renderer.setQuality(scale,whole*(p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(1.5e6/pixels))):1));renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
             int shown=-1,waiting=-1;{QMutexLocker lock(&m_mutex);shown=m_shown;waiting=m_picture.slot;}
             Jump3D::Picture picture;
-            if(m_shared)picture=renderer.renderShared(scene,p.size,seconds,shown,waiting);else picture.image=renderer.render(scene,p.size,seconds);
+            if(m_shared)picture=renderer.renderShared(scene,p.size,played,shown,waiting);else picture.image=renderer.render(scene,p.size,played);
             if(moment-adjusted>700 && renderer.gpuMilliseconds()>0) {
                 // Small windows on fast cards get more points than they show, for even smoother edges.
                 const float ceiling=p.quality==Jump3DView::Highest?float(std::clamp(std::sqrt(9.6e6/pixels),1.,double(wish.most))):wish.most;
@@ -193,6 +197,8 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     applyControls();
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
     m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",true).toBool();
+    m_replayStyle=qBound(0,settings.value("quickUi/jump3d/replayStyle",int(ReplayClassic)).toInt(),ReplayStyleCount-1);
+    m_autoReplay=settings.value("quickUi/jump3d/autoReplay",false).toBool();
     m_byDate=settings.value("quickUi/jump3d/environmentByDate",true).toBool();
     m_gale=float(qBound(0,settings.value("quickUi/jump3d/gale",0).toInt(),100))/100;m_fog=float(qBound(0,settings.value("quickUi/jump3d/fog",0).toInt(),100))/100;
     if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
@@ -257,7 +263,7 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
     m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
-    const bool sat=m_playback.waiting;m_playback.waiting=false;
+    const bool sat=m_playback.waiting;m_playback.waiting=false;m_playback.plan.reset();
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;m_jump={};
     m_playback.celebration.reset();
     if(script.distance<=0) {
@@ -273,7 +279,7 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
 void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
 {
     if(playing())return;
-    m_playback.celebration.reset();
+    m_playback.celebration.reset();m_playback.plan.reset();
     const bool another=!m_playback.waiting || number!=m_playback.number;if(another)restoreSavedViews();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
@@ -291,7 +297,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
 
 void Jump3DView::showHill(const Jump3D::HillCertificate &hill)
 {
-    m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();
+    m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();m_playback.plan.reset();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
     m_playback.animation.reset();m_jump={};m_playback.running=m_playback.waiting=false;m_finished=false;m_called=false;++m_playback.revision;
     m_timer.stop();publish();emit stateChanged();
@@ -311,7 +317,7 @@ void Jump3DView::celebrate(const QVector<Winner> &winners)
         QImage flag=CountryFlagsManager::getFlagPixmap(w.country.toLower()).toImage();if(flag.isNull()){flag=QImage(8,6,QImage::Format_RGBA8888);flag.fill(Qt::white);}
         celebration->flags.append(flag);celebration->places.append(w.place);
     }
-    setFavourite(winners.first().country);
+    setFavourite(winners.first().country);m_playback.plan.reset();
     m_playback.celebration=celebration;m_playback.animation.reset();m_playback.running=m_playback.waiting=m_playback.paused=false;m_playback.from=0;m_playback.started=clockMilliseconds();
     m_replay=false;m_finished=true;m_cue=Stopped;m_phase=int(Jump3D::Phase::Finished);++m_playback.revision;
     m_timer.start();publish();emit stateChanged();emit telemetryChanged();
@@ -322,14 +328,16 @@ void Jump3DView::replay()
     if(!m_jump.animation)return;
     m_playback.celebration.reset();
     m_playback.animation=m_jump.animation;m_playback.number=m_jump.number;m_playback.toBeat=m_jump.toBeat;m_playback.toAdvance=m_jump.toAdvance;
-    m_windSections=m_jump.sections;m_windForecast=m_jump.forecast;m_playback.waiting=false;
-    m_replay=true;startPlayback(std::max(0.,m_playback.animation->departure()-leadIn));
+    m_windSections=m_jump.sections;m_windForecast=m_jump.forecast;m_playback.waiting=false;m_replay=true;
+    // On television: the jump in a few shots, slowed down at the take-off and at the landing.
+    if(m_replayStyle!=ReplayUsual){m_playback.plan=std::make_shared<Jump3D::ReplayPlan>(Jump3D::ReplayStyle(m_replayStyle),*m_playback.animation);startPlayback(0);return;}
+    m_playback.plan.reset();startPlayback(std::max(0.,m_playback.animation->departure()-leadIn));
 }
 
 void Jump3DView::skipToResult()
 {
     if(!m_playback.animation || !playing())return;
-    m_playback.paused=false;m_playback.from=m_playback.animation->standstill()+.9;m_playback.started=clockMilliseconds();++m_playback.revision;publish();tick();
+    m_playback.plan.reset();m_playback.paused=false;m_playback.from=m_playback.animation->standstill()+.9;m_playback.started=clockMilliseconds();++m_playback.revision;publish();tick();
 }
 
 void Jump3DView::startPlayback(double from)
@@ -341,7 +349,7 @@ void Jump3DView::startPlayback(double from)
 void Jump3DView::setPaused(bool paused)
 {
     if(paused==m_playback.paused || (paused && !playing()))return;
-    m_playback.from=now();m_playback.started=clockMilliseconds();m_playback.paused=paused;publish();emit stateChanged();
+    m_playback.from=m_playback.position(clockMilliseconds());m_playback.started=clockMilliseconds();m_playback.paused=paused;publish();emit stateChanged();
 }
 
 void Jump3DView::wake() {m_pointerMoved.restart();if(m_pointerResting){m_pointerResting=false;emit pointerRestingChanged();}}
@@ -363,7 +371,13 @@ void Jump3DView::tick()
     const auto &a=*m_playback.animation;const double t=now();
     m_frame=a.at(std::max(0.,t));m_phase=int(m_frame.phase);emit telemetryChanged();
     if(const bool inrun=m_playback.cameras.showsInrun(a,t);inrun!=m_inrunOnAir){m_inrunOnAir=inrun;emit settingsChanged();}
-    const double moments[]{a.takeoff()+(a.landing()-a.takeoff())*.5,a.landing()+.15,a.standstill()+.9};
+    double moments[]{a.takeoff()+(a.landing()-a.takeoff())*.5,a.landing()+.15,a.standstill()+.9};
+    if(const auto *plan=m_playback.plan.get()) {
+        // A television replay ends with its last shot, before the jumper stops.
+        const double position=m_playback.position(clockMilliseconds());
+        moments[2]=t-1;if(position<plan->length())moments[2]=t+1;
+        if(const bool slow=plan->rate(position)<.9 && position<plan->length();slow!=m_slowMotion){m_slowMotion=slow;emit telemetryChanged();}
+    } else if(m_slowMotion){m_slowMotion=false;emit telemetryChanged();}
     while(m_cue<3 && t>=moments[m_cue]) {
         ++m_cue;if(m_cue==Stopped){m_finished=true;emit stateChanged();}
         emit cueReached(m_cue,m_replay);
@@ -701,6 +715,16 @@ void Jump3DView::setMotionBlur(bool shown)
 {
     if(shown==m_playback.motionBlur)return;
     m_playback.motionBlur=shown;QSettings().setValue("quickUi/jump3d/motionBlur",shown);publish();emit settingsChanged();
+}
+void Jump3DView::setReplayStyle(int style)
+{
+    style=qBound(0,style,ReplayStyleCount-1);if(style==m_replayStyle)return;
+    m_replayStyle=style;QSettings().setValue("quickUi/jump3d/replayStyle",style);emit settingsChanged();
+}
+void Jump3DView::setAutoReplay(bool automatic)
+{
+    if(automatic==m_autoReplay)return;
+    m_autoReplay=automatic;QSettings().setValue("quickUi/jump3d/autoReplay",automatic);emit settingsChanged();
 }
 void Jump3DView::setReducedMotion(bool reduced) {if(reduced!=m_playback.reducedMotion){m_playback.reducedMotion=reduced;publish();emit settingsChanged();}}
 

@@ -28242,7 +28242,47 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <source>Noty się nie liczą: skoczek ląduje na luzie, zwykle na dwie nogi.</source>
         <translation>Marks do not count: the jumper lands casually, usually on two feet.</translation>
     </message>
-</context>
+    <message>
+            <source>Powtórka</source>
+            <translation>Replay</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania</source>
+            <translation>How it is shown</translation>
+        </message>
+        <message>
+            <source>Telewizyjne powtórki dzielą skok na kilka ujęć i zwalniają wybicie oraz lądowanie. Klasyczna: odbicie z belki, wybicie z boku, lot i lądowanie. Zbliżenia: bardzo wolne wybicie i lądowanie z bliska, lot zza skoczka. Długi obiektyw: jedno ujęcie z wieży przez cały skok. Zwykłe kamery: skok jeszcze raz, tak jak był pokazany.</source>
+            <translation>Television replays cut the jump into a few shots and slow down the take-off and the landing. Classic: the push from the beam, the take-off from the side, the flight and the landing. Close-ups: a very slow take-off and landing from nearby, the flight from behind the jumper. Long lens: one shot from the tower for the whole jump. Usual cameras: the jump again, as it was shown.</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Classic television</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Close-ups in slow motion</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Long lens from the tower</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Usual cameras</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki</source>
+            <translation>How the replay is shown</translation>
+        </message>
+        <message>
+            <source>Pokazuj powtórkę po każdym skoku</source>
+            <translation>Show a replay after every jump</translation>
+        </message>
+        <message>
+            <source>Powtórkę włączysz też klawiszem R albo P.</source>
+            <translation>The R or P key also starts a replay.</translation>
+        </message>
+    </context>
 <context>
     <name>Jump3DWindow</name>
         <message>
@@ -28718,8 +28758,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Jump in %1 s</translation>
         </message>
         <message>
-            <source>Pokaż lub ukryj klasyfikację (klawisz R)</source>
-            <translation>Show or hide the standings (key R)</translation>
+            <source>Pokaż lub ukryj klasyfikację (klawisz K)</source>
+            <translation>Show or hide the standings (key K)</translation>
         </message>
         <message>
             <source>Wznów</source>
@@ -28734,8 +28774,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Stop the picture, for example to set up the camera (space)</translation>
         </message>
         <message>
-            <source>Obejrzyj ostatni skok jeszcze raz (klawisz P)</source>
-            <translation>Watch the last jump again (key P)</translation>
+            <source>Obejrzyj ostatni skok jeszcze raz (klawisz R)</source>
+            <translation>Watch the last jump again (key R)</translation>
         </message>
         <message>
             <source>Wróć do konkursu</source>
@@ -28777,7 +28817,15 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Zobacz najlepszych na podium (spacja)</source>
             <translation>See the best on the podium (space)</translation>
         </message>
-</context>
+    <message>
+            <source>Zakończ powtórkę</source>
+            <translation>End the replay</translation>
+        </message>
+        <message>
+            <source>Zwolnione tempo</source>
+            <translation>Slow motion</translation>
+        </message>
+    </context>
 <context>
     <name>Jump3DTrial</name>
         <message>

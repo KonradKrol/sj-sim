@@ -187,6 +187,31 @@ static void jump3DGeometryRegressions() {
         const float wide=scenery.halfWidth(float(hill.xU())+3);check(there && left<-wide+1.2f && right>wide-1.2f,certificate.id+" spruce twigs mark the fall line across the outrun");
     }
     {
+        // Television replays: the take-off always in slow motion, the jump in order, each shot keeps the jumper
+        // in the picture from above the snow, and the whole replay is short enough to watch after every jump.
+        for(const auto &certificate:jump3DVariedHills()) {
+            const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
+            Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=7;const Jump3D::JumpAnimation animation(script,hill);
+            for(int style=0;style<3;++style) {
+                const Jump3D::ReplayPlan plan(Jump3D::ReplayStyle(style),animation);Jump3D::CameraDirector director;director.setScene(&scenery,hill);
+                double before=-1e9,slowest=9,outside=0,low=1e9,takeoffRate=9;bool ordered=true;int last=-1;
+                for(double wall=0;wall<plan.length();wall+=1/60.) {
+                    const int k=plan.shotAt(wall);const double t=plan.second(wall);const float rate=plan.rate(wall);ordered=ordered && t>=before-1e-9;before=t;slowest=std::min(slowest,double(rate));
+                    if(std::abs(t-animation.takeoff())<.1)takeoffRate=std::min(takeoffRate,double(rate));
+                    const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.replay(plan.shot(k),k!=last && plan.shot(k).cut,animation,frame,body,1.78,rate/60.,false);last=k;
+                    if(plan.shot(k).camera==Jump3D::ReplayCamera::Usual || wall-plan.length()>-.2)continue;
+                    const QVector3D from=view.eye-body.pelvis,sight=(view.target-view.eye).normalized(),across=QVector3D::crossProduct(sight,view.up).normalized(),up=QVector3D::crossProduct(across,sight);
+                    const float depth=QVector3D::dotProduct(-from,sight),lens=std::tan(view.fieldOfView*.00872665f);
+                    outside=std::max(outside,depth<=.1f?9.:std::max(std::abs(QVector3D::dotProduct(-from,across)/depth/(lens*1.78f)),std::abs(QVector3D::dotProduct(-from,up)/depth/lens)));
+                    low=std::min(low,double(view.eye.y()-scenery.height(view.eye.x(),view.eye.z())));
+                }
+                check(ordered && plan.length()>9 && plan.length()<24 && takeoffRate<.4 && slowest>.12 && outside<.8 && low>.3,
+                    QString("%1 replay %2 shows the jump in order with a slow take-off: %3 s long, take-off x%4, the jumper %5 from the middle, %6 m above the snow")
+                    .arg(certificate.id).arg(style).arg(plan.length(),0,'f',1).arg(takeoffRate,0,'f',2).arg(outside,0,'f',2).arg(low,0,'f',2));
+            }
+        }
+    }
+    {
         // The drone flies one of ten plans, all of them over the jumper. Each one stays near the jumper, keeps them
         // in the picture, stays above the snow and flies without jumps; together they show both sides, the front and the plans differ.
         constexpr int routes=Jump3D::CameraDirector::droneRoutes;int seeds[routes]{};
@@ -898,12 +923,13 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     inStep("after the first jump");check(view()->conditions()["toBeat"].toDouble()>0,"a leader has to be beaten");
     QMetaObject::invokeMethod(item(content,"jump3DGateDown"),"clicked");QTest::qWait(350);inStep("after a change of the gate");
     {const auto before=window.property("simulationWindPreviewTime");QMetaObject::invokeMethod(item(content,"jump3DWait"),"clicked");check(waitFor([&]{return window.property("simulationWindPreviewTime")!=before;},2000),"thirty seconds pass");QTest::qWait(350);inStep("after thirty seconds");}
-    const int before=jumps();view()->replay();QTest::qWait(300);check(view()->playing() && jumps()==before,"a replay changes no results");view()->skipToResult();
+    const int before=jumps();QTest::keyClick(quick,Qt::Key_R);QTest::qWait(300);check(view()->replaying() && jumps()==before,"R starts a replay, which changes no results");
+    check(waitFor([&]{return view()->slowMotion();},6000),"the television replay slows the take-off down");view()->skipToResult();
     check(waitFor([&]{auto *next=item(content,"jump3DPrimary");return next && next->isEnabled() && next->isVisible();},4000),"the next jump is available after a replay");
 
     // Closing in the middle finishes the jump in the ordinary screen.
     if(!view()->waiting()){QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return view()->waiting();},3000),"the result can be left at once");}
-    const bool shown=view()->standingsShown();QTest::keyClick(quick,Qt::Key_R);check(view()->standingsShown()!=shown,"R shows and hides the table");QTest::keyClick(quick,Qt::Key_R);
+    const bool shown=view()->standingsShown();QTest::keyClick(quick,Qt::Key_K);check(view()->standingsShown()!=shown,"K shows and hides the table");QTest::keyClick(quick,Qt::Key_K);
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
     check(waitFor([&]{return started==2;},4000),"the next jump starts inside the preview");QTest::qWait(400);
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");
