@@ -25,13 +25,13 @@ ColumnLayout {
         updated[index]=value
         const next={mode:"simple",levels:updated}
         activePart=index
-        if (save) backend.setValue("geometry",next)
+        if (save) backend.setGeometry(next)
         else preview=ui.hillShape(Object.assign({},profile,{geometry:next}))
     }
 
     function custom(certificate) {
         if (!certificate || !certificate.parameters) return
-        backend.setValue("geometry",{mode:"custom",levels:levels,certificate:certificate})
+        backend.setGeometry({mode:"custom",levels:levels,certificate:certificate})
         problem=backend.message || ""
         technical=true
     }
@@ -92,7 +92,7 @@ ColumnLayout {
                 editor.technical=false
                 editor.problem=""
                 editor.activePart=-1
-                editor.backend.setValue("geometry",{mode:"simple",levels:editor.levels})
+                editor.backend.setGeometry({mode:"simple",levels:editor.levels})
             }
         }
         SButton {
@@ -101,7 +101,7 @@ ColumnLayout {
             text: editor.preview.certifiedReference ? qsTr("Przywróć certyfikat") : qsTr("Przywróć profil bazowy")
             onClicked: {
                 editor.technical=false; editor.problem=""; editor.activePart=-1
-                editor.backend.setValue("geometry",{})
+                editor.backend.setGeometry({})
             }
         }
         SButton {
@@ -187,7 +187,7 @@ ColumnLayout {
                 visible: editor.mode==="custom"
                 Layout.fillWidth: true
                 certificate: editor.geometry.certificate || ({})
-                baseline: editor.preview.baseline || ({})
+                referenceProfile: editor.preview.baseline || ({})
                 onEdited: function(key,value,topLevel) {
                     const certificate=Object.assign({},editor.geometry.certificate)
                     if (topLevel) certificate[key]=value

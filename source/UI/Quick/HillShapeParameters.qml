@@ -5,7 +5,7 @@ import QtQuick.Layouts 1.15
 GridLayout {
     id: parameters
     property var certificate: ({})
-    property var baseline: ({})
+    property var referenceProfile: ({})
     signal edited(string key, var value, bool topLevel)
     columns: width>=Theme.dp(620) ? 3 : width>=Theme.dp(370) ? 2 : 1
     rowSpacing: Theme.dp(5)
@@ -38,7 +38,7 @@ GridLayout {
             readonly property string key: modelData[0]
             readonly property bool topLevel: modelData.length===4
             readonly property var fieldValue: topLevel ? parameters.certificate[key] : (parameters.certificate.parameters || {})[key]
-            readonly property var referenceValue: topLevel ? parameters.baseline[key] : (parameters.baseline.parameters || {})[key]
+            readonly property var referenceValue: topLevel ? parameters.referenceProfile[key] : (parameters.referenceProfile.parameters || {})[key]
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.preferredWidth: Theme.dp(145)

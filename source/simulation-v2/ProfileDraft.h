@@ -34,6 +34,7 @@ public:
     double realHs() const;
     QString message() const {return error;}
     Q_INVOKABLE void setValue(const QString &key,const QVariant &value);
+    Q_INVOKABLE void setGeometry(const QVariantMap &geometry) {setValue("geometry",geometry);}
     Q_INVOKABLE void setAppearance(const QVariantMap &values);
     Q_INVOKABLE void copyAppearance(int index,bool includeColours);
     Q_INVOKABLE void setPerk(int pair,int side,int level,bool toggle=true);
