@@ -20,13 +20,17 @@ struct Environment {
         float frost=0,heat=0,pour=0,thunder=0,sea=0; // crystals in the air, trembling air, rain on the lens, lightning, fog below the table
     };
     static const Air &air(int weather);
+    Air felt() const; // the air of the weather with the wind and the fog of the viewer over it
     Environment suited() const; // a heat wave is shown in summer, a snowstorm in winter
     static bool needsSnow(int weather) {return weather==LightSnow || weather==HeavySnow || weather==Drifting || weather==Frost || weather==Blizzard;}
     int season=Winter,weather=LightSnow;
     float snow=1;       // share of the surroundings covered with snow; a hill in snow is always white
     bool plastic=false; // the jumpers land on wet summer mats
+    // Chosen by the viewer over every weather, 0..1: wind in the surroundings and thicker air.
+    // Only the picture and the sound; the wind of the competition stays as it is.
+    float gale=0,fog=0;
     static Environment at(int month,int day); // what a hill usually looks like on this day
-    bool operator==(const Environment &o) const {return season==o.season && weather==o.weather && snow==o.snow && plastic==o.plastic;}
+    bool operator==(const Environment &o) const {return season==o.season && weather==o.weather && snow==o.snow && plastic==o.plastic && gale==o.gale && fog==o.fog;}
     bool operator!=(const Environment &o) const {return !(*this==o);}
 };
 

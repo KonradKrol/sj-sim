@@ -267,6 +267,7 @@ private:
     Jump3D::Environment m_chosenEnvironment;
     QDate m_date;
     bool m_byDate=true;
+    float m_gale=0,m_fog=0; // chosen over every weather, 0..1
     QStringList m_nations; // in the order of the flags of the audience
     QString m_audienceKey,m_host,m_favourite; // ISO codes
     bool m_crowdByContest=true,m_soundMissing=false;

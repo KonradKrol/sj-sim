@@ -205,7 +205,7 @@ bool Renderer::initialize(QString &error)
         glBindVertexArray(0);
     };
     dynamic(m_flakes,true);dynamic(m_trails,false);
-    weather(m_environment.weather);
+    weather(m_environment);
     return glGetError()==GL_NO_ERROR || true;
 }
 
@@ -230,9 +230,9 @@ Renderer::Buffer Renderer::upload(const Mesh &mesh)
     describe(&mesh);glBindVertexArray(0);return b;
 }
 
-void Renderer::weather(int kind)
+void Renderer::weather(const Environment &environment)
 {
-    const auto &air=Environment::air(kind);
+    const auto air=environment.felt();
     m_snow.resize(int(snowCount*air.fall));m_veils.resize(air.drift>0?420:air.pour>=1?170:0);
     for(auto &v:m_veils){v.position=QVector3D(random()*64,random(),random()*64);v.size=.35f+.75f*random();}
     for(auto &f:m_snow) {
@@ -1206,7 +1206,8 @@ QImage Renderer::render(const Scene &scene,QSize size,double seconds,bool wait)
 void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
 {
     const auto &wanted=Scenery::byId(scene.scenery);const bool hour=wanted.id!=m_scenery.id || !m_sunReady;const QVector3D sun=m_scenery.sunDirection;
-    if(scene.environment.weather!=m_environment.weather)weather(scene.environment.weather);
+    // Flakes are spread anew only for another weather, or when a gale starts or stops carrying the snow.
+    if(scene.environment.weather!=m_environment.weather || (scene.environment.felt().drift>0)!=(m_environment.felt().drift>0))weather(scene.environment);
     if(hour || scene.environment!=m_environment) {
         m_environment=scene.environment;m_scenery=wanted.in(m_environment);m_bounceReady=false;
         if(hour || sun!=m_scenery.sunDirection){renderSunShadow();m_first=true;}

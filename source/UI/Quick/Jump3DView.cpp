@@ -194,10 +194,11 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
     m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",true).toBool();
     m_byDate=settings.value("quickUi/jump3d/environmentByDate",true).toBool();
+    m_gale=float(qBound(0,settings.value("quickUi/jump3d/gale",0).toInt(),100))/100;m_fog=float(qBound(0,settings.value("quickUi/jump3d/fog",0).toInt(),100))/100;
     if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
         auto &e=m_chosenEnvironment;e.season=qBound(0,stored[0].toInt(),3);e.weather=qBound(0,stored[1].toInt(),int(Jump3D::Environment::WeatherCount)-1);e.snow=float(qBound(0,stored[2].toInt(),100)/100.);e.plastic=stored[3].toInt()==1;
     }
-    m_playback.environment=m_chosenEnvironment;
+    m_playback.environment=m_chosenEnvironment;m_playback.environment.gale=m_gale;m_playback.environment.fog=m_fog;
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
     m_crowdByContest=settings.value("quickUi/jump3d/crowdByContest",true).toBool();m_chosenCrowd=qBound(0,settings.value("quickUi/jump3d/crowdSize",60).toInt(),100);
     m_crowdVolume=qBound(0,settings.value("quickUi/jump3d/crowdVolume",60).toInt(),100);if(m_crowdVolume>0)m_volumeBefore=m_crowdVolume;
@@ -474,11 +475,15 @@ void Jump3DView::setScenery(const QString &scenery)
 QVariantMap Jump3DView::environment() const
 {
     const auto &e=m_playback.environment;
-    return {{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
+    return {{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
 }
 void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
 {
     QSettings settings;
+    if(key=="gale" || key=="fog") { // over every weather, also the one of the calendar
+        const float share=float(qBound(0,value.toInt(),100))/100;(key=="gale"?m_gale:m_fog)=share;settings.setValue("quickUi/jump3d/"+key,qRound(share*100));
+        applyEnvironment();return;
+    }
     if(key=="byDate") {
         m_byDate=value.toBool();settings.setValue("quickUi/jump3d/environmentByDate",m_byDate);
         if(!m_byDate)m_chosenEnvironment=m_playback.environment; // go on from what is on the screen
@@ -511,7 +516,7 @@ void Jump3DView::applyEnvironment()
 {
     auto wanted=m_chosenEnvironment;
     if(m_byDate && m_date.isValid()){wanted=Jump3D::Environment::at(m_date.month(),m_date.day());wanted.weather=m_chosenEnvironment.weather;}
-    wanted=wanted.suited();
+    wanted.gale=m_gale;wanted.fog=m_fog;wanted=wanted.suited();
     const bool changed=wanted!=m_playback.environment;m_playback.environment=wanted;
     if(changed)publish();
     applyCrowd();emit settingsChanged();
@@ -576,8 +581,8 @@ Jump3D::WeatherMood Jump3DView::weatherMood() const
 {
     using E=Jump3D::Environment;Jump3D::WeatherMood mood;const auto &p=m_playback;const auto &e=p.environment;
     mood.volume=float(m_weatherVolume)/100;mood.still=p.paused;mood.summer=e.plastic || (e.snow<.2f && e.season!=E::Winter);
-    const auto &air=E::air(e.weather);mood.rain=air.wet?std::min(1.8f,air.fall/1.5f):0.f;mood.snow=E::needsSnow(e.weather) && air.frost<=0?std::min(1.3f,air.fall*.4f):0.f;
-    mood.fog=e.weather==E::Fog?1.f:air.sea*.8f;mood.heat=air.heat;mood.frost=air.frost;mood.night=p.scenery=="night" || p.scenery=="dusk";
+    const auto air=e.felt();mood.rain=air.wet?std::min(1.8f,air.fall/1.5f):0.f;mood.snow=E::needsSnow(e.weather) && air.frost<=0?std::min(1.3f,air.fall*.4f):0.f;
+    mood.fog=std::max(e.weather==E::Fog?1.f:air.sea*.8f,e.fog);mood.heat=air.heat;mood.frost=air.frost;mood.night=p.scenery=="night" || p.scenery=="dusk";
     if(air.thunder>0 && !p.paused) { // the thunder follows the lightning of the picture
         const auto bolt=Jump3D::Lightning::last(clockExact()/1000);if(bolt.number>0 && bolt.since>=bolt.delay() && bolt.since<bolt.delay()+1.5){mood.thunder=bolt.number;mood.close=bolt.close;}
     }

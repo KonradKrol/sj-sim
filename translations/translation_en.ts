@@ -28793,6 +28793,34 @@ Close the previous Sj.Sim window and try again.</translation></message></context
 </context>
 <context>
     <name>Jump3DSurroundings</name>
+    <message>
+        <source>Do każdej pogody</source>
+        <translation>For every weather</translation>
+    </message>
+    <message>
+        <source>Wichura wokół skoczni</source>
+        <translation>Gale around the hill</translation>
+    </message>
+    <message>
+        <source>bez dodatku</source>
+        <translation>nothing added</translation>
+    </message>
+    <message>
+        <source>drzewa się gną, śnieg leci poziomo</source>
+        <translation>trees bend, snow flies sideways</translation>
+    </message>
+    <message>
+        <source>Dodatkowa mgła</source>
+        <translation>Extra fog</translation>
+    </message>
+    <message>
+        <source>ledwie widać dolinę</source>
+        <translation>the valley is barely visible</translation>
+    </message>
+    <message>
+        <source>Tylko obraz i dźwięk: wiatr w konkursie i wyniki się nie zmieniają.</source>
+        <translation>Picture and sound only: the competition wind and the results do not change.</translation>
+    </message>
         <message>
             <source>Noc, reflektory</source>
             <translation>Night, floodlights</translation>

@@ -63,12 +63,22 @@ const Environment::Air &Environment::air(int weather)
     return all[std::size_t(std::clamp(weather,0,WeatherCount-1))];
 }
 
+Environment::Air Environment::felt() const
+{
+    // A gale bends the trees and, where there is snow, carries it over the ground; fog thickens the air
+    // and fills the valley.
+    Air a=air(weather);
+    if(gale>0){a.blow+=18*gale;if(snow>.5f && !plastic)a.drift=std::max(a.drift,std::clamp((gale-.25f)/.6f,0.f,1.f));}
+    if(fog>0){a.mist+=.0110f*fog*fog;a.valley+=.0030f*fog;}
+    return a;
+}
+
 Environment Environment::suited() const
 {
     Environment e=*this;
     if(weather==Heat && season!=Summer)e=at(7,20);
     else if((weather==Drifting || weather==Frost || weather==Blizzard) && season!=Winter && (plastic || snow<.5f))e=at(1,15);
-    e.weather=weather;return e;
+    e.weather=weather;e.gale=gale;e.fog=fog;return e;
 }
 
 Lightning Lightning::last(double second)
@@ -107,7 +117,7 @@ Scenery Scenery::in(const Environment &e) const
         if(e.season==Environment::Winter){s.sunColour=QVector3D(1.80f,1.60f,1.34f);s.exposure*=1.06f;}
     }
     // Clouds take the sun and the colours away and spread the light evenly.
-    s.air=Environment::air(e.weather);const auto &air=s.air;const float veil=air.veil;s.mist=air.mist;s.veil=veil;s.usual*=(.45f+.55f*bright)*(1-.40f*veil*(s.sunShadows?1.f:.3f));s.valley=air.valley*(e.season==Environment::Summer && veil<.01f?.35f:1.f);
+    s.air=e.felt();const auto &air=s.air;const float veil=air.veil;s.mist=air.mist;s.veil=veil;s.usual*=(.45f+.55f*bright)*(1-.40f*veil*(s.sunShadows?1.f:.3f));s.valley=air.valley*(e.season==Environment::Summer && veil<.01f?.35f:1.f);
     const float light=.2126f*s.horizon.x()+.7152f*s.horizon.y()+.0722f*s.horizon.z()+.10f*(s.sunColour.x()+s.sunColour.y())*.5f;const bool dark=s.floodlights>.5f;const QVector3D grey(light*(dark?.70f:.95f),light*(dark?.88f:1.f),light*(dark?1.32f:1.07f)); // clouds at night stay blue
     s.zenith=mix(s.zenith,grey*.78f,veil);s.horizon=mix(s.horizon,grey,veil*.9f);s.glow*=1-.92f*veil;s.stars*=std::max(0.f,1-1.3f*veil);s.gradient=s.gradient+(.75f-s.gradient)*veil;
     const float above=s.ambientAbove.y();s.ambientAbove=mix(s.ambientAbove,QVector3D(above*.88f,above,above*1.16f)*(1+.75f*std::min(1.f,s.sunColour.y())),veil);
@@ -125,6 +135,7 @@ Scenery Scenery::in(const Environment &e) const
         s.ambientAbove*=QVector3D(1.08f,1.02f,.92f);s.clouds*=.30f;s.exposure*=1.07f;
     }
     if(air.sea>0){s.clouds*=.45f;s.haze*=.6f;}
+    if(e.fog>0){const float f=e.fog*e.fog;s.haze*=1+1.2f*f;s.stars*=1-f;s.clouds*=1-.7f*f;s.glow*=1-.6f*f;} // the sky goes in the fog too
     return s;
 }
 

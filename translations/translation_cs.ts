@@ -28794,6 +28794,34 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
 </context>
 <context>
     <name>Jump3DSurroundings</name>
+    <message>
+        <source>Do każdej pogody</source>
+        <translation>Ke každému počasí</translation>
+    </message>
+    <message>
+        <source>Wichura wokół skoczni</source>
+        <translation>Vichřice kolem můstku</translation>
+    </message>
+    <message>
+        <source>bez dodatku</source>
+        <translation>nic navíc</translation>
+    </message>
+    <message>
+        <source>drzewa się gną, śnieg leci poziomo</source>
+        <translation>stromy se ohýbají, sníh letí vodorovně</translation>
+    </message>
+    <message>
+        <source>Dodatkowa mgła</source>
+        <translation>Mlha navíc</translation>
+    </message>
+    <message>
+        <source>ledwie widać dolinę</source>
+        <translation>údolí je sotva vidět</translation>
+    </message>
+    <message>
+        <source>Tylko obraz i dźwięk: wiatr w konkursie i wyniki się nie zmieniają.</source>
+        <translation>Jen obraz a zvuk: vítr v soutěži ani výsledky se nemění.</translation>
+    </message>
         <message>
             <source>Noc, reflektory</source>
             <translation>Noc, reflektory</translation>

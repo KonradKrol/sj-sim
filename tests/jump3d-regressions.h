@@ -453,6 +453,13 @@ static void jump3DEnvironmentRegressions() {
     check(E::at(10,12).season==E::Autumn && E::at(10,12).plastic && !E::at(11,20).plastic && E::at(11,20).snow<1,"the first snow in November");
     const auto &night=Jump3D::Scenery::byId("night"),&day=Jump3D::Scenery::byId("day");
     E fog;fog.weather=E::Fog;check(day.in(fog).mist>day.in(E()).mist && day.in(fog).sunColour.length()<day.sunColour.length()*.2f,"fog hides the sun");
+    // The two sliders of the viewer go over every weather and stay with it.
+    {
+        E calm;calm.weather=E::Dry;E windy=calm;windy.gale=1;E thick=calm;thick.fog=1;E mats=windy;mats.plastic=true;mats.snow=0;
+        check(windy.felt().blow>calm.felt().blow+15 && windy.felt().drift>.9f && mats.felt().drift==0 && windy!=calm,"a gale blows and carries the snow, not over grass and mats");
+        check(thick.felt().mist>calm.felt().mist+.01f && day.in(thick).mist>day.in(calm).mist+.01f && night.in(thick).haze>night.in(calm).haze*1.5f,"the extra fog thickens the air over a dry day and the floodlights glow in it at night");
+        E heat=windy;heat.weather=E::Heat;heat.fog=.4f;check(heat.suited().gale==1 && heat.suited().fog==.4f,"the sliders stay when the season is chosen for the weather");
+    }
     // Extreme weathers bring their season along, the others leave it alone; only the picture changes.
     for(int kind=0;kind<E::WeatherCount;++kind)for(int month:{1,4,7,10}) {
         E e=E::at(month,20);e.weather=kind;const E shown=e.suited();const auto light=day.in(shown),dark=night.in(shown);
@@ -773,6 +780,13 @@ static void jump3DTrialRegressions() {
     view.setWholeCamera(Jump3DView::WholeSnow);check(view.mirrorable(),"the camera in the snow can be on either side");
     {Jump3DView later;check(later.wholeCamera()==Jump3DView::WholeSnow,"the camera of the whole jump survives a restart");}
     view.setWholeCamera(Jump3DView::WholeNone);check(view.wholeCamera()==Jump3DView::WholeNone && view.camera()==Jump3DView::Stand,"switched off, the chosen cameras come back");
+    // Wind and fog over every weather: kept apart from the calendar and after a restart.
+    {
+        const bool byDate=view.environment().value("byDate").toBool();view.setEnvironment("gale",60);view.setEnvironment("fog",35);
+        check(view.environment().value("gale").toInt()==60 && view.environment().value("fog").toInt()==35 && view.environment().value("byDate").toBool()==byDate,"the gale and the fog are chosen without leaving the calendar");
+        {Jump3DView later;check(later.environment().value("gale").toInt()==60 && later.environment().value("fog").toInt()==35,"the gale and the fog survive a restart");}
+        view.setEnvironment("gale",0);view.setEnvironment("fog",0);check(view.environment().value("gale").toInt()==0 && view.environment().value("fog").toInt()==0,"no gale and no fog again");
+    }
     // The number of spectators follows the hill until somebody chooses it.
     check(view.crowdByContest() && view.crowd()>0,"the usual number of spectators");const int usualCrowd=view.crowd();view.setImportance(.36);check(view.crowd()<usualCrowd,"fewer people at a training");view.setImportance(1);
     view.setCrowd(95);{Jump3DView later;check(!view.crowdByContest() && later.crowd()==95 && !later.crowdByContest(),"the choice about spectators survives a restart");}

@@ -50,6 +50,11 @@ ColumnLayout {
         text: part.weatherPlace>=0 && part.weathers[part.weatherPlace].says || ""
         color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap
     }
+    // Over every weather, also the one of the calendar.
+    Caption { text: qsTr("Do każdej pogody"); font.weight: Font.DemiBold; Layout.topMargin: Theme.dp(4) }
+    Jump3DSlider { controlName: "jump3DGale"; Layout.fillWidth: true; caption: qsTr("Wichura wokół skoczni"); unit: "%"; step: 5; value: part.now.gale; lowLabel: qsTr("bez dodatku"); highLabel: qsTr("drzewa się gną, śnieg leci poziomo"); onCommitted: part.scene.setEnvironment("gale",value) }
+    Jump3DSlider { controlName: "jump3DFog"; Layout.fillWidth: true; caption: qsTr("Dodatkowa mgła"); unit: "%"; step: 5; value: part.now.fog; lowLabel: qsTr("bez dodatku"); highLabel: qsTr("ledwie widać dolinę"); onCommitted: part.scene.setEnvironment("fog",value) }
+    Label { text: qsTr("Tylko obraz i dźwięk: wiatr w konkursie i wyniki się nie zmieniają."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     SCheck { objectName: "jump3DByDate"; visible: part.now.dated; text: qsTr("Pora roku i śnieg według daty konkursu"); checked: part.now.byDate; Layout.fillWidth: true; onClicked: part.scene.setEnvironment("byDate",checked) }
     Caption { text: qsTr("Pora roku") }
     SChoice {
