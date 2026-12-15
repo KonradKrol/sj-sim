@@ -187,8 +187,8 @@ static void jump3DGeometryRegressions() {
         const float wide=scenery.halfWidth(float(hill.xU())+3);check(there && left<-wide+1.2f && right>wide-1.2f,certificate.id+" spruce twigs mark the fall line across the outrun");
     }
     {
-        // The drone flies one of ten plans. Each one stays near the jumper, keeps them in the picture,
-        // stays above the snow and flies smoothly; together they show both sides, the front and the plans differ.
+        // The drone flies one of ten plans, all of them over the jumper. Each one stays near the jumper, keeps them
+        // in the picture, stays above the snow and flies without jumps; together they show both sides, the front and the plans differ.
         constexpr int routes=Jump3D::CameraDirector::droneRoutes;int seeds[routes]{};
         for(int seed=1,found=0;found<routes && seed<2000;++seed){int &s=seeds[Jump3D::CameraDirector::droneRoute(quint64(seed))];if(!s){s=seed;++found;}}
         check(std::find(std::begin(seeds),std::end(seeds),0)==std::end(seeds),"every plan of the drone belongs to some jumps");
@@ -212,7 +212,7 @@ static void jump3DGeometryRegressions() {
                     if(++count>2)jerk=std::max(jerk,double((step-before).length()));before=step;last=view.eye;if(count%30==0)path.append(from);
                 }
                 const auto end=animation.at(animation.standstill()+3);ahead+=!steady && last.x()>animation.skier(end).pelvis.x()+2;if(!steady){paths.append(path);leanMost=std::max(leanMost,lean);}
-                check(furthest<16 && jerk<.14 && lean<.30 && (!steady || lean<.02) && low>.5 && outside<.75,QString("%1 drone plan %2%3 stays near the jumper and flies smoothly: %4 m away, jerk %5 m, leans %6, %7 m above the snow, the jumper %8 from the middle to the edge").arg(certificate.id).arg(route).arg(steady?" (calm)":"").arg(furthest).arg(jerk).arg(lean).arg(low).arg(outside));
+                check(furthest<16 && jerk<.14 && lean<.40 && (!steady || lean<.02) && low>.5 && outside<.75,QString("%1 drone plan %2%3 stays near the jumper and flies smoothly: %4 m away, jerk %5 m, leans %6, %7 m above the snow, the jumper %8 from the middle to the edge").arg(certificate.id).arg(route).arg(steady?" (calm)":"").arg(furthest).arg(jerk).arg(lean).arg(low).arg(outside));
             }
             double closest=1e9;for(int a=0;a<paths.size();++a)for(int b=0;b<a;++b){double sum=0;const int n=std::min(paths[a].size(),paths[b].size());for(int k=0;k<n;++k)sum+=(paths[a][k]-paths[b][k]).length()/n;closest=std::min(closest,sum);}
             check(left<-1 && right>1 && ahead>=2 && leanMost>.03 && closest>1.2,QString("%1 the plans of the drone differ: sides %2 %3, %4 end in front, leans %5, the two most alike %6 m apart").arg(certificate.id).arg(left).arg(right).arg(ahead).arg(leanMost).arg(closest));

@@ -463,9 +463,9 @@ int CameraDirector::droneRoute(quint64 seed)
 
 View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds)
 {
-    // Flown by a pilot: the plan says where to be, the machine needs time to get there and leans into its turns.
-    // Every jump gets one of ten plans. Most of them move calmly to one place and stay there; the
-    // first one swings from side to side, the spiral goes round the jumper the whole way.
+    // Flown by a racing pilot: the plan says where to be, the machine gets there fast, overshoots a
+    // little, leans hard into its turns and shakes in the air. Every jump gets one of ten plans, all
+    // of them over the jumper: they dive, climb, weave and pass overhead, but never fly beside them.
     struct Place {double time;float around,distance,height;}; // degrees from behind towards the side, metres, degrees above the jumper's way
     const double off=animation.takeoff(),down=animation.landing(),stop=animation.standstill(),start=off+CameraChoice::handover,air=std::max(3.,down-start); // a short flight leaves the rest of the turns to the outrun
     const float own=m_steady?.45f:1+.16f*wander(quint64(m_nature),60,.5),late=m_steady?0.f:.07f*wander(quint64(m_nature),61,.5); // no two flights alike
@@ -476,26 +476,26 @@ View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,con
     std::array<Place,10> plan;int count=0;
     const auto add=[&](std::initializer_list<Place> places){for(const auto &p:places)plan[size_t(count++)]=p;};
     switch(droneRoute(animation.script().seed)) {
-    case 0: // slalom: dives in, crosses behind the jumper to the other side and circles them at the end
-        add({{off-2.5,16,6.2f,20},{off-.2,14,5.6f,21},{start,9,7.4f,27},{flying(.46),58,4.4f,8},{flying(.86),-26,4.7f,12},{landed+.5,-46,5.4f,17},{outrun(.36,1.5),30,6.f,12},{outrun(.74,2.6),78,4.9f,9},{end,164,4.3f,7}});break;
-    case 1: // behind and high: the jumper and the whole landing hill ahead, at the end it looks down
-        add({{off-2.5,8,6.5f,22},{off-.2,6,6.f,24},{start,4,7.f,30},{flying(.5),6,7.6f,34},{flying(.95),8,7.2f,30},{landed+.5,10,6.6f,26},{outrun(.5,2),14,6.4f,30},{end,20,7.5f,42}});break;
-    case 2: // beside: moves to the side early and flies along with the jumper
-        add({{off-2.5,20,6.2f,18},{off-.2,24,5.8f,16},{start,40,6.4f,14},{flying(.4),78,6.2f,10},{flying(.95),84,6.f,9},{landed+.5,86,5.8f,10},{outrun(.6,2.4),90,5.6f,12},{end,100,5.6f,14}});break;
-    case 3: // from above: climbs until it looks down on the skis and the shadow
-        add({{off-2.5,10,6.5f,26},{off-.2,8,6.4f,30},{start,6,7.f,42},{flying(.45),12,7.6f,62},{flying(.95),16,7.4f,58},{landed+.5,20,7.f,48},{outrun(.6,2.4),30,6.8f,40},{end,40,7.2f,50}});break;
-    case 4: // overtaking: passes the jumper on one side during the flight and waits in front of them
-        add({{off-2.5,14,6.f,18},{off-.2,14,5.6f,18},{start,18,6.6f,20},{flying(.3),42,6.2f,16},{flying(.65),88,6.f,12},{flying(.98),130,6.4f,12},{landed+.5,152,7.f,12},{outrun(.6,2.4),165,7.4f,11},{end,172,6.f,9}});break;
-    case 5: // low: at the height of the jumper beside and behind, the sky above them
-        add({{off-2.5,25,5.5f,10},{off-.2,30,5.2f,8},{start,35,5.6f,4},{flying(.45),55,5.2f,-2},{flying(.95),60,5.f,3},{landed+.5,62,5.f,6},{outrun(.6,2.4),70,5.2f,6},{end,80,5.f,6}});break;
-    case 6: // spiral: high behind, low in front at the landing, and on round to the other side
-        add({{off-2.5,10,6.f,24},{off-.2,10,5.8f,26},{start,12,6.6f,38},{flying(.35),60,6.2f,28},{flying(.7),110,5.8f,16},{flying(.98),150,5.6f,10},{landed+.5,175,5.8f,9},{outrun(.4,1.8),215,6.2f,12},{outrun(.8,3),250,6.4f,16},{end,280,6.6f,22}});break;
-    case 7: // going away: close behind at the take-off, far and high at the landing, closer again at the end
-        add({{off-2.5,6,4.6f,14},{off-.2,6,4.4f,14},{start,8,4.8f,16},{flying(.5),20,8.f,24},{flying(.98),28,12.5f,30},{landed+.5,32,13.f,28},{outrun(.5,2.2),50,9.f,22},{end,70,6.5f,16}});break;
-    case 8: // in front: flies backwards ahead of the jumper, who comes straight at it
-        add({{off-2.5,150,6.5f,14},{off-.2,155,6.2f,12},{start,160,7.f,12},{flying(.5),165,7.4f,10},{flying(.98),168,6.8f,9},{landed+.5,170,6.4f,10},{outrun(.6,2.4),172,6.f,10},{end,175,5.f,8}});break;
-    default: // behind on the other side, slowly further to the side
-        add({{off-2.5,-12,6.2f,18},{off-.2,-14,5.8f,18},{start,-22,6.8f,22},{flying(.5),-38,6.2f,18},{flying(.98),-48,5.8f,14},{landed+.5,-52,5.8f,14},{outrun(.6,2.4),-70,5.6f,14},{end,-95,5.8f,16}});break;
+    case 0: // over the back: close behind and above, small quick swerves
+        add({{off-2.5,0,5.f,30},{off-.2,0,4.6f,32},{start,-6,4.4f,38},{flying(.3),12,4.f,34},{flying(.6),-12,4.f,40},{flying(.95),8,4.4f,36},{landed+.5,0,5.f,40},{outrun(.5,2),12,5.5f,46},{end,24,6.f,56}});break;
+    case 1: // the dive: high above at the take-off, drops onto the back of the jumper before the landing
+        add({{off-2.5,4,8.f,52},{off-.2,4,8.5f,58},{start,2,9.f,66},{flying(.35),0,7.f,62},{flying(.7),-4,4.2f,28},{flying(.98),-6,4.f,24},{landed+.5,-8,4.6f,30},{outrun(.5,2),-10,6.5f,50},{end,-14,8.f,62}});break;
+    case 2: // over the head: passes above the jumper and waits for the landing in front of them
+        add({{off-2.5,6,6.f,30},{off-.2,6,5.6f,34},{start,4,5.6f,46},{flying(.35),8,5.4f,70},{flying(.55),70,5.6f,78},{flying(.8),160,5.8f,52},{flying(.98),170,6.f,40},{landed+.5,172,6.4f,36},{outrun(.6,2.4),176,6.6f,38},{end,178,6.f,40}});break;
+    case 3: // the weave: from one shoulder to the other above the jumper
+        add({{off-2.5,0,6.f,34},{off-.2,0,5.6f,36},{start,-22,5.2f,44},{flying(.25),26,5.f,50},{flying(.5),-26,5.f,48},{flying(.75),26,5.f,50},{flying(.98),-18,5.2f,44},{landed+.5,-24,5.6f,46},{outrun(.5,2),22,6.f,50},{end,-10,6.5f,56}});break;
+    case 4: // straight down: looks onto the skis and the shadow on the snow
+        add({{off-2.5,6,7.f,50},{off-.2,6,7.f,58},{start,4,7.5f,70},{flying(.4),2,7.2f,80},{flying(.95),4,7.f,78},{landed+.5,6,7.f,68},{outrun(.6,2.4),10,7.5f,76},{end,20,8.f,80}});break;
+    case 5: // the climb: low behind at the take-off, rises fast to show the whole hill, comes down again on the outrun
+        add({{off-2.5,4,4.4f,20},{off-.2,4,4.2f,22},{start,2,4.2f,26},{flying(.45),-4,9.f,48},{flying(.98),-8,12.5f,58},{landed+.5,-8,12.5f,56},{outrun(.4,1.8),0,8.f,46},{end,12,5.f,38}});break;
+    case 6: // the corkscrew: circles high above the jumper the whole way down
+        add({{off-2.5,8,6.f,30},{off-.2,8,5.8f,34},{start,10,6.f,46},{flying(.3),80,5.6f,58},{flying(.6),170,5.4f,62},{flying(.95),260,5.6f,52},{landed+.5,300,6.f,50},{outrun(.6,2.4),350,6.2f,50},{end,390,6.4f,48}});break;
+    case 7: // the catch: starts far behind, races in and sits right above the jumper's back
+        add({{off-2.5,0,12.f,40},{off-.2,0,12.5f,40},{start,0,12.f,42},{flying(.4),4,5.f,34},{flying(.6),6,3.8f,30},{flying(.98),2,4.2f,36},{landed+.5,0,4.6f,38},{outrun(.6,2.4),-8,5.2f,46},{end,-16,6.f,54}});break;
+    case 8: // overtaking: rises over the jumper after the landing and turns round in front of them
+        add({{off-2.5,-8,6.f,36},{off-.2,-8,5.8f,38},{start,-6,6.f,44},{flying(.5),-10,5.4f,52},{flying(.98),-4,5.2f,60},{landed+.5,0,5.4f,74},{outrun(.4,1.8),90,6.f,78},{outrun(.8,3),165,6.5f,50},{end,175,6.f,42}});break;
+    default: // away and up: close above the back in the air, shoots up at the landing
+        add({{off-2.5,-4,4.6f,30},{off-.2,-4,4.4f,32},{start,-2,4.4f,36},{flying(.6),-6,4.2f,34},{flying(.98),-8,4.4f,38},{landed+.5,-10,9.f,58},{outrun(.6,2.4),-14,12.5f,64},{end,-20,9.f,60}});break;
     }
     // A calmer flight for people who prefer less motion: the same plan with smaller turns.
     for(int i=1;i<count;++i) {
@@ -508,21 +508,21 @@ View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,con
     const bool smooth=m_started;
     if(!smooth){m_orbit=wanted;m_orbitSpeed=V();m_bank=0;}
     else for(double left=std::min(seconds,.25);left>1e-6;left-=1/120.) {
-        const float h=float(std::min(left,1/120.));constexpr float hand=3.4f;
-        m_orbitSpeed+=((wanted-m_orbit)*(hand*hand)-m_orbitSpeed*(2*.80f*hand))*h;m_orbit+=m_orbitSpeed*h;
+        const float h=float(std::min(left,1/120.));const float hand=m_steady?3.4f:5.2f,damping=m_steady?.80f:.66f;
+        m_orbitSpeed+=((wanted-m_orbit)*(hand*hand)-m_orbitSpeed*(2*damping*hand))*h;m_orbit+=m_orbitSpeed*h;
     }
     const V body=skier.pelvis*.75f+skier.head*.25f,along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0),behind=-V(along.x(),along.y()*.62f,0).normalized();
     // The way of the jumper bends at the landing in a moment; the plan turns with it more slowly.
     m_back=smooth?follow(m_back,behind,3.5,seconds).normalized():behind;const V back=m_back;
-    const float drift=m_steady?0.f:1.f,around=(m_orbit.x()+2.2f*drift*wander(quint64(m_nature),62,frame.time*.7))*.0174533f,height=(m_orbit.z()+1.3f*drift*wander(quint64(m_nature),63,frame.time*.8))*.0174533f,distance=m_orbit.y()*further()/1.3f;
+    const float drift=m_steady?0.f:1.f,around=(m_orbit.x()+3.5f*drift*wander(quint64(m_nature),62,frame.time*1.1))*.0174533f,height=(m_orbit.z()+2.5f*drift*wander(quint64(m_nature),63,frame.time*1.2))*.0174533f,distance=m_orbit.y()*further()/1.3f;
     V eye=body+(back*std::cos(around)+V(0,0,side())*std::sin(around))*(std::cos(height)*distance)+V(0,std::sin(height)*distance,0);
     // Between the masts and the hill, beside the inrun above its railing.
     const float most=eye.x()<-6?7.2f:std::max(7.2f,m_scene->halfWidth(std::max(0.f,eye.x()))+9.f);eye.setZ(std::clamp(eye.z(),-most,most));
     const V step=frame.phase==Phase::Waiting?V():along*float(frame.speed*seconds);
-    m_eye=smooth?follow(m_eye+step,eye,7,seconds):eye;
+    m_eye=smooth?follow(m_eye+step,eye,m_steady?7:11,seconds):eye;
     // Looks a little ahead of the jumper, who therefore never stands quite in the middle.
     const float ahead=1.5f*std::max(0.f,std::cos(around))*float(std::min(1.,frame.speed/12));
-    m_target=smooth?follow(m_target+step,body+along*ahead,10,seconds):body+along*ahead;
+    m_target=smooth?follow(m_target+step,body+along*ahead,m_steady?10:14,seconds):body+along*ahead;
     // Above the snow, with a free line of sight to the jumper.
     float lift=0;for(int i=1;i<=8;++i){const float part=i/8.f;const V p=m_target+(m_eye-m_target)*part;lift=std::max(lift,(clearance(p)+.25f+.75f*part-p.y())/part);}
     m_lift=smooth?follow(m_lift,lift,lift>m_lift?14:3,seconds):lift;
@@ -530,12 +530,16 @@ View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,con
     // The machine leans towards where it accelerates, and the horizon leans with it.
     const V sight=(view.target-view.eye).normalized(),across=V::crossProduct(sight,V(0,1,0)).normalized();
     if(smooth && seconds>1e-5 && !m_steady) {
-        const V pull=((wanted-m_orbit)*(3.4f*3.4f)-m_orbitSpeed*(2*.80f*3.4f))*.0174533f; // of the angles
+        const V pull=((wanted-m_orbit)*(5.2f*5.2f)-m_orbitSpeed*(2*.66f*5.2f))*.0174533f; // of the angles
         const V push=(back*-std::sin(around)+V(0,0,side())*std::cos(around))*(pull.x()*distance);
-        const float lean=std::atan(std::clamp(V::dotProduct(push,across),-14.f,14.f)/9.81f)*.42f;m_bank=follow(m_bank,std::clamp(lean,-.24f,.24f),3.2,seconds);
+        const float lean=std::atan(std::clamp(V::dotProduct(push,across),-16.f,16.f)/9.81f)*.70f;m_bank=follow(m_bank,std::clamp(lean,-.36f,.36f),5,seconds);
     } else if(m_steady)m_bank=0;
-    view.up=(V(0,1,0)*std::cos(m_bank)+across*std::sin(m_bank)).normalized();
-    view.fieldOfView=float(50+9*std::min(1.,frame.speed/27)-8*ease(stop-1.5,stop+1.5,frame.time));
+    // The air shakes a small machine: a quick tremble of the picture, stronger at speed.
+    const float shake=m_steady?0.f:float(.4+.6*std::min(1.,frame.speed/25));const double t=frame.time;
+    view.eye+=V(.045f*wander(quint64(m_nature),64,t*4.3),.035f*wander(quint64(m_nature),65,t*5.1),.045f*wander(quint64(m_nature),66,t*3.7))*shake;
+    const float roll=m_bank+.010f*shake*wander(quint64(m_nature),67,t*6.3);
+    view.up=(V(0,1,0)*std::cos(roll)+across*std::sin(roll)).normalized();
+    view.fieldOfView=float(62+10*std::min(1.,frame.speed/27)-8*ease(stop-1.5,stop+1.5,frame.time));
     return view;
 }
 

@@ -28622,8 +28622,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Drone</translation>
         </message>
         <message>
-            <source>Przy każdym skoku leci inną z dziesięciu tras: za skoczkiem, z boku, z góry, przed nim albo dookoła</source>
-            <translation>Flies one of ten routes, a different one for every jump: behind the jumper, beside, above, in front or around</translation>
+            <source>Szybko nad skoczkiem, przy każdym skoku inną z dziesięciu tras: nurkuje, wznosi się, kluczy albo przelatuje nad nim</source>
+            <translation>Fast over the jumper, a different one of ten routes for every jump: dives, climbs, weaves or passes overhead</translation>
         </message>
         <message>
             <source>TV 1</source>

@@ -28623,8 +28623,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Dron</translation>
         </message>
         <message>
-            <source>Przy każdym skoku leci inną z dziesięciu tras: za skoczkiem, z boku, z góry, przed nim albo dookoła</source>
-            <translation>Při každém skoku letí jinou z deseti tras: za skokanem, z boku, shora, před ním nebo kolem něj</translation>
+            <source>Szybko nad skoczkiem, przy każdym skoku inną z dziesięciu tras: nurkuje, wznosi się, kluczy albo przelatuje nad nim</source>
+            <translation>Rychle nad skokanem, při každém skoku jinou z deseti tras: střemhlav klesá, stoupá, kličkuje nebo přelétá nad ním</translation>
         </message>
         <message>
             <source>TV 1</source>
