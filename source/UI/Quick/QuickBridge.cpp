@@ -1829,13 +1829,19 @@ bool QuickBridge::celebrateJump3D()
         const auto &result=*order[i];const int place=result.getPosition()>0?result.getPosition():i+1;
         if(place>3 || result.isTeamDisqualified())break;
         Jump3DView::Winner winner;winner.place=place;
+        const auto addAthlete=[&](const Jumper *jumper) {
+            const QString bib=QString::number(window->startNumber(jumper));
+            winner.numbers.append(bib);
+            Jump3D::JumpScript script;Jump3DScript::applyAppearance(script,jumper);
+            winner.outfits.insert(bib,script.outfit);
+        };
         if(result.getType()==CompetitionSingleResult::TeamResult) {
             if(!result.getTeam())continue;
             winner.country=result.getTeam()->getCountryCode();QVector<const Jumper *> members;
             for(const auto &jump:result.getJumps())if(const auto *jumper=jump.getJumper();jumper && !members.contains(jumper))members.append(jumper);
-            for(const auto *jumper:std::as_const(members))winner.numbers.append(QString::number(window->startNumber(jumper)));
+            for(const auto *jumper:std::as_const(members))addAthlete(jumper);
         } else if(const auto *jumper=result.getJumper()) {
-            winner.country=jumper->getCountryCode();winner.numbers.append(QString::number(window->startNumber(jumper)));
+            winner.country=jumper->getCountryCode();addAthlete(jumper);
         }
         if(!winner.numbers.isEmpty())winners.append(winner);
     }

@@ -61,7 +61,7 @@ Ceremony::Ceremony(const Celebration &c,const HillGeometry &hill,const HillScene
         m_podium.quad({f,low,z+size*.5f},{f,low,z-size*.5f},{f,low+size,z-size*.5f},{f,low+size,z+size*.5f},sign,a,b);
         left=std::min(left,z-w);right=std::max(right,z+w);
         const int people=std::max(1,int(s.numbers.size()));
-        for(int n=0;n<s.numbers.size();++n)m_figures.append({V(x+.08f,up+.024f,z+(people>1?((people-1)*.5f-n)*person:0)),c.seed*131u+quint32(i*17+n*7+3),place,s.numbers[n]});
+        for(int n=0;n<s.numbers.size();++n)m_figures.append({V(x+.08f,up+.024f,z+(people>1?((people-1)*.5f-n)*person:0)),c.seed*131u+quint32(i*17+n*7+3),place,s.numbers[n],c.outfits.value(s.numbers[n])});
     }
     m_breadth=right-left;m_centre=V(x,base+1.2f,(left+right)*.5f);m_radius=std::max(3.4f,m_breadth*.5f+1.7f);
     // Masts behind the podium, the winner's flag highest.

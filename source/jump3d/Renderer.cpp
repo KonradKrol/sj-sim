@@ -615,15 +615,15 @@ void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
             for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,other.skier.bones[std::size_t(i)]);
             glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());glUniformMatrix4fv(uniform(program,"boneBefore"),Bone::Count,GL_FALSE,m_figureAge>0 && m_partnerBefore.size()==bones.size()?m_partnerBefore.constData():bones.constData());
             if(!reduced)m_partnerBefore=bones;
-            static const Outfit usual;bodyForces(program,other);dress(program,usual);if(!reduced && m_partnerBib)bind(5,m_partnerBib);
+            bodyForces(program,other);dress(program,scene.partner.outfit);if(!reduced && m_partnerBib)bind(5,m_partnerBib);
             const auto &far_=reduced || 1.8f*lens/std::max(.1f,(other.skier.pelvis-scene.view.eye).length())<260?m_distantSkier:m_skierMesh;
             glBindVertexArray(far_.vao);glDrawElements(GL_TRIANGLES,far_.count,GL_UNSIGNED_INT,nullptr);
             if(!reduced)bind(5,m_bib);
         }
         return;
     }
-    static const Outfit usual;dress(program,usual);
     for(const auto &f:m_ceremony->figures()) {
+        dress(program,Outfit::from(f.outfit));
         bindFigure(program,scene,f);
         if(!reduced)for(const auto &b:m_bibs)if(b.first==f.number)bind(5,b.second);
         const auto &mesh=reduced || 1.8f*lens/std::max(.1f,(f.feet-scene.view.eye).length())<260?m_distantSkier:m_skierMesh;

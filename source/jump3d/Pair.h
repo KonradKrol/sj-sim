@@ -15,6 +15,7 @@ public:
     static bool possible(const JumpAnimation &first,const JumpAnimation &second);
     static constexpr double greetingLength=2.4;
     int greeting() const {return m_greeting;}
+    const QVariantMap &firstOutfit() const {return m_first->script().outfit;}
     double setsOff() const {return m_go;}
     double arrives() const {return m_arrive;}
     double greets() const {return m_greet;}

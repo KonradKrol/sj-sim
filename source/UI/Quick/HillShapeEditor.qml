@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.15
 
 ColumnLayout {
     id: editor
+    objectName: "hillShapeEditor"
     property var backend
     readonly property var profile: backend.profile
     readonly property var geometry: profile.geometry || ({})
@@ -31,6 +32,7 @@ ColumnLayout {
     function custom(certificate) {
         if (!certificate || !certificate.parameters) return
         backend.setValue("geometry",{mode:"custom",levels:levels,certificate:certificate})
+        problem=backend.message || ""
         technical=true
     }
 
@@ -74,11 +76,12 @@ ColumnLayout {
         spacing: Theme.dp(7)
         SButton {
             dense: true
-            visible: editor.mode!=="simple"
+            visible: editor.mode==="custom"
             text: qsTr("Proste ustawienia")
             enabled: !!editor.preview.certificate
             onClicked: {
                 editor.technical=false
+                editor.problem=""
                 editor.activePart=-1
                 editor.backend.setValue("geometry",{mode:"simple",levels:editor.levels})
             }
@@ -88,7 +91,7 @@ ColumnLayout {
             visible: editor.mode.length>0
             text: editor.preview.certifiedReference ? qsTr("Przywróć certyfikat") : qsTr("Przywróć profil bazowy")
             onClicked: {
-                editor.technical=false; editor.activePart=-1
+                editor.technical=false; editor.problem=""; editor.activePart=-1
                 editor.backend.setValue("geometry",{})
             }
         }
@@ -101,7 +104,7 @@ ColumnLayout {
     }
 
     GridLayout {
-        visible: editor.mode==="simple"
+        visible: editor.mode!=="custom" && !!editor.preview.certificate
         Layout.fillWidth: true
         columns: width<Theme.dp(580) ? 1 : 2
         rowSpacing: Theme.dp(8)

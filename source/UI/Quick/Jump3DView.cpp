@@ -46,7 +46,7 @@ class Jump3DThread final : public QThread {
 public:
     // The context may share its pictures with the one that draws the window; then nothing is copied.
     Jump3DThread(Jump3DView *view,QOffscreenSurface *surface,std::unique_ptr<QOpenGLContext> context,bool shared):m_view(view),m_surface(surface),m_context(std::move(context)),m_shared(shared) {m_context->moveToThread(this);}
-    void set(const Jump3DPlayback &playback) {QMutexLocker lock(&m_mutex);m_playback=playback;m_wake.wakeAll();}
+    void set(const Jump3DPlayback &playback) {QMutexLocker lock(&m_mutex);m_playback=playback;m_changed=true;m_wake.wakeAll();}
     Jump3D::Picture take()
     {
         QMutexLocker lock(&m_mutex);Jump3D::Picture picture;std::swap(picture,m_picture);m_taken=true;
@@ -79,9 +79,10 @@ private:
             Jump3DPlayback p;
             {
                 QMutexLocker lock(&m_mutex);
-                while(!m_stop && (!m_taken || !m_playback.hill || m_playback.size.isEmpty()))m_wake.wait(&m_mutex);
+                while(!m_stop && (!m_taken || !m_playback.hill || m_playback.size.isEmpty() ||
+                    (m_playback.stylePortrait && m_playback.reducedMotion && !m_changed)))m_wake.wait(&m_mutex);
                 if(m_stop)return;
-                p=m_playback;m_taken=false;p.cameras.steady=p.reducedMotion;
+                p=m_playback;m_taken=false;m_changed=false;p.cameras.steady=p.reducedMotion;
             }
             if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision) {
@@ -119,6 +120,7 @@ private:
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             if(meeting) {
                 const double at=std::max(0.,time);scene.partner.shown=true;scene.partner.number=p.partnerNumber;
+                scene.partner.outfit=Jump3D::Outfit::from(p.meeting->firstOutfit());
                 scene.partner.skier=p.meeting->first(at,scene.skier.head);p.meeting->touch(scene.partner.skier,scene.skier,at);
             }
             const double aspect=double(p.size.width())/p.size.height();
@@ -134,12 +136,12 @@ private:
                 pose.skiPitch=float(4*(style.flightHeight-.5)+std::sin(at*1.8)*style.wobble);
                 pose.armLeft=float((1+4*style.wobble)*std::sin(at*1.9));
                 pose.armRight=float((1+4*style.wobble)*std::sin(at*1.7+.7));
-                const QVector3D feet(32.f,23.f+float(2*(style.flightHeight-.5)),0);
+                const QVector3D feet(32.f,58.f+float(2*(style.flightHeight-.5)),0);
                 scene.frame.position=feet;scene.frame.phase=Jump3D::Phase::Flight;
                 scene.skier=Jump3D::solvePose(pose,feet);
                 Jump3D::resize(scene.skier,feet,float(style.bodyHeight/Jump3D::FlightStyle::usualHeight));
                 const double azimuth=p.portraitAzimuth*.01745329252,elevation=p.portraitElevation*.01745329252;
-                const double distance=std::max(4.4,5.25/aspect)/p.portraitZoom;
+                const double distance=std::max(3.2,4.0/aspect)/p.portraitZoom;
                 scene.view.target=feet+QVector3D(.30f,.33f,0);
                 scene.view.eye=scene.view.target+QVector3D(float(distance*std::cos(elevation)*std::cos(azimuth)),
                     float(distance*std::sin(elevation)),float(distance*std::cos(elevation)*std::sin(azimuth)));
@@ -182,7 +184,7 @@ private:
             }
             {
                 QMutexLocker lock(&m_mutex);
-                if(picture.isNull()){m_taken=true;continue;}
+                if(picture.isNull()){m_taken=true;m_changed=true;continue;}
                 m_picture=picture;
             }
             QMetaObject::invokeMethod(m_view,[view=m_view,rendered=renderer.renderSize(),people=renderer.spectators(),ear]{view->frameArrived(rendered,people,ear);},Qt::QueuedConnection);
@@ -196,7 +198,7 @@ private:
     std::unique_ptr<QOpenGLContext> m_context;
     Jump3D::Picture m_picture;
     int m_shown=-1; // texture that the window draws
-    bool m_stop=false,m_taken=true,m_shared=false;
+    bool m_stop=false,m_taken=true,m_shared=false,m_changed=true;
 };
 
 const Jump3D::CertificateLibrary &Jump3DView::certificates()
@@ -338,7 +340,7 @@ void Jump3DView::previewStyle(const QVariantMap &values)
         m_playback.crowd=0;
         m_playback.quality=Smooth;
         m_playback.motionBlur=false;
-        m_playback.environment.fog=.45f;
+        m_playback.environment.fog=.68f;
         m_soundTimer.stop();
     }
     m_playback.portraitStyle=Jump3DScript::flightStyle(appearance);
@@ -357,7 +359,7 @@ void Jump3DView::orbitStyle(double across,double up,double wheel)
 void Jump3DView::resetStyleView()
 {
     m_playback.portraitAzimuth=64;
-    m_playback.portraitElevation=12;
+    m_playback.portraitElevation=6;
     m_playback.portraitZoom=1;
     publish();
 }
@@ -425,6 +427,7 @@ void Jump3DView::celebrate(const QVector<Winner> &winners)
         }
         auto &step=celebration->steps.last();if(step.numbers.size()+w.numbers.size()>6)continue;
         step.numbers+=w.numbers;
+        for(auto it=w.outfits.cbegin();it!=w.outfits.cend();++it)celebration->outfits.insert(it.key(),it.value());
         QImage flag=CountryFlagsManager::getFlagPixmap(w.country.toLower()).toImage();if(flag.isNull()){flag=QImage(8,6,QImage::Format_RGBA8888);flag.fill(Qt::white);}
         celebration->flags.append(flag);celebration->places.append(w.place);
     }

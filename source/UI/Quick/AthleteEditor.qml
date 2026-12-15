@@ -11,6 +11,7 @@ ColumnLayout {
     ChangeFeedback { id: recordFeedback; objectName: "athleteRecordFeedback"; target: editor; trigger: editor.selectedProfileId; duration: Theme.motion*2 }
     spacing: Theme.dp(8)
     SectionTabs {
+        optionNamePrefix: "athleteProfileTab"
         Layout.fillWidth: true
         options: [qsTr("Profil"),qsTr("Styl i wygląd")]
         currentIndex: editor.appearanceOpen ? 1 : 0

@@ -22,6 +22,9 @@ ColumnLayout {
     onAppearanceChanged: preview.previewStyle(appearance)
 
     Rectangle {
+        id: viewport
+        activeFocusOnTab: true
+        Accessible.name: qsTr("Obracany podgląd skoczka")
         Layout.fillWidth: true
         Layout.preferredHeight: Theme.dp(238)
         color: "#263c51"
@@ -33,13 +36,17 @@ ColumnLayout {
             anchors.fill: parent
             reducedMotion: Theme.motion===0
             Component.onCompleted: previewStyle(editor.appearance)
-            activeFocusOnTab: true
-            Accessible.name: qsTr("Obracany podgląd skoczka")
-            Keys.onLeftPressed: orbitStyle(-10,0)
-            Keys.onRightPressed: orbitStyle(10,0)
-            Keys.onUpPressed: orbitStyle(0,8)
-            Keys.onDownPressed: orbitStyle(0,-8)
-            Keys.onHomePressed: resetStyleView()
+
+        }
+        Keys.onLeftPressed: preview.orbitStyle(-10,0)
+        Keys.onRightPressed: preview.orbitStyle(10,0)
+        Keys.onUpPressed: preview.orbitStyle(0,8)
+        Keys.onDownPressed: preview.orbitStyle(0,-8)
+        Keys.onPressed: function(event) {
+            if (event.key===Qt.Key_Home) {
+                preview.resetStyleView()
+                event.accepted=true
+            }
         }
         MouseArea {
             anchors.fill: parent
@@ -47,7 +54,7 @@ ColumnLayout {
             property real lastY
             cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
             onPressed: function(mouse) {
-                preview.forceActiveFocus()
+                viewport.forceActiveFocus()
                 lastX=mouse.x; lastY=mouse.y
             }
             onPositionChanged: function(mouse) {

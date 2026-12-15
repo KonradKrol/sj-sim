@@ -7,6 +7,7 @@
 #include <QDate>
 #include <QElapsedTimer>
 #include <QImage>
+#include <QHash>
 #include <QMutex>
 #include <QOffscreenSurface>
 #include <QQuickItem>
@@ -34,7 +35,7 @@ struct Jump3DPlayback {
     QString scenery="night",number="1";
     bool stylePortrait=false;
     Jump3D::FlightStyle portraitStyle;
-    double portraitAzimuth=64,portraitElevation=12,portraitZoom=1;
+    double portraitAzimuth=64,portraitElevation=6,portraitZoom=1;
     Jump3D::Outfit outfit;            // of the jumper
     Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;
@@ -144,7 +145,7 @@ public:
     // The athlete who jumps next, on the beam. Nothing happens until play().
     void await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
     // The ceremony on the hill that is shown now. It lasts until the next picture is chosen.
-    struct Winner {int place=1;QStringList numbers;QString country;}; // an athlete or a team, from the best one
+    struct Winner {int place=1;QStringList numbers;QString country;QHash<QString,QVariantMap> outfits;}; // an athlete or a team, from the best one
     void celebrate(const QVector<Winner> &winners);
     QStringList savedColours() const;
     QStringList recentColours() const;

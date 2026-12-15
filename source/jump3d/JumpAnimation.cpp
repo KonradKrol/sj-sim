@@ -191,7 +191,8 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
         const double lift=std::exp(.85*q),drag=std::exp(-.5*q);
         const double push=2.5+.5*high;
         // An uneven push sends the jumper to one side; in the air they hold the line beside the axis.
-        const double side=std::clamp(m_script.style.asymmetry,-1.,1.),line=4.2*side;
+        const double side=std::clamp(m_script.style.asymmetry,-1.,1.);
+        const double line=std::min(4.2,.36*hill.widthAt(target))*side;
         double x=0,y=0,z=0,vz=1.2*side;
         double vx=m_takeoffSpeed*std::cos(alpha)+push*std::sin(alpha),vy=-m_takeoffSpeed*std::sin(alpha)+push*std::cos(alpha);
         double px=x,py=y;

@@ -2,6 +2,8 @@
 #include "HillScene.h"
 #include "SkierPose.h"
 #include <QImage>
+#include <QHash>
+#include <QVariantMap>
 #include <QVector>
 #include <QVector4D>
 
@@ -14,6 +16,7 @@ struct Celebration {
     QVector<QImage> flags;  // in the same order, one for every athlete or team
     QVector<int> places;    // of these flags
     quint32 seed=1;
+    QHash<QString,QVariantMap> outfits;
 };
 
 // The podium on the outrun and everything that happens around it. The whole ceremony is a
@@ -23,7 +26,7 @@ public:
     static constexpr int tints=16;       // colours of the particles: sparks first, then confetti
     static constexpr int sparkTints=8;
     Ceremony(const Celebration &celebration,const HillGeometry &hill,const HillScene &scene);
-    struct Figure {QVector3D feet;quint32 seed=0;int place=1;QString number;};
+    struct Figure {QVector3D feet;quint32 seed=0;int place=1;QString number;QVariantMap outfit;};
     struct Banner {float x=0,y=0,z=0,width=0,risen=0,seed=0,layer=0,drop=0;}; // top of the hoisted flag
     struct Shot {QVector3D eye,target;float fieldOfView=42;};
     const Mesh &podium() const {return m_podium;}
