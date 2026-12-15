@@ -132,10 +132,23 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet)
     const float chestAngle=p.torso-p.curve;
     spine(Bone::Chest,chestAngle,chest);
     const QVector3D neck=out.bones[Bone::Chest].map(Skeleton::joint(Bone::Head));
-    out.up=-facing(p.head);out.gaze=rotated(along(p.head),out.up,-(p.twist+p.look)*degree);
+    // The neck bends about fifty degrees forward and sixty back from the line of the chest.
+    const float headAngle=std::clamp(p.head,chestAngle-90-50,chestAngle-90+60);
+    out.up=-facing(headAngle);out.gaze=rotated(along(headAngle),out.up,-(p.twist+p.look)*degree);
     out.up=rotated(out.up,out.gaze,(.35f*p.bend-.55f*p.bodyRoll)*degree); // the eyes stay level as long as the neck allows
     out.bones[Bone::Head]=place(neck,out.up,out.gaze,Skeleton::joint(Bone::Head));
     out.head=neck+out.up*.115f+out.gaze*.07f;out.chest=chest;out.pelvis=hip;
+    if(p.hanging>0) {
+        // Nothing presses the feet against the snow in the air: a ski that turns, a body that rolls or a foot
+        // that is pulled up moves the feet, and the knees stay bent alike instead of one leg folding.
+        QVector3D tops[2];float lengths[2];
+        for(int i=0;i<2;++i){tops[i]=out.bones[Bone::Pelvis].map(Skeleton::joint(i?Bone::ThighR:Bone::ThighL));lengths[i]=(ankles[i]-tops[i]).length();}
+        const float shared=.5f*(lengths[0]+lengths[1]),share=std::clamp(p.hanging,0.f,1.f)*.85f;
+        for(int i=0;i<2;++i) {
+            const QVector3D moved=(ankles[i]-tops[i]).normalized()*((shared-lengths[i])*share);
+            ankles[i]+=moved;QMatrix4x4 by;by.translate(moved);auto &ski=out.bones[std::size_t(i?Bone::SkiR:Bone::SkiL)];ski=by*ski;
+        }
+    }
 
     const QVector3D chestUp=bent(chestAngle,1),chestFront=turned(chestAngle,p.twist,1),across=rotated(rotated(bodyRight,facing(chestAngle),p.bend*degree),chestUp,-p.twist*degree);
     for(int i=0;i<2;++i) {
@@ -187,10 +200,24 @@ void lean(SkierTransforms &skier,int i,const QVector3D &snow,const QVector3D &ab
     const QVector3D rest=Skeleton::armDirection(side),handBefore=-skier.bones[std::size_t(hand)].mapVector(-rest).normalized();
     const QVector3D front=chest.mapVector(QVector3D(1,0,0)).normalized(),across=chest.mapVector(QVector3D(0,0,1)).normalized();
     constexpr float upper=Skeleton::upperArm,lower=Skeleton::forearm;
-    QVector3D wrist=wristBefore+(snow+above*.075f-wristBefore)*weight,line=wrist-shoulder;
-    const float wanted=line.length(),length=std::clamp(wanted,.16f,(upper+lower)*.992f),beyond=std::clamp((wanted-length)/.09f,0.f,1.f);line.normalize();wrist=shoulder+line*length;
+    // The hand swings round the shoulder to the snow and the arm reaches out on the way: the elbow
+    // opens steadily instead of folding up first and snapping straight at the end.
+    QVector3D from=wristBefore-shoulder,to=snow+above*.075f-shoulder;const float near=from.length(),far=to.length();from/=std::max(1e-4f,near);to/=std::max(1e-4f,far);
+    const float apart=std::acos(std::clamp(QVector3D::dotProduct(from,to),-1.f,1.f));
+    const QVector3D way=apart<1e-3f?to:(from*std::sin((1-weight)*apart)+to*std::sin(weight*apart))/std::sin(apart);
+    QVector3D wrist=shoulder+way.normalized()*(near+(far-near)*weight),line=wrist-shoulder;
+    // Near the end of its reach the arm straightens more and more slowly, as the shoulder takes over.
+    constexpr float reach=(upper+lower)*.992f,soft=reach*.86f;const float wanted=line.length();
+    const float hard=std::clamp(wanted,.16f,reach),eased=std::max(.16f,wanted<soft?wanted:soft+(reach-soft)*std::tanh((wanted-soft)/(reach-soft)));
+    const float length=hard+(eased-hard)*std::min(1.f,weight*4),beyond=std::clamp((wanted-length)/.09f,0.f,1.f);line.normalize();wrist=shoulder+line*length;
     // The elbow points outwards and back, from where it was before.
-    QVector3D pole=(elbowBefore-(shoulder+wristBefore)*.5f)*4*(1-weight)+(across*(.55f*side)-front*.65f+above*.25f)*(.15f+weight);
+    // Both directions count as whole ones, so the elbow never swings round through the middle.
+    QVector3D was=elbowBefore-(shoulder+wristBefore)*.5f;was-=line*QVector3D::dotProduct(was,line);
+    QVector3D outward=across*(.55f*side)-front*.65f+above*.25f;outward-=line*QVector3D::dotProduct(outward,line);
+    if(was.lengthSquared()>1e-8f)was.normalize();if(outward.lengthSquared()>1e-8f)outward.normalize();
+    const float towardsWanted=std::clamp(.15f+weight*1.1f,0.f,1.f);
+    QVector3D pole=was*(1-towardsWanted)+outward*towardsWanted;
+    if(pole.lengthSquared()<.04f)pole=outward+was*.2f+across*(.3f*side); // opposite: go round on the outside
     pole-=line*QVector3D::dotProduct(pole,line);if(pole.lengthSquared()<1e-6f)pole=across*float(side);pole.normalize();
     const float cosine=std::clamp((length*length+upper*upper-lower*lower)/(2*length*upper),-1.f,1.f);
     const QVector3D elbow=shoulder+line*(upper*cosine)+pole*(upper*std::sqrt(1-cosine*cosine));

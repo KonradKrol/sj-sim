@@ -30,8 +30,9 @@ struct Pose {
     float wristLeft=0,wristRight=0; // hands turned against the air, positive towards the front of the body
     float bend=0;        // the trunk bent sideways over the hips, degrees, positive to the right
     float shift=0;       // the hips beside the middle of the feet, metres, positive to the right
+    float hanging=0;     // in the air the feet hang from the hips: both legs share what the skis and the body do, 0..1
 
-    static constexpr int count=39;
+    static constexpr int count=40;
 };
 static_assert(sizeof(Pose)==Pose::count*sizeof(float),"Pose must stay a plain list of floats");
 Pose mix(const Pose &a,const Pose &b,float f);
