@@ -1,4 +1,5 @@
 #include "Renderer.h"
+#include <QColor>
 #include <QFile>
 #include <QOpenGLContext>
 #include <QPainter>
@@ -568,6 +569,34 @@ QRect Renderer::figureArea(const Scene &scene) const
 
 QRectF Renderer::share(const QRect &r) const {return QRectF(double(r.x())/m_size.width(),double(r.y())/m_size.height(),double(r.width())/m_size.width(),double(r.height())/m_size.height());}
 
+const QStringList &Outfit::keys() {static const QStringList all{"skis","skiTips","boots","straps","legs","sleeves","gloves","helmet"};return all;}
+const QStringList &Outfit::usual() {static const QStringList all{"#203f70","#b3b886","#e1e7f0","#292f3a","#28436d","#28436d","#242932","#e7ecf3"};return all;}
+QString Outfit::checked(const QString &colour)
+{
+    QString c=colour.trimmed().toLower();if(!c.startsWith('#'))c.prepend('#');
+    if(c.size()==4)c=QString("#")+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]; // #abc
+    if(c.size()!=7)return {};for(int i=1;i<7;++i)if(!c[i].isDigit() && (c[i]<'a' || c[i]>'f'))return {};
+    return c;
+}
+Outfit Outfit::from(const QVariantMap &colours)
+{
+    // From the bytes of the screen to the light that the shader works with.
+    const auto linear=[](const QString &hex){const QColor c(hex);const auto f=[](double v){return float(v<=.04045?v/12.92:std::pow((v+.055)/1.055,2.4));};return QVector3D(f(c.redF()),f(c.greenF()),f(c.blueF()));};
+    Outfit o{Outfit::Raw{}};QVector3D *places[]{&o.skis,&o.skiTips,&o.boots,&o.straps,&o.legs,&o.sleeves,&o.gloves,&o.helmet};bool same=true;
+    for(int i=0;i<keys().size();++i) {
+        QString c=checked(colours.value(keys()[i]).toString());if(c.isEmpty())c=usual()[i];
+        *places[i]=linear(c);if(i<2)same=same && c==usual()[i];
+    }
+    o.ownSkis=!same;return o;
+}
+
+void Renderer::dress(GLuint program,const Outfit &o)
+{
+    const std::pair<const char *,const QVector3D *> colours[]{{"skiColour",&o.skis},{"tipColour",&o.skiTips},{"bootColour",&o.boots},{"strapColour",&o.straps},{"legColour",&o.legs},{"sleeveColour",&o.sleeves},{"gloveColour",&o.gloves},{"helmetColour",&o.helmet}};
+    for(const auto &[name,c]:colours)glUniform3f(uniform(program,name),c->x(),c->y(),c->z());
+    glUniform1f(uniform(program,"ownSkis"),o.ownSkis?1.f:0.f);
+}
+
 void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
 {
     glUniform3f(uniform(program,"accent"),.21f,.24f,.11f);const float lens=m_size.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f);
@@ -575,12 +604,13 @@ void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
         QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.skier.bones[std::size_t(i)]);
         glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());glUniformMatrix4fv(uniform(program,"boneBefore"),Bone::Count,GL_FALSE,m_figureAge>0 && m_bonesBefore.size()==bones.size()?m_bonesBefore.constData():bones.constData());
         if(!reduced)m_bonesBefore=bones;
-        bodyForces(program,scene);
+        bodyForces(program,scene);dress(program,scene.outfit);
         // Details smaller than a point are left out.
         const float tall=1.8f*lens/std::max(.1f,(scene.skier.pelvis-scene.view.eye).length());
         const auto &mesh=(reduced || tall<260) && !scene.view.firstPerson?m_distantSkier:m_skierMesh;
         glBindVertexArray(mesh.vao);glDrawElements(GL_TRIANGLES,mesh.count,GL_UNSIGNED_INT,nullptr);return;
     }
+    static const Outfit usual;dress(program,usual);
     for(const auto &f:m_ceremony->figures()) {
         bindFigure(program,scene,f);
         if(!reduced)for(const auto &b:m_bibs)if(b.first==f.number)bind(5,b.second);

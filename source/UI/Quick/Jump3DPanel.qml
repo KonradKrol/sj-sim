@@ -179,7 +179,34 @@ Pane {
                     Jump3DSlider { visible: !!panel.values.beatShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 10; maximum: panel.values.longest || 150; value: panel.values.toBeat; onCommitted: panel.trial.set("toBeat",value) }
                     SCheck { objectName: "jump3DAdvance"; text: qsTr("Ciemna linia: do awansu"); checked: !!panel.values.advanceShown; Layout.fillWidth: true; onClicked: panel.trial.set("advanceShown",checked) }
                     Jump3DSlider { visible: !!panel.values.advanceShown; Layout.fillWidth: true; caption: qsTr("Odległość"); unit: " m"; decimals: 1; step: .5; minimum: 10; maximum: panel.values.longest || 150; value: panel.values.toAdvance; onCommitted: panel.trial.set("toAdvance",value) }
-                    SButton { objectName: "jump3DReset"; text: qsTr("Przywróć domyślne"); quiet: true; dense: true; font.pointSize: Theme.caption; onClicked: panel.trial.reset() }
+                    GroupTitle { text: qsTr("Wygląd skoczka") }
+                    Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.muted; font.pointSize: Theme.caption; text: qsTr("Tylko w skokach próbnych. Kliknij próbkę, żeby wybrać kolor, albo wpisz kod HEX. Boki kasku mają kolor rękawów.") }
+                    ColumnLayout {
+                        id: look
+                        objectName: "jump3DOutfit"
+                        property string opened: ""
+                        Layout.fillWidth: true; spacing: Theme.dp(6)
+                        Repeater {
+                            model: [
+                                {key:"skis",name:qsTr("Narty")},{key:"skiTips",name:qsTr("Przody nart")},
+                                {key:"boots",name:qsTr("Buty")},{key:"straps",name:qsTr("Paski butów")},
+                                {key:"legs",name:qsTr("Nogawki kombinezonu")},{key:"sleeves",name:qsTr("Rękawy i góra kombinezonu")},
+                                {key:"gloves",name:qsTr("Rękawiczki")},{key:"helmet",name:qsTr("Kask")}
+                            ]
+                            delegate: Jump3DColour {
+                                Layout.fillWidth: true
+                                controlName: "jump3DColour_"+modelData.key
+                                caption: modelData.name
+                                value: panel.values["outfit."+modelData.key] || "#000000"
+                                open: look.opened===modelData.key
+                                onToggled: look.opened=open ? "" : modelData.key
+                                onCommitted: function(value){panel.trial.set("outfit."+modelData.key,value)}
+                            }
+                        }
+                    }
+                    SButton { objectName: "jump3DOutfitReset"; text: qsTr("Przywróć kolory"); quiet: true; dense: true; font.pointSize: Theme.caption; onClicked: {look.opened="";panel.trial.resetOutfit()} }
+                    Divider {}
+                    SButton { objectName: "jump3DReset"; text: qsTr("Przywróć domyślne"); hint: qsTr("Ustawienia skoku próbnego bez kolorów skoczka."); quiet: true; dense: true; font.pointSize: Theme.caption; onClicked: panel.trial.reset() }
                 }
             }
         }

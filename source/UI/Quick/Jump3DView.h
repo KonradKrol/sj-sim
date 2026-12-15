@@ -27,6 +27,7 @@ struct Jump3DPlayback {
     double second(double moment) const {return from+(paused?0:(moment-started)/1000.);}
     Jump3D::CameraChoice cameras;
     QString scenery="night",number="1";
+    Jump3D::Outfit outfit;            // of the jumper
     Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true,reducedMotion=false,motionBlur=false;
@@ -76,6 +77,8 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(QString scenery READ scenery WRITE setScenery NOTIFY settingsChanged)
     // Season, weather, share of snow and kind of surface. Only the picture, never the result.
     Q_PROPERTY(QVariantMap environment READ environment NOTIFY settingsChanged)
+    // Colours of the jumper as #rrggbb, see Jump3D::Outfit::keys(); empty: the usual outfit.
+    Q_PROPERTY(QVariantMap outfit READ outfit WRITE setOutfit NOTIFY outfitChanged)
     Q_PROPERTY(bool windTrails READ windTrails WRITE setWindTrails NOTIFY settingsChanged)
     // Spectators: 0 empty stands, 60 usual stands full, 100 as many as the hill can hold. By the
     // contest: the number follows the country, the hill and the importance of the event.
@@ -170,6 +173,8 @@ public:
     QString scenery() const {return m_playback.scenery;}
     void setScenery(const QString &scenery);
     QVariantMap environment() const;
+    QVariantMap outfit() const {return m_outfit;}
+    void setOutfit(const QVariantMap &colours);
     Q_INVOKABLE void setEnvironment(const QString &key,const QVariant &value);
     void setDate(const QDate &date); // day of the competition, invalid outside of it
     bool windTrails() const {return m_playback.windTrails;}
@@ -218,6 +223,7 @@ signals:
     void stateChanged();
     void pointerRestingChanged();
     void settingsChanged();
+    void outfitChanged();
     void telemetryChanged();
     void measured();
     void spectatorsChanged();
@@ -267,6 +273,7 @@ private:
     Jump3D::Environment m_chosenEnvironment;
     QDate m_date;
     bool m_byDate=true;
+    QVariantMap m_outfit;
     float m_gale=0,m_fog=0; // chosen over every weather, 0..1
     QStringList m_nations; // in the order of the flags of the audience
     QString m_audienceKey,m_host,m_favourite; // ISO codes

@@ -7,6 +7,8 @@
 #include <QMatrix4x4>
 #include <QOpenGLExtraFunctions>
 #include <QSize>
+#include <QStringList>
+#include <QVariantMap>
 #include <QVector>
 #include <array>
 #include <memory>
@@ -21,6 +23,19 @@ struct View {
     bool cut=false;                      // do not blur across a change of camera
 };
 
+// What the jumper wears, in linear light. Given as #rrggbb by people; a missing or wrong colour stays
+// that of the usual outfit of the game.
+struct Outfit {
+    QVector3D skis,skiTips,boots,straps,legs,sleeves,gloves,helmet;
+    bool ownSkis=false; // false: the printed top sheet of the usual skis
+    Outfit():Outfit(from({})) {}
+    struct Raw {};explicit Outfit(Raw) {} // the colours are filled in afterwards
+    static const QStringList &keys();  // the colours above, in the same order
+    static const QStringList &usual(); // #rrggbb of each
+    static Outfit from(const QVariantMap &colours);
+    static QString checked(const QString &colour); // #rrggbb in small letters, empty when it is not a colour
+};
+
 struct Scene {
     Frame frame;
     SkierTransforms skier;
@@ -31,6 +46,7 @@ struct Scene {
     QString scenery;
     Environment environment;
     QString number;                      // printed on the bib
+    Outfit outfit;                       // of the jumper; the podium wears the usual one
     double clock=0;                      // seconds for flags and snow, also while the jumper waits
     double sky=-1;                       // second of the thunderstorm, negative: no lightning
     int crowd=60;                        // how many spectators came, see turnout()
@@ -104,6 +120,7 @@ private:
     void renderSkierShadows(const Scene &scene);
     QVector4D tornSnow(const Scene &scene) const;
     void bodyForces(GLuint program,const Scene &scene); // air, bent joints and skis for the shaders of the jumper
+    void dress(GLuint program,const Outfit &outfit);
     void drawWorld(const Scene &scene);
     void drawParticles(const Scene &scene,int width,int height,bool glow);
     void updateUniforms(const Scene &scene,float aspect,double seconds);

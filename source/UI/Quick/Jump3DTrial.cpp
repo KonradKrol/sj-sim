@@ -26,6 +26,7 @@ Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
     const int chosen=qMax(0,index(saved.value("hillId").toString())>=0?index(saved.value("hillId").toString()):index("zakopane-hs140"));
     m_values["hill"]=chosen;reset();
     for(auto it=saved.cbegin();it!=saved.cend();++it)if(m_values.contains(it.key()))m_values[it.key()]=it.value();
+    for(int i=0;i<Jump3D::Outfit::keys().size();++i){auto &colour=m_values["outfit."+Jump3D::Outfit::keys()[i]];colour=Jump3D::Outfit::checked(colour.toString());if(colour.toString().isEmpty())colour=Jump3D::Outfit::usual()[i];}
     // Saved before the middle of the scale moved towards upright: an own choice keeps its look, the usual position is the new one.
     if(const double old=m_values["forwardLean"].toDouble();saved.contains("forwardLean") && !saved.contains("leanScale") && std::abs(old-50)>.5)
         m_values["forwardLean"]=double(qRound(100*(std::sqrt(.04+.032*old)-.2)/1.6));
@@ -82,9 +83,23 @@ const Jump3D::HillCertificate *Jump3DTrial::hill() const
     return index>=0 && index<all.size()?&all[index]:nullptr;
 }
 
+QVariantMap Jump3DTrial::outfit() const
+{
+    QVariantMap colours;for(const auto &key:Jump3D::Outfit::keys())colours[key]=m_values.value("outfit."+key);
+    return colours;
+}
+
+void Jump3DTrial::resetOutfit()
+{
+    for(int i=0;i<Jump3D::Outfit::keys().size();++i)m_values["outfit."+Jump3D::Outfit::keys()[i]]=Jump3D::Outfit::usual()[i];
+    store();emit valuesChanged();
+}
+
 void Jump3DTrial::reset()
 {
+    QVariantMap worn;for(int i=0;i<Jump3D::Outfit::keys().size();++i){const QString key="outfit."+Jump3D::Outfit::keys()[i];worn[key]=m_values.value(key,Jump3D::Outfit::usual()[i]);}
     const int chosen=m_values.value("hill").toInt();m_values.clear();m_values["hill"]=chosen;m_values["athlete"]=0;
+    for(auto it=worn.cbegin();it!=worn.cend();++it)m_values[it.key()]=it.value();
     for(const auto &limit:limits)m_values[limit.key]=limit.normal;
     if(const auto *c=hill()){m_values["toBeat"]=qRound((c->k+(c->hs-c->k)*.5)*2)/2.;m_values["toAdvance"]=qRound(c->k*.94*2)/2.;m_values["gate"]=qMax(1,c->gates/2-3);m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);}
     m_values["randomWind"]=true;m_values["autoGate"]=true;m_values["beatShown"]=true;m_values["advanceShown"]=true;
@@ -101,6 +116,10 @@ void Jump3DTrial::chooseAthlete(int index)
 void Jump3DTrial::set(const QString &key,const QVariant &value)
 {
     if(!m_values.contains(key) || m_values[key]==value)return;
+    if(key.startsWith("outfit.")) { // only colours, written as #rrggbb
+        const QString colour=Jump3D::Outfit::checked(value.toString());if(colour.isEmpty() || m_values[key]==colour)return;
+        m_values[key]=colour;store();emit valuesChanged();return;
+    }
     m_values[key]=value;
     for(const auto &limit:limits)if(key==limit.key)m_values[key]=qBound(limit.low,value.toDouble(),limit.high);
     if(key=="gate")m_values[key]=qBound(1,value.toInt(),m_values["gates"].toInt());

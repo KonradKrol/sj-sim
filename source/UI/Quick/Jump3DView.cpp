@@ -95,7 +95,7 @@ private:
             steady+=interval*std::max(1.,std::round((exact-steady)/interval));
             if(std::abs(steady-exact)>2.5*interval || p.away)steady=exact;
             const double seconds=std::clamp((steady-before)/1000.,0.,.1);
-            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
+            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.outfit=p.outfit;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
             const double time=p.second(steady);
             if(!p.paused)clock+=seconds;
             scene.clock=clock;scene.sky=p.paused?-1:steady/1000;
@@ -512,6 +512,12 @@ void Jump3DView::setDate(const QDate &date)
     m_date=date;if(m_byDate && date.isValid())m_chosenEnvironment.weather=Jump3D::Environment::at(date.month(),date.day()).weather;
     applyEnvironment();
 }
+void Jump3DView::setOutfit(const QVariantMap &colours)
+{
+    if(colours==m_outfit)return;
+    m_outfit=colours;m_playback.outfit=Jump3D::Outfit::from(colours);publish();emit outfitChanged();
+}
+
 void Jump3DView::applyEnvironment()
 {
     auto wanted=m_chosenEnvironment;

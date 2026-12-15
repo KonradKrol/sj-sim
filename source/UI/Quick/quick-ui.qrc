@@ -186,6 +186,7 @@
 <file>Jump3DReading.qml</file>
 <file>Jump3DReveal.qml</file>
 <file>Jump3DSlider.qml</file>
+<file>Jump3DColour.qml</file>
 <file>Jump3DStandings.qml</file>
 <file>Jump3DSurroundings.qml</file>
 <file>Jump3DWindow.qml</file>

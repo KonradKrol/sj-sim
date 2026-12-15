@@ -17,6 +17,8 @@ class Jump3DTrial : public QObject {
     Q_PROPERTY(QStringList athletes READ athletes CONSTANT)
     Q_PROPERTY(QStringList sceneries READ sceneries CONSTANT)
     Q_PROPERTY(QVariantMap values READ values NOTIFY valuesChanged)
+    // Colours of the jumper, as Jump3DView::outfit wants them. In the values they are "outfit.skis" and so on.
+    Q_PROPERTY(QVariantMap outfit READ outfit NOTIFY valuesChanged)
     // The same wind configuration as before a competition.
     Q_PROPERTY(SimulationWeatherSetup *weather READ weather CONSTANT)
     Q_PROPERTY(QVariantMap summary READ summary NOTIFY summaryChanged)
@@ -27,11 +29,13 @@ public:
     QStringList athletes() const;
     QStringList sceneries() const;
     QVariantMap values() const {return m_values;}
+    QVariantMap outfit() const;
     QVariantMap summary() const {return m_summary;}
     SimulationWeatherSetup *weather() {return &m_weather;}
     bool busy() const {return m_stage>0 && m_stage<5;}
     Q_INVOKABLE void set(const QString &key,const QVariant &value);
-    Q_INVOKABLE void reset();
+    Q_INVOKABLE void reset(); // everything apart from the colours of the jumper
+    Q_INVOKABLE void resetOutfit();
     Q_INVOKABLE void showHill(Jump3DView *view);
     Q_INVOKABLE bool jump(Jump3DView *view);
     Q_INVOKABLE void clear();

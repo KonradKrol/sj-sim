@@ -11,6 +11,10 @@ uniform sampler2D atlas;
 uniform sampler2D bib;
 uniform vec4 flutter;
 uniform vec3 accent;
+// What the jumper wears; ownSkis: 0 keeps the printed top sheet of the usual skis.
+uniform vec3 skiColour,tipColour,bootColour,strapColour,legColour,sleeveColour,gloveColour,helmetColour;uniform float ownSkis;
+// Letters stay readable: light on dark colours, dark on light ones.
+vec3 letters(vec3 under,vec3 light,vec3 dark,float middle) {return mix(light,dark,smoothstep(middle-.03,middle+.03,dot(under,vec3(.2126,.7152,.0722))));}
 uniform vec4 snowed; // snow on the clothes after a fall, on the legs after the landing, on everything that looks up in heavy snowfall
 // Slope of the creases across a joint: the fabric gathers on the side that closes.
 float creases(float at,float reach,float spacing,float shift) {
@@ -43,7 +47,8 @@ void main() {
         rough=.55;sheen=.6;
         float side=abs(p.z),arm=above(vRegion.x,.5),leg=vRegion.y;
         // One colour, a dark panel along the inner side of the legs and under the arms.
-        vec3 cloth_=vec3(.021,.056,.152),dark=navy*.62;
+        // The trunk goes with the sleeves; the legs are a panel of their own, sewn on at the hips.
+        vec3 cloth_=mix(sleeveColour,legColour,smoothstep(.42,.58,leg)*(1.-arm)),dark=cloth_*.39;
         float outer=side-.095,seam=atan(p.x,outer),hand=p.z<0.?-1.:1.;
         float along=dot(vec3(0.,p.y-1.435,side-.185),vec3(0.,-.766,.643));
         float around=atan(p.x,dot(vec2(p.y-1.435,side-.185),vec2(.643,.766))); // of the arm: 0 outside, 90 degrees in front
@@ -56,7 +61,7 @@ void main() {
         float patch_=lettering(vec2(-hand*(1.35-seam)*.070,.735-p.y),vec2(.082,.0495),sign_)*leg*(1.-arm);
         float name_=lettering(vec2(hand*(along-.400),(.55-around)*.044),vec2(.175,.0250),author)*arm;
         float badge=lettering(vec2(hand*(along-.155),(.45-around)*.048),vec2(.130,.0397),wordmark)*arm;
-        base=mix(base,white,max(max(word,patch_),max(name_,badge)));
+        base=mix(base,letters(cloth_,white,navy,.18),max(max(word,patch_),max(name_,badge)));
         // The folds follow the body: along a limb and around it.
         vec3 t1=aside(vAlong,normal),t2=cross(normal,t1);
         float down=mix(1.45-p.y,along,arm),front=smoothstep(-.03,.045,p.x),back=1.-front;
@@ -91,36 +96,36 @@ void main() {
         base=mix(base,mix(vec3(.02),vec3(.45,.47,.50),teeth*close),zip*band(abs(p.z),-.01,.0032));
         base*=1.-.45*zip*band(abs(p.z),.0032,.0075);
     } else if(part==1) {
-        base=mix(vec3(.75,.80,.87),vec3(.025,.035,.06),above(p.y,.085)*(1.-above(p.y,.12))+above(.030,p.y));
-        base=mix(base,vec3(.02,.03,.05),step(p.x,-.072));
+        base=mix(bootColour,strapColour*1.15,above(p.y,.085)*(1.-above(p.y,.12)));base=mix(base,vec3(.025,.035,.06),above(.030,p.y));
+        base=mix(base,strapColour*1.1,step(p.x,-.072));
         // Straps with their buckles.
         for(int i=0;i<3;++i) {
             float at=p.y-(i==0?.105:i==1?.140:.182),strap=band(at,-.0085,.0085)*above(p.x,-.012);
-            base=mix(base,vec3(.022,.028,.042),strap);
+            base=mix(base,strapColour,strap);
             base=mix(base,vec3(.42,.45,.50),strap*above(abs(abs(p.z)-.095),.034)*band(p.x,.004,.036));
         }
         // Tongue, the edge of the shell, the padded collar and the welt above the sole.
         float across=abs(abs(p.z)-.095);
         base*=1.-.55*band(across,.020,.0235)*step(.0,p.x)*step(.062,p.y);
-        base=mix(base,vec3(.020,.026,.040),above(p.y,.214)*(1.-above(p.y,.236)));
+        base=mix(base,strapColour*.93,above(p.y,.214)*(1.-above(p.y,.236)));
         base=mix(base,lime,band(p.y,.2085,.2125));
         base*=1.-.5*band(p.y,.0295,.0335);
         if(p.y<.028)base*=.75+.5*step(.5,fract(p.x*70.)); // tread of the sole
         rough=p.y<.030||p.y>.212?.75:.28;coat=p.y<.030||p.y>.212?.05:.6;
     } else if(part==2) {
-        base=mix(vec3(.018,.022,.032),lime,band(dot(vec3(0.,p.y-1.435,abs(p.z)-.185),vec3(0.,-.766,.643)),.50,.545));
+        base=mix(gloveColour,lime,band(dot(vec3(0.,p.y-1.435,abs(p.z)-.185),vec3(0.,-.766,.643)),.50,.545));
         vec4 knit=texture(noiseMap,vec2(p.x*5.+p.z*3.,p.y*7.));
         vec3 t1=normalize(cross(normal,vec3(.31,.83,.46)));normal=normalize(normal+t1*(knit.g-.5)*.35+cross(normal,t1)*(knit.b-.5)*.35);
         rough=.55;sheen=.2;
     } else if(part==3) {
         float z=abs(p.z),crown=p.y-1.662,hand=p.z<0.?-1.:1.,rise=atan(crown,p.x);
-        vec3 royal=vec3(.019,.054,.150);
+        vec3 royal=sleeveColour,ink=letters(helmetColour,white,navy,.18);
         // White shell, blue sides that sweep up to the nape.
         float sweep=crown+.030+.55*p.x+.9*max(0.,-p.x-.02);
-        base=mix(white,royal,above(-sweep,.0));
+        base=mix(helmetColour,royal,above(-sweep,.0));
         base=mix(base,lime,band(sweep,.0,.006));
-        base=mix(base,navy,lettering(vec2(-p.z,(.80-rise)*.142),vec2(.112,.0675),sign_)*step(0.,p.x+.05));
-        base=mix(base,navy,lettering(vec2(hand*(p.x+.008),1.7130-p.y),vec2(.118,.0360),wordmark)*above(z,.045)*step(.0,sweep));
+        base=mix(base,ink,lettering(vec2(-p.z,(.80-rise)*.142),vec2(.112,.0675),sign_)*step(0.,p.x+.05));
+        base=mix(base,ink,lettering(vec2(hand*(p.x+.008),1.7130-p.y),vec2(.118,.0360),wordmark)*above(z,.045)*step(.0,sweep));
         base=mix(base,vec3(.02,.03,.05),above(1.556,p.y));
         // Openings for the air on the crown.
         base=mix(base,vec3(.006),band(abs(z-.046),-.01,.0040)*band(fract((p.x+.11)*13.),.22,.60)*step(.095,crown)*band(p.x,-.095,.045));
@@ -150,12 +155,17 @@ void main() {
     } else if(part==6) {
         if(vRestNormal.y>.5) {
             float f=(p.x+1.05)/2.42;
-            base=texture(atlas,vec2(.5+clamp(f,.004,.996)*.5,.25+(.5+clamp(p.z/.112,-.48,.48))*.03125)).rgb;base*=base;
+            if(ownSkis>.5) {
+                // The chosen colour darkens a little towards the tail and turns into the second one at the tip.
+                vec3 c=mix(skiColour*.55,skiColour,smoothstep(0.,.45,f));c=mix(c,mix(skiColour,tipColour,.5),smoothstep(.45,.8,f));c=mix(c,tipColour,smoothstep(.8,1.,f));
+                float word=max(lettering(vec2(p.x-.70,p.z),vec2(.66,.094),wordmark),lettering(vec2(p.x+.53,p.z),vec2(.53,.076),wordmark));
+                base=mix(c,letters(c,white,navy,.18),word);
+            } else {base=texture(atlas,vec2(.5+clamp(f,.004,.996)*.5,.25+(.5+clamp(p.z/.112,-.48,.48))*.03125)).rgb;base*=base;}
         } else if(vRestNormal.y<-.5) {
             // Black running base, coloured towards the tip with the name in large letters.
-            base=mix(vec3(.016,.020,.030),lime*.9,above(p.x,.24));
+            vec3 tip=tipColour*.42;base=mix(vec3(.016,.020,.030),tip,above(p.x,.24));
             float hand=vRest.z<0.?-1.:1.;
-            base=mix(base,navy*.6,lettering(vec2(p.x-.62,p.z),vec2(.62,.088),wordmark));
+            base=mix(base,letters(tip,white*.7,navy*.6,.08),lettering(vec2(p.x-.62,p.z),vec2(.62,.088),wordmark));
             base*=1.-.6*band(abs(p.z),.0,.004);
         } else base=vec3(.55,.58,.62);
         rough=.22;coat=.8;

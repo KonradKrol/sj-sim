@@ -27723,6 +27723,54 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
 </context>
 <context>
     <name>Jump3DPanel</name>
+    <message>
+        <source>Wygląd skoczka</source>
+        <translation>Vzhled skokana</translation>
+    </message>
+    <message>
+        <source>Tylko w skokach próbnych. Kliknij próbkę, żeby wybrać kolor, albo wpisz kod HEX. Boki kasku mają kolor rękawów.</source>
+        <translation>Jen ve zkušebních skocích. Klikněte na vzorek a vyberte barvu, nebo zadejte kód HEX. Boky helmy mají barvu rukávů.</translation>
+    </message>
+    <message>
+        <source>Narty</source>
+        <translation>Lyže</translation>
+    </message>
+    <message>
+        <source>Przody nart</source>
+        <translation>Špičky lyží</translation>
+    </message>
+    <message>
+        <source>Buty</source>
+        <translation>Boty</translation>
+    </message>
+    <message>
+        <source>Paski butów</source>
+        <translation>Pásky bot</translation>
+    </message>
+    <message>
+        <source>Nogawki kombinezonu</source>
+        <translation>Nohavice kombinézy</translation>
+    </message>
+    <message>
+        <source>Rękawy i góra kombinezonu</source>
+        <translation>Rukávy a horní část kombinézy</translation>
+    </message>
+    <message>
+        <source>Rękawiczki</source>
+        <translation>Rukavice</translation>
+    </message>
+    <message>
+        <source>Kask</source>
+        <translation>Helma</translation>
+    </message>
+    <message>
+        <source>Przywróć kolory</source>
+        <translation>Obnovit barvy</translation>
+    </message>
+    <message>
+        <source>Ustawienia skoku próbnego bez kolorów skoczka.</source>
+        <translation>Nastavení zkušebního skoku bez barev skokana.</translation>
+    </message>
         <message>
             <source>Noc, reflektory</source>
             <translation>Noc, reflektory</translation>
@@ -29064,5 +29112,16 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Awans: %1 miejsc</source>
             <translation>Postup: %1 míst</translation>
         </message>
+</context>
+<context>
+    <name>Jump3DColour</name>
+    <message>
+        <source>%1: wybierz kolor</source>
+        <translation>%1: vybrat barvu</translation>
+    </message>
+    <message>
+        <source>%1: kod HEX</source>
+        <translation>%1: kód HEX</translation>
+    </message>
 </context>
 </TS>

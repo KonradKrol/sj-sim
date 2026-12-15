@@ -170,6 +170,7 @@ Popup {
             focus: true // not a button: every shortcut works on the picture
             anchors.fill: parent
             reducedMotion: Theme.motion===0
+            outfit: popup.competition ? ({}) : trial.outfit // own colours only in trial jumps for now
             Accessible.role: Accessible.Graphic
             Accessible.name: qsTr("Animacja skoku w 3D")
             opacity: ready ? 1 : 0
