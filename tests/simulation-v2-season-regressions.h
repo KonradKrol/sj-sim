@@ -277,6 +277,12 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     SimulationV2::ProfilePackRepository athletes(SimulationV2::ProfilePackKind::Athletes,paths.athletes),hills(SimulationV2::ProfilePackKind::Hills,paths.hills);
     QJsonArray entries;for(int i=0;i<8;++i){auto p=AthleteProfile::create();p.name="Season";p.surname=QString::number(i);p.country=i<4?"POL":"NOR";p.overall=70+i;p.form=60+i;p.perks={{1,-2,3}};entries.append(p.toJson());}
     QJsonObject pack{{"format","sj-sim-athlete-pack"},{"version",1},{"id",QUuid::createUuid().toString(QUuid::WithoutBraces)},{"name","Season athletes"},{"profiles",entries}};
+    const QDir bundledRules(QCoreApplication::applicationDirPath()+"/Defaults/Packs/Rules");
+    const auto ruleFiles=bundledRules.entryList({"*.json"},QDir::Files);
+    const QDir testRules(storage.path()+"/Rules");
+    check(!ruleFiles.isEmpty() && QDir().mkpath(testRules.absolutePath()),"season creation has an isolated rules directory");
+    for(const auto &file:ruleFiles)
+        check(QFile::copy(bundledRules.filePath(file),testRules.filePath(file)),"copy season rules fixture");
     auto venue=HillProfile::create();venue.name="Season venue";venue.perks={{1,-1,2,-3}};
     QJsonObject hillPack{{"format","sj-sim-hill-pack"},{"version",1},{"id",QUuid::createUuid().toString(QUuid::WithoutBraces)},{"name","Season venues"},{"profiles",QJsonArray{venue.toJson()}}};
     QString error;check(athletes.save(pack,error) && hills.save(hillPack,error),"canonical season fixtures saved");
