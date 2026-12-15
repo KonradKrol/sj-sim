@@ -61,7 +61,7 @@ Renderer::~Renderer()
     if(!m_initialized)return;
     for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
     for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
-    const GLuint textures[]{m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
+    const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
     release(m_bounce);for(auto &t:m_near)release(t);release(m_small);for(auto &t:m_distances)release(t);for(auto &t:m_memory)release(t);for(auto &t:m_figure)release(t);glDeleteTextures(2,m_figureExtra);
@@ -560,6 +560,7 @@ QRect Renderer::figureArea(const Scene &scene) const
             const auto &m=scene.skier.bones[std::size_t(i)];const QVector3D joint=Skeleton::joint(i);
             if(i==Bone::SkiL || i==Bone::SkiR)for(const float at:{-1.2f,-.4f,.5f,1.4f})add(m.map(joint+QVector3D(at,0,0)),.50f);else add(m.map(joint),.45f);
         }
+        if(scene.partner.shown && (scene.partner.skier.pelvis-scene.view.eye).length()<160)add(scene.partner.skier.pelvis+QVector3D(0,.1f,0),1.9f);
     }
     if(near_ || scene.view.firstPerson)return all;
     if(x1<x0)return {};
@@ -608,7 +609,18 @@ void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
         // Details smaller than a point are left out.
         const float tall=1.8f*lens/std::max(.1f,(scene.skier.pelvis-scene.view.eye).length());
         const auto &mesh=(reduced || tall<260) && !scene.view.firstPerson?m_distantSkier:m_skierMesh;
-        glBindVertexArray(mesh.vao);glDrawElements(GL_TRIANGLES,mesh.count,GL_UNSIGNED_INT,nullptr);return;
+        glBindVertexArray(mesh.vao);glDrawElements(GL_TRIANGLES,mesh.count,GL_UNSIGNED_INT,nullptr);
+        if(scene.partner.shown) {
+            Scene other;other.skier=scene.partner.skier;other.frame.phase=Phase::Finished;other.view=scene.view;
+            for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,other.skier.bones[std::size_t(i)]);
+            glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());glUniformMatrix4fv(uniform(program,"boneBefore"),Bone::Count,GL_FALSE,m_figureAge>0 && m_partnerBefore.size()==bones.size()?m_partnerBefore.constData():bones.constData());
+            if(!reduced)m_partnerBefore=bones;
+            static const Outfit usual;bodyForces(program,other);dress(program,usual);if(!reduced && m_partnerBib)bind(5,m_partnerBib);
+            const auto &far_=reduced || 1.8f*lens/std::max(.1f,(other.skier.pelvis-scene.view.eye).length())<260?m_distantSkier:m_skierMesh;
+            glBindVertexArray(far_.vao);glDrawElements(GL_TRIANGLES,far_.count,GL_UNSIGNED_INT,nullptr);
+            if(!reduced)bind(5,m_bib);
+        }
+        return;
     }
     static const Outfit usual;dress(program,usual);
     for(const auto &f:m_ceremony->figures()) {
@@ -649,8 +661,11 @@ void Renderer::drawCeremony(const Scene &scene)
 
 void Renderer::renderSkierShadows(const Scene &scene)
 {
-    const bool podium=scene.ceremony>=0 && m_ceremony;const float reach=podium?m_ceremony->radius():2.5f;
-    auto &u=*m_uniforms;const QVector3D centre=podium?m_ceremony->centre():(scene.skier.pelvis+scene.frame.position)*.5f;
+    const bool podium=scene.ceremony>=0 && m_ceremony;
+    // The other athlete of a pair shares the shadow when both stand close together.
+    const QVector3D own=(scene.skier.pelvis+scene.frame.position)*.5f;const float apart=scene.partner.shown?(scene.partner.skier.pelvis-scene.skier.pelvis).length():1e9f;const bool pair=!podium && apart<5;
+    const float reach=podium?m_ceremony->radius():pair?2.5f+apart*.5f:2.5f;
+    auto &u=*m_uniforms;const QVector3D centre=podium?m_ceremony->centre():pair?(own+scene.partner.skier.pelvis-QVector3D(0,.45f,0))*.5f:own;
     store(u.skier,centre,podium?reach+6.5f:9.f);
     // The lights that matter most at this place cast the jumper's shadows.
     struct Candidate {int light;float power;};QVector<Candidate> order;
@@ -687,6 +702,10 @@ void Renderer::renderSkierShadows(const Scene &scene)
         bodyForces(m_skierDepth,scene);
         glUniformMatrix4fv(uniform(m_skierDepth,"bone"),Bone::Count,GL_FALSE,m_dynamic.constData());
         glBindVertexArray(m_distantSkier.vao);glDrawElements(GL_TRIANGLES,m_distantSkier.count,GL_UNSIGNED_INT,nullptr);
+        if(pair) {
+            QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.partner.skier.bones[std::size_t(i)]);
+            glUniformMatrix4fv(uniform(m_skierDepth,"bone"),Bone::Count,GL_FALSE,bones.constData());glDrawElements(GL_TRIANGLES,m_distantSkier.count,GL_UNSIGNED_INT,nullptr);
+        }
     }
     glDisable(GL_POLYGON_OFFSET_FILL);
     // Most of the snow is nowhere near the shadow: a coarse picture of it tells where not to look.
@@ -1243,7 +1262,9 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
         if(hour || sun!=m_scenery.sunDirection){renderSunShadow();m_first=true;}
     }
     if(m_wantedDetail!=m_detail && m_wantedDetail!=m_refusedDetail){QString error;if(!compile(m_wantedDetail,error)){qWarning("3D detail: %s",qPrintable(error));m_refusedDetail=m_wantedDetail;}}
-    resize(m_picture<.995f?QSize(std::max(16,int(std::lround(size.width()*m_picture))),std::max(16,int(std::lround(size.height()*m_picture)))):size);paintBib(scene.number);placeBeam(m_animation?m_animation->script().gate:m_geometry.certificate().gates/2);
+    resize(m_picture<.995f?QSize(std::max(16,int(std::lround(size.width()*m_picture))),std::max(16,int(std::lround(size.height()*m_picture)))):size);paintBib(scene.number);
+    if(scene.partner.shown && (!m_partnerBib || scene.partner.number!=m_partnerBibNumber)){if(m_partnerBib)glDeleteTextures(1,&m_partnerBib);m_partnerBib=bib(scene.partner.number);m_partnerBibNumber=scene.partner.number;}
+    placeBeam(m_animation?m_animation->script().gate:m_geometry.certificate().gates/2);
     m_dynamic.resize(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(m_dynamic.data()+i*16,scene.skier.bones[std::size_t(i)]);
     updateUniforms(scene,float(size.width())/size.height(),seconds);
     STAGE("jumper shadows");renderSkierShadows(scene);STAGE("other");

@@ -510,6 +510,20 @@ w drużynie</string>
        </item>
       </widget>
      </item>
+     <item row="12" column="1">
+      <widget class="QCheckBox" name="checkBox_koWaitTogether">
+       <property name="font">
+        <font>
+         <family>Quicksand Medium</family>
+         <pointsize>10</pointsize>
+         <bold>false</bold>
+        </font>
+       </property>
+       <property name="text">
+        <string>Pary KO czekają na siebie na dole</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>

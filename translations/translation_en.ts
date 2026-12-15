@@ -5753,6 +5753,10 @@ calculation</translation>
             <source>Pomiar wiatru</source>
             <translation>Wind measurement</translation>
         </message>
+        <message>
+            <source>Pary KO czekają na siebie na dole</source>
+            <translation>KO pairs wait for each other at the bottom</translation>
+        </message>
     </context>
     <context>
         <name>CompetitionsArchiveListModel</name>
@@ -17792,7 +17796,11 @@ Error: </translation>
             <source>Widoczność formy</source>
             <translation>Form visibility</translation>
         </message>
-</context>
+    <message>
+            <source>Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
+            <translation>Applies to knockout rounds in pairs and to the 3D view. The athlete who jumps first waits for the rival at the bottom of the outrun. After the second jump they greet each other and a card of the pair appears. Results do not change.</translation>
+        </message>
+    </context>
     <context>
         <name>QuickCalendar</name>
         <message>
@@ -27719,7 +27727,7 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Lider</source>
             <translation>Leader</translation>
         </message>
-</context>
+    </context>
 <context>
     <name>Jump3DPanel</name>
     <message>
@@ -29140,7 +29148,7 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Zawodnik czeka na belce na lepszy wiatr.</source>
             <translation>The athlete waits on the bar for better wind.</translation>
         </message>
-</context>
+    </context>
 <context>
     <name>Jump3DStandings</name>
         <message>
@@ -29167,4 +29175,19 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <translation>%1: HEX code</translation>
     </message>
 </context>
+<context>
+    <name>Jump3DPair</name>
+    <message>
+            <source>Para KO</source>
+            <translation>KO pair</translation>
+        </message>
+        <message>
+            <source>Para KO: %1 %2 punktów, %3 %4 punktów</source>
+            <translation>KO pair: %1 %2 points, %3 %4 points</translation>
+        </message>
+        <message>
+            <source>Awans</source>
+            <translation>Advances</translation>
+        </message>
+    </context>
 </TS>

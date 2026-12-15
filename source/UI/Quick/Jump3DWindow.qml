@@ -119,7 +119,7 @@ Popup {
     // The result stays on the picture for a moment, longer when there is something to celebrate.
     Timer {
         readonly property bool automatic: !!ui.context.automaticPlayback
-        interval: popup.opening ? 3600 : (automatic ? Math.max(900,Number(ui.context.liveWaitSeconds || 5)*550) : 4500)+(notices.count>0 && !automatic ? 2000 : 0)
+        interval: popup.opening ? 3600 : (automatic ? Math.max(900,Number(ui.context.liveWaitSeconds || 5)*550) : 4500)+(notices.count>0 && !automatic ? 2000 : 0)+(scene.pairMeeting ? 2600 : 0) // a pair greets each other
         running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready && !autoReplay.running
         onTriggered: popup.showNext(false)
     }
@@ -460,6 +460,16 @@ Popup {
                 opacity: shown ? 1 : 0
                 visible: opacity>0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+            }
+
+            // A knockout pair that waited for each other: their duel once the second athlete stopped.
+            Jump3DPair {
+                id: duel
+                pair: ui.context.koPair || []
+                anchors { left: parent.left; leftMargin: Theme.dp(popup.small ? 4 : 18); bottom: card.shown ? card.top : parent.bottom; bottomMargin: Theme.dp(12)+(card.shown ? 0 : popup.small ? actions.height : 0) }
+                width: Math.min(implicitWidth,parent.width-Theme.dp(popup.small ? 8 : 36))
+                shown: pairReveal.passed && scene.pairMeeting && !scene.playing && !scene.waiting && popup.competition
+                Timer { id: pairReveal; property bool passed: false; interval: 900; running: scene.pairMeeting && !scene.playing && !scene.waiting; onTriggered: passed=true; onRunningChanged: if(running)passed=false }
             }
 
             Item {

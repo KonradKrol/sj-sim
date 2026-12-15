@@ -1,5 +1,6 @@
 #pragma once
 #include "../../jump3d/Cameras.h"
+#include "../../jump3d/Pair.h"
 #include "../../jump3d/CrowdSound.h"
 #include "../../jump3d/WeatherSound.h"
 #include "../../jump3d/JumperSound.h"
@@ -28,6 +29,7 @@ struct Jump3DPlayback {
     double position(double moment) const {return from+(paused?0:(moment-started)/1000.);}
     double second(double moment) const {return plan?plan->second(position(moment)):position(moment);}
     std::shared_ptr<const Jump3D::ReplayPlan> plan; // a television replay: its own shots and slow motion
+    std::shared_ptr<const Jump3D::PairMeeting> meeting; QString partnerNumber; // the other athlete of a knockout pair waits at the bottom
     Jump3D::CameraChoice cameras;
     QString scenery="night",number="1";
     Jump3D::Outfit outfit;            // of the jumper
@@ -64,6 +66,8 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(int replayStyle READ replayStyle WRITE setReplayStyle NOTIFY settingsChanged)
     Q_PROPERTY(bool autoReplay READ autoReplay WRITE setAutoReplay NOTIFY settingsChanged)
     Q_PROPERTY(bool slowMotion READ slowMotion NOTIFY telemetryChanged) // a replay runs slower than the jump did
+    // The athletes of a knockout pair meet at the bottom after this jump.
+    Q_PROPERTY(bool pairMeeting READ pairMeeting NOTIFY stateChanged)
     // The best of a finished competition stand on the podium.
     Q_PROPERTY(bool celebrating READ celebrating NOTIFY stateChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
@@ -152,6 +156,9 @@ public:
     bool autoReplay() const {return m_autoReplay;}
     void setAutoReplay(bool automatic);
     bool slowMotion() const {return m_slowMotion;}
+    bool pairMeeting() const {return bool(m_playback.meeting) && !m_playback.waiting && !m_playback.celebration;}
+    // Who jumps next, and the other athlete of their knockout pair who already jumped and waits at the bottom.
+    void setPair(const QString &athlete,const QString &partner) {m_athleteKey=athlete;m_partnerKey=partner;}
     bool celebrating() const {return bool(m_playback.celebration);}
     bool finished() const {return m_finished;}
     bool hasJump() const {return bool(m_jump.animation);}
@@ -303,7 +310,8 @@ private:
     QVariantList m_windSections;
     double m_windForecast=0;
     // The last jump that was really made, kept for the replay while the next athlete waits.
-    struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;} m_jump;
+    struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;QString athlete;std::shared_ptr<const Jump3D::PairMeeting> meeting;QString partnerNumber;} m_jump;
+    QString m_athleteKey,m_partnerKey;
     bool m_conditionsShown=true,m_standingsShown=true;
     bool m_ready=false,m_finished=false,m_replay=false,m_called=false;
     int m_replayStyle=ReplayClassic;bool m_autoReplay=false,m_slowMotion=false;

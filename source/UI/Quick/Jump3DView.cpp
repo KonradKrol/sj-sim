@@ -109,11 +109,22 @@ private:
                 if(const double f=(steady-released)/600;f<1)scene.frame.pose=Jump3D::mix(held,scene.frame.pose,float(f*f*(3-2*f)));
             }
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
+            const bool meeting=p.meeting && animation && p.running && !p.waiting;
+            if(meeting)scene.frame=p.meeting->second(scene.frame);
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
+            if(meeting) {
+                const double at=std::max(0.,time);scene.partner.shown=true;scene.partner.number=p.partnerNumber;
+                scene.partner.skier=p.meeting->first(at,scene.skier.head);p.meeting->touch(scene.partner.skier,scene.skier,at);
+            }
             const double aspect=double(p.size.width())/p.size.height();
             const int shotNow=p.plan && animation && p.running && !p.waiting?p.plan->shotAt(wall):-1;
             if(shotNow>=0){scene.view=director.replay(p.plan->shot(shotNow),shotNow!=shot && p.plan->shot(shotNow).cut,*animation,scene.frame,scene.skier,aspect,p.paused?0:played,p.reducedMotion);shot=shotNow;}
             else{shot=-1;scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl);}
+            if(meeting && !scene.view.firstPerson && time>p.meeting->arrives()-1.5) {
+                // The operator turns a little so that both athletes of the pair are seen.
+                const double f=std::clamp((time-(p.meeting->arrives()-1.5))/1.5,0.,1.);const QVector3D both=(scene.partner.skier.pelvis+scene.skier.pelvis)*.5f;
+                scene.view.target+=(both-scene.view.target)*float(.6*f*f*(3-2*f));
+            }
             if(const auto *ceremony=p.celebration?renderer.ceremony():nullptr) {
                 scene.ceremony=std::max(0.,time);scene.windTrails=false;scene.toBeat=scene.toAdvance=-1;
                 scene.frame=Jump3D::Frame();scene.frame.phase=Jump3D::Phase::Finished;scene.frame.position=ceremony->centre();
@@ -267,19 +278,26 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;m_jump={};
     m_playback.celebration.reset();
     if(script.distance<=0) {
-        m_playback.animation.reset();m_playback.running=false;m_finished=true;m_cue=Stopped;m_phase=int(Jump3D::Phase::Waiting);++m_playback.revision;
+        m_playback.meeting.reset();m_jump={};m_athleteKey.clear();m_partnerKey.clear();m_playback.animation.reset();m_playback.running=false;m_finished=true;m_cue=Stopped;m_phase=int(Jump3D::Phase::Waiting);++m_playback.revision;
         m_timer.stop();publish();emit stateChanged();emit telemetryChanged();return;
     }
     auto prepared=script;prepared.distance=std::clamp(script.distance,8.,double(hill.hs)*1.28);
+    const auto before=m_jump;
     m_playback.animation=std::make_shared<Jump3D::JumpAnimation>(prepared,*m_playback.hill);
-    m_jump={m_playback.animation,number,toBeat,toAdvance,windSections,windForecast};
+    // The first athlete of a knockout pair, shown just before, waits at the bottom for this one.
+    std::shared_ptr<const Jump3D::PairMeeting> meeting;
+    if(!m_partnerKey.isEmpty() && before.animation && before.athlete==m_partnerKey && Jump3D::PairMeeting::possible(*before.animation,*m_playback.animation))
+        meeting=std::make_shared<Jump3D::PairMeeting>(before.animation,*m_playback.animation,*m_playback.hill);
+    m_playback.meeting=meeting;m_playback.partnerNumber=meeting?before.number:QString();
+    m_jump={m_playback.animation,number,toBeat,toAdvance,windSections,windForecast,m_athleteKey,meeting,m_playback.partnerNumber};
+    m_athleteKey.clear();m_partnerKey.clear();
     startPlayback(std::max(0.,m_playback.animation->departure()-(sat?1.05:leadIn+1.2)));
 }
 
 void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
 {
     if(playing())return;
-    m_playback.celebration.reset();m_playback.plan.reset();
+    m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
     const bool another=!m_playback.waiting || number!=m_playback.number;if(another)restoreSavedViews();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
@@ -297,7 +315,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
 
 void Jump3DView::showHill(const Jump3D::HillCertificate &hill)
 {
-    m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();m_playback.plan.reset();
+    m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
     m_playback.animation.reset();m_jump={};m_playback.running=m_playback.waiting=false;m_finished=false;m_called=false;++m_playback.revision;
     m_timer.stop();publish();emit stateChanged();
@@ -317,7 +335,7 @@ void Jump3DView::celebrate(const QVector<Winner> &winners)
         QImage flag=CountryFlagsManager::getFlagPixmap(w.country.toLower()).toImage();if(flag.isNull()){flag=QImage(8,6,QImage::Format_RGBA8888);flag.fill(Qt::white);}
         celebration->flags.append(flag);celebration->places.append(w.place);
     }
-    setFavourite(winners.first().country);m_playback.plan.reset();
+    setFavourite(winners.first().country);m_playback.plan.reset();m_playback.meeting.reset();
     m_playback.celebration=celebration;m_playback.animation.reset();m_playback.running=m_playback.waiting=m_playback.paused=false;m_playback.from=0;m_playback.started=clockMilliseconds();
     m_replay=false;m_finished=true;m_cue=Stopped;m_phase=int(Jump3D::Phase::Finished);++m_playback.revision;
     m_timer.start();publish();emit stateChanged();emit telemetryChanged();
@@ -328,7 +346,7 @@ void Jump3DView::replay()
     if(!m_jump.animation)return;
     m_playback.celebration.reset();
     m_playback.animation=m_jump.animation;m_playback.number=m_jump.number;m_playback.toBeat=m_jump.toBeat;m_playback.toAdvance=m_jump.toAdvance;
-    m_windSections=m_jump.sections;m_windForecast=m_jump.forecast;m_playback.waiting=false;m_replay=true;
+    m_windSections=m_jump.sections;m_windForecast=m_jump.forecast;m_playback.waiting=false;m_replay=true;m_playback.meeting=m_jump.meeting;m_playback.partnerNumber=m_jump.partnerNumber;
     // On television: the jump in a few shots, slowed down at the take-off and at the landing.
     if(m_replayStyle!=ReplayUsual){m_playback.plan=std::make_shared<Jump3D::ReplayPlan>(Jump3D::ReplayStyle(m_replayStyle),*m_playback.animation);startPlayback(0);return;}
     m_playback.plan.reset();startPlayback(std::max(0.,m_playback.animation->departure()-leadIn));

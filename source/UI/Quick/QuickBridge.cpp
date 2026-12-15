@@ -361,6 +361,7 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
             if(name == "checkBox_95HsRule") return tr("Po obniżeniu belki przez trenera przyznaj punkty za tę zmianę tylko za skok na co najmniej 95% HS.");
             if(name == "checkBox_dsq") return tr("Dopuszczaj losowe dyskwalifikacje. Częstość ustawisz przed konkursem.");
             if(name == "checkBox_hillRecordBreaking") return tr("Pozwól aktualizować rekord skoczni skokami z tego wydarzenia.");
+            if(name == "checkBox_koWaitTogether") return tr("Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.");
             if(name == "spinBox_jumpersInTeamCount") return tr("Tyle osób skacze w jednym zespole. Na przykład 2 oznacza duety, a 4 — czteroosobowe drużyny.");
             if(name == "spinBox_roundsCount") return tr("Liczba serii w konkursie. Uczestników i sposób awansu ustawisz osobno dla każdej serii.");
             if(name == "doubleSpinBox_formVariability") return tr("Większa zmienność pozwala wylosować większe zmiany formy. Nie zmienia OVR zawodników.");
@@ -581,6 +582,28 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
     if(data.value("kind")=="column" && children.isEmpty() && shortcuts.isEmpty()) return nullptr;
     entry->update(data,children); return entry;
 }
+namespace {
+// The other athlete of the knockout pair of a jumper, when the rules let the athletes of a pair wait for each other.
+Jumper *pairPartner(AbstractCompetitionManager *manager,const Jumper *jumper)
+{
+    auto *individual=dynamic_cast<IndividualCompetitionManager *>(manager);if(!individual || !jumper)return nullptr;
+    const auto *rules=manager->getCompetitionRules();const int round=manager->getActualRound();
+    if(!rules || !rules->getKoWaitTogether())return nullptr;
+    const auto rounds=rules->getRounds();if(round<1 || round>rounds.size() || !rounds[round-1].getKO() || rounds[round-1].getCountInKOGroup()!=2)return nullptr;
+    auto *ko=individual->getKOManager();if(!ko || !ko->getGroups())return nullptr;
+    for(const auto &group:*ko->getGroups()) {
+        const auto jumpers=group.getJumpers();
+        if(jumpers.size()==2 && (jumpers[0]==jumper || jumpers[1]==jumper))return jumpers[0]==jumper?jumpers[1]:jumpers[0];
+    }
+    return nullptr;
+}
+const JumpData *roundJump(AbstractCompetitionManager *manager,Jumper *jumper)
+{
+    auto *result=jumper?manager->getResults()->getResultOfIndividualJumper(jumper):nullptr;const int round=manager->getActualRound();
+    return result && round>=1 && result->getJumps().size()>=round?&result->getJumpsReference()[round-1]:nullptr;
+}
+}
+
 void QuickBridge::refresh() {
     if(!m_window || !m_content || m_refreshing) return;
     m_refreshing=true;
@@ -708,6 +731,19 @@ void QuickBridge::refresh() {
             else {
                 const bool begun=manager->getActualStartListIndex()>0 || stage>0 || manager->checkRoundEnd() || manager->checkCompetitionEnd(); // the last jump belongs to this part of the round
                 context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,16,flagSource);
+                // Both athletes of a knockout pair have jumped: their duel for the picture.
+                if(auto *latest=const_cast<Jumper *>(window->latestJumper());begun && latest)if(auto *other=pairPartner(manager,latest)) {
+                    const auto *mine=roundJump(manager,latest),*theirs=roundJump(manager,other);auto *ko=dynamic_cast<IndividualCompetitionManager *>(manager)->getKOManager();
+                    if(mine && theirs) {
+                        QVariantList pair;
+                        for(auto *athlete:{other,latest}) {
+                            auto *result=manager->getResults()->getResultOfIndividualJumper(athlete);const auto *jump=athlete==latest?mine:theirs;
+                            pair.append(QVariantMap{{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())},{"distance",jump->getDistance()},
+                                {"points",result?qRound64(result->getPointsSum()*10)/10.:0.},{"winner",ko && ko->getStatuses().value(athlete,KORoundManager::Waiting)==KORoundManager::Winner}});
+                        }
+                        context["koPair"]=pair;
+                    }
+                }
                 if(const auto next=window->jump3DNext();next.athlete) {
                     auto *team=dynamic_cast<TeamCompetitionManager *>(manager);
                     QVariantMap shown{{"name",next.athlete->getNameAndSurname()},{"flag",flagSource(next.athlete->getCountryCode())},{"number",next.number},{"gate",next.gate}};
@@ -1654,6 +1690,9 @@ void QuickBridge::openJump3D(QObject *object)
         if(jump.getJumper())view->setFavourite(jump.getJumper()->getCountryCode());
         if(!c || !hill){window->setJump3DOpen(false);return;}
         const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
+        // The second athlete of a knockout pair meets the first one, who waits at the bottom.
+        auto *other=pairPartner(window->getManager(),jump.getJumper());
+        view->setPair(jump.getJumper()?jump.getJumper()->getIDStr():QString(),other && roundJump(window->getManager(),other)?other->getIDStr():QString());
         auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel());
         const auto series=window->getManager()->getCompetitionInfo()->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
         if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently

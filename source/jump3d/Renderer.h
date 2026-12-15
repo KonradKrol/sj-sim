@@ -53,6 +53,9 @@ struct Scene {
     std::shared_ptr<const Audience> audience; // whose flags they carry
     int favourite=-1;                    // index of the jumper's country among these flags
     double ceremony=-1;                  // second of the ceremony with the podium, negative outside of it
+    // The other athlete of a knockout pair, who waits at the bottom of the outrun.
+    struct Partner {bool shown=false;SkierTransforms skier;QString number;};
+    Partner partner;
 };
 
 // A finished picture: either pixels, or a texture that another context of the same group can draw.
@@ -156,6 +159,7 @@ private:
     GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0,m_meter=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;QImage m_lettering;
+    GLuint m_partnerBib=0;QString m_partnerBibNumber;QVector<float> m_partnerBefore; // of the other athlete of a pair
     // The podium: steps with their lettering, flags on the masts, bibs of the best.
     std::unique_ptr<Ceremony> m_ceremony;
     GLuint m_banner=0,m_places=0,m_hoisted=0;

@@ -187,6 +187,38 @@ static void jump3DGeometryRegressions() {
         const float wide=scenery.halfWidth(float(hill.xU())+3);check(there && left<-wide+1.2f && right>wide-1.2f,certificate.id+" spruce twigs mark the fall line across the outrun");
     }
     {
+        // A knockout pair: the first athlete waits at the bottom, glides over and both greet each other. Nobody stands
+        // in the skis of the other, the glide is calm, the hands meet where the greeting wants and it is over soon after the stop.
+        for(const auto &certificate:jump3DVariedHills()) {
+            const Jump3D::HillGeometry hill(certificate);
+            Jump3D::JumpScript one;one.k=certificate.k;one.hs=certificate.hs;one.distance=certificate.k*.97;one.seed=11;one.landing=Jump3D::Landing::Telemark;
+            const auto first=std::make_shared<Jump3D::JumpAnimation>(one,hill);
+            Jump3D::JumpScript two=one;two.distance=certificate.k*1.03;two.seed=12;const Jump3D::JumpAnimation second(two,hill);
+            for(int g=0;g<Jump3D::PairMeeting::GreetingCount;++g) {
+                const Jump3D::PairMeeting meeting(first,second,hill,g);
+                double closest=1e9,fastest=0,hands=1e9;QVector3D before=meeting.firstFeet(second.takeoff());
+                for(double t=second.takeoff();t<meeting.done()+.5;t+=1/30.) {
+                    const auto frame=meeting.second(second.at(t));auto b=second.skier(frame);auto a=meeting.first(t,b.head);meeting.touch(a,b,t);
+                    const QVector3D feet=meeting.firstFeet(t);fastest=std::max(fastest,double((feet-before).length())*30);before=feet;
+                    closest=std::min(closest,double(std::hypot(a.pelvis.x()-b.pelvis.x(),a.pelvis.z()-b.pelvis.z())));
+                    const double u=(t-meeting.greets())/Jump3D::PairMeeting::greetingLength;
+                    if(u>.42 && u<.5)for(int i:{Jump3D::Bone::HandL,Jump3D::Bone::HandR}) {
+                        const QVector3D wrist=a.bones[std::size_t(i)].map(Jump3D::Skeleton::joint(i));
+                        if(g==Jump3D::PairMeeting::HelmetTap)continue;
+                        for(int j:{Jump3D::Bone::HandL,Jump3D::Bone::HandR})hands=std::min(hands,double((wrist-b.bones[std::size_t(j)].map(Jump3D::Skeleton::joint(j))).length()));
+                    }
+                    if(g==Jump3D::PairMeeting::HelmetTap && u>.3 && u<.4)for(int i:{Jump3D::Bone::HandL,Jump3D::Bone::HandR})hands=std::min(hands,double((a.bones[std::size_t(i)].map(Jump3D::Skeleton::joint(i))-b.head).length()));
+                }
+                const bool touches=g<=Jump3D::PairMeeting::HelmetTap || g==Jump3D::PairMeeting::HandsUp;
+                check(closest>(meeting.together()?.36:.45) && fastest<4.5 && (!touches || hands<(g==Jump3D::PairMeeting::HelmetTap?.36:.3)) && meeting.done()-second.standstill()<4.2,
+                    QString("%1 knockout greeting %2 keeps the skis apart and the hands together: %3 m apart, glides %4 m/s, hands %5 m apart, over %6 s after the stop")
+                    .arg(certificate.id).arg(g).arg(closest,0,'f',2).arg(fastest,0,'f',1).arg(hands,0,'f',2).arg(meeting.done()-second.standstill(),0,'f',1));
+            }
+        }
+        CompetitionRules rules;rules.setKoWaitTogether(true);
+        check(CompetitionRules::getFromJson(CompetitionRules::getJsonObject(rules)).getKoWaitTogether() && !CompetitionRules::getFromJson(QJsonObject()).getKoWaitTogether(),"rules keep whether knockout pairs wait for each other, off by default");
+    }
+    {
         // Television replays: the take-off always in slow motion, the jump in order, each shot keeps the jumper
         // in the picture from above the snow, and the whole replay is short enough to watch after every jump.
         for(const auto &certificate:jump3DVariedHills()) {

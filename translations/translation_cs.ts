@@ -5754,6 +5754,10 @@ průměrného větru</translation>
             <source>Pomiar wiatru</source>
             <translation>Měření větru</translation>
         </message>
+        <message>
+            <source>Pary KO czekają na siebie na dole</source>
+            <translation>Dvojice KO na sebe čekají dole</translation>
+        </message>
     </context>
     <context>
         <name>CompetitionsArchiveListModel</name>
@@ -17793,7 +17797,11 @@ Chyba: </translation>
             <source>Widoczność formy</source>
             <translation>Viditelnost formy</translation>
         </message>
-</context>
+    <message>
+            <source>Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
+            <translation>Platí pro vyřazovací série ve dvojicích a pro 3D pohled. Kdo skáče první, čeká na soupeře dole v dojezdu. Po skoku druhého se pozdraví a na obrazovce se objeví karta dvojice. Výsledky se nemění.</translation>
+        </message>
+    </context>
     <context>
         <name>QuickCalendar</name>
         <message>
@@ -27720,7 +27728,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Lider</source>
             <translation>Vedoucí</translation>
         </message>
-</context>
+    </context>
 <context>
     <name>Jump3DPanel</name>
     <message>
@@ -29141,7 +29149,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Zawodnik czeka na belce na lepszy wiatr.</source>
             <translation>Závodník čeká na lavici na lepší vítr.</translation>
         </message>
-</context>
+    </context>
 <context>
     <name>Jump3DStandings</name>
         <message>
@@ -29168,4 +29176,19 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <translation>%1: kód HEX</translation>
     </message>
 </context>
+<context>
+    <name>Jump3DPair</name>
+    <message>
+            <source>Para KO</source>
+            <translation>Dvojice KO</translation>
+        </message>
+        <message>
+            <source>Para KO: %1 %2 punktów, %3 %4 punktów</source>
+            <translation>Dvojice KO: %1 %2 bodů, %3 %4 bodů</translation>
+        </message>
+        <message>
+            <source>Awans</source>
+            <translation>Postup</translation>
+        </message>
+    </context>
 </TS>

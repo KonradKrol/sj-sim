@@ -182,6 +182,7 @@
 <file>Jump3DChooser.qml</file>
 <file>Jump3DGlass.qml</file>
 <file>Jump3DNext.qml</file>
+<file>Jump3DPair.qml</file>
 <file>Jump3DPanel.qml</file>
 <file>Jump3DReading.qml</file>
 <file>Jump3DReveal.qml</file>

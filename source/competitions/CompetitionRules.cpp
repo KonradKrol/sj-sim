@@ -94,6 +94,7 @@ QJsonObject CompetitionRules::getJsonObject(const CompetitionRules &competitionR
     object.insert("wind-average-calculating-type", competitionRules.getWindAverageCalculatingType());
     object.insert("wind-measurement-type",competitionRules.getWindMeasurementType());
     object.insert("hill-record-breaking", competitionRules.getHillRecordBreaking());
+    object.insert("ko-wait-together", competitionRules.getKoWaitTogether());
 
     QJsonArray roundsArray;
     for(auto & round : competitionRules.getRounds()){
@@ -166,6 +167,7 @@ CompetitionRules CompetitionRules::getFromJson(const QJsonObject &obj)
     rules.setWindAverageCalculatingType(obj.value("wind-average-calculating-type").toInt());
     rules.setWindMeasurementType(obj.value("wind-measurement-type").toInt(FisApproximationWindMeasurement));
     rules.setHillRecordBreaking(obj.value("hill-record-breaking").toBool(true));
+    rules.setKoWaitTogether(obj.value("ko-wait-together").toBool(false));
 
     QJsonArray roundsArray = obj.value("rounds").toArray();
     for(const auto & round : roundsArray)

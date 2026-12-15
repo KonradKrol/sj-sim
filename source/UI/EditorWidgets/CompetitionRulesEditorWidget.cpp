@@ -76,6 +76,7 @@ void CompetitionRulesEditorWidget::resetInputs()
     windMeasurementChoice->setCurrentIndex(windMeasurementChoice->findData(CompetitionRules::ImprovedWindMeasurement));
     ui->comboBox_windCompensationDistanceEffect->setCurrentIndex(1);
     ui->checkBox_hillRecordBreaking->setChecked(true);
+    ui->checkBox_koWaitTogether->setChecked(false);
 }
 
 void CompetitionRulesEditorWidget::fillCompetitionRulesInputs()
@@ -97,6 +98,7 @@ void CompetitionRulesEditorWidget::fillCompetitionRulesInputs()
     windMeasurementChoice->setCurrentIndex(windMeasurementChoice->findData(competitionRules->getWindMeasurementType()));
     ui->comboBox_windCompensationDistanceEffect->setCurrentIndex(competitionRules->getWindCompensationDistanceEffect());
     ui->checkBox_hillRecordBreaking->setChecked(competitionRules->getHillRecordBreaking());
+    ui->checkBox_koWaitTogether->setChecked(competitionRules->getKoWaitTogether());
     fillRoundsInputs(true);
 }
 
@@ -229,6 +231,7 @@ CompetitionRules CompetitionRulesEditorWidget::getCompetitionRulesFromWidgetInpu
     rules.setWindCompensationDistanceEffect(getWindCompensationDistanceEffectFromInput());
     rules.setJumpersInTeamCount(getJumpersCountInTeam());
     rules.setHillRecordBreaking(ui->checkBox_hillRecordBreaking->isChecked());
+    rules.setKoWaitTogether(ui->checkBox_koWaitTogether->isChecked());
     return rules;
 }
 
