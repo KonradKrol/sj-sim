@@ -200,6 +200,9 @@ QVariantMap AthleteStudioController::profile()const {
     if(m_profileView)return *m_profileView;
     const auto entries=currentPack()["profiles"].toArray();if(m_selected<0 || m_selected>=entries.size())return {};
     const auto object=entries[m_selected].toObject();auto p=object.toVariantMap();p["label"]=title(object);
+    AthleteAppearance appearance;
+    AthleteAppearance::fromJson(object["appearance"].toObject(),appearance);
+    p["appearance"]=appearance.toJson().toVariantMap();
     p["flag"]=AppPaths::flagUrl(p["country"].toString());
     const auto photo=m_photoWatcher?m_lastPhoto:photoUrl();m_lastPhoto=photo;
     if(p["photoPath"].toString().isEmpty() && !object["portrait"].toString().isEmpty())p["photoPath"]=object["portrait"].toString();
@@ -247,6 +250,38 @@ void AthleteStudioController::setValue(const QString &key,const QVariant &value)
     entries[m_selected]=checked.toJson();next["profiles"]=entries;
     commit(next,m_selected,{},listField?Refresh::List:Refresh::Profile);
 }
+void AthleteStudioController::setAppearance(const QVariantMap &values)
+{
+    if(m_selected<0)return;
+    auto pack=currentPack();
+    auto entries=pack["profiles"].toArray();
+    if(m_selected>=entries.size())return;
+    auto profile=entries[m_selected].toObject();
+    auto appearance=profile["appearance"].toObject();
+    for(auto it=values.cbegin();it!=values.cend();++it)appearance[it.key()]=QJsonValue::fromVariant(it.value());
+    AthleteAppearance checked;
+    if(!AthleteAppearance::fromJson(appearance,checked)){
+        status(tr("Sprawdź zakres ustawień i zapis koloru #RRGGBB."));
+        return;
+    }
+    if(profile["appearance"]==checked.toJson())return;
+    profile["appearance"]=checked.toJson();
+    entries[m_selected]=profile;
+    pack["profiles"]=entries;
+    commit(pack,m_selected,{},Refresh::Profile);
+}
+
+void AthleteStudioController::copyAppearance(int index,bool includeColours)
+{
+    const auto entries=currentPack()["profiles"].toArray();
+    if(index<0 || index>=entries.size() || index==m_selected)return;
+    AthleteAppearance source;
+    if(!AthleteAppearance::fromJson(entries[index].toObject()["appearance"].toObject(),source))return;
+    auto values=source.toJson().toVariantMap();
+    if(!includeColours)for(const auto *key:{"suit","helmet","skiColour"})values.remove(key);
+    setAppearance(values);
+}
+
 void AthleteStudioController::setPerk(int pair,int side,int level,bool toggle){if(m_selected<0 || pair<0 || pair>=4 || (side!=1 && side!=-1) || level<1 || level>4)return;auto next=currentPack();auto entries=next["profiles"].toArray();auto p=entries[m_selected].toObject();auto values=p["perks"].toArray();while(values.size()<4)values.append(0);const int old=values[pair].toInt();values[pair]=(toggle && old*side>0)?0:side*level;p["perks"]=values;entries[m_selected]=p;next["profiles"]=entries;commit(next,m_selected,{},Refresh::Perks);}
 void AthleteStudioController::undo(){if(m_undo.isEmpty())return;const auto snapshot=m_undo.last();QString error;if(!persist(snapshot["pack"].toObject(),error)){status(error);return;}m_redo.append(QJsonObject{{"pack",currentPack()},{"selection",m_selected}});m_undo.removeLast();m_packs[m_pack]=snapshot["pack"].toObject();m_selected=snapshot["selection"].toInt();m_message=tr("Cofnięto");notifyChanged(Refresh::Packs);}
 void AthleteStudioController::redo(){if(m_redo.isEmpty())return;const auto snapshot=m_redo.last();QString error;if(!persist(snapshot["pack"].toObject(),error)){status(error);return;}m_undo.append(QJsonObject{{"pack",currentPack()},{"selection",m_selected}});m_redo.removeLast();m_packs[m_pack]=snapshot["pack"].toObject();m_selected=snapshot["selection"].toInt();m_message=tr("Ponowiono");notifyChanged(Refresh::Packs);}

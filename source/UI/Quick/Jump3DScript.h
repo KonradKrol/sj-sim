@@ -13,6 +13,34 @@
 // Translates a jump computed by the simulation into instructions for the animation.
 namespace Jump3DScript {
 
+inline Jump3D::FlightStyle flightStyle(const AthleteAppearance &appearance)
+{
+    Jump3D::FlightStyle style;
+    style.parallelSkis=appearance.skis<0?.5+appearance.skis*(.65/6.):.5+appearance.skis/12.;
+    style.skiSpread=.5+appearance.spread/12.;
+    style.forwardLean=.55+appearance.lean*(1.05/12.);
+    style.flightHeight=.5+appearance.flightHeight/12.;
+    style.wobble=.5-appearance.stability*(.48/6.);
+    style.asymmetry=appearance.asymmetry/6.;
+    style.bodyHeight=appearance.height;
+    style.rightFootFirst=appearance.rightFoot;
+    return style;
+}
+
+inline QVariantMap outfit(const AthleteAppearance &appearance)
+{
+    return {{"legs",appearance.suit},{"sleeves",appearance.suit},{"helmet",appearance.helmet},
+            {"skis",appearance.skiColour},{"straps","#292f3a"},{"gloves","#171a20"}};
+}
+
+inline void applyAppearance(Jump3D::JumpScript &script,const Jumper *jumper)
+{
+    const auto profile=jumper?jumper->getSimulationProfile():std::nullopt;
+    const auto appearance=profile?profile->appearance:AthleteAppearance{};
+    script.style=flightStyle(appearance);
+    script.outfit=outfit(appearance);
+}
+
 inline Jump3D::WindFunction wind(const JumpData &jump,std::shared_ptr<const SimulationV2::WeatherField> field,double k)
 {
     if(field)return [field](double distance,double seconds) {
@@ -55,7 +83,7 @@ inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shar
     }
     // Everybody has a favourite foot; the same athlete always uses the same one. On the inrun all
     // keep the classic position, the others can be chosen for a trial jump.
-    if(const auto *jumper=jump.getJumper())script.style.rightFootFirst=qHash(jumper->getIDStr())%5>1;
+    applyAppearance(script,jump.getJumper());
     const auto data=jump.getSimulationV2Data();
     script.startSeconds=std::max(0.,data.value("startSeconds").toDouble());script.secondsPerK=model.flight.secondsPerK;
     script.seed=data.contains("seed")?quint64(qHash(data.value("seed").toString()))+1:quint64(jump.getDistance()*10)*7919+quint64(jump.getGate());

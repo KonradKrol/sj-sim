@@ -129,19 +129,13 @@ Pane {
                     Jump3DSlider { controlName: "jump3DOverall"; Layout.fillWidth: true; caption: qsTr("Umiejętności"); minimum: 1; value: panel.values.overall; onCommitted: panel.trial.set("overall",value) }
                     Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Forma"); minimum: 1; value: panel.values.form; onCommitted: panel.trial.set("form",value) }
                     Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Lądowanie"); maximum: 4; value: panel.values.landing; onCommitted: panel.trial.set("landing",value) }
-                    Jump3DSlider { controlName: "jump3DHeight"; Layout.fillWidth: true; caption: qsTr("Wzrost"); unit: " cm"; minimum: 150; maximum: 205; value: panel.values.height; onCommitted: panel.trial.set("height",value) }
-                    Label { text: qsTr("Pozycja na najeździe"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                    SChoice { id: inrun; objectName: "jump3DInrun"; Layout.fillWidth: true; model: [qsTr("Klasyczna"),qsTr("Zwarta"),qsTr("Dłonie wysoko"),qsTr("Szerokie ramiona"),qsTr("Głęboki przysiad")]; currentIndex: panel.values.inrun; Accessible.name: qsTr("Pozycja na najeździe"); onActivated: function(index){panel.trial.set("inrun",index)} }
-                    Label { objectName: "jump3DInrunNote"; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.muted; font.pointSize: Theme.caption; text: [qsTr("Wyprostowane ręce wzdłuż tułowia."),qsTr("Ręce zgięte, dłonie na plecach."),qsTr("Dłonie uniesione nad plecami."),qsTr("Łokcie daleko od tułowia."),qsTr("Nisko nad nartami, jedna ręka odstawiona.")][inrun.currentIndex] || "" }
-                    Label { text: qsTr("Noga z przodu w telemarku"); color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                    SChoice { objectName: "jump3DFoot"; Layout.fillWidth: true; model: [qsTr("Lewa"),qsTr("Prawa")]; currentIndex: panel.values.leadFoot; Accessible.name: qsTr("Noga z przodu w telemarku"); onActivated: function(index){panel.trial.set("leadFoot",index)} }
                     GroupTitle { text: qsTr("Styl lotu") }
-                    Jump3DSlider { controlName: "jump3DParallel"; Layout.fillWidth: true; caption: qsTr("Ułożenie nart"); lowLabel: qsTr("styl V"); highLabel: qsTr("styl H (równolegle)"); showValue: false; value: panel.values.parallelSkis; onCommitted: panel.trial.set("parallelSkis",value) }
-                    Jump3DSlider { controlName: "jump3DSpread"; Layout.fillWidth: true; caption: qsTr("Rozstaw nart"); lowLabel: qsTr("wąski"); highLabel: qsTr("szeroki"); showValue: false; value: panel.values.skiSpread; onCommitted: panel.trial.set("skiSpread",value) }
-                    Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Chwianie w locie"); lowLabel: qsTr("spokojny lot"); highLabel: qsTr("niespokojny lot"); showValue: false; value: panel.values.wobble; onCommitted: panel.trial.set("wobble",value) }
-                    Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Pochylenie"); lowLabel: qsTr("wyprostowany"); highLabel: qsTr("płasko nad nartami"); showValue: false; value: panel.values.forwardLean; onCommitted: panel.trial.set("forwardLean",value) }
-                    Jump3DSlider { Layout.fillWidth: true; caption: qsTr("Wysokość lotu"); lowLabel: qsTr("nisko"); highLabel: qsTr("wysoko"); showValue: false; value: panel.values.flightHeight; onCommitted: panel.trial.set("flightHeight",value) }
-                    Jump3DSlider { controlName: "jump3DAsymmetry"; Layout.fillWidth: true; caption: qsTr("Asymetria: w którą stronę ucieka"); lowLabel: qsTr("w lewo"); highLabel: qsTr("w prawo"); showValue: false; minimum: -100; maximum: 100; centred: true; value: panel.values.asymmetry; onCommitted: panel.trial.set("asymmetry",value) }
+                    AthleteFlightControls {
+                        Layout.fillWidth: true
+                        compact: true
+                        values: panel.values.appearance || ({})
+                        onEdited: function(key,value) {panel.trial.setAppearance(key,value)}
+                    }
                     GroupTitle { text: qsTr("Wiatr") }
                     SCheck { objectName: "jump3DRandomWind"; text: qsTr("Losuj warunki przed każdym skokiem"); checked: !!panel.values.randomWind; Layout.fillWidth: true; onClicked: panel.trial.set("randomWind",checked) }
                     ColumnLayout {

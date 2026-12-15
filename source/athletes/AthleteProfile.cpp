@@ -5,12 +5,47 @@
 #include <QRegularExpression>
 #include <cmath>
 
+QJsonObject AthleteAppearance::toJson() const
+{
+    return {{"skis",skis},{"spread",spread},{"lean",lean},{"flightHeight",flightHeight},
+            {"stability",stability},{"asymmetry",asymmetry},{"height",height},{"rightFoot",rightFoot},
+            {"suit",suit},{"helmet",helmet},{"skiColour",skiColour}};
+}
+
+bool AthleteAppearance::fromJson(const QJsonObject &json,AthleteAppearance &appearance)
+{
+    AthleteAppearance candidate;
+    const auto readInt=[&](const char *key,int &value,int low,int high){
+        const auto field=json.value(key);
+        if(field.isUndefined())return true;
+        const double number=field.toDouble(high+1);
+        if(number<low || number>high || number!=std::floor(number))return false;
+        value=int(number);
+        return true;
+    };
+    for(const auto &entry:{std::pair<const char *,int &>{"skis",candidate.skis},{"spread",candidate.spread},
+        {"lean",candidate.lean},{"flightHeight",candidate.flightHeight},{"stability",candidate.stability},{"asymmetry",candidate.asymmetry}})
+        if(!readInt(entry.first,entry.second,-6,6))return false;
+    if(!readInt("height",candidate.height,140,215))return false;
+    if(json.contains("rightFoot") && !json.value("rightFoot").isBool())return false;
+    candidate.rightFoot=json.value("rightFoot").toBool();
+    static const QRegularExpression hex(QStringLiteral("^#[0-9a-fA-F]{6}$"));
+    for(const auto &entry:{std::pair<const char *,QString &>{"suit",candidate.suit},{"helmet",candidate.helmet},{"skiColour",candidate.skiColour}}){
+        const auto field=json.value(entry.first);
+        if(field.isUndefined())continue;
+        if(!hex.match(field.toString()).hasMatch())return false;
+        entry.second=field.toString().toLower();
+    }
+    appearance=candidate;
+    return true;
+}
+
 AthleteProfile AthleteProfile::create(){AthleteProfile p;p.id=QUuid::createUuid().toString(QUuid::WithoutBraces);return p;}
 QJsonObject AthleteProfile::toJson() const {
     QJsonArray values;for(int p:perks)values.append(p);
     return {{"perkLevels",4},{"id",id},{"name",name},{"surname",surname},{"country",country},{"portrait",portrait},{"photoPath",photoPath},
         {"overall",overall},{"form",form},{"landing",landing},{"birthYear",birthYear},
-        {"personalBest",personalBest},{"perks",values},{"sourceId",sourceId}};
+        {"personalBest",personalBest},{"perks",values},{"sourceId",sourceId},{"appearance",appearance.toJson()}};
 }
 bool AthleteProfile::fromJson(const QJsonObject &j,AthleteProfile &result,QString &error){
     const auto fail=[&](const QString &message){error=message;return false;};
@@ -35,5 +70,8 @@ bool AthleteProfile::fromJson(const QJsonObject &j,AthleteProfile &result,QStrin
     p.personalBest=j["personalBest"].toDouble(-1);if(!j["personalBest"].isDouble() || !std::isfinite(p.personalBest) || p.personalBest<0 || p.personalBest>1000)return fail(QObject::tr("Rekord musi mieścić się między 0 a 1000 m."));
     const auto perks=j["perks"].toArray();if(perks.size()!=3 && perks.size()!=4)return fail(QObject::tr("Nieprawidłowy zestaw perków."));
     for(int i=0;i<perks.size();++i){const double v=perks[i].toDouble(99);if(!perks[i].isDouble() || v!=std::floor(v) || v< -4 || v>4)return fail(QObject::tr("Nieprawidłowy poziom perka."));p.perks[i]=int(v);}
+    if(j.contains("appearance") && (!j["appearance"].isObject() ||
+        !AthleteAppearance::fromJson(j["appearance"].toObject(),p.appearance)))
+        return fail(QObject::tr("Nieprawidłowy wygląd lub styl skoczka."));
     result=p;error.clear();return true;
 }

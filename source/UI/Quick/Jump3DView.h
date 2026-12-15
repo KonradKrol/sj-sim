@@ -32,6 +32,9 @@ struct Jump3DPlayback {
     std::shared_ptr<const Jump3D::PairMeeting> meeting; QString partnerNumber; // the other athlete of a knockout pair waits at the bottom
     Jump3D::CameraChoice cameras;
     QString scenery="night",number="1";
+    bool stylePortrait=false;
+    Jump3D::FlightStyle portraitStyle;
+    double portraitAzimuth=64,portraitElevation=12,portraitZoom=1;
     Jump3D::Outfit outfit;            // of the jumper
     Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;
@@ -53,6 +56,8 @@ class Jump3DSound;
 // script and reports the moments that the live coverage waits for.
 class Jump3DView : public QQuickItem {
     Q_OBJECT
+    Q_PROPERTY(QStringList savedColours READ savedColours NOTIFY paletteChanged)
+    Q_PROPERTY(QStringList recentColours READ recentColours NOTIFY paletteChanged)
     Q_PROPERTY(bool ready READ ready NOTIFY stateChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY stateChanged)
     Q_PROPERTY(bool finished READ finished NOTIFY stateChanged)
@@ -141,6 +146,13 @@ public:
     // The ceremony on the hill that is shown now. It lasts until the next picture is chosen.
     struct Winner {int place=1;QStringList numbers;QString country;}; // an athlete or a team, from the best one
     void celebrate(const QVector<Winner> &winners);
+    QStringList savedColours() const;
+    QStringList recentColours() const;
+    Q_INVOKABLE void rememberColour(const QString &colour,bool saved);
+    Q_INVOKABLE void removeSavedColour(const QString &colour);
+    Q_INVOKABLE void previewStyle(const QVariantMap &appearance);
+    Q_INVOKABLE void orbitStyle(double across,double up,double wheel=0);
+    Q_INVOKABLE void resetStyleView();
     Q_INVOKABLE void replay();
     Q_INVOKABLE void skipToResult(); // the jumper already stands on the outrun
     Q_INVOKABLE void stepBy(double seconds); // while paused: a frame forwards or back
@@ -246,6 +258,7 @@ public:
     double crossWind() const {return m_frame.wind.cross;}
     double framesPerSecond() const {return m_framesPerSecond;}
 signals:
+    void paletteChanged();
     void stateChanged();
     void pointerRestingChanged();
     void settingsChanged();

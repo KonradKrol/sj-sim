@@ -10,6 +10,8 @@ ColumnLayout {
     property string value: "#000000"
     property string controlName
     property bool open: false
+    property bool commitWhileDragging: true
+    signal previewed(string value)
     signal committed(string value)
     signal toggled()
     spacing: Theme.dp(6)
@@ -37,7 +39,10 @@ ColumnLayout {
     function finish() {dragging=false;sending.stop();committed(picked())}
     onValueChanged: if(!dragging && picked()!==value.toLowerCase())take(value)
     Component.onCompleted: take(value)
-    Timer { id: sending; interval: 60; onTriggered: field.committed(field.picked()) }
+    Timer { id: sending; interval: 60; onTriggered: {
+        if(field.commitWhileDragging)field.committed(field.picked())
+        else field.previewed(field.picked())
+    } }
 
     RowLayout {
         Layout.fillWidth: true; spacing: Theme.dp(8)

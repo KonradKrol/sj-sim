@@ -70,6 +70,17 @@ void SimulationProfileDraft::setValue(const QString &key,const QVariant &value) 
     json[key]=QJsonValue::fromVariant(value);if(key=="photoPath")json["portrait"]="";
     apply(json);
 }
+void SimulationProfileDraft::setAppearance(const QVariantMap &values)
+{
+    if(!loaded || kind!=DataPack::Jumpers)return;
+    auto json=athlete.getSimulationProfile()->toJson();
+    auto appearance=json["appearance"].toObject();
+    for(auto it=values.cbegin();it!=values.cend();++it)appearance[it.key()]=QJsonValue::fromVariant(it.value());
+    if(appearance==json["appearance"].toObject())return;
+    json["appearance"]=appearance;
+    apply(json);
+}
+
 void SimulationProfileDraft::setPerk(int pair,int side,int level,bool toggle) {
     if(!loaded || pair<0 || pair>=(kind==DataPack::Hills?5:4) || (side!=1 && side!=-1) || level<1 || level>4)return;
     auto json=kind==DataPack::Jumpers?athlete.getSimulationProfile()->toJson():hill.getSimulationProfile()->toJson();

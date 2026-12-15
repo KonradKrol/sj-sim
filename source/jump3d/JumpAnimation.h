@@ -1,4 +1,5 @@
 #pragma once
+#include <QVariantMap>
 #include "HillGeometry.h"
 #include "SkierPose.h"
 #include "Struggle.h"
@@ -17,9 +18,9 @@ using WindFunction=std::function<WindSample(double distance,double seconds)>;
 // unless stated otherwise. These become athlete attributes later; today everyone gets the defaults.
 struct FlightStyle {
     double skiSpread=.5;    // how far apart the skis are
-    double parallelSkis=.65;// 0: V with the tails together, 1: H with parallel skis
+    double parallelSkis=.50;// negative: crossed tips, 0: V, 1: H
     double wobble=.5;       // unsteadiness in the air
-    double forwardLean=.5;  // how flat the body lies over the skis: 0 upright, 1 flat; the usual jumper stays nearer to upright
+    double forwardLean=.55;  // how flat the body lies over the skis: 0 upright, 1 flat; the usual jumper stays nearer to upright
     double asymmetry=0;     // -1 .. 1: pushes off and drifts to the left .. to the right
     // The position on the inrun; it changes the look only. Classic: straight arms along the trunk.
     // Compact: hands on the back. HandsHigh: arms raised behind. WideArms: elbows away from the body.
@@ -30,8 +31,10 @@ struct FlightStyle {
     double flightHeight=.5; // 0: as low as the snow allows, 1: high start that sinks with distance
     // Centimetres. The skis grow with the athlete: the rules tie their length to the body height.
     double bodyHeight=usualHeight;
-    static constexpr double usualHeight=176;
+    static constexpr double usualHeight=177;
 };
+
+Pose flightPose(const FlightStyle &style);
 
 enum class Landing {Telemark,TwoFeet,Support,Fall};
 
@@ -50,6 +53,7 @@ struct JumpScript {
     double startSeconds=0,secondsPerK=4;
     quint64 seed=1;
     FlightStyle style;
+    QVariantMap outfit;
 };
 
 enum class Phase {Waiting,Inrun,Flight,Landed,Finished};

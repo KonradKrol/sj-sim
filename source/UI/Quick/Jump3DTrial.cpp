@@ -14,7 +14,7 @@ QString quickPicture(const QPixmap &pixmap);
 
 namespace {
 struct Limit {const char *key;double low,high,normal;};
-constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"height",150,205,176},{"skiSpread",0,100,50},{"parallelSkis",0,100,65},{"asymmetry",-100,100,0},{"leadFoot",0,1,0},{"inrun",0,4,0},{"contest",0,1,0},{"wobble",0,100,50},{"forwardLean",0,100,50},{"flightHeight",0,100,50},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
+constexpr Limit limits[]{{"overall",1,100,80},{"form",1,100,80},{"landing",0,4,3},{"contest",0,1,0},{"gate",1,60,12},{"toBeat",10,340,130},{"toAdvance",10,340,115}};
 constexpr const char *settingsKey="quickUi/jump3d/trial";
 }
 
@@ -27,10 +27,20 @@ Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
     m_values["hill"]=chosen;reset();
     for(auto it=saved.cbegin();it!=saved.cend();++it)if(m_values.contains(it.key()))m_values[it.key()]=it.value();
     for(int i=0;i<Jump3D::Outfit::keys().size();++i){auto &colour=m_values["outfit."+Jump3D::Outfit::keys()[i]];colour=Jump3D::Outfit::checked(colour.toString());if(colour.toString().isEmpty())colour=Jump3D::Outfit::usual()[i];}
-    // Saved before the middle of the scale moved: an own choice keeps its look, the usual position is the new one.
-    if(const double old=m_values["forwardLean"].toDouble()/100;saved.contains("forwardLean") && saved.value("leanScale").toInt()<3 && std::abs(old-.5)>.005) {
-        const double flat=saved.value("leanScale").toInt()==2?old*(.2+.8*old):old; // how far towards flat it was
-        m_values["forwardLean"]=double(qRound(100*(std::sqrt(.36+1.6*flat)-.6)/.8));
+    if(!saved.contains("appearance") && saved.contains("parallelSkis")){
+        AthleteAppearance migrated;
+        const auto level=[&](const char *key,double midpoint,double scale){
+            return qBound(-6,qRound((saved.value(key,midpoint).toDouble()-midpoint)*scale),6);
+        };
+        migrated.skis=level("parallelSkis",65,.12);
+        migrated.spread=level("skiSpread",50,.12);
+        migrated.lean=level("forwardLean",50,.12);
+        migrated.flightHeight=level("flightHeight",50,.12);
+        migrated.stability=-level("wobble",50,.12);
+        migrated.asymmetry=level("asymmetry",0,.06);
+        migrated.rightFoot=saved.value("leadFoot").toInt()==1;
+        migrated.height=qBound(140,saved.value("height",177).toInt(),215);
+        m_values["appearance"]=migrated.toJson().toVariantMap();
     }
     m_values["hill"]=chosen;if(const auto *c=hill()){m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);m_values["gate"]=qBound(1,m_values["gate"].toInt(),c->gates);}
     m_values["athlete"]=qBound(0,m_values["athlete"].toInt(),qMax(0,int(athletes().size())-1));
@@ -57,7 +67,7 @@ void Jump3DTrial::store()
     auto saved=m_values;const auto w=m_weather.values();QVariantMap wind;
     for(const auto *key:{"preset","modified","strength","direction","variability","differences"})wind[key]=w[key];
     saved["wind"]=wind;if(const auto *c=hill())saved["hillId"]=c->id;
-    saved["leanScale"]=3;QSettings().setValue(settingsKey,saved);
+    QSettings().setValue(settingsKey,saved);
 }
 
 void Jump3DTrial::restoreWeather(const QVariantMap &saved)
@@ -93,16 +103,17 @@ QVariantMap Jump3DTrial::outfit() const
 
 void Jump3DTrial::resetOutfit()
 {
-    for(int i=0;i<Jump3D::Outfit::keys().size();++i)m_values["outfit."+Jump3D::Outfit::keys()[i]]=Jump3D::Outfit::usual()[i];
+    for(int i=0;i<Jump3D::Outfit::keys().size();++i)m_values["outfit."+Jump3D::Outfit::keys()[i]]=Jump3DScript::outfit({}).value(Jump3D::Outfit::keys()[i],Jump3D::Outfit::usual()[i]);
     store();emit valuesChanged();
 }
 
 void Jump3DTrial::reset()
 {
-    QVariantMap worn;for(int i=0;i<Jump3D::Outfit::keys().size();++i){const QString key="outfit."+Jump3D::Outfit::keys()[i];worn[key]=m_values.value(key,Jump3D::Outfit::usual()[i]);}
+    QVariantMap worn;for(int i=0;i<Jump3D::Outfit::keys().size();++i){const QString key="outfit."+Jump3D::Outfit::keys()[i];worn[key]=m_values.value(key,Jump3DScript::outfit({}).value(Jump3D::Outfit::keys()[i],Jump3D::Outfit::usual()[i]));}
     const int chosen=m_values.value("hill").toInt();m_values.clear();m_values["hill"]=chosen;m_values["athlete"]=0;
     for(auto it=worn.cbegin();it!=worn.cend();++it)m_values[it.key()]=it.value();
     for(const auto &limit:limits)m_values[limit.key]=limit.normal;
+    m_values["appearance"]=AthleteAppearance{}.toJson().toVariantMap();
     if(const auto *c=hill()){m_values["toBeat"]=qRound((c->k+(c->hs-c->k)*.5)*2)/2.;m_values["toAdvance"]=qRound(c->k*.94*2)/2.;m_values["gate"]=qMax(1,c->gates/2-3);m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);}
     m_values["randomWind"]=true;m_values["autoGate"]=true;m_values["beatShown"]=true;m_values["advanceShown"]=true;
     m_gateTimer.start();emit valuesChanged();
@@ -111,8 +122,26 @@ void Jump3DTrial::reset()
 void Jump3DTrial::chooseAthlete(int index)
 {
     const auto jumpers=GlobalDatabase::get()->getGlobalJumpers();
-    if(index<1 || index>jumpers.size())return;
-    if(const auto profile=jumpers[index-1].getSimulationProfile()) {m_values["overall"]=profile->overall;m_values["form"]=profile->form;m_values["landing"]=profile->landing;}
+    if(index<1 || index>jumpers.size()){
+        m_values["appearance"]=AthleteAppearance{}.toJson().toVariantMap();
+        return;
+    }
+    if(const auto profile=jumpers[index-1].getSimulationProfile()) {m_values["overall"]=profile->overall;m_values["form"]=profile->form;m_values["landing"]=profile->landing;
+        m_values["appearance"]=profile->appearance.toJson().toVariantMap();
+        const auto colours=Jump3DScript::outfit(profile->appearance);
+        for(auto it=colours.cbegin();it!=colours.cend();++it)m_values["outfit."+it.key()]=it.value();
+    }
+}
+
+void Jump3DTrial::setAppearance(const QString &key,const QVariant &value)
+{
+    auto values=m_values["appearance"].toMap();
+    if(values.value(key)==value)return;
+    values[key]=value;
+    AthleteAppearance checked;
+    if(!AthleteAppearance::fromJson(QJsonObject::fromVariantMap(values),checked))return;
+    m_values["appearance"]=checked.toJson().toVariantMap();
+    store();emit valuesChanged();
 }
 
 void Jump3DTrial::set(const QString &key,const QVariant &value)
@@ -126,7 +155,7 @@ void Jump3DTrial::set(const QString &key,const QVariant &value)
     for(const auto &limit:limits)if(key==limit.key)m_values[key]=qBound(limit.low,value.toDouble(),limit.high);
     if(key=="gate")m_values[key]=qBound(1,value.toInt(),m_values["gates"].toInt());
     if(key=="athlete")chooseAthlete(value.toInt());
-    if(key=="hill"){const auto old=m_values;reset();for(const auto &limit:limits)if(QString(limit.key)!="gate" && !QString(limit.key).startsWith("to"))m_values[limit.key]=old[limit.key];for(const auto *kept:{"athlete","randomWind","autoGate"})m_values[kept]=old[kept];changeHill();}
+    if(key=="hill"){const auto old=m_values;reset();for(const auto &limit:limits)if(QString(limit.key)!="gate" && !QString(limit.key).startsWith("to"))m_values[limit.key]=old[limit.key];for(const auto *kept:{"athlete","randomWind","autoGate","appearance"})m_values[kept]=old[kept];changeHill();}
     if(key=="randomWind" && value.toBool())m_weather.suggest();
     store();m_gateTimer.start();emit valuesChanged();
 }
@@ -198,10 +227,12 @@ bool Jump3DTrial::jump(Jump3DView *view)
     m_flag=quickPicture(CountryFlagsManager::getFlagPixmap(athlete.getCountryCode().toLower()));
 
     auto script=Jump3DScript::from(m_jump,certificate->k,certificate->hs,field,Playground::engineParameters(balance));
-    script.practice=practice;script.style.asymmetry=m_values["asymmetry"].toDouble()/100;script.style.rightFootFirst=m_values["leadFoot"].toInt()==1;script.style.inrun=m_values["inrun"].toInt();
-    script.style.skiSpread=m_values["skiSpread"].toDouble()/100;script.style.parallelSkis=m_values["parallelSkis"].toDouble()/100;script.style.wobble=m_values["wobble"].toDouble()/100;
-    script.style.bodyHeight=m_values["height"].toDouble();
-    script.style.forwardLean=m_values["forwardLean"].toDouble()/100;script.style.flightHeight=m_values["flightHeight"].toDouble()/100;
+    script.practice=practice;
+    AthleteAppearance appearance;
+    AthleteAppearance::fromJson(QJsonObject::fromVariantMap(m_values["appearance"].toMap()),appearance);
+    script.style=Jump3DScript::flightStyle(appearance);
+    // The trial has its own live palette, including edits during replays.
+    script.outfit.clear();
     // The forecast shown before the jump, computed as in the competition screen.
     QVariantList sections;constexpr int parts=6;const double width=certificate->k*1.2/parts;
     for(int i=0;i<parts;++i) {

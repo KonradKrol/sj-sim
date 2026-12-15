@@ -1,4 +1,5 @@
 #include "Jump3DView.h"
+#include "Jump3DScript.h"
 #include "Jump3DSound.h"
 #include "../../jump3d/Ceremony.h"
 #include <QCursor>
@@ -71,6 +72,7 @@ private:
     }
     void loop(Jump3D::Renderer &renderer)
     {
+        Jump3D::Outfit recordedOutfit;
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
         int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
@@ -84,6 +86,7 @@ private:
             if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision) {
                 animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();shot=-1;
+                if(animation && !animation->script().outfit.isEmpty())recordedOutfit=Jump3D::Outfit::from(animation->script().outfit);
                 renderer.setCelebration(p.celebration.get());
             }
             // As fast as the screen, slower while another program is being used.
@@ -97,7 +100,7 @@ private:
             steady+=interval*std::max(1.,std::round((exact-steady)/interval));
             if(std::abs(steady-exact)>2.5*interval || p.away)steady=exact;
             const double seconds=std::clamp((steady-before)/1000.,0.,.1);
-            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.outfit=p.outfit;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
+            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.outfit=animation && !animation->script().outfit.isEmpty()?recordedOutfit:p.outfit;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
             const double time=p.second(steady);
             // A replay in slow motion slows down everything in the picture, the operator too.
             const double wall=p.position(steady),rate=p.plan && p.running && !p.paused?double(p.plan->rate(wall)):1,played=seconds*rate;
@@ -122,6 +125,26 @@ private:
             const int shotNow=p.plan && animation && p.running && !p.waiting?p.plan->shotAt(wall):-1;
             if(shotNow>=0){scene.view=director.replay(p.plan->shot(shotNow),shotNow!=shot && p.plan->shot(shotNow).cut,*animation,scene.frame,scene.skier,aspect,p.paused?0:played,p.reducedMotion);shot=shotNow;}
             else{shot=-1;scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl);}
+            if(p.stylePortrait) {
+                const auto &style=p.portraitStyle;
+                auto pose=Jump3D::flightPose(style);
+                const double at=p.reducedMotion?0:steady/1000.;
+                pose.bodyRoll=float(4*style.asymmetry+(1+3*style.wobble)*std::sin(at*1.35));
+                pose.heading=float(8*style.asymmetry+(1+style.wobble)*std::sin(at*.9));
+                pose.skiPitch=float(4*(style.flightHeight-.5)+std::sin(at*1.8)*style.wobble);
+                pose.armLeft=float((1+4*style.wobble)*std::sin(at*1.9));
+                pose.armRight=float((1+4*style.wobble)*std::sin(at*1.7+.7));
+                const QVector3D feet(32.f,23.f+float(2*(style.flightHeight-.5)),0);
+                scene.frame.position=feet;scene.frame.phase=Jump3D::Phase::Flight;
+                scene.skier=Jump3D::solvePose(pose,feet);
+                Jump3D::resize(scene.skier,feet,float(style.bodyHeight/Jump3D::FlightStyle::usualHeight));
+                const double azimuth=p.portraitAzimuth*.01745329252,elevation=p.portraitElevation*.01745329252;
+                const double distance=std::max(4.4,5.25/aspect)/p.portraitZoom;
+                scene.view.target=feet+QVector3D(.30f,.33f,0);
+                scene.view.eye=scene.view.target+QVector3D(float(distance*std::cos(elevation)*std::cos(azimuth)),
+                    float(distance*std::sin(elevation)),float(distance*std::cos(elevation)*std::sin(azimuth)));
+                scene.view.fieldOfView=39;
+            }
             if(meeting && !scene.view.firstPerson && time>p.meeting->arrives()-1.5) {
                 // The operator turns a little so that both athletes of the pair are seen.
                 const double f=std::clamp((time-(p.meeting->arrives()-1.5))/1.5,0.,1.);const QVector3D both=(scene.partner.skier.pelvis+scene.skier.pelvis)*.5f;
@@ -270,6 +293,74 @@ void Jump3DView::followScreen()
 }
 
 double Jump3DView::now() const {return m_playback.second(clockMilliseconds());}
+
+QStringList Jump3DView::savedColours() const
+{
+    return QSettings().value("quickUi/athlete/savedColours").toStringList();
+}
+
+QStringList Jump3DView::recentColours() const
+{
+    return QSettings().value("quickUi/athlete/recentColours").toStringList();
+}
+
+void Jump3DView::rememberColour(const QString &raw,bool saved)
+{
+    const auto colour=Jump3D::Outfit::checked(raw);
+    if(colour.isEmpty())return;
+    auto values=saved?savedColours():recentColours();
+    values.removeAll(colour);
+    values.prepend(colour);
+    while(values.size()>10)values.removeLast();
+    QSettings().setValue(saved?"quickUi/athlete/savedColours":"quickUi/athlete/recentColours",values);
+    emit paletteChanged();
+}
+
+void Jump3DView::removeSavedColour(const QString &colour)
+{
+    auto values=savedColours();
+    if(values.removeAll(colour)){
+        QSettings().setValue("quickUi/athlete/savedColours",values);
+        emit paletteChanged();
+    }
+}
+
+void Jump3DView::previewStyle(const QVariantMap &values)
+{
+    AthleteAppearance appearance;
+    if(!AthleteAppearance::fromJson(QJsonObject::fromVariantMap(values),appearance))return;
+    if(!m_playback.stylePortrait){
+        const auto *background=certificates().find("Zakopane",125,140);
+        if(!background){m_error="OpenGL";emit stateChanged();return;}
+        m_playback.stylePortrait=true;
+        m_playback.hill=std::make_shared<Jump3D::HillGeometry>(*background);
+        m_playback.scenery="day";
+        m_playback.crowd=0;
+        m_playback.quality=Smooth;
+        m_playback.motionBlur=false;
+        m_playback.environment.fog=.45f;
+        m_soundTimer.stop();
+    }
+    m_playback.portraitStyle=Jump3DScript::flightStyle(appearance);
+    m_playback.outfit=Jump3D::Outfit::from(Jump3DScript::outfit(appearance));
+    publish();
+}
+
+void Jump3DView::orbitStyle(double across,double up,double wheel)
+{
+    m_playback.portraitAzimuth=std::remainder(m_playback.portraitAzimuth+across,360.);
+    m_playback.portraitElevation=qBound(-25.,m_playback.portraitElevation+up,75.);
+    m_playback.portraitZoom=qBound(.65,m_playback.portraitZoom*std::pow(1.12,wheel),1.6);
+    publish();
+}
+
+void Jump3DView::resetStyleView()
+{
+    m_playback.portraitAzimuth=64;
+    m_playback.portraitElevation=12;
+    m_playback.portraitZoom=1;
+    publish();
+}
 
 void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
 {

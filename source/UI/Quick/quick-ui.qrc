@@ -12,6 +12,8 @@
 <file>AthleteCopy.qml</file>
 <file>AthleteDesign.qml</file>
 <file>AthleteEditor.qml</file>
+<file>AthleteFlightControls.qml</file>
+<file>AthleteAppearanceEditor.qml</file>
 <file>AthleteEquipped.qml</file>
 <file>AthleteIdentity.qml</file>
 <file>AthleteInsignia.qml</file>

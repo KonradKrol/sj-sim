@@ -191,8 +191,8 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
         const double lift=std::exp(.85*q),drag=std::exp(-.5*q);
         const double push=2.5+.5*high;
         // An uneven push sends the jumper to one side; in the air they hold the line beside the axis.
-        const double side=std::clamp(m_script.style.asymmetry,-1.,1.),line=2.3*side;
-        double x=0,y=0,z=0,vz=.75*side;
+        const double side=std::clamp(m_script.style.asymmetry,-1.,1.),line=4.2*side;
+        double x=0,y=0,z=0,vz=1.2*side;
         double vx=m_takeoffSpeed*std::cos(alpha)+push*std::sin(alpha),vy=-m_takeoffSpeed*std::sin(alpha)+push*std::cos(alpha);
         double px=x,py=y;
         for(int i=0;i<240*14;++i) {
@@ -931,6 +931,30 @@ void JumpAnimation::buildBalance()
     }
 }
 
+Pose flightPose(const FlightStyle &style)
+{
+    const float spread=float(style.skiSpread-.5)*2;
+    const float flat=float(style.forwardLean*(.6+.4*style.forwardLean)-.5)*2;
+    const float forward=std::max(0.f,flat),upright=std::max(0.f,-flat);
+    const float parallel=float(std::clamp(style.parallelSkis,0.,1.)),opening=1-parallel;
+    Pose pose;
+    pose.lean=11-16*forward+14*upright;
+    pose.extension=.99f;
+    pose.torso=-2-25*forward+17*upright;
+    pose.curve=4-2*forward;
+    pose.head=-40-10*forward+4*upright;
+    pose.armSwing=-9-7*forward+3*upright;
+    pose.armOut=17-5*forward;
+    pose.elbow=6;
+    pose.vHalf=4.5f+11.f*opening+spread*(1.2f+2.6f*opening);
+    pose.skiEdge=3+5*opening;
+    pose.heel=33;
+    if(style.parallelSkis<0)pose.vHalf+=float(style.parallelSkis/.15)*34;
+    pose.spacing=std::max(.06f,.035f+.235f*parallel+spread*(.012f+.05f*parallel)
+        +.68f*std::sin(pose.vHalf*.0174533f));
+    return pose;
+}
+
 Pose JumpAnimation::aim(double time,const Sample &s) const
 {
     const auto &style=m_script.style;
@@ -968,12 +992,9 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
     // Lean: upright riders keep the hips and the head high over the skis, an average jumper lies
     // flat with the chest just above them, the extreme ones hang so far in front that the head
     // sinks between the skis, below their level.
-    const float forward=std::max(0.f,flat),upright=std::max(0.f,-flat);
-    Pose flying=make(.245f,11-16*forward+14*upright,.990f,-2-25*forward+17*upright,4-2*forward,-40-10*forward+4*upright,-9-7*forward+3*upright,17-5*forward,6);
-    // V: tails almost together and tips far apart. H: skis nearly parallel, as wide as the hips
-    // allow and lying flatter on the air. Most jumpers of today are closer to the H.
+    const float forward=std::max(0.f,flat);
+    Pose flying=flightPose(style);
     const float parallel=float(std::clamp(style.parallelSkis,0.,1.)),opening=1-parallel;
-    flying.vHalf=4.5f+11.f*opening+spread*(1.2f+2.6f*opening);flying.skiEdge=3+5*opening;flying.heel=33;
     Pose raising=make(.15f,60,.955f,60,3,-8,18,62,8);raising.vHalf=4;raising.heel=10;
     // On the way to the snow everybody opens the arms differently, and not always alike.
     const Touch &own_=m_touch;
@@ -1139,11 +1160,11 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         // The jumper steers with the hands and the shoulders: each hand on its own, always a little.
         flying.armLeft+=8.f*drift(82,1.15);flying.armRight+=8.f*drift(84,1.05);flying.armSplit+=4.5f*drift(86,.9);flying.elbow+=7.f*std::max(0.f,drift(88,.8));
         flying.wristLeft+=16.f*drift(90,1.3);flying.wristRight+=16.f*drift(92,1.2);flying.twist+=2.6f*drift(94,.7);flying.look+=3.5f*drift(96,.5);
-        flying.vHalf=std::max(2.2f,flying.vHalf);
+        if(style.parallelSkis>=0)flying.vHalf=std::max(2.2f,flying.vHalf);
     }
     // The feet follow from the gap between the tails, which must never cross.
     constexpr float tail=Skeleton::skiLength-Skeleton::skiTip;
-    flying.spacing=.035f+.235f*parallel+spread*(.012f+.05f*parallel)+tail*std::sin(flying.vHalf*.0174533f);
+    flying.spacing=std::max(.06f,.035f+.235f*parallel+spread*(.012f+.05f*parallel)+tail*std::sin(flying.vHalf*.0174533f));
     flying.armOut+=4.f*std::max(0.f,loft)-3.f*std::max(0.f,-loft);flying.armSwing+=3.f*loft;
     const double flight=m_landing-m_takeoff,ready=std::min(m_touch.ready+.30*m_flaws.drop,flight*.30);
     const double disorder=m_disorder;

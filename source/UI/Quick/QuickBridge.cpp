@@ -1740,6 +1740,7 @@ bool QuickBridge::awaitJump3D()
     const auto *certificate=hill?Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()):nullptr;
     if(!next.athlete || !certificate)return false;
     Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
+    Jump3DScript::applyAppearance(script,next.athlete);
     const auto field=window->raceWeather();const double seconds=window->raceSeconds();
     if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
     const auto forecast=window->getManager()->property("predictedMeasuredWind");

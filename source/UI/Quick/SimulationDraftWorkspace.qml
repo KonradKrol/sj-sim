@@ -8,6 +8,7 @@ ColumnLayout {
     property var node
     readonly property var backend: node.values.backend
     readonly property bool hill: !!node.values.hill
+    property bool appearanceOpen: false
     spacing: Theme.dp(6)
     RowLayout {
         Layout.fillWidth: true
@@ -32,6 +33,13 @@ ColumnLayout {
         title: workspace.hill ? qsTr("Nie wybrano skoczni") : qsTr("Nie wybrano zawodnika")
         description: qsTr("Wybierz paczkę i jej pozycję w sekcji Konfiguracja.")
     }
+    SectionTabs {
+        visible: !workspace.hill && workspace.backend.valid
+        Layout.fillWidth: true
+        options: [qsTr("Profil"),qsTr("Styl i wygląd")]
+        currentIndex: workspace.appearanceOpen ? 1 : 0
+        onSelected: function(index) {workspace.appearanceOpen=index===1}
+    }
     Loader {
         active: workspace.backend.valid; visible: active
         Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; Layout.minimumHeight: 0
@@ -43,7 +51,13 @@ ColumnLayout {
         ScrollView {
             id: athleteScroll
             contentWidth: availableWidth; clip: true
-            AthletePatches { width: athleteScroll.availableWidth; backend: workspace.backend }
+            Loader {
+                width: athleteScroll.availableWidth
+                sourceComponent: workspace.appearanceOpen ? athleteAppearance : athleteProfile
+                onLoaded: athleteScroll.contentItem.contentY=0
+            }
+            Component { id: athleteAppearance; AthleteAppearanceEditor { backend: workspace.backend } }
+            Component { id: athleteProfile; AthletePatches { backend: workspace.backend } }
         }
     }
 }

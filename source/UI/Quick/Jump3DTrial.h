@@ -36,6 +36,7 @@ public:
     Q_INVOKABLE void set(const QString &key,const QVariant &value);
     Q_INVOKABLE void reset(); // everything apart from the colours of the jumper
     Q_INVOKABLE void resetOutfit();
+    Q_INVOKABLE void setAppearance(const QString &key,const QVariant &value);
     Q_INVOKABLE void showHill(Jump3DView *view);
     Q_INVOKABLE bool jump(Jump3DView *view);
     Q_INVOKABLE void clear();

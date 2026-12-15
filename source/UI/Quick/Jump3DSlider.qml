@@ -18,6 +18,8 @@ ColumnLayout {
     property bool centred: false // the bar grows from zero in the middle
     property bool absolute: false // the direction is given by the labels
     property string controlName
+    property bool commitOnRelease: false
+    signal previewed(real value)
     signal committed(real value)
     spacing: 0
     RowLayout {
@@ -31,7 +33,12 @@ ColumnLayout {
         Layout.fillWidth: true; implicitHeight: Theme.dp(26)
         from: field.minimum; to: field.maximum; stepSize: field.step; value: field.value
         Accessible.name: field.caption
-        onMoved: field.committed(value)
+        snapMode: Slider.SnapAlways
+        onMoved: {
+            if (field.commitOnRelease && pressed) field.previewed(value)
+            else field.committed(value)
+        }
+        onPressedChanged: if (!pressed && field.commitOnRelease && value!==field.value) field.committed(value)
         background: Rectangle {
             x: slider.leftPadding; y: slider.topPadding+slider.availableHeight/2-height/2
             width: slider.availableWidth; height: Theme.dp(4); radius: height/2; color: Theme.divider
