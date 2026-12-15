@@ -241,10 +241,37 @@ void HillScene::buildTower()
         structures.quad(centre+V(-width*.5f+.1f,-.35f,-2.36f),centre+V(width*.5f-.1f,-.35f,-2.36f),centre+V(width*.5f-.1f,1.3f,-2.36f),centre+V(-width*.5f+.1f,1.3f,-2.36f),warm);
         structures.box(centre+V(0,1.30f,-.4f),{.75f,0,0},{0,.03f,0},{0,0,.10f},{1,.82f,.55f,1,.5f,0,.75f});
         for(float s:{-1.f,1.f})structures.box(centre+V(s*width*.5f,.45f,2.5f),{.045f,0,0},{0,.95f,0},{0,0,.05f},frame);
-        // The judge: a seated silhouette against the light.
-        const Surface coat{.10f+.05f*(i%2),.12f,.18f+.08f*(i%3),1,.8f};
-        structures.tube(centre+V(.1f,-.6f,1.5f),centre+V(.1f,-.02f,1.55f),.23f,.17f,10,coat,true);
-        structures.tube(centre+V(.1f,.03f,1.56f),centre+V(.1f,.27f,1.58f),.095f,.085f,10,{.60f,.45f,.36f,1,.7f},true);
+        // The judge sits at a desk behind the parapet, turned to the hill: on a chair, the forearms
+        // on the desk beside the sheet of marks, each one in an own jacket, some in a cap.
+        {
+            static const Surface jackets[]{{.05f,.08f,.16f,1,.75f},{.30f,.05f,.05f,1,.7f},{.05f,.10f,.07f,1,.75f},{.03f,.03f,.04f,1,.6f},{.18f,.20f,.24f,1,.75f}};
+            static const Surface hairs[]{{.05f,.035f,.025f,1,.8f},{.30f,.29f,.28f,1,.8f},{.13f,.08f,.04f,1,.8f},{.02f,.02f,.02f,1,.8f},{.35f,.25f,.13f,1,.8f}};
+            const Surface &jacket=jackets[i],&hair=hairs[(i*3+1)%5],trousers{.04f,.045f,.06f,1,.8f},skin{.62f,.45f,.36f,1,.65f},chair{.06f,.065f,.07f,1,.6f};
+            const float lean=.03f*float((i*7)%3)-.03f,turn=.06f*float(i-2); // some sit forward, the outer ones turn to the middle of the hill
+            const auto at=[&](float ax,float ay,float az){return centre+V(.08f+ax+turn*az,ay,az);};
+            structures.box(at(0,-.84f,1.25f),{.22f,0,0},{0,.03f,0},{0,0,.21f},chair);structures.box(at(0,-.52f,1.02f),{.21f,0,0},{0,.28f,0},{0,0,.03f},chair);
+            for(float s:{-1.f,1.f}) {
+                structures.tube(at(s*.10f,-.78f,1.30f),at(s*.11f,-.79f,1.72f),.08f,.065f,8,trousers,true);                    // thigh
+                structures.tube(at(s*.11f,-.79f,1.72f),at(s*.12f,-1.28f,1.80f),.058f,.046f,8,trousers,true);                 // shin
+                structures.tube(at(s*.205f,-.23f,1.43f+lean),at(s*.25f,-.50f,1.72f),.064f,.052f,8,jacket,true);             // upper arm
+                structures.tube(at(s*.25f,-.50f,1.72f),at(s*.14f,-.41f,2.06f),.050f,.042f,8,jacket,true);                   // forearm on the desk
+                structures.tube(at(s*.14f,-.41f,2.06f),at(s*.12f,-.40f,2.15f),.036f,.03f,6,skin,true);                      // hand
+            }
+            structures.tube(at(0,-.80f,1.32f),at(0,-.24f,1.42f+lean),.17f,.19f,10,jacket,true);                             // trunk
+            structures.tube(at(-.21f,-.22f,1.43f+lean),at(.21f,-.22f,1.43f+lean),.075f,.075f,8,jacket,true);                 // shoulders
+            structures.tube(at(0,-.21f,1.44f+lean),at(0,-.11f,1.46f+lean),.052f,.048f,8,skin,true);                          // neck
+            // A round head from rings: chin, cheeks, temples, crown; hair or a cap over the back and the top.
+            const auto round=[&](float bottom,float top,float z,float r,float back,const Surface &surface,bool open) {
+                const float rings[][2]{{0,.55f},{.18f,.86f},{.42f,1},{.66f,.95f},{.86f,.72f},{1,.30f}};
+                for(int k=open?2:0;k<5;++k)structures.tube(at(0,bottom+(top-bottom)*rings[k][0],z-back*rings[k][0]),at(0,bottom+(top-bottom)*rings[k+1][0],z-back*rings[k+1][0]),r*rings[k][1],r*rings[k+1][1],12,surface,k==4);
+            };
+            round(-.115f,.115f,1.49f+lean,.092f,0,skin,false);                                                                    // head
+            if(i%3==1)round(-.01f,.16f,1.47f+lean,.104f,0,jacket,true);                                                            // a knitted cap
+            else round(-.045f,.13f,1.455f+lean,.099f,.02f,hair,true);
+            structures.box(at(0,-.445f,2.18f),{width*.5f-.12f,0,0},{0,.02f,0},{0,0,.20f},{.22f,.20f,.17f,1,.6f});            // desk
+            structures.box(at(-.05f,-.42f,2.16f),{.10f,0,0},{0,.004f,0},{0,0,.075f},{.85f,.86f,.84f,1,.8f});                // sheet of marks
+            structures.box(at(.27f,-.41f,2.14f),{.07f,0,0},{0,.012f,0},{0,0,.05f},{.04f,.045f,.05f,1,.3f});                  // the box for the marks
+        }
     }
     structures.quad({x-5.5f,floor-2.6f,front-1.86f},{x+5.0f,floor-2.6f,front-1.86f},{x+5.0f,floor-1.29f,front-1.86f},{x-5.5f,floor-1.29f,front-1.86f},textured(.5f,.10f),{0,0},{.75f,.125f});
     // Stairs behind.
