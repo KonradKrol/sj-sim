@@ -55,7 +55,7 @@ private:
     // Loudness of every layer, followed smoothly: wanted and now.
     enum Layer {Hiss,Roar,Rattle,Snow,Rumble,Skid,Body,Wind,Gust,Cloth,Air,Layers};
     float m_aim[Layers]{},m_gain[Layers]{};
-    Filter m_hiss,m_roar,m_snow,m_rumble,m_skid,m_skidLow,m_body,m_wind[2],m_gust[2],m_cloth,m_air[2],m_crunch,m_slap,m_whoosh,m_far[2],m_back[2];
+    Filter m_hiss,m_roar,m_snow,m_rumble,m_skid,m_skidLow,m_body,m_wind[2],m_gust[2],m_cloth,m_air[2],m_crunch,m_slap,m_blow,m_press,m_whoosh,m_far[2],m_back[2];
     Ring m_track[3],m_ski[2][4];
     Drift m_bumps,m_sway[2],m_grain,m_grit,m_flap;
     float m_trackTone=1,m_untilTick=0,m_tickPace=1,m_flapPhase=0,m_turbulence=0,m_left=.7f,m_right=.7f,m_leftAim=.7f,m_rightAim=.7f,m_grainPace=.002f,m_gritPace=.001f;

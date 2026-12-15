@@ -38,9 +38,10 @@ void JumperSound::play(const std::shared_ptr<const JumpScore> &score,double seco
 
 void JumperSound::strike(int ski,float strength)
 {
-    // Two and a half metres of a hollow ski hit the hard snow. No two of them sound alike.
-    const float high=1+.10f*noise(),size=1+.12f*noise();static const float tones[4]{265,690,1480,2900},lasting[4]{.050f,.030f,.016f,.007f};
-    for(int i=0;i<4;++i)m_ski[ski][i].tune(tones[i]*high*(1+.03f*noise()),lasting[i]*size);
+    // Two and a half metres of wood and foam slap the snow, which swallows every tone at once: a dry
+    // knock without a pitch. No two of them sound alike.
+    const float high=1+.16f*noise(),size=1+.25f*noise();static const float tones[4]{210,560,1290,2500},lasting[4]{.0085f,.0046f,.0024f,.0013f};
+    for(int i=0;i<4;++i)m_ski[ski][i].tune(tones[i]*high*(1+.22f*noise()),lasting[i]*size);
     m_hit[ski]={0,strength,high};
 }
 
@@ -116,7 +117,7 @@ void JumperSound::mix(float *stereo,int frames)
 {
     const float smooth=1-std::exp(-1.f/(.010f*rate)),slow=1-std::exp(-1.f/(.030f*rate));
     const JumpScore *s=m_score.get();const bool plastic=s && s->plastic;
-    m_crunch.tune(plastic?3600:2300,.5f);m_slap.tune(plastic?620:470,.8f);m_back[0].tune(1700,.6f);m_back[1].tune(1250,.6f);
+    m_crunch.tune(plastic?3300:2000,.42f);m_slap.tune(plastic?560:400,.45f);m_blow.tune(96,.60f);m_press.tune(82,.60f);m_back[0].tune(1700,.6f);m_back[1].tune(1250,.6f);
     for(int i=0;i<frames;++i) {
         for(int l=0;l<Layers;++l)m_gain[l]+=(m_aim[l]-m_gain[l])*(l==Wind || l==Gust || l==Air?slow:smooth);
         m_left+=(m_leftAim-m_left)*slow;m_right+=(m_rightAim-m_right)*slow;
@@ -140,19 +141,19 @@ void JumperSound::mix(float *stereo,int frames)
             x+=m_cloth.band(white)*m_gain[Cloth]*(.30f+1.9f*std::exp(-5.5f*m_flapPhase)*(.8f+.6f*uneven));
         }
         const auto advance=[](Blow &b){b.age+=1./rate;};
-        if(m_start.age<.5){const float e=fall(m_start.age,.030);x+=(m_crunch.band(white)*.25f*e+.16f*std::sin(tau*(130*float(m_start.age)))*fall(m_start.age,.045));advance(m_start);}
+        if(m_start.age<.5){const float e=fall(m_start.age,.030);x+=m_crunch.band(white)*.25f*e+m_slap.band(noise())*.30f*fall(m_start.age,.028);advance(m_start);}
         if(m_push.age<1.2) { // the tails leave the track, the body rushes into the air
             const float t=float(m_push.age);m_whoosh.tune((520+1500*std::min(1.f,t/.22f))*m_push.tone,.8f);
-            x+=.50f*std::sin(tau*(62*t+1.9f*(1-std::exp(-t/.030f))))*fall(t,.060)+white*.34f*fall(t,.010)+m_whoosh.band(noise())*.46f*ease(0,.05f,t)*fall(t,.17);advance(m_push);
+            x+=m_press.low(noise())*7.f*ease(0,.006f,t)*fall(t,.050)+white*.30f*fall(t,.010)+m_whoosh.band(noise())*.46f*ease(0,.05f,t)*fall(t,.17);advance(m_push);
         }
         for(int ski=0;ski<2;++ski)if(m_hit[ski].age<1.6) {
-            auto &h=m_hit[ski];const double t=h.age;const float blow=t<.0030?noise()*(1-float(t/.0030)*.4f):noise()*.10f*fall(t,.022); // the ski rings as long as it is being pressed flat
-            auto &r=m_ski[ski];const float ring=r[0].run(blow)*.060f+r[1].run(blow)*.075f+r[2].run(blow)*.085f+r[3].run(blow)*.085f;
-            const float crack=white*fall(t,.0065)*.85f+m_slap.band(noise())*1.9f*fall(t,.034)+m_crunch.band(noise())*(.95f*fall(t,.055)+.30f*fall(t,.28)); // thrown snow rains down
+            auto &h=m_hit[ski];const double t=h.age;const float blow=noise()*fall(t,.0042);
+            auto &r=m_ski[ski];const float ring=r[0].run(blow)*.050f+r[1].run(blow)*.060f+r[2].run(blow)*.075f+r[3].run(blow)*.075f;
+            const float rough=.55f+.9f*std::abs(noise()),crack=white*fall(t,.0045)*.40f+m_slap.band(noise())*4.6f*ease(0,.0016f,float(t))*fall(t,.032)+m_crunch.band(noise())*(.52f*rough*fall(t,.046)+.24f*fall(t,.26)); // thrown snow rains down
             x+=h.strength*((plastic?.6f:1.f)*ring*1.5f+crack*(plastic?1.1f:.80f));advance(h);
         }
         if(m_thump.age<1) {
-            const float t=float(m_thump.age);x+=1.05f*m_thump.strength*std::sin(tau*m_thump.tone*(54*t+2.3f*(1-std::exp(-t/.034f))))*fall(t,.105);advance(m_thump);
+            const float t=float(m_thump.age);x+=m_thump.strength*m_blow.low(noise())*15.f*ease(0,.005f,t)*fall(t,.052);advance(m_thump); // the snow gives way: a dull push of air, no drum
         }
         x*=m_alive;
         // The stands and the forest answer.

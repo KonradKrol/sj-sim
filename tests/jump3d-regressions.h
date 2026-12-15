@@ -539,6 +539,14 @@ static void jump3DCrowdRegressions() {
             const double beam=level(sound,.5,a.departure()-.1),slow=level(sound,a.departure()+.5,a.departure()+1.3),fast=level(sound,a.takeoff()-.8,a.takeoff()-.1),flight=level(sound,a.takeoff()+1,a.landing()-.3),before=level(sound,a.landing()-.15,a.landing()-.05),hit=level(sound,a.landing(),a.landing()+.2),rest=level(sound,a.standstill()+1.2,a.duration());
             check(beam<.004 && slow>beam && fast>3*slow && flight>.01 && hit>3*before && hit>2*flight && rest<.004,QString("sounds of jump %1: beam %2 slow %3 fast %4 flight %5 landing %6 rest %7").arg(seed).arg(beam).arg(slow).arg(fast).arg(flight).arg(hit).arg(rest));
         }
+        {
+            // The landing is a dry blow on the snow, it has no tone that rings.
+            double power[60]{};constexpr int n=4096;
+            for(int seed=1;seed<=8;++seed){const auto a=jump(seed,Jump3D::Landing::Telemark);const auto sound=listen(a,.7f);const int at=int((a.landing()-.02)*48000);
+                for(int band=0;band<60;++band){const double w=6.2831853*110*std::pow(2,band/12.)/48000;double re=0,im=0;for(int i=0;i<n;++i){const double x=sound[2*(at+i)]*(.5-.5*std::cos(6.2831853*i/n));re+=x*std::cos(w*i);im+=x*std::sin(w*i);}power[band]+=re*re+im*im;}}
+            double tone=0;for(int band=4;band<56;++band){double around[8];int k=0;for(int d:{-4,-3,-2,-1,1,2,3,4})around[k++]=power[band+d];std::sort(around,around+8);tone=std::max(tone,10*std::log10(power[band]/(.5*(around[3]+around[4]))));}
+            check(tone<9,QString("the landing rings on no tone: %1 dB above its surroundings").arg(tone));qInfo("landing sound: strongest tone %.1f dB",tone);
+        }
         const auto a=jump(5,Jump3D::Landing::Telemark);check(level(listen(a,0),0,a.duration())<1e-6,"a muted jumper is silent");
         check(level(listen(a,.7f,false,a.takeoff()-.2),a.takeoff()+.5,a.duration())<.004,"a paused jump is silent");
         const auto fall=jump(6,Jump3D::Landing::Fall);const auto tumbling=listen(fall,.7f);check(level(tumbling,fall.landing(),fall.landing()+.25)>.05 && level(tumbling,fall.landing()+.5,fall.landing()+3)>.015,"a fall can be heard until the body stops");
