@@ -107,7 +107,7 @@ void main() {
     colour=streaks?colour/(1.+max(colour.r,max(colour.g,colour.b))):crisp(at,centre);
     if(settings.w>0.) {
         // Colour fringes of the lens: red and blue land a little apart towards the edges.
-        vec2 c=(at-.5)*vec2(texel.z/texel.w,1.),o=(at-.5)*dot(c,c)*.0042;
+        vec2 c=(at-.5)*vec2(texel.z/texel.w,1.),o=(at-.5)*dot(c,c)*.0024; // at most about a pixel and a half in the corners
         if(dot(o*texel.zw,o*texel.zw)>.09){colour.r=mix(colour.r,seen(clamp(at+o,vec2(0.),vec2(1.))).r,.85);colour.b=mix(colour.b,seen(clamp(at-o,vec2(0.),vec2(1.))).b,.85);}
     }
     colour=unfold(colour*(1.-front.a)+front.rgb);
