@@ -921,8 +921,11 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
         const Lightning l=air.thunder>0 && scene.sky>=0?Lightning::last(scene.sky):Lightning{};u.sea[3]=air.thunder*l.glare(scene.reducedMotion);
         const float high=.10f+.12f*l.close;u.bolt[0]=std::cos(l.bearing)*std::cos(high);u.bolt[1]=std::sin(high);u.bolt[2]=std::sin(l.bearing)*std::cos(high);u.bolt[3]=float(l.number%97);
         for(int i=0;i<4;++i)u.valley[i]=m_valleyArea[i];
-        // Snow goes first from the slopes turned to the midday sun: south on a real map, else where the sun of the day stands.
-        QPointF noon=m_hill && m_hill->real?m_hill->real->noon():QPointF(Scenery::byId("day").sunDirection.x(),Scenery::byId("day").sunDirection.z());
+        // Snow goes first from the slopes turned to the midday sun: south where the hill really stands, else where
+        // the sun of the day stands.
+        const auto &where=m_geometry.certificate();
+        QPointF noon=m_hill && m_hill->real?m_hill->real->noon():where.latitude && where.bearing?Surroundings::noonAt(*where.latitude,*where.bearing)
+            :QPointF(Scenery::byId("day").sunDirection.x(),Scenery::byId("day").sunDirection.z());
         noon/=std::max(1e-6,std::hypot(noon.x(),noon.y()));u.snowLie[0]=float(noon.x());u.snowLie[1]=float(noon.y());
     }
     m_drift+=seconds*(.4+gust+m_storm);u.hillEnds[2]=float(std::fmod(m_drift,400.));
@@ -1318,7 +1321,9 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     if(scene.environment.weather!=m_environment.weather || (scene.environment.felt().drift>0)!=(m_environment.felt().drift>0))weather(scene.environment);
     if(hour || scene.environment!=m_environment) {
         m_environment=scene.environment;m_scenery=wanted.in(m_environment);m_bounceReady=false;
+        const auto &where=m_geometry.certificate();
         if(m_hill && m_hill->real)m_scenery.sunDirection=m_hill->real->sun(m_scenery.id,int(m_environment.season),m_scenery.sunDirection);
+        else if(where.latitude)m_scenery.sunDirection=Surroundings::sunAt(*where.latitude,where.bearing,m_scenery.id,int(m_environment.season),m_scenery.sunDirection);
         shadeValley();
         if(hour || sun!=m_scenery.sunDirection){renderSunShadow();m_first=true;}
     }

@@ -26,6 +26,9 @@
 #include "../../global/CountryCodes.h"
 #include "../../global/CountryFlagsManager.h"
 #include "../../global/UserDataPaths.h"
+#include "../../global/AppPaths.h"
+#include <QJsonArray>
+#include <QJsonDocument>
 
 namespace {
 double clockExact() {static QElapsedTimer clock=[]{QElapsedTimer t;t.start();return t;}();return clock.nsecsElapsed()/1e6;}
@@ -238,7 +241,21 @@ private:
 const Jump3D::CertificateLibrary &Jump3DView::certificates()
 {
     // Further hills: one certificate file each, without changing the program.
-    static const Jump3D::CertificateLibrary library(QDir(UserDataPaths::packs()).absoluteFilePath("HillCertificates"));
+    static const Jump3D::CertificateLibrary library=[] {
+        Jump3D::CertificateLibrary result(QDir(UserDataPaths::packs()).absoluteFilePath("HillCertificates"));
+        // Trial jumps select a certificate directly, without passing a hill profile.
+        QString defaults=AppPaths::resources()+QStringLiteral("/Defaults");
+        if(auto *app=QCoreApplication::instance();app && !app->property("sjSimDefaultsRoot").toString().isEmpty())defaults=app->property("sjSimDefaultsRoot").toString();
+        for(const auto &entry:QDir(defaults+QStringLiteral("/Packs/Hills")).entryInfoList({QStringLiteral("*.json")},QDir::Files)) {
+            QFile file(entry.absoluteFilePath());
+            if(!file.open(QIODevice::ReadOnly) || file.size()>(64<<20))continue;
+            for(const auto &value:QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("profiles")).toArray()) {
+                const auto profile=value.toObject();
+                result.locate(profile.value(QStringLiteral("name")).toString(),profile.value(QStringLiteral("k")).toDouble(),profile.value(QStringLiteral("hs")).toDouble(),profile.value(QStringLiteral("location")).toObject());
+            }
+        }
+        return result;
+    }();
     return library;
 }
 
@@ -403,7 +420,7 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
 {
     const auto before=m_jump; // the athlete shown just before, who may wait at the bottom for this one
     m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
-    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
+    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
     const bool sat=m_playback.waiting;m_playback.waiting=false;m_playback.plan.reset();
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;m_jump={};
     m_playback.celebration.reset();
@@ -428,7 +445,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
     if(playing())return;
     m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
     const bool another=!m_playback.waiting || number!=m_playback.number;if(another)restoreSavedViews();
-    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
+    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
     m_windSections=windSections;m_windForecast=windForecast;
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;
     // The same athlete on the same beam goes on sitting when only the wind or the lines have changed.
@@ -444,7 +461,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
 void Jump3DView::showHill(const Jump3D::HillCertificate &hill)
 {
     m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
-    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
+    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
     m_playback.animation.reset();m_jump={};m_playback.running=m_playback.waiting=false;m_finished=false;m_called=false;++m_playback.revision;
     m_timer.stop();publish();emit stateChanged();
 }

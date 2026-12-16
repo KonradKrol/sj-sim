@@ -8,6 +8,7 @@
 #include <QVector3D>
 #include <QVector>
 #include <memory>
+#include <optional>
 
 namespace Jump3D {
 
@@ -31,6 +32,10 @@ public:
     float elevation(float y) const {return y+m_lift;} // above the sea
     float latitude() const {return m_latitude;}
     float bearing() const; // where the hill points down, radians clockwise from the north
+    // The sun of a place at this hour and season, as seen on a hill pointing down towards bearing; at night
+    // the moon stays where the scenery put it. Noon: where the midday sun stands, x down the hill, y to its right.
+    static QVector3D sunAt(float latitude,std::optional<float> bearing,const QString &hour,int season,const QVector3D &chosen);
+    static QPointF noonAt(float latitude,float bearing);
     QPointF noon() const;  // x and z towards the sun at midday: south north of the equator
     // The sun of a scenery as it stands over this valley: its real direction at that hour and season,
     // with the height above the horizon that the scenery chose.

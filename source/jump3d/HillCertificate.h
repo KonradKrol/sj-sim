@@ -23,6 +23,13 @@ struct HillCertificate {
     double rL=0,r2L=0,r2=0; // rL=0: straight landing area (older hills)
     double zU=0,p=0,outrunSlope=0,outrunRadius=0; // a rising outrun starts with this radius
     double b1=0,b2=0,bK=0,bU=0,d=0,q=0,v0=0;
+    // Runtime lighting data from the profile, separate from the certificate document.
+    std::optional<float> latitude; // degrees
+    std::optional<float> bearing;  // radians clockwise from north, if surveyed
+
+    bool sameViewAs(const HillCertificate &other) const {
+        return id==other.id && latitude==other.latitude && bearing==other.bearing;
+    }
 
     QJsonObject toJson() const;
     static bool fromJson(const QJsonObject &json,HillCertificate &certificate,QString &error);
@@ -37,6 +44,8 @@ public:
     // The certificate of exactly this hill, or null. A hill is never shown with a borrowed shape.
     const HillCertificate *find(const QString &hillName,double k,double hs) const;
     std::optional<HillCertificate> geometry(const HillProfile &profile) const;
+    // Gives the certificate of this hill the place where it really stands.
+    void locate(const QString &hillName,double k,double hs,const QJsonObject &location);
 private:
     void read(const QString &folder);
     QVector<HillCertificate> m_certificates;

@@ -112,10 +112,43 @@ const HillCertificate *CertificateLibrary::find(const QString &hillName,double k
     return count==1?best:nullptr;
 }
 
+namespace {
+void applyLocation(const QJsonObject &location,HillCertificate &certificate)
+{
+    const auto latitude=location.value(QStringLiteral("latitude")),direction=location.value(QStringLiteral("direction"));
+    if(!latitude.isDouble() || !std::isfinite(latitude.toDouble()) || std::abs(latitude.toDouble())>90)return;
+    certificate.latitude=float(latitude.toDouble());
+    certificate.bearing.reset();
+    if(direction.isDouble() && direction.toDouble()>=0 && direction.toDouble()<=360)
+        certificate.bearing=float(std::fmod(direction.toDouble(),360.)*3.141592653589793/180.);
+}
+}
+
+void CertificateLibrary::locate(const QString &hillName,double k,double hs,const QJsonObject &location)
+{
+    HillCertificate site;
+    applyLocation(location,site);
+    if(!site.latitude || hillName.isEmpty())return;
+    // A trial certificate may have a different alias than its profile (e.g. Predazzo).
+    // Neighbouring hills share the latitude of the venue, never the jump direction.
+    const auto name=folded(hillName);
+    HillCertificate *target=nullptr;
+    for(auto &c:m_certificates) {
+        if(folded(c.place)!=name)continue;
+        if(!c.latitude)c.latitude=site.latitude;
+        if(c.k==k && c.hs==hs)target=&c;
+    }
+    if(!target) {
+        if(const auto *found=find(hillName,k,hs))
+            target=&m_certificates[int(found-m_certificates.constData())];
+    }
+    if(target){target->latitude=site.latitude;target->bearing=site.bearing;}
+}
+
 std::optional<HillCertificate> CertificateLibrary::geometry(const HillProfile &profile) const
 {
     const auto *reference=find(profile.name,profile.k,profile.hs);
-    if(profile.geometry.isEmpty() && reference)return *reference;
+    if(profile.geometry.isEmpty() && reference){auto result=*reference;applyLocation(profile.location,result);return result;}
 
     HillCertificate result;
     if(profile.geometry["mode"]=="custom"){
@@ -173,6 +206,8 @@ std::optional<HillCertificate> CertificateLibrary::geometry(const HillProfile &p
         result.p=std::clamp(shape.distanceAt(shape.xP()),5.,320.);
     }
     result.place=profile.name;result.name=profile.name;result.country=profile.country;
+    if(reference){result.latitude=reference->latitude;result.bearing=reference->bearing;}
+    applyLocation(profile.location,result);
     result.number.clear();result.document.clear();result.validUntil.clear();result.matches.clear();
     const auto bytes=QJsonDocument(result.toJson()).toJson(QJsonDocument::Compact);
     result.id=profile.id+'-'+QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex().left(16));
