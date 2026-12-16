@@ -311,6 +311,8 @@ static void jump3DGeometryRegressions() {
         // The winter sun stands lower than the summer one, clouds hide the sky and take the sun.
         Jump3D::Environment winter,summer,snowfall;winter.weather=summer.weather=Jump3D::Environment::Dry;summer.season=Jump3D::Environment::Summer;snowfall.weather=Jump3D::Environment::HeavySnow;const auto &day=Jump3D::Scenery::byId("day");
         check(day.in(winter).sunDirection.y()<.5f && day.in(summer).sunDirection.y()>.65f && std::abs(day.in(winter).sunDirection.length()-1)<1e-4 && day.in(winter).veil<.01f && day.in(snowfall).veil>.5f,"the sun follows the season and the clouds the weather");
+        Jump3D::Environment broken=winter;broken.weather=Jump3D::Environment::Clouds;
+        check(day.in(winter).clouds<.08f && day.in(broken).clouds>.6f,QString("a clear sky has hardly a cloud (%1), sun and clouds have many (%2)").arg(day.in(winter).clouds).arg(day.in(broken).clouds));
     }
     {
         // A person holds the camera: late at the surprises, never out of the picture, calm when the viewer wants it and when the jump is paused.

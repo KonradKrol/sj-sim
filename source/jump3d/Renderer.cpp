@@ -945,7 +945,9 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     m_snowShown+=(e.snow-m_snowShown)*float(m_first?1:1-std::exp(-5*seconds));
     const bool rain=m_scenery.air.wet;const float mist=m_scenery.mist*m_thick;
     store(u.nature,QVector3D(m_snowShown,e.plastic?1:0,float(e.season)),rain?1:0);const float clear=m_scenery.floodlights>.5f?0.f:m_scenery.air.clear; // a fine day sees far
-    store(u.air,QVector3D((m_scenery.floodlights>.5f?.0016f:.0009f-.0003f*clear)+mist,(m_scenery.floodlights>.5f?.0030f:.0013f-.0008f*clear)+mist*.4f,m_scenery.valley)
+    // On a clear day one sees forty or fifty kilometres: the mountains a few kilometres away stand out sharp and
+    // only slightly blue, the haze of a grey day hides them.
+    store(u.air,QVector3D((m_scenery.floodlights>.5f?.0016f:.0009f-.00078f*clear)+mist,(m_scenery.floodlights>.5f?.0030f:.0013f-.00122f*clear)+mist*.4f,m_scenery.valley)
         *std::clamp(std::sqrt(std::tan(v.fieldOfView*.0087266f)/.30f),.40f,1.f),float(m_geometry.yU())); // a long lens is fitted with a filter against the haze
     const QVector3D flash=scene.ceremony>=0 && m_ceremony && !scene.reducedMotion?m_ceremony->flash(scene.ceremony):QVector3D();
     const QVector3D glare=QVector3D(.56f,.64f,.92f)*u.sea[3]*(m_scenery.floodlights>.5f?.75f:.62f); // lightning
