@@ -752,7 +752,7 @@ void QuickBridge::refresh() {
             context["automaticSeconds"]=window->automaticSeconds();
             const int stage=window->getLiveStage();
             // The table must not know the result before the picture does.
-            if(stage>0 && stage<5){for(const auto &key:{"standings","next"})if(m_context.contains(key))context[key]=m_context.value(key);}
+            if(stage>0 && stage<5){for(const auto &key:{"standings","next","startList"})if(m_context.contains(key))context[key]=m_context.value(key);}
             else {
                 const bool begun=manager->getActualStartListIndex()>0 || stage>0 || manager->checkRoundEnd() || manager->checkCompetitionEnd(); // the last jump belongs to this part of the round
                 context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,16,flagSource);
@@ -781,6 +781,21 @@ void QuickBridge::refresh() {
                     }
                     if(team)shown["team"]=team->getActualTeam()->getCountryCode();
                     context["next"]=shown;
+                }
+                // The rest of the start list from the athlete on the beam on, with the places after the round before.
+                {
+                    auto *team=dynamic_cast<TeamCompetitionManager *>(manager);const int round=manager->getActualRound();
+                    const int count=(round-1)*(team?manager->getCompetitionRules()->getJumpersInTeamCount():1);
+                    const auto &statuses=manager->getStartListStatusesReference();QVariantList rows;int remaining=0;
+                    for(int i=qMax(0,manager->getActualStartListIndex());i<statuses.size();++i) {
+                        const auto *athlete=statuses[i].getJumper();
+                        if(statuses[i].getJumpStatus()!=StartListCompetitorStatus::Unfinished || !athlete)continue;
+                        ++remaining;if(rows.size()>=15)continue;
+                        QVariantMap row{{"number",window->startNumber(athlete)},{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())}};
+                        if(round>1 && !team)if(auto *ranked=manager->getResults()->getResultOfIndividualJumper(const_cast<Jumper *>(athlete)))row["place"]=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,count).value("position");
+                        rows.append(row);
+                    }
+                    context["startList"]=QVariantMap{{"rows",rows},{"remaining",remaining}};
                 }
             }
         }

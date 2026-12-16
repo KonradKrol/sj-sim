@@ -86,9 +86,13 @@ Popup {
         scene.grabToImage(function(result){toast.show(result.saveToFile(path) ? qsTr("Zapisano obraz: %1").arg(path) : qsTr("Nie udało się zapisać obrazu."))})
     }
     function toggleStandings() {
+        if(startListShown){startListShown=false;if(standingsShown)return} // K brings the standings back in place of the start list
         if(tableTime && settled && !scene.playing)standingsClosed=!standingsClosed
         else scene.standingsShown=!scene.standingsShown
     }
+    // The start list takes the place of the standings, never both at once.
+    property bool startListShown: false
+    function toggleStartList() {startListShown=!startListShown}
     function trialJump() {
         if(jumping || scene.playing)return
         trialShown=true;skipped=false;autoReplay.stop();trial.jump(scene)
@@ -162,6 +166,7 @@ Popup {
             else if(inrun>=0 && inrun<popup.inrunOrder.length)scene.inrunCamera=popup.inrunOrder[inrun]
             else if(digit>=0 && !shift)scene.camera=digit
             else if(popup.competition && event.key===Qt.Key_K){if(!event.isAutoRepeat)popup.toggleStandings()}
+            else if(popup.competition && event.key===Qt.Key_L){if(!event.isAutoRepeat)popup.toggleStartList()}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canJump){if(!event.isAutoRepeat){if(popup.atBeam)popup.nextJump();else popup.showNext(false)}}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canCelebrate){if(!event.isAutoRepeat)popup.celebrate()}
@@ -448,6 +453,7 @@ Popup {
                             [", .",qsTr("W pauzie: klatka wstecz i naprzód")],
                             ["R  P",qsTr("Powtórka ostatniego skoku")],
                             ["K",qsTr("Klasyfikacja w konkursie")],
+                            ["L",qsTr("Lista startowa w konkursie")],
                             ["1–9  0",qsTr("Kamera lotu")],
                             ["Shift 1–7",qsTr("Kamera rozbiegu")],
                             ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],
@@ -491,7 +497,8 @@ Popup {
                 readonly property bool shown: scene.replaying
                 opacity: shown ? 1 : 0; visible: opacity>0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
-                anchors { right: parent.right; rightMargin: Theme.dp(popup.small ? 4 : 18) }
+                // Beside the table on the right, never over it.
+                anchors { right: parent.right; rightMargin: board.visible || startListBoard.visible ? board.width+Theme.dp(10) : Theme.dp(popup.small ? 4 : 18) }
                 y: closeButton.height+Theme.dp(12)
                 width: replayColumn.implicitWidth+Theme.dp(30); height: replayColumn.implicitHeight+Theme.dp(14)
                 Accessible.role: Accessible.StaticText; Accessible.name: replayTitle.text+(scene.slowMotion ? ". "+replaySlow.text : "")
@@ -643,7 +650,17 @@ Popup {
                 closing: popup.tableTime && !scene.playing
                 standings: ui.context.standings || ({})
                 title: popup.complete ? qsTr("Wyniki końcowe") : popup.roundPause && closing ? (ui.context.roundComplete ? qsTr("Po %1. serii").arg(ui.context.round || 1) : qsTr("Po %1. grupie").arg(ui.context.group || 1)) : qsTr("Klasyfikacja")
-                opacity: popup.standingsShown && scene.ready && !(empty && (scene.playing || popup.opening)) ? 1 : 0; visible: opacity>0
+                opacity: popup.standingsShown && !popup.startListShown && scene.ready && !(empty && (scene.playing || popup.opening)) ? 1 : 0; visible: opacity>0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+            }
+            Jump3DStartList {
+                id: startListBoard
+                anchors.right: parent.right
+                y: board.edge
+                width: board.width
+                room: board.room
+                list: ui.context.startList || ({})
+                opacity: popup.startListShown && popup.competition && scene.ready && !scene.celebrating ? 1 : 0; visible: opacity>0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
             }
 
@@ -665,7 +682,8 @@ Popup {
                         anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(4); rightPadding: Theme.dp(4)
                         text: qsTr("Skok za %1 s").arg(remaining); color: Theme.snow; font.pointSize: Theme.body
                     }
-                    Jump3DButton { objectName: "jump3DTable"; visible: popup.competition && !popup.small; text: qsTr("Klasyfikacja"); toggled: popup.standingsShown; hint: qsTr("Pokaż lub ukryj klasyfikację (klawisz K)"); onClicked: {popup.toggleStandings();scene.forceActiveFocus()} }
+                    Jump3DButton { objectName: "jump3DTable"; visible: popup.competition && !popup.small; text: qsTr("Klasyfikacja"); toggled: popup.standingsShown && !popup.startListShown; hint: qsTr("Pokaż lub ukryj klasyfikację (klawisz K)"); onClicked: {popup.toggleStandings();scene.forceActiveFocus()} }
+                    Jump3DButton { objectName: "jump3DStartListButton"; visible: popup.competition && !popup.small; text: qsTr("Lista startowa"); toggled: popup.startListShown; hint: qsTr("Pokaż lub ukryj listę startową w miejscu klasyfikacji (klawisz L)"); onClicked: {popup.toggleStartList();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPause"; visible: scene.playing; text: scene.paused ? qsTr("Wznów") : qsTr("Pauza"); hint: qsTr("Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)"); onClicked: {scene.paused=!scene.paused;scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: scene.replaying ? qsTr("Zakończ powtórkę") : qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: {popup.skipped=true;scene.skipToResult();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; text: qsTr("Podium"); hint: qsTr("Zobacz najlepszych na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
