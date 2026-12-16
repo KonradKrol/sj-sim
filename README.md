@@ -2,15 +2,36 @@
 
 Symulator skoków narciarskich. Układasz sezon, wybierasz skoczków i skocznie, rozgrywasz konkursy. Wyniki zależą od umiejętności, formy, perków, wiatru, belki i lądowania.
 
-![Menu główne Sj.Sim](docs/images/menu.png)
+![Nocny lot w Planicy](docs/images/readme-planica-noc.jpg)
 
 - Sezony z własnym kalendarzem, kwalifikacjami i klasyfikacjami.
 - Konkursy indywidualne, KO i drużynowe oraz pojedyncze skoki.
+- Podgląd każdego skoku w 3D: 132 skocznie z listy FIS, pory roku i dnia, pogoda, kamery i powtórki jak w telewizji, ceremonia na podium.
 - Edytory skoczków, skoczni, zasad i punktacji. Paczki można importować i udostępniać.
 - Laboratorium do porównywania wyników i dostrajania symulacji.
 - Polski, angielski i czeski. Jasny i ciemny motyw.
 
+## Konkurs w 3D
+
+Skok liczy symulacja. Widok 3D pokazuje go na skoczni zbudowanej według jej certyfikatu, z tym samym wiatrem, belką i odległością.
+
+![Zawodnik na belce, nocny konkurs w Zakopanem](docs/images/readme-konkurs-belka.jpg)
+
+![Lądowanie z wynikiem i prędkościami lotu](docs/images/readme-konkurs-lot.jpg)
+
+![Vikersund o zachodzie słońca](docs/images/readme-vikersund.jpg)
+
+![Zbliżenie nocą w Zakopanem](docs/images/readme-zakopane-noc.jpg)
+
+## Program
+
+![Menu główne](docs/images/menu.png)
+
+![Wyniki konkursu](docs/images/readme-wyniki.png)
+
 ![Edytor bazy danych](docs/images/baza-danych.png)
+
+![Wygląd i styl lotu zawodnika](docs/images/readme-wyglad.png)
 
 ## Uruchomienie
 
