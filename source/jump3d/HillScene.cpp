@@ -117,15 +117,18 @@ void HillScene::buildGround()
     const auto crowns=[&](float x,float z) {
         if(!real)return 0.f;
         const float out=std::max({treesFrom-x,x-(end+treesBehind),std::abs(z)-treesBeside});
-        return ease(-12,34,out)*ease(.35f,.75f,real->forest(x,z));
+        return ease(-12,34,out)*ease(.12f,.88f,real->canopy(x,z));
     };
+    constexpr float crownHeight=15;
+    // Lit as the surface it is: the slopes of the crowns too, not only the ground under them.
+    const auto top=[&](float x,float z){return height(x,z)+crowns(x,z)*crownHeight;};
     for(float x:xs)for(float z:full) {
         const float e=real?.6f+3.4f*realShare(x,z):.6f;
-        const V n(-(height(x+e,z)-height(x-e,z))/(2*e),1,-(height(x,z+e)-height(x,z-e))/(2*e));
+        const V n(-(top(x+e,z)-top(x-e,z))/(2*e),1,-(top(x,z+e)-top(x,z-e))/(2*e));
         const float away=std::max(0.f,std::abs(z)-halfWidth(x)),canopy=crowns(x,z);
         Surface s{canopy,0,0,1,0,0,0,0};
         s.occlusion=real?1-.35f*real->forest(x,z)*ease(4,30,away):1-.35f*ease(14,40,away); // darker under the forest
-        terrain.add({x,ground(x,z)+canopy*17,z},n.normalized(),{x,z},s);
+        terrain.add({x,ground(x,z)+canopy*crownHeight,z},n.normalized(),{x,z},s);
     }
     const int rows=int(full.size());
     for(int i=0;i+1<xs.size();++i)for(int j=0;j+1<rows;++j) {

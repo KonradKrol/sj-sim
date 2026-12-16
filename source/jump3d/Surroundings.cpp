@@ -168,6 +168,21 @@ void Surroundings::paint(const HillGeometry &hill)
     for(const auto &s:m_roads+m_rivers){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,double(s.width)+5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
     for(const auto &s:m_lifts){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,s.kind==2?9.:15.,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));} // cleared under the lifts
     paint.end();
+    // The crowns of the distant forest stand as one smooth surface: its edges, clearings and the roads
+    // through it slope over some tens of metres instead of rising as walls one cell of the ground wide.
+    {
+        constexpr int scale=4;
+        const int cw=(w+scale-1)/scale,ch=(h+scale-1)/scale;
+        QVector<float> sum(cw*ch,0.f),count(cw*ch,0.f);
+        for(int j=0;j<h;++j){const auto *row=forest.constScanLine(j);for(int i=0;i<w;++i){const int k=(j/scale)*cw+i/scale;sum[k]+=row[i]/255.f;count[k]+=1;}}
+        for(int k=0;k<sum.size();++k)sum[k]/=std::max(1.f,count[k]);
+        QVector<float> across(sum.size());
+        for(int pass=0;pass<5;++pass) { // boxes of three cells, five times: about a bell 15 m wide
+            for(int j=0;j<ch;++j)for(int i=0;i<cw;++i){float s=0;int n=0;for(int d=-1;d<=1;++d)if(i+d>=0 && i+d<cw){s+=sum[j*cw+i+d];++n;}across[j*cw+i]=s/n;}
+            for(int j=0;j<ch;++j)for(int i=0;i<cw;++i){float s=0;int n=0;for(int d=-1;d<=1;++d)if(j+d>=0 && j+d<ch){s+=across[(j+d)*cw+i];++n;}sum[j*cw+i]=s/n;}
+        }
+        m_canopy=sum;m_canopyWidth=cw;m_canopyHeight=ch;m_canopyPixel=pixel*scale;
+    }
     QImage paved(w,h,QImage::Format_Grayscale8),water(w,h,QImage::Format_Grayscale8),houses(w,h,QImage::Format_Grayscale8);
     for(auto *image:{&paved,&water,&houses})image->fill(0);
     {
@@ -309,6 +324,16 @@ float Surroundings::hidden(float x,float y,float z,float dx,float dz,float rise)
 }
 
 float Surroundings::forest(float x,float z) const {return coverAt(cover,coverArea,x,z,1);}
+float Surroundings::canopy(float x,float z) const
+{
+    if(m_canopy.isEmpty())return 0;
+    const float fx=float((x-coverArea.left())/m_canopyPixel)-.5f,fy=float((z-coverArea.top())/m_canopyPixel)-.5f;
+    if(fx< -1 || fy< -1 || fx>m_canopyWidth || fy>m_canopyHeight)return .5f;
+    const int i=std::clamp(int(std::floor(fx)),0,m_canopyWidth-2),j=std::clamp(int(std::floor(fy)),0,m_canopyHeight-2);
+    const float ax=std::clamp(fx-i,0.f,1.f),ay=std::clamp(fy-j,0.f,1.f);
+    const float *a=m_canopy.constData()+j*m_canopyWidth+i,*b=a+m_canopyWidth;
+    return (a[0]*(1-ax)+a[1]*ax)*(1-ay)+(b[0]*(1-ax)+b[1]*ax)*ay;
+}
 float Surroundings::paved(float x,float z) const {return coverAt(cover,coverArea,x,z,0);}
 float Surroundings::wet(float x,float z) const {return coverAt(cover,coverArea,x,z,2);}
 bool Surroundings::built(float x,float z) const

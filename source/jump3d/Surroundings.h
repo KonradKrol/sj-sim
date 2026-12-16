@@ -42,6 +42,8 @@ public:
     QImage cover;
     QRectF coverArea; // the game x and z of the left, top, right and bottom edge of the picture
     float forest(float x,float z) const; // 0 open land, 1 thick forest
+    // The same forest smoothed over some tens of metres, for the crowns of the distant forest seen as one surface.
+    float canopy(float x,float z) const;
     float paved(float x,float z) const;
     float wet(float x,float z) const;
     bool built(float x,float z) const;
@@ -68,6 +70,7 @@ private:
     QPointF game(const QPointF &p) const; // metres east and north to x and z
     static float sample(const QImage &image,float low,float step,float size,const QPointF &p);
     QImage m_near,m_far,m_houses;
+    QVector<float> m_canopy;int m_canopyWidth=0,m_canopyHeight=0;float m_canopyPixel=8;
     float m_nearLow=0,m_nearStep=6,m_nearSize=2400,m_farLow=0,m_farStep=100,m_farSize=40000;
     float m_lift=0,m_latitude=46,m_peak=5000;
     QPointF m_top,m_bottom,m_origin,m_along{0,1},m_right{1,0};
