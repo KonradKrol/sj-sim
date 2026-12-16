@@ -16,7 +16,8 @@ void main() {
     vec3 base=branch.rgb*branch.rgb;
     // Old snow on the upper side of the branches.
     float patch_=texture(noiseMap,vPosition.xz*.6+vPosition.y*.31).r;
-    float lying=smoothstep(.0,.16,nature.x*1.15-smoothstep(.22,.78,texture(noiseMap,vec2(vPosition.x+vPosition.z,vPosition.y)*.23).r*.6+patch_*.4));
+    // High up the trees stay white longer than down in the valley.
+    float lying=smoothstep(.0,.16,nature.x*1.15+.45*clamp((vPosition.y-air.w)/650.,-.3,1.)*(1.-nature.x)-smoothstep(.22,.78,texture(noiseMap,vec2(vPosition.x+vPosition.z,vPosition.y)*.23).r*.6+patch_*.4));
     lying*=step(vKind,1.5); // the twigs of the fall line are fresh
     float twigs=vCard>.5?0.:texture(noiseMap,vec2((vPosition.x-vPosition.z)*3.1,vPosition.y*.34)).r*.5+texture(noiseMap,vec2((vPosition.x+vPosition.z)*7.3,vPosition.y*1.1)).r*.5;
     // Bare needles by the season; larches turn gold in autumn.

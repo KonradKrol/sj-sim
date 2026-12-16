@@ -42,6 +42,7 @@ layout(std140) uniform Frame {
     vec4 sea;               // fog lying in the valley: height of its top, softness of it, density (0: none); w: lightning at this moment
     vec4 bolt;              // where the lightning is, its number
     vec4 valley;            // shade of the real mountains: x and z of its corner, 1/length, 1/width; z=0: none
+    vec4 snowLie;           // x and z towards the midday sun
 };
 uniform sampler2D noiseMap;
 uniform sampler2D bounceMap; // a: height of the ground
@@ -106,6 +107,14 @@ vec3 meadow() {
 }
 // Whether snow lies on a place with this noise (0..1, even distribution): the share of nature.x.
 float snowLies(float place) {return smoothstep(-.035,.035,nature.x*1.15-.075-place);}
+// Where snow stays longest when only part of the land is white: high up, on slopes turned away from the
+// midday sun and on gentle ground. It goes first from the sunny meadows down in the valley and from steep
+// slopes. Lower is whiter; noise of 0..1 keeps the edges ragged.
+float snowPlace(float noise,vec3 position,vec3 normal) {
+    float above=clamp((position.y-air.w)/650.,-.3,1.4);
+    float sunny=dot(normal.xz,snowLie.xy)*smoothstep(.995,.85,normal.y),steep=smoothstep(.80,.55,normal.y);
+    return noise*.55+.30-.60*above+.45*sunny+.30*steep;
+}
 float halfWidthAt(float x) {
     return x<0.?hill.x:x<hill.w?mix(hill.x,hill.y,x/hill.w):mix(hill.y,hill.z,clamp((x-hill.w)/(hillEnds.x-hill.w),0.,1.));
 }

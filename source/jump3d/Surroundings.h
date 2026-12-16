@@ -29,6 +29,7 @@ public:
     float elevation(float y) const {return y+m_lift;} // above the sea
     float latitude() const {return m_latitude;}
     float bearing() const; // where the hill points down, radians clockwise from the north
+    QPointF noon() const;  // x and z towards the sun at midday: south north of the equator
     // The sun of a scenery as it stands over this valley: its real direction at that hour and season,
     // with the height above the horizon that the scenery chose.
     QVector3D sun(const QString &hour,int season,const QVector3D &chosen) const;

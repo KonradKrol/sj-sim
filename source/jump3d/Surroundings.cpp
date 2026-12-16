@@ -289,6 +289,7 @@ float coverAt(const QImage &cover,const QRectF &area,float x,float z,int channel
 }
 }
 float Surroundings::bearing() const {return float(std::atan2(m_along.x(),m_along.y()));}
+QPointF Surroundings::noon() const {const QPointF south(0,m_latitude>=0?-1:1);return {dot(south,m_along),dot(south,m_right)};}
 
 QVector3D Surroundings::sun(const QString &hour,int season,const QVector3D &chosen) const
 {

@@ -52,7 +52,7 @@ struct Renderer::Uniforms {
     float skierMatrix[4][16],skierLight[4],skier[4],occluder[6][4],wind[32][4],windGrid[4],marks[4],hill[4],hillEnds[4];
     float sunMatrix[16],sunDirection[4],sunColour[4],skyZenith[4],skyHorizon[4],skyGlow[4],ambientAbove[4],ambientBelow[4];
     float track[4],trackSide[4][4],nature[4],air[4],lightsAt[8][4];
-    float bounceArea[4],lens[4],skierRange[4][4],shift[4],cameraBefore[4],backwards[16],storm[4],weather[4],sea[4],bolt[4],valley[4];
+    float bounceArea[4],lens[4],skierRange[4][4],shift[4],cameraBefore[4],backwards[16],storm[4],weather[4],sea[4],bolt[4],valley[4],snowLie[4];
 };
 
 Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uniforms.get(),0,sizeof(Uniforms));}
@@ -917,6 +917,9 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
         const Lightning l=air.thunder>0 && scene.sky>=0?Lightning::last(scene.sky):Lightning{};u.sea[3]=air.thunder*l.glare(scene.reducedMotion);
         const float high=.10f+.12f*l.close;u.bolt[0]=std::cos(l.bearing)*std::cos(high);u.bolt[1]=std::sin(high);u.bolt[2]=std::sin(l.bearing)*std::cos(high);u.bolt[3]=float(l.number%97);
         for(int i=0;i<4;++i)u.valley[i]=m_valleyArea[i];
+        // Snow goes first from the slopes turned to the midday sun: south on a real map, else where the sun of the day stands.
+        QPointF noon=m_hill && m_hill->real?m_hill->real->noon():QPointF(Scenery::byId("day").sunDirection.x(),Scenery::byId("day").sunDirection.z());
+        noon/=std::max(1e-6,std::hypot(noon.x(),noon.y()));u.snowLie[0]=float(noon.x());u.snowLie[1]=float(noon.y());
     }
     m_drift+=seconds*(.4+gust+m_storm);u.hillEnds[2]=float(std::fmod(m_drift,400.));
     u.marks[3]=float(scene.toBeat);u.hillEnds[3]=float(scene.toAdvance);

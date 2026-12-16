@@ -65,7 +65,9 @@ void main() {
     float beside=abs(vPosition.z)-halfWidthAt(vPosition.x),mats=0.,snowy=1.;
     if(prepared){snowy=1.-nature.y;mats=nature.y*(1.-smoothstep(matsEnd()-.2,matsEnd()+.2,vPosition.x));}
     else {
-        snowy=nature.x>.9999?1.:nature.x<.0001?0.:snowLies(smoothstep(.24,.76,wide.r*.50+fine.r*.18+texture(noiseMap,vPosition.xz*.0087).r*.32));
+        // The edge of a patch is as soft as one point of the picture, so that far away it does not break into steps.
+        float place=snowPlace(smoothstep(.24,.76,wide.r*.30+fine.r*.12+texture(noiseMap,vPosition.xz*.0087).r*.58),vPosition,normal),edge=max(.035,fwidth(place)*1.5);
+        snowy=nature.x>.9999?1.:nature.x<.0001?0.:smoothstep(-edge,edge,nature.x*1.15-.075-place);
         snowy=max(snowy,(1.-nature.y)*(1.-smoothstep(1.2,4.2,beside+(wide.r-.5)*5.))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
     }
     vec4 cover=vec4(0.);float road=0.;
