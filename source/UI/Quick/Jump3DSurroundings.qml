@@ -74,4 +74,10 @@ ColumnLayout {
     }
     Jump3DSlider { controlName: "jump3DSnow"; Layout.fillWidth: true; caption: qsTr("Śnieg dookoła skoczni"); unit: "%"; step: 5; value: part.now.snow; onCommitted: part.scene.setEnvironment("snow",value) }
     Label { text: qsTr("Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+    // The open data of the maps asks to be named wherever it is shown.
+    Label {
+        objectName: "jump3DMapCredit"; visible: part.now.mapped === true; Layout.topMargin: Theme.dp(4)
+        text: qsTr("Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.")
+        color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap
+    }
 }

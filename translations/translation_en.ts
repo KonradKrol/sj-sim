@@ -29257,6 +29257,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
             <translation>Changes the picture only. Wind and results stay the same.</translation>
         </message>
+        <message>
+            <source>Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.</source>
+            <translation>The ground, forests, roads and houses around this hill come from real maps: © OpenStreetMap contributors.</translation>
+        </message>
     <message>
         <source>Słońce i chmury</source>
         <translation>Sun and clouds</translation>

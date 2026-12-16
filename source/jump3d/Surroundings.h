@@ -20,6 +20,7 @@ class Surroundings {
 public:
     // Nothing when the hill has no map.
     static std::shared_ptr<const Surroundings> of(const HillGeometry &hill);
+    static bool available(const QString &id); // whether a map comes with the game for this hill
 
     float ground(float x,float z) const;  // the real ground, metres, from the fine heights near the hill
     float distant(float x,float z) const; // the same far around, from the coarse heights

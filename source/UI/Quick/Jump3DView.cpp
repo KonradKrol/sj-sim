@@ -2,6 +2,7 @@
 #include "Jump3DScript.h"
 #include "Jump3DSound.h"
 #include "../../jump3d/Ceremony.h"
+#include "../../jump3d/Surroundings.h"
 #include <QCursor>
 #include <QDir>
 #include <QDateTime>
@@ -395,8 +396,7 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
 {
     const auto before=m_jump; // the athlete shown just before, who may wait at the bottom for this one
     m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
-    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
-        m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
+    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
     const bool sat=m_playback.waiting;m_playback.waiting=false;m_playback.plan.reset();
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;m_jump={};
     m_playback.celebration.reset();
@@ -421,8 +421,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
     if(playing())return;
     m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
     const bool another=!m_playback.waiting || number!=m_playback.number;if(another)restoreSavedViews();
-    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
-        m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
+    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
     m_windSections=windSections;m_windForecast=windForecast;
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;
     // The same athlete on the same beam goes on sitting when only the wind or the lines have changed.
@@ -438,7 +437,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
 void Jump3DView::showHill(const Jump3D::HillCertificate &hill)
 {
     m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
-    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
+    if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id){m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
     m_playback.animation.reset();m_jump={};m_playback.running=m_playback.waiting=false;m_finished=false;m_called=false;++m_playback.revision;
     m_timer.stop();publish();emit stateChanged();
 }
@@ -690,7 +689,7 @@ void Jump3DView::setScenery(const QString &scenery)
 QVariantMap Jump3DView::environment() const
 {
     const auto &e=m_playback.environment;
-    return {{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
+    return {{"mapped",m_playback.hill && Jump3D::Surroundings::available(m_playback.hill->certificate().id)},{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
 }
 void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
 {

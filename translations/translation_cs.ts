@@ -29258,6 +29258,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
             <translation>Mění pouze obraz. Vítr a výsledky zůstávají stejné.</translation>
         </message>
+        <message>
+            <source>Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.</source>
+            <translation>Terén, lesy, silnice a domy kolem tohoto můstku pocházejí ze skutečných map: © přispěvatelé OpenStreetMap.</translation>
+        </message>
     <message>
         <source>Słońce i chmury</source>
         <translation>Slunce a mraky</translation>

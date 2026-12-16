@@ -35,6 +35,11 @@ std::shared_ptr<const Surroundings> Surroundings::of(const HillGeometry &hill)
     return s;
 }
 
+bool Surroundings::available(const QString &id)
+{
+    return QFile::exists(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
+}
+
 bool Surroundings::read(const QString &id)
 {
     const QString base=QStringLiteral(":/jump3d/surroundings/")+id;
