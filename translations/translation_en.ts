@@ -17800,6 +17800,10 @@ Error: </translation>
             <source>Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
             <translation>Applies to knockout rounds in pairs and to the 3D view. The athlete who jumps first waits for the rival at the bottom of the outrun. After the second jump they greet each other and a card of the pair appears. Results do not change.</translation>
         </message>
+        <message>
+            <source>Dotyczy tej serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
+            <translation>Applies to this KO round in pairs and the 3D view. Whoever jumps first waits for the rival at the bottom of the hill. After the second jump they greet each other and the pair graphic appears. Results do not change.</translation>
+        </message>
     </context>
     <context>
         <name>QuickCalendar</name>
@@ -18603,7 +18607,15 @@ Error: </translation>
             <source>Prowadź konkurs w widoku 3D. Wyniki zapisują się jak zwykle.</source>
             <translation>Run the competition in the 3D view. Results are saved as usual.</translation>
         </message>
-</context>
+    <message>
+            <source>Ceremonia na podium</source>
+            <translation>Podium ceremony</translation>
+        </message>
+        <message>
+            <source>Otwiera widok 3D z najlepszą trójką konkursu na podium.</source>
+            <translation>Opens the 3D view with the best three of the competition on the podium.</translation>
+        </message>
+    </context>
     <context>
         <name>RaceLastJump</name>
         <message>
@@ -19588,6 +19600,14 @@ sorting</translation>
         <message>
             <source>Wyrównany potencjał grup</source>
             <translation>Balanced group strength</translation>
+        </message>
+        <message>
+            <source>Para czeka na siebie na dole zeskoku</source>
+            <translation>The pair waits for each other at the bottom of the hill</translation>
+        </message>
+        <message>
+            <source>Widok 3D w parach KO: kto skoczy pierwszy, czeka na dole na rywala. Wyniki się nie zmieniają.</source>
+            <translation>3D view in KO pairs: whoever jumps first waits at the bottom for the rival. Results do not change.</translation>
         </message>
     </context>
     <context>
@@ -28314,6 +28334,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Wszystkie klawisze (H)</source>
             <translation>All keys (H)</translation>
         </message>
+        <message>
+            <source>Pokazuj dane lotu jak w telewizji (G)</source>
+            <translation>Show flight data as on television (G)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28929,6 +28953,118 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Nie udało się zapisać obrazu.</source>
             <translation>The picture could not be saved.</translation>
         </message>
+        <message>
+            <source>Dane lotu: włączone</source>
+            <translation>Flight data: on</translation>
+        </message>
+        <message>
+            <source>Dane lotu: wyłączone</source>
+            <translation>Flight data: off</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki. Po zmianie powtórka zaczyna się od nowa.</source>
+            <translation>How the replay is shown. After a change the replay starts again.</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Classic television</translation>
+        </message>
+        <message>
+            <source>Odbicie z belki, rozbieg, wybicie z boku w zwolnionym tempie, lot i lądowanie</source>
+            <translation>Push-off from the bar, in-run, take-off from the side in slow motion, flight and landing</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Close-ups in slow motion</translation>
+        </message>
+        <message>
+            <source>Twarz na belce, bardzo wolne wybicie i lądowanie z bliska</source>
+            <translation>The face on the bar, a very slow take-off and the landing up close</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Long lens from the tower</translation>
+        </message>
+        <message>
+            <source>Jedno ujęcie z daleka od wybicia do zatrzymania</source>
+            <translation>One shot from afar, from the take-off to the stop</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Usual cameras</translation>
+        </message>
+        <message>
+            <source>Kamery wybrane obok, w normalnym tempie</source>
+            <translation>The cameras chosen beside, at normal speed</translation>
+        </message>
+        <message>
+            <source>Wolna kamera</source>
+            <translation>Free camera</translation>
+        </message>
+        <message>
+            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza (klawisz F)</source>
+            <translation>A completely free camera, at any moment: W, S, A, D move, Q and E go down and up, arrows or the mouse turn, Shift speeds up (key F)</translation>
+        </message>
+        <message>
+            <source>W dół</source>
+            <translation>Down</translation>
+        </message>
+        <message>
+            <source>Naprzód</source>
+            <translation>Forward</translation>
+        </message>
+        <message>
+            <source>W górę</source>
+            <translation>Up</translation>
+        </message>
+        <message>
+            <source>W lewo</source>
+            <translation>Left</translation>
+        </message>
+        <message>
+            <source>Do tyłu</source>
+            <translation>Back</translation>
+        </message>
+        <message>
+            <source>W prawo</source>
+            <translation>Right</translation>
+        </message>
+        <message>
+            <source>Mysz lub strzałki obracają. F albo Esc kończy.</source>
+            <translation>The mouse or arrows turn. F or Esc ends.</translation>
+        </message>
+        <message>
+            <source>Lista startowa w konkursie</source>
+            <translation>Start list in a competition</translation>
+        </message>
+        <message>
+            <source>Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu</source>
+            <translation>Flight data as on television: speed and height after 20 m and at the landing</translation>
+        </message>
+        <message>
+            <source>Wolna kamera: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza</source>
+            <translation>Free camera: W, S, A, D move, Q and E go down and up, arrows or the mouse turn, Shift speeds up</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Start list</translation>
+        </message>
+        <message>
+            <source>Pokaż lub ukryj listę startową w miejscu klasyfikacji (klawisz L)</source>
+            <translation>Show or hide the start list in place of the standings (key L)</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania zmienisz u góry w trakcie powtórki.</source>
+            <translation>You can change how it is shown at the top during the replay.</translation>
+        </message>
+        <message>
+            <source>Ceremonia na podium</source>
+            <translation>Podium ceremony</translation>
+        </message>
+        <message>
+            <source>Najlepsza trójka konkursu na podium (spacja)</source>
+            <translation>The best three of the competition on the podium (space)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29181,7 +29317,19 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <source>Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.</source>
         <translation>The air trembles over dry grass. The hill is shown in summer.</translation>
     </message>
-</context>
+    <message>
+            <source>Świt</source>
+            <translation>Dawn</translation>
+        </message>
+        <message>
+            <source>Południe</source>
+            <translation>Noon</translation>
+        </message>
+        <message>
+            <source>Późne popołudnie</source>
+            <translation>Late afternoon</translation>
+        </message>
+    </context>
 <context>
     <name>Jump3DNext</name>
         <message>
@@ -29248,6 +29396,22 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Następni: %1</source>
             <translation>Next: %1</translation>
         </message>
+        <message>
+            <source>Na belce · po %1. serii na %2. miejscu</source>
+            <translation>On the bar · %2. place after round %1</translation>
+        </message>
+        <message>
+            <source>%1. miejsce po poprzedniej serii</source>
+            <translation>%1. place after the previous round</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>place</translation>
+        </message>
+        <message>
+            <source>Nr startowy</source>
+            <translation>Bib</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DStandings</name>
@@ -29288,6 +29452,56 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Awans</source>
             <translation>Advances</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DFlightData</name>
+    <message>
+            <source>km/h</source>
+            <translation>km/h</translation>
+        </message>
+        <message>
+            <source>m</source>
+            <translation>m</translation>
+        </message>
+        <message>
+            <source>Lądowanie</source>
+            <translation>Landing</translation>
+        </message>
+        <message>
+            <source>Po 100 m</source>
+            <translation>After 100 m</translation>
+        </message>
+        <message>
+            <source>Po 20 m</source>
+            <translation>After 20 m</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DStartList</name>
+    <message>
+            <source>Lista startowa</source>
+            <translation>Start list</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>place</translation>
+        </message>
+        <message>
+            <source>Numer %1</source>
+            <translation>Bib %1</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. place</translation>
+        </message>
+        <message>
+            <source>W tej serii wszyscy już skoczyli.</source>
+            <translation>Everyone has jumped in this round.</translation>
+        </message>
+        <message>
+            <source>Dalej jeszcze %1</source>
+            <translation>%1 more to come</translation>
         </message>
     </context>
 </TS>

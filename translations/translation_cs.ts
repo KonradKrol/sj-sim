@@ -17801,6 +17801,10 @@ Chyba: </translation>
             <source>Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
             <translation>Platí pro vyřazovací série ve dvojicích a pro 3D pohled. Kdo skáče první, čeká na soupeře dole v dojezdu. Po skoku druhého se pozdraví a na obrazovce se objeví karta dvojice. Výsledky se nemění.</translation>
         </message>
+        <message>
+            <source>Dotyczy tej serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
+            <translation>Platí pro toto kolo KO ve dvojicích a 3D pohled. Kdo skočí první, čeká dole pod můstkem na soupeře. Po skoku druhého se pozdraví a na obrazovce se objeví grafika dvojice. Výsledky se nemění.</translation>
+        </message>
     </context>
     <context>
         <name>QuickCalendar</name>
@@ -18604,7 +18608,15 @@ Chyba: </translation>
             <source>Prowadź konkurs w widoku 3D. Wyniki zapisują się jak zwykle.</source>
             <translation>Veďte závod ve 3D pohledu. Výsledky se ukládají jako obvykle.</translation>
         </message>
-</context>
+    <message>
+            <source>Ceremonia na podium</source>
+            <translation>Ceremoniál na stupních vítězů</translation>
+        </message>
+        <message>
+            <source>Otwiera widok 3D z najlepszą trójką konkursu na podium.</source>
+            <translation>Otevře 3D pohled s nejlepší trojicí soutěže na stupních vítězů.</translation>
+        </message>
+    </context>
     <context>
         <name>RaceLastJump</name>
         <message>
@@ -19589,6 +19601,14 @@ startovní listiny</translation>
         <message>
             <source>Wyrównany potencjał grup</source>
             <translation>Vyrovnaná síla skupin</translation>
+        </message>
+        <message>
+            <source>Para czeka na siebie na dole zeskoku</source>
+            <translation>Dvojice na sebe čeká dole pod můstkem</translation>
+        </message>
+        <message>
+            <source>Widok 3D w parach KO: kto skoczy pierwszy, czeka na dole na rywala. Wyniki się nie zmieniają.</source>
+            <translation>3D pohled ve dvojicích KO: kdo skočí první, čeká dole na soupeře. Výsledky se nemění.</translation>
         </message>
     </context>
     <context>
@@ -28315,6 +28335,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Wszystkie klawisze (H)</source>
             <translation>Všechny klávesy (H)</translation>
         </message>
+        <message>
+            <source>Pokazuj dane lotu jak w telewizji (G)</source>
+            <translation>Zobrazovat data letu jako v televizi (G)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -28930,6 +28954,118 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Nie udało się zapisać obrazu.</source>
             <translation>Obrázek se nepodařilo uložit.</translation>
         </message>
+        <message>
+            <source>Dane lotu: włączone</source>
+            <translation>Data letu: zapnuto</translation>
+        </message>
+        <message>
+            <source>Dane lotu: wyłączone</source>
+            <translation>Data letu: vypnuto</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki. Po zmianie powtórka zaczyna się od nowa.</source>
+            <translation>Způsob zobrazení záznamu. Po změně se záznam spustí znovu.</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Klasický televizní</translation>
+        </message>
+        <message>
+            <source>Odbicie z belki, rozbieg, wybicie z boku w zwolnionym tempie, lot i lądowanie</source>
+            <translation>Odraz ze sedačky, nájezd, odraz z boku zpomaleně, let a dopad</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Detaily zpomaleně</translation>
+        </message>
+        <message>
+            <source>Twarz na belce, bardzo wolne wybicie i lądowanie z bliska</source>
+            <translation>Tvář na sedačce, velmi pomalý odraz a dopad zblízka</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Dlouhý objektiv z věže</translation>
+        </message>
+        <message>
+            <source>Jedno ujęcie z daleka od wybicia do zatrzymania</source>
+            <translation>Jeden záběr zdálky od odrazu po zastavení</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Běžné kamery</translation>
+        </message>
+        <message>
+            <source>Kamery wybrane obok, w normalnym tempie</source>
+            <translation>Kamery vybrané vedle, v normální rychlosti</translation>
+        </message>
+        <message>
+            <source>Wolna kamera</source>
+            <translation>Volná kamera</translation>
+        </message>
+        <message>
+            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza (klawisz F)</source>
+            <translation>Zcela volná kamera, kdykoli: W, S, A, D jede, Q a E dolů a nahoru, šipky nebo myš otáčejí, Shift zrychluje (klávesa F)</translation>
+        </message>
+        <message>
+            <source>W dół</source>
+            <translation>Dolů</translation>
+        </message>
+        <message>
+            <source>Naprzód</source>
+            <translation>Vpřed</translation>
+        </message>
+        <message>
+            <source>W górę</source>
+            <translation>Nahoru</translation>
+        </message>
+        <message>
+            <source>W lewo</source>
+            <translation>Doleva</translation>
+        </message>
+        <message>
+            <source>Do tyłu</source>
+            <translation>Dozadu</translation>
+        </message>
+        <message>
+            <source>W prawo</source>
+            <translation>Doprava</translation>
+        </message>
+        <message>
+            <source>Mysz lub strzałki obracają. F albo Esc kończy.</source>
+            <translation>Myš nebo šipky otáčejí. F nebo Esc ukončí.</translation>
+        </message>
+        <message>
+            <source>Lista startowa w konkursie</source>
+            <translation>Startovní listina v soutěži</translation>
+        </message>
+        <message>
+            <source>Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu</source>
+            <translation>Data letu jako v televizi: rychlost a výška po 20 m a při dopadu</translation>
+        </message>
+        <message>
+            <source>Wolna kamera: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza</source>
+            <translation>Volná kamera: W, S, A, D jede, Q a E dolů a nahoru, šipky nebo myš otáčejí, Shift zrychluje</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Startovní listina</translation>
+        </message>
+        <message>
+            <source>Pokaż lub ukryj listę startową w miejscu klasyfikacji (klawisz L)</source>
+            <translation>Zobrazit nebo skrýt startovní listinu místo pořadí (klávesa L)</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania zmienisz u góry w trakcie powtórki.</source>
+            <translation>Způsob zobrazení změníte nahoře během záznamu.</translation>
+        </message>
+        <message>
+            <source>Ceremonia na podium</source>
+            <translation>Ceremoniál na stupních vítězů</translation>
+        </message>
+        <message>
+            <source>Najlepsza trójka konkursu na podium (spacja)</source>
+            <translation>Nejlepší trojice soutěže na stupních vítězů (mezerník)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29182,7 +29318,19 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <source>Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.</source>
         <translation>Vzduch se chvěje nad vyschlou trávou. Můstek je zobrazen v létě.</translation>
     </message>
-</context>
+    <message>
+            <source>Świt</source>
+            <translation>Svítání</translation>
+        </message>
+        <message>
+            <source>Południe</source>
+            <translation>Poledne</translation>
+        </message>
+        <message>
+            <source>Późne popołudnie</source>
+            <translation>Pozdní odpoledne</translation>
+        </message>
+    </context>
 <context>
     <name>Jump3DNext</name>
         <message>
@@ -29249,6 +29397,22 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Następni: %1</source>
             <translation>Další: %1</translation>
         </message>
+        <message>
+            <source>Na belce · po %1. serii na %2. miejscu</source>
+            <translation>Na sedačce · po %1. kole na %2. místě</translation>
+        </message>
+        <message>
+            <source>%1. miejsce po poprzedniej serii</source>
+            <translation>%1. místo po předchozím kole</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>místo</translation>
+        </message>
+        <message>
+            <source>Nr startowy</source>
+            <translation>Startovní číslo</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DStandings</name>
@@ -29289,6 +29453,56 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Awans</source>
             <translation>Postup</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DFlightData</name>
+    <message>
+            <source>km/h</source>
+            <translation>km/h</translation>
+        </message>
+        <message>
+            <source>m</source>
+            <translation>m</translation>
+        </message>
+        <message>
+            <source>Lądowanie</source>
+            <translation>Dopad</translation>
+        </message>
+        <message>
+            <source>Po 100 m</source>
+            <translation>Po 100 m</translation>
+        </message>
+        <message>
+            <source>Po 20 m</source>
+            <translation>Po 20 m</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DStartList</name>
+    <message>
+            <source>Lista startowa</source>
+            <translation>Startovní listina</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>místo</translation>
+        </message>
+        <message>
+            <source>Numer %1</source>
+            <translation>Číslo %1</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
+        <message>
+            <source>W tej serii wszyscy już skoczyli.</source>
+            <translation>V tomto kole už skočili všichni.</translation>
+        </message>
+        <message>
+            <source>Dalej jeszcze %1</source>
+            <translation>Dále ještě %1</translation>
         </message>
     </context>
 </TS>
