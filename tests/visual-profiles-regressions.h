@@ -129,9 +129,13 @@ static void visualEditorRegressions(MainWindow &main)
     clickControl(view,"athleteProfileTab0");
     window.findChild<QTabWidget *>()->setCurrentIndex(1);
     QTest::qWait(160);
-    clickControl(view,"hillShapeToggle");
-    QTest::qWait(140);
+    auto *scroll=item(view->rootObject(),"hillEditorScroll");
     auto *shape=item(view->rootObject(),"hillShapeEditor");
+    auto *perks=item(view->rootObject(),"hillLandingThreshold");
+    check(scroll && shape && shape->isVisible() && perks && shape->mapToScene({}).y()>perks->mapToScene({}).y(),
+          "3D profile opens expanded below the hill perks");
+    scroll->setProperty("contentY",std::max(0.,scroll->property("contentHeight").toDouble()-double(scroll->height())));
+    QTest::qWait(140);
     const auto preview=shape?shape->property("preview").value<QJSValue>().toVariant().toMap():QVariantMap{};
     check(shape && !preview["landing"].toList().isEmpty(),"the hill editor displays a sampled 3D profile");
     check(QMetaObject::invokeMethod(shape,"setLevel",Q_ARG(QVariant,0),Q_ARG(QVariant,2),Q_ARG(QVariant,true)),
