@@ -273,7 +273,7 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
     // Headwind under the skis carries the flight higher, wind from behind presses it down to the slope.
     double headwind=0;
     if(m_script.wind){for(double part=.2;part<1.01;part+=.2){const double d=m_certificate.k*part;headwind+=m_script.wind(d,fieldSeconds(-1-d)).head/5;}}
-    const double carried=std::clamp(.16*headwind,-.42,.42)*std::clamp(120./m_certificate.k,.6,1.);
+    const double carried=std::clamp(.05*headwind,-.15,.15)*std::clamp(120./m_certificate.k,.6,1.);
     const double high=std::max(lowest,(wanted<0?average+(average-lowest)*wanted:average+.8*wanted)+day+carried),q=efficiency(high);
     const int first=m_samples.size();
     m_residual=fly(q,high,true);
