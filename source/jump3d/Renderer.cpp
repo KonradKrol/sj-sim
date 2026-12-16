@@ -62,7 +62,7 @@ Renderer::~Renderer()
     if(!m_initialized)return;
     for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
     for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
-    const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_land,m_valley,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
+    const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_land,m_valley,m_panoramaSun,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
     release(m_bounce);for(auto &t:m_near)release(t);release(m_small);for(auto &t:m_distances)release(t);for(auto &t:m_memory)release(t);for(auto &t:m_figure)release(t);glDeleteTextures(2,m_figureExtra);
@@ -90,7 +90,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
     const GLuint block=glGetUniformBlockIndex(result,"Frame");if(block!=GL_INVALID_INDEX)glUniformBlockBinding(result,block,0);
     glUseProgram(result);
     const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"skierCover",13},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",14},{"source",4},{"distances",15},{"nations",4},
-        {"bounceMap",8},{"trackMap",9},{"coverMap",7},{"valleyLight",16},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6},{"meter",9}};
+        {"bounceMap",8},{"trackMap",9},{"coverMap",7},{"valleyLight",16},{"panoramaSun",17},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6},{"meter",9}};
     for(const auto &s:samplers){const GLint at=glGetUniformLocation(result,s.first);if(at>=0)glUniform1i(at,s.second);}
     return result;
 }
@@ -382,7 +382,7 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
     for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags,&m_banners})release(*b);
     m_beamGate=0;
     const bool same=m_hill && m_geometry.certificate().id==hill.certificate().id; // only the stands change
-    if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_valley})if(*t){glDeleteTextures(1,t);*t=0;}
+    if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
     if(!same){m_valleySun={};m_valleyArea={};}
     const auto before=std::move(m_hill);m_geometry=hill;m_hill=std::make_unique<HillScene>(hill,stands,same?before.get():nullptr);
     m_terrain=upload(m_hill->terrain);m_landing=upload(m_hill->landing);m_structures=upload(m_hill->structures);
@@ -517,6 +517,8 @@ void Renderer::shadeValley()
     QRectF a;const QImage shade=m_hill->real->mountainShade(m_scenery.sunDirection,a);
     if(m_valley)glDeleteTextures(1,&m_valley);
     m_valley=texture(shade,false);bind(16,m_valley);
+    if(m_panoramaSun)glDeleteTextures(1,&m_panoramaSun);
+    m_panoramaSun=texture(m_hill->panoramaShade(m_scenery.sunDirection),false);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT);bind(17,m_panoramaSun);
     m_valleySun=m_scenery.sunDirection;m_valleyArea={float(a.left()),float(a.top()),float(1/a.width()),float(1/a.height())};
 }
 
@@ -1189,6 +1191,7 @@ void Renderer::drawWorld(const Scene &scene)
     STAGE("sky");use(m_sky);bind(4,m_panorama);
     glUniform1i(uniform(m_sky,"stylePortrait"),scene.stylePortrait);
     set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,m_scenery.air.gloom});
+    glUniform1f(uniform(m_sky,"panoramaShaded"),m_valleyArea.z()>0 && m_panoramaSun?1.f:0.f);
     glDepthMask(GL_FALSE);screen();glDepthMask(GL_TRUE);
 }
 

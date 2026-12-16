@@ -32,6 +32,9 @@ public:
     // How much of the sun reaches each place of the valley past the real mountains, 0..255, and where the
     // picture lies: x and z of its corner, its length and width in metres.
     QImage mountainShade(const QVector3D &sun,QRectF &area) const;
+    // How much the mountains hide the sun from a point: 0 not at all, 1 wholly. dx and dz lead towards
+    // the sun over the ground, rise is how much it climbs on a metre of that way.
+    float hidden(float x,float y,float z,float dx,float dz,float rise) const;
     bool covers(float x,float z) const; // whether the fine heights reach this place
 
     // What covers the land, one pixel per two metres: r paved, g forest, b water, a light of the street lamps.

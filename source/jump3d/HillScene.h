@@ -53,6 +53,8 @@ public:
     // The Alps around the valley, once per preview: rg normal, b distance (0: sky), a forest.
     static constexpr float panoramaLow=-.10f,panoramaHigh=.42f; // tangent of the elevation
     QImage panorama;
+    QVector<quint16> panoramaReach; // with a map: how far each point of the panorama lies, metres; 0 sky
+    QImage panoramaShade(const QVector3D &sun) const; // with a map: which of its slopes the mountains hide from the sun
 private:
     void buildGround();
     void buildInrun();

@@ -3,6 +3,7 @@ float hash(vec2 p) {p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return frac
 uniform sampler2D panorama;
 uniform bool stylePortrait;
 uniform vec4 panoramaRange; // lowest and highest tangent, z: how much of the sky is one grey layer
+uniform sampler2D panoramaSun;uniform float panoramaShaded; // with a map: which slopes the real ridges hide from the sun
 vec4 mountains(vec3 d) {
     float rise=d.y/max(1e-3,length(d.xz)),v=(rise-panoramaRange.x)/(panoramaRange.y-panoramaRange.x);
     if(v>=1.)return vec4(0.);
@@ -27,7 +28,10 @@ vec4 mountains(vec3 d) {
     vec3 wood=nature.z<.5?vec3(.030,.045,.048):nature.z<2.5?vec3(.020,.042,.022):mix(vec3(.026,.040,.020),vec3(.120,.070,.016),smoothstep(.52,.64,fine.a*.2+fine.r*.8));
     base=mix(base,mix(wood,vec3(.030,.045,.048),high),t.a*(.80+.2*fine.r));
     float lit=1.-.80*min(1.,skyHorizon.w*1.4)*smoothstep(.45,.56,textureLod(noiseMap,vec2(at.x*5.+time*.0011,v*1.1+time*.0004),1.).r); // clouds shade whole slopes
-    vec3 light=ambientAbove.rgb*(.75+.35*n.y)+sunColour.rgb*sunDirection.w*lit*max(0.,dot(n,sunDirection.xyz))*.80;
+    if(panoramaShaded>0.)lit*=textureLod(panoramaSun,at,0.).r;
+    // Alpenglow: with the sun low the summits it still reaches turn rose above the valley in the shade.
+    vec3 sunlight=sunColour.rgb*mix(vec3(1.),vec3(1.,.70,.74),smoothstep(.30,.06,sunDirection.y));
+    vec3 light=ambientAbove.rgb*(.75+.35*n.y)+sunlight*sunDirection.w*lit*max(0.,dot(n,sunDirection.xyz))*.80;
     // After sunset: a trace of moonlight keeps the crests readable.
     light+=(1.-sunDirection.w)*(vec3(.030,.046,.085)*max(0.,dot(n,normalize(vec3(-.35,.55,.75))))*1.6+skyGlow.rgb*.16*max(0.,dot(n,normalize(vec3(sunDirection.x,.25,sunDirection.z)))));
     // The same haze as over the hill: the further and the lower, the more of it; the summits stand above most.

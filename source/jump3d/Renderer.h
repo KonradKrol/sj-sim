@@ -195,6 +195,7 @@ private:
     GLuint m_tracks=0,m_plainDepth=0,m_gather=0;
     GLuint m_land=0;QVector4D m_landArea; // what covers the land of a hill with a map
     GLuint m_valley=0;QVector4D m_valleyArea;QVector3D m_valleySun; // shade of its mountains for this sun
+    GLuint m_panoramaSun=0; // the same over the distant mountains of the panorama
     void shadeValley();
     Target m_bounce,m_near[3];                                   // distance, occlusion, occlusion without its pattern
     bool m_bounceReady=false;QVector4D m_sunAhead;

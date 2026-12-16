@@ -1,4 +1,5 @@
 #include "HillScene.h"
+#include <thread>
 #include "Surroundings.h"
 #include <QFont>
 #include <QPainter>
@@ -28,7 +29,7 @@ HillScene::HillScene(const HillGeometry &geometry,int size,const HillScene *same
 {
     m_rows=standRows();
     real=same?same->real:Surroundings::of(hill);
-    if(same){atlas=same->atlas;needles=same->needles;panorama=same->panorama;tracks=same->tracks;tracksLength=same->tracksLength;terrain=same->terrain;landing=same->landing;}
+    if(same){atlas=same->atlas;needles=same->needles;panorama=same->panorama;panoramaReach=same->panoramaReach;tracks=same->tracks;tracksLength=same->tracksLength;terrain=same->terrain;landing=same->landing;}
     else {paintAtlas();paintNeedles();paintPanorama();paintTracks();buildGround();}
     buildInrun();buildTower();buildMasts();buildBoards();buildStands();buildTrees();buildHouses();
 }
@@ -858,6 +859,29 @@ void HillScene::paintNeedles()
     }
 }
 
+QImage HillScene::panoramaShade(const QVector3D &sun) const
+{
+    // A quarter of the panorama is enough: the shade of a ridge covers whole slopes.
+    const int width=panorama.width(),height=panorama.height(),w=width/4,h=height/4;
+    QImage result(w,h,QImage::Format_Grayscale8);result.fill(255);
+    const float flat=std::hypot(sun.x(),sun.z());
+    if(!real || panoramaReach.size()!=width*height || sun.y()<=0 || flat<1e-4f)return result;
+    const float dx=sun.x()/flat,dz=sun.z()/flat,rise=sun.y()/flat;
+    const auto rows=[&](int from,int to) {
+        for(int j=from;j<to;++j)for(int i=0;i<w;++i) {
+            const float reach=panoramaReach[(j*4+2)*width+i*4+2];
+            if(reach<=0)continue;
+            const float angle=(i*4+2.5f)/width*6.2831853f,x=std::cos(angle)*reach,z=std::sin(angle)*reach;
+            result.scanLine(j)[i]=quint8(255*(1-real->hidden(x,real->distant(x,z)+4,z,dx,dz,rise)));
+        }
+    };
+    const int threads=std::clamp(int(std::thread::hardware_concurrency()),1,8);
+    std::vector<std::thread> workers;
+    for(int k=0;k<threads;++k)workers.emplace_back(rows,h*k/threads,h*(k+1)/threads);
+    for(auto &t:workers)t.join();
+    return result;
+}
+
 void HillScene::paintPanorama()
 {
     constexpr int width=3072,height=512;
@@ -880,6 +904,7 @@ void HillScene::paintPanorama()
         // The real mountains around the valley, from the coarse heights of the map, in kilometres.
         const float latitude=real->latitude(),treeLine=latitude<48?1900.f:latitude<56?1450.f:950.f;
         const auto ground=[&](float x,float y){return real->distant(x*1000,y*1000)/1000;};
+        panoramaReach.fill(0,width*height);
         for(int column=0;column<width;++column) {
             const float angle=(column+.5f)/width*6.2831853f,cx=std::cos(angle),cy=std::sin(angle);
             float highest=panoramaLow;
@@ -894,10 +919,11 @@ void HillScene::paintPanorama()
                 for(int row=std::max(0,from);row<=to;++row) {
                     auto *p=panorama.scanLine(row)+column*4;
                     p[0]=quint8((normal.x()*.5f+.5f)*255);p[1]=quint8((normal.z()*.5f+.5f)*255);p[2]=quint8(30+std::min(1.f,farOff/9.5f)*225);p[3]=quint8(forest*255);
+                    panoramaReach[row*width+column]=quint16(std::min(65000.f,farOff*1000));
                 }
                 highest=rise;
             }
-            for(int row=1;row<height;++row){const auto *below=panorama.constScanLine(row-1)+column*4;auto *p=panorama.scanLine(row)+column*4;if(p[2]==0){p[0]=below[0];p[1]=below[1];p[3]=below[3];}}
+            for(int row=1;row<height;++row){const auto *below=panorama.constScanLine(row-1)+column*4;auto *p=panorama.scanLine(row)+column*4;if(p[2]==0){p[0]=below[0];p[1]=below[1];p[3]=below[3];panoramaReach[row*width+column]=panoramaReach[(row-1)*width+column];}}
         }
         return;
     }

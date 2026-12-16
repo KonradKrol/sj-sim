@@ -46,9 +46,9 @@ bool Surroundings::read(const QString &id)
     m_far=QImage(base+QStringLiteral("-far.png")).convertToFormat(QImage::Format_Grayscale16);
     if(m_near.isNull() || m_far.isNull())return false;
     quint16 peak=0;for(int j=0;j<m_far.height();++j){const auto *row=reinterpret_cast<const quint16 *>(m_far.constScanLine(j));for(int i=0;i<m_far.width();++i)peak=std::max(peak,row[i]);}
-    const auto near=json.value("near").toObject(),far=json.value("far").toObject(),hill=json.value("hill").toObject();
-    m_nearLow=float(near.value("low").toDouble());m_nearStep=float(near.value("step").toDouble(6));m_nearSize=float(near.value("size").toDouble(2400));
-    m_farLow=float(far.value("low").toDouble());m_farStep=float(far.value("step").toDouble(100));m_farSize=float(far.value("size").toDouble(40000));
+    const auto fine=json.value("near").toObject(),coarse=json.value("far").toObject(),hill=json.value("hill").toObject();
+    m_nearLow=float(fine.value("low").toDouble());m_nearStep=float(fine.value("step").toDouble(6));m_nearSize=float(fine.value("size").toDouble(2400));
+    m_farLow=float(coarse.value("low").toDouble());m_farStep=float(coarse.value("step").toDouble(100));m_farSize=float(coarse.value("size").toDouble(40000));
     m_peak=m_farLow+.1f*peak;
     m_latitude=float(json.value("centre").toObject().value("lat").toDouble(46));
     const auto top=hill.value("top").toArray(),bottom=hill.value("bottom").toArray();
@@ -185,9 +185,9 @@ void Surroundings::paint(const HillGeometry &hill)
     {
         const int cw=w/8+1,ch=h/8+1;QVector<quint8> lived(cw*ch,0);
         for(int j=0;j<h;++j){const auto *b=houses.constScanLine(j);for(int i=0;i<w;++i)if(b[i]>128)lived[(j/8)*cw+i/8]=1;}
-        QVector<quint8> near(cw*ch,0);
-        for(int j=0;j<ch;++j)for(int i=0;i<cw;++i)if(lived[j*cw+i])for(int b=-3;b<=3;++b)for(int a=-3;a<=3;++a){const int x=i+a,y=j+b;if(x>=0 && y>=0 && x<cw && y<ch)near[y*cw+x]=1;}
-        const auto inhabited=[&](const QPointF &p){const int i=int((p.x()-x0)/pixel)/8,j=int((p.y()-z0)/pixel)/8;return i>=0 && j>=0 && i<cw && j<ch && near[j*cw+i];};
+        QVector<quint8> byHouses(cw*ch,0);
+        for(int j=0;j<ch;++j)for(int i=0;i<cw;++i)if(lived[j*cw+i])for(int b=-3;b<=3;++b)for(int a=-3;a<=3;++a){const int x=i+a,y=j+b;if(x>=0 && y>=0 && x<cw && y<ch)byHouses[y*cw+x]=1;}
+        const auto inhabited=[&](const QPointF &p){const int i=int((p.x()-x0)/pixel)/8,j=int((p.y()-z0)/pixel)/8;return i>=0 && j>=0 && i<cw && j<ch && byHouses[j*cw+i];};
         for(const auto &road:m_roads) {
             if(!road.kind || road.width<4)continue;
             const auto line=toGame(road.points);double left=17;int side=int(qHash(road.points.first().x())%2);
@@ -272,14 +272,8 @@ QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
         for(int j=from;j<to;++j) {
             auto *row=result.scanLine(j);const float z=z0+(j+.5f)*cell;
             for(int i=0;i<w;++i) {
-                const float x=x0+(i+.5f)*cell,y=distant(x,z)+1.5f;float worst=-1;
-                for(float t=40;t<16000 && worst<.01f;t=t*1.065f+4) {
-                    const float above=(distant(x+dx*t,z+dz*t)-(y+t*rise))/t;
-                    worst=std::max(worst,above);
-                    if(y+t*rise>m_peak-m_lift)break; // above every mountain around
-                }
-                const float s=std::clamp((worst+.004f)/.012f,0.f,1.f);
-                row[i]=quint8(255*(1-s*s*(3-2*s)));
+                const float x=x0+(i+.5f)*cell;
+                row[i]=quint8(255*(1-hidden(x,distant(x,z)+1.5f,z,dx,dz,rise)));
             }
         }
     };
@@ -288,6 +282,18 @@ QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
     for(int k=0;k<threads;++k)workers.emplace_back(rows,h*k/threads,h*(k+1)/threads);
     for(auto &t:workers)t.join();
     return result;
+}
+
+float Surroundings::hidden(float x,float y,float z,float dx,float dz,float rise) const
+{
+    float worst=-1;
+    for(float t=40;t<16000 && worst<.01f;t=t*1.065f+4) {
+        const float above=(distant(x+dx*t,z+dz*t)-(y+t*rise))/t;
+        worst=std::max(worst,above);
+        if(y+t*rise>m_peak-m_lift)break; // above every mountain around
+    }
+    const float s=std::clamp((worst+.004f)/.012f,0.f,1.f);
+    return s*s*(3-2*s);
 }
 
 float Surroundings::forest(float x,float z) const {return coverAt(cover,coverArea,x,z,1);}
