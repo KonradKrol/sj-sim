@@ -19,7 +19,7 @@ inline Jump3D::FlightStyle flightStyle(const AthleteAppearance &appearance)
     style.parallelSkis=.5+appearance.skis*((appearance.skis<0?.55:.5)/6.);
     constexpr double neutralSpread=7./12.;
     style.skiSpread=neutralSpread+appearance.spread*((appearance.spread<0?neutralSpread:1-neutralSpread)/6.);
-    style.forwardLean=.55+appearance.lean*((appearance.lean<0?.525:.34)/6.);
+    style.forwardLean=.55+appearance.lean*((appearance.lean<0?.525:.21)/6.);
     style.flightHeight=.5+appearance.flightHeight/12.;
     style.wobble=.5-appearance.stability*((appearance.stability<0?.65:.5)/6.);
     style.asymmetry=appearance.asymmetry/6.;

@@ -18,7 +18,7 @@ static void visualProfileRegressions()
     check(AthleteProfile::fromJson(athlete.toJson(),restored,error) &&
           restored.appearance.toJson()==athlete.appearance.toJson(),"custom appearance survives a pack round trip");
     const auto style=Jump3DScript::flightStyle(restored.appearance);
-    check(style.parallelSkis<0 && style.forwardLean>.8 && style.forwardLean<.93 && style.bodyHeight==194 && style.rightFootFirst &&
+    check(style.parallelSkis<0 && style.forwardLean>.55 && style.forwardLean<.9 && style.bodyHeight==194 && style.rightFootFirst &&
           Jump3DScript::outfit(restored.appearance)["legs"]=="#5a338c","appearance maps to the 3D jump");
     auto invalid=athlete.toJson();
     auto appearance=invalid["appearance"].toObject();
@@ -46,7 +46,7 @@ static void visualProfileRegressions()
     const float overlap=shortSkier.skiTail[0].z()-shortSkier.skiTail[1].z();
     check(tucked.vHalf>14 && overlap>.09f && overlap<.105f &&
           (shortSkier.skiTip[1]-shortSkier.skiTip[0]).length()>1,"maximum V gives slightly overlapping tails and separated tips");
-    check(shortSkier.neck.y()>0 && tallSkier.neck.y()>0 && tallSkier.head.y()>.12f,
+    check(shortSkier.neck.y()>.15f && tallSkier.neck.y()>.15f && tallSkier.head.y()>.24f,
           "maximum forward position keeps the head above the ski plane");
 
     const auto &library=Jump3DView::certificates();
