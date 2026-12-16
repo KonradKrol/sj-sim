@@ -364,7 +364,7 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
             if(name == "checkBox_95HsRule") return tr("Po obniżeniu belki przez trenera przyznaj punkty za tę zmianę tylko za skok na co najmniej 95% HS.");
             if(name == "checkBox_dsq") return tr("Dopuszczaj losowe dyskwalifikacje. Częstość ustawisz przed konkursem.");
             if(name == "checkBox_hillRecordBreaking") return tr("Pozwól aktualizować rekord skoczni skokami z tego wydarzenia.");
-            if(name == "checkBox_koWaitTogether") return tr("Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.");
+            if(name == "checkBox_koWaitTogether") return tr("Dotyczy tej serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.");
             if(name == "spinBox_jumpersInTeamCount") return tr("Tyle osób skacze w jednym zespole. Na przykład 2 oznacza duety, a 4 — czteroosobowe drużyny.");
             if(name == "spinBox_roundsCount") return tr("Liczba serii w konkursie. Uczestników i sposób awansu ustawisz osobno dla każdej serii.");
             if(name == "doubleSpinBox_formVariability") return tr("Większa zmienność pozwala wylosować większe zmiany formy. Nie zmienia OVR zawodników.");
@@ -591,8 +591,8 @@ Jumper *pairPartner(AbstractCompetitionManager *manager,const Jumper *jumper)
 {
     auto *individual=dynamic_cast<IndividualCompetitionManager *>(manager);if(!individual || !jumper)return nullptr;
     const auto *rules=manager->getCompetitionRules();const int round=manager->getActualRound();
-    if(!rules || !rules->getKoWaitTogether())return nullptr;
-    const auto rounds=rules->getRounds();if(round<1 || round>rounds.size() || !rounds[round-1].getKO() || rounds[round-1].getCountInKOGroup()!=2)return nullptr;
+    if(!rules)return nullptr;
+    const auto rounds=rules->getRounds();if(round<1 || round>rounds.size() || !rounds[round-1].getKO() || rounds[round-1].getCountInKOGroup()!=2 || !rounds[round-1].getKoWaitTogether())return nullptr;
     auto *ko=individual->getKOManager();if(!ko || !ko->getGroups())return nullptr;
     for(const auto &group:*ko->getGroups()) {
         const auto jumpers=group.getJumpers();

@@ -215,8 +215,14 @@ static void jump3DGeometryRegressions() {
                     .arg(certificate.id).arg(g).arg(closest,0,'f',2).arg(fastest,0,'f',1).arg(hands,0,'f',2).arg(meeting.done()-second.standstill(),0,'f',1));
             }
         }
-        CompetitionRules rules;rules.setKoWaitTogether(true);
-        check(CompetitionRules::getFromJson(CompetitionRules::getJsonObject(rules)).getKoWaitTogether() && !CompetitionRules::getFromJson(QJsonObject()).getKoWaitTogether(),"rules keep whether knockout pairs wait for each other, off by default");
+        // Each knockout round of pairs decides on its own; rules saved with one choice for the whole competition keep it for every knockout round.
+        CompetitionRules rules;RoundInfo duels(8,true);duels.setKO(true);duels.setCountInKOGroup(2);duels.setKoWaitTogether(true);RoundInfo closing(4,true);closing.setKO(true);closing.setCountInKOGroup(2);
+        rules.setRounds({duels,closing});const auto kept=CompetitionRules::getFromJson(CompetitionRules::getJsonObject(rules)).getRounds();
+        auto old=CompetitionRules::getJsonObject(rules);auto rounds=old.value("rounds").toArray();
+        for(int i=0;i<rounds.size();++i){auto round=rounds[i].toObject();round.remove("ko-wait-together");rounds[i]=round;}
+        old["rounds"]=rounds;old["ko-wait-together"]=true;const auto upgraded=CompetitionRules::getFromJson(old).getRounds();
+        check(kept.size()==2 && kept[0].getKoWaitTogether() && !kept[1].getKoWaitTogether() && !RoundInfo().getKoWaitTogether() && upgraded.size()==2 && upgraded[0].getKoWaitTogether() && upgraded[1].getKoWaitTogether(),
+            "each knockout round keeps whether its pairs wait for each other, older rules apply to every knockout round");
     }
     {
         // Television replays: the take-off always in slow motion, the jump in order, each shot keeps the jumper

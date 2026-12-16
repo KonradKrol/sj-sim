@@ -94,7 +94,6 @@ QJsonObject CompetitionRules::getJsonObject(const CompetitionRules &competitionR
     object.insert("wind-average-calculating-type", competitionRules.getWindAverageCalculatingType());
     object.insert("wind-measurement-type",competitionRules.getWindMeasurementType());
     object.insert("hill-record-breaking", competitionRules.getHillRecordBreaking());
-    object.insert("ko-wait-together", competitionRules.getKoWaitTogether());
 
     QJsonArray roundsArray;
     for(auto & round : competitionRules.getRounds()){
@@ -107,6 +106,7 @@ QJsonObject CompetitionRules::getJsonObject(const CompetitionRules &competitionR
         roundObject.insert("ko-group-advancing", round.getAdvancingFromKOGroup());
         roundObject.insert("ko-groups-selection-type", round.getKoGroupsSelectionType());
         roundObject.insert("reset-points", round.getResetPoints());
+        roundObject.insert("ko-wait-together", round.getKoWaitTogether());
         QJsonArray weights;
         for(double weight : round.getPreviousRoundsWeights())weights.append(weight);
         roundObject.insert("previous-rounds-weights", weights);
@@ -167,7 +167,7 @@ CompetitionRules CompetitionRules::getFromJson(const QJsonObject &obj)
     rules.setWindAverageCalculatingType(obj.value("wind-average-calculating-type").toInt());
     rules.setWindMeasurementType(obj.value("wind-measurement-type").toInt(FisApproximationWindMeasurement));
     rules.setHillRecordBreaking(obj.value("hill-record-breaking").toBool(true));
-    rules.setKoWaitTogether(obj.value("ko-wait-together").toBool(false));
+    const bool everyPairWaits=obj.value("ko-wait-together").toBool(false); // rules saved when this was one choice for the whole competition
 
     QJsonArray roundsArray = obj.value("rounds").toArray();
     for(const auto & round : roundsArray)
@@ -181,6 +181,7 @@ CompetitionRules CompetitionRules::getFromJson(const QJsonObject &obj)
         roundInfo.setAdvancingFromKOGroup(round.toObject().value("ko-group-advancing").toInt());
         roundInfo.setKoGroupsSelectionType(round.toObject().value("ko-groups-selection-type").toInt());
         roundInfo.setResetPoints(round.toObject().value("reset-points").toBool());
+        roundInfo.setKoWaitTogether(round.toObject().value("ko-wait-together").toBool(everyPairWaits && roundInfo.getKO()));
         QVector<double> weights;
         for(const auto &weight : round.toObject().value("previous-rounds-weights").toArray())weights.append(weight.toDouble(1.));
         roundInfo.setPreviousRoundsWeights(weights);

@@ -63,7 +63,6 @@ private:
     WindMeasurementType windMeasurementType=ImprovedWindMeasurement;
 
     bool hillRecordBreaking;
-    bool koWaitTogether=false; // in a knockout round of pairs the first athlete waits for the other one at the bottom
 
 public:
     static QJsonObject getJsonObject(const CompetitionRules &competitionRule);
@@ -96,8 +95,6 @@ public:
     short getWindCompensationDistanceEffect() const;
     void setWindCompensationDistanceEffect(short newWindCompensationDistanceEffect);
     bool getHillRecordBreaking() const;
-    bool getKoWaitTogether() const {return koWaitTogether;}
-    void setKoWaitTogether(bool wait) {koWaitTogether=wait;}
     void setHillRecordBreaking(bool newHillRecordBreaking);
 };
 

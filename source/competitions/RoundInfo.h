@@ -30,6 +30,7 @@ private:
     int countInKOGroup; //Ilość zawodników w grupie K.O
     int advancingFromKOGroup; //Ilość zawodników awansujących z grupy K.O
     int koGroupsSelectionType; //Jak mają być ustalane grupy po przejściu do rundy KO. Manual sprawia że wyświetla się okno z doborem grup przez użytkownika.
+    bool koWaitTogether = false; // in a round of pairs the first athlete waits for the other one at the bottom (3D view)
     //Ilość lucky looserów jest obliczana automatycznie na podstawie następnej rundy/następnego konkursu dla którego K.O jest kwalifikacjami
 public:
     bool getResetPoints() const;
@@ -50,6 +51,8 @@ public:
     void setCountInKOGroup(int newCountInKOGroup);
     int getKoGroupsSelectionType() const;
     void setKoGroupsSelectionType(int newKoGroupsSelectionType);
+    bool getKoWaitTogether() const {return koWaitTogether;}
+    void setKoWaitTogether(bool wait) {koWaitTogether=wait;}
 };
 
 #endif // ROUNDINFO_H
