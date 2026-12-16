@@ -40,9 +40,11 @@ void main() {
         float reach=min(far,150.),lit=0.;
         for(int n=0;n<steps*2;++n) {
             vec3 p=camera.xyz+d*reach*(float(n)+jitter)/float(steps*2),u=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
-            lit+=(any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(sunShadow,vec3(u.xy,u.z-.0005)))*density(p)*(storm.w>0.?mix(1.,cloudGap(p),storm.w):1.);
+            lit+=(any(lessThan(u.xy,vec2(.002)))||any(greaterThan(u.xy,vec2(.998)))?1.:texture(sunShadow,vec3(u.xy,u.z-.0005)))*density(p)*(storm.w>0.?mix(1.,cloudGap(p),storm.w):1.)*mountainGap(p);
         }
-        float c=dot(d,sunDirection.xyz),phase=.06+.94*.19/pow(1.81-1.8*c,1.5)*.28;
+        // Looking into the sun the snow and the haze glow, but the peak is held down: a camera facing the sun
+        // through falling snow still sees the hill.
+        float c=dot(d,sunDirection.xyz),phase=.06+.94*min(.19/pow(1.81-1.8*c,1.5)*.28,1.4);
         sum+=sunColour.rgb*lit/float(steps*2)*reach*phase*(.00045+air.x*.55)*(1.+.9*storm.w+.8*weather.y);
     }
 #endif

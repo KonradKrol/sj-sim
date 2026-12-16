@@ -7,6 +7,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <cmath>
+#include <thread>
 
 namespace Jump3D {
 namespace {
@@ -44,9 +45,11 @@ bool Surroundings::read(const QString &id)
     m_near=QImage(base+QStringLiteral("-near.png")).convertToFormat(QImage::Format_Grayscale16);
     m_far=QImage(base+QStringLiteral("-far.png")).convertToFormat(QImage::Format_Grayscale16);
     if(m_near.isNull() || m_far.isNull())return false;
+    quint16 peak=0;for(int j=0;j<m_far.height();++j){const auto *row=reinterpret_cast<const quint16 *>(m_far.constScanLine(j));for(int i=0;i<m_far.width();++i)peak=std::max(peak,row[i]);}
     const auto near=json.value("near").toObject(),far=json.value("far").toObject(),hill=json.value("hill").toObject();
     m_nearLow=float(near.value("low").toDouble());m_nearStep=float(near.value("step").toDouble(6));m_nearSize=float(near.value("size").toDouble(2400));
     m_farLow=float(far.value("low").toDouble());m_farStep=float(far.value("step").toDouble(100));m_farSize=float(far.value("size").toDouble(40000));
+    m_peak=m_farLow+.1f*peak;
     m_latitude=float(json.value("centre").toObject().value("lat").toDouble(46));
     const auto top=hill.value("top").toArray(),bottom=hill.value("bottom").toArray();
     m_top={top.at(0).toDouble(),top.at(1).toDouble()};m_bottom={bottom.at(0).toDouble(),bottom.at(1).toDouble()};
@@ -203,6 +206,54 @@ float coverAt(const QImage &cover,const QRectF &area,float x,float z,int channel
     return cover.constScanLine(j)[i*4+channel]/255.f;
 }
 }
+float Surroundings::bearing() const {return float(std::atan2(m_along.x(),m_along.y()));}
+
+QVector3D Surroundings::sun(const QString &hour,int season,const QVector3D &chosen) const
+{
+    // Degrees from the north for winter, spring or autumn, and summer: the sun rises in the south-east in
+    // winter and sets in the south-west, in summer far in the north-east and the north-west.
+    struct Hour {const char *id;float winter,between,summer;};
+    static const Hour hours[]{{"dawn",128,98,72},{"day",196,205,215},{"noon",180,180,180},{"afternoon",222,240,258},{"golden",232,252,280},{"dusk",238,262,300}};
+    const Hour *h=nullptr;for(const auto &one:hours)if(hour==QLatin1String(one.id))h=&one;
+    if(!h)return chosen; // by night the moon stays where the scenery put it
+    const float degrees=season==0?h->winter:season==2?h->summer:h->between,turn=degrees*.0174533f-bearing();
+    const float up=std::clamp(chosen.y(),-1.f,1.f),flat=std::sqrt(std::max(0.f,1-up*up));
+    // x runs down the hill, z to its right: clockwise from x when seen from above.
+    return QVector3D(flat*std::cos(turn),up,flat*std::sin(turn));
+}
+
+QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
+{
+    const float cell=10,x0=float(coverArea.left())-300,x1=float(coverArea.right())+300,z0=-1100,z1=1100;
+    const int w=int((x1-x0)/cell),h=int((z1-z0)/cell);
+    area=QRectF(QPointF(x0,z0),QPointF(x0+w*cell,z0+h*cell));
+    QImage result(w,h,QImage::Format_Grayscale8);result.fill(255);
+    const float flat=std::hypot(sun.x(),sun.z());
+    if(sun.y()<=0 || flat<1e-4f)return result;
+    const float dx=sun.x()/flat,dz=sun.z()/flat,rise=sun.y()/flat;
+    // Along the way to the sun, how high the ground stands above the ray, as an angle: the sun is half a degree wide.
+    const auto rows=[&](int from,int to) {
+        for(int j=from;j<to;++j) {
+            auto *row=result.scanLine(j);const float z=z0+(j+.5f)*cell;
+            for(int i=0;i<w;++i) {
+                const float x=x0+(i+.5f)*cell,y=distant(x,z)+1.5f;float worst=-1;
+                for(float t=40;t<16000 && worst<.01f;t=t*1.065f+4) {
+                    const float above=(distant(x+dx*t,z+dz*t)-(y+t*rise))/t;
+                    worst=std::max(worst,above);
+                    if(y+t*rise>m_peak-m_lift)break; // above every mountain around
+                }
+                const float s=std::clamp((worst+.004f)/.012f,0.f,1.f);
+                row[i]=quint8(255*(1-s*s*(3-2*s)));
+            }
+        }
+    };
+    const int threads=std::clamp(int(std::thread::hardware_concurrency()),1,8);
+    std::vector<std::thread> workers;
+    for(int k=0;k<threads;++k)workers.emplace_back(rows,h*k/threads,h*(k+1)/threads);
+    for(auto &t:workers)t.join();
+    return result;
+}
+
 float Surroundings::forest(float x,float z) const {return coverAt(cover,coverArea,x,z,1);}
 float Surroundings::paved(float x,float z) const {return coverAt(cover,coverArea,x,z,0);}
 float Surroundings::wet(float x,float z) const {return coverAt(cover,coverArea,x,z,2);}

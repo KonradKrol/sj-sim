@@ -109,7 +109,11 @@ void main() {
     if(d.y<.62) {
         vec4 m=mountains(d);colour=mix(colour,m.rgb,m.a);disc=1.-m.a;
     }
-    colour+=sunColour.rgb*sunDirection.w*disc*smoothstep(.99955,.99975,dot(d,sunDirection.xyz))*9.;
+    float toSun=max(0.,dot(d,sunDirection.xyz));
+    // The air around the sun shines: a wide warm glow brightens the sky towards it even when the sun itself
+    // is above or beside the picture. Clouds that dim the sun dim it as well.
+    colour+=sunColour.rgb*sunDirection.w*(.045*pow(toSun,6.)+.11*pow(toSun,48.))*mix(1.,disc,.7);
+    colour+=sunColour.rgb*sunDirection.w*disc*smoothstep(.99955,.99975,toSun)*9.;
     if(sea.z>0.){vec3 far_=camera.xyz+d*1500.;colour=mix(colour,seaColour(d),1.-exp(-seaBetween(far_,1500.)));}
     result=vec4(colour,900.);
     away=vec4(farness(900.),0.,0.,1.);

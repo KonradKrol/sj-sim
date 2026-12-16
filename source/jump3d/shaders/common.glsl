@@ -41,9 +41,11 @@ layout(std140) uniform Frame {
     vec4 weather;           // snow running over the ground, crystals in the air, heat, rain on the lens: 0..1 each
     vec4 sea;               // fog lying in the valley: height of its top, softness of it, density (0: none); w: lightning at this moment
     vec4 bolt;              // where the lightning is, its number
+    vec4 valley;            // shade of the real mountains: x and z of its corner, 1/length, 1/width; z=0: none
 };
 uniform sampler2D noiseMap;
 uniform sampler2D bounceMap; // a: height of the ground
+uniform sampler2D valleyLight; // how much of the sun the real mountains around let through
 #define time camera.w
 // Details are drawn for the points of the window, also when a single picture has fewer of them.
 #define span(x) (fwidth(x)*shift.z)
@@ -109,10 +111,12 @@ float halfWidthAt(float x) {
 float fallLine() {return hillEnds.x+3.;}
 float matsEnd() {return hillEnds.x+14.;}
 // Clouds pass in front of the sun and their shadows travel over the hill: how much of its light gets through.
+float mountainGap(vec3 p) {return valley.z>0.?textureLod(valleyLight,(p.xz-valley.xy)*valley.zw,0.).r:1.;}
 float cloudGap(vec3 p) {
     vec2 at=(p.xz-sunDirection.xz*(p.y/max(.2,sunDirection.y)))*mix(.0019,.0026,storm.w)+time*vec2(.0105,.0047)*(1.+2.*storm.w);
     float cloud=textureLod(noiseMap,at,2.).r*.68+textureLod(noiseMap,at*2.7+.31,2.).r*.32;
     float gap=1.-mix(.66,.93,storm.w)*min(1.,skyHorizon.w*1.4)*smoothstep(mix(.46,.475,storm.w),mix(.565,.535,storm.w),cloud);
+    gap*=mountainGap(p);
     return sea.z>0.?gap*mix(.07,1.,smoothstep(-16.,3.,p.y-sea.x)):gap; // little sun comes through the fog in the valley
 }
 // How close a point is to the brightly lit snow of the hill, 0..1.

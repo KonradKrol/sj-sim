@@ -24,6 +24,13 @@ public:
     float distant(float x,float z) const; // the same far around, from the coarse heights
     float elevation(float y) const {return y+m_lift;} // above the sea
     float latitude() const {return m_latitude;}
+    float bearing() const; // where the hill points down, radians clockwise from the north
+    // The sun of a scenery as it stands over this valley: its real direction at that hour and season,
+    // with the height above the horizon that the scenery chose.
+    QVector3D sun(const QString &hour,int season,const QVector3D &chosen) const;
+    // How much of the sun reaches each place of the valley past the real mountains, 0..255, and where the
+    // picture lies: x and z of its corner, its length and width in metres.
+    QImage mountainShade(const QVector3D &sun,QRectF &area) const;
     bool covers(float x,float z) const; // whether the fine heights reach this place
 
     // What covers the land, one pixel per two metres: r paved, g forest, b water, a buildings.
@@ -52,7 +59,7 @@ private:
     static float sample(const QImage &image,float low,float step,float size,const QPointF &p);
     QImage m_near,m_far;
     float m_nearLow=0,m_nearStep=6,m_nearSize=2400,m_farLow=0,m_farStep=100,m_farSize=40000;
-    float m_lift=0,m_latitude=46;
+    float m_lift=0,m_latitude=46,m_peak=5000;
     QPointF m_top,m_bottom,m_origin,m_along{0,1},m_right{1,0};
     struct Shape {QVector<QPointF> points;float width=0;int kind=0;}; // in metres east and north
     QVector<Shape> m_forests,m_open,m_roads,m_rivers,m_water,m_parking;
