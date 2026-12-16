@@ -46,6 +46,9 @@ static void visualProfileRegressions()
     const auto tucked=Jump3D::flightPose(style);
     const auto shortSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},150.f/177));
     const auto tallSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},205.f/177));
+    const auto shoulders=[](const auto &body){return (body.shoulder[0]-body.shoulder[1]).length();};
+    check(std::abs(shoulders(shortSkier)/shoulders(tallSkier)-150.f/205)<.001f,
+          "changing height preserves relative shoulder width");
     const auto length=[](const auto &body){return (body.skiTip[0]-body.skiTail[0]).length();};
     check(std::abs(length(shortSkier)-Jump3D::Skeleton::skiLength*150/177)<.001f &&
           std::abs(length(tallSkier)-Jump3D::Skeleton::skiLength*205/177)<.001f &&

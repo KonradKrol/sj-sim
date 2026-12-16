@@ -11,7 +11,7 @@ QMatrix4x4 basis(const QVector3D &front,const QVector3D &up,const QVector3D &sid
     return QMatrix4x4(front.x(),up.x(),side.x(),origin.x(),front.y(),up.y(),side.y(),origin.y(),front.z(),up.z(),side.z(),origin.z(),0,0,0,1);
 }
 // Places a bone so that its rest frame (front, up) at restJoint lands on the given world frame.
-QMatrix4x4 place(const QVector3D &joint,const QVector3D &up,const QVector3D &frontHint,const QVector3D &restJoint,const QVector3D &restUp=QVector3D(0,1,0),const QVector3D &restFront=QVector3D(1,0,0),float length=1.f)
+QMatrix4x4 place(const QVector3D &joint,const QVector3D &up,const QVector3D &frontHint,const QVector3D &restJoint,const QVector3D &restUp=QVector3D(0,1,0),const QVector3D &restFront=QVector3D(1,0,0),float length=1.f,float width=1.f)
 {
     const auto frame=[](const QVector3D &up,const QVector3D &hint,const QVector3D &origin) {
         const QVector3D u=up.normalized();
@@ -21,7 +21,7 @@ QMatrix4x4 place(const QVector3D &joint,const QVector3D &up,const QVector3D &fro
         return basis(f,u,QVector3D::crossProduct(f,u),origin);
     };
     auto world=frame(up,frontHint,joint);
-    if(length!=1.f)world.scale(1.f,length,1.f);
+    if(length!=1.f || width!=1.f)world.scale(width,length,width);
     return world*frame(restUp,restFront,restJoint).inverted();
 }
 QVector3D rotated(const QVector3D &v,const QVector3D &axis,float angle)
@@ -31,12 +31,12 @@ QVector3D rotated(const QVector3D &v,const QVector3D &axis,float angle)
 }
 
 // Half-way rotations keep the volume of strongly bent joints.
-void bendJoints(SkierTransforms &out,bool stretched=false)
+void bendJoints(SkierTransforms &out,float stature=1.f)
 {
     const auto halfway=[&](int bone,int a,int b) {
         const auto &first=out.bones[std::size_t(a)],&second=out.bones[std::size_t(b)];
-        const auto rotation=[stretched](const QMatrix4x4 &matrix,int bone) {
-            if(!stretched)return QQuaternion::fromRotationMatrix(matrix.toGenericMatrix<3,3>());
+        const auto rotation=[stature](const QMatrix4x4 &matrix,int bone) {
+            if(stature==1.f)return QQuaternion::fromRotationMatrix(matrix.toGenericMatrix<3,3>());
             QVector3D up(0,1,0);
             if(bone==Bone::ArmL || bone==Bone::ForearmL)up=-Skeleton::armDirection(-1);
             if(bone==Bone::ArmR || bone==Bone::ForearmR)up=-Skeleton::armDirection(1);
@@ -47,7 +47,7 @@ void bendJoints(SkierTransforms &out,bool stretched=false)
         };
         const QQuaternion turn=QQuaternion::slerp(rotation(first,a),rotation(second,b),.5f);
         const QVector3D rest=Skeleton::joint(bone);
-        QMatrix4x4 m;m.translate(second.map(rest));m.rotate(turn);m.translate(-rest);
+        QMatrix4x4 m;m.translate(second.map(rest));m.rotate(turn);if(stature!=1.f)m.scale(stature);m.translate(-rest);
         out.bones[std::size_t(bone)]=m;
     };
     halfway(Bone::HipL,Bone::Pelvis,Bone::ThighL);halfway(Bone::KneeL,Bone::ThighL,Bone::ShinL);halfway(Bone::ElbowL,Bone::ArmL,Bone::ForearmL);
@@ -126,12 +126,12 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet,float stature)
         ankles[i]=toe+u*.035f+bootUp[i]*Skeleton::ankle-bootForward[i]*.17f;
     }
 
-    // Change the skeleton's lengths from the ankles up. Boots and joint widths keep their size.
+    // The suit follows stature in width and depth as well. Keep head and boots at their usual size.
     const float legScale=1.f+1.18f*(stature-1.f);
     const float trunkScale=1.f+.90f*(stature-1.f);
     const float armScale=1.f+.83f*(stature-1.f);
-    const auto bodyBone=[](const QVector3D &joint,const QVector3D &up,const QVector3D &front,int bone,float length,const QVector3D &restUp=QVector3D(0,1,0)){
-        return place(joint,up,front,Skeleton::joint(bone),restUp,QVector3D(1,0,0),length);
+    const auto bodyBone=[stature](const QVector3D &joint,const QVector3D &up,const QVector3D &front,int bone,float length,const QVector3D &restUp=QVector3D(0,1,0)){
+        return place(joint,up,front,Skeleton::joint(bone),restUp,QVector3D(1,0,0),length,stature);
     };
     const float roll=p.bodyRoll*degree;
     const QVector3D bodyRight=rotated(right,forward,roll),bodyUp=rotated(up,forward,roll);
@@ -205,7 +205,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet,float stature)
         out.bones[std::size_t(shin)]=bodyBone(knee,knee-ankle,pole,shin,legScale);
         out.bones[std::size_t(boot)]=place(ankle,bootUp[i],bootForward[i],Skeleton::joint(boot));
     }
-    bendJoints(out,stature!=1.f);
+    bendJoints(out,stature);
     return out;
 }
 
