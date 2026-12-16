@@ -56,6 +56,11 @@ jobs:
             dist/SjSim-*-windows-x64-Setup.exe.sha256
           if-no-files-found: error
           retention-days: 14
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SjSim-Windows-Portable
+          path: dist/windows-bundle/
 
   linux:
     runs-on: ubuntu-22.04
