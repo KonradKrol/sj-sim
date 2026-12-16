@@ -610,7 +610,7 @@ static void jump3DLightRegressions() {
         check(renderer.hillScene()->tracks.width()>=1024 && renderer.hillScene()->tracksLength>hill.distanceAt(hill.xEnd()),"earlier jumpers left traces on the whole landing area");
         Jump3D::JumpScript script;script.distance=128;script.k=125;script.hs=140;script.gate=10;const Jump3D::JumpAnimation jump(script,hill);renderer.setAnimation(&jump);
         const auto brightness=[](const QImage &image){double sum=0;for(int y=0;y<image.height();y+=3)for(int x=0;x<image.width();x+=3)sum+=qGray(image.pixel(x,y));return sum/((image.height()+2)/3)/((image.width()+2)/3);};
-        for(const char *hour:{"night","golden","day","dusk"})for(bool plastic:{false,true}) {
+        for(const char *hour:{"night","golden","day","dusk","dawn","noon","afternoon"})for(bool plastic:{false,true}) {
             double usual=0;
             for(int detail=0;detail<3;++detail) {
                 renderer.setDetail(detail);Jump3D::Scene scene;scene.scenery=hour;scene.number="7";scene.crowd=30;scene.frame=jump.at(jump.landing()+1.2);scene.skier=jump.skier(scene.frame);

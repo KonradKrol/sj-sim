@@ -27,6 +27,21 @@ const QVector<Scenery> &Scenery::all()
         day.zenith={.105f,.205f,.420f};day.horizon={.54f,.65f,.80f};day.glow={.10f,.08f,.04f};
         day.ambientAbove={.215f,.278f,.385f};day.ambientBelow={.262f,.276f,.302f};day.exposure=.70f;day.usual=.53f;
         result.append(day);
+        // Dawn: the sun just above the hills on the other side, cold light and morning mist, the floodlights still on a little.
+        Scenery dawn;dawn.id="dawn";dawn.sunDirection=QVector3D(-.72f,.10f,.68f).normalized();dawn.sunColour={1.25f,.86f,.70f};dawn.sunShadows=true;
+        dawn.floodlights=.18f;dawn.clouds=.58f;dawn.gradient=.42f;dawn.hillGlow=.10f;dawn.haze=.32f;
+        dawn.zenith={.070f,.115f,.245f};dawn.horizon={.46f,.40f,.46f};dawn.glow={.78f,.46f,.40f};
+        dawn.ambientAbove={.150f,.185f,.270f};dawn.ambientBelow={.165f,.170f,.205f};dawn.exposure=.98f;dawn.usual=.30f;
+        result.append(dawn);
+        // Noon: the highest sun of the day, the shortest shadows and the hardest light.
+        Scenery noon=day;noon.id="noon";noon.sunColour={1.80f,1.72f,1.58f};noon.clouds=.70f;noon.zenith={.090f,.195f,.430f};noon.horizon={.56f,.68f,.84f};
+        noon.ambientAbove={.225f,.290f,.400f};noon.exposure=.66f;noon.usual=.56f;
+        result.append(noon);
+        // Late afternoon: between the day and the golden hour, a lower and slightly warm sun.
+        Scenery late=day;late.id="afternoon";late.sunDirection=QVector3D(.84f,.30f,.46f).normalized();late.sunColour={1.70f,1.42f,1.10f};
+        late.clouds=.70f;late.gradient=.44f;late.zenith={.100f,.190f,.385f};late.horizon={.55f,.58f,.66f};late.glow={.40f,.26f,.12f};
+        late.ambientAbove={.210f,.272f,.380f};late.ambientBelow={.250f,.252f,.278f};late.exposure=.76f;late.usual=.46f;
+        result.append(late);
         return result;
     }();
     return list;
@@ -111,10 +126,11 @@ Scenery Scenery::in(const Environment &e) const
     s.ambientBelow=mix(QVector3D(s.ambientBelow.x()*.9f,s.ambientBelow.y()*1.04f,s.ambientBelow.z()*.62f),s.ambientBelow,ground)*bright;
     s.hillGlow*=e.plastic?.34f:1;s.exposure*=1+(s.floodlights<.5f?.34f:.22f)*(1-bright);
     // At noon the winter sun stands low above the mountains and the trees throw long shadows; in summer it is high.
-    if(s.id=="day") {
-        const float high=e.season==Environment::Winter?25.f:e.season==Environment::Summer?45.f:34.f,rise=high*.0174533f;
-        s.sunDirection=QVector3D(.80f*std::cos(rise),std::sin(rise),.60f*std::cos(rise));
-        if(e.season==Environment::Winter){s.sunColour=QVector3D(1.80f,1.60f,1.34f);s.exposure*=1.06f;}
+    if(s.id=="day" || s.id=="noon") {
+        const bool noon=s.id=="noon";
+        const float high=e.season==Environment::Winter?(noon?31.f:25.f):e.season==Environment::Summer?(noon?62.f:45.f):(noon?44.f:34.f),rise=high*.0174533f;
+        s.sunDirection=noon?QVector3D(.45f*std::cos(rise),std::sin(rise),.89f*std::cos(rise)):QVector3D(.80f*std::cos(rise),std::sin(rise),.60f*std::cos(rise));
+        if(e.season==Environment::Winter){s.sunColour=noon?QVector3D(1.86f,1.70f,1.46f):QVector3D(1.80f,1.60f,1.34f);s.exposure*=1.06f;}
     }
     // Clouds take the sun and the colours away and spread the light evenly.
     s.air=e.felt();const auto &air=s.air;const float veil=air.veil;s.mist=air.mist;s.veil=veil;s.usual*=(.45f+.55f*bright)*(1-.40f*veil*(s.sunShadows?1.f:.3f));s.valley=air.valley*(e.season==Environment::Summer && veil<.01f?.35f:1.f);
