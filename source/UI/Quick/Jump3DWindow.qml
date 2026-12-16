@@ -167,6 +167,7 @@ Popup {
             else if(digit>=0 && !shift)scene.camera=digit
             else if(popup.competition && event.key===Qt.Key_K){if(!event.isAutoRepeat)popup.toggleStandings()}
             else if(popup.competition && event.key===Qt.Key_L){if(!event.isAutoRepeat)popup.toggleStartList()}
+            else if(!control && event.key===Qt.Key_G){if(!event.isAutoRepeat){scene.flightGraphics=!scene.flightGraphics;toast.show(scene.flightGraphics ? qsTr("Dane lotu: włączone") : qsTr("Dane lotu: wyłączone"))}}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canJump){if(!event.isAutoRepeat){if(popup.atBeam)popup.nextJump();else popup.showNext(false)}}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canCelebrate){if(!event.isAutoRepeat)popup.celebrate()}
@@ -430,6 +431,12 @@ Popup {
                 }
             }
 
+            Jump3DFlightData {
+                id: flightData
+                scene: scene
+                anchors { right: parent.right; bottom: telemetry.visible ? telemetry.top : actions.top; bottomMargin: Theme.dp(10) }
+            }
+
             // Every key of the picture in one place.
             Item {
                 id: help
@@ -454,6 +461,7 @@ Popup {
                             ["R  P",qsTr("Powtórka ostatniego skoku")],
                             ["K",qsTr("Klasyfikacja w konkursie")],
                             ["L",qsTr("Lista startowa w konkursie")],
+                            ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
                             ["1–9  0",qsTr("Kamera lotu")],
                             ["Shift 1–7",qsTr("Kamera rozbiegu")],
                             ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],
@@ -643,7 +651,7 @@ Popup {
                 anchors.right: parent.right
                 y: edge
                 width: Math.min(Theme.dp(popup.small ? 240 : 300),parent.width*.46)
-                room: (telemetry.visible ? telemetry.y : actions.y)-edge-Theme.dp(10)
+                room: (telemetry.visible ? telemetry.y-(scene.flightGraphics ? flightData.implicitHeight+Theme.dp(10) : 0) : actions.y)-edge-Theme.dp(10)
                 longest: closing ? 15 : 10
                 ceremony: scene.celebrating
                 medals: popup.complete && closing

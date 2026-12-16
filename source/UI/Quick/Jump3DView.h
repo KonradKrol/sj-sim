@@ -75,7 +75,8 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool slowMotion READ slowMotion NOTIFY telemetryChanged) // a replay runs slower than the jump did
     // The athletes of a knockout pair meet at the bottom after this jump.
     Q_PROPERTY(bool pairMeeting READ pairMeeting NOTIFY stateChanged)
-    Q_PROPERTY(QVariantMap flightData READ flightData NOTIFY stateChanged) // seconds in the air, the highest point, the speed at landing
+    Q_PROPERTY(QVariantMap flightData READ flightData NOTIFY stateChanged) // speed and height after 20 m, after 100 m on large hills and at the landing
+    Q_PROPERTY(bool flightGraphics READ flightGraphics WRITE setFlightGraphics NOTIFY settingsChanged) // television boxes with those figures
     // The best of a finished competition stand on the podium.
     Q_PROPERTY(bool celebrating READ celebrating NOTIFY stateChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
@@ -242,6 +243,8 @@ public:
     void setFavourite(const QString &country); // of the athlete who is jumping
     QVariantMap conditions() const;
     bool conditionsShown() const {return m_conditionsShown;}
+    bool flightGraphics() const {return m_flightGraphics;}
+    void setFlightGraphics(bool shown);
     void setConditionsShown(bool shown);
     bool standingsShown() const {return m_standingsShown;} // the table of the competition
     void setStandingsShown(bool shown);
@@ -333,7 +336,7 @@ private:
     // The last jump that was really made, kept for the replay while the next athlete waits.
     struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;QString athlete;std::shared_ptr<const Jump3D::PairMeeting> meeting;QString partnerNumber;} m_jump;
     QString m_athleteKey,m_partnerKey;
-    bool m_conditionsShown=true,m_standingsShown=true;
+    bool m_conditionsShown=true,m_standingsShown=true,m_flightGraphics=true;
     bool m_ready=false,m_finished=false,m_replay=false,m_called=false;
     int m_replayStyle=ReplayClassic;bool m_autoReplay=false,m_slowMotion=false;
     int m_phase=0,m_cue=0,m_counted=0;

@@ -257,6 +257,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     m_weatherVolume=qBound(0,settings.value("quickUi/jump3d/weatherVolume",60).toInt(),100);if(m_weatherVolume>0)m_weatherBefore=m_weatherVolume;
     m_playback.crowd=m_chosenCrowd;
     m_conditionsShown=settings.value("quickUi/jump3d/conditions",true).toBool();
+    m_flightGraphics=settings.value("quickUi/jump3d/flightGraphics",true).toBool();
     m_standingsShown=settings.value("quickUi/jump3d/standings",true).toBool();
     connect(qGuiApp,&QGuiApplication::applicationStateChanged,this,&Jump3DView::followScreen);
     m_timer.setInterval(33);connect(&m_timer,&QTimer::timeout,this,&Jump3DView::tick);
@@ -480,9 +481,20 @@ QVariantMap Jump3DView::flightData() const
     const auto &a=m_jump.animation;
     if(!a)return {};
     if(m_flightOf!=a.get()) {
-        double highest=0;
-        for(double t=a->takeoff();t<a->landing();t+=.02)highest=std::max(highest,a->at(t).height);
-        m_flight={{"seconds",a->landing()-a->takeoff()},{"height",highest},{"landingSpeed",a->at(a->landing()).speed*3.6}};m_flightOf=a.get();
+        // As television measures them: speed and height over the snow where the jumper passes a distance.
+        const double landed=a->at(a->landing()).distance;
+        const auto passing=[&](double metres) {
+            for(double t=a->takeoff();t<a->landing();t+=.01)if(const auto f=a->at(t);f.distance>=metres)
+                return QVariantMap{{"speed",qRound(f.speed*36)/10.},{"height",qRound(f.height*10)/10.},{"distance",metres},{"second",t}};
+            return QVariantMap();
+        };
+        m_flight.clear();
+        if(landed>28)m_flight["after20"]=passing(20);
+        if(a->script().k>=160 && landed>112)m_flight["after100"]=passing(100);
+        // At the landing: the speed at the touch of the snow and the height a few metres before it.
+        const auto touch=a->at(a->landing());auto before=passing(std::max(0.,landed-5));
+        m_flight["landing"]=QVariantMap{{"speed",qRound(touch.speed*36)/10.},{"height",before.value("height",0)},{"second",a->landing()}};
+        m_flightOf=a.get();
     }
     return m_flight;
 }
@@ -863,6 +875,11 @@ void Jump3DView::setMotionBlur(bool shown)
 {
     if(shown==m_playback.motionBlur)return;
     m_playback.motionBlur=shown;QSettings().setValue("quickUi/jump3d/motionBlur",shown);publish();emit settingsChanged();
+}
+void Jump3DView::setFlightGraphics(bool shown)
+{
+    if(shown==m_flightGraphics)return;
+    m_flightGraphics=shown;QSettings().setValue("quickUi/jump3d/flightGraphics",shown);emit settingsChanged();
 }
 void Jump3DView::setReplayStyle(int style)
 {
