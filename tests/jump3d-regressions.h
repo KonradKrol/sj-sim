@@ -1053,9 +1053,16 @@ static void jump3DKnockoutRegressions(MainWindow &main) {
     int started=0;QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&window,[&](const JumpData &,double,double,int){++started;});
     QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");
     check(waitFor([&]{return view() && view()->waiting();},8000),"the first athlete of a pair sits on the beam");
+    // The figures of the flight stand side by side: the landing joins the box after 20 m, it does not replace it.
+    bool alongside=false,replaced=false;QTimer watch;
+    QObject::connect(&watch,&QTimer::timeout,[&]{auto *figures=item(content,"jump3DFlightData");if(!figures || !figures->property("shown").toBool())return;
+        const bool after20=figures->property("seen20").toBool(),landing=figures->property("seenLanding").toBool();
+        alongside=alongside || (after20 && landing);replaced=replaced || (landing && !after20);});
+    watch.start(40);
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
     check(waitFor([&]{return started==1;},8000),"the first jump of a knockout pair starts");
     check(waitFor([&]{return jumps()==1 && view()->waiting();},40000),"the second athlete of the pair sits on the beam");
+    watch.stop();check(alongside && !replaced,"the speed at the landing appears beside the figures after 20 m, not in their place");
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
     check(waitFor([&]{return started==2;},8000) && view()->pairMeeting(),"the second jump ends with the meeting of the pair");
     bool card=false;
