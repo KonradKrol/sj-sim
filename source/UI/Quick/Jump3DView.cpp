@@ -131,18 +131,24 @@ private:
                 const auto &style=p.portraitStyle;
                 auto pose=Jump3D::flightPose(style);
                 const double at=p.reducedMotion?0:steady/1000.;
-                pose.bodyRoll=float(4*style.asymmetry+(1+3*style.wobble)*std::sin(at*1.35));
-                pose.heading=float(8*style.asymmetry+(1+style.wobble)*std::sin(at*.9));
-                pose.skiPitch=float(4*(style.flightHeight-.5)+std::sin(at*1.8)*style.wobble);
-                pose.armLeft=float((1+4*style.wobble)*std::sin(at*1.9));
-                pose.armRight=float((1+4*style.wobble)*std::sin(at*1.7+.7));
+                const double motion=p.reducedMotion?0:.65+1.6*style.wobble;
+                const float side=float(style.asymmetry*(.66+.22*std::sin(at*1.15)+.12*std::sin(at*2.08)));
+                Jump3D::bendFlightPose(pose,side);
+                pose.bodyRoll=float(2.5*side+2.25*motion*std::sin(at*1.35));
+                pose.heading=float(1.7*side+motion*.65*std::sin(at*.9));
+                pose.lean+=float(motion*1.2*std::sin(at*1.73+.8));
+                pose.torso+=float(motion*1.5*std::sin(at*1.32));
+                pose.skiPitch=float(4*(style.flightHeight-.5)+motion*1.25*std::sin(at*1.8));
+                pose.skiLeft+=float(motion*1.65*std::sin(at*2.12));
+                pose.skiRight+=float(motion*1.65*std::sin(at*1.83+.8));
+                pose.armLeft=float(motion*4*std::sin(at*1.9));
+                pose.armRight=float(motion*4*std::sin(at*1.7+.7));
                 const QVector3D feet(32.f,58.f+float(2*(style.flightHeight-.5)),0);
                 scene.frame.position=feet;scene.frame.phase=Jump3D::Phase::Flight;
-                scene.skier=Jump3D::solvePose(pose,feet);
-                Jump3D::resize(scene.skier,feet,float(style.bodyHeight/Jump3D::FlightStyle::usualHeight));
+                scene.skier=Jump3D::solvePose(pose,feet,float(style.bodyHeight/Jump3D::FlightStyle::usualHeight));
                 const double azimuth=p.portraitAzimuth*.01745329252,elevation=p.portraitElevation*.01745329252;
-                const double distance=std::max(3.2,4.0/aspect)/p.portraitZoom;
-                scene.view.target=feet+QVector3D(.30f,.33f,0);
+                const double distance=std::max(3.35,4.35/aspect)/p.portraitZoom;
+                scene.view.target=feet+QVector3D(.41f,.18f,0);
                 scene.view.eye=scene.view.target+QVector3D(float(distance*std::cos(elevation)*std::cos(azimuth)),
                     float(distance*std::sin(elevation)),float(distance*std::cos(elevation)*std::sin(azimuth)));
                 scene.view.fieldOfView=39;
@@ -358,8 +364,8 @@ void Jump3DView::orbitStyle(double across,double up,double wheel)
 
 void Jump3DView::resetStyleView()
 {
-    m_playback.portraitAzimuth=64;
-    m_playback.portraitElevation=6;
+    m_playback.portraitAzimuth=61;
+    m_playback.portraitElevation=27;
     m_playback.portraitZoom=1;
     publish();
 }
