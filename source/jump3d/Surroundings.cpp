@@ -221,7 +221,12 @@ void Surroundings::paint(const HillGeometry &hill)
     paint.end();
     if(m_treeSize>0) {
         // Close to the hill the laser scan knows every wood, row of trees and clearing better than the map:
-        // the share of the ground under crowns, over about ten metres, gives the forest there.
+        // the share of the ground under crowns, over about ten metres, gives the forest there. Only where the
+        // map draws a wood does it stay one: the scans are made in winter, when the bare crowns of beeches
+        // and maples let the laser through to the ground.
+        QImage woods(w,h,QImage::Format_Grayscale8);woods.fill(0);
+        {QPainter p(&woods);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
+         p.setBrush(QColor(255,255,255));for(const auto &s:m_forests)p.drawPolygon(toGame(s.points));p.setBrush(QColor(0,0,0));for(const auto &s:m_open)p.drawPolygon(toGame(s.points));}
         const int tw=m_trees.width(),th=m_trees.height();
         QVector<float> under(tw*th,0.f),across(tw*th,0.f);
         for(int j=0;j<th;++j){const auto *row=m_trees.constScanLine(j);for(int i=0;i<tw;++i)under[j*tw+i]=row[i]*m_treeScale>3?1.f:0.f;}
@@ -231,12 +236,13 @@ void Surroundings::paint(const HillGeometry &hill)
         }
         const float edge=m_treeSize*.5f-4*m_treeStep;
         for(int j=0;j<h;++j) {
-            auto *row=forest.scanLine(j);const float z=z0+(j+.5f)*pixel;
+            auto *row=forest.scanLine(j);const auto *wood=woods.constScanLine(j);const float z=z0+(j+.5f)*pixel;
             for(int i=0;i<w;++i) {
                 const QPointF p=geo(x0+(i+.5f)*pixel,z);const float out=float(std::max(std::abs(p.x()),std::abs(p.y())));
                 if(out>=edge)continue;
                 const float share=treeShare(under,p),t=std::clamp((share-.12f)/(.55f-.12f),0.f,1.f),inside=std::clamp((edge-out)/60.f,0.f,1.f);
-                row[i]=quint8(std::lround(row[i]+(242*t*t*(3-2*t)-row[i])*inside));
+                const float seen=std::max(242*t*t*(3-2*t),wood[i]*(215.f/255));
+                row[i]=quint8(std::lround(row[i]+(seen-row[i])*inside));
             }
         }
     }
