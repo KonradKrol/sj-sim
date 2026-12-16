@@ -251,14 +251,21 @@ float Surroundings::bearing() const {return float(std::atan2(m_along.x(),m_along
 
 QVector3D Surroundings::sun(const QString &hour,int season,const QVector3D &chosen) const
 {
-    // Degrees from the north for winter, spring or autumn, and summer: the sun rises in the south-east in
-    // winter and sets in the south-west, in summer far in the north-east and the north-west.
-    struct Hour {const char *id;float winter,between,summer;};
-    static const Hour hours[]{{"dawn",128,98,72},{"day",196,205,215},{"noon",180,180,180},{"afternoon",222,240,258},{"golden",232,252,280},{"dusk",238,262,300}};
+    // The sun of the place: how high and from where it shines follows from the latitude, the season and the
+    // hour of the sun. Winter stands for its usual months, from December to March.
+    const double declination=(season==0?-15.:season==2?20.:2.)*.0174533,latitude=double(m_latitude)*.0174533;
+    const double day=std::acos(std::clamp(-std::tan(latitude)*std::tan(declination),-1.,1.))/.261799; // hours from noon to sunset
+    struct Hour {const char *id;double hours;int from;}; // from: 0 noon, -1 sunrise, 1 sunset
+    static const Hour hours[]{{"dawn",.7,-1},{"day",-1.6,0},{"noon",0,0},{"afternoon",2.4,0},{"golden",-1.1,1},{"dusk",-.1,1}};
     const Hour *h=nullptr;for(const auto &one:hours)if(hour==QLatin1String(one.id))h=&one;
     if(!h)return chosen; // by night the moon stays where the scenery put it
-    const float degrees=season==0?h->winter:season==2?h->summer:h->between,turn=degrees*.0174533f-bearing();
-    const float up=std::clamp(chosen.y(),-1.f,1.f),flat=std::sqrt(std::max(0.f,1-up*up));
+    double at=h->from<0?-day+h->hours:h->from>0?day+h->hours:std::min(h->hours,day-1.4); // short winter days: the afternoon is not after sunset
+    const double angle=at*.261799;
+    const double rise=std::asin(std::sin(latitude)*std::sin(declination)+std::cos(latitude)*std::cos(declination)*std::cos(angle));
+    const double azimuth=std::atan2(std::sin(angle),std::cos(angle)*std::sin(latitude)-std::tan(declination)*std::cos(latitude))+3.14159265; // from the north
+    // Low enough for long shadows, but by day never so low that the whole valley is in the dark.
+    const float least=h->id==QLatin1String("dawn") || h->id==QLatin1String("golden")?.07f:h->id==QLatin1String("dusk")?.02f:.14f;
+    const float up=std::max(least,float(std::sin(rise))),flat=std::sqrt(std::max(0.f,1-up*up)),turn=float(azimuth)-bearing();
     // x runs down the hill, z to its right: clockwise from x when seen from above.
     return QVector3D(flat*std::cos(turn),up,flat*std::sin(turn));
 }
