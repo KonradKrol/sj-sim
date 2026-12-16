@@ -541,7 +541,6 @@ Popup {
                 width: Math.min(Theme.dp(400),parent.width)
                 trial: popup.trialShown
                 summary: popup.trialShown ? trial.summary : ui.jumpSummary
-                flight: scene.flightData
                 mark: popup.trialShown ? ({}) : ui.context.jumpMark || ({})
                 readonly property bool shown: scene.called && !scene.waiting && !scene.celebrating && !!summary.name
                 opacity: shown ? 1 : 0

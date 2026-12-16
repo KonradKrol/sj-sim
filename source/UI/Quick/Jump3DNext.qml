@@ -42,31 +42,34 @@ Pane {
             Image { source: card.athlete.flag || ""; visible: source.toString().length>0; Layout.preferredWidth: Theme.dp(28); Layout.preferredHeight: Theme.dp(20); sourceSize.width: 56; sourceSize.height: 40; fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
             ColumnLayout {
                 Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 0
-                Label { text: qsTr("Na belce"); color: Theme.muted; font.pointSize: Theme.caption-1; font.weight: Font.DemiBold }
+                Label { text: card.athlete.place && Number(ui.context.round || 1)>1 ? qsTr("Na belce · po %1. serii na %2. miejscu").arg(Number(ui.context.round)-1).arg(card.athlete.place) : qsTr("Na belce"); color: Theme.muted; font.pointSize: Theme.caption-1; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
                 Label { objectName: "jump3DNext"; text: card.athlete.name || ""; color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; Layout.fillWidth: true; elide: Text.ElideRight }
             }
+            // After the first round the place counts; the start number only orders the jumps.
             Rectangle {
-                visible: !!card.athlete.number
+                id: badge
+                objectName: "jump3DNextBadge"
+                readonly property bool ranked: !!card.athlete.place
+                visible: ranked || !!card.athlete.number
                 color: Theme.selection; radius: Theme.dp(6)
-                implicitWidth: Math.max(implicitHeight,number.implicitWidth+Theme.dp(16)); implicitHeight: number.implicitHeight+Theme.dp(6)
-                Accessible.role: Accessible.StaticText; Accessible.name: qsTr("Numer startowy %1").arg(card.athlete.number || "")
-                Label { id: number; anchors.centerIn: parent; text: card.athlete.number || ""; color: Theme.accent; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.weight: Font.ExtraBold; Accessible.ignored: true }
+                implicitWidth: Math.max(implicitHeight,badgeText.implicitWidth+Theme.dp(16)); implicitHeight: badgeText.implicitHeight+Theme.dp(6)
+                Accessible.role: Accessible.StaticText
+                Accessible.name: ranked ? qsTr("%1. miejsce po poprzedniej serii").arg(card.athlete.place) : qsTr("Numer startowy %1").arg(card.athlete.number || "")
+                Column {
+                    id: badgeText
+                    anchors.centerIn: parent
+                    Label { visible: badge.ranked; anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("miejsce"); color: Theme.accent; font.pointSize: Theme.caption-2; font.weight: Font.DemiBold; Accessible.ignored: true }
+                    Label { id: number; anchors.horizontalCenter: parent.horizontalCenter; text: badge.ranked ? card.athlete.place+"." : card.athlete.number || ""; color: Theme.accent; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.weight: Font.ExtraBold; Accessible.ignored: true }
+                }
             }
         }
         Flow {
             width: parent.width; spacing: Theme.dp(16)
             visible: card.athlete.points!==undefined
-            Fact { caption: qsTr("Miejsce"); value: card.athlete.place ? card.athlete.place+"." : "" }
+            Fact { caption: qsTr("Nr startowy"); value: card.athlete.place && card.athlete.number ? String(card.athlete.number) : "" }
             Fact { caption: qsTr("Punkty"); value: card.athlete.points!==undefined ? card.points(card.athlete.points) : "" }
             Fact { caption: qsTr("Poprzedni skok"); value: card.athlete.distance ? card.points(card.athlete.distance)+" m" : "" }
             Fact { caption: qsTr("Do lidera"); value: card.gap }
-        }
-        Label {
-            objectName: "jump3DFollowing"
-            width: parent.width; elide: Text.ElideRight
-            visible: !!card.athlete.following && card.athlete.following.length>0
-            text: visible ? qsTr("Następni: %1").arg(card.athlete.following.join(" · ")) : ""
-            color: Theme.muted; font.pointSize: Theme.caption
         }
         Rectangle { width: parent.width; height: 1; color: Theme.divider }
         RowLayout {

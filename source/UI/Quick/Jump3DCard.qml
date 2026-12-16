@@ -9,8 +9,7 @@ Pane {
     objectName: "jump3DCard"
     property var summary: ({})
     property bool trial: false
-    property var flight: ({}) // from the 3D view: seconds in the air, the highest point and the speed at landing
-    property var mark: ({})   // the longest jump of the competition, a landing past the hill size
+    property var mark: ({})   // the longest jump of the competition
     readonly property bool marked: !trial && !out && !!mark.name && mark.name===summary.name
     function decimal(value){return Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)}
     readonly property var visibility: summary.visibility || ({})
@@ -50,7 +49,6 @@ Pane {
                 Label { id: tagText; anchors.centerIn: parent; color: Theme.stadium; font.pointSize: Theme.caption-1; font.weight: Font.Bold; font.capitalization: Font.AllUppercase }
             }
             Tag { visible: !!card.mark.longest; text: qsTr("Najdłuższy skok konkursu") }
-            Tag { visible: card.mark.hillSize>0; text: qsTr("Za HS %1 m").arg(Number(card.mark.hillSize || 0).toLocaleString(Qt.locale(Theme.localeName),'f',0)) }
         }
         RowLayout {
             width: parent.width; spacing: Theme.dp(10)
@@ -103,14 +101,6 @@ Pane {
             Fact { caption: qsTr("Belka"); value: card.summary.gate || "—" }
             Fact { objectName: "jump3DWind"; visible: card.shows("wind"); caption: qsTr("Wiatr"); value: card.signedText(card.summary.wind,card.summary.windValue); valueColor: card.signedColor(card.summary.windValue) }
             Fact { visible: card.shows("compensation"); caption: qsTr("Rekomp."); value: card.signedText(card.summary.compensation,card.summary.compensationValue); valueColor: card.signedColor(card.summary.compensationValue) }
-        }
-        Flow {
-            objectName: "jump3DFlight"
-            width: parent.width; spacing: Theme.dp(16)
-            visible: !card.out && card.flight.seconds>0
-            Fact { caption: qsTr("W powietrzu"); value: card.decimal(card.flight.seconds)+" s" }
-            Fact { caption: qsTr("Najwyżej"); value: card.decimal(card.flight.height)+" m" }
-            Fact { caption: qsTr("Przy lądowaniu"); value: card.decimal(card.flight.landingSpeed)+" km/h" }
         }
         Jump3DReveal {
             width: parent.width; shown: card.shows("points") && (card.shows("totalPoints") || leader.text.length>0)
