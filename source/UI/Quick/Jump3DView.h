@@ -11,6 +11,7 @@
 #include <QMutex>
 #include <QOffscreenSurface>
 #include <QQuickItem>
+#include <QSet>
 #include <QThread>
 #include <QTimer>
 #include <QVariantMap>
@@ -49,6 +50,12 @@ struct Jump3DPlayback {
     double refreshRate=60;            // of the screen
     bool away=false;                  // another program is being used
     int revision=0;                   // changes with every new jump or replay
+    // A camera of its own, flown with the keys and the mouse at any moment, independent of the jump.
+    bool flying=false;int flyRevision=0; // a new revision starts where the picture is
+    QVector3D flyMove;                // held directions: right, up, ahead, each -1..1
+    QPointF flyTurn;                  // held turning: right, up, each -1..1
+    double flyYaw=0,flyPitch=0;       // degrees turned with the mouse since the start
+    double flyFieldOfView=55;bool flyFast=false;
 };
 
 class Jump3DThread;
@@ -75,6 +82,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool slowMotion READ slowMotion NOTIFY telemetryChanged) // a replay runs slower than the jump did
     // The athletes of a knockout pair meet at the bottom after this jump.
     Q_PROPERTY(bool pairMeeting READ pairMeeting NOTIFY stateChanged)
+    Q_PROPERTY(bool flying READ flying WRITE setFlying NOTIFY settingsChanged) // the free camera of the keys and the mouse
     Q_PROPERTY(QVariantMap flightData READ flightData NOTIFY stateChanged) // speed and height after 20 m, after 100 m on large hills and at the landing
     Q_PROPERTY(bool flightGraphics READ flightGraphics WRITE setFlightGraphics NOTIFY settingsChanged) // television boxes with those figures
     // The best of a finished competition stand on the podium.
@@ -206,6 +214,11 @@ public:
     void setMirrored(bool mirrored);
     bool viewChanged() const;
     Q_INVOKABLE void zoomBy(double steps); // positive: closer, one step of the mouse wheel
+    bool flying() const {return m_playback.flying;}
+    void setFlying(bool flying);
+    Q_INVOKABLE bool flyKey(int key,bool pressed,bool fast); // false: the key does not steer the free camera
+    Q_INVOKABLE void flyLook(double right,double up);        // degrees
+    Q_INVOKABLE void flyStop();                              // nothing is held any more
     // Turning: degrees around the jumper, or of the look from a standing camera and from the eyes
     // of the jumper. Moving, free cameras only: shares of the height of the picture, and metres away from the hill for a standing one.
     Q_INVOKABLE void turnBy(double across,double up);
@@ -281,6 +294,7 @@ protected:
 #endif
     void itemChange(ItemChange change,const ItemChangeData &value) override;
 private:
+    QSet<int> m_flyKeys; // held keys of the free camera
     friend class Jump3DThread;
     void publish();
     // Place of the camera on the air in m_controls.

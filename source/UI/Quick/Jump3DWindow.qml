@@ -150,6 +150,8 @@ Popup {
     contentItem: FocusScope {
         id: stage
         clip: true
+        Keys.onReleased: function(event) {if(scene.flying && !event.isAutoRepeat && scene.flyKey(event.key,false,event.modifiers & Qt.ShiftModifier))event.accepted=true}
+        onActiveFocusChanged: if(!activeFocus)scene.flyStop() // a held key is not released into another window
         Keys.onPressed: function(event) {
             event.accepted=true
             scene.wake()
@@ -157,7 +159,10 @@ Popup {
             const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_9 ? event.key-Qt.Key_1 : event.key===Qt.Key_0 ? 9 : -1
             // Shift with a digit gives the sign printed above it.
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand,Qt.Key_Asterisk].indexOf(event.key)) : -1
-            if(event.key===Qt.Key_Escape){if(popup.helpShown)popup.helpShown=false;else popup.close()}
+            // The free camera takes its keys first, at any moment, also during the ceremony.
+            if(scene.flying && !control && scene.flyKey(event.key,true,shift))return
+            if(event.key===Qt.Key_Escape){if(popup.helpShown)popup.helpShown=false;else if(scene.flying)scene.flying=false;else popup.close()}
+            else if(!control && event.key===Qt.Key_F){if(!event.isAutoRepeat)scene.flying=!scene.flying}
             else if(!control && event.key===Qt.Key_M){if(!event.isAutoRepeat)scene.toggleSound()}
             else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R && event.key!==Qt.Key_K)event.accepted=false // the ceremony has its own camera
             else if(control && event.key===Qt.Key_S)scene.saveView()
@@ -206,25 +211,26 @@ Popup {
             id: lens
             objectName: "jump3DLens"
             anchors.fill: parent
-            enabled: !scene.celebrating
+            enabled: !scene.celebrating || scene.flying
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             property point last
             property string mode: "" // "turn" or "move" while the mouse drags the camera
             readonly property bool turns: scene.freedom!==Jump3DView.Fixed
             property bool used: false
-            cursorShape: !popup.controlsShown ? Qt.BlankCursor : mode==="move" ? Qt.SizeAllCursor : mode==="turn" ? Qt.ClosedHandCursor : Qt.ArrowCursor
+            cursorShape: !popup.controlsShown ? Qt.BlankCursor : mode==="move" ? Qt.SizeAllCursor : mode==="turn" || mode==="fly" ? Qt.ClosedHandCursor : scene.flying ? Qt.OpenHandCursor : Qt.ArrowCursor
             // Free cameras: the right button changes the direction, Ctrl with the left one the position.
             onPressed: function(mouse) {
                 last=Qt.point(mouse.x,mouse.y);scene.forceActiveFocus()
                 const control=mouse.modifiers & Qt.ControlModifier
-                mode=mouse.button===Qt.RightButton ? (turns || control ? "turn" : "") : turns && control ? "move" : ""
+                mode=scene.flying ? "fly" : mouse.button===Qt.RightButton ? (turns || control ? "turn" : "") : turns && control ? "move" : ""
             }
             onPositionChanged: function(mouse) {
                 const x=mouse.x-last.x,y=mouse.y-last.y
                 last=Qt.point(mouse.x,mouse.y)
                 if(mode==="" || !pressed)return
-                if(mode==="move")scene.moveBy(-x/Math.max(1,height),y/Math.max(1,height))
+                if(mode==="fly")scene.flyLook(-x*100/Math.max(1,width),y*70/Math.max(1,height))
+                else if(mode==="move")scene.moveBy(-x/Math.max(1,height),y/Math.max(1,height))
                 else scene.turnBy(-x*180/Math.max(1,width),y*110/Math.max(1,height))
                 used=true
             }
@@ -363,6 +369,46 @@ Popup {
                             {name:qsTr("W śniegu"),note:qsTr("Zakopana obok punktu K, tuż nad śniegiem")}]
                         onChosen: function(index){scene.wholeCamera=index;scene.forceActiveFocus()}
                     }
+                    Jump3DButton {
+                        objectName: "jump3DFly"
+                        plain: true; toggled: scene.flying
+                        implicitHeight: inrunChooser.implicitHeight
+                        font.pointSize: Theme.caption; font.weight: Font.DemiBold
+                        text: qsTr("Wolna kamera")
+                        hint: qsTr("Kamera całkiem wolna, w każdej chwili: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza (klawisz F)")
+                        onClicked: {scene.flying=!scene.flying;scene.forceActiveFocus()}
+                    }
+                }
+            }
+            // Buttons of the free camera, held like the keys: for a touchpad or a screen.
+            Item {
+                id: flyPad
+                objectName: "jump3DFlyPad"
+                opacity: scene.flying && popup.controlsShown ? 1 : 0; visible: opacity>0
+                Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                width: padColumn.implicitWidth+Theme.dp(20); height: padColumn.implicitHeight+Theme.dp(20)
+                Jump3DGlass { anchors.fill: parent }
+                component PadKey: Jump3DButton {
+                    property int key
+                    implicitWidth: Theme.dp(40); implicitHeight: Theme.dp(36)
+                    font.family: Theme.mono; font.pointSize: Theme.caption
+                    onPressedChanged: scene.flyKey(key,pressed,false)
+                }
+                Column {
+                    id: padColumn
+                    anchors.centerIn: parent; spacing: Theme.dp(6)
+                    Label { text: qsTr("Wolna kamera"); color: Theme.snow; font.pointSize: Theme.caption; font.weight: Font.DemiBold }
+                    Grid {
+                        columns: 3; spacing: Theme.dp(4)
+                        PadKey { text: "Q ↓"; key: Qt.Key_Q; Accessible.name: qsTr("W dół") }
+                        PadKey { text: "W"; key: Qt.Key_W; Accessible.name: qsTr("Naprzód") }
+                        PadKey { text: "E ↑"; key: Qt.Key_E; Accessible.name: qsTr("W górę") }
+                        PadKey { text: "A"; key: Qt.Key_A; Accessible.name: qsTr("W lewo") }
+                        PadKey { text: "S"; key: Qt.Key_S; Accessible.name: qsTr("Do tyłu") }
+                        PadKey { text: "D"; key: Qt.Key_D; Accessible.name: qsTr("W prawo") }
+                    }
+                    Label { width: Theme.dp(132); wrapMode: Text.WordWrap; text: qsTr("Mysz lub strzałki obracają. F albo Esc kończy."); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
                 }
             }
 
@@ -462,6 +508,7 @@ Popup {
                             ["K",qsTr("Klasyfikacja w konkursie")],
                             ["L",qsTr("Lista startowa w konkursie")],
                             ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
+                            ["F",qsTr("Wolna kamera: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza")],
                             ["1–9  0",qsTr("Kamera lotu")],
                             ["Shift 1–7",qsTr("Kamera rozbiegu")],
                             ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],
