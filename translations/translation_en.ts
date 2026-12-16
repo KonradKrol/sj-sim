@@ -29018,8 +29018,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Free camera</translation>
         </message>
         <message>
-            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza (klawisz F)</source>
-            <translation>A completely free camera, at any moment: W, S, A, D move, Q and E go down and up, arrows or the mouse turn, Shift speeds up (key F)</translation>
+            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza (klawisz F)</source>
+            <translation>A completely free camera, at any moment: W, S, A, D or the arrows fly where you look, Q and E go down and up, drag with the mouse to look around, Shift speeds up (key F)</translation>
         </message>
         <message>
             <source>W dół</source>
@@ -29046,8 +29046,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Right</translation>
         </message>
         <message>
-            <source>Mysz lub strzałki obracają. F albo Esc kończy.</source>
-            <translation>The mouse or arrows turn. F or Esc ends.</translation>
+            <source>Przeciągnij myszą, żeby się rozejrzeć. F albo Esc kończy.</source>
+            <translation>Drag with the mouse to look around. F or Esc ends.</translation>
         </message>
         <message>
             <source>Lista startowa w konkursie</source>
@@ -29058,8 +29058,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Flight data as on television: speed and height after 20 m and at the landing</translation>
         </message>
         <message>
-            <source>Wolna kamera: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza</source>
-            <translation>Free camera: W, S, A, D move, Q and E go down and up, arrows or the mouse turn, Shift speeds up</translation>
+            <source>Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza</source>
+            <translation>Free camera: W, S, A, D or the arrows fly where you look, Q and E go down and up, drag with the mouse to look around, Shift speeds up</translation>
         </message>
         <message>
             <source>Lista startowa</source>

@@ -229,7 +229,7 @@ Popup {
                 const x=mouse.x-last.x,y=mouse.y-last.y
                 last=Qt.point(mouse.x,mouse.y)
                 if(mode==="" || !pressed)return
-                if(mode==="fly")scene.flyLook(-x*100/Math.max(1,width),y*70/Math.max(1,height))
+                if(mode==="fly")scene.flyLook(x*.14,-y*.14) // the view turns the way the mouse goes, as in games
                 else if(mode==="move")scene.moveBy(-x/Math.max(1,height),y/Math.max(1,height))
                 else scene.turnBy(-x*180/Math.max(1,width),y*110/Math.max(1,height))
                 used=true
@@ -376,7 +376,7 @@ Popup {
                         implicitHeight: inrunChooser.implicitHeight
                         font.pointSize: Theme.caption; font.weight: Font.DemiBold
                         text: qsTr("Wolna kamera")
-                        hint: qsTr("Kamera całkiem wolna, w każdej chwili: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza (klawisz F)")
+                        hint: qsTr("Kamera całkiem wolna, w każdej chwili: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza (klawisz F)")
                         onClicked: {scene.flying=!scene.flying;scene.forceActiveFocus()}
                     }
                 }
@@ -409,7 +409,7 @@ Popup {
                         PadKey { text: "S"; key: Qt.Key_S; Accessible.name: qsTr("Do tyłu") }
                         PadKey { text: "D"; key: Qt.Key_D; Accessible.name: qsTr("W prawo") }
                     }
-                    Label { width: Theme.dp(132); wrapMode: Text.WordWrap; text: qsTr("Mysz lub strzałki obracają. F albo Esc kończy."); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
+                    Label { width: Theme.dp(132); wrapMode: Text.WordWrap; text: qsTr("Przeciągnij myszą, żeby się rozejrzeć. F albo Esc kończy."); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
                 }
             }
 
@@ -509,7 +509,7 @@ Popup {
                             ["K",qsTr("Klasyfikacja w konkursie")],
                             ["L",qsTr("Lista startowa w konkursie")],
                             ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
-                            ["F",qsTr("Wolna kamera: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza")],
+                            ["F",qsTr("Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza")],
                             ["1–9  0",qsTr("Kamera lotu")],
                             ["Shift 1–7",qsTr("Kamera rozbiegu")],
                             ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],

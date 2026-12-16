@@ -29019,8 +29019,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Volná kamera</translation>
         </message>
         <message>
-            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza (klawisz F)</source>
-            <translation>Zcela volná kamera, kdykoli: W, S, A, D jede, Q a E dolů a nahoru, šipky nebo myš otáčejí, Shift zrychluje (klávesa F)</translation>
+            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza (klawisz F)</source>
+            <translation>Zcela volná kamera, kdykoli: W, S, A, D nebo šipky letí tam, kam se díváte, Q a E dolů a nahoru, tažením myši se rozhlížíte, Shift zrychluje (klávesa F)</translation>
         </message>
         <message>
             <source>W dół</source>
@@ -29047,8 +29047,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Doprava</translation>
         </message>
         <message>
-            <source>Mysz lub strzałki obracają. F albo Esc kończy.</source>
-            <translation>Myš nebo šipky otáčejí. F nebo Esc ukončí.</translation>
+            <source>Przeciągnij myszą, żeby się rozejrzeć. F albo Esc kończy.</source>
+            <translation>Tažením myši se rozhlížíte. F nebo Esc ukončí.</translation>
         </message>
         <message>
             <source>Lista startowa w konkursie</source>
@@ -29059,8 +29059,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Data letu jako v televizi: rychlost a výška po 20 m a při dopadu</translation>
         </message>
         <message>
-            <source>Wolna kamera: W, S, A, D jedzie, Q i E w dół i w górę, strzałki lub mysz obracają, Shift przyspiesza</source>
-            <translation>Volná kamera: W, S, A, D jede, Q a E dolů a nahoru, šipky nebo myš otáčejí, Shift zrychluje</translation>
+            <source>Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza</source>
+            <translation>Volná kamera: W, S, A, D nebo šipky letí tam, kam se díváte, Q a E dolů a nahoru, tažením myši se rozhlížíte, Shift zrychluje</translation>
         </message>
         <message>
             <source>Lista startowa</source>

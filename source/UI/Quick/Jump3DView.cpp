@@ -75,7 +75,7 @@ private:
     {
         Jump3D::Outfit recordedOutfit;
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
-        int flyRevision=-1;Jump3D::View lastView;QVector3D flyEye;double flyYaw=0,flyPitch=0; // the free camera
+        int flyRevision=-1;Jump3D::View lastView;QVector3D flyEye,flyVelocity;double flyYaw=0,flyPitch=0; // the free camera
         int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
@@ -171,14 +171,21 @@ private:
             if(p.flying && !p.stylePortrait) {
                 // The free camera starts where the picture was and then goes its own way, also during a pause.
                 if(p.flyRevision!=flyRevision) {
-                    flyRevision=p.flyRevision;flyEye=lastView.eye;const QVector3D d=(lastView.target-lastView.eye).normalized();
+                    flyRevision=p.flyRevision;flyEye=lastView.eye;flyVelocity=QVector3D();const QVector3D d=(lastView.target-lastView.eye).normalized();
                     flyYaw=std::atan2(double(d.z()),double(d.x()))*57.2957795;flyPitch=std::asin(std::clamp(double(d.y()),-1.,1.))*57.2957795;
                 }
                 flyYaw+=p.flyTurn.x()*75*seconds;flyPitch=std::clamp(flyPitch+p.flyTurn.y()*55*seconds,-85-p.flyPitch,85-p.flyPitch);
                 const double yaw=(flyYaw+p.flyYaw)/57.2957795,pitch=std::clamp(flyPitch+p.flyPitch,-85.,85.)/57.2957795;
                 const QVector3D ahead(float(std::cos(pitch)*std::cos(yaw)),float(std::sin(pitch)),float(std::cos(pitch)*std::sin(yaw)));
                 const QVector3D level(float(std::cos(yaw)),0,float(std::sin(yaw))),right(float(-std::sin(yaw)),0,float(std::cos(yaw)));
-                flyEye+=(right*p.flyMove.x()+QVector3D(0,1,0)*p.flyMove.y()+level*p.flyMove.z())*float((p.flyFast?36:11)*seconds);
+                // As in games: ahead is where the camera looks, aside stays level, up is up. It sets off and stops
+                // smoothly, in about a tenth of a second.
+                Q_UNUSED(level);
+                QVector3D wish=right*p.flyMove.x()+QVector3D(0,1,0)*p.flyMove.y()+ahead*p.flyMove.z();
+                if(wish.lengthSquared()>1)wish.normalize();
+                wish*=float(p.flyFast?36:11);
+                flyVelocity+=(wish-flyVelocity)*float(1-std::exp(-seconds/.11));
+                flyEye+=flyVelocity*float(seconds);
                 // Never under the snow or the inrun.
                 float ground=renderer.hillScene()?renderer.hillScene()->height(flyEye.x(),flyEye.z()):-1000;
                 if(flyEye.x()>=0 && flyEye.x()<hill->xEnd())ground=std::max(ground,float(hill->landingY(flyEye.x())));
@@ -645,12 +652,15 @@ void Jump3DView::setFlying(bool flying)
 }
 bool Jump3DView::flyKey(int key,bool pressed,bool fast)
 {
+    // Keys as in games: W, S, A, D or the arrows fly, Q and E (or Page Down and Page Up) go down and up.
     static const QSet<int> steering{Qt::Key_W,Qt::Key_S,Qt::Key_A,Qt::Key_D,Qt::Key_Q,Qt::Key_E,Qt::Key_Left,Qt::Key_Right,Qt::Key_Up,Qt::Key_Down,Qt::Key_PageUp,Qt::Key_PageDown};
     if(!m_playback.flying || !steering.contains(key))return false;
     if(pressed)m_flyKeys.insert(key);else m_flyKeys.remove(key);
     const auto held=[this](int a,int b){return float(m_flyKeys.contains(a))-float(m_flyKeys.contains(b));};
-    m_playback.flyMove=QVector3D(held(Qt::Key_D,Qt::Key_A),held(Qt::Key_E,Qt::Key_Q)+held(Qt::Key_PageUp,Qt::Key_PageDown),held(Qt::Key_W,Qt::Key_S));
-    m_playback.flyTurn=QPointF(held(Qt::Key_Right,Qt::Key_Left),held(Qt::Key_Up,Qt::Key_Down));m_playback.flyFast=fast;
+    m_playback.flyMove=QVector3D(std::clamp(held(Qt::Key_D,Qt::Key_A)+held(Qt::Key_Right,Qt::Key_Left),-1.f,1.f),
+                                 std::clamp(held(Qt::Key_E,Qt::Key_Q)+held(Qt::Key_PageUp,Qt::Key_PageDown),-1.f,1.f),
+                                 std::clamp(held(Qt::Key_W,Qt::Key_S)+held(Qt::Key_Up,Qt::Key_Down),-1.f,1.f));
+    m_playback.flyTurn=QPointF();m_playback.flyFast=fast;
     publish();wake();return true;
 }
 void Jump3DView::flyLook(double right,double up) {if(!m_playback.flying)return;m_playback.flyYaw+=right;m_playback.flyPitch+=up;publish();}
