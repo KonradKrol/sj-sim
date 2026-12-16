@@ -96,7 +96,8 @@ bool Surroundings::read(const QString &id)
     for(const auto &b:json.value("buildings").toArray()) {
         const auto o=b.toObject();Footprint f{points(o.value("ring").toArray()),float(o.value("height").toDouble()),o.value("roof").toString()};
         const QString kind=o.value("kind").toString();
-        if(kind=="grandstand" || kind=="stadium" || kind=="roof" || f.ring.size()<4)continue;
+        if(kind=="grandstand" && f.ring.size()>=4){m_stands.append(f);continue;}
+        if(kind=="stadium" || kind=="roof" || f.ring.size()<4)continue;
         m_footprints.append(f);
     }
     const auto shapes=[&](const char *key,const char *line,QVector<Shape> &into,float width) {
@@ -242,7 +243,7 @@ void Surroundings::paint(const HillGeometry &hill)
     paint.begin(&forest);paint.setRenderHint(QPainter::Antialiasing);
     paint.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));paint.setPen(Qt::NoPen);
     paint.setBrush(QColor(0,0,0));for(const auto &s:m_water)paint.drawPolygon(toGame(s.points));for(const auto &s:m_parking)paint.drawPolygon(toGame(s.points));
-    for(const auto &f:m_footprints){QPainterPath p;p.addPolygon(toGame(f.ring));paint.strokePath(p,QPen(Qt::black,8));paint.drawPath(p);}
+    for(const auto &f:m_footprints+m_stands){QPainterPath p;p.addPolygon(toGame(f.ring));paint.strokePath(p,QPen(Qt::black,8));paint.drawPath(p);}
     for(const auto &s:m_roads+m_rivers){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,double(s.width)+5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
     for(const auto &s:m_lifts){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,s.kind==2?9.:15.,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));} // cleared under the lifts
     paint.end();
@@ -277,7 +278,7 @@ void Surroundings::paint(const HillGeometry &hill)
     }
     {
         QPainter p(&houses);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
-        p.setBrush(QColor(255,255,255));for(const auto &f:m_footprints)p.drawPolygon(toGame(f.ring));
+        p.setBrush(QColor(255,255,255));for(const auto &f:m_footprints+m_stands)p.drawPolygon(toGame(f.ring));
     }
     // Street lamps every thirty-odd metres along the paved roads where people live, on alternate sides.
     {
@@ -430,6 +431,17 @@ float Surroundings::treeHeight(float x,float z) const
     if(i<1 || j<1 || i>=m_trees.width()-1 || j>=m_trees.height()-1)return 0;
     int top=0;for(int d=-1;d<=1;++d){const auto *row=m_trees.constScanLine(j+d);top=std::max({top,int(row[i-1]),int(row[i]),int(row[i+1])});}
     return top*m_treeScale;
+}
+QVector<Surroundings::Stand> Surroundings::stands(float from,float to,float beside) const
+{
+    QVector<Stand> result;
+    for(const auto &f:m_stands) {
+        QPolygonF ring;QPointF middle;for(const auto &p:f.ring){ring.append(game(p));middle+=ring.last();}
+        middle/=double(ring.size());
+        if(middle.x()<from || middle.x()>to || std::abs(middle.y())>beside)continue;
+        result.append({ring,f.height});
+    }
+    return result;
 }
 float Surroundings::paved(float x,float z) const {return coverAt(cover,coverArea,x,z,0);}
 float Surroundings::wet(float x,float z) const {return coverAt(cover,coverArea,x,z,2);}

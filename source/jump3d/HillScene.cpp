@@ -498,10 +498,64 @@ void HillScene::raiseStands()
         const float x=p.x()+(r(random)-.5f)*.16f,z=p.z()+(r(random)-.5f)*.16f;seats.append({x,p.y(),z,turn,.45f*back+.55f*r(random)});
     };
     const float full=stands?.97f:.52f+.40f*size;
+    // Stands drawn on the map of a real hill: their rows run along the outrun and around its end, row behind
+    // row, only within their outlines on the map. The outrun on the map may end earlier or be narrower than
+    // in the certificate: the stands keep their shape and order and move back until they clear it. The
+    // stands of the game stay only where the map has none.
+    QVector<Surroundings::Stand> drawn=real?real->stands(start-20,end+90,halfWidth(end)+90):QVector<Surroundings::Stand>();
+    QVector<QPointF> placed; // where the rows of the stands of the map stand
+    {
+        const float outrun=halfWidth(end),length=end-start,pi=3.14159265f;
+        float back=0;
+        for(const auto &stand:drawn)for(const auto &p:stand.ring)if(std::abs(p.y())<outrun*.5 && p.x()>end-40)back=std::max(back,end+1.5f-float(p.x()));
+        for(auto &stand:drawn)stand.ring.translate(back,0);
+        // The outrun seen as a line from start to end, as wide as at its end: how far a point lies from it.
+        const auto away=[&](const QPointF &p){const double x=std::clamp(p.x(),double(start),double(end));return float(std::hypot(p.x()-x,p.y()))-outrun;};
+        // A point at distance r from that line: u metres up its right side, then u-length radians around the
+        // end, then down the left side.
+        const auto contour=[&](float u,float r,QPointF &normal)->QPointF {
+            if(u<length){normal={0,1};return {start+u,r};}
+            u-=length;if(u<pi){normal={std::sin(u),std::cos(u)};return {end+r*std::sin(u),r*std::cos(u)};}
+            u-=pi;normal={0,-1};return {end-u,-r};
+        };
+        const auto next=[&](float u,float r){return u+(u>=length && u<length+pi?apart/r:apart);};
+        for(const auto &stand:drawn) {
+            float nearest=1e9f,farthest=0,base=-1e9f;
+            for(int k=0;k<stand.ring.size();++k){const QPointF a=stand.ring[k],b=stand.ring[(k+1)%stand.ring.size()];for(float t=0;t<1;t+=.1f){const float d=away(a+(b-a)*t);nearest=std::min(nearest,d);farthest=std::max(farthest,d);}}
+            const float out=std::max(0.f,1.5f-nearest);nearest+=out;farthest+=out; // moved out of the outrun
+            const int count=std::clamp(int((farthest-nearest)/depth),1,std::clamp(int((stand.height>3?stand.height:9.f)/rise),1,40));
+            const auto inside=[&](float u,float r){QPointF n;return stand.ring.containsPoint(contour(u,r-out,n),Qt::OddEvenFill);};
+            {const float r=outrun+nearest+depth*.5f;QPointF n;for(float u=0;u<2*length+pi;u=next(u,r))if(inside(u,r)){const QPointF p=contour(u,r,n);base=std::max(base,height(float(p.x()),float(p.y())));}}
+            if(base<-1e8f)continue;
+            // Each row as high as its place in the stand, or above the ground where it rises faster.
+            const auto level=[&](int i,const QPointF &p){return std::max(base+.35f+i*rise,height(float(p.x()),float(p.y()))+.06f);};
+            const auto at=[](const QPointF &p,float y){return V(float(p.x()),y,float(p.y()));};
+            const Surface concrete{.46f,.46f,.44f,1,.85f},wall{.36f,.36f,.35f,1,.9f}; // bare concrete, as such stands are
+            for(int i=0;i<count;++i) {
+                const float r=outrun+nearest+(i+.5f)*depth;float along=0;
+                for(float u=0;u<2*length+pi;u=next(u,r)) {
+                    const float v=next(u,r);
+                    if(v>=2*length+pi || !inside(u,r) || !inside(v,r))continue;
+                    QPointF n0,n1;const QPointF p0=contour(u,r,n0),p1=contour(v,r,n1);
+                    const QPointF o0=p0+n0*double(depth*.5f),o1=p1+n1*double(depth*.5f),i0=p0-n0*double(depth*.5f),i1=p1-n1*double(depth*.5f);
+                    const float y0=level(i,p0),y1=level(i,p1);
+                    structures.quad(at(o0,y0),at(o1,y1),at(i1,y1),at(i0,y0),concrete);
+                    const float d0=i?level(i-1,i0):height(float(i0.x()),float(i0.y()))-.3f,d1=i?level(i-1,i1):height(float(i1.x()),float(i1.y()))-.3f;
+                    structures.quad(at(i0,y0),at(i1,y1),at(i1,d1),at(i0,d0),wall);
+                    if(i==count-1 || !inside(u,r+depth) || !inside(v,r+depth))structures.quad(at(o1,y1),at(o0,y0),at(o0,height(float(o0.x()),float(o0.y()))-.3f),at(o1,height(float(o1.x()),float(o1.y()))-.3f),wall);
+                    const QPointF m=(p0+p1)*.5;placed.append(m);along+=apart;
+                    seat(V(float(m.x()),(y0+y1)*.5f,float(m.y())),std::atan2(-float(m.y()),float(hill.xU())*.86f-float(m.x())-12),along,full,float(i)/count);
+                }
+            }
+        }
+    }
+    const auto taken=[&](float x0,float x1,float z0,float z1){for(const auto &p:placed)if(p.x()>=x0 && p.x()<=x1 && p.y()>=z0 && p.y()<=z1)return true;return false;};
     for(int side=-1;side<=1;side+=2) {
         constexpr float piece=4;
         for(float x=start;x+piece<=end-5;x+=piece) {
             const auto row=[&](float at,int i){return side*(halfWidth(at)+3.5f+i*depth);};
+            const float near_=row(x,0),far_=row(x,rows);
+            if(taken(x-2,x+piece+2,std::min(near_,far_)-2,std::max(near_,far_)+2))continue; // a stand of the map stands here
             // Every section stands as high as the ground below it needs; on a steep slope the rows follow it.
             QVector<float> lift(rows,0);
             for(int i=0;i<rows;++i){for(float at:{x,x+piece*.5f,x+piece})lift[i]=std::max(lift[i],height(at,row(at,i))+.06f-(centreHeight(at)+.25f+i*rise));}
@@ -519,7 +573,8 @@ void HillScene::raiseStands()
             }
         }
     }
-    const float wide=halfWidth(end)+(stands?standsDepth():7);const int behind=stands?std::min(rows*3/4,24):rows+1;
+    const float wide=halfWidth(end)+(stands?standsDepth():7);int behind=stands?std::min(rows*3/4,24):rows+1;
+    if(taken(end+1,end+4.5f+behind*depth+2,-wide,wide))behind=0; // stands of the map behind the end
     for(int i=0;i<behind;++i) {
         const float x=end+4.5f+i*depth,y=centreHeight(end)+.35f+i*rise;
         structures.box({x,y-.6f,0},{depth*.5f,0,0},{0,.6f,0},{0,0,wide},i?deck:front);

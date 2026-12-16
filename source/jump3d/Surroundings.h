@@ -58,6 +58,10 @@ public:
     // How tall the trees stand here by the laser scan, the highest within a few metres; 0 where it does not
     // reach or shows no tree.
     float treeHeight(float x,float z) const;
+    // The stands drawn on the map whose middle lies within reach of the outrun, x from..to, in x and z of the
+    // game, with how high they rise.
+    struct Stand {QPolygonF ring;float height=0;};
+    QVector<Stand> stands(float from,float to,float beside) const;
     float paved(float x,float z) const;
     float wet(float x,float z) const;
     bool built(float x,float z) const;
@@ -95,7 +99,7 @@ private:
     struct Shape {QVector<QPointF> points;float width=0;int kind=0;}; // in metres east and north
     QVector<Shape> m_forests,m_open,m_roads,m_rivers,m_water,m_parking,m_lifts;
     struct Footprint {QVector<QPointF> ring;float height=0;QString roof;};
-    QVector<Footprint> m_footprints;
+    QVector<Footprint> m_footprints,m_stands;
 };
 
 }
