@@ -28339,6 +28339,22 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Pokazuj dane lotu jak w telewizji (G)</source>
             <translation>Zobrazovat data letu jako v televizi (G)</translation>
         </message>
+        <message>
+            <source>Rękawy · przód</source>
+            <translation>Rukávy · vpředu</translation>
+        </message>
+        <message>
+            <source>Rękawy · tył</source>
+            <translation>Rukávy · vzadu</translation>
+        </message>
+        <message>
+            <source>Nogawki · przód</source>
+            <translation>Nohavice · vpředu</translation>
+        </message>
+        <message>
+            <source>Nogawki · tył</source>
+            <translation>Nohavice · vzadu</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -29467,7 +29483,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>Lądowanie</source>
-            <translation>Dopad</translation>
+            <translation>Přistání</translation>
         </message>
         <message>
             <source>Po 100 m</source>
@@ -29503,6 +29519,81 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Dalej jeszcze %1</source>
             <translation>Dále ještě %1</translation>
+        </message>
+    </context>
+<context>
+    <name>AthleteAppearanceEditor</name>
+    <message>
+            <source>Kombinezon</source>
+            <translation>Kombinéza</translation>
+        </message>
+        <message>
+            <source>Przód</source>
+            <translation>Přední</translation>
+        </message>
+        <message>
+            <source>Tył</source>
+            <translation>Zadní</translation>
+        </message>
+        <message>
+            <source>Rękawy</source>
+            <translation>Rukávy</translation>
+        </message>
+        <message>
+            <source>Nogawki</source>
+            <translation>Nohavice</translation>
+        </message>
+        <message>
+            <source>Kask</source>
+            <translation>Helma</translation>
+        </message>
+        <message>
+            <source>Buty</source>
+            <translation>Boty</translation>
+        </message>
+        <message>
+            <source>Narty</source>
+            <translation>Lyže</translation>
+        </message>
+        <message>
+            <source>Rękawy · przód</source>
+            <translation>Rukávy · vpředu</translation>
+        </message>
+        <message>
+            <source>Rękawy · tył</source>
+            <translation>Rukávy · vzadu</translation>
+        </message>
+        <message>
+            <source>Nogawki · przód</source>
+            <translation>Nohavice · vpředu</translation>
+        </message>
+        <message>
+            <source>Nogawki · tył</source>
+            <translation>Nohavice · vzadu</translation>
+        </message>
+        <message>
+            <source>Zapisane kolory</source>
+            <translation>Uložené barvy</translation>
+        </message>
+        <message>
+            <source>Ostatnie</source>
+            <translation>Poslední</translation>
+        </message>
+        <message>
+            <source>Gotowe</source>
+            <translation>Hotovo</translation>
+        </message>
+        <message>
+            <source>Usuń z palety</source>
+            <translation>Odebrat z palety</translation>
+        </message>
+        <message>
+            <source>Zapisz w palecie</source>
+            <translation>Uložit do palety</translation>
+        </message>
+        <message>
+            <source>Styl lotu</source>
+            <translation>Styl letu</translation>
         </message>
     </context>
 </TS>

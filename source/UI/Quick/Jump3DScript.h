@@ -32,8 +32,11 @@ inline Jump3D::FlightStyle flightStyle(const AthleteAppearance &appearance)
 
 inline QVariantMap outfit(const AthleteAppearance &appearance)
 {
-    return {{"legs",appearance.suit},{"sleeves",appearance.suit},{"helmet",appearance.helmet},
-            {"skis",appearance.skiColour},{"straps","#292f3a"},{"gloves","#171a20"}};
+    const auto sleeves=appearance.sleeves.isEmpty()?appearance.suit:appearance.sleeves;
+    return {{"legs",appearance.suit},{"legsBack",appearance.legsBack.isEmpty()?appearance.suit:appearance.legsBack},
+            {"sleeves",sleeves},{"sleevesBack",appearance.sleevesBack.isEmpty()?sleeves:appearance.sleevesBack},
+            {"helmet",appearance.helmet},{"skis",appearance.skiColour},{"boots",appearance.boots},
+            {"straps","#292f3a"},{"gloves","#171a20"}};
 }
 
 inline void applyAppearance(Jump3D::JumpScript &script,const Jumper *jumper)

@@ -9,9 +9,11 @@ struct AthleteAppearance {
     static constexpr int minimumHeight=150, maximumHeight=205;
     int height=177;
     bool rightFoot=false;
-    QString suit="#282d35", helmet="#ffffff", skiColour="#e5f500";
+    // The original suit key is the front of the legs and the fallback for older packs.
+    QString suit="#282d35", legsBack, sleeves, sleevesBack;
+    QString helmet="#ffffff", skiColour="#e5f500", boots="#e1e7f0";
 
-    QJsonObject toJson() const;
+    QJsonObject toJson(bool includeColours=true) const;
     static bool fromJson(const QJsonObject &json,AthleteAppearance &appearance);
 };
 

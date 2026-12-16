@@ -27,6 +27,10 @@ Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
     m_values["hill"]=chosen;reset();
     for(auto it=saved.cbegin();it!=saved.cend();++it)if(m_values.contains(it.key()))m_values[it.key()]=it.value();
     for(int i=0;i<Jump3D::Outfit::keys().size();++i){auto &colour=m_values["outfit."+Jump3D::Outfit::keys()[i]];colour=Jump3D::Outfit::checked(colour.toString());if(colour.toString().isEmpty())colour=Jump3D::Outfit::usual()[i];}
+    for(const QString key:{QStringLiteral("outfit.legs"),QStringLiteral("outfit.sleeves")})
+        if(!saved.contains(key+"Back"))m_values[key+"Back"]=m_values.value(key);
+    m_values["outfit.gloves"]="#171a20";
+    m_values["outfit.straps"]="#292f3a";
     if(!saved.contains("appearance") && saved.contains("parallelSkis")){
         AthleteAppearance migrated;
         const auto level=[&](const char *key,double midpoint,double scale){

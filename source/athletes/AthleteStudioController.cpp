@@ -257,7 +257,9 @@ void AthleteStudioController::setAppearance(const QVariantMap &values)
     auto entries=pack["profiles"].toArray();
     if(m_selected>=entries.size())return;
     auto profile=entries[m_selected].toObject();
-    auto appearance=profile["appearance"].toObject();
+    AthleteAppearance previous;
+    if(!AthleteAppearance::fromJson(profile["appearance"].toObject(),previous))return;
+    auto appearance=previous.toJson();
     for(auto it=values.cbegin();it!=values.cend();++it)appearance[it.key()]=QJsonValue::fromVariant(it.value());
     AthleteAppearance checked;
     if(!AthleteAppearance::fromJson(appearance,checked)){
@@ -277,9 +279,7 @@ void AthleteStudioController::copyAppearance(int index,bool includeColours)
     if(index<0 || index>=entries.size() || index==m_selected)return;
     AthleteAppearance source;
     if(!AthleteAppearance::fromJson(entries[index].toObject()["appearance"].toObject(),source))return;
-    auto values=source.toJson().toVariantMap();
-    if(!includeColours)for(const auto *key:{"suit","helmet","skiColour"})values.remove(key);
-    setAppearance(values);
+    setAppearance(source.toJson(includeColours).toVariantMap());
 }
 
 void AthleteStudioController::setPerk(int pair,int side,int level,bool toggle){if(m_selected<0 || pair<0 || pair>=4 || (side!=1 && side!=-1) || level<1 || level>4)return;auto next=currentPack();auto entries=next["profiles"].toArray();auto p=entries[m_selected].toObject();auto values=p["perks"].toArray();while(values.size()<4)values.append(0);const int old=values[pair].toInt();values[pair]=(toggle && old*side>0)?0:side*level;p["perks"]=values;entries[m_selected]=p;next["profiles"]=entries;commit(next,m_selected,{},Refresh::Perks);}

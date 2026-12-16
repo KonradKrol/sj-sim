@@ -5,11 +5,20 @@
 #include <QRegularExpression>
 #include <cmath>
 
-QJsonObject AthleteAppearance::toJson() const
+QJsonObject AthleteAppearance::toJson(bool includeColours) const
 {
-    return {{"skis",skis},{"spread",spread},{"lean",lean},{"flightHeight",flightHeight},
-            {"stability",stability},{"asymmetry",asymmetry},{"height",height},{"rightFoot",rightFoot},
-            {"suit",suit},{"helmet",helmet},{"skiColour",skiColour}};
+    QJsonObject result{{"skis",skis},{"spread",spread},{"lean",lean},{"flightHeight",flightHeight},
+                       {"stability",stability},{"asymmetry",asymmetry},{"height",height},{"rightFoot",rightFoot}};
+    if(includeColours) {
+        result["suit"]=suit;
+        result["legsBack"]=legsBack.isEmpty()?suit:legsBack;
+        result["sleeves"]=sleeves.isEmpty()?suit:sleeves;
+        result["sleevesBack"]=sleevesBack.isEmpty()?result.value("sleeves"):QJsonValue(sleevesBack);
+        result["helmet"]=helmet;
+        result["skiColour"]=skiColour;
+        result["boots"]=boots;
+    }
+    return result;
 }
 
 bool AthleteAppearance::fromJson(const QJsonObject &json,AthleteAppearance &appearance)
@@ -32,12 +41,17 @@ bool AthleteAppearance::fromJson(const QJsonObject &json,AthleteAppearance &appe
     if(json.contains("rightFoot") && !json.value("rightFoot").isBool())return false;
     candidate.rightFoot=json.value("rightFoot").toBool();
     static const QRegularExpression hex(QStringLiteral("^#[0-9a-fA-F]{6}$"));
-    for(const auto &entry:{std::pair<const char *,QString &>{"suit",candidate.suit},{"helmet",candidate.helmet},{"skiColour",candidate.skiColour}}){
+    for(const auto &entry:{std::pair<const char *,QString &>{"suit",candidate.suit},
+        {"legsBack",candidate.legsBack},{"sleeves",candidate.sleeves},{"sleevesBack",candidate.sleevesBack},
+        {"helmet",candidate.helmet},{"skiColour",candidate.skiColour},{"boots",candidate.boots}}){
         const auto field=json.value(entry.first);
         if(field.isUndefined())continue;
         if(!hex.match(field.toString()).hasMatch())return false;
         entry.second=field.toString().toLower();
     }
+    if(candidate.legsBack.isEmpty())candidate.legsBack=candidate.suit;
+    if(candidate.sleeves.isEmpty())candidate.sleeves=candidate.suit;
+    if(candidate.sleevesBack.isEmpty())candidate.sleevesBack=candidate.sleeves;
     appearance=candidate;
     return true;
 }

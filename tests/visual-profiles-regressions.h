@@ -20,6 +20,20 @@ static void visualProfileRegressions()
     const auto style=Jump3DScript::flightStyle(restored.appearance);
     check(style.parallelSkis<0 && style.forwardLean>.55 && style.forwardLean<.9 && style.bodyHeight==194 && style.rightFootFirst &&
           Jump3DScript::outfit(restored.appearance)["legs"]=="#5a338c","appearance maps to the 3D jump");
+    AthleteAppearance outfit;
+    check(AthleteAppearance::fromJson({{"suit","#123456"}},outfit) &&
+          outfit.sleeves=="#123456" && outfit.sleevesBack=="#123456" && outfit.legsBack=="#123456",
+          "old single-colour suits cover all four panels");
+    outfit.sleeves="#c212aa";outfit.sleevesBack="#483182";outfit.legsBack="#2134ae";outfit.boots="#121212";
+    athlete.appearance=outfit;
+    check(AthleteProfile::fromJson(athlete.toJson(),restored,error) &&
+          restored.appearance.toJson()==outfit.toJson(),"all suit panels and boots survive a pack round trip");
+    const auto colours=Jump3DScript::outfit(restored.appearance);
+    check(colours["sleeves"]==outfit.sleeves && colours["sleevesBack"]==outfit.sleevesBack &&
+          colours["legs"]==outfit.suit && colours["legsBack"]==outfit.legsBack && colours["boots"]==outfit.boots,
+          "competition outfit maps all four fabric panels and boots");
+    for(const auto &key:{"suit","legsBack","sleeves","sleevesBack","boots","helmet","skiColour"})
+        check(!outfit.toJson(false).contains(key),"copying only flight style preserves each colour");
     auto invalid=athlete.toJson();
     auto appearance=invalid["appearance"].toObject();
     appearance["skis"]=7;
@@ -39,7 +53,7 @@ static void visualProfileRegressions()
     check(std::abs(neutral.skiSpread-(7./12.+5./72.))<1e-8 && std::abs(neutral.forwardLean-.62)<1e-8,
           "neutral stance uses previous spread +1 and lean +2");
     AthleteAppearance limits;
-    limits.spread=-6;limits.lean=6;
+    limits.skis=-6;limits.spread=-6;limits.lean=6;
     const auto extreme=Jump3DScript::flightStyle(limits);
     check(extreme.skiSpread==0 && std::abs(extreme.parallelSkis-(.5-7.*.55/6.))<1e-8 &&
           std::abs(extreme.forwardLean-.8125)<1e-8,
@@ -130,6 +144,25 @@ static void visualEditorRegressions(MainWindow &main)
     check(portrait->ready(),"the athlete preview draws its first frame: "+portrait->error());
     qInfo()<<"Athlete preview first frame in"<<picture.elapsed()+100<<"ms";
     view->grabFramebuffer().save(output+"/appearance-editor.png");
+    for(const auto &key:{"sleeves","sleevesBack","suit","legsBack","helmet","boots","skiColour"}) {
+        const auto *panel=item(view->rootObject(),"athleteColour-"+QString::fromLatin1(key));
+        check(panel && panel->isVisible(),"all equipment colours are available beside the flight controls");
+    }
+    clickControl(view,"athleteColour-sleevesBack");
+    auto *hex=item(view->quickWindow()->contentItem(),"athleteColourPickerCode");
+    check(hex && hex->isVisible(),"a fabric panel opens the colour picker");
+    hex->setProperty("text","#ee3322");
+    QMetaObject::invokeMethod(hex,"editingFinished");
+    QTest::qWait(220);
+    auto appearance=athletes->profile()["appearance"].toMap();
+    check(appearance["sleevesBack"]=="#ee3322" && appearance["sleeves"]=="#282d35" &&
+          appearance["legsBack"]=="#282d35","only the selected fabric panel changes");
+    view->grabFramebuffer().save(output+"/appearance-palette.png");
+    QTest::keyClick(view,Qt::Key_Escape);
+    QTest::qWait(160);
+    athletes->setAppearance({{"legsBack","#1a62cb"},{"suit","#f7df1e"},{"sleeves","#01935c"}});
+    QTest::qWait(250);
+    view->grabFramebuffer().save(output+"/appearance-split.png");
     clickControl(view,"athleteProfileTab0");
     window.findChild<QTabWidget *>()->setCurrentIndex(1);
     QTest::qWait(160);

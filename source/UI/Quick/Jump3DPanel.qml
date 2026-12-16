@@ -196,9 +196,9 @@ Pane {
                         Repeater {
                             model: [
                                 {key:"skis",name:qsTr("Narty")},
-                                {key:"boots",name:qsTr("Buty")},{key:"straps",name:qsTr("Paski butów")},
-                                {key:"legs",name:qsTr("Nogawki kombinezonu")},{key:"sleeves",name:qsTr("Rękawy i góra kombinezonu")},
-                                {key:"gloves",name:qsTr("Rękawiczki")},{key:"helmet",name:qsTr("Kask")}
+                                {key:"boots",name:qsTr("Buty")},{key:"helmet",name:qsTr("Kask")},
+                                {key:"sleeves",name:qsTr("Rękawy · przód")},{key:"sleevesBack",name:qsTr("Rękawy · tył")},
+                                {key:"legs",name:qsTr("Nogawki · przód")},{key:"legsBack",name:qsTr("Nogawki · tył")}
                             ]
                             delegate: Jump3DColour {
                                 Layout.fillWidth: true

@@ -28338,6 +28338,22 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Pokazuj dane lotu jak w telewizji (G)</source>
             <translation>Show flight data as on television (G)</translation>
         </message>
+        <message>
+            <source>Rękawy · przód</source>
+            <translation>Sleeves · front</translation>
+        </message>
+        <message>
+            <source>Rękawy · tył</source>
+            <translation>Sleeves · back</translation>
+        </message>
+        <message>
+            <source>Nogawki · przód</source>
+            <translation>Legs · front</translation>
+        </message>
+        <message>
+            <source>Nogawki · tył</source>
+            <translation>Legs · back</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -29502,6 +29518,81 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Dalej jeszcze %1</source>
             <translation>%1 more to come</translation>
+        </message>
+    </context>
+<context>
+    <name>AthleteAppearanceEditor</name>
+    <message>
+            <source>Kombinezon</source>
+            <translation>Suit</translation>
+        </message>
+        <message>
+            <source>Przód</source>
+            <translation>Front</translation>
+        </message>
+        <message>
+            <source>Tył</source>
+            <translation>Back</translation>
+        </message>
+        <message>
+            <source>Rękawy</source>
+            <translation>Sleeves</translation>
+        </message>
+        <message>
+            <source>Nogawki</source>
+            <translation>Legs</translation>
+        </message>
+        <message>
+            <source>Kask</source>
+            <translation>Helmet</translation>
+        </message>
+        <message>
+            <source>Buty</source>
+            <translation>Boots</translation>
+        </message>
+        <message>
+            <source>Narty</source>
+            <translation>Skis</translation>
+        </message>
+        <message>
+            <source>Rękawy · przód</source>
+            <translation>Sleeves · front</translation>
+        </message>
+        <message>
+            <source>Rękawy · tył</source>
+            <translation>Sleeves · back</translation>
+        </message>
+        <message>
+            <source>Nogawki · przód</source>
+            <translation>Legs · front</translation>
+        </message>
+        <message>
+            <source>Nogawki · tył</source>
+            <translation>Legs · back</translation>
+        </message>
+        <message>
+            <source>Zapisane kolory</source>
+            <translation>Saved colours</translation>
+        </message>
+        <message>
+            <source>Ostatnie</source>
+            <translation>Recent</translation>
+        </message>
+        <message>
+            <source>Gotowe</source>
+            <translation>Done</translation>
+        </message>
+        <message>
+            <source>Usuń z palety</source>
+            <translation>Remove from palette</translation>
+        </message>
+        <message>
+            <source>Zapisz w palecie</source>
+            <translation>Save to palette</translation>
+        </message>
+        <message>
+            <source>Styl lotu</source>
+            <translation>Flight style</translation>
         </message>
     </context>
 </TS>

@@ -94,9 +94,7 @@ void SimulationProfileDraft::copyAppearance(int index,bool includeColours)
     if(!appearanceSources || index<0 || index>=appearanceSources->size())return;
     const auto *source=appearanceSources->at(index);
     const auto profile=source?source->getSimulationProfile():std::nullopt;
-    auto values=(profile?profile->appearance:AthleteAppearance{}).toJson().toVariantMap();
-    if(!includeColours)for(const auto *key:{"suit","helmet","skiColour"})values.remove(key);
-    setAppearance(values);
+    setAppearance((profile?profile->appearance:AthleteAppearance{}).toJson(includeColours).toVariantMap());
 }
 
 void SimulationProfileDraft::setAppearance(const QVariantMap &values)

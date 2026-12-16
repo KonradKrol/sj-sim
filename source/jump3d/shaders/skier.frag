@@ -12,6 +12,7 @@ uniform sampler2D bib;
 uniform vec4 flutter;
 uniform vec3 accent;
 // What the jumper wears; ownSkis: 0 keeps the printed top sheet of the usual skis.
+uniform vec3 legBackColour,sleeveBackColour;
 uniform vec3 skiColour,bootColour,strapColour,legColour,sleeveColour,gloveColour,helmetColour;uniform float ownSkis;
 // Letters stay readable: light on dark colours, dark on light ones.
 vec3 letters(vec3 under,vec3 light,vec3 dark,float middle) {return mix(light,dark,smoothstep(middle-.03,middle+.03,dot(under,vec3(.2126,.7152,.0722))));}
@@ -46,9 +47,11 @@ void main() {
     if(part==0) {
         rough=.55;sheen=.6;
         float side=abs(p.z),arm=above(vRegion.x,.5),leg=vRegion.y;
-        // One colour, a dark panel along the inner side of the legs and under the arms.
-        // The trunk goes with the sleeves; the legs are a panel of their own, sewn on at the hips.
-        vec3 cloth_=mix(sleeveColour,legColour,smoothstep(.42,.58,leg)*(1.-arm)),dark=cloth_*.39;
+        // Cut the fabric in the rest pose so the seams stay on the suit as the athlete moves.
+        float panelFront=above(p.x,0.);
+        vec3 upper=mix(sleeveBackColour,sleeveColour,panelFront);
+        vec3 lower=mix(legBackColour,legColour,panelFront);
+        vec3 cloth_=mix(upper,lower,smoothstep(.42,.58,leg)*(1.-arm)),dark=cloth_*.39;
         float outer=side-.095,seam=atan(p.x,outer),hand=p.z<0.?-1.:1.;
         float along=dot(vec3(0.,p.y-1.435,side-.185),vec3(0.,-.766,.643));
         float around=atan(p.x,dot(vec2(p.y-1.435,side-.185),vec2(.643,.766))); // of the arm: 0 outside, 90 degrees in front

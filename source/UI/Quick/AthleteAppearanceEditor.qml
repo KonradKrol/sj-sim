@@ -7,8 +7,6 @@ ColumnLayout {
     id: editor
     property var backend
     property var profiles: []
-    property string openColour: ""
-    property int section: 0
     readonly property var appearance: backend.profile.appearance || ({})
     readonly property var copySources: profiles.filter(function(row) { return row.id !== editor.backend.profile.id })
     spacing: Theme.dp(10)
@@ -24,7 +22,7 @@ ColumnLayout {
     GridLayout {
         id: layout
         Layout.fillWidth: true
-        columns: width>=Theme.dp(930) ? 2 : 1
+        columns: width>=Theme.dp(810) ? 2 : 1
         columnSpacing: Theme.dp(16)
         rowSpacing: Theme.dp(12)
         Rectangle {
@@ -97,11 +95,13 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                SectionTabs {
+                Label {
                     Layout.fillWidth: true
-                    options: [qsTr("Styl lotu"),qsTr("Kolory")]
-                    currentIndex: editor.section
-                    onSelected: function(index) {editor.section=index}
+                    text: qsTr("Styl lotu")
+                    font.family: Theme.displayFamily
+                    font.pointSize: Theme.heading
+                    font.bold: true
+                    color: Theme.ink
                 }
                 SButton {
                     visible: editor.copySources.length>0
@@ -111,83 +111,177 @@ ColumnLayout {
             }
 
             AthleteFlightControls {
-                visible: editor.section===0
                 Layout.fillWidth: true
                 values: editor.appearance
                 onEdited: function(key,value) {editor.update(key,value,true)}
                 onPreviewed: function(key,value) {editor.update(key,value,false)}
             }
 
+            Rectangle { Layout.fillWidth: true; Layout.topMargin: Theme.dp(6); implicitHeight: 1; color: Theme.divider }
+            GridLayout {
+                id: outfit
+                Layout.fillWidth: true
+                columns: 3
+                columnSpacing: Theme.dp(10)
+                rowSpacing: Theme.dp(5)
+                Label {
+                    Layout.row: 0; Layout.column: 0
+                    text: qsTr("Kombinezon")
+                    font.family: Theme.displayFamily
+                    font.pointSize: Theme.section
+                    font.bold: true
+                    color: Theme.ink
+                }
+                Repeater {
+                    model: [qsTr("Przód"),qsTr("Tył")]
+                    delegate: Label {
+                        required property int index
+                        required property string modelData
+                        Layout.row: 0; Layout.column: index+1
+                        Layout.alignment: Qt.AlignHCenter
+                        text: modelData; font.pointSize: Theme.caption; color: Theme.muted
+                    }
+                }
+                Repeater {
+                    model: [qsTr("Rękawy"),qsTr("Nogawki")]
+                    delegate: Label {
+                        required property int index
+                        required property string modelData
+                        Layout.row: index+1; Layout.column: 0
+                        text: modelData; font.pointSize: Theme.body; color: Theme.ink
+                    }
+                }
+                Repeater {
+                    model: [qsTr("Kask"),qsTr("Buty"),qsTr("Narty")]
+                    delegate: Label {
+                        required property int index
+                        required property string modelData
+                        Layout.row: 3; Layout.column: index
+                        Layout.topMargin: Theme.dp(5)
+                        Layout.alignment: Qt.AlignHCenter
+                        text: modelData; font.pointSize: Theme.caption; color: Theme.muted
+                    }
+                }
+                Repeater {
+                    model: [
+                        ["sleeves",qsTr("Rękawy · przód")],["sleevesBack",qsTr("Rękawy · tył")],
+                        ["suit",qsTr("Nogawki · przód")],["legsBack",qsTr("Nogawki · tył")],
+                        ["helmet",qsTr("Kask")],["boots",qsTr("Buty")],["skiColour",qsTr("Narty")]
+                    ]
+                    delegate: AbstractButton {
+                        id: panel
+                        required property int index
+                        required property var modelData
+                        readonly property string key: modelData[0]
+                        objectName: "athleteColour-" + key
+                        Layout.row: index<4 ? 1+Math.floor(index/2) : 4
+                        Layout.column: index<4 ? 1+index%2 : index-4
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: Theme.dp(100)
+                        implicitHeight: Theme.dp(30)
+                        hoverEnabled: true
+                        focusPolicy: Qt.StrongFocus
+                        Accessible.name: modelData[1]
+                        onClicked: colourPopup.choose(key,modelData[1])
+                        background: Rectangle {
+                            radius: Theme.dp(6)
+                            color: editor.appearance[panel.key] || "#282d35"
+                            border.color: panel.hovered || panel.visualFocus || (colourPopup.visible && colourPopup.key===panel.key)
+                                          ? Theme.accent : Theme.outline
+                            border.width: panel.hovered || panel.visualFocus ? 2 : 1
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: colourPopup
+        parent: Overlay.overlay
+        padding: Theme.dp(13)
+        margins: Theme.dp(8)
+        width: Math.min(Theme.dp(370),parent.width-2*margins)
+        focus: true
+        background: Surface {}
+        property string key
+        property string caption
+        readonly property string current: editor.appearance[key] || "#282d35"
+        readonly property bool saved: preview.savedColours.indexOf(current)>=0
+        function choose(part,title) {
+            key=part
+            caption=title
+            const corner=outfit.mapToItem(parent,outfit.width,0)
+            x=Math.max(margins,corner.x-width)
+            y=Math.max(margins,Math.min(parent.height-height-margins,corner.y))
+            open()
+        }
+        function applyColour(value) {
+            const hex=value.length===4 ? "#"+value[1]+value[1]+value[2]+value[2]+value[3]+value[3] : value
+            editor.update(key,hex,true)
+            preview.rememberColour(hex,false)
+        }
+        contentItem: ColumnLayout {
+            spacing: Theme.dp(8)
+            Jump3DColour {
+                Layout.fillWidth: true
+                controlName: "athleteColourPicker"
+                caption: colourPopup.caption
+                value: colourPopup.current
+                open: true
+                commitWhileDragging: false
+                onToggled: colourPopup.close()
+                onPreviewed: function(value) {editor.update(colourPopup.key,value,false)}
+                onCommitted: function(value) {colourPopup.applyColour(value)}
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: qsTr("Zapisane kolory"); color: Theme.muted; Layout.fillWidth: true; font.pointSize: Theme.caption }
+                SButton {
+                    dense: true
+                    text: colourPopup.saved ? qsTr("Usuń z palety") : qsTr("Zapisz w palecie")
+                    enabled: colourPopup.saved || preview.savedColours.length<10
+                    onClicked: {
+                        if (colourPopup.saved) preview.removeSavedColour(colourPopup.current)
+                        else preview.rememberColour(colourPopup.current,true)
+                    }
+                }
+            }
             Repeater {
-                model: editor.section===1 ? [["suit",qsTr("Kombinezon")],["helmet",qsTr("Kask")],["skiColour",qsTr("Narty")]] : []
+                model: [preview.savedColours,preview.recentColours]
                 delegate: ColumnLayout {
-                    id: colours
+                    id: swatches
                     required property var modelData
+                    required property int index
                     Layout.fillWidth: true
-                    readonly property string key: modelData[0]
-                    readonly property string current: editor.appearance[key] || "#282d35"
-                    Jump3DColour {
+                    visible: modelData.length>0
+                    Label { visible: swatches.index===1; text: qsTr("Ostatnie"); color: Theme.muted; font.pointSize: Theme.caption }
+                    Flow {
                         Layout.fillWidth: true
-                        caption: colours.modelData[1]
-                        value: colours.current
-                        open: editor.openColour===colours.key
-                        commitWhileDragging: false
-                        onToggled: editor.openColour=open ? "" : colours.key
-                        onPreviewed: function(value) {editor.update(colours.key,value,false)}
-                        onCommitted: function(value) {
-                            const hex = value.length===4 ? "#"+value[1]+value[1]+value[2]+value[2]+value[3]+value[3] : value
-                            editor.update(colours.key,hex,true)
-                            preview.rememberColour(hex,false)
-                        }
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        visible: editor.openColour===colours.key
-                        Label { text: qsTr("Zapisane kolory"); color: Theme.muted; Layout.fillWidth: true }
-                        SButton {
-                            dense: true
-                            text: preview.savedColours.indexOf(colours.current)>=0 ? qsTr("Usuń z palety") : qsTr("Zapisz w palecie")
-                            enabled: preview.savedColours.indexOf(colours.current)>=0 || preview.savedColours.length<10
-                            onClicked: {
-                                if (preview.savedColours.indexOf(colours.current)>=0) preview.removeSavedColour(colours.current)
-                                else preview.rememberColour(colours.current,true)
-                            }
-                        }
-                    }
-                    Repeater {
-                        model: editor.openColour===colours.key ? [preview.savedColours,preview.recentColours] : []
-                        delegate: RowLayout {
-                            id: swatches
-                            required property var modelData
-                            required property int index
-                            Layout.fillWidth: true
-                            visible: modelData.length>0
-                            Label { visible: swatches.index===1; text: qsTr("Ostatnie"); color: Theme.muted }
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: Theme.dp(5)
-                                Repeater {
-                                    model: swatches.modelData
-                                    delegate: AbstractButton {
-                                        id: swatch
-                                        required property string modelData
-                                        width: Theme.dp(23); height: width
-                                        Accessible.name: modelData
-                                        onClicked: {
-                                            editor.update(colours.key,modelData,true)
-                                            preview.rememberColour(modelData,false)
-                                        }
-                                        background: Rectangle {
-                                            radius: Theme.dp(4); color: swatch.modelData
-                                            border.color: swatch.visualFocus || colours.current===swatch.modelData ? Theme.accent : Theme.outline
-                                            border.width: swatch.visualFocus ? 2 : 1
-                                        }
-                                    }
+                        spacing: Theme.dp(5)
+                        Repeater {
+                            model: swatches.modelData
+                            delegate: AbstractButton {
+                                id: swatch
+                                required property string modelData
+                                width: Theme.dp(25); height: width
+                                Accessible.name: modelData
+                                onClicked: colourPopup.applyColour(modelData)
+                                background: Rectangle {
+                                    radius: Theme.dp(4); color: swatch.modelData
+                                    border.color: swatch.visualFocus || colourPopup.current===swatch.modelData ? Theme.accent : Theme.outline
+                                    border.width: swatch.visualFocus ? 2 : 1
                                 }
                             }
                         }
                     }
                 }
+            }
+            SButton {
+                text: qsTr("Gotowe")
+                dense: true
+                Layout.alignment: Qt.AlignRight
+                onClicked: colourPopup.close()
             }
         }
     }
