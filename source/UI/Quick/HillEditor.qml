@@ -50,11 +50,32 @@ Flickable {
             HillNumber { backend: editor.backend; fieldKey: "hs"; readOnly: !!editor.profile.geometry && editor.profile.geometry.mode==="custom"; label: "HS · m"; minimum: editor.profile.k; maximum: 500; Layout.fillWidth: true }
             HillNumber { backend: editor.backend; fieldKey: "record"; label: qsTr("Rekord skoczni · m"); maximum: 1000; Layout.fillWidth: true }
         }
-        SButton {
-            Layout.alignment: Qt.AlignLeft
-            objectName: "hillShapeToggle"
-            text: geometryLoader.active ? qsTr("Ukryj profil 3D") : qsTr("Profil 3D…")
-            onClicked: geometryLoader.active=!geometryLoader.active
+        Pane {
+            Layout.fillWidth: true
+            padding: Theme.dp(8)
+            background: Surface {
+                fillColor: Theme.selection
+                edgeColor: Theme.outline
+                strokeWidth: 1
+                sweep: 15
+            }
+            contentItem: RowLayout {
+                spacing: Theme.dp(10)
+                Label {
+                    text: qsTr("Profil 3D")
+                    color: Theme.ink
+                    font.family: Theme.displayFamily
+                    font.pointSize: Theme.heading
+                    font.bold: true
+                    Layout.fillWidth: true
+                }
+                SButton {
+                    objectName: "hillShapeToggle"
+                    text: geometryLoader.active ? qsTr("Zwiń profil") : qsTr("Edytuj profil")
+                    foreground: Theme.accent
+                    onClicked: geometryLoader.active=!geometryLoader.active
+                }
+            }
         }
         Loader {
             id: geometryLoader
