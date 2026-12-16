@@ -193,6 +193,7 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
     const double delay=.07+.21*unit(seed,701),correction=.45+.40*unit(seed,702);
     const double firstNudge=.16+.55*unit(seed,703),secondNudge=.69+.57*unit(seed,704);
     const double room=.36*hill.widthAt(target);
+    const double wander=.9*(unit(seed,707)+unit(seed,708)-1);
     // Flies with an overall aerodynamic efficiency q; returns the height missed at the target.
     double margin=0,middle=0; // of the last flight: smallest height above the needed one, average height half-way
     const auto fly=[&](double q,double high,bool record) {
@@ -219,13 +220,14 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
             const double up=lookup(liftTable,flow)*lift*shape*air*air,back=lookup(dragTable,flow)*drag*air*air;
             vx+=(-back*ax/air-up*ay/air)*step;vy+=(-back*ay/air+up*ax/air-gravity)*step;
             if(record) {
-                double lateral=0;
+                const double time=i*step;
+                // Even a balanced take-off is never perfectly straight: every jump wanders a little.
+                double lateral=wander*between(time,.12,.85)*(1-.85*between(progress,.55,.95));
                 if(side!=0) {
-                    const double time=i*step;
                     const double entry=between(time,delay,delay+.78);
                     const double counter=between(progress,correction,std::min(.99,correction+.19));
                     const double pulses=firstNudge*noise(seed,705,time*.95)+secondNudge*noise(seed,706,time*.59);
-                    lateral=bias*entry*(1.7+.95*pulses-1.6*counter);
+                    lateral+=1.35*bias*entry*(1.7+.95*pulses-1.6*counter);
                 }
                 // The edges prompt a stronger correction only after the flight has drifted away.
                 const double restore=centering*z+1.55*std::copysign(std::max(0.,std::abs(z)-room*.57),z);
@@ -266,7 +268,9 @@ void JumpAnimation::buildFlight(const HillGeometry &hill)
         double below=average,above=1.8;
         for(int i=0;i<7;++i){average=(below+above)/2;fly(efficiency(average),average,false);if(middle<usual)below=average;else above=average;}
     }
-    const double high=wanted<0?average+(average-lowest)*wanted:average+.8*wanted,q=efficiency(high);
+    // The same athlete does not fly equally high every time: the take-off of the day lifts a little more or less.
+    const double day=.42*(unit(seed,709)+unit(seed,710)-1)*std::clamp(120./m_certificate.k,.55,1.);
+    const double high=std::max(lowest,(wanted<0?average+(average-lowest)*wanted:average+.8*wanted)+day),q=efficiency(high);
     const int first=m_samples.size();
     m_residual=fly(q,high,true);
     // Extreme distances can lie outside the physical range. Bend the height over the

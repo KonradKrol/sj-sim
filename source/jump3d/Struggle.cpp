@@ -13,7 +13,7 @@ struct Joint { // follows its aim with the mass of the limb behind it
 };
 struct Blow {double time,length;int part;double speed;};       // changes the speed of a part within a few hundredths of a second
 struct Throw {double time,out,swing,elbow,hold;};              // what one arm does next
-struct Arm {Joint out,swing,elbow;QVector<Throw> next;double until=0,hertz=2.6,damping=.6;};
+struct Arm {Joint out,swing,elbow;QVector<Throw> next;double until=0,hertz=2.6,damping=.6,wantOut=0,wantSwing=0,wantElbow=0;};
 struct Step {double from=-1,length=.2,height=0,tilt=0,open=0,wide=0,ahead=0;bool landed=true;};
 }
 
@@ -99,8 +99,10 @@ void Struggle::build(const Cause &cause,quint64 seed)
             }
             lift[k].aim=height;tilt[k].aim=point;lift[k].move(7.5,.82,step);tilt[k].move(4.6,.5,step);open[k].move(1.5,.75,step);stride+=strideAhead*out;
             Arm &a=arms[k];
-            if(t>a.until){const double loose=std::exp(-step/.34);a.out.aim*=loose;a.swing.aim*=loose;a.elbow.aim*=loose;}
-            for(int n=int(a.next.size())-1;n>=0;--n)if(t>=a.next[n].time){a.out.aim=a.next[n].out;a.swing.aim=a.next[n].swing;a.elbow.aim=a.next[n].elbow;a.until=t+a.next[n].hold;a.next.remove(n);}
+            if(t>a.until){const double loose=std::exp(-step/.34);a.wantOut*=loose;a.wantSwing*=loose;a.wantElbow*=loose;}
+            for(int n=int(a.next.size())-1;n>=0;--n)if(t>=a.next[n].time){a.wantOut=a.next[n].out;a.wantSwing=a.next[n].swing;a.wantElbow=a.next[n].elbow;a.until=t+a.next[n].hold;a.next.remove(n);}
+            // The muscles need a few hundredths of a second to change what they pull for: the hand is never jerked.
+            const double gather=std::min(1.,step/.06);a.out.aim+=(a.wantOut-a.out.aim)*gather;a.swing.aim+=(a.wantSwing-a.swing.aim)*gather;a.elbow.aim+=(a.wantElbow-a.elbow.aim)*gather;
             a.out.move(a.hertz,a.damping,step);a.swing.move(a.hertz*.92,a.damping,step);a.elbow.move(a.hertz*1.15,.7,step);
         }
         // Who fights for the balance stays low and gets up in one go when it feels safe, not along a curve.
