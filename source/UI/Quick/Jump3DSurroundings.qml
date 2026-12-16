@@ -21,7 +21,7 @@ ColumnLayout {
     }
     // From calm days to extremes. "kind" is the number kept in the settings.
     readonly property var weathers: [
-        {kind:0,name:qsTr("Bez opadów")},
+        {kind:0,name:qsTr("Pogodnie"),says:qsTr("Bezchmurne niebo. Za dnia słońce i ostre cienie.")},
         {kind:5,name:qsTr("Słońce i chmury"),says:qsTr("Cienie chmur suną po zeskoku.")},
         {kind:6,name:qsTr("Ciężkie chmury"),says:qsTr("Niskie, ciemne chmury i mało światła.")},
         {kind:4,name:qsTr("Mgła")},

@@ -29346,6 +29346,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Późne popołudnie</source>
             <translation>Pozdní odpoledne</translation>
         </message>
+        <message>
+            <source>Pogodnie</source>
+            <translation>Jasno</translation>
+        </message>
+        <message>
+            <source>Bezchmurne niebo. Za dnia słońce i ostre cienie.</source>
+            <translation>Bezoblačná obloha. Ve dne slunce a ostré stíny.</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DNext</name>

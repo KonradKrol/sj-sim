@@ -54,7 +54,10 @@ Environment Environment::at(int month,int day)
     e.plastic=date>=411 && date<1101;
     e.season=date>=1115 || date<321?Winter:date<601?Spring:date<915?Summer:Autumn;
     e.snow=e.plastic?0.f:date<1115 && date>=1101?.25f:date<1201 && date>=1115?.60f:date<401 && date>=301?.75f:date<411 && date>=401?.45f:1.f;
-    e.weather=e.plastic?Dry:LightSnow;
+    // The usual weather of the day, the same for the same date: mostly sun or sun and clouds, sometimes grey
+    // or snowing in winter, rarely a grey day in summer.
+    const unsigned roll=((unsigned(date)*2654435761u)>>16)%100;
+    e.weather=e.plastic?(roll<62?Dry:roll<88?Clouds:Overcast):(roll<38?Dry:roll<62?Clouds:roll<84?LightSnow:Overcast);
     return e;
 }
 

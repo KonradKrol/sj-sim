@@ -29345,6 +29345,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Późne popołudnie</source>
             <translation>Late afternoon</translation>
         </message>
+        <message>
+            <source>Pogodnie</source>
+            <translation>Clear</translation>
+        </message>
+        <message>
+            <source>Bezchmurne niebo. Za dnia słońce i ostre cienie.</source>
+            <translation>Cloudless sky. Sunshine and sharp shadows by day.</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DNext</name>
