@@ -668,6 +668,7 @@ void Renderer::renderFigures(const Scene &scene,bool hazy)
     use(m_skier);set(m_skier,"window",{1.f/m_size.width(),1.f/m_size.height(),hazy?1.f:0.f,0});drawFigures(m_skier,scene,false);
     glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);
     STAGE("join");glBindFramebuffer(GL_FRAMEBUFFER,m_figure[m_turn].fbo);use(m_join);bind(4,m_figure[2].colour);bind(5,m_figure[1-m_turn].colour);bind(7,m_figureExtra[0]);
+    bind(6,m_figureExtra[1]);
     set(m_join,"sizes",{float(m_size.width()),float(m_size.height()),0,0});set(m_join,"area",{before.left()+1.f,before.top()+1.f,float(before.right()),float(before.bottom())});
     set(m_join,"memory",{before.isEmpty()?0.f:float(std::min(m_figureAge,6)),0,0,0});screen();glDisable(GL_SCISSOR_TEST);++m_figureAge;
 }
@@ -794,7 +795,7 @@ void Renderer::resize(QSize size)
     const QSize wanted(std::max(16,int(std::lround(size.width()*m_scale))),std::max(16,int(std::lround(size.height()*m_scale))));
     if(size!=m_size) {
         m_size=size;for(auto &t:m_memory){release(t);t=target(size.width(),size.height(),0x8059,GL_RGBA,0x8368);} // GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV
-        // The jumper has a picture with every point of the window: colours and distance, way through the picture, depth.
+        // Full-resolution figure colour and visibility, motion vectors, and depth.
         if(!m_figureExtra[0])glGenTextures(2,m_figureExtra);
         for(int i=0;i<2;++i) {
             glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,m_figureExtra[i]);glTexImage2D(GL_TEXTURE_2D,0,i?GL_DEPTH_COMPONENT24:0x822F,size.width(),size.height(),0,i?GL_DEPTH_COMPONENT:0x8227,i?GL_UNSIGNED_INT:GL_HALF_FLOAT,nullptr);

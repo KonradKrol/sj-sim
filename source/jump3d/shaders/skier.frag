@@ -1,11 +1,18 @@
 in vec3 vPosition;in vec3 vNormal;in vec3 vRest;in vec3 vRestNormal;in vec3 vAlong;flat in float vPart;in vec2 vRegion;flat in vec4 vBent;
 in vec3 vHere;in vec3 vBefore;
+const float fogFadeStart=.90,fogFadeEnd=.98;
 #ifdef SMALL
 // Only the place of the jumper in the small picture: the colours come later, with all the points of the window.
 layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
-void main() {result=vec4(0.);away=vec4(farness(distance(camera.xyz,vPosition)),0.,0.,0.);way=vec2(0.);}
+void main() {
+    // Keep the background behind the jumper once the separate figure layer starts fading.
+    if(fogTo(vPosition)>=fogFadeStart)discard;
+    result=vec4(0.);
+    away=vec4(farness(distance(camera.xyz,vPosition)),0.,0.,0.);
+    way=vec2(0.);
+}
 #else
-layout(location=0) out vec4 result;layout(location=1) out vec2 way; // a: distance
+layout(location=0) out vec4 result;layout(location=1) out vec2 way; // a: visibility
 uniform sampler2D ahead,haze;uniform vec4 window; // distances in the small picture; size of a point, there is haze
 uniform sampler2D atlas;
 uniform sampler2D bib;
@@ -37,6 +44,8 @@ void main() {
     // Trees, flags and people between the camera and the jumper.
     vec2 at=gl_FragCoord.xy*window.xy;float far=distance(camera.xyz,vPosition),other=texelFetch(ahead,ivec2(at*vec2(textureSize(ahead,0))),0).r;
     if(other>0.&&other<far-.12)discard;
+    float visibility=1.-smoothstep(fogFadeStart,fogFadeEnd,fogTo(vPosition));
+    if(visibility<=0.)discard;
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);castShadows(vPosition,normal,.018);
     int part=int(vPart+.5);
     vec3 p=vRest,base=vec3(.5);
@@ -222,7 +231,7 @@ void main() {
     colour*=contact(at,vHere.z,info);
 #endif
     if(window.z>.5)colour+=texture(haze,at).rgb;
-    result=vec4(colour,far);
+    result=vec4(colour,visibility);
     way=vHere.xy/vHere.z-shift.xy-vBefore.xy/vBefore.z;
 }
 #endif

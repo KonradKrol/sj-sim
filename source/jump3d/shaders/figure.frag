@@ -1,10 +1,10 @@
 // Joins the picture of the jumper with the earlier ones. It has every point of the window, so a few are enough.
 layout(location=0) out vec4 result; // colour folded into 0..1 times a: how much of the point is covered
-uniform sampler2D scene,before,motion; // the jumper now (a: distance, 0: nothing), so far, the way through the picture
+uniform sampler2D scene,before,motion,depths; // current figure (a: visibility), history, motion and depth
 uniform vec4 sizes;  // of the window
 uniform vec4 area;   // where the earlier one is valid, in points
 uniform vec4 memory; // how much the earlier ones count
-vec4 fold(vec4 c) {return c.a>0.?vec4(c.rgb/(1.+max(c.r,max(c.g,c.b))),1.):vec4(0.);}
+vec4 fold(vec4 c) {return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b)))*c.a,c.a);}
 vec4 earlier(vec2 p) {
     vec2 size=sizes.xy,c=floor(p-.5)+.5,f=p-c;
     vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2;
@@ -18,7 +18,11 @@ void main() {
     vec4 now=vec4(0.),mean=vec4(0.),square=vec4(0.);float near_=1e6;
     for(int y=0;y<3;++y)for(int x=0;x<3;++x) {
         ivec2 p=clamp(i+ivec2(x-1,y-1),ivec2(0),last);vec4 s=texelFetch(scene,p,0),c=fold(s);
-        now+=c*(wx[x]*wy[y]);mean+=c;square+=c*c;if(s.a>0.&&s.a<near_){near_=s.a;from=p;}
+        now+=c*(wx[x]*wy[y]);mean+=c;square+=c*c;
+        if(s.a>0.) {
+            float depth=texelFetch(depths,p,0).r;
+            if(depth<near_){near_=depth;from=p;}
+        }
     }
     if(near_>1e5){result=vec4(0.);return;}
     float seen=(wx.x+wx.y+wx.z)*(wy.x+wy.y+wy.z);
