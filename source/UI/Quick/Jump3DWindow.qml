@@ -284,9 +284,24 @@ Popup {
                 Row {
                     id: cameraRow
                     anchors.centerIn: parent; spacing: Theme.dp(2)
+                    // During a replay its way of showing is chosen here; the cameras matter only for the ordinary one.
+                    Jump3DChooser {
+                        id: replayChooser
+                        objectName: "jump3DReplayChooser"; listName: "jump3DReplayStyles"
+                        visible: scene.replaying
+                        caption: qsTr("Powtórka"); current: scene.replayStyle; onAir: true
+                        hint: open ? "" : qsTr("Sposób pokazania powtórki. Po zmianie powtórka zaczyna się od nowa.")
+                        choices: [
+                            {name:qsTr("Klasyczna telewizyjna"),note:qsTr("Odbicie z belki, rozbieg, wybicie z boku w zwolnionym tempie, lot i lądowanie")},
+                            {name:qsTr("Zbliżenia w zwolnionym tempie"),note:qsTr("Twarz na belce, bardzo wolne wybicie i lądowanie z bliska")},
+                            {name:qsTr("Długi obiektyw z wieży"),note:qsTr("Jedno ujęcie z daleka od wybicia do zatrzymania")},
+                            {name:qsTr("Zwykłe kamery"),note:qsTr("Kamery wybrane obok, w normalnym tempie")}]
+                        onChosen: function(index){scene.replayStyle=index;scene.replay();scene.forceActiveFocus()}
+                    }
                     Jump3DChooser {
                         id: inrunChooser
                         objectName: "jump3DInrunCamera"; listName: "jump3DInrunCameras"
+                        visible: !scene.replaying || scene.replayStyle===3
                         caption: qsTr("Na rozbiegu"); current: popup.inrunOrder.indexOf(scene.inrunCamera); onAir: scene.inrunOnAir
                         opacity: popup.wholeOnAir ? .5 : 1
                         hint: open ? "" : popup.wholeOnAir ? qsTr("Teraz pokazuje kamera całego skoku") : qsTr("Kamera od belki do wyjścia z progu (Shift i cyfra)")
@@ -303,6 +318,7 @@ Popup {
                     Jump3DChooser {
                         id: flightChooser
                         objectName: "jump3DFlightCamera"; listName: "jump3DFlightCameras"
+                        visible: !scene.replaying || scene.replayStyle===3
                         caption: qsTr("W locie"); current: scene.camera; onAir: !scene.inrunOnAir && !popup.wholeOnAir
                         opacity: popup.wholeOnAir ? .5 : 1
                         hint: open ? "" : popup.wholeOnAir ? qsTr("Teraz pokazuje kamera całego skoku") : qsTr("Kamera lotu, lądowania i wybiegu (cyfry 1–9 i 0)")
@@ -323,6 +339,7 @@ Popup {
                     Jump3DChooser {
                         id: wholeChooser
                         objectName: "jump3DWholeCamera"; listName: "jump3DWholeCameras"
+                        visible: !scene.replaying || scene.replayStyle===3
                         caption: qsTr("Cały skok"); current: scene.wholeCamera; onAir: popup.wholeOnAir
                         hint: open ? "" : qsTr("Jedna kamera od belki do zatrzymania. Zastępuje dwie pozostałe, dopóki jej nie wyłączysz (Ctrl i cyfra, Ctrl 0 wyłącza).")
                         choices: [
@@ -666,7 +683,7 @@ Popup {
                         Image { anchors.centerIn: parent; source: "qrc:/ui/icons/discord.svg"; sourceSize: Qt.size(Theme.dp(18),Theme.dp(18)); opacity: parent.enabled ? .78 : .35 }
                         onClicked: {sending=true;scene.grabToImage(function(result){sending=false;ui.publishJump3D(result.image)});scene.forceActiveFocus()}
                     }
-                    Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz R)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"); enabled: scene.hasJump && popup.settled; onClicked: {autoReplay.stop();scene.replay();scene.forceActiveFocus()} }
+                    Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: (popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz R)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"))+". "+qsTr("Sposób pokazania zmienisz u góry w trakcie powtórki."); enabled: scene.hasJump && popup.settled; onClicked: {autoReplay.stop();scene.replay();scene.forceActiveFocus()} }
                     Jump3DButton {
                         objectName: "jump3DPrimary"
                         visible: !scene.playing && (popup.competition || !popup.panelOpen) // the panel has its own button

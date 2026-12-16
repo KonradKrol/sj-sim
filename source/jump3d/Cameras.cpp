@@ -90,6 +90,41 @@ V CameraDirector::lookout(const JumpAnimation &animation,V place,float lowest,fl
     return place;
 }
 
+bool CameraDirector::hidden(const V &eye,const V &target) const
+{
+    const V d=target-eye;const float length=d.length();if(length<1)return false;
+    const float half=float(m_hill.certificate().b1)*.5f+.6f,top=float(m_hill.start().x());
+    for(float part=1.5f;part<length-2;part+=1.5f) {
+        const V p=eye+d*(part/length);if(p.y()<clearance(p)+.3f)return true;
+        // The boards along the inrun stand about a metre above its snow.
+        if(p.x()<.3f && p.x()>top && std::abs(p.z())<half && p.y()<float(m_hill.inrun(m_hill.inrunLeftAt(std::min(p.x(),0.f))).y())+1.f)return true;
+    }
+    if(!m_scene)return false;
+    const float across=d.x()*d.x()+d.z()*d.z();
+    for(const auto &tree:m_scene->nearTrees) {
+        // The crown as a cone over the foot of the trunk: wide below, nothing above the top.
+        const float u=across>1e-4f?std::clamp(((tree.x-eye.x())*d.x()+(tree.z-eye.z())*d.z())/across,0.f,1.f):0;
+        const V p=eye+d*u;const float up=p.y()-tree.y;
+        if(up<0 || up>tree.scale || u*length>length-1.5f)continue;
+        if(std::hypot(p.x()-tree.x,p.z()-tree.z)<.26f*tree.scale*(1-up/tree.scale)+.5f)return true;
+    }
+    return false;
+}
+
+V CameraDirector::besideTable(const JumpAnimation &animation) const
+{
+    // The jumper is followed from the last metres of the inrun to the first ones in the air.
+    QVector<V> seen;for(double t=animation.takeoff()-.8;t<animation.takeoff()+.45;t+=.2)seen.append(animation.at(t).position+V(0,.8f,0));
+    const float half=float(m_hill.certificate().b1)*.5f;
+    // The walkway with its stairs and railing runs along the left side of the inrun: the right one is free.
+    for(const float hand:{1.f,-1.f})for(const float aside:{16.f,12.f,21.f,9.f,27.f})for(const float up:{.75f,2.5f,4.5f,7.f}) {
+        V eye(-1.f,0,hand*(half+aside));eye.setY(std::max(up,clearance(eye)+1.6f+up-.75f));
+        bool clear=true;for(const V &at:seen)if(hidden(eye,at)){clear=false;break;}
+        if(clear)return eye;
+    }
+    V eye(-1.f,0,half+16.f);eye.setY(std::max(.75f,clearance(eye)+1.6f));return eye;
+}
+
 void CameraDirector::prepare(const JumpAnimation &animation)
 {
     const auto &c=m_hill.certificate();const float k=float(m_hill.xAt(c.k));
@@ -307,7 +342,9 @@ ReplayPlan::ReplayPlan(ReplayStyle style,const JumpAnimation &animation)
     switch(style) {
     case ReplayStyle::Classic:
         add(start-.35,start+1.5,1,1,ReplayCamera::Usual,choice(InrunCamera::Gate));
-        add(off-.80,off+.45,.32f,.32f,ReplayCamera::TableSide);
+        // The inrun at full speed from behind the table, slowing down into the take-off.
+        add(std::max(start+1.5,off-3.4),off-.95,1,.55f,ReplayCamera::Usual,choice(InrunCamera::Table));
+        add(off-.95,off+.45,.4f,.32f,ReplayCamera::TableSide);
         add(off+.45,land+.70,flying,flying,ReplayCamera::Usual,choice(InrunCamera::Same,CameraKind::Slope));
         add(land+.70,land+2.6,.75f,1,ReplayCamera::Usual,choice(InrunCamera::Same,CameraKind::Front));
         break;
@@ -376,6 +413,7 @@ View CameraDirector::replay(const ReplayShot &shot,bool cut,const JumpAnimation 
         m_replayEye=m_tower[0]+V(0,3.f,0);
     }
     m_steady=steady;m_nature=float(animation.script().seed%9973);m_kind=kind;m_control=CameraControl();m_further=1;
+    if(fresh && shot.camera==ReplayCamera::TableSide)m_replayEye=besideTable(animation);
     View view=operate(replayShot(shot.camera,animation,frame,skier),frame,seconds);view.cut=view.cut || fresh || cut;
     if(aspect<1.6)view.fieldOfView=float(2*std::atan(std::tan(view.fieldOfView*.00872665)*std::min(1.35,1.6/std::max(.6,aspect)))/.0174533);
     human(view,animation,frame,0,.6f,false,seconds);
@@ -389,7 +427,7 @@ CameraDirector::Shot CameraDirector::replayShot(ReplayCamera camera,const JumpAn
     const float landingX=float(m_hill.xAt(animation.script().distance));
     switch(camera) {
     case ReplayCamera::TableSide: // far beside the edge, at the height of the table: the push seen from the side through a long lens
-        shot.eye=V(-1.f,.75f,side()*(float(m_hill.certificate().b1)*.5f+16.f));shot.size=2.7f;shot.targetRate=30;shot.widest=30;break;
+        shot.eye=m_replayEye;shot.size=2.7f;shot.targetRate=30;shot.widest=30;break;
     case ReplayCamera::TableLow: // on a boom just past the edge, a little below it: the jumper leaps up past the lens
         shot.eye=V(3.2f,-.35f,side()*(float(m_hill.certificate().b1)*.5f+2.4f));shot.size=3.f;shot.targetRate=28;shot.widest=56;break;
     case ReplayCamera::LandingSide: { // low inside the boards beside the landing point, the skis meet the snow in front of the lens

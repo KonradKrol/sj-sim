@@ -133,6 +133,8 @@ private:
     float clearance(const QVector3D &at) const; // height of the snow or the inrun under a camera
     // Lowest place above the ground from which the flight can be seen from the given distance on.
     QVector3D lookout(const JumpAnimation &animation,QVector3D place,float lowest,float highest,float from) const;
+    bool hidden(const QVector3D &eye,const QVector3D &target) const; // the snow or a near spruce is in the way
+    QVector3D besideTable(const JumpAnimation &animation) const; // a clear place beside the edge for the long lens of a replay
     float side() const {return m_control.mirrored?-1.f:1.f;}
     float further() const; // how much more than the original framing the picture shows
     const HillScene *m_scene=nullptr;
