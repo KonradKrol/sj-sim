@@ -1,6 +1,7 @@
 #pragma once
 #include <QImage>
 #include <QPointF>
+#include <QPolygonF>
 #include <QRectF>
 #include <QString>
 #include <QVector3D>
@@ -50,6 +51,7 @@ public:
     QVector<Building> buildings;
     struct Lamp {QPointF at,arm;}; // foot of the pole, and where its head reaches over the road
     QVector<Lamp> lamps;           // along the streets between the houses
+    QVector<QPolygonF> parking;    // car parks, game x and z
 
 private:
     Surroundings()=default;

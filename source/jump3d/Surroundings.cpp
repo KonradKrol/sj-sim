@@ -208,6 +208,7 @@ void Surroundings::paint(const HillGeometry &hill)
         auto *out=cover.scanLine(j);const auto *f=forest.constScanLine(j),*p=paved.constScanLine(j),*wa=water.constScanLine(j),*b=glow.constScanLine(j);
         for(int i=0;i<w;++i){out[i*4]=p[i];out[i*4+1]=f[i];out[i*4+2]=wa[i];out[i*4+3]=b[i];}
     }
+    for(const auto &s:m_parking)parking.append(toGame(s.points));
     // Houses, garages and halls; none on the hill, its stands or the space around them.
     for(const auto &f:m_footprints) {
         Building b;for(const auto &q:f.ring)b.ring.append(game(q));

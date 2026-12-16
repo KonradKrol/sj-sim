@@ -603,6 +603,34 @@ void HillScene::buildHouses()
 {
     if(!real)return;
     const Surface head{1.f,.80f,.56f,1,.3f,0,.24f,.13f},pole{.20f,.22f,.25f,1,.5f,.6f};
+    // Cars of the people who came, in rows on the real car parks: fuller the bigger the crowd.
+    {
+        const float full=stands==0?.18f:stands==1?.42f:stands==2?.66f:.86f;
+        const Surface paints[]{{.86f,.87f,.88f,1,.25f,.4f},{.10f,.11f,.12f,1,.25f,.4f},{.60f,.62f,.65f,1,.25f,.6f},{.38f,.40f,.43f,1,.25f,.6f},{.12f,.18f,.36f,1,.25f,.4f},{.55f,.10f,.09f,1,.25f,.4f},{.80f,.80f,.76f,1,.25f,.4f},{.20f,.30f,.26f,1,.25f,.4f}};
+        const Surface window{.06f,.08f,.10f,1,.10f,.3f},topSnow{.90f,.94f,1.f,1,.75f,0,0,.2f};
+        std::mt19937 random(7);std::uniform_real_distribution<float> r(0,1);
+        for(const auto &lot:real->parking) {
+            if(lot.size()<4)continue;
+            QPointF middle;for(const auto &p:lot)middle+=p;middle/=lot.size();
+            if(realShare(float(middle.x()),float(middle.y()))<.6f || std::abs(middle.y())>650 || middle.x()<-650 || middle.x()>double(hill.xEnd())+650)continue;
+            // Rows along the longest side of the car park.
+            QPointF along(1,0);double longest=0;
+            for(int i=0;i+1<lot.size();++i){const QPointF d=lot[i+1]-lot[i];const double l=std::hypot(d.x(),d.y());if(l>longest){longest=l;along=d/l;}}
+            const QPointF across(-along.y(),along.x());
+            double a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+            for(const auto &p:lot){a0=std::min(a0,QPointF::dotProduct(p,along));a1=std::max(a1,QPointF::dotProduct(p,along));b0=std::min(b0,QPointF::dotProduct(p,across));b1=std::max(b1,QPointF::dotProduct(p,across));}
+            for(double b=b0+2.6;b<b1-2.4;b+=(int((b-b0)/5.3)%2?6.8:5.3))for(double a=a0+1.6;a<a1-1.4;a+=2.55) {
+                const QPointF at=along*a+across*b;
+                if(!lot.containsPoint(at,Qt::OddEvenFill) || r(random)>full)continue;
+                const float x=float(at.x()),z=float(at.y()),y=height(x,z),turn=(r(random)-.5f)*.06f,big=.92f+.16f*r(random);
+                const V u=V(float(across.x()),0,float(across.y()))*std::cos(turn)+V(float(along.x()),0,float(along.y()))*std::sin(turn),v=QVector3D::crossProduct(V(0,1,0),u);
+                const Surface &paint=paints[int(r(random)*8)%8];
+                structures.box({x,y+.55f,z},u*2.2f*big,{0,.38f,0},v*.90f,paint);
+                structures.box(V(x,y+1.18f,z)-u*.25f,u*1.25f*big,{0,.27f,0},v*.82f,window);
+                structures.box(V(x,y+1.46f,z)-u*.25f,u*1.15f*big,{0,.02f,0},v*.76f,topSnow);
+            }
+        }
+    }
     for(const auto &l:real->lamps) {
         const float x=float(l.at.x()),z=float(l.at.y());
         if(realShare(x,z)<.6f)continue;
