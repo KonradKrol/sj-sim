@@ -65,8 +65,12 @@ vec3 sunInLens(vec2 at) {
 bool within(vec2 at) {return all(greaterThan(at,area.xy))&&all(lessThan(at,area.zw));}
 vec4 jumper(vec2 at) {
     if(!within(at))return vec4(0.);
-    vec2 t=1./texel.zw;vec4 c=texture(figure,at),a=texture(figure,at+vec2(t.x,0.)),b=texture(figure,at-vec2(t.x,0.)),d=texture(figure,at+vec2(0.,t.y)),e=texture(figure,at-vec2(0.,t.y));
-    if(c.a<=0.)return vec4(0.);
+    vec4 c=texture(figure,at);
+    // Sharpen only texture detail. Changes in coverage at the edge would create a halo.
+    if(c.a<.999)return c;
+    vec2 t=1./texel.zw;
+    vec4 a=texture(figure,at+vec2(t.x,0.)),b=texture(figure,at-vec2(t.x,0.)),d=texture(figure,at+vec2(0.,t.y)),e=texture(figure,at-vec2(0.,t.y));
+    if(min(min(a.a,b.a),min(d.a,e.a))<.999)return c;
     c.rgb=clamp(c.rgb+(c.rgb-(a+b+d+e).rgb*.25)*settings.w*1.6,min(c.rgb,min(min(a,b),min(d,e)).rgb),max(c.rgb,max(max(a,b),max(d,e)).rgb));return c;
 }
 void main() {

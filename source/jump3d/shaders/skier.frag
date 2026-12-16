@@ -1,6 +1,6 @@
 in vec3 vPosition;in vec3 vNormal;in vec3 vRest;in vec3 vRestNormal;in vec3 vAlong;flat in float vPart;in vec2 vRegion;flat in vec4 vBent;
 in vec3 vHere;in vec3 vBefore;
-const float fogFadeStart=.90,fogFadeEnd=.98;
+const float fogFadeStart=.65,fogFadeEnd=.88;
 #ifdef SMALL
 // Only the place of the jumper in the small picture: the colours come later, with all the points of the window.
 layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
@@ -226,10 +226,12 @@ void main() {
         vec3 tint=part==4?mix(vec3(.95,.52,.18),vec3(.35,.45,1.),smoothstep(.1,.9,nv+.35*normal.y)):vec3(1.);
         colour+=seen*tint*(part==4&&rough<.1?max(fresnel,.55):fresnel*min(coat,1.));
     }
-    vec4 info=account(vPosition,colour,base*fill,vec3(0.));colour=fogged(colour,vPosition);
 #if DETAIL>0
+    vec4 info=account(vPosition,colour,base*fill,vec3(0.));
+    // Contact shadows affect the jumper's surface, not the fog in front of it.
     colour*=contact(at,vHere.z,info);
 #endif
+    colour=fogged(colour,vPosition);
     if(window.z>.5)colour+=texture(haze,at).rgb;
     result=vec4(colour,visibility);
     way=vHere.xy/vHere.z-shift.xy-vBefore.xy/vBefore.z;

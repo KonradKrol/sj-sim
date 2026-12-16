@@ -3,6 +3,7 @@ layout(location=0) out vec4 result; // colour folded into 0..1 times a: how much
 uniform sampler2D scene,before,motion,depths; // current figure (a: visibility), history, motion and depth
 uniform vec4 sizes;  // of the window
 uniform vec4 area;   // where the earlier one is valid, in points
+uniform vec4 currentArea; // the only pixels cleared and drawn this frame
 uniform vec4 memory; // how much the earlier ones count
 vec4 fold(vec4 c) {return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b)))*c.a,c.a);}
 vec4 earlier(vec2 p) {
@@ -17,7 +18,9 @@ void main() {
     vec3 dx=far3-own.x,dy=far3-own.y,wx=exp(-2.6*dx*dx),wy=exp(-2.6*dy*dy);
     vec4 now=vec4(0.),mean=vec4(0.),square=vec4(0.);float near_=1e6;
     for(int y=0;y<3;++y)for(int x=0;x<3;++x) {
-        ivec2 p=clamp(i+ivec2(x-1,y-1),ivec2(0),last);vec4 s=texelFetch(scene,p,0),c=fold(s);
+        ivec2 p=clamp(i+ivec2(x-1,y-1),ivec2(0),last);
+        if(any(lessThan(vec2(p),currentArea.xy))||any(greaterThanEqual(vec2(p),currentArea.zw)))continue;
+        vec4 s=texelFetch(scene,p,0),c=fold(s);
         now+=c*(wx[x]*wy[y]);mean+=c;square+=c*c;
         if(s.a>0.) {
             float depth=texelFetch(depths,p,0).r;

@@ -669,6 +669,7 @@ void Renderer::renderFigures(const Scene &scene,bool hazy)
     glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);
     STAGE("join");glBindFramebuffer(GL_FRAMEBUFFER,m_figure[m_turn].fbo);use(m_join);bind(4,m_figure[2].colour);bind(5,m_figure[1-m_turn].colour);bind(7,m_figureExtra[0]);
     bind(6,m_figureExtra[1]);
+    set(m_join,"currentArea",{float(area.x()),float(area.y()),float(area.x()+area.width()),float(area.y()+area.height())});
     set(m_join,"sizes",{float(m_size.width()),float(m_size.height()),0,0});set(m_join,"area",{before.left()+1.f,before.top()+1.f,float(before.right()),float(before.bottom())});
     set(m_join,"memory",{before.isEmpty()?0.f:float(std::min(m_figureAge,6)),0,0,0});screen();glDisable(GL_SCISSOR_TEST);++m_figureAge;
 }
