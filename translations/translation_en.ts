@@ -29611,4 +29611,114 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Flight style</translation>
         </message>
     </context>
+<context>
+    <name>HillLocation</name>
+    <message>
+        <source>Gdzie naprawdę stoi skocznia. Z tych danych przygotowuje się prawdziwy teren, lasy i zabudowę wokół skoczni w widoku 3D.</source>
+        <translation>Where the hill really stands. The real ground, forests and buildings around the hill in the 3D view are prepared from these data.</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku · °</source>
+        <translation>Jump direction · °</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku</source>
+        <translation>Jump direction</translation>
+    </message>
+    <message>
+        <source>Na jakiej wysokości nad poziomem morza leży krawędź progu.</source>
+        <translation>How high above sea level the take-off edge lies.</translation>
+    </message>
+    <message>
+        <source>nieustawione</source>
+        <translation>not set</translation>
+    </message>
+    <message>
+        <source>nieznana</source>
+        <translation>unknown</translation>
+    </message>
+    <message>
+        <source>Nieznana</source>
+        <translation>Unknown</translation>
+    </message>
+    <message>
+        <source>nieznany</source>
+        <translation>unknown</translation>
+    </message>
+    <message>
+        <source>np. 49.27935, 19.96383</source>
+        <translation>e.g. 49.27935, 19.96383</translation>
+    </message>
+    <message>
+        <source>Pokaż na mapie</source>
+        <translation>Show on map</translation>
+    </message>
+    <message>
+        <source>Po której stronie zeskoku stoi wieża sędziowska, patrząc ze szczytu rozbiegu w dół skoczni.</source>
+        <translation>On which side of the landing hill the judges' tower stands, looking down the hill from the top of the inrun.</translation>
+    </message>
+    <message>
+        <source>Po lewej</source>
+        <translation>On the left</translation>
+    </message>
+    <message>
+        <source>Położenie</source>
+        <translation>Location</translation>
+    </message>
+    <message>
+        <source>Po prawej</source>
+        <translation>On the right</translation>
+    </message>
+    <message>
+        <source>Szerokość i długość geograficzna krawędzi progu, w stopniach. Możesz je skopiować z mapy, np. prawym przyciskiem myszy w Mapach Google. Usuń tekst, aby wyczyścić położenie.</source>
+        <translation>Latitude and longitude of the take-off edge, in degrees. You can copy them from a map, e.g. with the right mouse button in Google Maps. Delete the text to clear the location.</translation>
+    </message>
+    <message>
+        <source>Wieża sędziowska</source>
+        <translation>Judges' tower</translation>
+    </message>
+    <message>
+        <source>W którą stronę świata leci skoczek, w stopniach od północy zgodnie z ruchem wskazówek zegara: 0° to północ, 90° wschód, 180° południe, 270° zachód.</source>
+        <translation>Which way the jumper flies, in degrees clockwise from north: 0° is north, 90° east, 180° south, 270° west.</translation>
+    </message>
+    <message>
+        <source>Wpisz dwie liczby oddzielone przecinkiem, np. 49.27935, 19.96383.</source>
+        <translation>Enter two numbers separated by a comma, e.g. 49.27935, 19.96383.</translation>
+    </message>
+    <message>
+        <source>Współrzędne progu</source>
+        <translation>Take-off coordinates</translation>
+    </message>
+    <message>
+        <source>Wysokość progu</source>
+        <translation>Take-off altitude</translation>
+    </message>
+    <message>
+        <source>Wysokość progu · m n.p.m.</source>
+        <translation>Take-off altitude · m a.s.l.</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Nieprawidłowe położenie skoczni.</source>
+        <translation>Invalid hill location.</translation>
+    </message>
+    <message>
+        <source>Podaj szerokość geograficzną od −90 do 90° i długość od −180 do 180°.</source>
+        <translation>Enter a latitude from −90 to 90° and a longitude from −180 to 180°.</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku musi mieścić się w zakresie 0–360°.</source>
+        <translation>The jump direction must be between 0 and 360°.</translation>
+    </message>
+    <message>
+        <source>Wysokość progu musi mieścić się w zakresie od −500 do 9000 m n.p.m.</source>
+        <translation>The take-off altitude must be between −500 and 9000 m above sea level.</translation>
+    </message>
+    <message>
+        <source>Wieża sędziowska może stać po lewej albo po prawej stronie.</source>
+        <translation>The judges' tower can stand on the left or on the right.</translation>
+    </message>
+</context>
 </TS>

@@ -100,6 +100,7 @@ Flickable {
                 }
             }
         }
+        HillLocation { backend: editor.backend; Layout.fillWidth: true; Layout.topMargin: Theme.dp(4) }
         Pane {
             Layout.fillWidth: true
             padding: Theme.dp(8)

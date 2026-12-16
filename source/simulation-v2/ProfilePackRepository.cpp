@@ -9,6 +9,8 @@
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include "../global/JsonImportError.h"
+#include "../global/AppPaths.h"
+#include <QHash>
 #include <QLockFile>
 #include <QMutex>
 #include <QSaveFile>
@@ -23,6 +25,46 @@
 namespace SimulationV2 {
 namespace {
 constexpr qint64 maximumBytes=20*1024*1024;
+
+// The real places of the hills in the packs shipped with the game, by hill id.
+const QHash<QString,QJsonObject> &builtInLocations()
+{
+    static const QHash<QString,QJsonObject> places=[] {
+        QHash<QString,QJsonObject> result;
+        QString defaults=AppPaths::resources()+QStringLiteral("/Defaults");
+        if(auto *app=QCoreApplication::instance();app && !app->property("sjSimDefaultsRoot").toString().isEmpty())
+            defaults=app->property("sjSimDefaultsRoot").toString();
+        for(const auto &entry:QDir(defaults+QStringLiteral("/Packs/Hills")).entryInfoList({QStringLiteral("*.json")},QDir::Files)) {
+            QFile file(entry.absoluteFilePath());
+            if(!file.open(QIODevice::ReadOnly) || file.size()>maximumBytes)continue;
+            for(const auto &value:QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("profiles")).toArray()) {
+                const auto profile=value.toObject();
+                if(profile.value(QStringLiteral("location")).isObject())
+                    result.insert(profile.value(QStringLiteral("id")).toString(),profile.value(QStringLiteral("location")).toObject());
+            }
+        }
+        return result;
+    }();
+    return places;
+}
+
+// Copies of the built-in hills made before their places were known get them when they are read.
+// A hill whose place the player cleared keeps an empty "location" and is left alone.
+void addBuiltInLocations(QJsonObject &pack)
+{
+    const auto &places=builtInLocations();
+    if(places.isEmpty())return;
+    auto profiles=pack.value(QStringLiteral("profiles")).toArray();
+    bool changed=false;
+    for(int i=0;i<profiles.size();++i) {
+        auto profile=profiles[i].toObject();
+        if(profile.contains(QStringLiteral("location")))continue;
+        const auto found=places.constFind(profile.value(QStringLiteral("id")).toString());
+        if(found==places.cend())continue;
+        profile.insert(QStringLiteral("location"),found.value());profiles[i]=profile;changed=true;
+    }
+    if(changed)pack.insert(QStringLiteral("profiles"),profiles);
+}
 struct ManifestVersion {
     qint64 size;
     QDateTime modified,changed,created;
@@ -182,7 +224,10 @@ bool ProfilePackRepository::readManifest(const QString &path,QJsonObject &result
             error=JsonImportError::file(path,parse.error!=QJsonParseError::NoError?JsonImportError::syntax(original,parse)
                 :QObject::tr("Plik paczki musi zawierać obiekt JSON."));return false;
         }
-        pack=document.object();return convertPerkLevels(pack,converted,error);
+        pack=document.object();
+        if(!convertPerkLevels(pack,converted,error))return false;
+        if(kind==ProfilePackKind::Hills)addBuiltInLocations(pack);
+        return true;
     };
     if(!readFile()) {
         if(!error.contains(QFileInfo(path).fileName()))error=JsonImportError::file(path,error);

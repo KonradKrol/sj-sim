@@ -29612,4 +29612,114 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Styl letu</translation>
         </message>
     </context>
+<context>
+    <name>HillLocation</name>
+    <message>
+        <source>Gdzie naprawdę stoi skocznia. Z tych danych przygotowuje się prawdziwy teren, lasy i zabudowę wokół skoczni w widoku 3D.</source>
+        <translation>Kde můstek skutečně stojí. Z těchto údajů se připravuje skutečný terén, lesy a zástavba kolem můstku ve 3D zobrazení.</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku · °</source>
+        <translation>Směr skoku · °</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku</source>
+        <translation>Směr skoku</translation>
+    </message>
+    <message>
+        <source>Na jakiej wysokości nad poziomem morza leży krawędź progu.</source>
+        <translation>V jaké nadmořské výšce leží hrana odrazového můstku.</translation>
+    </message>
+    <message>
+        <source>nieustawione</source>
+        <translation>nenastaveno</translation>
+    </message>
+    <message>
+        <source>nieznana</source>
+        <translation>neznámá</translation>
+    </message>
+    <message>
+        <source>Nieznana</source>
+        <translation>Neznámá</translation>
+    </message>
+    <message>
+        <source>nieznany</source>
+        <translation>neznámý</translation>
+    </message>
+    <message>
+        <source>np. 49.27935, 19.96383</source>
+        <translation>např. 49.27935, 19.96383</translation>
+    </message>
+    <message>
+        <source>Pokaż na mapie</source>
+        <translation>Zobrazit na mapě</translation>
+    </message>
+    <message>
+        <source>Po której stronie zeskoku stoi wieża sędziowska, patrząc ze szczytu rozbiegu w dół skoczni.</source>
+        <translation>Na které straně doskočiště stojí věž rozhodčích při pohledu z vrcholu nájezdu dolů po můstku.</translation>
+    </message>
+    <message>
+        <source>Po lewej</source>
+        <translation>Vlevo</translation>
+    </message>
+    <message>
+        <source>Położenie</source>
+        <translation>Poloha</translation>
+    </message>
+    <message>
+        <source>Po prawej</source>
+        <translation>Vpravo</translation>
+    </message>
+    <message>
+        <source>Szerokość i długość geograficzna krawędzi progu, w stopniach. Możesz je skopiować z mapy, np. prawym przyciskiem myszy w Mapach Google. Usuń tekst, aby wyczyścić położenie.</source>
+        <translation>Zeměpisná šířka a délka hrany odrazového můstku ve stupních. Můžete je zkopírovat z mapy, např. pravým tlačítkem myši v Mapách Google. Smazáním textu polohu vymažete.</translation>
+    </message>
+    <message>
+        <source>Wieża sędziowska</source>
+        <translation>Věž rozhodčích</translation>
+    </message>
+    <message>
+        <source>W którą stronę świata leci skoczek, w stopniach od północy zgodnie z ruchem wskazówek zegara: 0° to północ, 90° wschód, 180° południe, 270° zachód.</source>
+        <translation>Kterým směrem skokan letí, ve stupních od severu ve směru hodinových ručiček: 0° je sever, 90° východ, 180° jih, 270° západ.</translation>
+    </message>
+    <message>
+        <source>Wpisz dwie liczby oddzielone przecinkiem, np. 49.27935, 19.96383.</source>
+        <translation>Zadejte dvě čísla oddělená čárkou, např. 49.27935, 19.96383.</translation>
+    </message>
+    <message>
+        <source>Współrzędne progu</source>
+        <translation>Souřadnice odrazu</translation>
+    </message>
+    <message>
+        <source>Wysokość progu</source>
+        <translation>Nadmořská výška odrazu</translation>
+    </message>
+    <message>
+        <source>Wysokość progu · m n.p.m.</source>
+        <translation>Nadmořská výška odrazu · m n. m.</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Nieprawidłowe położenie skoczni.</source>
+        <translation>Neplatná poloha můstku.</translation>
+    </message>
+    <message>
+        <source>Podaj szerokość geograficzną od −90 do 90° i długość od −180 do 180°.</source>
+        <translation>Zadejte zeměpisnou šířku od −90 do 90° a délku od −180 do 180°.</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku musi mieścić się w zakresie 0–360°.</source>
+        <translation>Směr skoku musí být v rozsahu 0–360°.</translation>
+    </message>
+    <message>
+        <source>Wysokość progu musi mieścić się w zakresie od −500 do 9000 m n.p.m.</source>
+        <translation>Nadmořská výška odrazu musí být v rozsahu od −500 do 9000 m n. m.</translation>
+    </message>
+    <message>
+        <source>Wieża sędziowska może stać po lewej albo po prawej stronie.</source>
+        <translation>Věž rozhodčích může stát vlevo, nebo vpravo.</translation>
+    </message>
+</context>
 </TS>

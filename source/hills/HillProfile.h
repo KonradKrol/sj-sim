@@ -13,6 +13,11 @@ struct HillProfile {
     // Sign chooses a side; magnitude 1..4 selects its strength; zero means neither.
     std::array<int,5> perks{{0,0,0,0,0}};
     QJsonObject geometry;
+    // Where the hill stands: "latitude" and "longitude" of the take-off edge (WGS 84), optional "direction"
+    // of the jump (degrees clockwise from north), "altitude" of the take-off edge above sea level and
+    // "judges", the side of the judges' tower seen from the top of the inrun ("left" or "right").
+    // Empty when the place is not known.
+    QJsonObject location;
     static HillProfile create();
     static double automaticTailwindPoints(double headwindPoints);
     static double automaticPointsAtK(double k);

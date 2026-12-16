@@ -17,6 +17,7 @@ QJsonObject HillProfile::toJson()const {
     QJsonObject result{{"perkLevels",4},{"id",id},{"name",name},{"country",country},{"sourceId",sourceId},{"k",k},{"hs",hs},{"record",record},
         {"pointsAtK",automaticPointsAtK(k)},{"pointsPerMetre",automaticPointsPerMetre(k)},{"gatePoints",gatePoints},{"headwindPoints",headwindPoints},{"tailwindPoints",automaticTailwindPoints(headwindPoints)},{"perks",values}};
     if(!geometry.isEmpty())result["geometry"]=geometry;
+    if(!location.isEmpty())result["location"]=location;
     return result;
 }
 bool HillProfile::fromJson(const QJsonObject &json,HillProfile &profile,QString &error){
@@ -56,6 +57,31 @@ bool HillProfile::fromJson(const QJsonObject &json,HillProfile &profile,QString 
             if(!std::isfinite(shape.xEnd()) || !std::isfinite(shape.yU()) || shape.xP()<=0 || shape.xL()<=shape.xP() || shape.xU()<=shape.xL())
                 return fail(QObject::tr("Parametry nie tworzą poprawnego przekroju skoczni."));
         }else if(!p.geometry.isEmpty())return fail(QObject::tr("Nieznany tryb profilu 3D."));
+    }
+    if(json.contains("location")){
+        if(!json["location"].isObject())return fail(QObject::tr("Nieprawidłowe położenie skoczni."));
+        const auto place=json["location"].toObject();
+        QJsonObject kept;
+        // A missing optional value stays unknown; a given value must make sense.
+        const auto read=[&](const char *key,double lo,double hi,bool required){
+            const auto value=place.value(key);
+            if(value.isUndefined() || value.isNull())return !required;
+            const double number=value.toDouble(qQNaN());
+            if(!value.isDouble() || !std::isfinite(number) || number<lo || number>hi)return false;
+            kept[key]=number;return true;
+        };
+        if(!place.isEmpty()){
+            if(!read("latitude",-90,90,true) || !read("longitude",-180,180,true))
+                return fail(QObject::tr("Podaj szerokość geograficzną od −90 do 90° i długość od −180 do 180°."));
+            if(!read("direction",0,360,false))return fail(QObject::tr("Kierunek skoku musi mieścić się w zakresie 0–360°."));
+            if(!read("altitude",-500,9000,false))return fail(QObject::tr("Wysokość progu musi mieścić się w zakresie od −500 do 9000 m n.p.m."));
+            const auto side=place.value("judges");
+            if(!side.isUndefined() && !side.isNull()){
+                if(side!="left" && side!="right")return fail(QObject::tr("Wieża sędziowska może stać po lewej albo po prawej stronie."));
+                kept["judges"]=side;
+            }
+            p.location=kept;
+        }
     }
     profile=p;error.clear();return true;
 }

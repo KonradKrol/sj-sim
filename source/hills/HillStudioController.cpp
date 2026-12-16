@@ -139,7 +139,8 @@ void HillStudioController::move(int from,int to){
     commit(next,selected);
 }
 void HillStudioController::remove(){if(m_selected<0)return;auto p=currentPack();auto entries=p["profiles"].toArray();entries.removeAt(m_selected);p["profiles"]=entries;commit(p,qMin(m_selected,entries.size()-1),tr("Usunięto skocznię · możesz cofnąć"));}
-void HillStudioController::setValue(const QString &key,const QVariant &value){if(m_selected<0)return;const QSet<QString> keys{"name","country","k","hs","record","gatePoints","headwindPoints","geometry"};if(!keys.contains(key))return;auto p=currentPack();auto entries=p["profiles"].toArray();auto next=entries[m_selected].toObject();next[key]=QJsonValue::fromVariant(value);
+void HillStudioController::setValue(const QString &key,const QVariant &value){if(m_selected<0)return;const QSet<QString> keys{"name","country","k","hs","record","gatePoints","headwindPoints","geometry","location"};if(!keys.contains(key))return;auto p=currentPack();auto entries=p["profiles"].toArray();auto next=entries[m_selected].toObject();next[key]=QJsonValue::fromVariant(value);
+    // A cleared place stays as an empty "location", so the built-in place is not put back on reading.
     if(key=="geometry"){
         const auto shape=next["geometry"].toObject();
         if(shape.isEmpty())next.remove("geometry");

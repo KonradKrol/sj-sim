@@ -61,7 +61,7 @@ Item {
         objectName: "input-" + (control.fields.name || control.fields.id)
         anchors.fill: parent
         rightPadding: 48 + (suffix.visible ? suffix.implicitWidth + 6 : 0)
-        placeholderText: control.fields.mixed ? qsTr("Różne wartości") : ""
+        placeholderText: control.fields.mixed ? (control.fields.placeholder || qsTr("Różne wartości")) : ""
         horizontalAlignment: TextInput.AlignRight
         font.family: Theme.mono
         Accessible.name: control.label || control.fields.accessibleName || control.fields.label || control.fields.tip || control.fields.name || ""

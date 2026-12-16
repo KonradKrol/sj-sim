@@ -60,7 +60,7 @@ bool SimulationProfileDraft::apply(const QJsonObject &json) {
 void SimulationProfileDraft::setValue(const QString &key,const QVariant &value) {
     if(!loaded)return;
     const QSet<QString> athleteKeys{"name","surname","country","overall","form","landing","birthYear","personalBest","photoPath"};
-    const QSet<QString> hillKeys{"name","country","k","hs","record","gatePoints","headwindPoints","geometry"};
+    const QSet<QString> hillKeys{"name","country","k","hs","record","gatePoints","headwindPoints","geometry","location"};
     if(!(kind==DataPack::Jumpers?athleteKeys:hillKeys).contains(key))return;
     auto json=kind==DataPack::Jumpers?athlete.getSimulationProfile()->toJson():hill.getSimulationProfile()->toJson();
     if(json.value(key)==QJsonValue::fromVariant(value) && (key!="photoPath" || json["portrait"].toString().isEmpty())) {
@@ -68,6 +68,7 @@ void SimulationProfileDraft::setValue(const QString &key,const QVariant &value) 
         return;
     }
     json[key]=QJsonValue::fromVariant(value);if(key=="photoPath")json["portrait"]="";
+    if(key=="location" && json["location"].toObject().isEmpty())json.remove("location");
     if(key=="geometry"){
         const auto shape=json["geometry"].toObject();
         if(shape.isEmpty())json.remove("geometry");

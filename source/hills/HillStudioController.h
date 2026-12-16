@@ -67,6 +67,7 @@ public:
     Q_INVOKABLE void move(int from,int to);
     Q_INVOKABLE void setValue(const QString &key,const QVariant &value);
     Q_INVOKABLE void setGeometry(const QVariantMap &geometry) {setValue("geometry",geometry);}
+    Q_INVOKABLE void setLocation(const QVariantMap &location) {setValue("location",location);}
     Q_INVOKABLE void setPerk(int pair,int side,int level,bool toggle=true);
     Q_INVOKABLE void copyLegacy(int index);
     Q_INVOKABLE void undo();
