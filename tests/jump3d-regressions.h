@@ -1014,6 +1014,11 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     view()->replay();check(view()->playing() && !view()->celebrating() && jumps()==6,"the last jump can be replayed after the ceremony");view()->skipToResult();
     check(waitFor([&]{auto *podium=item(content,"jump3DPodium");return podium && podium->isVisible();},3000),"the podium can be seen again");QTest::keyClick(quick,Qt::Key_Space);
     check(waitFor([&]{return view()->celebrating();},4000),"space shows the podium");QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the 3D view closes after the ceremony");
+    { // The ordinary screen offers the ceremony once more, as a clear action.
+        auto *podium=item(content,"racePodium3D");check(waitFor([&]{return podium && podium->isVisible();},3000),"after the competition the screen offers the ceremony on the podium");
+        QMetaObject::invokeMethod(podium,"clicked");check(waitFor([&]{return view() && view()->celebrating();},12000),"the ceremony opens from the competition screen");
+        QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the 3D view closes after the second ceremony");
+    }
     window.hide();
     qInfo()<<"PASS: real competition jumps in the 3D preview";
 }

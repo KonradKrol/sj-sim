@@ -741,7 +741,6 @@ Popup {
                     Jump3DButton { objectName: "jump3DStartListButton"; visible: popup.competition && !popup.small; text: qsTr("Lista startowa"); toggled: popup.startListShown; hint: qsTr("Pokaż lub ukryj listę startową w miejscu klasyfikacji (klawisz L)"); onClicked: {popup.toggleStartList();scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DPause"; visible: scene.playing; text: scene.paused ? qsTr("Wznów") : qsTr("Pauza"); hint: qsTr("Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)"); onClicked: {scene.paused=!scene.paused;scene.forceActiveFocus()} }
                     Jump3DButton { objectName: "jump3DSkip"; visible: scene.playing; text: scene.replaying ? qsTr("Zakończ powtórkę") : qsTr("Przejdź do wyniku"); hint: qsTr("Pomiń resztę animacji"); onClicked: {popup.skipped=true;scene.skipToResult();scene.forceActiveFocus()} }
-                    Jump3DButton { objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; text: qsTr("Podium"); hint: qsTr("Zobacz najlepszych na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
                     // Out of the way: only an icon, and only when a Discord webhook is set in the settings.
                     Jump3DButton {
                         objectName: "jump3DPublish"
@@ -762,7 +761,7 @@ Popup {
                         readonly property bool round: popup.roundPause && !popup.complete
                         text: !popup.competition ? (trial.summary.name ? qsTr("Kolejny skok próbny") : qsTr("Oddaj skok próbny")) : popup.complete ? qsTr("Wróć do konkursu") : round && popup.nextControl ? popup.nextControl.values.text : popup.atBeam ? qsTr("Skok") : popup.opening ? qsTr("Rozpocznij") : qsTr("Następny zawodnik")
                         hint: popup.canJump ? qsTr("Spacja") : ""
-                        primary: true
+                        primary: !podiumButton.visible // the podium comes first once the competition is over
                         leftPadding: Theme.dp(popup.atBeam ? 30 : 16); rightPadding: leftPadding
                         enabled: !popup.competition ? popup.settled : popup.complete ? true : round ? popup.settled && !!popup.nextControl && popup.nextControl.values.enabled : popup.canJump && !popup.starting
                         onClicked: {
@@ -774,6 +773,8 @@ Popup {
                             scene.forceActiveFocus()
                         }
                     }
+                    // The end of the competition: the main way on is the ceremony.
+                    Jump3DButton { id: podiumButton; objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; primary: true; leftPadding: Theme.dp(24); rightPadding: leftPadding; text: qsTr("Ceremonia na podium"); hint: qsTr("Najlepsza trójka konkursu na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
                 }
             }
         }
