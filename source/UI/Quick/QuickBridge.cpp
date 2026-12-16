@@ -625,6 +625,18 @@ const JumpData *roundJump(AbstractCompetitionManager *manager,Jumper *jumper)
     const QVector<JumpData> &jumps=result->getJumpsReference();
     return jumps.size()>=round?&jumps[round-1]:nullptr;
 }
+
+std::optional<Jump3DView::PairPartner> completedPairPartner(CompetitionManagerWindow &window, const Jumper *jumper,
+                                                           const Hill &hill, const Jump3D::HillCertificate &certificate)
+{
+    auto *manager=window.getManager();
+    auto *partner=pairPartner(manager,jumper);
+    const auto *jump=roundJump(manager,partner);
+    if(!jump || jump->getDNS() || jump->getDSQ() || jump->getDistance()<=0)return std::nullopt;
+    auto script=Jump3DScript::from(*jump,hill.getKPoint(),hill.getHSPoint(),window.jump3DWeather(),window.jump3DModel());
+    if(std::abs(certificate.k-script.k)>.04*certificate.k)script.k=certificate.k;
+    return Jump3DView::PairPartner{std::move(script),QString::number(window.startNumber(partner))};
+}
 }
 
 void QuickBridge::refresh() {
@@ -1804,14 +1816,12 @@ void QuickBridge::openJump3D(QObject *object)
         if(jump.getJumper())view->setFavourite(jump.getJumper()->getCountryCode());
         if(!c || !hill){window->setJump3DOpen(false);return;}
         const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
-        // The second athlete of a knockout pair meets the first one, who waits at the bottom.
-        auto *other=pairPartner(window->getManager(),jump.getJumper());
-        view->setPair(jump.getJumper()?jump.getJumper()->getIDStr():QString(),other && roundJump(window->getManager(),other)?other->getIDStr():QString());
         auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel());
         const auto series=window->getManager()->getCompetitionInfo()->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
         if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
         view->play(script,*c,QString::number(number),toBeat,toAdvance,
-            window->property("simulationWindPreview").toList(),forecast.isValid()?forecast.toDouble():shown?shown->text().section(' ',0,0).toDouble():0);
+            window->property("simulationWindPreview").toList(),forecast.isValid()?forecast.toDouble():shown?shown->text().section(' ',0,0).toDouble():0,
+            completedPairPartner(*window,jump.getJumper(),*hill,*c));
     });
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
@@ -1832,7 +1842,8 @@ bool QuickBridge::awaitJump3D()
     if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
     const auto forecast=window->getManager()->property("predictedMeasuredWind");
     view->setFavourite(next.athlete->getCountryCode());
-    view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble());
+    view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble(),
+                completedPairPartner(*window,next.athlete,*hill,*certificate));
     return true;
 }
 bool QuickBridge::celebrateJump3D()

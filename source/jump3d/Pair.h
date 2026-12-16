@@ -8,12 +8,10 @@ namespace Jump3D {
 // there and watches the other one, glides over once they come to a stop, and both greet each other.
 class PairMeeting {
 public:
-    // Opposite: side by side, facing opposite ways. Together: side by side, facing the same way.
-    enum Greeting {HighFive,LowFive,FistBump,Handshake,ShoulderBump,HelmetTap,Applause,ArmsAround,HandsUp,PointAtPeople,GreetingCount};
+    enum Greeting {HighFive,LowFive,FistBump,Handshake,Nod,GreetingCount};
     PairMeeting(std::shared_ptr<const JumpAnimation> first,const JumpAnimation &second,const HillGeometry &hill,int greeting=-1);
-    // Nobody fell: a fallen athlete has other things to do than greetings.
-    static bool possible(const JumpAnimation &first,const JumpAnimation &second);
-    static constexpr double greetingLength=2.4;
+    bool canGreet() const {return m_canGreet;}
+    static constexpr double greetingLength=1.65;
     int greeting() const {return m_greeting;}
     const QVariantMap &firstOutfit() const {return m_first->script().outfit;}
     double setsOff() const {return m_go;}
@@ -27,7 +25,6 @@ public:
     // Hands meet where the greeting puts them.
     void touch(SkierTransforms &first,SkierTransforms &second,double time) const;
     QVector3D firstFeet(double time) const;
-    bool together() const {return m_greeting>=ArmsAround;} // side by side, facing the same way
 private:
     float heading(double time) const; // of the first athlete
     std::shared_ptr<const JumpAnimation> m_first;
@@ -38,6 +35,7 @@ private:
     double m_go=0,m_arrive=0,m_greet=0;
     int m_greeting=HighFive;
     float m_seed=0;
+    bool m_canGreet=true;
 };
 
 }

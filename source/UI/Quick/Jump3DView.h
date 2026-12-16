@@ -150,10 +150,11 @@ public:
     ~Jump3DView() override;
 
     // A jump whose result is already known. Without distance (DNS, DSQ) only the hill is shown.
-    void play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
+    struct PairPartner { Jump3D::JumpScript script; QString number; };
+    void play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0,const std::optional<PairPartner> &partner=std::nullopt);
     void showHill(const Jump3D::HillCertificate &hill);
     // The athlete who jumps next, on the beam. Nothing happens until play().
-    void await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0);
+    void await(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections={},double windForecast=0,const std::optional<PairPartner> &partner=std::nullopt);
     // The ceremony on the hill that is shown now. It lasts until the next picture is chosen.
     struct Winner {int place=1;QStringList numbers;QString country;QHash<QString,QVariantMap> outfits;}; // an athlete or a team, from the best one
     void celebrate(const QVector<Winner> &winners);
@@ -184,9 +185,7 @@ public:
     bool autoReplay() const {return m_autoReplay;}
     void setAutoReplay(bool automatic);
     bool slowMotion() const {return m_slowMotion;}
-    bool pairMeeting() const {return bool(m_playback.meeting) && !m_playback.waiting && !m_playback.celebration;}
-    // Who jumps next, and the other athlete of their knockout pair who already jumped and waits at the bottom.
-    void setPair(const QString &athlete,const QString &partner) {m_athleteKey=athlete;m_partnerKey=partner;}
+    bool pairMeeting() const {return m_playback.meeting && m_playback.meeting->canGreet() && !m_playback.waiting && !m_playback.celebration;}
     bool celebrating() const {return bool(m_playback.celebration);}
     bool finished() const {return m_finished;}
     bool hasJump() const {return bool(m_jump.animation);}
@@ -348,8 +347,8 @@ private:
     QVariantList m_windSections;
     double m_windForecast=0;
     // The last jump that was really made, kept for the replay while the next athlete waits.
-    struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;QString athlete;std::shared_ptr<const Jump3D::PairMeeting> meeting;QString partnerNumber;} m_jump;
-    QString m_athleteKey,m_partnerKey;
+    struct Jump {std::shared_ptr<const Jump3D::JumpAnimation> animation;QString number;double toBeat=-1,toAdvance=-1;QVariantList sections;double forecast=0;std::shared_ptr<const Jump3D::PairMeeting> meeting;QString partnerNumber;} m_jump;
+    void preparePair(const std::optional<PairPartner> &partner);
     bool m_conditionsShown=true,m_standingsShown=true,m_flightGraphics=true;
     bool m_ready=false,m_finished=false,m_replay=false,m_called=false;
     int m_replayStyle=ReplayClassic;bool m_autoReplay=false,m_slowMotion=false;

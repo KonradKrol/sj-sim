@@ -204,13 +204,11 @@ static void jump3DGeometryRegressions() {
                     const double u=(t-meeting.greets())/Jump3D::PairMeeting::greetingLength;
                     if(u>.42 && u<.5)for(int i:{Jump3D::Bone::HandL,Jump3D::Bone::HandR}) {
                         const QVector3D wrist=a.bones[std::size_t(i)].map(Jump3D::Skeleton::joint(i));
-                        if(g==Jump3D::PairMeeting::HelmetTap)continue;
                         for(int j:{Jump3D::Bone::HandL,Jump3D::Bone::HandR})hands=std::min(hands,double((wrist-b.bones[std::size_t(j)].map(Jump3D::Skeleton::joint(j))).length()));
                     }
-                    if(g==Jump3D::PairMeeting::HelmetTap && u>.3 && u<.4)for(int i:{Jump3D::Bone::HandL,Jump3D::Bone::HandR})hands=std::min(hands,double((a.bones[std::size_t(i)].map(Jump3D::Skeleton::joint(i))-b.head).length()));
                 }
-                const bool touches=g<=Jump3D::PairMeeting::HelmetTap || g==Jump3D::PairMeeting::HandsUp;
-                check(closest>(meeting.together()?.36:.45) && fastest<4.5 && (!touches || hands<(g==Jump3D::PairMeeting::HelmetTap?.36:.3)) && meeting.done()-second.standstill()<4.2,
+                const bool touches=g!=Jump3D::PairMeeting::Nod;
+                check(closest>.45 && fastest<4.5 && (!touches || hands<.3) && meeting.done()-second.standstill()<4.2,
                     QString("%1 knockout greeting %2 keeps the skis apart and the hands together: %3 m apart, glides %4 m/s, hands %5 m apart, over %6 s after the stop")
                     .arg(certificate.id).arg(g).arg(closest,0,'f',2).arg(fastest,0,'f',1).arg(hands,0,'f',2).arg(meeting.done()-second.standstill(),0,'f',1));
             }
@@ -1065,6 +1063,10 @@ static void jump3DKnockoutRegressions(MainWindow &main) {
     check(waitFor([&]{return started==1;},8000),"the first jump of a knockout pair starts");
     check(waitFor([&]{return jumps()==1 && view()->waiting();},40000),"the second athlete of the pair sits on the beam");
     watch.stop();check(alongside && !replaced,"the speed at the landing appears beside the figures after 20 m, not in their place");
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");
+    check(waitFor([&]{return !view();},4000),"the 3D view can be closed between the two jumps");
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");
+    check(waitFor([&]{return view() && view()->waiting();},8000) && jumps()==1,"reopening 3D keeps the second athlete on the beam");
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
     check(waitFor([&]{return started==2;},8000) && view()->pairMeeting(),"the second jump ends with the meeting of the pair");
     bool card=false;

@@ -584,7 +584,7 @@ QRect Renderer::figureArea(const Scene &scene) const
             const auto &m=scene.skier.bones[std::size_t(i)];const QVector3D joint=Skeleton::joint(i);
             if(i==Bone::SkiL || i==Bone::SkiR)for(const float at:{-1.2f,-.4f,.5f,1.4f})add(m.map(joint+QVector3D(at,0,0)),.50f);else add(m.map(joint),.45f);
         }
-        if(scene.partner.shown && (scene.partner.skier.pelvis-scene.view.eye).length()<160)add(scene.partner.skier.pelvis+QVector3D(0,.1f,0),1.9f);
+        if(scene.partner.shown)add(scene.partner.skier.pelvis+QVector3D(0,.1f,0),1.9f);
     }
     if(near_ || scene.view.firstPerson)return all;
     if(x1<x0)return {};
