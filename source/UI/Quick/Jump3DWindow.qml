@@ -264,7 +264,7 @@ Popup {
                 RowLayout {
                     id: titleRow
                     anchors.fill: parent; anchors.leftMargin: Theme.dp(12); anchors.rightMargin: Theme.dp(12); spacing: Theme.dp(10)
-                    Label { text: popup.competition ? (ui.context.hillName || "")+(ui.context.hillSize ? " HS"+Math.round(ui.context.hillSize) : "") : trial.hills[trial.values.hill] || ""; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; elide: Text.ElideRight; Layout.fillWidth: true; Layout.minimumWidth: 0 }
+                    Label { text: popup.competition ? (ui.context.hillName || "")+(ui.context.hillSize ? " HS"+Math.round(ui.context.hillSize) : "") : trial.hills[trial.values.hill] || ""; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; elide: Text.ElideRight; Layout.fillWidth: true; Layout.minimumWidth: Math.min(implicitWidth,titleBar.parent.width*.4) } // the name of the hill is cut last
                     Rectangle {
                         visible: !popup.small && !popup.competition
                         implicitWidth: tag.implicitWidth+Theme.dp(12); implicitHeight: tag.implicitHeight+Theme.dp(4); radius: Theme.dp(3); color: "transparent"; border.width: 1; border.color: Theme.signal
@@ -275,6 +275,7 @@ Popup {
                         visible: popup.competition
                         text: popup.phaseName+(popup.complete ? " · "+qsTr("koniec") : popup.small ? "" : (ui.context.group ? " · "+qsTr("Grupa %1").arg(ui.context.group) : "")+" · "+qsTr("%1 z %2").arg(popup.athleteShown).arg(ui.context.athleteCount || 1))
                         color: Theme.headerMuted; font.pointSize: Theme.caption; font.weight: Font.Medium
+                        elide: Text.ElideRight; Layout.minimumWidth: 0; Layout.preferredWidth: implicitWidth; Layout.fillWidth: true
                     }
                 }
             }
