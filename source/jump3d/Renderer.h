@@ -193,6 +193,7 @@ private:
     int m_detail=-1,m_wantedDetail=0,m_refusedDetail=-1,m_sizedDetail=-1;
     GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0,m_settle=0,m_cover=0,m_spread=0;
     GLuint m_tracks=0,m_plainDepth=0,m_gather=0;
+    GLuint m_land=0;QVector4D m_landArea; // what covers the land of a hill with a map
     Target m_bounce,m_near[3];                                   // distance, occlusion, occlusion without its pattern
     bool m_bounceReady=false;QVector4D m_sunAhead;
     Target m_measured; // brightness of the picture, for the exposure

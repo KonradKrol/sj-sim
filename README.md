@@ -44,3 +44,5 @@ C++17, Qt 6 i QML; build przez qmake. [Przygotowanie Windows](docs/WINDOWS_SETUP
 GitHub Actions buduje instalator Windows i AppImage dla Linuksa po pushu. Są dostępne w artefaktach workflow; tag `v…` dodatkowo tworzy wydanie. [Lokalna weryfikacja deployu](docs/development/DEPLOY.md).
 
 Paczkę ze zdjęciami i zależnościami udostępnisz jako jeden plik `.sjsim-pack`. [Foldery danych, import i tryb przenośny](docs/RESOURCE_LIBRARY.md).
+
+Teren, lasy, drogi i budynki wokół części skoczni 3D pochodzą z map: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (licencja ODbL) oraz [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) na AWS Open Data (Mapzen, z danych SRTM, EU-DEM i krajowych modeli terenu). Pobiera je `scripts/fetch-hill-surroundings.py`; gra nie łączy się z siecią.

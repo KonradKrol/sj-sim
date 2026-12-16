@@ -1,0 +1,63 @@
+#pragma once
+#include <QImage>
+#include <QPointF>
+#include <QRectF>
+#include <QString>
+#include <QVector3D>
+#include <QVector>
+#include <memory>
+
+namespace Jump3D {
+
+class HillGeometry;
+
+// The real ground and map around a hill, read from the files that scripts/fetch-hill-surroundings.py
+// makes (heights from Terrain Tiles on AWS Open Data, the map from OpenStreetMap). Everything is
+// given in the coordinates of the game: x along the hill from the edge of the table, y up from it,
+// z across, to the right when looking down the hill.
+class Surroundings {
+public:
+    // Nothing when the hill has no map.
+    static std::shared_ptr<const Surroundings> of(const HillGeometry &hill);
+
+    float ground(float x,float z) const;  // the real ground, metres, from the fine heights near the hill
+    float distant(float x,float z) const; // the same far around, from the coarse heights
+    float elevation(float y) const {return y+m_lift;} // above the sea
+    float latitude() const {return m_latitude;}
+    bool covers(float x,float z) const; // whether the fine heights reach this place
+
+    // What covers the land, one pixel per two metres: r paved, g forest, b water, a buildings.
+    QImage cover;
+    QRectF coverArea; // the game x and z of the left, top, right and bottom edge of the picture
+    float forest(float x,float z) const; // 0 open land, 1 thick forest
+    float paved(float x,float z) const;
+    float wet(float x,float z) const;
+    bool built(float x,float z) const;
+
+    struct Building {
+        QVector<QPointF> ring; // game x and z
+        float height=0;        // of the walls
+        bool gabled=false;     // a pitched roof along the longer side, else flat
+        quint32 seed=0;
+    };
+    QVector<Building> buildings;
+
+private:
+    Surroundings()=default;
+    bool read(const QString &id);
+    void place(const HillGeometry &hill);
+    void paint(const HillGeometry &hill);
+    QPointF geo(float x,float z) const {return m_origin+m_along*double(x)+m_right*double(z);}
+    QPointF game(const QPointF &p) const; // metres east and north to x and z
+    static float sample(const QImage &image,float low,float step,float size,const QPointF &p);
+    QImage m_near,m_far;
+    float m_nearLow=0,m_nearStep=6,m_nearSize=2400,m_farLow=0,m_farStep=100,m_farSize=40000;
+    float m_lift=0,m_latitude=46;
+    QPointF m_top,m_bottom,m_origin,m_along{0,1},m_right{1,0};
+    struct Shape {QVector<QPointF> points;float width=0;int kind=0;}; // in metres east and north
+    QVector<Shape> m_forests,m_open,m_roads,m_rivers,m_water,m_parking;
+    struct Footprint {QVector<QPointF> ring;float height=0;QString roof;};
+    QVector<Footprint> m_footprints;
+};
+
+}

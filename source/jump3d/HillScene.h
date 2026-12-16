@@ -4,6 +4,7 @@
 #include "Mesh.h"
 #include <QImage>
 #include <QRectF>
+#include <memory>
 
 namespace Jump3D {
 
@@ -11,6 +12,7 @@ struct FloodLight {
     QVector3D position,direction,colour;
     float range=90,cosInner=.8f,cosOuter=.5f;
 };
+class Surroundings;
 struct TreeInstance {float x=0,y=0,z=0,scale=1,turn=0,lean=0,shade=1,kind=0;};
 struct FlagInstance {float x=0,y=0,z=0,size=1,hue=0,phase=0,distance=0,turn=0;};
 
@@ -25,6 +27,9 @@ public:
     static constexpr float tracksWidth=25.6f;float tracksLength=1; // metres
     explicit HillScene(const HillGeometry &hill,int stands=0,const HillScene *same=nullptr);
     float height(float x,float z) const; // natural snow, without the prepared landing hill
+    // The real ground, forests, roads and houses around the hill, when it has a map; nothing else.
+    std::shared_ptr<const Surroundings> real;
+    float realShare(float x,float z) const; // 0 on the hill and the stadium, 1 where the real ground lies
     float centreHeight(float x) const;
     float halfWidth(float x) const;
 
@@ -57,6 +62,9 @@ private:
     void buildStands();
     void raiseStands();
     void buildTrees();
+    void buildHouses();
+    float invented(float x,float z) const; // the ground of a hill without a map
+    static constexpr float treesFrom=-260,treesBehind=240,treesBeside=260; // where single trees stand on a hill with a map
     void paintAtlas();
     void paintNeedles();
     void paintPanorama();

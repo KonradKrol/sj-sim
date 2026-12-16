@@ -1,4 +1,4 @@
-in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in float vOpen;flat in float vPrepared;
+in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in float vOpen;in float vCanopy;flat in float vPrepared;
 layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
 
 float line(float at,float centre,float width) {float w=max(span(at),.01);return clamp((width*.5+w*.5-abs(at-centre))/w,0.,1.)*min(1.,width/w);}
@@ -19,6 +19,8 @@ float trackDepth(vec3 p,out float tilt) {
     return clamp((.062+w-d)/w,0.,1.)*shown;
 }
 
+uniform sampler2D coverMap; // what covers the land of a hill with a map: r road, g forest, b water
+uniform vec4 coverArea;    // x and z of its corner, 1/length and 1/width; z=0: no map
 uniform vec4 torn; // strength of the blow at the landing, x where a fallen body begins its furrow and where that ends
 // Where the skis struck the snow and where a fallen body ploughed it. x: pressed, y: dug out, z: crumbs thrown around, w: slope of the edges.
 vec4 broken(vec3 p,float coarse,float fine) {
@@ -65,6 +67,13 @@ void main() {
     else {
         snowy=nature.x>.9999?1.:nature.x<.0001?0.:snowLies(smoothstep(.24,.76,wide.r*.50+fine.r*.18+texture(noiseMap,vPosition.xz*.0087).r*.32));
         snowy=max(snowy,(1.-nature.y)*(1.-smoothstep(1.2,4.2,beside+(wide.r-.5)*5.))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
+    }
+    vec4 cover=vec4(0.);float road=0.;
+    if(!prepared&&coverArea.z>0.) {
+        cover=texture(coverMap,(vPosition.xz-coverArea.xy)*coverArea.zw);
+        // Roads are ploughed down to the asphalt or packed, streams stay open.
+        road=smoothstep(.22,.55,cover.r+(fine.r-.5)*.25)*(1.-vCanopy);
+        snowy*=(1.-.78*road*mix(.40,1.,smoothstep(.75,.95,cover.r)))*(1.-cover.b*(nature.x>.6?.45:1.)*(1.-vCanopy)); // asphalt is cleared, the rest packed
     }
     vec2 footprint=max(abs(dFdx(vPosition.xz)),abs(dFdy(vPosition.xz)))*shift.z;float grainy=max(footprint.x,footprint.y);
     vec2 slope=(wide.gb-.5)*(prepared?.12:.36)+(fine.gb-.5)*(prepared?.16:.28);
@@ -133,6 +142,12 @@ void main() {
             bare=mix(bare,matting(vUv.x,vUv.y,halfWidthAt(vPosition.x),near_,tilt),mats);slope.x+=tilt*mats;
             slope.y+=(texture(noiseMap,vec2(vUv.y*9.,vUv.x*.5)).g-.5)*.5*near_*mats;
         }
+        if(coverArea.z>0.) {
+            // Needles and moss under the trees, asphalt and gravel on the roads, dark water in the streams.
+            bare=mix(bare,vec3(.030,.031,.017)*(.6+.8*fine.r),cover.g*.80);
+            vec3 surface=mix(vec3(.115,.102,.083),vec3(.052,.054,.058),smoothstep(.62,.90,cover.r))*(.78+.36*fine.r+.12*wide.r);
+            bare=mix(bare,surface,road);bare=mix(bare,vec3(.010,.017,.019),cover.b*(1.-vCanopy));
+        }
         bare*=1.-.30*nature.w*(1.-mats);
         albedo=mix(bare,albedo,snowy);normal=normalize(normalize(vNormal)+vec3(slope.x,0.,slope.y));
     }
@@ -188,6 +203,17 @@ void main() {
 
     float open=vOpen*bodyOcclusion(vPosition,normal)*(1.-.45*sunken-.35*grooveDepth)*(1.-.20*hollow*shownLumps);
     float wet=max(mats*.75,nature.w*.6*(1.-snowy));
+    if(coverArea.z>0.) {
+        wet=max(wet,cover.b*.95*(1.-snowy)*(1.-vCanopy));
+        albedo*=1.-.16*cover.g*snowy; // needles and bark on the snow of the forest
+        if(vCanopy>.01) {
+            // Crowns of a distant forest, with snow caught on them in the winter.
+            float crown=texture(noiseMap,vPosition.xz*.23).r*.6+texture(noiseMap,vPosition.xz*.061).r*.4;
+            vec3 wood=nature.z<.5?vec3(.030,.045,.048):nature.z<2.5?vec3(.020,.042,.022):mix(vec3(.026,.040,.020),vec3(.120,.070,.016),smoothstep(.52,.64,crown));
+            albedo=mix(albedo,mix(wood*(.5+.9*crown),vec3(.60,.64,.70),nature.x*.30*smoothstep(.55,.80,crown)),vCanopy);
+            open*=1.-.35*vCanopy;wet*=1.-vCanopy;snowy*=1.-.85*vCanopy;
+        }
+    }
     // Each square of the snow as big as a pixel hides one crystal.
     float shine=snowy*(1.-smoothstep(.022,.085,grainy))*(1.-.6*nature.w);
     if(shine>0.) {

@@ -1,0 +1,211 @@
+#include "Surroundings.h"
+#include "HillGeometry.h"
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPainter>
+#include <QPainterPath>
+#include <cmath>
+
+namespace Jump3D {
+namespace {
+QPointF unit(const QPointF &p) {const double l=std::hypot(p.x(),p.y());return l>1e-9?p/l:QPointF(0,1);}
+QPointF turned(const QPointF &p,double angle) {const double c=std::cos(angle),s=std::sin(angle);return {p.x()*c-p.y()*s,p.x()*s+p.y()*c};}
+double dot(const QPointF &a,const QPointF &b) {return a.x()*b.x()+a.y()*b.y();}
+QVector<QPointF> points(const QJsonArray &list)
+{
+    QVector<QPointF> result;result.reserve(list.size());
+    for(const auto &p:list){const auto pair=p.toArray();result.append({pair.at(0).toDouble(),pair.at(1).toDouble()});}
+    return result;
+}
+float area(const QVector<QPointF> &ring)
+{
+    double sum=0;for(int i=0;i<ring.size();++i){const auto &a=ring[i],&b=ring[(i+1)%ring.size()];sum+=a.x()*b.y()-b.x()*a.y();}
+    return float(std::abs(sum)*.5);
+}
+}
+
+std::shared_ptr<const Surroundings> Surroundings::of(const HillGeometry &hill)
+{
+    std::shared_ptr<Surroundings> s(new Surroundings);
+    if(!s->read(hill.certificate().id))return nullptr;
+    s->place(hill);s->paint(hill);
+    return s;
+}
+
+bool Surroundings::read(const QString &id)
+{
+    const QString base=QStringLiteral(":/jump3d/surroundings/")+id;
+    QFile file(base+QStringLiteral(".json"));
+    if(!file.open(QIODevice::ReadOnly))return false;
+    const auto json=QJsonDocument::fromJson(file.readAll()).object();
+    if(json.value("format").toString()!="sjsim-surroundings")return false;
+    m_near=QImage(base+QStringLiteral("-near.png")).convertToFormat(QImage::Format_Grayscale16);
+    m_far=QImage(base+QStringLiteral("-far.png")).convertToFormat(QImage::Format_Grayscale16);
+    if(m_near.isNull() || m_far.isNull())return false;
+    const auto near=json.value("near").toObject(),far=json.value("far").toObject(),hill=json.value("hill").toObject();
+    m_nearLow=float(near.value("low").toDouble());m_nearStep=float(near.value("step").toDouble(6));m_nearSize=float(near.value("size").toDouble(2400));
+    m_farLow=float(far.value("low").toDouble());m_farStep=float(far.value("step").toDouble(100));m_farSize=float(far.value("size").toDouble(40000));
+    m_latitude=float(json.value("centre").toObject().value("lat").toDouble(46));
+    const auto top=hill.value("top").toArray(),bottom=hill.value("bottom").toArray();
+    m_top={top.at(0).toDouble(),top.at(1).toDouble()};m_bottom={bottom.at(0).toDouble(),bottom.at(1).toDouble()};
+    for(const auto &b:json.value("buildings").toArray()) {
+        const auto o=b.toObject();Footprint f{points(o.value("ring").toArray()),float(o.value("height").toDouble()),o.value("roof").toString()};
+        const QString kind=o.value("kind").toString();
+        if(kind=="grandstand" || kind=="stadium" || kind=="roof" || f.ring.size()<4)continue;
+        m_footprints.append(f);
+    }
+    const auto shapes=[&](const char *key,const char *line,QVector<Shape> &into,float width) {
+        for(const auto &v:json.value(key).toArray()) {
+            const auto o=v.toObject();Shape s{points(o.value(line).toArray()),float(o.value("width").toDouble(width)),0};
+            if(o.contains("paved"))s.kind=o.value("paved").toBool()?1:0;
+            if(s.points.size()>=2)into.append(s);
+        }
+    };
+    shapes("forests","ring",m_forests,0);shapes("open","ring",m_open,0);shapes("roads","line",m_roads,4);
+    shapes("rivers","line",m_rivers,4);shapes("water","ring",m_water,0);shapes("parking","ring",m_parking,0);
+    return true;
+}
+
+float Surroundings::sample(const QImage &image,float low,float step,float size,const QPointF &p)
+{
+    const float fx=float((p.x()+size*.5)/step),fy=float((size*.5-p.y())/step);
+    const int w=image.width(),h=image.height();
+    const int ix=std::clamp(int(std::floor(fx)),0,w-2),iy=std::clamp(int(std::floor(fy)),0,h-2);
+    const float ax=std::clamp(fx-ix,0.f,1.f),ay=std::clamp(fy-iy,0.f,1.f);
+    const auto *a=reinterpret_cast<const quint16 *>(image.constScanLine(iy)),*b=reinterpret_cast<const quint16 *>(image.constScanLine(iy+1));
+    const float top=a[ix]*(1-ax)+a[ix+1]*ax,bottom=b[ix]*(1-ax)+b[ix+1]*ax;
+    return low+.1f*(top*(1-ay)+bottom*ay);
+}
+
+QPointF Surroundings::game(const QPointF &p) const
+{
+    const QPointF d=p-m_origin;
+    return {dot(d,m_along),dot(d,m_right)};
+}
+
+float Surroundings::ground(float x,float z) const {return sample(m_near,m_nearLow,m_nearStep,m_nearSize,geo(x,z))-m_lift;}
+float Surroundings::distant(float x,float z) const
+{
+    const QPointF p=geo(x,z);
+    // Near the hill the fine heights, further the coarse ones, without a step between them.
+    const float edge=m_nearSize*.5f-3*m_nearStep,out=float(std::max(std::abs(p.x()),std::abs(p.y())));
+    const float coarse=sample(m_far,m_farLow,m_farStep,m_farSize,p)-m_lift;
+    if(out>=edge)return coarse;
+    const float fine=sample(m_near,m_nearLow,m_nearStep,m_nearSize,p)-m_lift,w=std::clamp((edge-out)/150.f,0.f,1.f);
+    return coarse+(fine-coarse)*w;
+}
+bool Surroundings::covers(float x,float z) const
+{
+    const QPointF p=geo(x,z);const double edge=m_nearSize*.5-2*m_nearStep;
+    return std::abs(p.x())<edge && std::abs(p.y())<edge;
+}
+
+// Where the hill lies: the line of the hill on the map is moved along and across and turned a little,
+// until the real ground under it has the shape of the landing hill and the outrun of the certificate.
+void Surroundings::place(const HillGeometry &hill)
+{
+    QVector<float> xs,targets;
+    const float k=float(hill.certificate().k),end=float(hill.xEnd());
+    for(float x=std::max(5.f,float(hill.xP())*.3f);x<=end+40;x+=4){xs.append(x);targets.append(float(hill.landingY(std::min(x,end))));}
+    const QPointF line=unit(m_bottom-m_top);const double length=std::hypot(m_bottom.x()-m_top.x(),m_bottom.y()-m_top.y());
+    struct Fit {double cost=1e30,turn=0,across=0,along=0,lift=0;} best;
+    const auto score=[&](double turn,double across,double along) {
+        const QPointF a=turned(line,turn),r(a.y(),-a.x()),origin=m_top+line*along+r*across;
+        double sum=0,squares=0;
+        for(int i=0;i<xs.size();++i){const double d=sample(m_near,m_nearLow,m_nearStep,m_nearSize,origin+a*double(xs[i]))-targets[i];sum+=d;squares+=d*d;}
+        const double mean=sum/xs.size();
+        Fit f;f.cost=squares/xs.size()-mean*mean;f.turn=turn;f.across=across;f.along=along;f.lift=mean;
+        if(f.cost<best.cost)best=f;
+    };
+    const double reach=std::max(260.,double(k)*1.6);
+    for(double turn=-.105;turn<=.106;turn+=.026)for(double across=-24;across<=24;across+=4)for(double along=-reach;along<=length+120;along+=3)score(turn,across,along);
+    const Fit coarse=best;
+    for(double turn=coarse.turn-.026;turn<=coarse.turn+.027;turn+=.0065)for(double across=coarse.across-4;across<=coarse.across+4;across+=1)for(double along=coarse.along-3;along<=coarse.along+3;along+=.5)score(turn,across,along);
+    m_along=turned(line,best.turn);m_right={m_along.y(),-m_along.x()};
+    m_origin=m_top+line*best.along+m_right*best.across;
+    m_lift=float(best.lift);
+}
+
+void Surroundings::paint(const HillGeometry &hill)
+{
+    const float x0=-800,x1=float(hill.xEnd())+800,z0=-800,z1=800,pixel=2;
+    coverArea=QRectF(QPointF(x0,z0),QPointF(x1,z1));
+    const int w=int((x1-x0)/pixel),h=int((z1-z0)/pixel);
+    // Forest where the map says so; where it says nothing, on the steep slopes, as in the mountains.
+    QImage forest(w,h,QImage::Format_Grayscale8);
+    for(int j=0;j<h;++j) {
+        auto *row=forest.scanLine(j);const float z=z0+(j+.5f)*pixel;
+        for(int i=0;i<w;++i) {
+            const float x=x0+(i+.5f)*pixel,e=4;
+            const float dx=(ground(x+e,z)-ground(x-e,z))/(2*e),dz=(ground(x,z+e)-ground(x,z-e))/(2*e),slope=std::sqrt(dx*dx+dz*dz);
+            const float t=std::clamp((slope-.14f)/(.30f-.14f),0.f,1.f);
+            row[i]=quint8(255*(.10f+.80f*t*t*(3-2*t)));
+        }
+    }
+    const auto toGame=[&](const QVector<QPointF> &ring){QPolygonF p;p.reserve(ring.size());for(const auto &q:ring)p.append(game(q));return p;};
+    QPainter paint(&forest);paint.setRenderHint(QPainter::Antialiasing);
+    paint.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));
+    paint.setPen(Qt::NoPen);
+    paint.setBrush(QColor(0,0,0));for(const auto &s:m_open)paint.drawPolygon(toGame(s.points));
+    paint.setBrush(QColor(242,242,242));for(const auto &s:m_forests)paint.drawPolygon(toGame(s.points));
+    paint.setBrush(QColor(0,0,0));for(const auto &s:m_water)paint.drawPolygon(toGame(s.points));for(const auto &s:m_parking)paint.drawPolygon(toGame(s.points));
+    for(const auto &f:m_footprints){QPainterPath p;p.addPolygon(toGame(f.ring));paint.strokePath(p,QPen(Qt::black,8));paint.drawPath(p);}
+    for(const auto &s:m_roads+m_rivers){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,double(s.width)+5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
+    paint.end();
+    QImage paved(w,h,QImage::Format_Grayscale8),water(w,h,QImage::Format_Grayscale8),houses(w,h,QImage::Format_Grayscale8);
+    for(auto *image:{&paved,&water,&houses})image->fill(0);
+    {
+        QPainter p(&paved);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
+        p.setBrush(QColor(150,150,150));for(const auto &s:m_parking)p.drawPolygon(toGame(s.points)); // packed snow or gravel
+        for(const auto &s:m_roads){QPainterPath path;const auto line=toGame(s.points);path.moveTo(line.first());for(int i=1;i<line.size();++i)path.lineTo(line[i]);
+            p.strokePath(path,QPen(QColor(s.kind?255:120,s.kind?255:120,s.kind?255:120),double(s.width),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
+    }
+    {
+        QPainter p(&water);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
+        p.setBrush(QColor(255,255,255));for(const auto &s:m_water)p.drawPolygon(toGame(s.points));
+        for(const auto &s:m_rivers){QPainterPath path;const auto line=toGame(s.points);path.moveTo(line.first());for(int i=1;i<line.size();++i)path.lineTo(line[i]);
+            p.strokePath(path,QPen(Qt::white,double(s.width),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
+    }
+    {
+        QPainter p(&houses);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
+        p.setBrush(QColor(255,255,255));for(const auto &f:m_footprints)p.drawPolygon(toGame(f.ring));
+    }
+    cover=QImage(w,h,QImage::Format_RGBA8888);
+    for(int j=0;j<h;++j) {
+        auto *out=cover.scanLine(j);const auto *f=forest.constScanLine(j),*p=paved.constScanLine(j),*wa=water.constScanLine(j),*b=houses.constScanLine(j);
+        for(int i=0;i<w;++i){out[i*4]=p[i];out[i*4+1]=f[i];out[i*4+2]=wa[i];out[i*4+3]=b[i];}
+    }
+    // Houses, garages and halls; none on the hill, its stands or the space around them.
+    for(const auto &f:m_footprints) {
+        Building b;for(const auto &q:f.ring)b.ring.append(game(q));
+        if(b.ring.size()>1 && b.ring.first()==b.ring.last())b.ring.removeLast();
+        QPointF middle;for(const auto &q:b.ring)middle+=q;middle/=b.ring.size();
+        const float mx=float(middle.x()),mz=float(middle.y()),start=float(hill.start().x());
+        if(mx>start-25 && mx<float(hill.xEnd())+90 && std::abs(mz)<(mx<0?16.f:float(hill.widthAt(std::clamp(mx,0.f,float(hill.xEnd()))))*.5f+34))continue;
+        if(std::abs(mx-float(hill.xEnd())*.5f)>float(hill.xEnd())*.5f+760 || std::abs(mz)>780)continue;
+        const float size=area(b.ring);
+        if(size<8)continue;
+        b.height=f.height>0?f.height:size<40?3.f:size<180?6.5f:size<900?8.5f:11.f;
+        b.gabled=size<700 && f.roof!="flat" && b.ring.size()<=8;
+        b.seed=quint32(qHash(QString::number(mx,'f',1)+QString::number(mz,'f',1)));
+        buildings.append(b);
+    }
+}
+
+namespace {
+float coverAt(const QImage &cover,const QRectF &area,float x,float z,int channel)
+{
+    if(cover.isNull())return 0;
+    const int i=int((x-area.left())/area.width()*cover.width()),j=int((z-area.top())/area.height()*cover.height());
+    if(i<0 || j<0 || i>=cover.width() || j>=cover.height())return channel==1?.5f:0.f;
+    return cover.constScanLine(j)[i*4+channel]/255.f;
+}
+}
+float Surroundings::forest(float x,float z) const {return coverAt(cover,coverArea,x,z,1);}
+float Surroundings::paved(float x,float z) const {return coverAt(cover,coverArea,x,z,0);}
+float Surroundings::wet(float x,float z) const {return coverAt(cover,coverArea,x,z,2);}
+bool Surroundings::built(float x,float z) const {return coverAt(cover,coverArea,x,z,3)>.4f;}
+
+}

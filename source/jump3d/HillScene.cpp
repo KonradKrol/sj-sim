@@ -1,4 +1,5 @@
 #include "HillScene.h"
+#include "Surroundings.h"
 #include <QFont>
 #include <QPainter>
 #include <QPainterPath>
@@ -26,9 +27,10 @@ Surface textured(float roughness=.5f,float glow=0) {return {1,1,1,1,roughness,0,
 HillScene::HillScene(const HillGeometry &geometry,int size,const HillScene *same):hill(geometry),stands(std::clamp(size,0,3))
 {
     m_rows=standRows();
+    real=same?same->real:Surroundings::of(hill);
     if(same){atlas=same->atlas;needles=same->needles;panorama=same->panorama;tracks=same->tracks;tracksLength=same->tracksLength;terrain=same->terrain;landing=same->landing;}
     else {paintAtlas();paintNeedles();paintPanorama();paintTracks();buildGround();}
-    buildInrun();buildTower();buildMasts();buildBoards();buildStands();buildTrees();
+    buildInrun();buildTower();buildMasts();buildBoards();buildStands();buildTrees();buildHouses();
 }
 
 float HillScene::halfWidth(float x) const
@@ -56,6 +58,32 @@ float HillScene::centreHeight(float x) const
 
 float HillScene::height(float x,float z) const
 {
+    const float made=invented(x,z);
+    if(!real)return made;
+    const float share=realShare(x,z);
+    if(share<=0)return made;
+    // The real ground with small bumps that the maps are too coarse to show.
+    const float truth=real->distant(x,z)+fractal(x*.11f,z*.11f)*.8f+fractal(x*.55f,z*.55f)*.16f;
+    return made+(truth-made)*share;
+}
+
+float HillScene::realShare(float x,float z) const
+{
+    const float end=float(hill.xEnd()),start=float(hill.start().x()),away=std::abs(z)-halfWidth(std::clamp(x,start,end));
+    // The hill, its stands and the space around them stay as built; the real slopes begin beyond.
+    const float u=float(hill.xU());float inner=x<0?7.f:10.f;
+    if(stands) {
+        inner=std::max(inner,(std::max(14.f,3.2f+slopeRows()*.95f)+6)*ease(.30f*u-34,.30f*u-6,x)); // people beside the landing hill
+        inner=std::max(inner,(standsDepth()+6)*ease(u-44,u-18,x));                               // the stands around the outrun
+    }
+    else inner=std::max(inner,18*ease(u-44,u-18,x));
+    const float behind=end+(stands?standsDepth()+6:20);
+    const float keep=(1-ease(inner,inner+40,away))*(1-ease(behind,behind+55,x))*ease(start-75,start-14,x);
+    return 1-keep;
+}
+
+float HillScene::invented(float x,float z) const
+{
     const float half=halfWidth(x)+(x<0?1.5f:2.4f),away=std::max(0.f,std::abs(z)-half);
     float y=centreHeight(x);
     // Bank of shovelled snow beside the hill, then a forest bowl that rises to both sides.
@@ -72,10 +100,11 @@ float HillScene::height(float x,float z) const
 
 void HillScene::buildGround()
 {
-    const float x0=-230,x1=float(hill.xEnd())+230;
+    // With a map the real valley reaches as far as the camera sees; without one a bowl of forest.
+    const float reach=real?640.f:230.f,end=float(hill.xEnd()),x0=-reach,x1=end+reach;
     QVector<float> xs,zs;
-    for(float x=x0;x<x1;x+=(x>-110 && x<hill.xEnd()+25)?1.8f:5.f)xs.append(x);
-    float z=0;while(z<250){zs.append(z);z+=z<26?1.f:z<60?1.9f:z<120?4.2f:9.f;}
+    for(float x=x0;x<x1;x+=(x>-110 && x<end+25)?1.8f:(x>-300 && x<end+300)?5.f:14.f)xs.append(x);
+    float z=0;while(z<reach){zs.append(z);z+=z<26?1.f:z<60?1.9f:z<120?4.2f:z<300?9.f:16.f;}
     QVector<float> full;for(int i=int(zs.size())-1;i>0;--i)full.append(-zs[i]);full+=zs;
     const auto ground=[&](float x,float z) {
         float y=height(x,z);
@@ -83,12 +112,19 @@ void HillScene::buildGround()
         if(x>=0 && x<hill.xEnd()+2 && std::abs(z)<halfWidth(x)+.4f)y-=.55f;
         return y;
     };
+    // Beyond the planted trees the crowns of a distant forest are one surface lifted above the ground.
+    const auto crowns=[&](float x,float z) {
+        if(!real)return 0.f;
+        const float out=std::max({treesFrom-x,x-(end+treesBehind),std::abs(z)-treesBeside});
+        return ease(-12,34,out)*ease(.35f,.75f,real->forest(x,z));
+    };
     for(float x:xs)for(float z:full) {
-        const float e=.6f;
+        const float e=real?.6f+3.4f*realShare(x,z):.6f;
         const V n(-(height(x+e,z)-height(x-e,z))/(2*e),1,-(height(x,z+e)-height(x,z-e))/(2*e));
-        const float away=std::max(0.f,std::abs(z)-halfWidth(x));
-        Surface s{1,1,1,1,0,0,0,0};s.occlusion=1-.35f*ease(14,40,away); // darker under the forest
-        terrain.add({x,ground(x,z),z},n.normalized(),{x,z},s);
+        const float away=std::max(0.f,std::abs(z)-halfWidth(x)),canopy=crowns(x,z);
+        Surface s{canopy,0,0,1,0,0,0,0};
+        s.occlusion=real?1-.35f*real->forest(x,z)*ease(4,30,away):1-.35f*ease(14,40,away); // darker under the forest
+        terrain.add({x,ground(x,z)+canopy*17,z},n.normalized(),{x,z},s);
     }
     const int rows=int(full.size());
     for(int i=0;i+1<xs.size();++i)for(int j=0;j+1<rows;++j) {
@@ -104,7 +140,7 @@ void HillScene::buildGround()
         const float half=halfWidth(x)+.9f,y=float(hill.landingY(x)),angle=float(hill.landingAngle(x));
         for(int j=0;j<=across;++j) {
             const float side=(j*2.f/across-1)*half,edge=std::max(0.f,std::abs(side)-half+.8f);
-            Surface s{1,1,1,1,0,0,0,1};
+            Surface s{0,0,0,1,0,0,0,1};
             landing.add({x,y-edge*edge*.25f,side},{std::sin(angle),std::cos(angle),0},{float(hill.distanceAt(std::max(x,1e-3f))),side},s);
         }
     }
@@ -523,7 +559,24 @@ void HillScene::buildTrees()
     }
     std::mt19937 random(20261213);std::uniform_real_distribution<float> r(0,1);
     const auto &c=hill.certificate();const float end=float(hill.xEnd());
-    for(float x=-200;x<end+170;x+=5.2f)for(float z=-210;z<210;z+=5.2f) {
+    if(real) {
+        // Trees where the map has forest, none on roads, in water or in gardens.
+        for(float x=treesFrom;x<end+treesBehind;x+=5.2f)for(float z=-treesBeside;z<treesBeside;z+=5.2f) {
+            const float px=x+r(random)*5.2f,pz=z+r(random)*5.2f,away=std::abs(pz)-halfWidth(std::max(px,float(hill.start().x()))),chance=r(random);
+            float clear=px<0?8.5f:(pz<0 && px>c.d-26 && px<c.d+24?24.f:14.5f);
+            if(stands && px>.30f*float(hill.xU()))clear=std::max(clear,(px>float(hill.xU())-16?standsDepth():std::max(14.f,3.2f+slopeRows()*.95f))+4.5f);
+            if(away<clear && !(px>end+(stands?standsDepth()+8:26)))continue;
+            if(real->paved(px,pz)>.15f || real->wet(px,pz)>.15f || real->built(px,pz))continue;
+            const float forest=real->forest(px,pz),edge=std::max(ease(clear,clear+10,away),ease(end+26,end+60,px));
+            if(chance>(forest*1.08f+.10f*fractal(px*.018f+40,pz*.018f)-.06f)*(.35f+.65f*edge))continue;
+            bool blocked=false;for(const auto &light:lights)blocked=blocked || std::hypot(light.position.x()-px,light.position.z()-pz)<4.5f;
+            if(blocked)continue;
+            const float tall=(8+11*r(random)*r(random)+6*edge*r(random))*(.75f+.3f*forest);
+            const TreeInstance tree{px,height(px,pz)-.25f,pz,tall,r(random)*6.283f,(r(random)-.5f)*.06f,.75f+.5f*r(random),r(random)};
+            (away<46 && px>-120 && px<end+30?nearTrees:farTrees).append(tree);
+        }
+    }
+    else for(float x=-200;x<end+170;x+=5.2f)for(float z=-210;z<210;z+=5.2f) {
         const float px=x+r(random)*5.2f,pz=z+r(random)*5.2f,away=std::abs(pz)-halfWidth(px);
         float clear=px<0?8.5f:(pz<0 && px>c.d-26 && px<c.d+24?24.f:14.5f);
         if(stands && px>.30f*float(hill.xU()))clear=std::max(clear,(px>float(hill.xU())-16?standsDepth():std::max(14.f,3.2f+slopeRows()*.95f))+4.5f);
@@ -542,6 +595,100 @@ void HillScene::buildTrees()
     for(float z=-reach;z<=reach;z+=.30f+.12f*r(random)) {
         const float x=line+(r(random)-.5f)*.14f;
         twigs.append({x,float(hill.landingY(x))-.03f,z,.26f+.20f*r(random),r(random)*6.283f,(r(random)-.5f)*1.1f,.80f+.35f*r(random),2+r(random)});
+    }
+}
+
+// The houses, halls and barns of the map: walls on the ground, a roof, windows lit in the evening.
+void HillScene::buildHouses()
+{
+    if(!real)return;
+    const bool north=real->latitude()>57;
+    // Plaster, timber and stone of the Alps and the Carpathians; painted wood in the north.
+    const Surface walls[]{{.80f,.78f,.72f,1,.85f},{.74f,.70f,.62f,1,.85f},{.46f,.33f,.22f,1,.8f},{.33f,.23f,.16f,1,.8f},{.64f,.64f,.63f,1,.85f},{.76f,.66f,.48f,1,.85f}};
+    const Surface painted[]{{.58f,.17f,.12f,1,.8f},{.84f,.78f,.52f,1,.8f},{.86f,.86f,.84f,1,.8f},{.40f,.44f,.42f,1,.8f},{.62f,.22f,.14f,1,.8f}};
+    const Surface roof{.90f,.94f,1.f,1,.75f,0,0,.2f},plinth{.36f,.36f,.37f,1,.9f};
+    for(const auto &b:real->buildings) {
+        QVector<QPointF> ring=b.ring;const int n=int(ring.size());
+        if(n<3)continue;
+        bool inside=false;for(const auto &p:ring)inside=inside || realShare(float(p.x()),float(p.y()))<.6f;
+        if(inside)continue; // the hill, the stands and the space around them are built already
+        double turn=0;for(int i=0;i<n;++i){const auto &a=ring[i],&c=ring[(i+1)%n];turn+=a.x()*c.y()-c.x()*a.y();}
+        if(turn>0)std::reverse(ring.begin(),ring.end()); // clockwise in x and z: the walls face out
+        float low=1e9f,high=-1e9f;for(const auto &p:ring){const float g=height(float(p.x()),float(p.y()));low=std::min(low,g);high=std::max(high,g);}
+        if(high-low>6)continue; // on a slope too steep for a house: a structure of another hill, drawn by the ground already
+        const quint32 seed=b.seed;const float any=float(seed%1000)/1000.f;
+        const Surface wall=north?painted[(seed/7)%5]:walls[(seed/7)%6];
+        const float base=low-.8f,eaves=std::max(low+b.height,high+2.6f);
+        // Ridge along the longer side of the rectangle around the house.
+        QPointF axis(1,0);double best=1e18;
+        for(int i=0;i<n;++i) {
+            const QPointF d=ring[(i+1)%n]-ring[i];const double l=std::hypot(d.x(),d.y());if(l<.5)continue;
+            const QPointF u=d/l,v(-u.y(),u.x());double a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+            for(const auto &p:ring){a0=std::min(a0,QPointF::dotProduct(p,u));a1=std::max(a1,QPointF::dotProduct(p,u));b0=std::min(b0,QPointF::dotProduct(p,v));b1=std::max(b1,QPointF::dotProduct(p,v));}
+            if((a1-a0)*(b1-b0)<best){best=(a1-a0)*(b1-b0);axis=(a1-a0)>=(b1-b0)?u:v;}
+        }
+        const QPointF across(-axis.y(),axis.x());
+        double a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+        for(const auto &p:ring){a0=std::min(a0,QPointF::dotProduct(p,axis));a1=std::max(a1,QPointF::dotProduct(p,axis));b0=std::min(b0,QPointF::dotProduct(p,across));b1=std::max(b1,QPointF::dotProduct(p,across));}
+        const bool gabled=b.gabled && (b1-b0)<22 && best>1;
+        const auto at=[&](const QPointF &p,float y){return V(float(p.x()),y,float(p.y()));};
+        // Walls, a darker plinth on the slope, and the windows of every storey.
+        for(int i=0;i<n;++i) {
+            const QPointF p=ring[i],q=ring[(i+1)%n];const double length=std::hypot(q.x()-p.x(),q.y()-p.y());
+            if(length<.2)continue;
+            structures.quad(at(p,base),at(q,base),at(q,eaves),at(p,eaves),wall);
+            const QPointF out=QPointF(-(q.y()-p.y()),q.x()-p.x())/length*.04;
+            const float ground=std::max(height(float(p.x()),float(p.y())),height(float(q.x()),float(q.y())));
+            structures.quad(at(p+out*.5,base),at(q+out*.5,base),at(q+out*.5,ground+.45f),at(p+out*.5,ground+.45f),plinth);
+            if(length<2.6)continue;
+            const int count=std::min(int(length/2.7),14);
+            for(float y=ground+1.3f;y+1.5f<eaves;y+=2.9f)for(int k=0;k<count;++k) {
+                const double f=(k+.5)/count;const QPointF c=p+(q-p)*f+out,h=(q-p)/length*.55;
+                const quint32 lot=seed*2654435761u+quint32(k*97+int(y*13)+i*31);
+                const Surface &pane=(lot>>16)%100<38?warm:glass;
+                structures.quad(at(c-h,y),at(c+h,y),at(c+h,y+1.15f),at(c-h,y+1.15f),pane);
+            }
+        }
+        if(gabled) {
+            // A pitched roof overhanging the walls, its gables closed with the wall.
+            const float pitch=north?.62f:.50f+.22f*any,half=float(b1-b0)*.5f,rise=half*pitch,over=.7f;
+            const QPointF middle=axis*((a0+a1)*.5)+across*((b0+b1)*.5);
+            const QPointF e0=middle-axis*((a1-a0)*.5+over),e1=middle+axis*((a1-a0)*.5+over);
+            const QPointF l0=e0-across*(half+over),l1=e1-across*(half+over),r0=e0+across*(half+over),r1=e1+across*(half+over);
+            const float drop=over*pitch,top=eaves+rise;
+            structures.quad(at(l0,eaves-drop),at(l1,eaves-drop),at(e1,top),at(e0,top),roof);
+            structures.quad(at(r1,eaves-drop),at(r0,eaves-drop),at(e0,top),at(e1,top),roof);
+            const QPointF g0=middle-axis*((a1-a0)*.5),g1=middle+axis*((a1-a0)*.5);
+            for(const QPointF &g:{g0,g1}) {
+                const V a=at(g-across*half,eaves),c=at(g+across*half,eaves),t=at(g,top);
+                const V normal=QVector3D::crossProduct(c-a,t-a).normalized();
+                const quint32 k=structures.add(a,normal,{},wall);structures.add(c,normal,{},wall);structures.add(t,normal,{},wall);
+                structures.triangle(k,k+1,k+2);structures.triangle(k,k+2,k+1);
+            }
+        }
+        else {
+            // A flat roof: the footprint cut into triangles, ear by ear.
+            std::reverse(ring.begin(),ring.end()); // counter-clockwise: a corner that turns left is an ear
+            QVector<int> left;for(int i=0;i<n;++i)left.append(i);
+            const auto cross=[](const QPointF &o,const QPointF &a,const QPointF &c){return (a.x()-o.x())*(c.y()-o.y())-(a.y()-o.y())*(c.x()-o.x());};
+            int guard=0;
+            while(left.size()>2 && guard++<4*n) {
+                bool cut=false;
+                for(int i=0;i<left.size();++i) {
+                    const int ia=left[(i+left.size()-1)%left.size()],ib=left[i],ic=left[(i+1)%left.size()];
+                    const QPointF &pa=ring[ia],&pb=ring[ib],&pc=ring[ic];
+                    if(cross(pa,pb,pc)<=0)continue;
+                    bool empty=true;
+                    for(int j:left)if(j!=ia && j!=ib && j!=ic && cross(pa,pb,ring[j])>0 && cross(pb,pc,ring[j])>0 && cross(pc,pa,ring[j])>0){empty=false;break;}
+                    if(!empty)continue;
+                    const quint32 k=structures.add(at(pa,eaves+.25f),{0,1,0},{},roof);structures.add(at(pb,eaves+.25f),{0,1,0},{},roof);structures.add(at(pc,eaves+.25f),{0,1,0},{},roof);
+                    structures.triangle(k,k+2,k+1);structures.triangle(k,k+1,k+2);
+                    left.removeAt(i);cut=true;break;
+                }
+                if(!cut)break;
+            }
+            for(int i=0;i<n;++i)structures.quad(at(ring[i],eaves),at(ring[(i+1)%n],eaves),at(ring[(i+1)%n],eaves+.35f),at(ring[i],eaves+.35f),plinth); // the parapet
+        }
     }
 }
 
@@ -644,6 +791,31 @@ void HillScene::paintPanorama()
         return -.16f+valley*(sum*1.75f-.18f)+.10f*valley*std::cos(angle*1.5f+.6f);
     };
     const float eye=-.03f;
+    if(real) {
+        // The real mountains around the valley, from the coarse heights of the map, in kilometres.
+        const float latitude=real->latitude(),treeLine=latitude<48?1900.f:latitude<56?1450.f:950.f;
+        const auto ground=[&](float x,float y){return real->distant(x*1000,y*1000)/1000;};
+        for(int column=0;column<width;++column) {
+            const float angle=(column+.5f)/width*6.2831853f,cx=std::cos(angle),cy=std::sin(angle);
+            float highest=panoramaLow;
+            for(float farOff=.55f;farOff<19.5f;farOff*=1.0045f) {
+                const float x=cx*farOff,y=cy*farOff,h=ground(x,y),rise=(h-eye)/farOff;
+                if(rise<=highest)continue;
+                const float e=std::max(.025f,farOff*.004f);
+                const V normal=V(-(ground(x+e,y)-h)/e,1,-(ground(x,y+e)-h)/e).normalized();
+                const float above=real->elevation(h*1000)+90*noise(x*2.3f,y*2.3f);
+                const float forest=(1-ease(treeLine-140,treeLine+20,above))*ease(.38f,.62f,normal.y()+.12f*noise(x*21,y*21));
+                const int from=int((highest-panoramaLow)/(panoramaHigh-panoramaLow)*height),to=std::min(height-1,int((rise-panoramaLow)/(panoramaHigh-panoramaLow)*height));
+                for(int row=std::max(0,from);row<=to;++row) {
+                    auto *p=panorama.scanLine(row)+column*4;
+                    p[0]=quint8((normal.x()*.5f+.5f)*255);p[1]=quint8((normal.z()*.5f+.5f)*255);p[2]=quint8(30+std::min(1.f,farOff/9.5f)*225);p[3]=quint8(forest*255);
+                }
+                highest=rise;
+            }
+            for(int row=1;row<height;++row){const auto *below=panorama.constScanLine(row-1)+column*4;auto *p=panorama.scanLine(row)+column*4;if(p[2]==0){p[0]=below[0];p[1]=below[1];p[3]=below[3];}}
+        }
+        return;
+    }
     for(int column=0;column<width;++column) {
         const float angle=(column+.5f)/width*6.2831853f,cx=std::cos(angle),cy=std::sin(angle);
         float highest=panoramaLow;
