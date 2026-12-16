@@ -177,6 +177,7 @@ def number(text, default):
         return default
 
 
+LIFTS = ('chair_lift', 'gondola', 'cable_car', 'mixed_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope_tow', 'magic_carpet')
 ROAD_WIDTH = {'motorway': 11, 'trunk': 9, 'primary': 8, 'secondary': 7, 'tertiary': 6.5, 'unclassified': 5,
               'residential': 5, 'service': 3.5, 'living_street': 4.5, 'track': 3, 'footway': 1.8, 'path': 1.4,
               'cycleway': 2.2, 'steps': 1.8, 'pedestrian': 4}
@@ -210,7 +211,7 @@ def features(frame, centre, radius):
              f'way["landuse"~"forest"]{around};way["natural"~"wood|scrub"]{around};relation["landuse"="forest"]{around};relation["natural"="wood"]{around};'
              f'way["highway"]{around};way["waterway"~"river|stream|canal"]{around};way["natural"="water"]{around};'
              f'way["amenity"="parking"]{around};way["landcover"="trees"]{around};'
-             f'way["aerialway"~"chair_lift|gondola|cable_car|mixed_lift|drag_lift|t-bar|j-bar|platter|rope_tow|magic_carpet"]{around};'
+             f'way["aerialway"~"^(chair_lift|gondola|cable_car|mixed_lift|drag_lift|t-bar|j-bar|platter|rope_tow|magic_carpet)$"]{around};'
              f'way["landuse"~"meadow|grass|farmland|farmyard|residential|commercial|recreation_ground|village_green|allotments|orchard|construction"]{around};'
              f'way["natural"~"grassland|heath|bare_rock|scree"]{around};way["leisure"~"pitch|park|sports_centre"]{around};way["landcover"="grass"]{around};'
              f');out geom;')
@@ -227,7 +228,7 @@ def features(frame, centre, radius):
             if len(geometry) < 2:
                 continue
             closed = geometry[0] == geometry[-1] and len(geometry) >= 4
-            if 'aerialway' in tags:
+            if tags.get('aerialway') in LIFTS:
                 lifts.append({'line': [[round(e, 1), round(n, 1)] for e, n in (frame.metres(p['lat'], p['lon']) for p in geometry)],
                               'kind': tags['aerialway']})
             elif 'building' in tags and closed:

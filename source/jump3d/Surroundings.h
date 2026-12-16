@@ -52,6 +52,8 @@ public:
     struct Lamp {QPointF at,arm;}; // foot of the pole, and where its head reaches over the road
     QVector<Lamp> lamps;           // along the streets between the houses
     QVector<QPolygonF> parking;    // car parks, game x and z
+    struct Lift {QPolygonF line;int kind=0;}; // 0 chairs, 1 cabins, 2 dragged on the snow
+    QVector<Lift> lifts;
 
 private:
     Surroundings()=default;
@@ -66,7 +68,7 @@ private:
     float m_lift=0,m_latitude=46,m_peak=5000;
     QPointF m_top,m_bottom,m_origin,m_along{0,1},m_right{1,0};
     struct Shape {QVector<QPointF> points;float width=0;int kind=0;}; // in metres east and north
-    QVector<Shape> m_forests,m_open,m_roads,m_rivers,m_water,m_parking;
+    QVector<Shape> m_forests,m_open,m_roads,m_rivers,m_water,m_parking,m_lifts;
     struct Footprint {QVector<QPointF> ring;float height=0;QString roof;};
     QVector<Footprint> m_footprints;
 };

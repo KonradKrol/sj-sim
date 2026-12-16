@@ -631,6 +631,55 @@ void HillScene::buildHouses()
             }
         }
     }
+    // Lifts of the map: stations at the ends, masts on the way, ropes between them, chairs or cabins on the ropes.
+    {
+        const Surface mast{.52f,.55f,.58f,1,.45f,.7f},rope{.12f,.12f,.13f,1,.4f,.6f},seat{.16f,.20f,.28f,1,.5f,.3f},cabin{.70f,.14f,.10f,1,.3f,.3f};
+        for(const auto &lift:real->lifts) {
+            QVector<QPointF> line;
+            for(int i=0;i<lift.line.size();++i) {
+                if(i>0) { // masts every 110 m at most where the map has none
+                    const QPointF a=lift.line[i-1],b=lift.line[i];const int parts=std::max(1,int(std::hypot(b.x()-a.x(),b.y()-a.y())/110));
+                    for(int k=1;k<parts;++k)line.append(a+(b-a)*(double(k)/parts));
+                }
+                line.append(lift.line[i]);
+            }
+            const float high=lift.kind==1?17.f:lift.kind==0?10.5f:5.5f,half=lift.kind==2?.35f:2.3f;
+            const auto away=[&](const QPointF &p){const float x=float(p.x()),z=float(p.y());return realShare(x,z)>.6f && std::abs(z)<640 && x>-640 && x<float(hill.xEnd())+640;};
+            QVector<V> left,right;QVector<bool> shown;
+            for(int i=0;i<line.size();++i) {
+                const QPointF d=line[std::min(i+1,int(line.size())-1)]-line[std::max(i-1,0)];const double l=std::max(.01,std::hypot(d.x(),d.y()));
+                const V side(float(-d.y()/l),0,float(d.x()/l)),at(float(line[i].x()),0,float(line[i].y()));const float ground=height(at.x(),at.z());
+                const bool end=i==0 || i+1==line.size(),here=away(line[i]);
+                const float top=ground+(end?4.5f:high);
+                left.append(V(at.x(),top,at.z())-side*half);right.append(V(at.x(),top,at.z())+side*half);shown.append(here);
+                if(!here)continue;
+                if(end) {
+                    const V u(float(d.x()/l),0,float(d.y()/l));
+                    structures.box({at.x(),ground+2.f,at.z()},u*4.5f,{0,2.6f,0},side*3.2f,concrete);
+                    structures.box({at.x(),ground+4.8f,at.z()},u*5.2f,{0,.25f,0},side*3.8f,{.90f,.94f,1.f,1,.75f,0,0,.2f});
+                }
+                else {
+                    structures.tube({at.x(),ground-.4f,at.z()},{at.x(),top+.2f,at.z()},lift.kind==2?.16f:.32f,lift.kind==2?.12f:.24f,6,mast);
+                    structures.beam(left.last()+V(0,.25f,0),right.last()+V(0,.25f,0),.18f,.22f,mast);
+                }
+            }
+            for(int i=0;i+1<line.size();++i) {
+                if(!shown[i] || !shown[i+1])continue;
+                for(int s=0;s<(lift.kind==2?1:2);++s) {
+                    const V a=s?right[i]:left[i],b=s?right[i+1]:left[i+1],m=(a+b)*.5f-V(0,(a-b).length()*.012f,0); // the rope sags a little
+                    structures.beam(a,m,.035f,.035f,rope);structures.beam(m,b,.035f,.035f,rope);
+                    if(lift.kind==2)continue;
+                    const float length=(a-b).length();
+                    for(float t=lift.kind==1?40.f:14.f;t<length-6;t+=lift.kind==1?80.f:24.f) {
+                        const float f=t/length,sag=4*f*(1-f)*length*.012f;const V on=a+(b-a)*f-V(0,sag,0);
+                        structures.beam(on,on-V(0,lift.kind==1?2.2f:1.9f,0),.03f,.03f,rope);
+                        if(lift.kind==1)structures.box(on-V(0,3.4f,0),{1.f,0,0},{0,1.2f,0},{0,0,1.f},cabin);
+                        else structures.box(on-V(0,2.1f,0),(b-a).normalized()*.35f,{0,.08f,0},QVector3D::crossProduct(b-a,V(0,1,0)).normalized()*.9f,seat);
+                    }
+                }
+            }
+        }
+    }
     for(const auto &l:real->lamps) {
         const float x=float(l.at.x()),z=float(l.at.y());
         if(realShare(x,z)<.6f)continue;

@@ -68,6 +68,11 @@ bool Surroundings::read(const QString &id)
     };
     shapes("forests","ring",m_forests,0);shapes("open","ring",m_open,0);shapes("roads","line",m_roads,4);
     shapes("rivers","line",m_rivers,4);shapes("water","ring",m_water,0);shapes("parking","ring",m_parking,0);
+    for(const auto &v:json.value("lifts").toArray()) {
+        const auto o=v.toObject();const QString kind=o.value("kind").toString();
+        Shape s{points(o.value("line").toArray()),0,kind=="gondola" || kind=="cable_car" || kind=="mixed_lift"?1:kind=="chair_lift"?0:2};
+        if(s.points.size()>=2)m_lifts.append(s);
+    }
     return true;
 }
 
@@ -156,6 +161,7 @@ void Surroundings::paint(const HillGeometry &hill)
     paint.setBrush(QColor(0,0,0));for(const auto &s:m_water)paint.drawPolygon(toGame(s.points));for(const auto &s:m_parking)paint.drawPolygon(toGame(s.points));
     for(const auto &f:m_footprints){QPainterPath p;p.addPolygon(toGame(f.ring));paint.strokePath(p,QPen(Qt::black,8));paint.drawPath(p);}
     for(const auto &s:m_roads+m_rivers){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,double(s.width)+5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
+    for(const auto &s:m_lifts){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,s.kind==2?9.:15.,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));} // cleared under the lifts
     paint.end();
     QImage paved(w,h,QImage::Format_Grayscale8),water(w,h,QImage::Format_Grayscale8),houses(w,h,QImage::Format_Grayscale8);
     for(auto *image:{&paved,&water,&houses})image->fill(0);
@@ -209,6 +215,7 @@ void Surroundings::paint(const HillGeometry &hill)
         for(int i=0;i<w;++i){out[i*4]=p[i];out[i*4+1]=f[i];out[i*4+2]=wa[i];out[i*4+3]=b[i];}
     }
     for(const auto &s:m_parking)parking.append(toGame(s.points));
+    for(const auto &s:m_lifts)lifts.append({toGame(s.points),s.kind});
     // Houses, garages and halls; none on the hill, its stands or the space around them.
     for(const auto &f:m_footprints) {
         Building b;for(const auto &q:f.ring)b.ring.append(game(q));
