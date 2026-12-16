@@ -373,6 +373,7 @@ void Jump3DView::resetStyleView()
 
 void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast)
 {
+    const auto before=m_jump; // the athlete shown just before, who may wait at the bottom for this one
     m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
     if(!m_playback.hill || m_playback.hill->certificate().id!=hill.id)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);
@@ -384,7 +385,6 @@ void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertifi
         m_timer.stop();publish();emit stateChanged();emit telemetryChanged();return;
     }
     auto prepared=script;prepared.distance=std::clamp(script.distance,8.,double(hill.hs)*1.28);
-    const auto before=m_jump;
     m_playback.animation=std::make_shared<Jump3D::JumpAnimation>(prepared,*m_playback.hill);
     // The first athlete of a knockout pair, shown just before, waits at the bottom for this one.
     std::shared_ptr<const Jump3D::PairMeeting> meeting;

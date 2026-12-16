@@ -622,7 +622,10 @@ QVariantMap latestJumpMark(AbstractCompetitionManager *manager)
 const JumpData *roundJump(AbstractCompetitionManager *manager,Jumper *jumper)
 {
     auto *result=jumper?manager->getResults()->getResultOfIndividualJumper(jumper):nullptr;const int round=manager->getActualRound();
-    return result && round>=1 && result->getJumps().size()>=round?&result->getJumpsReference()[round-1]:nullptr;
+    if(!result || round<1)return nullptr;
+    // Read only: a write access would detach shared jumps and leave the jump on the screen pointing to freed memory.
+    const QVector<JumpData> &jumps=result->getJumpsReference();
+    return jumps.size()>=round?&jumps[round-1]:nullptr;
 }
 }
 
@@ -818,7 +821,7 @@ void QuickBridge::refresh() {
                 summary["weightedTotal"]=result->pointsForJumps(round,round);
                 summary["totalPoints"]=QString::number(result->pointsForJumps(round,round),'f',1)+tr(" pkt");
                 const auto weights=result->getCompetition()->getRulesPointer()->getRoundPointWeights(round);QVariantList terms;bool weighted=false;
-                for(int r=0;r<round && r<result->getJumpsReference().size();++r){const double weight=weights.value(r,1.),points=result->getJumpsReference()[r].getPoints();weighted=weighted || std::abs(weight-1.)>1e-9;terms.append(QVariantMap{{"round",r+1},{"points",points},{"weight",weight},{"contribution",points*weight}});}
+                for(int r=0;r<round && r<result->getJumpsReference().size();++r){const double weight=weights.value(r,1.),points=std::as_const(result->getJumpsReference())[r].getPoints();weighted=weighted || std::abs(weight-1.)>1e-9;terms.append(QVariantMap{{"round",r+1},{"points",points},{"weight",weight},{"contribution",points*weight}});}
                 const auto &rounds=result->getCompetition()->getRulesPointer()->getRoundsReference();
                 const bool reset=round>1 && round<=rounds.size() && rounds[round-1].getResetPoints();
                 summary["resetPoints"]=reset;summary["weighted"]=weighted && !reset;summary["weightTerms"]=terms;
@@ -828,7 +831,7 @@ void QuickBridge::refresh() {
                     summary["position"]=QString::number(position);summary["positionNumber"]=position;
                     const bool teamCompetition=result->getCompetition()->getRules().getCompetitionType()==CompetitionRules::Team;
                     summary["competitionPosition"]=QString::number(teamCompetition?history->snapshot.individualPosition(result->getJumper()):position);
-                    if(history->individualRanking()){double sum=0;for(int i=0;i<round && i<result->getJumpsReference().size();++i)sum+=result->getJumpsReference()[i].getPoints();summary["totalPoints"]=QString::number(sum,'f',1)+tr(" pkt");summary["weighted"]=false;summary["resetPoints"]=false;}
+                    if(history->individualRanking()){double sum=0;for(int i=0;i<round && i<result->getJumpsReference().size();++i)sum+=std::as_const(result->getJumpsReference())[i].getPoints();summary["totalPoints"]=QString::number(sum,'f',1)+tr(" pkt");summary["weighted"]=false;summary["resetPoints"]=false;}
                 }
             }
             const auto rank=selected->property("quickRankSummary").toMap();

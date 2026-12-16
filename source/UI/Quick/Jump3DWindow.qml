@@ -536,7 +536,7 @@ Popup {
             Jump3DPair {
                 id: duel
                 pair: ui.context.koPair || []
-                anchors { left: parent.left; leftMargin: Theme.dp(popup.small ? 4 : 18); bottom: card.shown ? card.top : parent.bottom; bottomMargin: Theme.dp(12)+(card.shown ? 0 : popup.small ? actions.height : 0) }
+                anchors { left: parent.left; leftMargin: Theme.dp(popup.small ? 4 : 18); bottom: card.shown ? plates.top : parent.bottom; bottomMargin: Theme.dp(card.shown ? 4 : 12)+(card.shown ? 0 : popup.small ? actions.height : 0) } // above the news of the result
                 width: Math.min(implicitWidth,parent.width-Theme.dp(popup.small ? 8 : 36))
                 shown: pairReveal.passed && scene.pairMeeting && !scene.playing && !scene.waiting && popup.competition
                 Timer { id: pairReveal; property bool passed: false; interval: 900; running: scene.pairMeeting && !scene.playing && !scene.waiting; onTriggered: passed=true; onRunningChanged: if(running)passed=false }

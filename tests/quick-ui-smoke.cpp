@@ -2655,6 +2655,7 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--race-auto-gate-only")){raceAutoGateRegressions(main);return 0;}
     if(app.arguments().contains("--season-presentation-only")){seasonPresentationRegressions(main);return 0;}
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
+    if(app.arguments().contains("--jump3d-knockout-only")){jump3DKnockoutRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-playback-only")){jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-only")){jump3DRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-contest-weather-only")){simulationV2ContestWeatherRegressions(main);return 0;}

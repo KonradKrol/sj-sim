@@ -26,10 +26,12 @@ PairMeeting::PairMeeting(std::shared_ptr<const JumpAnimation> first,const JumpAn
     const double stop=second.standstill();
     m_firstRest=m_first->at(m_first->duration());m_secondRest=second.at(stop+.05);
     m_secondFeet=m_secondRest.position;m_secondHeading=m_secondRest.pose.heading;
-    // The first athlete comes from the side with more room, towards the middle of the outrun.
-    m_inner=m_secondFeet.z()>0?-1.f:1.f;
-    const float h=m_secondHeading*radian;const QVector3D right(-std::sin(h),0,std::cos(h));
-    m_meet=m_secondFeet+right*(m_inner*(together()?.72f:.74f));m_meet.setY(float(hill.landingY(m_meet.x())));
+    // The first athlete comes from the side with more room, towards the middle of the outrun. Near the middle both
+    // sides have room: then from the side where the snow is level with the second athlete, not up the counter slope.
+    const float h=m_secondHeading*radian;const QVector3D right(-std::sin(h),0,std::cos(h));const float beside=together()?.72f:.74f;
+    const auto rise=[&](float side){const QVector3D at=m_secondFeet+right*(side*beside);return std::abs(hill.landingY(at.x())-hill.landingY(m_secondFeet.x()));};
+    m_inner=std::abs(m_secondFeet.z())>1?(m_secondFeet.z()>0?-1.f:1.f):rise(1)<=rise(-1)+.02?1.f:-1.f;
+    m_meet=m_secondFeet+right*(m_inner*beside);m_meet.setY(float(hill.landingY(m_meet.x())));
     m_meetHeading=together()?m_secondHeading:m_secondHeading+180;
     // Further down the outrun beside the track, looking up at the hill.
     const double end=hill.xEnd();double x=std::min(double(m_secondFeet.x())+5,end-3);if(x<m_secondFeet.x()+2)x=m_secondFeet.x()-5;

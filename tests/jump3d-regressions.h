@@ -1018,6 +1018,49 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     qInfo()<<"PASS: real competition jumps in the 3D preview";
 }
 
+// A knockout round of pairs whose athletes wait for each other at the bottom of the hill.
+static void jump3DKnockoutRegressions(MainWindow &main) {
+    QVector<Jumper> athletes;athletes.reserve(4);QVector<Jumper *> pointers;QString error;
+    for(int i=0;i<4;++i) {
+        auto profile=AthleteProfile::create();profile.name="Duel";profile.surname=QString::number(i);profile.country=i%2?"NOR":"POL";profile.personalBest=500;
+        Jumper jumper;check(jumper.setSimulationProfile(profile,error),"KO athlete fixture");athletes.append(jumper);pointers.append(&athletes.last());
+    }
+    auto profile=HillProfile::create();profile.name="Engelberg";profile.k=125;profile.hs=140;profile.record=500;profile.pointsAtK=HillProfile::automaticPointsAtK(125);profile.pointsPerMetre=HillProfile::automaticPointsPerMetre(125);
+    Hill hill;check(hill.setSimulationProfile(profile,error),"KO hill fixture");
+    CompetitionInfo info(&hill);CompetitionRules rules;rules.setCompetitionType(CompetitionRules::Individual);
+    rules.setHasDsq(false);rules.setHasJudgesPoints(true);rules.setHasWindCompensations(true);rules.setHasGateCompensations(true);rules.setWindAverageCalculatingType(WindsCalculator::Original);
+    RoundInfo duels(4,true);duels.setKO(true);duels.setCountInKOGroup(2);duels.setAdvancingFromKOGroup(1);duels.setKoGroupsSelectionType(KOGroup::Classic);duels.setKoWaitTogether(true);
+    rules.setRounds({duels,RoundInfo(2,true)});info.setRules(rules);
+    IndividualCompetitionManager manager;manager.setCompetitionInfo(&info);manager.setCompetitionRules(info.getRulesPointer());manager.setResults(&info.getResultsReference());
+    manager.setActualRound(1);manager.setActualGate(12);manager.getRoundsStartingGatesReference().append(12);
+    info.getRoundsKOGroupsReference().append(KOGroup::constructKOGroups(&info.getRulesPointer()->getRoundsReference()[0],&pointers,KOGroup::Classic,nullptr));
+    manager.getRoundsKOGroupsReference().append(&info.getRoundsKOGroupsReference().first());
+    manager.setFirstRoundJumpers(KOGroup::getJumpersFromGroups(&info.getRoundsKOGroupsReference().first()));
+    manager.setupStartListStatusesForActualRound();manager.setActualStartListIndex(0);manager.setActualJumperToNextUnfinished();
+    SimulationWeatherSetup setup;setup.setHill(profile);setup.applyPreset(2);
+    GlobalAppSettings::get()->setLiveCompetition(false);
+    CompetitionManagerWindow window(&manager,&main,true);window.bindWeatherSetup(&setup,4321);window.show();main.resize(1240,790);main.show();QTest::qWait(400);
+    auto *bridge=window.findChild<QuickBridge *>();auto *quick=scene(&window);auto *content=quick->quickWindow()->contentItem();
+    check(manager.getKOManager(),"the knockout round has its manager");
+    const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
+    const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
+    const auto jumps=[&]{int count=0;for(const auto &result:info.getResultsReference().getResultsReference())count+=result.getJumps().size();return count;};
+    int started=0;QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&window,[&](const JumpData &,double,double,int){++started;});
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");
+    check(waitFor([&]{return view() && view()->waiting();},8000),"the first athlete of a pair sits on the beam");
+    QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
+    check(waitFor([&]{return started==1;},8000),"the first jump of a knockout pair starts");
+    check(waitFor([&]{return jumps()==1 && view()->waiting();},40000),"the second athlete of the pair sits on the beam");
+    QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
+    check(waitFor([&]{return started==2;},8000) && view()->pairMeeting(),"the second jump ends with the meeting of the pair");
+    bool card=false;
+    check(waitFor([&]{bridge->refresh();card=card || bridge->context().value("koPair").toList().size()==2;return jumps()==2 && view()->waiting();},60000),"after the meeting the next pair begins");
+    check(card,"the duel of the pair is shown");
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the view closes in a knockout round");
+    window.hide();
+    qInfo()<<"PASS: knockout pairs in the 3D preview";
+}
+
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);jump3DKnockoutRegressions(main);
 }
