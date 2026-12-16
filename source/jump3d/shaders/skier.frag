@@ -205,7 +205,8 @@ void main() {
     float nv=max(dot(normal,view),0.);
     vec3 fill=ambient(vPosition,normal)*open;
     // A television camera is exposed for the athlete: far shots at night lift the jumper from the dark forest.
-    float exposed=1.+.85*smoothstep(14.,50.,distance(camera.xyz,vPosition))*(1.-sunColour.w);
+    // Not through fog or thick snow: what the weather hides is not picked out of it.
+    float exposed=1.+.85*smoothstep(14.,50.,distance(camera.xyz,vPosition))*(1.-sunColour.w)*pow(1.-fogTo(vPosition),2.);
     light.diffuse*=exposed;fill*=exposed;
     vec3 colour=base*(light.diffuse+fill);
     colour+=light.specular*(part==4?2.2:1.);
