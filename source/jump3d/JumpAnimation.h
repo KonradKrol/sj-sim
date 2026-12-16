@@ -16,7 +16,7 @@ using WindFunction=std::function<WindSample(double distance,double seconds)>;
 
 // Flight character of an athlete. Neutral positions correspond to slider level zero.
 struct FlightStyle {
-    double skiSpread=47./72.; // slightly negative at the narrowest setting
+    double skiSpread=47./72.; // binding spacing from narrow (0) to wide (1)
     double parallelSkis=.50;// negative: overlapping tails in a deep V, 0: V, 1: H
     double wobble=.5;       // unsteadiness in the air
     double forwardLean=.62;  // 0 upright, 1 flat

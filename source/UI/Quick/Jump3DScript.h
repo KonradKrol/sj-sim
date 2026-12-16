@@ -16,11 +16,11 @@ namespace Jump3DScript {
 inline Jump3D::FlightStyle flightStyle(const AthleteAppearance &appearance)
 {
     Jump3D::FlightStyle style;
-    style.parallelSkis=.5+appearance.skis*((appearance.skis<0?.55:.5)/6.);
     const auto atLevel=[](int level,double low,double neutral,double high) {
         return neutral+(level<0 ? neutral-low : high-neutral)*level/6.;
     };
-    style.skiSpread=atLevel(appearance.spread,-7./72.,style.skiSpread,1.);
+    style.parallelSkis=atLevel(appearance.skis,.5-7.*.55/6.,style.parallelSkis,1.);
+    style.skiSpread=atLevel(appearance.spread,0.,style.skiSpread,1.);
     style.forwardLean=atLevel(appearance.lean,.025,style.forwardLean,.8125);
     style.flightHeight=.5+appearance.flightHeight/12.;
     style.wobble=.5-appearance.stability*((appearance.stability<0?.65:.5)/6.);

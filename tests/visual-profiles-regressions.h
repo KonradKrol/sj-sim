@@ -41,8 +41,9 @@ static void visualProfileRegressions()
     AthleteAppearance limits;
     limits.spread=-6;limits.lean=6;
     const auto extreme=Jump3DScript::flightStyle(limits);
-    check(std::abs(extreme.skiSpread+7./72.)<1e-8 && std::abs(extreme.forwardLean-.8125)<1e-8,
-          "narrowest stance and flattest position extend to former levels -7 and +7.5");
+    check(extreme.skiSpread==0 && std::abs(extreme.parallelSkis-(.5-7.*.55/6.))<1e-8 &&
+          std::abs(extreme.forwardLean-.8125)<1e-8,
+          "deep V and flattest position extend to former levels -7 and +7.5");
     const auto tucked=Jump3D::flightPose(style);
     const auto shortSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},150.f/177));
     const auto tallSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},205.f/177));
