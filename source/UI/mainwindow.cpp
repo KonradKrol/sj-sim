@@ -54,7 +54,7 @@
 #include <random>
 
 extern Uuid globalIDGenerator;
-const QString appVersion = "2.4.0";
+const QString appVersion = "2.5.0";
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
