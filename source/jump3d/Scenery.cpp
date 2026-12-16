@@ -65,17 +65,17 @@ const Environment::Air &Environment::air(int weather)
 {
     static const std::array<Air,WeatherCount> all=[] {
         std::array<Air,WeatherCount> a;const auto set=[&](int kind,float veil,float gloom,float mist,float valley,float fall,float size){a[std::size_t(kind)]={veil,gloom,mist,valley,fall,size};return &a[std::size_t(kind)];};
-        set(Dry,0,0,0,.0016f,0,1);set(LightSnow,0,0,0,.0022f,1,1);set(HeavySnow,.86f,0,.0036f,.0036f,2.5f,1.9f);
+        set(Dry,0,0,0,.0016f,0,1)->clear=1;set(LightSnow,0,0,0,.0022f,1,1);set(HeavySnow,.86f,0,.0036f,.0036f,2.5f,1.9f);
         set(Rain,.80f,0,.0015f,.0034f,1.5f,1)->wet=true;set(Fog,.90f,0,.0080f,.0022f,.25f,1);
-        Air *x=set(Clouds,0,0,0,.0012f,0,1);x->blow=3;x->broken=1;
+        Air *x=set(Clouds,0,0,0,.0012f,0,1);x->blow=3;x->broken=1;x->clear=.7f;
         x=set(Overcast,.92f,.46f,.0002f,.0014f,0,1);x->blow=2;
         x=set(Thunder,.95f,.74f,.0011f,.0026f,2.2f,1.1f);x->wet=true;x->blow=7;x->pour=.40f;x->thunder=1;
-        x=set(Drifting,0,0,.0014f,.0018f,.8f,.85f);x->blow=10;x->drift=1;x->broken=.45f;
-        x=set(Frost,0,0,.0003f,.0030f,1.5f,.42f);x->frost=1;
-        x=set(SeaOfFog,0,0,0,0,0,1);x->sea=1;
+        x=set(Drifting,0,0,.0014f,.0018f,.8f,.85f);x->blow=10;x->drift=1;x->broken=.45f;x->clear=.5f;
+        x=set(Frost,0,0,.0003f,.0030f,1.5f,.42f);x->frost=1;x->clear=.3f;
+        x=set(SeaOfFog,0,0,0,0,0,1);x->sea=1;x->clear=1;
         x=set(Blizzard,.97f,.06f,.0125f,.0040f,6,2.3f);x->blow=14;x->drift=1;x->pour=.12f;
         x=set(Downpour,.96f,.52f,.0050f,.0050f,4.8f,1.35f);x->wet=true;x->blow=5;x->pour=1;
-        x=set(Heat,0,0,.0007f,.0004f,.045f,.6f);x->heat=1;
+        x=set(Heat,0,0,.0007f,.0004f,.045f,.6f);x->heat=1;x->clear=.8f;
         return a;
     }();
     return all[std::size_t(std::clamp(weather,0,WeatherCount-1))];

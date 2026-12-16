@@ -18,6 +18,7 @@ struct Environment {
         float blow=0;                 // m/s of wind added to the one of the competition, along its direction
         float drift=0,broken=0;       // snow that runs over the ground; single clouds whose shadows cross the hill
         float frost=0,heat=0,pour=0,thunder=0,sea=0; // crystals in the air, trembling air, rain on the lens, lightning, fog below the table
+        float clear=0;                // how clear the air far away is: the mountains around stand out on a fine day
     };
     static const Air &air(int weather);
     Air felt() const; // the air of the weather with the wind and the fog of the viewer over it

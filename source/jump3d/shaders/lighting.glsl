@@ -31,7 +31,7 @@ vec3 seaColour(vec3 ray) {
 float fogTo(vec3 position) {
     float far=distance(camera.xyz,position),a=max(camera.y-air.w,0.),b=max(position.y-air.w,0.),m=(a+b)*.5;
     vec3 thin=1./(1.+vec3(a,m,b)*vec3(a,m,b)*.0075); // at both ends and in the middle of the way
-    return 1.-exp(-far*(air.x+air.z*dot(thin,vec3(.17,.66,.17)))-max(0.,far-170.)*air.y-(sea.z>0.?seaBetween(position,far):0.));
+    return 1.-exp(-(far*air.x+max(0.,far-170.)*air.y)*aloft(camera.y,position.y)-far*air.z*dot(thin,vec3(.17,.66,.17))-(sea.z>0.?seaBetween(position,far):0.));
 }
 vec3 fogged(vec3 colour,vec3 position) {
     vec3 ray=position-camera.xyz;float distance=length(ray);

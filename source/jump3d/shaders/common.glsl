@@ -77,6 +77,8 @@ vec3 cameFrom(vec2 uv,float metres) {
     vec3 v=vec3((uv*2.-1.)*frustum.xy,1.);v*=metres/length(v);vec4 b=backwards*vec4(v.xy,-v.z,1.);b.w=max(b.w,1e-3);b.xy/=b.w;
     return vec3(b.xy*.5+.5,b.w*length(vec3(b.xy*frustum.xy,1.)));
 }
+// Most of the haze lies low in the valley: a way that climbs above the outrun passes through less of it.
+float aloft(float a,float b) {a=max(a-air.w,0.)/350.;b=max(b-air.w,0.)/350.;float d=b-a;return abs(d)<.01?exp(-a):(exp(-a)-exp(-b))/d;}
 vec3 skyColour(vec3 d) {
     float up=clamp(d.y,0.,1.);
     vec3 sky=mix(skyHorizon.rgb,skyZenith.rgb,pow(up,skyGlow.w));

@@ -30,9 +30,11 @@ vec4 mountains(vec3 d) {
     vec3 light=ambientAbove.rgb*(.75+.35*n.y)+sunColour.rgb*sunDirection.w*lit*max(0.,dot(n,sunDirection.xyz))*.80;
     // After sunset: a trace of moonlight keeps the crests readable.
     light+=(1.-sunDirection.w)*(vec3(.030,.046,.085)*max(0.,dot(n,normalize(vec3(-.35,.55,.75))))*1.6+skyGlow.rgb*.16*max(0.,dot(n,normalize(vec3(sunDirection.x,.25,sunDirection.z)))));
-    vec3 air=skyColour(normalize(vec3(d.x,.03,d.z)));
+    // The same haze as over the hill: the further and the lower, the more of it; the summits stand above most.
+    float reach=far*9500.,through=(reach*air.x+max(0.,reach-170.)*air.y)*aloft(camera.y,camera.y+rise*reach);
+    vec3 airColour=skyColour(normalize(vec3(d.x,abs(rise)*.35+.02,d.z)))*mix(.92,1.15,sunColour.w);
     shown*=1.-panoramaRange.z*smoothstep(.20,.62,v+(textureLod(noiseMap,vec2(at.x*9.+time*.0009,v*1.6-time*.0006),0.).r-.5)*.55); // the summits stand in the clouds
-    return vec4(mix(base*light,air,clamp(.06+far*.50+(1.-v)*.14+air.x*55.-.044-.044*skyZenith.w,0.,1.)),shown);
+    return vec4(mix(base*light,airColour,1.-exp(-through)),shown);
 }
 void main() {
     way=vec2(0.);
