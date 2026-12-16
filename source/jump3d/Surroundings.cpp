@@ -160,24 +160,34 @@ bool Surroundings::covers(float x,float z) const
 }
 
 // Where the hill lies: the line of the hill on the map is moved along and across and turned a little,
-// until the real ground under it has the shape of the landing hill and the outrun of the certificate.
+// until the real ground under it has the shape of the landing hill and the outrun of the certificate and
+// lies level across them, as they were built. A line on the slope beside them can fall just as they do,
+// but it leans across; and of two places that fit about as well, the one drawn on the map wins, with
+// the edge of the table somewhere on the line drawn there.
 void Surroundings::place(const HillGeometry &hill)
 {
-    QVector<float> xs,targets;
+    QVector<float> xs,targets,widths;
     const float k=float(hill.certificate().k),end=float(hill.xEnd());
-    for(float x=std::max(5.f,float(hill.xP())*.3f);x<=end+40;x+=4){xs.append(x);targets.append(float(hill.landingY(std::min(x,end))));}
+    // Where a laser scan shows the ground as it is, the landing hill down to the end of the transition curve:
+    // it is built as the certificate says, while the outrun is often shaped anew around a stadium. The
+    // coarser heights elsewhere smooth the landing hill away, and need the outrun too.
+    const float last=m_fineSize>0?std::min(end,float(hill.xU())+25):end+40;
+    for(float x=std::max(5.f,float(hill.xP())*.3f);x<=last;x+=3){xs.append(x);targets.append(float(hill.landingY(std::min(x,end))));widths.append(float(hill.widthAt(std::min(x,end)))*.30f);}
     const QPointF line=unit(m_bottom-m_top);const double length=std::hypot(m_bottom.x()-m_top.x(),m_bottom.y()-m_top.y());
     struct Fit {double cost=1e30,turn=0,across=0,along=0,lift=0;} best;
     const auto score=[&](double turn,double across,double along) {
         const QPointF a=turned(line,turn),r(a.y(),-a.x()),origin=m_top+line*along+r*across;
-        double sum=0,squares=0;
-        for(int i=0;i<xs.size();++i){const double d=local(origin+a*double(xs[i]))-targets[i];sum+=d;squares+=d*d;}
+        double sum=0,squares=0,leaning=0;
+        for(int i=0;i<xs.size();++i) {
+            const QPointF p=origin+a*double(xs[i]),aside=r*double(widths[i]);
+            const double d=local(p)-targets[i],lean=local(p+aside)-local(p-aside);sum+=d;squares+=d*d;leaning+=lean*lean;
+        }
         const double mean=sum/xs.size();
-        Fit f;f.cost=squares/xs.size()-mean*mean;f.turn=turn;f.across=across;f.along=along;f.lift=mean;
+        Fit f;f.cost=squares/xs.size()-mean*mean+.25*leaning/xs.size()+.003*across*across+40*turn*turn+.02*std::pow(std::max({0.,-along,along-length}),2);f.turn=turn;f.across=across;f.along=along;f.lift=mean;
         if(f.cost<best.cost)best=f;
     };
     const double reach=std::max(260.,double(k)*1.6);
-    for(double turn=-.105;turn<=.106;turn+=.026)for(double across=-24;across<=24;across+=4)for(double along=-reach;along<=length+120;along+=3)score(turn,across,along);
+    for(double turn=-.105;turn<=.106;turn+=.026)for(double across=-40;across<=40;across+=4)for(double along=-reach;along<=length+120;along+=3)score(turn,across,along);
     const Fit coarse=best;
     for(double turn=coarse.turn-.026;turn<=coarse.turn+.027;turn+=.0065)for(double across=coarse.across-4;across<=coarse.across+4;across+=1)for(double along=coarse.along-3;along<=coarse.along+3;along+=.5)score(turn,across,along);
     m_along=turned(line,best.turn);m_right={m_along.y(),-m_along.x()};
