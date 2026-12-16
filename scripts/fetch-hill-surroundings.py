@@ -4,14 +4,18 @@
 For every hill listed below it writes, into source/jump3d/surroundings:
   <id>.json      where the hill lies, its axis, buildings, forests, roads and water, in metres east and north
   <id>-near.png  heights around the hill, 16-bit, about 6 m apart
+  <id>-fine.png  heights close to the hill, 16-bit, 2 m apart, from the national laser scans (where they are open)
   <id>-far.png   heights of the mountains around, 16-bit, about 100 m apart
 
 The game reads these files only; it never goes to the network. Run this script again to refresh them.
 
-Sources: Terrain Tiles on AWS Open Data (Terrarium format, made by Mapzen from SRTM, EU-DEM and national
-models) and OpenStreetMap through the Overpass API. Map data (c) OpenStreetMap contributors, ODbL.
+Sources: the national laser scans of the ground (Poland: GUGiK NMT; Switzerland: swisstopo swissALTI3D;
+Norway: Kartverket hoydedata), Terrain Tiles on AWS Open Data (Terrarium format, made by Mapzen from SRTM,
+EU-DEM and national models) where there is no scan, and OpenStreetMap through the Overpass API.
+Map data (c) OpenStreetMap contributors, ODbL.
 
-Usage: scripts/fetch-hill-surroundings.py [hill-id ...]
+Usage: scripts/fetch-hill-surroundings.py [--heights-only] [hill-id ...]
+  --heights-only  fetch the heights again and keep the map of the files already made
 """
 import io, json, math, os, sys, time, urllib.parse, urllib.request
 import numpy as np
@@ -27,15 +31,17 @@ OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm
 # Roughly where each hill is; the script finds the hill itself on the map. "judges": the side of the
 # judges' tower seen from the top of the inrun, as in reality.
 HILLS = {
-    'zakopane-hs140':    {'near': (49.2795, 19.9640), 'judges': 'right'},
-    'wisla-hs134':       {'near': (49.6291, 18.9153), 'judges': 'left'},
-    'planica-hs240':     {'near': (46.4775, 13.7215), 'judges': 'left'},
-    'engelberg-hs140':   {'near': (46.8110, 8.4075), 'judges': 'right'},
-    'lillehammer-hs140': {'near': (61.1235, 10.4925), 'judges': 'left'},
+    'zakopane-hs140':    {'near': (49.2795, 19.9640), 'judges': 'right', 'scan': 'pl'},
+    'wisla-hs134':       {'near': (49.6291, 18.9153), 'judges': 'left', 'scan': 'pl'},
+    'planica-hs240':     {'near': (46.4775, 13.7215), 'judges': 'left'},  # the Slovenian scans could not be reached
+    'engelberg-hs140':   {'near': (46.8110, 8.4075), 'judges': 'right', 'scan': 'ch'},
+    'lillehammer-hs140': {'near': (61.1235, 10.4925), 'judges': 'left', 'scan': 'no'},
 }
 NEAR_SIZE, NEAR_STEP = 2400.0, 6.0      # metres
+FINE_SIZE, FINE_STEP = 1200.0, 2.0
 FAR_SIZE, FAR_STEP = 40000.0, 100.0
 MAP_RADIUS = 1100.0                     # buildings, forests, roads and water this far from the hill
+HEIGHTS_ONLY = False
 
 
 def fetch(url, data=None, tries=7):
@@ -140,11 +146,143 @@ def heights(frame, size, step, zoom):
     return h.reshape(count, count)  # rows from south to north, columns from west to east
 
 
-def store(grid, path):
+def store(grid, path, scale=.1):
     low = float(np.floor(grid.min()))
-    values = np.clip(np.round((grid - low) * 10), 0, 65535).astype(np.uint16)
+    values = np.clip(np.round((grid - low) / scale), 0, 65535).astype(np.uint16)
     Image.fromarray(values[::-1].copy(), mode='I;16').save(path, optimize=True)  # north at the top
     return low
+
+
+# Map projections of the national grids. Transverse Mercator after Snyder, on GRS 80.
+def transverse_mercator(lat, lon, lon0, k0, east, north):
+    a, f = 6378137.0, 1 / 298.257222101
+    e2 = f * (2 - f)
+    ep2 = e2 / (1 - e2)
+    phi, lam = np.radians(lat), np.radians(lon - lon0)
+    n = a / np.sqrt(1 - e2 * np.sin(phi) ** 2)
+    t, c, x = np.tan(phi) ** 2, ep2 * np.cos(phi) ** 2, lam * np.cos(phi)
+    m = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * phi
+             - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * np.sin(2 * phi)
+             + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * np.sin(4 * phi) - (35 * e2 ** 3 / 3072) * np.sin(6 * phi))
+    e = k0 * n * (x + (1 - t + c) * x ** 3 / 6 + (5 - 18 * t + t * t + 72 * c - 58 * ep2) * x ** 5 / 120)
+    y = k0 * (m + n * np.tan(phi) * (x * x / 2 + (5 - t + 9 * c + 4 * c * c) * x ** 4 / 24
+                                     + (61 - 58 * t + t * t + 600 * c - 330 * ep2) * x ** 6 / 720))
+    return east + e, north + y
+
+
+def swiss(lat, lon):
+    """LV95 after the approximate formulas of swisstopo, about 1 m."""
+    p, l = (lat * 3600 - 169028.66) / 10000, (lon * 3600 - 26782.5) / 10000
+    e = 2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l ** 3
+    n = 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3
+    return e, n
+
+
+SCANS = {
+    'pl': lambda lat, lon: transverse_mercator(lat, lon, 19, .9993, 500000, -5300000),  # EPSG:2180
+    'no': lambda lat, lon: transverse_mercator(lat, lon, 15, .9996, 500000, 0),         # EPSG:25833
+    'ch': swiss,                                                                         # EPSG:2056
+}
+SCAN_STEP = 2.0
+SCAN_CREDITS = {'pl': 'GUGiK', 'no': '© Kartverket', 'ch': 'swisstopo'}  # named in the game
+SCAN_SOURCES = {
+    'pl': 'GUGiK, Numeryczny Model Terenu (laser scan, 1 m)',
+    'no': 'Kartverket, hoydedata.no (laser scan), CC BY 4.0',
+    'ch': 'swisstopo, swissALTI3D',
+}
+
+
+def cached(name, url):
+    path = os.path.join(CACHE, 'scans', name)
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        raw = fetch(url)
+        with open(path, 'wb') as f:
+            f.write(raw)
+    return path
+
+
+def tiff(path):
+    image = Image.open(path)
+    if image.mode != 'F':
+        raise RuntimeError(f'{path}: not a grid of heights')
+    return np.asarray(image, dtype=np.float64)
+
+
+def scan(kind, west, south, east, north, degrees):
+    """Heights of a national laser scan: a grid with north at the top, its north-west corner and its step."""
+    west, south = math.floor(west / 100) * 100, math.floor(south / 100) * 100
+    east, north = math.ceil(east / 100) * 100, math.ceil(north / 100) * 100
+    w, h = int((east - west) / SCAN_STEP), int((north - south) / SCAN_STEP)
+    box = f'{west:.0f},{south:.0f},{east:.0f},{north:.0f}'
+    if kind == 'pl':
+        url = ('https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF?SERVICE=WCS'
+               f'&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DTM_PL-KRON86-NH_TIFF&CRS=EPSG:2180&BBOX={box}&WIDTH={w}&HEIGHT={h}&FORMAT=image/tiff')
+        return tiff(cached(f'pl-{box}.tif', url)), west, north
+    if kind == 'no':
+        url = ('https://hoydedata.no/arcgis/services/NHM_DTM_25833/ImageServer/WCSServer?SERVICE=WCS&VERSION=1.0.0'
+               f'&REQUEST=GetCoverage&COVERAGE=nhm_dtm_topo_25833&CRS=EPSG:25833&BBOX={box}&WIDTH={w}&HEIGHT={h}&FORMAT=GeoTIFF')
+        return tiff(cached(f'no-{box}.tif', url)), west, north
+    if kind == 'ch':
+        # Tiles of one square kilometre, named after their south-west corner in kilometres; the newest of each.
+        grid = np.full((h, w), np.nan)
+        tiles = {}
+        url = ('https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissalti3d/items?limit=100&bbox='
+               + ','.join(f'{v:.5f}' for v in degrees))
+        while url:
+            page = json.loads(fetch(url))
+            for item in page.get('features', []):
+                for key, asset in item.get('assets', {}).items():
+                    parts = key.split('_')
+                    if len(parts) == 6 and parts[3] == '2' and key.endswith('.tif'):
+                        e, n = (int(v) for v in parts[2].split('-'))
+                        if (e, n) not in tiles or tiles[(e, n)][0] < parts[1]:
+                            tiles[(e, n)] = (parts[1], asset['href'])
+            url = next((link['href'] for link in page.get('links', []) if link.get('rel') == 'next'), None)
+        for e in range(int(west // 1000), int(math.ceil(east / 1000))):
+            for n in range(int(south // 1000), int(math.ceil(north / 1000))):
+                if (e, n) not in tiles:
+                    continue
+                href = tiles[(e, n)][1]
+                tile = tiff(cached(os.path.basename(href), href))
+                size = int(1000 / SCAN_STEP)
+                if tile.shape != (size, size):
+                    raise RuntimeError(f'swissALTI3D tile {e}-{n}: unexpected size {tile.shape}')
+                col, row = int((e * 1000 - west) / SCAN_STEP), int((north - (n + 1) * 1000) / SCAN_STEP)
+                c0, r0 = max(col, 0), max(row, 0)
+                c1, r1 = min(col + size, w), min(row + size, h)
+                if c1 > c0 and r1 > r0:
+                    grid[r0:r1, c0:c1] = tile[r0 - row:r1 - row, c0 - col:c1 - col]
+        return grid, west, north
+    raise ValueError(kind)
+
+
+def scanned(frame, size, step, kind, blur):
+    """Heights of the laser scan at the points of a grid like the one of heights(); None where it has none."""
+    count = int(round(size / step)) + 1
+    half = size / 2
+    i, j = np.meshgrid(np.arange(count), np.arange(count))
+    lat = frame.lat + (-half + j * step) / frame.ky
+    lon = frame.lon + (-half + i * step) / frame.kx
+    e, n = SCANS[kind](lat, lon)
+    grid, west, north = scan(kind, e.min() - 20, n.min() - 20, e.max() + 20, n.max() + 20,
+                             (lon.min() - .001, lat.min() - .001, lon.max() + .001, lat.max() + .001))
+    grid = np.where((grid < -500) | (grid > 9000), np.nan, grid)  # empty cells of the scan
+    if blur > 1:
+        # As many cells of the scan as fall into one cell of the grid, so that nothing flickers between them.
+        r = blur // 2
+        padded = np.pad(grid, r, mode='edge')
+        total = np.zeros_like(grid)
+        for dy in range(blur):
+            for dx in range(blur):
+                total += padded[dy:dy + grid.shape[0], dx:dx + grid.shape[1]]
+        grid = total / blur ** 2
+    fx, fy = (e - west) / SCAN_STEP - .5, (north - n) / SCAN_STEP - .5
+    ix = np.clip(np.floor(fx).astype(int), 0, grid.shape[1] - 2)
+    iy = np.clip(np.floor(fy).astype(int), 0, grid.shape[0] - 2)
+    ax, ay = np.clip(fx - ix, 0, 1), np.clip(fy - iy, 0, 1)
+    return (grid[iy, ix] * (1 - ax) * (1 - ay) + grid[iy, ix + 1] * ax * (1 - ay)
+            + grid[iy + 1, ix] * (1 - ax) * ay + grid[iy + 1, ix + 1] * ax * ay)
 
 
 def simplify(points, tolerance):
@@ -264,31 +402,67 @@ def main(wanted):
         if wanted and hill not in wanted:
             continue
         print(hill)
-        first = Frame(*info['near'])
-        length, a, b, way = hill_axis(first, info['near'])
-        middle = (a + b) / 2
-        centre = first.degrees(*middle)
-        frame = Frame(*centre)
-        a, b = np.array(frame.metres(*first.degrees(*a))), np.array(frame.metres(*first.degrees(*b)))
+        old = None
+        if HEIGHTS_ONLY:
+            with open(os.path.join(OUT, f'{hill}.json')) as f:
+                old = json.load(f)
+            centre = (old['centre']['lat'], old['centre']['lon'])
+            frame = Frame(*centre)
+            a, b, way = np.array(old['hill']['top']), np.array(old['hill']['bottom']), old['hill']['way']
+            length = float(np.hypot(*(a - b)))
+        else:
+            first = Frame(*info['near'])
+            length, a, b, way = hill_axis(first, info['near'])
+            middle = (a + b) / 2
+            centre = first.degrees(*middle)
+            frame = Frame(*centre)
+            a, b = np.array(frame.metres(*first.degrees(*a))), np.array(frame.metres(*first.degrees(*b)))
         near = heights(frame, NEAR_SIZE, NEAR_STEP, 14)
         far = heights(frame, FAR_SIZE, FAR_STEP, 10)
+        fine = None
+        if 'scan' in info:
+            # The laser scan shows the real flat outrun, the river bed and the banks that the coarse models
+            # smooth into slopes. It stands on another height datum: the coarse heights are moved to it.
+            exact = scanned(frame, NEAR_SIZE, NEAR_STEP, info['scan'], int(NEAR_STEP / SCAN_STEP))
+            known = ~np.isnan(exact)
+            if known.mean() > .5:
+                shift = float(np.median(exact[known] - near[known]))
+                far += shift
+                near = np.where(known, exact, near + shift)
+                fine = scanned(frame, FINE_SIZE, FINE_STEP, info['scan'], 1)
+                gaps = np.isnan(fine)
+                if gaps.any():
+                    coarse = heights(frame, FINE_SIZE, FINE_STEP, 14) + shift
+                    fine = np.where(gaps, coarse, fine)
+                print(f'  laser scan: {known.mean() * 100:.0f}% of the area, moved by {shift:+.1f} m')
+            else:
+                print('  laser scan: too little of the area, coarse heights kept')
         # The top of the inrun is the higher end of the hill.
         def at(p):
             i = int(round((p[0] + NEAR_SIZE / 2) / NEAR_STEP))
             j = int(round((p[1] + NEAR_SIZE / 2) / NEAR_STEP))
             return near[min(max(j, 0), near.shape[0] - 1), min(max(i, 0), near.shape[1] - 1)]
-        if at(a) < at(b):
+        if at(a) < at(b) and old is None:
             a, b = b, a
         nearLow = store(near, os.path.join(OUT, f'{hill}-near.png'))
         farLow = store(far, os.path.join(OUT, f'{hill}-far.png'))
-        buildings, forests, roads, rivers, water, parking, open_, lifts = features(frame, centre, MAP_RADIUS)
+        fineLow = store(fine, os.path.join(OUT, f'{hill}-fine.png'), .02) if fine is not None else None
+        if fine is None and os.path.exists(os.path.join(OUT, f'{hill}-fine.png')):
+            os.remove(os.path.join(OUT, f'{hill}-fine.png'))
+        if old is not None:
+            buildings, forests, roads, rivers, water, parking, open_, lifts = (old[k] for k in ('buildings', 'forests', 'roads', 'rivers', 'water', 'parking', 'open', 'lifts'))
+        else:
+            buildings, forests, roads, rivers, water, parking, open_, lifts = features(frame, centre, MAP_RADIUS)
         result = {
             'format': 'sjsim-surroundings', 'version': 1, 'id': hill,
-            'source': 'Heights: Terrain Tiles on AWS Open Data (Mapzen Terrarium). Map: (c) OpenStreetMap contributors, ODbL.',
+            'source': ('Heights: ' + (SCAN_SOURCES[info['scan']] + ' near the hill; ' if fine is not None else '')
+                       + 'Terrain Tiles on AWS Open Data (Mapzen Terrarium). Map: (c) OpenStreetMap contributors, ODbL.'),
             'centre': {'lat': round(centre[0], 7), 'lon': round(centre[1], 7)},
             'hill': {'top': [round(a[0], 1), round(a[1], 1)], 'bottom': [round(b[0], 1), round(b[1], 1)], 'way': way, 'judges': info['judges']},
             'near': {'size': NEAR_SIZE, 'step': NEAR_STEP, 'low': nearLow, 'scale': .1},
             'far': {'size': FAR_SIZE, 'step': FAR_STEP, 'low': farLow, 'scale': .1},
+            **({'fine': {'size': FINE_SIZE, 'step': FINE_STEP, 'low': fineLow, 'scale': .02}, 'scan': SCAN_CREDITS[info['scan']]}
+               if fine is not None else {}),
             'buildings': buildings, 'forests': forests, 'roads': roads, 'rivers': rivers, 'water': water, 'parking': parking, 'open': open_, 'lifts': lifts,
         }
         with open(os.path.join(OUT, f'{hill}.json'), 'w') as f:
@@ -298,4 +472,5 @@ def main(wanted):
 
 
 if __name__ == '__main__':
-    main(set(sys.argv[1:]))
+    HEIGHTS_ONLY = '--heights-only' in sys.argv
+    main(set(a for a in sys.argv[1:] if not a.startswith('--')))

@@ -1,6 +1,7 @@
 #include "Surroundings.h"
 #include "HillGeometry.h"
 #include <QFile>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -40,6 +41,15 @@ bool Surroundings::available(const QString &id)
     return QFile::exists(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
 }
 
+QString Surroundings::scanCredit(const QString &id)
+{
+    static QHash<QString,QString> known;
+    const auto found=known.constFind(id);if(found!=known.constEnd())return *found;
+    QFile file(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
+    const QString credit=file.open(QIODevice::ReadOnly)?QJsonDocument::fromJson(file.readAll()).object().value("scan").toString():QString();
+    known.insert(id,credit);return credit;
+}
+
 bool Surroundings::read(const QString &id)
 {
     const QString base=QStringLiteral(":/jump3d/surroundings/")+id;
@@ -50,6 +60,13 @@ bool Surroundings::read(const QString &id)
     m_near=QImage(base+QStringLiteral("-near.png")).convertToFormat(QImage::Format_Grayscale16);
     m_far=QImage(base+QStringLiteral("-far.png")).convertToFormat(QImage::Format_Grayscale16);
     if(m_near.isNull() || m_far.isNull())return false;
+    if(json.contains("fine")) {
+        // Heights of the national laser scan, 2 m apart, close to the hill.
+        const auto exact=json.value("fine").toObject();
+        m_fine=QImage(base+QStringLiteral("-fine.png")).convertToFormat(QImage::Format_Grayscale16);
+        m_fineLow=float(exact.value("low").toDouble());m_fineStep=float(exact.value("step").toDouble(2));
+        m_fineSize=m_fine.isNull()?0:float(exact.value("size").toDouble());m_fineScale=float(exact.value("scale").toDouble(.02));
+    }
     quint16 peak=0;for(int j=0;j<m_far.height();++j){const auto *row=reinterpret_cast<const quint16 *>(m_far.constScanLine(j));for(int i=0;i<m_far.width();++i)peak=std::max(peak,row[i]);}
     const auto fine=json.value("near").toObject(),coarse=json.value("far").toObject(),hill=json.value("hill").toObject();
     m_nearLow=float(fine.value("low").toDouble());m_nearStep=float(fine.value("step").toDouble(6));m_nearSize=float(fine.value("size").toDouble(2400));
@@ -81,7 +98,7 @@ bool Surroundings::read(const QString &id)
     return true;
 }
 
-float Surroundings::sample(const QImage &image,float low,float step,float size,const QPointF &p)
+float Surroundings::sample(const QImage &image,float low,float step,float size,const QPointF &p,float scale)
 {
     const float fx=float((p.x()+size*.5)/step),fy=float((size*.5-p.y())/step);
     const int w=image.width(),h=image.height();
@@ -89,7 +106,16 @@ float Surroundings::sample(const QImage &image,float low,float step,float size,c
     const float ax=std::clamp(fx-ix,0.f,1.f),ay=std::clamp(fy-iy,0.f,1.f);
     const auto *a=reinterpret_cast<const quint16 *>(image.constScanLine(iy)),*b=reinterpret_cast<const quint16 *>(image.constScanLine(iy+1));
     const float top=a[ix]*(1-ax)+a[ix+1]*ax,bottom=b[ix]*(1-ax)+b[ix+1]*ax;
-    return low+.1f*(top*(1-ay)+bottom*ay);
+    return low+scale*(top*(1-ay)+bottom*ay);
+}
+float Surroundings::local(const QPointF &p) const
+{
+    const float rough=sample(m_near,m_nearLow,m_nearStep,m_nearSize,p); // "near" is a word taken on Windows
+    if(m_fineSize<=0)return rough;
+    const float edge=m_fineSize*.5f-3*m_fineStep,out=float(std::max(std::abs(p.x()),std::abs(p.y())));
+    if(out>=edge)return rough;
+    const float exact=sample(m_fine,m_fineLow,m_fineStep,m_fineSize,p,m_fineScale),w=std::clamp((edge-out)/60.f,0.f,1.f);
+    return rough+(exact-rough)*w;
 }
 
 QPointF Surroundings::game(const QPointF &p) const
@@ -98,7 +124,7 @@ QPointF Surroundings::game(const QPointF &p) const
     return {dot(d,m_along),dot(d,m_right)};
 }
 
-float Surroundings::ground(float x,float z) const {return sample(m_near,m_nearLow,m_nearStep,m_nearSize,geo(x,z))-m_lift;}
+float Surroundings::ground(float x,float z) const {return local(geo(x,z))-m_lift;}
 float Surroundings::distant(float x,float z) const
 {
     const QPointF p=geo(x,z);
@@ -106,7 +132,7 @@ float Surroundings::distant(float x,float z) const
     const float edge=m_nearSize*.5f-3*m_nearStep,out=float(std::max(std::abs(p.x()),std::abs(p.y())));
     const float coarse=sample(m_far,m_farLow,m_farStep,m_farSize,p)-m_lift;
     if(out>=edge)return coarse;
-    const float fine=sample(m_near,m_nearLow,m_nearStep,m_nearSize,p)-m_lift,w=std::clamp((edge-out)/150.f,0.f,1.f);
+    const float fine=local(p)-m_lift,w=std::clamp((edge-out)/150.f,0.f,1.f);
     return coarse+(fine-coarse)*w;
 }
 bool Surroundings::covers(float x,float z) const
@@ -127,7 +153,7 @@ void Surroundings::place(const HillGeometry &hill)
     const auto score=[&](double turn,double across,double along) {
         const QPointF a=turned(line,turn),r(a.y(),-a.x()),origin=m_top+line*along+r*across;
         double sum=0,squares=0;
-        for(int i=0;i<xs.size();++i){const double d=sample(m_near,m_nearLow,m_nearStep,m_nearSize,origin+a*double(xs[i]))-targets[i];sum+=d;squares+=d*d;}
+        for(int i=0;i<xs.size();++i){const double d=local(origin+a*double(xs[i]))-targets[i];sum+=d;squares+=d*d;}
         const double mean=sum/xs.size();
         Fit f;f.cost=squares/xs.size()-mean*mean;f.turn=turn;f.across=across;f.along=along;f.lift=mean;
         if(f.cost<best.cost)best=f;

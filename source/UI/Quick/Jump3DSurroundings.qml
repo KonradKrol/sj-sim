@@ -78,6 +78,7 @@ ColumnLayout {
     Label {
         objectName: "jump3DMapCredit"; visible: part.now.mapped === true; Layout.topMargin: Theme.dp(4)
         text: qsTr("Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.")
+              + (part.now.scan ? " " + qsTr("Ukształtowanie terenu przy skoczni: %1 (skanowanie laserowe).").arg(part.now.scan) : "")
         color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap
     }
 }

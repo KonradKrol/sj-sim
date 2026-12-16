@@ -13,7 +13,8 @@ namespace Jump3D {
 class HillGeometry;
 
 // The real ground and map around a hill, read from the files that scripts/fetch-hill-surroundings.py
-// makes (heights from Terrain Tiles on AWS Open Data, the map from OpenStreetMap). Everything is
+// makes (heights from the national laser scans or Terrain Tiles on AWS Open Data, the map from
+// OpenStreetMap). Everything is
 // given in the coordinates of the game: x along the hill from the edge of the table, y up from it,
 // z across, to the right when looking down the hill.
 class Surroundings {
@@ -21,6 +22,7 @@ public:
     // Nothing when the hill has no map.
     static std::shared_ptr<const Surroundings> of(const HillGeometry &hill);
     static bool available(const QString &id); // whether a map comes with the game for this hill
+    static QString scanCredit(const QString &id); // who made the laser scan of the ground near the hill, or nothing
 
     float ground(float x,float z) const;  // the real ground, metres, from the fine heights near the hill
     float distant(float x,float z) const; // the same far around, from the coarse heights
@@ -68,8 +70,10 @@ private:
     void paint(const HillGeometry &hill);
     QPointF geo(float x,float z) const {return m_origin+m_along*double(x)+m_right*double(z);}
     QPointF game(const QPointF &p) const; // metres east and north to x and z
-    static float sample(const QImage &image,float low,float step,float size,const QPointF &p);
-    QImage m_near,m_far,m_houses;
+    static float sample(const QImage &image,float low,float step,float size,const QPointF &p,float scale=.1f);
+    float local(const QPointF &p) const; // the near heights, with the laser scan close to the hill where there is one
+    QImage m_near,m_far,m_fine,m_houses;
+    float m_fineLow=0,m_fineStep=2,m_fineSize=0,m_fineScale=.02f;
     QVector<float> m_canopy;int m_canopyWidth=0,m_canopyHeight=0;float m_canopyPixel=8;
     float m_nearLow=0,m_nearStep=6,m_nearSize=2400,m_farLow=0,m_farStep=100,m_farSize=40000;
     float m_lift=0,m_latitude=46,m_peak=5000;

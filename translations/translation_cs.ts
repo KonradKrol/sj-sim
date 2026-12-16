@@ -29262,6 +29262,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.</source>
             <translation>Terén, lesy, silnice a domy kolem tohoto můstku pocházejí ze skutečných map: © přispěvatelé OpenStreetMap.</translation>
         </message>
+        <message>
+            <source>Ukształtowanie terenu przy skoczni: %1 (skanowanie laserowe).</source>
+            <translation>Tvar terénu u můstku: %1 (laserové skenování).</translation>
+        </message>
     <message>
         <source>Słońce i chmury</source>
         <translation>Slunce a mraky</translation>
