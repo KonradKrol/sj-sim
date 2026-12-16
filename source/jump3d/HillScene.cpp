@@ -602,6 +602,14 @@ void HillScene::buildTrees()
 void HillScene::buildHouses()
 {
     if(!real)return;
+    const Surface head{1.f,.80f,.56f,1,.3f,0,.24f,.13f},pole{.20f,.22f,.25f,1,.5f,.6f};
+    for(const auto &l:real->lamps) {
+        const float x=float(l.at.x()),z=float(l.at.y());
+        if(realShare(x,z)<.6f)continue;
+        const float y=height(x,z);const V top(x,y+6.4f,z),reach(float(l.arm.x()),y+6.6f,float(l.arm.y()));
+        structures.tube({x,y-.3f,z},top,.075f,.055f,5,pole);structures.beam(top,reach,.06f,.06f,pole);
+        structures.box(reach-V(0,.08f,0),{.22f,0,0},{0,.05f,0},{0,0,.12f},head);
+    }
     const bool north=real->latitude()>57;
     // Plaster, timber and stone of the Alps and the Carpathians; painted wood in the north.
     const Surface walls[]{{.80f,.78f,.72f,1,.85f},{.74f,.70f,.62f,1,.85f},{.46f,.33f,.22f,1,.8f},{.33f,.23f,.16f,1,.8f},{.64f,.64f,.63f,1,.85f},{.76f,.66f,.48f,1,.85f}};

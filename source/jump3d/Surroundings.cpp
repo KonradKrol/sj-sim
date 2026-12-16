@@ -175,9 +175,37 @@ void Surroundings::paint(const HillGeometry &hill)
         QPainter p(&houses);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
         p.setBrush(QColor(255,255,255));for(const auto &f:m_footprints)p.drawPolygon(toGame(f.ring));
     }
+    // Street lamps every thirty-odd metres along the paved roads where people live, on alternate sides.
+    {
+        const int cw=w/8+1,ch=h/8+1;QVector<quint8> lived(cw*ch,0);
+        for(int j=0;j<h;++j){const auto *b=houses.constScanLine(j);for(int i=0;i<w;++i)if(b[i]>128)lived[(j/8)*cw+i/8]=1;}
+        QVector<quint8> near(cw*ch,0);
+        for(int j=0;j<ch;++j)for(int i=0;i<cw;++i)if(lived[j*cw+i])for(int b=-3;b<=3;++b)for(int a=-3;a<=3;++a){const int x=i+a,y=j+b;if(x>=0 && y>=0 && x<cw && y<ch)near[y*cw+x]=1;}
+        const auto inhabited=[&](const QPointF &p){const int i=int((p.x()-x0)/pixel)/8,j=int((p.y()-z0)/pixel)/8;return i>=0 && j>=0 && i<cw && j<ch && near[j*cw+i];};
+        for(const auto &road:m_roads) {
+            if(!road.kind || road.width<4)continue;
+            const auto line=toGame(road.points);double left=17;int side=int(qHash(road.points.first().x())%2);
+            for(int i=0;i+1<line.size();++i) {
+                const QPointF a=line[i],b=line[i+1],d=b-a;const double length=std::hypot(d.x(),d.y());if(length<.1)continue;
+                const QPointF u=d/length,n(-u.y(),u.x());
+                for(;left<length;left+=34) {
+                    const QPointF on=a+u*left,s=n*((side?1:-1)*(double(road.width)*.5+1.1));side^=1;
+                    if(inhabited(on))lamps.append({on+s,on+s*.45});
+                }
+                left-=length;
+            }
+        }
+    }
+    QImage glow(w,h,QImage::Format_Grayscale8);glow.fill(0);
+    {
+        QPainter p(&glow);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
+        p.setCompositionMode(QPainter::CompositionMode_Plus);
+        for(const auto &l:lamps){QRadialGradient pool(l.arm,11);pool.setColorAt(0,QColor(170,170,170));pool.setColorAt(.45,QColor(70,70,70));pool.setColorAt(1,QColor(0,0,0));p.setBrush(pool);p.drawEllipse(l.arm,11,11);}
+    }
+    m_houses=houses;
     cover=QImage(w,h,QImage::Format_RGBA8888);
     for(int j=0;j<h;++j) {
-        auto *out=cover.scanLine(j);const auto *f=forest.constScanLine(j),*p=paved.constScanLine(j),*wa=water.constScanLine(j),*b=houses.constScanLine(j);
+        auto *out=cover.scanLine(j);const auto *f=forest.constScanLine(j),*p=paved.constScanLine(j),*wa=water.constScanLine(j),*b=glow.constScanLine(j);
         for(int i=0;i<w;++i){out[i*4]=p[i];out[i*4+1]=f[i];out[i*4+2]=wa[i];out[i*4+3]=b[i];}
     }
     // Houses, garages and halls; none on the hill, its stands or the space around them.
@@ -257,6 +285,10 @@ QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
 float Surroundings::forest(float x,float z) const {return coverAt(cover,coverArea,x,z,1);}
 float Surroundings::paved(float x,float z) const {return coverAt(cover,coverArea,x,z,0);}
 float Surroundings::wet(float x,float z) const {return coverAt(cover,coverArea,x,z,2);}
-bool Surroundings::built(float x,float z) const {return coverAt(cover,coverArea,x,z,3)>.4f;}
+bool Surroundings::built(float x,float z) const
+{
+    const int i=int((x-coverArea.left())/coverArea.width()*m_houses.width()),j=int((z-coverArea.top())/coverArea.height()*m_houses.height());
+    return i>=0 && j>=0 && i<m_houses.width() && j<m_houses.height() && m_houses.constScanLine(j)[i]>100;
+}
 
 }

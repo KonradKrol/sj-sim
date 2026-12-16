@@ -33,7 +33,7 @@ public:
     QImage mountainShade(const QVector3D &sun,QRectF &area) const;
     bool covers(float x,float z) const; // whether the fine heights reach this place
 
-    // What covers the land, one pixel per two metres: r paved, g forest, b water, a buildings.
+    // What covers the land, one pixel per two metres: r paved, g forest, b water, a light of the street lamps.
     QImage cover;
     QRectF coverArea; // the game x and z of the left, top, right and bottom edge of the picture
     float forest(float x,float z) const; // 0 open land, 1 thick forest
@@ -48,6 +48,8 @@ public:
         quint32 seed=0;
     };
     QVector<Building> buildings;
+    struct Lamp {QPointF at,arm;}; // foot of the pole, and where its head reaches over the road
+    QVector<Lamp> lamps;           // along the streets between the houses
 
 private:
     Surroundings()=default;
@@ -57,7 +59,7 @@ private:
     QPointF geo(float x,float z) const {return m_origin+m_along*double(x)+m_right*double(z);}
     QPointF game(const QPointF &p) const; // metres east and north to x and z
     static float sample(const QImage &image,float low,float step,float size,const QPointF &p);
-    QImage m_near,m_far;
+    QImage m_near,m_far,m_houses;
     float m_nearLow=0,m_nearStep=6,m_nearSize=2400,m_farLow=0,m_farStep=100,m_farSize=40000;
     float m_lift=0,m_latitude=46,m_peak=5000;
     QPointF m_top,m_bottom,m_origin,m_along{0,1},m_right{1,0};

@@ -231,6 +231,7 @@ void main() {
     colour+=min(light.glint*(2.4+3.4*weather.y)*(1.-ropes),vec3(9.)); // a crystal flashes in some of the joined pictures only
     // Against a low sun the snow glows.
     colour+=light.sun*albedo*pow(max(dot(-view,sunDirection.xyz),0.),5.)*.55*snowy;
+    if(coverArea.z>0.)colour+=albedo*vec3(1.,.64,.34)*cover.a*smoothstep(.05,.8,sunColour.w)*.80; // pools of the street lamps in the evening
     result=vec4(fogged(colour+glow,vPosition),far);
     away=account(vPosition,colour+glow,albedo*fill,albedo*light.sun);
 }
