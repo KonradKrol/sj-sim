@@ -1,5 +1,6 @@
 #pragma once
 #include <QImage>
+#include <QVector4D>
 #include <QPointF>
 #include <QPolygonF>
 #include <QRectF>
@@ -23,6 +24,7 @@ public:
     static std::shared_ptr<const Surroundings> of(const HillGeometry &hill);
     static bool available(const QString &id); // whether a map comes with the game for this hill
     static QString scanCredit(const QString &id); // who made the laser scan of the ground near the hill, or nothing
+    static QString photoCredit(const QString &id); // who took the aerial photograph of the land near the hill, or nothing
 
     float ground(float x,float z) const;  // the real ground, metres, from the fine heights near the hill
     float distant(float x,float z) const; // the same far around, from the coarse heights
@@ -43,10 +45,19 @@ public:
 
     // What covers the land, one pixel per two metres: r paved, g forest, b water, a light of the street lamps.
     QImage cover;
+    // The aerial photograph of the land near the hill, north at the top; null where there is none.
+    QImage photo;
+    double photoSize=0; // metres from its west to its east edge
+    // Where a point of the game falls on the photograph: u=dot(photoU().xyz,(x,z,1)), v=dot(photoV().xyz,(x,z,1)).
+    QVector4D photoU() const {const double h=photoSize/2;return {float(m_along.x()/photoSize),float(m_right.x()/photoSize),float((m_origin.x()+h)/photoSize),1};}
+    QVector4D photoV() const {const double h=photoSize/2;return {float(-m_along.y()/photoSize),float(-m_right.y()/photoSize),float((h-m_origin.y())/photoSize),0};}
     QRectF coverArea; // the game x and z of the left, top, right and bottom edge of the picture
     float forest(float x,float z) const; // 0 open land, 1 thick forest
     // The same forest smoothed over some tens of metres, for the crowns of the distant forest seen as one surface.
     float canopy(float x,float z) const;
+    // How tall the trees stand here by the laser scan, the highest within a few metres; 0 where it does not
+    // reach or shows no tree.
+    float treeHeight(float x,float z) const;
     float paved(float x,float z) const;
     float wet(float x,float z) const;
     bool built(float x,float z) const;
@@ -73,7 +84,9 @@ private:
     QPointF game(const QPointF &p) const; // metres east and north to x and z
     static float sample(const QImage &image,float low,float step,float size,const QPointF &p,float scale=.1f);
     float local(const QPointF &p) const; // the near heights, with the laser scan close to the hill where there is one
-    QImage m_near,m_far,m_fine,m_houses;
+    QImage m_near,m_far,m_fine,m_trees,m_houses;
+    float m_treeStep=2,m_treeSize=0,m_treeScale=.2f;
+    float treeShare(const QVector<float> &share,const QPointF &p) const; // share of the ground under crowns around p
     float m_fineLow=0,m_fineStep=2,m_fineSize=0,m_fineScale=.02f;
     QVector<float> m_canopy;int m_canopyWidth=0,m_canopyHeight=0;float m_canopyPixel=8;
     float m_nearLow=0,m_nearStep=6,m_nearSize=2400,m_farLow=0,m_farStep=100,m_farSize=40000;

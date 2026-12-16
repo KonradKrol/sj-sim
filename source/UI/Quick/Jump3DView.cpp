@@ -700,7 +700,8 @@ QVariantMap Jump3DView::environment() const
 {
     const auto &e=m_playback.environment;
     return {{"mapped",m_playback.hill && Jump3D::Surroundings::available(m_playback.hill->certificate().id)},
-            {"scan",m_playback.hill?Jump3D::Surroundings::scanCredit(m_playback.hill->certificate().id):QString()},{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
+            {"scan",m_playback.hill?Jump3D::Surroundings::scanCredit(m_playback.hill->certificate().id):QString()},
+            {"photo",m_playback.hill?Jump3D::Surroundings::photoCredit(m_playback.hill->certificate().id):QString()},{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
 }
 void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
 {

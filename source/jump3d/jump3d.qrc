@@ -1,10 +1,13 @@
 <RCC><qresource prefix="/jump3d">
 <file>surroundings/engelberg-hs140-far.png</file>
 <file>surroundings/engelberg-hs140-fine.png</file>
+<file>surroundings/engelberg-hs140-trees.png</file>
+<file>surroundings/engelberg-hs140-photo.jpg</file>
 <file>surroundings/engelberg-hs140-near.png</file>
 <file>surroundings/engelberg-hs140.json</file>
 <file>surroundings/lillehammer-hs140-far.png</file>
 <file>surroundings/lillehammer-hs140-fine.png</file>
+<file>surroundings/lillehammer-hs140-trees.png</file>
 <file>surroundings/lillehammer-hs140-near.png</file>
 <file>surroundings/lillehammer-hs140.json</file>
 <file>surroundings/planica-hs240-far.png</file>
@@ -12,10 +15,14 @@
 <file>surroundings/planica-hs240.json</file>
 <file>surroundings/wisla-hs134-far.png</file>
 <file>surroundings/wisla-hs134-fine.png</file>
+<file>surroundings/wisla-hs134-trees.png</file>
+<file>surroundings/wisla-hs134-photo.jpg</file>
 <file>surroundings/wisla-hs134-near.png</file>
 <file>surroundings/wisla-hs134.json</file>
 <file>surroundings/zakopane-hs140-far.png</file>
 <file>surroundings/zakopane-hs140-fine.png</file>
+<file>surroundings/zakopane-hs140-trees.png</file>
+<file>surroundings/zakopane-hs140-photo.jpg</file>
 <file>surroundings/zakopane-hs140-near.png</file>
 <file>surroundings/zakopane-hs140.json</file>
 <file>certificates/akureyri-hs300.json</file>

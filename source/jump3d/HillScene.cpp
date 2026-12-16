@@ -575,7 +575,9 @@ void HillScene::buildTrees()
             if(chance>(forest*1.08f+.10f*fractal(px*.018f+40,pz*.018f)-.06f)*(.35f+.65f*edge))continue;
             bool blocked=false;for(const auto &light:lights)blocked=blocked || std::hypot(light.position.x()-px,light.position.z()-pz)<4.5f;
             if(blocked)continue;
-            const float tall=(8+11*r(random)*r(random)+6*edge*r(random))*(.75f+.3f*forest);
+            // As tall as the laser scan measured the trees here, where it reaches.
+            const float measured=real->treeHeight(px,pz),guess=(8+11*r(random)*r(random)+6*edge*r(random))*(.75f+.3f*forest);
+            const float tall=measured>4?std::min(measured,42.f)*(.82f+.22f*r(random)):guess;
             const TreeInstance tree{px,height(px,pz)-.25f,pz,tall,r(random)*6.283f,(r(random)-.5f)*.06f,.75f+.5f*r(random),r(random)};
             (away<46 && px>-120 && px<end+30?nearTrees:farTrees).append(tree);
         }

@@ -194,6 +194,7 @@ private:
     GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0,m_settle=0,m_cover=0,m_spread=0;
     GLuint m_tracks=0,m_plainDepth=0,m_gather=0;
     GLuint m_land=0;QVector4D m_landArea; // what covers the land of a hill with a map
+    GLuint m_photo=0;QVector4D m_photoU,m_photoV; // the aerial photograph of the land near a hill
     GLuint m_valley=0;QVector4D m_valleyArea;QVector3D m_valleySun; // shade of its mountains for this sun
     GLuint m_panoramaSun=0; // the same over the distant mountains of the panorama
     void shadeValley();

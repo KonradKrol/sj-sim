@@ -21,6 +21,8 @@ float trackDepth(vec3 p,out float tilt) {
 
 uniform sampler2D coverMap; // what covers the land of a hill with a map: r road, g forest, b water
 uniform vec4 coverArea;    // x and z of its corner, 1/length and 1/width; z=0: no map
+uniform sampler2D photoMap; // the aerial photograph of the land near a hill
+uniform vec4 photoU,photoV; // where a point falls on it: u=dot(photoU.xyz,(x,z,1)), v likewise; photoU.w=0: none
 uniform vec4 torn; // strength of the blow at the landing, x where a fallen body begins its furrow and where that ends
 // Where the skis struck the snow and where a fallen body ploughed it. x: pressed, y: dug out, z: crumbs thrown around, w: slope of the edges.
 vec4 broken(vec3 p,float coarse,float fine) {
@@ -149,6 +151,23 @@ void main() {
             bare=mix(bare,vec3(.030,.031,.017)*(.6+.8*fine.r),cover.g*.80);
             vec3 surface=mix(vec3(.115,.102,.083),vec3(.052,.054,.058),smoothstep(.62,.90,cover.r))*(.78+.36*fine.r+.12*wide.r);
             bare=mix(bare,surface,road);bare=mix(bare,vec3(.010,.017,.019),cover.b*(1.-vCanopy));
+        }
+        if(photoU.w>0.&&!prepared) {
+            // The aerial photograph gives every meadow, field, path and patch of gravel near the hill its own colour.
+            vec2 at=vec2(dot(photoU.xyz,vec3(vPosition.xz,1.)),dot(photoV.xyz,vec3(vPosition.xz,1.)));
+            float inside=smoothstep(0.,.06,min(min(at.x,at.y),min(1.-at.x,1.-at.y)));
+            if(inside>0.) {
+                vec3 seen=pow(texture(photoMap,at).rgb,vec3(2.2));
+                float bright=max(dot(seen,vec3(.2126,.7152,.0722)),1e-4),green=max(smoothstep(.02,.18,(seen.g-max(seen.r,seen.b))/bright),smoothstep(.075,.035,bright)); // dark: crowns of the woods
+                // Grass and fields keep the colour of the game and of its season; the photograph tells only how
+                // bright they are, field by field. Roads, gravel and car parks take its colour, which is shown bright
+                // for the eye: held down to that of concrete, without the blue of the sky in the shade.
+                vec3 grass=meadow()*1.15*pow(bright/.16,.65);
+                seen.b=min(seen.b,max(seen.r,seen.g)*1.02);
+                vec3 other=mix(vec3(bright),seen,.85)*(.105*(1.-exp(-bright/.105))/bright);
+                seen=mix(other,grass,green)*(.80+.40*(blades*.45+tufts*.55));
+                bare=mix(bare,seen,inside*(1.-.75*cover.g)*(1.-mats));
+            }
         }
         bare*=1.-.30*nature.w*(1.-mats);
         albedo=mix(bare,albedo,snowy);normal=normalize(normalize(vNormal)+vec3(slope.x,0.,slope.y));

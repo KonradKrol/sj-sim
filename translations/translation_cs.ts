@@ -29267,6 +29267,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Tvar terénu u můstku: %1 (laserové skenování).</translation>
         </message>
     <message>
+        <source>Ukształtowanie terenu i zdjęcia lotnicze przy skoczni: %1.</source>
+        <translation>Tvar terénu a letecké snímky u můstku: %1.</translation>
+    </message>
+    <message>
         <source>Słońce i chmury</source>
         <translation>Slunce a mraky</translation>
     </message>

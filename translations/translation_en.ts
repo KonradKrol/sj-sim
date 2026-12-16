@@ -29266,6 +29266,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Shape of the ground near the hill: %1 (laser scanning).</translation>
         </message>
     <message>
+        <source>Ukształtowanie terenu i zdjęcia lotnicze przy skoczni: %1.</source>
+        <translation>Ground shape and aerial photographs near the hill: %1.</translation>
+    </message>
+    <message>
         <source>Słońce i chmury</source>
         <translation>Sun and clouds</translation>
     </message>

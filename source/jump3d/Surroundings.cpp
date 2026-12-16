@@ -2,6 +2,7 @@
 #include "HillGeometry.h"
 #include <QFile>
 #include <QHash>
+#include <QPair>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -41,14 +42,20 @@ bool Surroundings::available(const QString &id)
     return QFile::exists(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
 }
 
-QString Surroundings::scanCredit(const QString &id)
+namespace {
+// Who made the scan and who took the photograph near a hill, read once from its map.
+QPair<QString,QString> credits(const QString &id)
 {
-    static QHash<QString,QString> known;
+    static QHash<QString,QPair<QString,QString>> known;
     const auto found=known.constFind(id);if(found!=known.constEnd())return *found;
     QFile file(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
-    const QString credit=file.open(QIODevice::ReadOnly)?QJsonDocument::fromJson(file.readAll()).object().value("scan").toString():QString();
-    known.insert(id,credit);return credit;
+    const auto json=file.open(QIODevice::ReadOnly)?QJsonDocument::fromJson(file.readAll()).object():QJsonObject();
+    const QPair<QString,QString> result{json.value("scan").toString(),json.value("photo").toObject().value("credit").toString()};
+    known.insert(id,result);return result;
 }
+}
+QString Surroundings::scanCredit(const QString &id) {return credits(id).first;}
+QString Surroundings::photoCredit(const QString &id) {return credits(id).second;}
 
 bool Surroundings::read(const QString &id)
 {
@@ -60,6 +67,17 @@ bool Surroundings::read(const QString &id)
     m_near=QImage(base+QStringLiteral("-near.png")).convertToFormat(QImage::Format_Grayscale16);
     m_far=QImage(base+QStringLiteral("-far.png")).convertToFormat(QImage::Format_Grayscale16);
     if(m_near.isNull() || m_far.isNull())return false;
+    if(json.contains("photo")) {
+        const auto p=json.value("photo").toObject();
+        photo=QImage(base+QStringLiteral("-photo.jpg"));photoSize=p.value("size").toDouble();
+        if(photo.isNull() || photoSize<=0){photo=QImage();photoSize=0;}
+    }
+    if(json.contains("trees")) {
+        // Heights of the trees by the laser scan, 2 m apart, over the same square as the fine heights.
+        const auto t=json.value("trees").toObject();
+        m_trees=QImage(base+QStringLiteral("-trees.png")).convertToFormat(QImage::Format_Grayscale8);
+        m_treeStep=float(t.value("step").toDouble(2));m_treeSize=m_trees.isNull()?0:float(t.value("size").toDouble());m_treeScale=float(t.value("scale").toDouble(.2));
+    }
     if(json.contains("fine")) {
         // Heights of the national laser scan, 2 m apart, close to the hill.
         const auto exact=json.value("fine").toObject();
@@ -189,6 +207,30 @@ void Surroundings::paint(const HillGeometry &hill)
     paint.setPen(Qt::NoPen);
     paint.setBrush(QColor(0,0,0));for(const auto &s:m_open)paint.drawPolygon(toGame(s.points));
     paint.setBrush(QColor(242,242,242));for(const auto &s:m_forests)paint.drawPolygon(toGame(s.points));
+    paint.end();
+    if(m_treeSize>0) {
+        // Close to the hill the laser scan knows every wood, row of trees and clearing better than the map:
+        // the share of the ground under crowns, over about ten metres, gives the forest there.
+        const int tw=m_trees.width(),th=m_trees.height();
+        QVector<float> under(tw*th,0.f),across(tw*th,0.f);
+        for(int j=0;j<th;++j){const auto *row=m_trees.constScanLine(j);for(int i=0;i<tw;++i)under[j*tw+i]=row[i]*m_treeScale>3?1.f:0.f;}
+        for(int pass=0;pass<2;++pass) { // boxes of five cells, twice
+            for(int j=0;j<th;++j)for(int i=0;i<tw;++i){float s=0;int n=0;for(int d=-2;d<=2;++d)if(i+d>=0 && i+d<tw){s+=under[j*tw+i+d];++n;}across[j*tw+i]=s/n;}
+            for(int j=0;j<th;++j)for(int i=0;i<tw;++i){float s=0;int n=0;for(int d=-2;d<=2;++d)if(j+d>=0 && j+d<th){s+=across[(j+d)*tw+i];++n;}under[j*tw+i]=s/n;}
+        }
+        const float edge=m_treeSize*.5f-4*m_treeStep;
+        for(int j=0;j<h;++j) {
+            auto *row=forest.scanLine(j);const float z=z0+(j+.5f)*pixel;
+            for(int i=0;i<w;++i) {
+                const QPointF p=geo(x0+(i+.5f)*pixel,z);const float out=float(std::max(std::abs(p.x()),std::abs(p.y())));
+                if(out>=edge)continue;
+                const float share=treeShare(under,p),t=std::clamp((share-.12f)/(.55f-.12f),0.f,1.f),inside=std::clamp((edge-out)/60.f,0.f,1.f);
+                row[i]=quint8(std::lround(row[i]+(242*t*t*(3-2*t)-row[i])*inside));
+            }
+        }
+    }
+    paint.begin(&forest);paint.setRenderHint(QPainter::Antialiasing);
+    paint.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));paint.setPen(Qt::NoPen);
     paint.setBrush(QColor(0,0,0));for(const auto &s:m_water)paint.drawPolygon(toGame(s.points));for(const auto &s:m_parking)paint.drawPolygon(toGame(s.points));
     for(const auto &f:m_footprints){QPainterPath p;p.addPolygon(toGame(f.ring));paint.strokePath(p,QPen(Qt::black,8));paint.drawPath(p);}
     for(const auto &s:m_roads+m_rivers){QPainterPath p;const auto line=toGame(s.points);p.moveTo(line.first());for(int i=1;i<line.size();++i)p.lineTo(line[i]);paint.strokePath(p,QPen(Qt::black,double(s.width)+5,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
@@ -360,6 +402,24 @@ float Surroundings::canopy(float x,float z) const
     const float ax=std::clamp(fx-i,0.f,1.f),ay=std::clamp(fy-j,0.f,1.f);
     const float *a=m_canopy.constData()+j*m_canopyWidth+i,*b=a+m_canopyWidth;
     return (a[0]*(1-ax)+a[1]*ax)*(1-ay)+(b[0]*(1-ax)+b[1]*ax)*ay;
+}
+float Surroundings::treeShare(const QVector<float> &share,const QPointF &p) const
+{
+    const int tw=m_trees.width(),th=m_trees.height();
+    const float fx=float((p.x()+m_treeSize*.5)/m_treeStep)-.5f,fy=float((m_treeSize*.5-p.y())/m_treeStep)-.5f;
+    const int i=std::clamp(int(std::floor(fx)),0,tw-2),j=std::clamp(int(std::floor(fy)),0,th-2);
+    const float ax=std::clamp(fx-i,0.f,1.f),ay=std::clamp(fy-j,0.f,1.f);
+    const float *a=share.constData()+j*tw+i,*b=a+tw;
+    return (a[0]*(1-ax)+a[1]*ax)*(1-ay)+(b[0]*(1-ax)+b[1]*ax)*ay;
+}
+float Surroundings::treeHeight(float x,float z) const
+{
+    if(m_treeSize<=0)return 0;
+    const QPointF p=geo(x,z);
+    const int i=int(std::floor((p.x()+m_treeSize*.5)/m_treeStep)),j=int(std::floor((m_treeSize*.5-p.y())/m_treeStep));
+    if(i<1 || j<1 || i>=m_trees.width()-1 || j>=m_trees.height()-1)return 0;
+    int top=0;for(int d=-1;d<=1;++d){const auto *row=m_trees.constScanLine(j+d);top=std::max({top,int(row[i-1]),int(row[i]),int(row[i+1])});}
+    return top*m_treeScale;
 }
 float Surroundings::paved(float x,float z) const {return coverAt(cover,coverArea,x,z,0);}
 float Surroundings::wet(float x,float z) const {return coverAt(cover,coverArea,x,z,2);}

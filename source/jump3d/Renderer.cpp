@@ -62,7 +62,7 @@ Renderer::~Renderer()
     if(!m_initialized)return;
     for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
     for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
-    const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_land,m_valley,m_panoramaSun,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
+    const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_land,m_photo,m_valley,m_panoramaSun,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
     release(m_bounce);for(auto &t:m_near)release(t);release(m_small);for(auto &t:m_distances)release(t);for(auto &t:m_memory)release(t);for(auto &t:m_figure)release(t);glDeleteTextures(2,m_figureExtra);
@@ -90,7 +90,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
     const GLuint block=glGetUniformBlockIndex(result,"Frame");if(block!=GL_INVALID_INDEX)glUniformBlockBinding(result,block,0);
     glUseProgram(result);
     const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"skierCover",13},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",14},{"source",4},{"distances",15},{"nations",4},
-        {"bounceMap",8},{"trackMap",9},{"coverMap",7},{"valleyLight",16},{"panoramaSun",17},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6},{"meter",9}};
+        {"bounceMap",8},{"trackMap",9},{"coverMap",7},{"photoMap",5},{"valleyLight",16},{"panoramaSun",17},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6},{"meter",9}};
     for(const auto &s:samplers){const GLint at=glGetUniformLocation(result,s.first);if(at>=0)glUniform1i(at,s.second);}
     return result;
 }
@@ -382,7 +382,7 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
     for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags,&m_banners})release(*b);
     m_beamGate=0;
     const bool same=m_hill && m_geometry.certificate().id==hill.certificate().id; // only the stands change
-    if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
+    if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_photo,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
     if(!same){m_valleySun={};m_valleyArea={};}
     const auto before=std::move(m_hill);m_geometry=hill;m_hill=std::make_unique<HillScene>(hill,stands,same?before.get():nullptr);
     m_terrain=upload(m_hill->terrain);m_landing=upload(m_hill->landing);m_structures=upload(m_hill->structures);
@@ -409,6 +409,10 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
         if(m_hill->real && !m_hill->real->cover.isNull()) {
             const QRectF a=m_hill->real->coverArea;m_land=texture(m_hill->real->cover,false,true,4);
             m_landArea={float(a.left()),float(a.top()),float(1/a.width()),float(1/a.height())};
+        }
+        m_photoU={};m_photoV={};
+        if(m_hill->real && !m_hill->real->photo.isNull()) {
+            m_photo=texture(m_hill->real->photo,false,true,8);m_photoU=m_hill->real->photoU();m_photoV=m_hill->real->photoV();
         }
     }
     auto &u=*m_uniforms;
@@ -1222,9 +1226,10 @@ void Renderer::drawHill(const Scene &scene)
     STAGE("trees");use(m_tree);bind(4,m_needles);
     for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     // The ground is expensive, so whatever hides it comes first.
-    GLint covered=0;glActiveTexture(GL_TEXTURE7);glGetIntegerv(GL_TEXTURE_BINDING_2D,&covered);if(m_land)bind(7,m_land);
-    STAGE("ground");use(m_ground);set(m_ground,"coverArea",m_landArea);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
-    bind(7,GLuint(covered));
+    GLint covered=0,photographed=0;glActiveTexture(GL_TEXTURE7);glGetIntegerv(GL_TEXTURE_BINDING_2D,&covered);if(m_land)bind(7,m_land);
+    glActiveTexture(GL_TEXTURE5);glGetIntegerv(GL_TEXTURE_BINDING_2D,&photographed);if(m_photo)bind(5,m_photo);
+    STAGE("ground");use(m_ground);set(m_ground,"coverArea",m_landArea);set(m_ground,"photoU",m_photo?m_photoU:QVector4D());set(m_ground,"photoV",m_photoV);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
+    bind(7,GLuint(covered));bind(5,GLuint(photographed));
 }
 
 // Snow, spray, fireworks and the trails of the wind are too small and too quick for a picture made of
