@@ -95,8 +95,30 @@ ScrollView {
                 height: tables.height-y
                 ColumnLayout {
                 anchors.fill: parent
-                Label { text: qsTr("Lista startowa"); color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.body; font.weight: Font.ExtraBold }
+                // In a season the standings with the points of this competition can take the place of the start list.
+                RowLayout {
+                    id: sideTitles
+                    Layout.fillWidth: true; spacing: Theme.dp(16)
+                    readonly property bool choice: !!ui.context.seasonStandings
+                    readonly property bool season: choice && appearance.virtualStandings
+                    component SideTitle: AbstractButton {
+                        id: title
+                        property bool chosen: false
+                        readonly property bool choosable: sideTitles.choice
+                        enabled: choosable; hoverEnabled: true; focusPolicy: choosable ? Qt.StrongFocus : Qt.NoFocus
+                        Accessible.role: choosable ? Accessible.PageTab : Accessible.StaticText
+                        Accessible.name: text
+                        contentItem: Label { text: title.text; elide: Text.ElideRight; color: title.chosen || title.hovered ? Theme.ink : Theme.muted; font.family: Theme.displayFamily; font.pointSize: Theme.body; font.weight: title.chosen ? Font.ExtraBold : Font.Normal }
+                        background: Item { Rectangle { visible: title.choosable && (title.chosen || title.visualFocus); anchors.bottom: parent.bottom; width: parent.width; height: Theme.dp(2); color: title.visualFocus ? Theme.accent : Theme.signal } }
+                    }
+                    SideTitle { objectName: "raceStartListTitle"; text: qsTr("Lista startowa"); chosen: !sideTitles.season; onClicked: appearance.virtualStandings=false }
+                    SideTitle { objectName: "raceSeasonTitle"; visible: sideTitles.choice; text: qsTr("Wirtualna klasyfikacja"); chosen: sideTitles.season; Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.maximumWidth: implicitWidth; onClicked: appearance.virtualStandings=true }
+                    Item { Layout.fillWidth: true }
+                    HelpDot { visible: sideTitles.season; explanation: qsTr("Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne: liczy się najgorsze miejsce, jakie może jeszcze zająć w tej serii. Wyszarzeni jeszcze nie skakali. Strzałka pokazuje zmianę miejsca względem stanu przed konkursem.") }
+                }
+                RaceSeasonStandings { visible: sideTitles.season; season: ui.context.seasonStandings || ({}); Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 120 }
                 DataTable {
+                    visible: !sideTitles.season
                     objectName: "raceStartList"
                     readonly property var entry: ui.find("listView_startList")
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 120

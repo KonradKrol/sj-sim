@@ -31,7 +31,8 @@ public:
     };
 
     struct Contribution { Jumper *jumper=nullptr; QString country; double points=0; CompetitionSingleResult *result=nullptr; };
-    QVector<Contribution> contributions(CompetitionInfo *competition) const;
+    // places: other places than the ones of the results, for standings that are only a forecast
+    QVector<Contribution> contributions(CompetitionInfo *competition,const QHash<const CompetitionSingleResult *,int> &places={}) const;
     QVector<ClassificationSingleResult *> getRankedResults() const;
     ClassificationOptions getOptions() const { return options; }
     void setOptions(const ClassificationOptions &value) { options=value; }

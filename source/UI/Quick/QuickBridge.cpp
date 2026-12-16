@@ -9,6 +9,7 @@
 #include "QuickCalendar.h"
 #include "QuickRoster.h"
 #include "QuickRaceStats.h"
+#include "../../seasons/VirtualStandings.h"
 #include "../EditorWidgets/KOSystem/KOGroupsListView.h"
 #include "../EditorWidgets/JumpersListEditorWindow.h"
 #include "../EditorWidgets/TeamsEditing/TeamEditorWidget.h"
@@ -101,6 +102,13 @@ bool webhookControl(const QObject *object) {
     if(auto *action=qobject_cast<const QAction *>(object))return action->text().contains("webhook",Qt::CaseInsensitive);
     return false;
 }
+// The classifications of the season that this competition counts for.
+QVector<Classification *> seasonClassifications(CompetitionManagerWindow &window) {
+    QVector<Classification *> choices;auto *event=window.getManager()->getCompetitionInfo();
+    if(window.getSingleCompetition() || !event || event->getSerieType()!=CompetitionInfo::Competition)return choices;
+    for(auto *classification:event->getClassificationsReference())if(classification)choices.append(classification);
+    return choices;
+}
 QString flagSource(const QString &country) {
     const auto path=AppPaths::flagFile(country);
     static QHash<QString,QString> cache;
@@ -146,6 +154,7 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     m_windSectors=settings.value("quickUi/windSectors",true).toBool();
     m_windDiagnostics=settings.value("quickUi/windDiagnostics",false).toBool();
     m_teamResultsMode=qBound(0,settings.value("quickUi/teamResultsMode",0).toInt(),2);
+    m_virtualStandings=settings.value("quickUi/virtualStandings",false).toBool();
     m_dark=settings.value("quickUi/dark",false).toBool();
     m_colorTheme=qBound(0,settings.value("quickUi/colorTheme",0).toInt(),2);
     m_compactUi=false; // The previous density preset is superseded by the continuous UI scale.
@@ -153,6 +162,7 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     m_reducedMotion=settings.value("quickUi/reducedMotion",false).toBool();
     m_textScale=qBound(.75,settings.value("quickUi/textScale",1.).toDouble(),2.);
 }
+void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit changed();}
 void QuickAppearance::setTeamResultsMode(int mode){mode=qBound(0,mode,2);if(mode==m_teamResultsMode)return;m_teamResultsMode=mode;QSettings().setValue("quickUi/teamResultsMode",mode);emit changed();}
 void QuickAppearance::setColorTheme(int value) { value=qBound(0,value,2);if(value==m_colorTheme)return;m_colorTheme=value;QSettings().setValue("quickUi/colorTheme",value);emit changed(); }
 void QuickAppearance::setDark(bool value) { if(value==m_dark) return; m_dark=value; QSettings().setValue("quickUi/dark",value); emit changed(); }
@@ -760,6 +770,26 @@ void QuickBridge::refresh() {
         }
         if(window->getLiveStage()>0 && window->getLiveStage()<5)
             for(const auto &key:{"currentGap","currentGapGroup"}) {if(m_context.contains(key))context[key]=m_context.value(key);else context.remove(key);}
+        // The standings of the season with this competition in them, only for a competition of a season.
+        if(const auto choices=seasonClassifications(*window);!choices.isEmpty()) {
+            const auto chosen=m_content->property("virtualStandings").toString();auto *shown=choices.first();QStringList names;QVariantList ids;
+            for(auto *choice:choices){names.append(choice->getName());ids.append(choice->getIDStr());if(choice->getIDStr()==chosen)shown=choice;}
+            QVariantMap season{{"names",names},{"ids",ids},{"selected",ids.indexOf(shown->getIDStr())}};
+            const int stage=window->getLiveStage();const auto known=m_context.value("seasonStandings").toMap();
+            if(stage>0 && stage<5){season=known.value("selected")==season.value("selected")?known:season;} // not before the result is shown
+            else if(m_appearance->virtualStandings()) {
+                const auto latest=window->latestJumper();const auto *latestTeam=window->latestTeam();QVariantList rows;
+                const bool teams=shown->getClassificationType()==Classification::Team;
+                const QString latestCountry=latestTeam?latestTeam->getCountryCode():latest?latest->getCountryCode():QString();
+                for(const auto &row:VirtualStandings::rows(*shown,*manager)) {
+                    if(row.points<=0 && row.gained<=0)continue;
+                    rows.append(QVariantMap{{"place",row.place},{"change",row.before?row.before-row.place:0},{"name",teams?CountryCodes::toFis(row.country):row.jumper?row.jumper->getNameAndSurname():QString()},{"flag",flagSource(row.country)},
+                        {"points",classificationPointsText(row.points)},{"gained",row.gained>0?classificationPointsText(row.gained):QString()},{"waiting",row.waiting},{"latest",teams?row.country==latestCountry:row.jumper && row.jumper==latest}});
+                }
+                season["rows"]=rows;
+            }
+            context["seasonStandings"]=season;
+        }
         if(window->isJump3DOpen()) {
             context["automaticSeconds"]=window->automaticSeconds();
             const int stage=window->getLiveStage();
@@ -1968,6 +1998,7 @@ void QuickBridge::setLivePreference(const QString &name,int value) {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->scheduleAutomaticJump();
     deferRefresh();
 }
+void QuickBridge::chooseVirtualStandings(const QString &classification) {m_content->setProperty("virtualStandings",classification);deferRefresh();}
 void QuickBridge::setAutomaticPlayback(bool enabled) {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setAutomaticPlayback(enabled);
     deferRefresh();

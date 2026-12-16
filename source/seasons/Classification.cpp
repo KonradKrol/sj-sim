@@ -78,7 +78,7 @@ void Classification::updatePointsSums()
     }
 }
 
-QVector<Classification::Contribution> Classification::contributions(CompetitionInfo *competition) const
+QVector<Classification::Contribution> Classification::contributions(CompetitionInfo *competition,const QHash<const CompetitionSingleResult *,int> &places) const
 {
     QVector<Contribution> out;
     if(!competition || competition->getCancelled()) return out;
@@ -109,23 +109,24 @@ QVector<Classification::Contribution> Classification::contributions(CompetitionI
         if(pointsLimit>0 && place>pointsLimit)return 0.;
         return (type==CompetitionPoints?r->getPointsSum():table.value(place))*multiplier;
     };
+    const auto placeOf=[&](const CompetitionSingleResult &r){return places.value(&r,r.getPosition());};
     for(auto &result:competition->getResultsReference().getResultsReference()) {
         if(result.isTeamDisqualified())continue;
         if(!teamEvent) {
             auto *j=result.getJumper(); if(!ageAllowed(j))continue;
-            out.append({j,j->getCountryCode(),points(&result,result.getPosition()),&result});
+            out.append({j,j->getCountryCode(),points(&result,placeOf(result)),&result});
         } else if(classificationType==Individual) {
             if(!result.getTeam())continue;
             for(auto *j:result.getTeam()->getJumpersReference()) {
                 if(!ageAllowed(j))continue;
                 auto *member=type==CompetitionPoints?result.getTeamJumperResult(j):&result;
-                if(member) out.append({j,result.getTeam()->getCountryCode(),points(member,result.getPosition()),member});
+                if(member) out.append({j,result.getTeam()->getCountryCode(),points(member,placeOf(result)),member});
             }
         } else {
             if(!result.getTeam())continue;
             const auto members=result.getTeam()->getJumpers();
             if(options.ageFilter && (members.isEmpty() || !std::all_of(members.cbegin(),members.cend(),ageAllowed)))continue;
-            out.append({nullptr,result.getTeam()->getCountryCode(),points(&result,result.getPosition()),&result});
+            out.append({nullptr,result.getTeam()->getCountryCode(),points(&result,placeOf(result)),&result});
         }
     }
     if(classificationType==Team && !teamEvent && options.countrySelection!=0) {

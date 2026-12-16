@@ -30,6 +30,7 @@ class QuickAppearance : public QObject {
     Q_PROPERTY(bool compactUi READ compactUi WRITE setCompactUi NOTIFY changed)
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY changed)
     Q_PROPERTY(int teamResultsMode READ teamResultsMode WRITE setTeamResultsMode NOTIFY changed)
+    Q_PROPERTY(bool virtualStandings READ virtualStandings WRITE setVirtualStandings NOTIFY changed)
     Q_PROPERTY(qreal uiScale READ uiScale WRITE setUiScale NOTIFY changed)
     Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY changed)
 public:
@@ -47,6 +48,8 @@ public:
     bool compactUi() const { return m_compactUi; }
     bool reducedMotion() const { return m_reducedMotion; }
     int teamResultsMode() const { return m_teamResultsMode; }
+    bool virtualStandings() const { return m_virtualStandings; }
+    void setVirtualStandings(bool shown);
     void setTeamResultsMode(int mode);
     qreal uiScale() const { return m_uiScale; }
     qreal textScale() const { return m_textScale; }
@@ -64,6 +67,7 @@ private:
     bool m_dark, m_reducedMotion, m_compactUi;
     qreal m_textScale,m_uiScale;
     int m_teamResultsMode=0;
+    bool m_virtualStandings=false;
     int m_colorTheme=0;
 };
 
@@ -194,6 +198,7 @@ public:
     Q_INVOKABLE void publishJump3D(const QVariant &picture); // the latest jump with a picture of the 3D view, to Discord
     Q_INVOKABLE void setLivePreference(const QString &name,int value);
     Q_INVOKABLE void setAutomaticPlayback(bool enabled);
+    Q_INVOKABLE void chooseVirtualStandings(const QString &classification); // which classification of the season is shown
     Q_INVOKABLE void setLiveConfigurationOpen(bool open);
     Q_INVOKABLE void openResultViewOptions(int field=-1,qreal x=-1,qreal y=-1,qreal width=0) {emit resultViewOptionsRequested(field,x,y,width);}
     Q_INVOKABLE void assignKoMember(int editorId,const QString &groupId,int slot,const QString &athleteId);

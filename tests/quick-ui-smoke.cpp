@@ -2545,6 +2545,7 @@ static void interactionRegressions(MainWindow &main) {
 #include "hill-studio-regressions.h"
 #include "simulation-v2-contest-weather-regressions.h"
 #include "live-presentation-regressions.h"
+#include "season-standings-regressions.h"
 #include "jump3d-regressions.h"
 #include "visual-profiles-regressions.h"
 #include "season-presentation-regressions.h"
@@ -2654,6 +2655,7 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--form-engine-only")){formEngineUiRegressions(main);return 0;}
     if(app.arguments().contains("--race-auto-gate-only")){raceAutoGateRegressions(main);return 0;}
     if(app.arguments().contains("--season-presentation-only")){seasonPresentationRegressions(main);return 0;}
+    if(app.arguments().contains("--season-standings-only")){seasonStandingsRegressions(main);return 0;}
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-knockout-only")){jump3DKnockoutRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-playback-only")){jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
