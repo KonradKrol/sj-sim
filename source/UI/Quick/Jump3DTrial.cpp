@@ -39,9 +39,12 @@ Jump3DTrial::Jump3DTrial(QObject *parent):QObject(parent)
         migrated.stability=-level("wobble",50,.12);
         migrated.asymmetry=level("asymmetry",0,.06);
         migrated.rightFoot=saved.value("leadFoot").toInt()==1;
-        migrated.height=qBound(140,saved.value("height",177).toInt(),215);
+        migrated.height=qBound(AthleteAppearance::minimumHeight,saved.value("height",177).toInt(),AthleteAppearance::maximumHeight);
         m_values["appearance"]=migrated.toJson().toVariantMap();
     }
+    AthleteAppearance appearance;
+    AthleteAppearance::fromJson(QJsonObject::fromVariantMap(m_values["appearance"].toMap()),appearance);
+    m_values["appearance"]=appearance.toJson().toVariantMap();
     m_values["hill"]=chosen;if(const auto *c=hill()){m_values["gates"]=c->gates;m_values["longest"]=qRound(c->hs*1.1);m_values["gate"]=qBound(1,m_values["gate"].toInt(),c->gates);}
     m_values["athlete"]=qBound(0,m_values["athlete"].toInt(),qMax(0,int(athletes().size())-1));
     changeHill();restoreWeather(saved.value("wind").toMap());

@@ -26,7 +26,9 @@ bool AthleteAppearance::fromJson(const QJsonObject &json,AthleteAppearance &appe
     for(const auto &entry:{std::pair<const char *,int &>{"skis",candidate.skis},{"spread",candidate.spread},
         {"lean",candidate.lean},{"flightHeight",candidate.flightHeight},{"stability",candidate.stability},{"asymmetry",candidate.asymmetry}})
         if(!readInt(entry.first,entry.second,-6,6))return false;
+    // Normalize the extremes saved by the first version of the appearance editor.
     if(!readInt("height",candidate.height,140,215))return false;
+    candidate.height=qBound(minimumHeight,candidate.height,maximumHeight);
     if(json.contains("rightFoot") && !json.value("rightFoot").isBool())return false;
     candidate.rightFoot=json.value("rightFoot").toBool();
     static const QRegularExpression hex(QStringLiteral("^#[0-9a-fA-F]{6}$"));

@@ -56,7 +56,7 @@ struct SkierTransforms {
     std::array<QMatrix4x4,Bone::Count> bones; // rest position -> world
     QVector3D head,gaze,up,chest,pelvis;
 };
-SkierTransforms solvePose(const Pose &pose,const QVector3D &feet);
+SkierTransforms solvePose(const Pose &pose,const QVector3D &feet,float stature=1.f);
 // Puts a hand (side 0 left, 1 right) on a point of the snow, as far as the arm allows. weight 0: as it was.
 void lean(SkierTransforms &skier,int side,const QVector3D &snow,const QVector3D &above,float weight);
 QVector3D shoulderOf(const SkierTransforms &skier,int side);

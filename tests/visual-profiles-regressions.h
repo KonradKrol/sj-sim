@@ -18,13 +18,36 @@ static void visualProfileRegressions()
     check(AthleteProfile::fromJson(athlete.toJson(),restored,error) &&
           restored.appearance.toJson()==athlete.appearance.toJson(),"custom appearance survives a pack round trip");
     const auto style=Jump3DScript::flightStyle(restored.appearance);
-    check(style.parallelSkis<0 && style.forwardLean>1 && style.bodyHeight==194 && style.rightFootFirst &&
+    check(style.parallelSkis<0 && style.forwardLean>.8 && style.forwardLean<.93 && style.bodyHeight==194 && style.rightFootFirst &&
           Jump3DScript::outfit(restored.appearance)["legs"]=="#5a338c","appearance maps to the 3D jump");
     auto invalid=athlete.toJson();
     auto appearance=invalid["appearance"].toObject();
     appearance["skis"]=7;
     invalid["appearance"]=appearance;
     check(!AthleteProfile::fromJson(invalid,restored,error),"out-of-range appearance is rejected");
+
+    for(int previous:{140,215}){
+        auto old=athlete.toJson();
+        auto oldAppearance=old["appearance"].toObject();
+        oldAppearance["height"]=previous;
+        old["appearance"]=oldAppearance;
+        check(AthleteProfile::fromJson(old,restored,error) && restored.appearance.height==qBound(150,previous,205),
+              "older profiles with extreme heights are loaded at the new limits");
+    }
+
+    const auto neutral=Jump3DScript::flightStyle(AthleteAppearance{});
+    check(std::abs(neutral.skiSpread-7./12.)<1e-8,"neutral ski spread uses the previous +1 spacing");
+    const auto tucked=Jump3D::flightPose(style);
+    const auto shortSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},150.f/177));
+    const auto tallSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},205.f/177));
+    check((shortSkier.skiTip[0]-tallSkier.skiTip[0]).length()<.001f &&
+          (shortSkier.ankle[0]-tallSkier.ankle[0]).length()<.001f &&
+          (shortSkier.head-tallSkier.head).length()>.25f,"stature changes body proportions without moving the ski or boot");
+    const float overlap=shortSkier.skiTail[0].z()-shortSkier.skiTail[1].z();
+    check(tucked.vHalf>14 && overlap>.09f && overlap<.105f &&
+          (shortSkier.skiTip[1]-shortSkier.skiTip[0]).length()>1,"maximum V gives slightly overlapping tails and separated tips");
+    check(shortSkier.neck.y()>0 && tallSkier.neck.y()>0 && tallSkier.head.y()>.12f,
+          "maximum forward position keeps the head above the ski plane");
 
     const auto &library=Jump3DView::certificates();
     for(const auto &profileData:{std::make_tuple(QString("Vikersund"),200.,225.),
@@ -53,15 +76,21 @@ static void visualProfileRegressions()
     const auto *certificate=library.find("Engelberg",125,140);
     check(certificate,"lateral flight has a reference hill");
     const Jump3D::HillGeometry hill(*certificate);
-    for(double side:{-1.,1.}) {
+    double shortest=10,longest=0;
+    for(quint64 seed:{2,13,49,1234})for(double side:{-1.,1.}) {
         Jump3D::JumpScript script;
-        script.k=125;script.hs=140;script.distance=135.5;script.gate=7;script.seed=1234;
+        script.k=125;script.hs=140;script.distance=135.5;script.gate=7;script.seed=seed;
         script.style.asymmetry=side;
         const Jump3D::JumpAnimation flight(script,hill);
         const auto landing=flight.at(flight.landing());
-        check(landing.position.z()*side>.8 && std::abs(hill.distanceAt(landing.position.x())-script.distance)<.05,
-              "lateral style moves the landing across the hill without altering the scored distance");
+        const auto takeoff=flight.at(flight.takeoff()+.13);
+        const double offset=landing.position.z()*side;
+        check(std::abs(takeoff.position.z())<.12 && offset>.25 &&
+              std::abs(hill.distanceAt(landing.position.x())-script.distance)<.05,
+              "lateral drift develops in flight and does not change scored distance");
+        shortest=std::min(shortest,offset);longest=std::max(longest,offset);
     }
+    check(longest-shortest>.35,"the same style drifts by different amounts across jumps");
 }
 
 static void visualEditorRegressions(MainWindow &main)

@@ -5,7 +5,7 @@ import QtQuick.Layouts 1.15
 GridLayout {
     id: controls
     property var values: ({})
-    property bool compact: width < Theme.dp(530)
+    property bool compact: width < Theme.dp(360)
     signal edited(string key, var value)
     signal previewed(string key, var value)
     columns: compact ? 1 : 2
@@ -14,7 +14,7 @@ GridLayout {
 
     Repeater {
         model: [
-            ["skis", qsTr("Ułożenie nart"), qsTr("Skrzyżowane / V"), qsTr("Równoległe / H")],
+            ["skis", qsTr("Ułożenie nart"), qsTr("Głębokie V"), qsTr("Równoległe / H")],
             ["spread", qsTr("Rozstaw nart"), qsTr("Wąski"), qsTr("Szeroki")],
             ["lean", qsTr("Pochylenie"), qsTr("Wyprostowany"), qsTr("Płasko nad nartami")],
             ["flightHeight", qsTr("Wysokość lotu"), qsTr("Nisko"), qsTr("Wysoko")],
@@ -31,8 +31,8 @@ GridLayout {
             lowLabel: modelData[2]
             highLabel: modelData[3]
             centred: modelData[0] !== "height"
-            minimum: centred ? -6 : 140
-            maximum: centred ? 6 : 215
+            minimum: centred ? -6 : 150
+            maximum: centred ? 6 : 205
             unit: centred ? "" : " cm"
             value: controls.values[modelData[0]] === undefined ? (centred ? 0 : 177) : controls.values[modelData[0]]
             commitOnRelease: true
