@@ -121,6 +121,7 @@ private:
             }
             else scene.frame.position=QVector3D(float(hill->start().x()),float(hill->start().y()),0);
             const bool meeting=p.meeting && animation && p.running && !p.waiting && p.meeting->canGreet();
+            scene.showSkier=bool(animation) || p.stylePortrait;
             if(meeting)scene.frame=p.meeting->second(scene.frame);
             scene.skier=animation?animation->skier(scene.frame):Jump3D::solvePose(scene.frame.pose,scene.frame.position);
             if(p.meeting && animation && p.running) {

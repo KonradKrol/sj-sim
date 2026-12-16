@@ -43,6 +43,7 @@ struct Scene {
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true;
     bool stylePortrait=false;
+    bool showSkier=true;
     bool reducedMotion=false;
     QString scenery;
     Environment environment;

@@ -580,6 +580,7 @@ QRect Renderer::figureArea(const Scene &scene) const
     };
     if(scene.ceremony>=0 && m_ceremony)for(const auto &f:m_ceremony->figures())add(f.feet+QVector3D(0,1.1f,0),1.9f);
     else {
+        if(!scene.showSkier)return {};
         for(int i=0;i<Bone::Count;++i) {
             const auto &m=scene.skier.bones[std::size_t(i)];const QVector3D joint=Skeleton::joint(i);
             if(i==Bone::SkiL || i==Bone::SkiR)for(const float at:{-1.2f,-.4f,.5f,1.4f})add(m.map(joint+QVector3D(at,0,0)),.50f);else add(m.map(joint),.45f);
@@ -629,6 +630,7 @@ void Renderer::drawFigures(GLuint program,const Scene &scene,bool reduced)
 {
     glUniform3f(uniform(program,"accent"),.21f,.24f,.11f);const float lens=m_size.height()*.5f/std::tan(scene.view.fieldOfView*.00872665f);
     if(scene.ceremony<0 || !m_ceremony) {
+        if(!scene.showSkier)return;
         QVector<float> bones(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(bones.data()+i*16,scene.skier.bones[std::size_t(i)]);
         glUniformMatrix4fv(uniform(program,"bone"),Bone::Count,GL_FALSE,bones.constData());glUniformMatrix4fv(uniform(program,"boneBefore"),Bone::Count,GL_FALSE,m_figureAge>0 && m_bonesBefore.size()==bones.size()?m_bonesBefore.constData():bones.constData());
         if(!reduced)m_bonesBefore=bones;
@@ -691,6 +693,11 @@ void Renderer::drawCeremony(const Scene &scene)
 void Renderer::renderSkierShadows(const Scene &scene)
 {
     const bool podium=scene.ceremony>=0 && m_ceremony;
+    if(!podium && !scene.showSkier){
+        m_uniforms->skier[3]=0;
+        for(float &light:m_uniforms->skierLight)light=-1;
+        return;
+    }
     // The other athlete of a pair shares the shadow when both stand close together.
     const QVector3D own=(scene.skier.pelvis+scene.frame.position)*.5f;const float apart=scene.partner.shown?(scene.partner.skier.pelvis-scene.skier.pelvis).length():1e9f;const bool pair=!podium && apart<5;
     const float reach=podium?m_ceremony->radius():pair?2.5f+apart*.5f:2.5f;
