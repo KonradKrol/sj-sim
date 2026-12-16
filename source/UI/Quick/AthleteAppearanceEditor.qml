@@ -60,6 +60,8 @@ ColumnLayout {
                 anchors.fill: parent
                 property real lastX
                 property real lastY
+                preventStealing: true
+                onDoubleClicked: preview.resetStyleView()
                 cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                 onPressed: function(mouse) {
                     viewport.forceActiveFocus()

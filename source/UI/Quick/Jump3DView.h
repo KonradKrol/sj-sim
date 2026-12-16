@@ -35,7 +35,8 @@ struct Jump3DPlayback {
     QString scenery="night",number="1";
     bool stylePortrait=false;
     Jump3D::FlightStyle portraitStyle;
-    double portraitAzimuth=61,portraitElevation=27,portraitZoom=1;
+    static constexpr double defaultAzimuth=120,defaultElevation=45;
+    double portraitAzimuth=defaultAzimuth,portraitElevation=defaultElevation,portraitZoom=1;
     Jump3D::Outfit outfit;            // of the jumper
     Jump3D::Environment environment;
     double toBeat=-1,toAdvance=-1;

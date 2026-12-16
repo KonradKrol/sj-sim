@@ -42,6 +42,7 @@ struct Scene {
     View view;
     double toBeat=-1,toAdvance=-1;
     bool windTrails=true;
+    bool stylePortrait=false;
     bool reducedMotion=false;
     QString scenery;
     Environment environment;
@@ -125,6 +126,7 @@ private:
     void bodyForces(GLuint program,const Scene &scene); // air, bent joints and skis for the shaders of the jumper
     void dress(GLuint program,const Outfit &outfit);
     void drawWorld(const Scene &scene);
+    void drawHill(const Scene &scene);
     void drawParticles(const Scene &scene,int width,int height,bool glow);
     void updateUniforms(const Scene &scene,float aspect,double seconds);
     void updateParticles(const Scene &scene,double seconds);

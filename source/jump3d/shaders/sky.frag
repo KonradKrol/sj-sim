@@ -1,6 +1,7 @@
 in vec2 uv;layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
 float hash(vec2 p) {p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 uniform sampler2D panorama;
+uniform bool stylePortrait;
 uniform vec4 panoramaRange; // lowest and highest tangent, z: how much of the sky is one grey layer
 vec4 mountains(vec3 d) {
     float rise=d.y/max(1e-3,length(d.xz)),v=(rise-panoramaRange.x)/(panoramaRange.y-panoramaRange.x);
@@ -35,6 +36,15 @@ vec4 mountains(vec3 d) {
 }
 void main() {
     way=vec2(0.);
+    if(stylePortrait) {
+        // A fixed, diffuse sky keeps the silhouette readable at every orbit angle.
+        vec2 p=uv*vec2(.13,.25);
+        float mist=textureLod(noiseMap,p,4.).r+.36*textureLod(noiseMap,p*2.7,3.).r;
+        float light=smoothstep(.03,1.08,1.-uv.y+.21*(mist-.65)+.12*uv.x);
+        result=vec4(mix(vec3(.067,.18,.33),vec3(.54,.71,.88),light),900.);
+        away=vec4(farness(900.),0.,0.,1.);
+        return;
+    }
     vec4 a=inverseViewProjection*vec4(uv*2.-1.-shift.xy,1.,1.);vec3 d=normalize(a.xyz/a.w-camera.xyz);
     vec3 colour=skyColour(d);
     if(d.y>.02) {

@@ -1162,6 +1162,15 @@ void Renderer::drawWorld(const Scene &scene)
     STAGE("jumper");const GLenum places[]{GL_COLOR_ATTACHMENT0,GL_COLOR_ATTACHMENT1,GL_COLOR_ATTACHMENT2};glDrawBuffers(3,places);
     use(m_skierSmall);drawFigures(m_skierSmall,scene,true);
     if(scene.ceremony>=0 && m_ceremony){drawCeremony(scene);}
+    if(!scene.stylePortrait)drawHill(scene);
+    STAGE("sky");use(m_sky);bind(4,m_panorama);
+    glUniform1i(uniform(m_sky,"stylePortrait"),scene.stylePortrait);
+    set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,m_scenery.air.gloom});
+    glDepthMask(GL_FALSE);screen();glDepthMask(GL_TRUE);
+}
+
+void Renderer::drawHill(const Scene &scene)
+{
     STAGE("structures");use(m_object);for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
     STAGE("flags");use(m_flag);glBindVertexArray(m_flags.vao);glDrawElementsInstanced(GL_TRIANGLES,m_flags.count,GL_UNSIGNED_INT,nullptr,m_flags.instanceCount);
     STAGE("crowd");drawCrowd(scene);
@@ -1169,8 +1178,6 @@ void Renderer::drawWorld(const Scene &scene)
     for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     // The ground is expensive, so whatever hides it comes first.
     STAGE("ground");use(m_ground);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
-    STAGE("sky");use(m_sky);bind(4,m_panorama);set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,m_scenery.air.gloom});glDepthMask(GL_FALSE);screen();
-    glDepthMask(GL_TRUE);
 }
 
 // Snow, spray, fireworks and the trails of the wind are too small and too quick for a picture made of
@@ -1268,7 +1275,9 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     m_dynamic.resize(Bone::Count*16);for(int i=0;i<Bone::Count;++i)store(m_dynamic.data()+i*16,scene.skier.bones[std::size_t(i)]);
     updateUniforms(scene,float(size.width())/size.height(),seconds);
     STAGE("jumper shadows");renderSkierShadows(scene);STAGE("other");
-    selectTrees(scene);selectCrowd(scene,seconds);updateParticles(scene,seconds);updateTrails(scene,seconds);
+    if(!scene.stylePortrait) {
+        selectTrees(scene);selectCrowd(scene,seconds);updateParticles(scene,seconds);updateTrails(scene,seconds);
+    }
     glBindBuffer(GL_UNIFORM_BUFFER,m_uniformBuffer);glBufferSubData(GL_UNIFORM_BUFFER,0,sizeof(Uniforms),m_uniforms.get());glBindBufferBase(GL_UNIFORM_BUFFER,0,m_uniformBuffer);
     if(!m_bounceReady)renderBounce();
 
@@ -1304,7 +1313,7 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     const bool focused=m_detail>0 && !scene.view.firstPerson && scene.ceremony<0 && !area.isNull() && around.width()>0;
     set(m_final,"focus",{focused?std::min(.0052f*m_size.height(),.0105f*m_size.height()/std::max(.5f,shownHeight))*std::clamp((48-scene.view.fieldOfView)/10,0.f,1.f):0.f,distance,0,0});
     bind(9,m_measured.colour);screen();
-    STAGE("particles");drawParticles(scene,output.width,output.height,false);
+    if(!scene.stylePortrait){STAGE("particles");drawParticles(scene,output.width,output.height,false);}
     glDepthMask(GL_TRUE);m_first=false;
 }
 

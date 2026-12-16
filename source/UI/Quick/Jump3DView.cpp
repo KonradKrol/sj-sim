@@ -128,6 +128,7 @@ private:
             if(shotNow>=0){scene.view=director.replay(p.plan->shot(shotNow),shotNow!=shot && p.plan->shot(shotNow).cut,*animation,scene.frame,scene.skier,aspect,p.paused?0:played,p.reducedMotion);shot=shotNow;}
             else{shot=-1;scene.view=p.waiting && animation?director.portrait(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds,p.reducedMotion?0:time):p.running && animation?director.update(p.cameras,*animation,scene.frame,scene.skier,aspect,seconds):director.overview(p.reducedMotion?0:steady/1000.,p.cameras.flightControl);}
             if(p.stylePortrait) {
+                scene.stylePortrait=true;
                 const auto &style=p.portraitStyle;
                 auto pose=Jump3D::flightPose(style);
                 const double at=p.reducedMotion?0:steady/1000.;
@@ -147,8 +148,8 @@ private:
                 scene.frame.position=feet;scene.frame.phase=Jump3D::Phase::Flight;
                 scene.skier=Jump3D::solvePose(pose,feet,float(style.bodyHeight/Jump3D::FlightStyle::usualHeight));
                 const double azimuth=p.portraitAzimuth*.01745329252,elevation=p.portraitElevation*.01745329252;
-                const double distance=std::max(3.35,4.35/aspect)/p.portraitZoom;
-                scene.view.target=feet+QVector3D(.41f,.18f,0);
+                const double distance=std::max(3.55,4.66/aspect)/p.portraitZoom;
+                scene.view.target=feet+QVector3D(.30f,.24f,0);
                 scene.view.eye=scene.view.target+QVector3D(float(distance*std::cos(elevation)*std::cos(azimuth)),
                     float(distance*std::sin(elevation)),float(distance*std::cos(elevation)*std::sin(azimuth)));
                 scene.view.fieldOfView=39;
@@ -346,7 +347,7 @@ void Jump3DView::previewStyle(const QVariantMap &values)
         m_playback.crowd=0;
         m_playback.quality=Smooth;
         m_playback.motionBlur=false;
-        m_playback.environment.fog=.68f;
+        m_playback.environment.weather=Jump3D::Environment::Dry;
         m_soundTimer.stop();
     }
     m_playback.portraitStyle=Jump3DScript::flightStyle(appearance);
@@ -364,8 +365,8 @@ void Jump3DView::orbitStyle(double across,double up,double wheel)
 
 void Jump3DView::resetStyleView()
 {
-    m_playback.portraitAzimuth=61;
-    m_playback.portraitElevation=27;
+    m_playback.portraitAzimuth=Jump3DPlayback::defaultAzimuth;
+    m_playback.portraitElevation=Jump3DPlayback::defaultElevation;
     m_playback.portraitZoom=1;
     publish();
 }
