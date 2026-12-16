@@ -39,6 +39,7 @@ void main() {
         light+=lightColour[i].rgb*(cone*edge*edge/(l2+25.)*(.72+1.5*pow(max(0.,dot(ray,l)),4.)));
     }
     if(code==22){vColour=vec4(light*.86,opacity);vFar=-vFar;vRag=fract(float(gl_InstanceID)*.61803);return;}
+    if(code==23){vColour=vec4(light*vec3(.52,.55,.61),opacity*min(1.,radius/shown)*(1.-fogTo(place.xyz)));vFar=-vFar;vRag=fract(float(gl_InstanceID)*.61803);return;} // smoke of a chimney, torn like a rag
     if(code==21){float flare=fract(-motion.w);vColour=vec4(light*(1.5+9.*flare*flare)+vec3(.02),fade);vUv*=.8;return;} // a crystal of ice turns its face to a lamp or to the sun
     if(code==20){vColour=vec4(light*.028+vec3(.0015),opacity*fade);vUv*=.5;return;} // a crow: every quad is a wing or the body
     vec3 own=vec3(1.15);if(place.w<0.){float lump=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);own=mix(vec3(.33,.39,.49),vec3(.74,.79,.86),lump*lump);} // lumps in the shade of the others

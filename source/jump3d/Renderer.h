@@ -215,6 +215,7 @@ private:
     GLuint m_timer[4]{};bool m_timerUsed[4]{};int m_timerIndex=0;double m_gpuMilliseconds=0;
 
     struct Flake {QVector3D position;float size;};
+    static constexpr int smokePuffs=14; // along the plume of one chimney
     QVector<Flake> m_veils;          // snow or spray carried low over the ground
     QVector3D m_blowing{-.35f,0,.94f};float m_storm=0,m_thick=0; // direction and strength of the wind that belongs to the weather, how thick the air is now
     struct Spray {QVector3D position,velocity;float age,life,size,grow=2.6f,opacity=.55f,weight=6.2f;};

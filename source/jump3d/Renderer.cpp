@@ -961,7 +961,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
     const auto windAt=[&](float x){const float p=std::clamp((x-u.windGrid[0])*u.windGrid[1],0.f,30.999f);const int i=int(p);const float f=p-i;return storm+QVector3D(u.wind[i][0]+(u.wind[i+1][0]-u.wind[i][0])*f,u.wind[i][1]+(u.wind[i+1][1]-u.wind[i][1])*f,u.wind[i][2]+(u.wind[i+1][2]-u.wind[i][2])*f);};
     QVector3D forward=(scene.view.target-eye).normalized();
     const QVector3D low=eye+forward*17-QVector3D(23,13,23),box(46,26,46);
-    m_dynamic.resize((m_snow.size()+m_veils.size()+sprayLimit+100)*8);
+    m_dynamic.resize((m_snow.size()+m_veils.size()+sprayLimit+100+(m_hill?m_hill->chimneys.size()*smokePuffs:0))*8);
     float *out=m_dynamic.data();
     const auto add=[&](const QVector3D &p,float size,const QVector3D &velocity,float opacity){*out++=p.x();*out++=p.y();*out++=p.z();*out++=size;*out++=velocity.x();*out++=velocity.y();*out++=velocity.z();*out++=opacity;};
     const double t=scene.clock;int n=0;const bool rain=air.wet;
@@ -992,6 +992,20 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
             const float rim=std::clamp(2.4f*(1-std::max(std::abs(x-corner.x()-32),std::abs(z-corner.z()-32))/32),0.f,1.f),close=air.pour>=1?std::clamp((far-6.5f)/7.f,0.f,1.f):std::clamp((far-2.2f)/5.f,0.f,1.f);
             const float pulse=.45f+.55f*std::sin(float(t)*.9f+v.position.y()*37.f+x*.06f);
             const float thick=(air.pour>=1?.082f:.26f)*rim*close*pulse;if(thick>.004f)add(at,v.size*(air.pour>=1?1.1f:.62f),-cameraVelocity,-(22+thick));
+        }
+    }
+    // Smoke of the stoves in the houses on a cold day: it rises, bends with the wind and thins out.
+    if(m_hill && !m_hill->chimneys.isEmpty() && !m_environment.plastic && m_environment.snow>.3f && !air.wet && air.blow<10) {
+        const QVector3D drift=QVector3D(storm.x(),0,storm.z())+QVector3D(.55f,0,.35f);
+        for(const auto &c:m_hill->chimneys) {
+            const QVector3D top=c.toVector3D(),to=top-eye;const float far=to.length();
+            if(far>900 || QVector3D::dotProduct(to,forward)<-30)continue;
+            for(int k=0;k<smokePuffs;++k) {
+                const float age=float(std::fmod(t*.034+c.w()*7.3+double(k)/smokePuffs,1.)),wave=std::sin(float(t)*.7f+c.w()*20+k*1.9f);
+                const QVector3D at=top+QVector3D(0,age*16+age*age*6,0)+drift*(age*age*24)+QVector3D(wave,0,-wave)*age*1.4f;
+                const float thick=.55f*std::pow(1-age,1.3f)*std::min(1.f,age*10);
+                if(thick>.004f)add(at,.55f+age*4.2f,drift*.4f-cameraVelocity,-(23+thick));
+            }
         }
     }
     // Snow thrown up by the skis.

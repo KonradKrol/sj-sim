@@ -744,6 +744,16 @@ void HillScene::buildHouses()
             const float drop=over*pitch,top=eaves+rise;
             structures.quad(at(l0,eaves-drop),at(l1,eaves-drop),at(e1,top),at(e0,top),roof);
             structures.quad(at(r1,eaves-drop),at(r0,eaves-drop),at(e0,top),at(e1,top),roof);
+            // About half of the homes have a chimney through the roof.
+            if(best<420 && (seed>>9)%100<55) {
+                const float shift=float(a1-a0)*(any>.5f?.22f:-.22f),aside=half*.38f*(any>.25f && any<.75f?1.f:-1.f);
+                const QPointF c=middle+axis*double(shift)+across*double(aside);
+                const float under=eaves+rise*(1-std::abs(aside)/half)-.3f,stack=top+.9f+.4f*any;
+                const V centre(float(c.x()),(under+stack)*.5f,float(c.y()));
+                structures.box(centre,V(float(axis.x()),0,float(axis.y()))*.32f,{0,(stack-under)*.5f,0},V(float(across.x()),0,float(across.y()))*.32f,{.30f,.17f,.12f,1,.85f,0});
+                structures.box(centre+V(0,(stack-under)*.5f+.04f,0),V(float(axis.x()),0,float(axis.y()))*.40f,{0,.05f,0},V(float(across.x()),0,float(across.y()))*.40f,{.20f,.20f,.21f,1,.8f,0});
+                chimneys.append(QVector4D(centre.x(),stack+.1f,centre.z(),any));
+            }
             const QPointF g0=middle-axis*((a1-a0)*.5),g1=middle+axis*((a1-a0)*.5);
             for(const QPointF &g:{g0,g1}) {
                 const V a=at(g-across*half,eaves),c=at(g+across*half,eaves),t=at(g,top);
