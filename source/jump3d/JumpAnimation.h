@@ -14,13 +14,12 @@ namespace Jump3D {
 struct WindSample {double head=0,cross=0;}; // m/s; head>0 blows against the jumper, cross>0 comes from the left
 using WindFunction=std::function<WindSample(double distance,double seconds)>;
 
-// Flight character of an athlete. Values are 0..1 and .5 is an average jumper
-// unless stated otherwise. These become athlete attributes later; today everyone gets the defaults.
+// Flight character of an athlete. Neutral positions correspond to slider level zero.
 struct FlightStyle {
-    double skiSpread=.5;    // how far apart the skis are
+    double skiSpread=47./72.; // slightly negative at the narrowest setting
     double parallelSkis=.50;// negative: overlapping tails in a deep V, 0: V, 1: H
     double wobble=.5;       // unsteadiness in the air
-    double forwardLean=.55;  // how flat the body lies over the skis: 0 upright, 1 flat; the usual jumper stays nearer to upright
+    double forwardLean=.62;  // 0 upright, 1 flat
     double asymmetry=0;     // -1 .. 1: pushes off and drifts to the left .. to the right
     // The position on the inrun; it changes the look only. Classic: straight arms along the trunk.
     // Compact: hands on the back. HandsHigh: arms raised behind. WideArms: elbows away from the body.

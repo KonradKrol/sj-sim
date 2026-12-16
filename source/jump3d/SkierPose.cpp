@@ -115,8 +115,9 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet,float stature)
         f=rotated(f,r,tilt);
         r=rotated(r,f,edge);
         const QVector3D u=QVector3D::crossProduct(r,f);
-        const QVector3D toe=origin+right*(side*p.spacing)-forward*(side*p.stagger*.5f)+up*(i?p.raiseRight:p.raiseLeft);
-        out.bones[std::size_t(i?Bone::SkiR:Bone::SkiL)]=basis(f,u,r,toe);
+        // Match the ski length and stance of the competition rig without widening the skis.
+        const QVector3D toe=origin+right*(side*p.spacing*stature)-forward*(side*p.stagger*.5f)+up*(i?p.raiseRight:p.raiseLeft);
+        out.bones[std::size_t(i?Bone::SkiR:Bone::SkiL)]=basis(f*stature,u,r,toe);
         const bool rear=side*p.stagger>0;
         const float heel=(p.heel+(rear?p.heelBack:0))*degree;
         bootForward[i]=f*std::cos(heel)-u*std::sin(heel);
@@ -125,7 +126,7 @@ SkierTransforms solvePose(const Pose &p,const QVector3D &feet,float stature)
         ankles[i]=toe+u*.035f+bootUp[i]*Skeleton::ankle-bootForward[i]*.17f;
     }
 
-    // Change the skeleton's lengths from the ankles up. Boots, skis and joint widths keep their size.
+    // Change the skeleton's lengths from the ankles up. Boots and joint widths keep their size.
     const float legScale=1.f+1.18f*(stature-1.f);
     const float trunkScale=1.f+.90f*(stature-1.f);
     const float armScale=1.f+.83f*(stature-1.f);

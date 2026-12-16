@@ -36,18 +36,26 @@ static void visualProfileRegressions()
     }
 
     const auto neutral=Jump3DScript::flightStyle(AthleteAppearance{});
-    check(std::abs(neutral.skiSpread-7./12.)<1e-8,"neutral ski spread uses the previous +1 spacing");
+    check(std::abs(neutral.skiSpread-(7./12.+5./72.))<1e-8 && std::abs(neutral.forwardLean-.62)<1e-8,
+          "neutral stance uses previous spread +1 and lean +2");
+    AthleteAppearance limits;
+    limits.spread=-6;limits.lean=6;
+    const auto extreme=Jump3DScript::flightStyle(limits);
+    check(std::abs(extreme.skiSpread+7./72.)<1e-8 && std::abs(extreme.forwardLean-.8125)<1e-8,
+          "narrowest stance and flattest position extend to former levels -7 and +7.5");
     const auto tucked=Jump3D::flightPose(style);
     const auto shortSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},150.f/177));
     const auto tallSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},205.f/177));
-    check((shortSkier.skiTip[0]-tallSkier.skiTip[0]).length()<.001f &&
-          (shortSkier.ankle[0]-tallSkier.ankle[0]).length()<.001f &&
-          (shortSkier.head-tallSkier.head).length()>.25f,"stature changes body proportions without moving the ski or boot");
-    const float overlap=shortSkier.skiTail[0].z()-shortSkier.skiTail[1].z();
-    check(tucked.vHalf>14 && overlap>.09f && overlap<.105f &&
-          (shortSkier.skiTip[1]-shortSkier.skiTip[0]).length()>1,"maximum V gives slightly overlapping tails and separated tips");
-    check(shortSkier.neck.y()>.15f && tallSkier.neck.y()>.15f && tallSkier.head.y()>.24f,
-          "maximum forward position keeps the head above the ski plane");
+    const auto length=[](const auto &body){return (body.skiTip[0]-body.skiTail[0]).length();};
+    check(std::abs(length(shortSkier)-Jump3D::Skeleton::skiLength*150/177)<.001f &&
+          std::abs(length(tallSkier)-Jump3D::Skeleton::skiLength*205/177)<.001f &&
+          (shortSkier.head-tallSkier.head).length()>.25f,"ski length follows stature as in competition");
+    for(const auto &body:{shortSkier,tallSkier}) {
+        const float overlap=(body.skiTail[0].z()-body.skiTail[1].z())/length(body);
+        check(tucked.vHalf>14 && overlap>.035f && overlap<.045f &&
+              (body.skiTip[1]-body.skiTip[0]).length()>1,"maximum V keeps its proportions across heights");
+        check(body.neck.y()>.11f && body.head.y()>.2f,"maximum forward position keeps the head above the ski plane");
+    }
 
     const auto &library=Jump3DView::certificates();
     for(const auto &profileData:{std::make_tuple(QString("Vikersund"),200.,225.),
