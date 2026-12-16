@@ -147,5 +147,17 @@ static void visualEditorRegressions(MainWindow &main)
     check(geometry["mode"]=="simple" && geometry["levels"].toList().value(0).toInt()==2,
           "changing the inrun slider stores its own level in the pack");
     view->grabFramebuffer().save(output+"/hill-shape-editor.png");
+    hills->setGeometry({{"mode","custom"},{"certificate",preview["certificate"]}});
+    shape->setProperty("technical",true);
+    QTest::qWait(150);
+    const auto keys=QStringLiteral("K HS e1 e2 es gates gateSpacing t gamma alpha r1 s h n P l1 l2 beta0 betaP beta betaL rL r2L r2 zU a delta ru b1 b2 bK bU V0 d q inrunCurve").split(' ');
+    for(const auto &key:keys) {
+        const auto *help=item(shape,"hillHelp-"+key);
+        check(help && help->isVisible() && !help->property("explanation").toString().isEmpty(),
+              "advanced hill parameter has help: "+key);
+    }
+    scroll->setProperty("contentY",std::max(0.,scroll->property("contentHeight").toDouble()-double(scroll->height())));
+    QTest::qWait(120);
+    view->grabFramebuffer().save(output+"/hill-shape-parameters.png");
     qInfo()<<"PASS: visual athlete and hill editors";
 }
