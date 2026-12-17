@@ -42,6 +42,7 @@ Popup {
     readonly property bool endingAwaited: competition && !endingShown && appearance.broadcastResults
     // Jumps that followed by themselves go on after the break, with the next round.
     property bool automaticRound: false
+    function customize() {if(programmeSettings.active)return;programmeSettings.heldBefore=broadcast.held;broadcast.held=true;programmeSettings.active=true}
     function present(part) {return competition && (part==="before" ? appearance.broadcastPreview : appearance.broadcastResults) && broadcast.start(part,scene.programme(part,ui.broadcast(part)))}
     function presented(part) {
         scene.forceActiveFocus()
@@ -56,7 +57,7 @@ Popup {
     readonly property bool tableTime: roundPause || complete
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
-    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running || presenting || breakSoon.running)
+    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running || presenting || breakSoon.running || programmeSettings.active)
     readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,ui.context.windValue,nameNode ? nameNode.values.text : "",
         beatNode ? beatNode.values.text : "",advanceNode ? advanceNode.values.text : ""].join("|") : ""
     // The lines on the snow follow the same values as the panel with the conditions.
@@ -935,6 +936,23 @@ Popup {
             onFinished: function(part,skipped){popup.presented(part)}
             onPreviewChanged: broadcast.start("before",scene.programme("before",ui.broadcast("before")))
             onCloseRequested: popup.close()
+            onCustomizeRequested: popup.customize()
+        }
+        // The settings of the programme over everything; a preview waits and begins again in its new form.
+        Loader {
+            id: programmeSettings
+            objectName: "jump3DProgrammeSettings"
+            property bool heldBefore: false
+            active: false; visible: false
+            onLoaded: item.open()
+            sourceComponent: Component { BroadcastSettings { onClosed: {
+                programmeSettings.active=false;scene.forceActiveFocus()
+                if(!broadcast.active)return
+                broadcast.held=programmeSettings.heldBefore
+                if(broadcast.part==="before"){if(appearance.broadcastPreview)broadcast.previewChanged();else broadcast.end(true)}
+                else if(!appearance.broadcastResults)broadcast.end(true)
+                else broadcast.start(broadcast.part,scene.programme(broadcast.part,ui.broadcast(broadcast.part)))
+            } } }
         }
 
         Item {
@@ -952,6 +970,7 @@ Popup {
                 scene: scene; trial: trial; competition: popup.competition
                 jumpAllowed: popup.settled && !popup.jumping
                 onCloseRequested: {popup.panelOpen=false;scene.forceActiveFocus()}
+                onProgrammeRequested: popup.customize()
                 onHelpRequested: {popup.helpShown=true;scene.forceActiveFocus()}
                 onJumpRequested: popup.trialJump()
             }

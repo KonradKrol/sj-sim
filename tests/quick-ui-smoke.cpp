@@ -2667,7 +2667,7 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-knockout-only")){const JumpsAtOnce plain;jump3DKnockoutRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-playback-only")){const JumpsAtOnce plain;jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
-    if(app.arguments().contains("--broadcast-only")){check(GlobalDatabase::get()->loadFromJson(),"default data");broadcastAnalystRegressions();standingsOrderRegressions();broadcastSeasonRegressions(main);return 0;}
+    if(app.arguments().contains("--broadcast-only")){check(GlobalDatabase::get()->loadFromJson(),"default data");broadcastAnalystRegressions();broadcastPlanRegressions();standingsOrderRegressions();broadcastSeasonRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-only")){jump3DRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-contest-weather-only")){simulationV2ContestWeatherRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-competition-only")){simulationV2CompetitionRegressions();simulationV2CanonicalCompetitionRegressions(main);return 0;}

@@ -1,5 +1,6 @@
 #pragma once
 #include "Analyst.h"
+#include "Plan.h"
 #include <QVariantList>
 #include <functional>
 
@@ -10,9 +11,9 @@ namespace Broadcast {
 class Studio {
     Q_DECLARE_TR_FUNCTIONS(Broadcast::Studio)
 public:
-    enum Mode {Television,Numbers,Short};
+    static constexpr int Television=Plan::Television,Numbers=Plan::Numbers,Short=Plan::Short;
     using Flag=std::function<QString(const QString &country)>;
-    Studio(const Day &day,Flag flag,int mode,const QStringList &told={});
+    Studio(const Day &day,Flag flag,const Plan &plan,const QStringList &told={});
     QVariantList before();
     QVariantList between(const Event &now);             // after a round that is not the last one
     QVariantList ending(const Event &now,const QVector<Moved> &tables);
@@ -44,8 +45,9 @@ private:
     QVariantMap row(const QString &id,const QString &name,const QString &country) const;
     QString eventName() const;
     static QString when(const Event &event);
-    void tell(QVariantList &cards,const QVector<Fact> &facts);
-    Day m_day;Analyst m_analyst;Flag m_flag;int m_mode;QStringList m_told,m_before;
+    void tell(QVariantList &cards,const QVector<Fact> &facts,const char *slot);
+    QVariantList timed(QVariantList cards) const;       // in the tempo of the viewer
+    Day m_day;Analyst m_analyst;Flag m_flag;Plan m_plan;int m_mode;QStringList m_told,m_before;
     QSet<QString> m_shown;                              // people with a card of their own
     bool full() const {return m_day.today.kind==Event::Contest;}
     bool practice() const {return m_day.today.kind==Event::Training || m_day.today.kind==Event::Trial;}

@@ -26760,6 +26760,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Od drugiej serii przy miejscu widać, o ile pozycji ktoś awansował lub spadł od poprzedniej serii.</source>
             <translation>From the second round on, a mark beside the place shows how many places somebody has gained or lost since the previous round.</translation>
         </message>
+        <message>
+            <source>Zapowiedzi i wyniki TV w widoku 3D…</source>
+            <translation>TV previews and results in the 3D view…</translation>
+        </message>
+        <message>
+            <source>Styl, tempo, plansze, ujęcia i dźwięk, z podglądem</source>
+            <translation>Style, pace, cards, shots and sound, with a preview</translation>
+        </message>
     </context>
 <context><name>HomeWelcome</name><message><source>Witaj w Sj.Simie!</source><translation>Welcome to Sj.Sim!</translation></message><message><source>Korzystasz właśnie z symulatora stworzonego dla pasjonatów skoków narciarskich. Pozwoli Ci on przeprowadzać własne symulacje światów na swoich warunkach. Zacznij od aktualnego sezonu, przypomnij sobie czasy Małyszomanii albo zaprojektuj fikcyjne uniwersum!</source><translation>You are using a simulator made for ski jumping enthusiasts. Create your own worlds and run them your way. Start with the current season, revisit the Małysz era or design a fictional universe!</translation></message><message><source>Twórz własny świat</source><translation>Create your own world</translation></message><message><source>Możesz stworzyć własne zasoby lub skorzystać z istniejących. Na &lt;a href="https://discord.gg/PsumKAqDBt"&gt;serwerze Discord&lt;/a&gt; znajdują się paczki stworzone przez społeczność.</source><translation>You can create your own resources or use existing ones. The &lt;a href="https://discord.gg/PsumKAqDBt"&gt;Discord server&lt;/a&gt; offers packs made by the community.</translation></message><message><source>Śmiało eksperymentuj z atrybutami skoczków i skoczni. Niektórzy zawodnicy świetnie radzą sobie na treningach, ale „spalają się” w konkursie. Inni są urodzonymi specjalistami od skoczni mniejszych. Za to skocznie takie jak Willingen są dość „wietrzne” i zarazem sprzyjają lotnikom. Sj.Sim to wszystko wspiera!</source><translation>Experiment with athlete and hill attributes. Some athletes excel in training but struggle in competition. Others are natural small-hill specialists. Hills such as Willingen tend to be windy and favour ski flyers. Sj.Sim supports all of this!</translation></message><message><source>Kieruj konkursami</source><translation>Manage competitions</translation></message><message><source>Podczas zawodów masz wpływ niemal na wszystko, począwszy od zasad i kolejności startowej, a kończąc na warunkach wietrznych i belce. Jeśli chcesz, możesz z góry przesądzić o wyniku wybranych zawodników ;)</source><translation>During a competition you control almost everything, from rules and starting order to wind conditions and the gate. You can even decide how selected athletes will perform ;)</translation></message><message><source>Dostępne są zarówno konkursy indywidualne, jak i drużynówki czy popularny format KO. Możesz tworzyć złożone kombinacje konkursów wieloseryjnych, z wyzerowaniem not punktowych czy podziałem na grupy według różnych kryteriów.</source><translation>Individual, team and popular KO formats are available. Create multi-round competitions with point resets and groups based on different criteria.</translation></message><message><source>Rozgrywaj pełne sezony</source><translation>Play full seasons</translation></message><message><source>Układaj kalendarze, ustalaj zasady kwalifikacji i prowadź własne klasyfikacje. Łącz letnie i zimowe zawody, planuj weekendy i wybieraj zawodników na kolejne konkursy.</source><translation>Build calendars, set qualification rules and create your own standings. Combine summer and winter events, plan weekends and choose athletes for upcoming competitions.</translation></message><message><source>Śledź wyniki w archiwum i obserwuj zmiany formy w sezonach z datami zawodów. Na początek przygotowaliśmy przykładową symulację z Letnim Grand Prix 2026 i Pucharem Świata 2026/2027.</source><translation>Review results in the archive and follow changes in form in seasons with scheduled dates. To get started, we have prepared an example simulation with the 2026 Summer Grand Prix and 2026/2027 World Cup.</translation></message><message><source>Wstecz</source><translation>Back</translation></message><message><source>Dalej</source><translation>Next</translation></message><message><source>O autorze</source><translation>About the author</translation></message></context><context><name>AppSettingsWindow</name><message><source>Pokaż powitanie</source><translation>Show welcome</translation></message></context><context><name>NewSimulationSaveConfigurationWindow</name><message><source>Przykładowa symulacja</source><translation>Example simulation</translation></message><message><source>Lato</source><translation>Summer</translation></message><message><source>Zima</source><translation>Winter</translation></message></context>
 <context><name>MainWindow</name><message><source>Nie udało się przygotować przykładu. Potrzebne są kompletne paczki skoczków, skoczni i zasad oraz letni i zimowy preset kalendarza.</source><translation>Could not prepare the example. Complete athlete, hill and rules packs and both summer and winter calendar presets are required.</translation></message></context>
@@ -28477,6 +28485,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Całe listy naraz zamiast po 10</source>
             <translation>Whole lists at once instead of 10 at a time</translation>
+        </message>
+        <message>
+            <source>Dostosuj zapowiedzi i wyniki…</source>
+            <translation>Customize previews and results…</translation>
+        </message>
+        <message>
+            <source>Styl, tempo, plansze, ujęcia i dźwięk, z podglądem</source>
+            <translation>Style, pace, cards, shots and sound, with a preview</translation>
         </message>
     </context>
 <context>
@@ -30412,6 +30428,18 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Najbliżsi rywale i ich kurs na zwycięstwo</source>
             <translation>Closest rivals and their odds to win</translation>
         </message>
+        <message>
+            <source>Ile mówi zapowiedź. Wybór jest zapamiętany.</source>
+            <translation>How much the preview says. The choice is remembered.</translation>
+        </message>
+        <message>
+            <source>Dostosuj</source>
+            <translation>Customize</translation>
+        </message>
+        <message>
+            <source>Wybierz plansze, tempo, ujęcia i dźwięk</source>
+            <translation>Choose the cards, the pace, the shots and the sound</translation>
+        </message>
     </context>
 <context>
     <name>Broadcast::Analyst</name>
@@ -31294,14 +31322,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Dziś rozstrzyga się wszystko</source>
             <translation>Everything is decided today</translation>
-        </message>
-        <message>
-            <source>To ostatni konkurs klasyfikacji „%1”. %2 prowadzi o %3.</source>
-            <translation>This is the last contest of the standings &quot;%1&quot;. %2 leads by %3.</translation>
-        </message>
-        <message>
-            <source>Ostatni konkurs klasyfikacji „%1”. Szansę na zwycięstwo ma jeszcze %2. Przewaga lidera: %3, wygrana daje %4.</source>
-            <translation>The last contest of the standings &quot;%1&quot;. Still able to win them: %2. The leader is ahead by %3, a win gives %4.</translation>
         </message>
         <message>
             <source>pkt przewagi lidera</source>
@@ -32402,10 +32422,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Tabela mówi jedno, kursy drugie</source>
             <translation>The table says one thing, the odds another</translation>
-        </message>
-        <message>
-            <source>%1 jest w klasyfikacji na %2. miejscu, a wśród kandydatów do wygranej dopiero na %3. Ostatnie wyniki są słabsze.</source>
-            <translation>%1 is in place %2 of the standings but only number %3 among those who can win. The latest results are weaker.</translation>
         </message>
         <message>
             <source>Stały adres</source>
@@ -33628,10 +33644,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>More than the odds said</translation>
         </message>
         <message>
-            <source>%1 przed konkursem dopiero na %2. miejscu wśród kandydatów, a na mecie %3.</source>
-            <translation>%1 was only number %2 among the candidates before the contest and finishes in place %3.</translation>
-        </message>
-        <message>
             <source>Pojedynek o szczyt klasyfikacji</source>
             <translation>The duel at the top of the standings</translation>
         </message>
@@ -34164,10 +34176,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 already leads by %2. In distance that is about %3.</translation>
         </message>
         <message>
-            <source>Nie dalej niż 10 pkt od prowadzenia: jeszcze %1.</source>
-            <translation>Within 10 points of the lead: another %1.</translation>
-        </message>
-        <message>
             <source>Tak małej przewagi zwycięzcy jeszcze w tym sezonie nie było: %1.</source>
             <translation>The winner&apos;s margin has not been this small this season: %1.</translation>
         </message>
@@ -34440,10 +34448,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>athlete|athletes|athletes</translation>
         </message>
         <message>
-            <source>kraj|kraje|krajów</source>
-            <translation>country|countries|countries</translation>
-        </message>
-        <message>
             <source>drużyna|drużyny|drużyn</source>
             <translation>team|teams|teams</translation>
         </message>
@@ -34470,6 +34474,38 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Podium klasyfikacji nie zmienia się już %1: %2, %3 i %4.</source>
             <translation>The podium of the standings has not changed for %1: %2, %3 and %4.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. %2 prowadzi o %3 i tylko duża niespodzianka może to zmienić.</source>
+            <translation>The last contest of the standings &quot;%1&quot;. %2 leads by %3 and only a big surprise can change that.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2 i %3. Przewaga lidera: %4, wygrana daje %5.</source>
+            <translation>The last contest of the standings &quot;%1&quot;. %2 and %3 fight for the overall win. The leader is ahead by %4, a win gives %5.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5, wygrana daje %6.</source>
+            <translation>The last contest of the standings &quot;%1&quot;. %2, %3 and %4 fight for the overall win. The leader is ahead by %5, a win gives %6.</translation>
+        </message>
+        <message>
+            <source>Nie dalej niż 6 pkt od prowadzenia: jeszcze %1.</source>
+            <translation>Within 6 points of the lead: another %1.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji na %2. miejscu, a w dzisiejszych kursach dopiero na %3. Ostatnie wyniki są słabsze.</source>
+            <translation>%1 is in place %2 of the standings but only number %3 in today&apos;s odds. The latest results are weaker.</translation>
+        </message>
+        <message>
+            <source>%1 w kursach przed konkursem dopiero na %2. miejscu, a na mecie %3.</source>
+            <translation>%1 was only number %2 in the odds before the contest and finishes in place %3.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2 i %3. Przewaga lidera: %4.</source>
+            <translation>The last contest of the standings &quot;%1&quot;. %2 and %3 fight for the overall win. The leader is ahead by %4.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5.</source>
+            <translation>The last contest of the standings &quot;%1&quot;. %2, %3 and %4 fight for the overall win. The leader is ahead by %5.</translation>
         </message>
     </context>
 <context>
@@ -34824,6 +34860,408 @@ Close the previous Sj.Sim window and try again.</translation></message></context
     <message>
             <source>%1–%2 z %3</source>
             <translation>%1–%2 of %3</translation>
+        </message>
+    </context>
+<context>
+    <name>BroadcastSettings</name>
+    <message>
+            <source>Skocznia</source>
+            <translation>Hill</translation>
+        </message>
+        <message>
+            <source>Punkt K, rozmiar, rekord, rozbieg i dzisiejsza belka.</source>
+            <translation>K point, size, record, inrun and today&apos;s gate.</translation>
+        </message>
+        <message>
+            <source>Wiatr i belka</source>
+            <translation>Wind and gate</translation>
+        </message>
+        <message>
+            <source>Wiatr w liczbach i słowami: komu pomaga, a komu przeszkadza.</source>
+            <translation>The wind in figures and in words: whom it helps and whom it hinders.</translation>
+        </message>
+        <message>
+            <source>Skąd i dokąd</source>
+            <translation>Where from and where to</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy ze zwycięzcami i następne w kalendarzu.</source>
+            <translation>The latest competitions with their winners and the next ones in the calendar.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs</source>
+            <translation>Last competition</translation>
+        </message>
+        <message>
+            <source>Najlepsi z poprzedniego konkursu sezonu.</source>
+            <translation>The best of the previous competition of the season.</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja</source>
+            <translation>Standings</translation>
+        </message>
+        <message>
+            <source>Stan pierwszej klasyfikacji kalendarza z liderem.</source>
+            <translation>The first standings of the calendar with the leader.</translation>
+        </message>
+        <message>
+            <source>Walka w klasyfikacji</source>
+            <translation>Battle in the standings</translation>
+        </message>
+        <message>
+            <source>Kto walczy o które miejsce. Pokazuje się tylko wtedy, gdy jest o co walczyć.</source>
+            <translation>Who fights for which place. Shown only when there is something to fight for.</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje i treningi</source>
+            <translation>Qualification and training</translation>
+        </message>
+        <message>
+            <source>Najlepsi z wcześniejszych skoków na tej skoczni.</source>
+            <translation>The best of the earlier jumps on this hill.</translation>
+        </message>
+        <message>
+            <source>Faworyt</source>
+            <translation>Favourite</translation>
+        </message>
+        <message>
+            <source>Kto ma największe szanse i co za nim przemawia.</source>
+            <translation>Who has the best chances and what speaks for them.</translation>
+        </message>
+        <message>
+            <source>Kogo warto obserwować</source>
+            <translation>Worth watching</translation>
+        </message>
+        <message>
+            <source>Zawodnik, który skacze coraz lepiej.</source>
+            <translation>An athlete who jumps better and better.</translation>
+        </message>
+        <message>
+            <source>Ciekawostki</source>
+            <translation>Curiosities</translation>
+        </message>
+        <message>
+            <source>Serie, jubileusze, porównania i rekordy z wyników. Ile ich jest, ustawiasz obok.</source>
+            <translation>Streaks, milestones, comparisons and records from the results. You choose how many of them next to it.</translation>
+        </message>
+        <message>
+            <source>Siła w liczbach</source>
+            <translation>Strength in numbers</translation>
+        </message>
+        <message>
+            <source>Punkty na skok względem najlepszych w ostatnich konkursach.</source>
+            <translation>Points for a jump against the best ones in the latest competitions.</translation>
+        </message>
+        <message>
+            <source>Kursy na dziś</source>
+            <translation>Today&apos;s odds</translation>
+        </message>
+        <message>
+            <source>Kursy na zwycięstwo i podium oraz dwa nietypowe. Tylko do oglądania.</source>
+            <translation>Odds for the win and the podium, and two unusual ones. Only to look at.</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Start list</translation>
+        </message>
+        <message>
+            <source>Numery i kraje, w konkursie drużynowym składy, a w parach pary.</source>
+            <translation>Bibs and countries, line-ups in a team event, pairs in a knockout round.</translation>
+        </message>
+        <message>
+            <source>Wyniki po serii</source>
+            <translation>Results after the round</translation>
+        </message>
+        <message>
+            <source>Cała tabela ze zmianami miejsc.</source>
+            <translation>The whole table with the changes of places.</translation>
+        </message>
+        <message>
+            <source>Największy awans</source>
+            <translation>The biggest rise</translation>
+        </message>
+        <message>
+            <source>Kto najbardziej poprawił miejsce w ostatniej serii.</source>
+            <translation>Who gained the most places in the last round.</translation>
+        </message>
+        <message>
+            <source>Co zwraca uwagę w wynikach tej serii.</source>
+            <translation>What stands out in the results of this round.</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Final results</translation>
+        </message>
+        <message>
+            <source>Najciekawsze wyniki i liczby dnia.</source>
+            <translation>The most interesting results and figures of the day.</translation>
+        </message>
+        <message>
+            <source>Klasyfikacje po konkursie</source>
+            <translation>Standings after the competition</translation>
+        </message>
+        <message>
+            <source>Wszystkie klasyfikacje, do których liczy się konkurs, ze zmianami miejsc.</source>
+            <translation>All standings that the competition counts for, with the changes of places.</translation>
+        </message>
+        <message>
+            <source>Co z kursami</source>
+            <translation>What became of the odds</translation>
+        </message>
+        <message>
+            <source>Które kursy z zapowiedzi się sprawdziły.</source>
+            <translation>Which odds of the preview came true.</translation>
+        </message>
+        <message>
+            <source>Następny przystanek</source>
+            <translation>The next stop</translation>
+        </message>
+        <message>
+            <source>Gdzie i kiedy jest następny konkurs.</source>
+            <translation>Where and when the next competition is.</translation>
+        </message>
+        <message>
+            <source>Kto przejdzie dalej</source>
+            <translation>Who goes through</translation>
+        </message>
+        <message>
+            <source>Tytuł</source>
+            <translation>Title</translation>
+        </message>
+        <message>
+            <source>około %1 s</source>
+            <translation>about %1 s</translation>
+        </message>
+        <message>
+            <source>około %1 min %2 s</source>
+            <translation>about %1 min %2 s</translation>
+        </message>
+        <message>
+            <source>około %1 min</source>
+            <translation>about %1 min</translation>
+        </message>
+        <message>
+            <source>Zapowiedzi i wyniki TV</source>
+            <translation>TV previews and results</translation>
+        </message>
+        <message>
+            <source>Plansze w widoku 3D. Zmiany działają od razu i zostają zapamiętane.</source>
+            <translation>Cards in the 3D view. Changes work at once and are remembered.</translation>
+        </message>
+        <message>
+            <source>Przywróć domyślne</source>
+            <translation>Restore defaults</translation>
+        </message>
+        <message>
+            <source>Zwykłe plansze tego stylu, normalne tempo i ujęcia. Styl, dźwięk i przełączniki zostają.</source>
+            <translation>The usual cards of this style, normal pace and shots. The style, the sound and the switches stay.</translation>
+        </message>
+        <message>
+            <source>Gotowe</source>
+            <translation>Done</translation>
+        </message>
+        <message>
+            <source>Co pokazywać</source>
+            <translation>What to show</translation>
+        </message>
+        <message>
+            <source>Zapowiedź przed zawodami</source>
+            <translation>Preview before the event</translation>
+        </message>
+        <message>
+            <source>Plansze w przerwach i po zawodach</source>
+            <translation>Cards in the breaks and after the event</translation>
+        </message>
+        <message>
+            <source>Konkursy</source>
+            <translation>Competitions</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Qualification</translation>
+        </message>
+        <message>
+            <source>Serie próbne</source>
+            <translation>Trial rounds</translation>
+        </message>
+        <message>
+            <source>Treningi</source>
+            <translation>Training</translation>
+        </message>
+        <message>
+            <source>Styl</source>
+            <translation>Style</translation>
+        </message>
+        <message>
+            <source>Telewizyjna</source>
+            <translation>Television</translation>
+        </message>
+        <message>
+            <source>Najważniejsze fakty i trochę ciekawostek.</source>
+            <translation>The main facts and a few curiosities.</translation>
+        </message>
+        <message>
+            <source>około 2 minut</source>
+            <translation>about 2 minutes</translation>
+        </message>
+        <message>
+            <source>Ze statystykami</source>
+            <translation>With statistics</translation>
+        </message>
+        <message>
+            <source>To samo i więcej liczb: siła, serie, porównania.</source>
+            <translation>The same and more figures: strength, streaks, comparisons.</translation>
+        </message>
+        <message>
+            <source>około 3 minut</source>
+            <translation>about 3 minutes</translation>
+        </message>
+        <message>
+            <source>Skrót</source>
+            <translation>Short</translation>
+        </message>
+        <message>
+            <source>Pogoda, klasyfikacja, faworyt i lista startowa.</source>
+            <translation>Weather, standings, the favourite and the start list.</translation>
+        </message>
+        <message>
+            <source>około 30 sekund</source>
+            <translation>about 30 seconds</translation>
+        </message>
+        <message>
+            <source>Tempo</source>
+            <translation>Pace</translation>
+        </message>
+        <message>
+            <source>Spokojne</source>
+            <translation>Calm</translation>
+        </message>
+        <message>
+            <source>Normalne</source>
+            <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Szybkie</source>
+            <translation>Quick</translation>
+        </message>
+        <message>
+            <source>Mniej</source>
+            <translation>Fewer</translation>
+        </message>
+        <message>
+            <source>Normalnie</source>
+            <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Więcej</source>
+            <translation>More</translation>
+        </message>
+        <message>
+            <source>Ujęcia specjalne w zapowiedzi</source>
+            <translation>Special shots in the preview</translation>
+        </message>
+        <message>
+            <source>Nigdy</source>
+            <translation>Never</translation>
+        </message>
+        <message>
+            <source>Rzadko</source>
+            <translation>Seldom</translation>
+        </message>
+        <message>
+            <source>Często</source>
+            <translation>Often</translation>
+        </message>
+        <message>
+            <source>Kibice do kamery</source>
+            <translation>Fans to the camera</translation>
+        </message>
+        <message>
+            <source>Przedskoczek</source>
+            <translation>Forerunner</translation>
+        </message>
+        <message>
+            <source>Z nart przedskoczka</source>
+            <translation>From the forerunner&apos;s skis</translation>
+        </message>
+        <message>
+            <source>Triki drona</source>
+            <translation>Drone tricks</translation>
+        </message>
+        <message>
+            <source>Dodatki</source>
+            <translation>Extras</translation>
+        </message>
+        <message>
+            <source>Kursy przy faworycie i obserwowanym zawodniku</source>
+            <translation>Odds beside the favourite and the one to watch</translation>
+        </message>
+        <message>
+            <source>Dżingiel na wejściu i przy ważnych planszach</source>
+            <translation>Jingle at the start and with important cards</translation>
+        </message>
+        <message>
+            <source>Całe listy naraz zamiast po 10</source>
+            <translation>Whole lists at once instead of 10 at a time</translation>
+        </message>
+        <message>
+            <source>Przed zawodami</source>
+            <translation>Before the event</translation>
+        </message>
+        <message>
+            <source>W przerwie</source>
+            <translation>In the break</translation>
+        </message>
+        <message>
+            <source>Po zawodach</source>
+            <translation>After the event</translation>
+        </message>
+        <message>
+            <source>Wyłączone</source>
+            <translation>Switched off</translation>
+        </message>
+        <message>
+            <source>Podgląd na przykładowym sezonie</source>
+            <translation>Shown with a sample season</translation>
+        </message>
+        <message>
+            <source>Następna plansza</source>
+            <translation>Next card</translation>
+        </message>
+        <message>
+            <source>Bez plansz</source>
+            <translation>No cards</translation>
+        </message>
+        <message>
+            <source>Plansze: %1</source>
+            <translation>Cards: %1</translation>
+        </message>
+        <message>
+            <source>Plansze w tym stylu</source>
+            <translation>Cards of this style</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje pokazują dodatkowo, ilu zawodników awansuje. Przed treningiem i serią próbną zapowiedź trwa kilka sekund.</source>
+            <translation>A qualification also tells how many athletes go through. Before a training or a trial round the preview takes a few seconds.</translation>
+        </message>
+        <message>
+            <source>Plansze po każdej serii oprócz ostatniej.</source>
+            <translation>Cards after every round except the last one.</translation>
+        </message>
+        <message>
+            <source>Po planszach jest ceremonia na podium.</source>
+            <translation>After the cards comes the podium ceremony.</translation>
+        </message>
+    </context>
+<context>
+    <name>Broadcast::SampleSeason</name>
+    <message>
+            <source>Puchar Świata</source>
+            <translation>World Cup</translation>
+        </message>
+        <message>
+            <source>Puchar Narodów</source>
+            <translation>Nations Cup</translation>
         </message>
     </context>
 </TS>

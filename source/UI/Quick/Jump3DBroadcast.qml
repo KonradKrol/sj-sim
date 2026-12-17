@@ -12,6 +12,7 @@ Item {
     property int index: -1
     property bool active: false
     property bool held: false         // stopped by the viewer
+    property bool sample: false       // the small screen of the settings: no buttons, again from the beginning
     property bool ready: true         // the hill behind the cards can be seen; the time of a card begins then
     property var slide: null          // what is on the screen, follows the index after a short change
     readonly property bool whole: !!appearance && appearance.broadcastWhole
@@ -29,6 +30,7 @@ Item {
     signal shown(var card)            // a new card or the next page of it: the picture may follow
     signal previewChanged()           // another kind of preview was chosen
     signal closeRequested()
+    signal customizeRequested()
     property bool controlsShown: true // the buttons leave the picture while nobody needs them
     readonly property bool handy: controlsShown || held || list.touched || kinds.open || hovering.hovered || Theme.motion===0
     visible: opacity>0
@@ -49,19 +51,20 @@ Item {
     }
     function start(name,list) {
         part=name;cards=list || [];held=false;slides=cut()
-        if(!slides.length){finished(name,false);return false}
+        if(!slides.length){active=false;slide=null;index=-1;finished(name,false);return false}
         active=true;index=0;slide=slides[0];entrance.restart();clock.restart();shown(slides[0].card)
         return true
     }
     function go(to) {
         if(!active)return
-        if(to>=slides.length){end(false);return}
+        if(to>=slides.length){if(!sample){end(false);return}to=0;if(slides.length<2){clock.restart();return}}
         to=Math.max(0,to);if(to===index)return
         const turned=slides[to].number===slides[index].number
         index=to;clock.stop()
         if(Theme.motion===0 || turned){slide=slides[to];entrance.restart();clock.restart()}else change.restart()
         shown(slides[to].card)
     }
+    function turnTo(to) {if(active && to>=0 && to<slides.length){change.stop();index=to;slide=slides[to];list.touched=false;entrance.restart();clock.restart()}} // at once
     function next() {go(index+1)}
     function back() {go(index-1)}
     function end(skipped) {
@@ -138,7 +141,7 @@ Item {
     Item {
         id: stage
         property real shift: 0
-        width: show.wide; height: (controls.y-Theme.dp(12))/show.size
+        width: show.wide; height: (show.sample ? show.height : controls.y-Theme.dp(12))/show.size
         scale: show.size; transformOrigin: Item.TopLeft
         transform: Translate { x: stage.shift }
         Loader {
@@ -509,7 +512,7 @@ Item {
                 width: Math.min(parent.width,Theme.dp(table.kind==="pairs" ? 820 : table.kind==="hill" ? 620 : 720),Math.max(Theme.dp(430),parent.width*(show.narrow ? 1 : .62)))
                 height: Math.min(show.room,inner.implicitHeight+Theme.dp(30))
                 MouseArea {
-                    z: 1; anchors.fill: parent; acceptedButtons: Qt.NoButton
+                    z: 1; anchors.fill: parent; acceptedButtons: Qt.NoButton; enabled: !show.sample
                     onWheel: function(wheel) {
                         wheel.accepted=true
                         const delta=wheel.angleDelta.y!==0 ? wheel.angleDelta.y/120 : wheel.pixelDelta.y/60
@@ -531,7 +534,7 @@ Item {
                         id: lines
                         width: parent.width; clip: table.scrolled
                         height: Math.min(contentHeight,Math.max(Theme.dp(60),show.room-table.headHeight))
-                        interactive: contentHeight>height+1; boundsBehavior: Flickable.StopAtBounds
+                        interactive: contentHeight>height+1 && !show.sample; boundsBehavior: Flickable.StopAtBounds
                         onMovementStarted: list.touched=true
                         model: show.rows
                         ScrollBar.vertical: ScrollBar { visible: lines.interactive; policy: ScrollBar.AlwaysOn }
@@ -626,6 +629,7 @@ Item {
     // The viewer always decides: back, stop, on, and out of it.
     Item {
         id: controls
+        visible: !show.sample
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: buttons.implicitHeight+Theme.dp(16)
         opacity: show.handy ? 1 : 0
@@ -651,7 +655,7 @@ Item {
     }
     Row {
         anchors { right: parent.right; top: parent.top }
-        spacing: Theme.dp(8); opacity: controls.opacity; visible: opacity>0
+        spacing: Theme.dp(8); opacity: controls.opacity; visible: opacity>0 && !show.sample
         Item {
             visible: show.part==="before"
             width: kinds.width+Theme.dp(8); height: kinds.height+Theme.dp(8)
@@ -661,7 +665,7 @@ Item {
                 objectName: "broadcastMode"; listName: "broadcastModes"
                 anchors.centerIn: parent
                 caption: qsTr("Zapowiedź"); current: appearance ? appearance.broadcastMode : 0
-                hint: open ? "" : qsTr("Ile mówi zapowiedź. Wybór jest zapamiętany. Wyłączysz ją w Ustawieniach.")
+                hint: open ? "" : qsTr("Ile mówi zapowiedź. Wybór jest zapamiętany.")
                 choices: [
                     {name:qsTr("Telewizyjna"),note:qsTr("Najważniejsze fakty i trochę ciekawostek, około 2 minut")},
                     {name:qsTr("Ze statystykami"),note:qsTr("To samo i więcej liczb: siła zawodników, serie, porównania")},
@@ -669,6 +673,7 @@ Item {
                 onChosen: function(index){if(index===appearance.broadcastMode)return;appearance.broadcastMode=index;show.previewChanged()}
             }
         }
+        Jump3DButton { objectName: "broadcastCustomize"; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Dostosuj"); hint: qsTr("Wybierz plansze, tempo, ujęcia i dźwięk"); background: Item { Jump3DGlass { anchors.fill: parent } } onClicked: show.customizeRequested() }
         Jump3DButton { objectName: "broadcastClose"; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Zamknij"); hint: qsTr("Wróć do widoku z tabelami"); background: Item { Jump3DGlass { anchors.fill: parent } } onClicked: show.closeRequested() }
     }
 }

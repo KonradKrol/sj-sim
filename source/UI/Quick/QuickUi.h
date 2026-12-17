@@ -7,6 +7,7 @@
 #include <QAbstractListModel>
 #include <QPersistentModelIndex>
 #include "../../simulator/wind-generation/WindGenerationSettings.h"
+#include "../../broadcast/Plan.h"
 
 class QWidget;
 class QDialog;
@@ -37,6 +38,8 @@ class QuickAppearance : public QObject {
     Q_PROPERTY(int broadcastMode READ broadcastMode WRITE setBroadcastMode NOTIFY changed)
     Q_PROPERTY(bool broadcastJingle READ broadcastJingle WRITE setBroadcastJingle NOTIFY changed)
     Q_PROPERTY(bool broadcastWhole READ broadcastWhole WRITE setBroadcastWhole NOTIFY changed)
+    // Everything else that can be chosen about it: style, tempo, curious, cards, events, shots, shotKinds, prices.
+    Q_PROPERTY(QVariantMap broadcastPlan READ broadcastPlan NOTIFY changed)
     Q_PROPERTY(bool placeArrows READ placeArrows WRITE setPlaceArrows NOTIFY changed) // of the ordinary tables of results
     Q_PROPERTY(qreal uiScale READ uiScale WRITE setUiScale NOTIFY changed)
     Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY changed)
@@ -67,6 +70,11 @@ public:
     void setBroadcastJingle(bool played);
     bool broadcastWhole() const { return m_broadcastWhole; }
     void setBroadcastWhole(bool whole);
+    QVariantMap broadcastPlan() const;
+    Broadcast::Plan programme() const;                            // the same for the one who makes the cards
+    Q_INVOKABLE void setBroadcastPlan(const QString &key,const QVariant &value); // tempo, curious, prices, shots
+    Q_INVOKABLE void switchBroadcast(const QString &list,const QString &key,bool shown); // list: cards, events or shotKinds
+    Q_INVOKABLE void resetBroadcast();                            // the usual cards and tempo of the chosen style
     bool placeArrows() const { return m_placeArrows; }
     void setPlaceArrows(bool shown);
     void setTeamResultsMode(int mode);
@@ -89,6 +97,8 @@ private:
     bool m_virtualStandings=false;
     bool m_broadcastPreview=true,m_broadcastResults=true,m_broadcastWhole=false,m_broadcastJingle=true,m_placeArrows=false;
     int m_broadcastMode=0;
+    void broadcastChanged() {m_broadcastPlan.clear();emit changed();}
+    mutable QVariantMap m_broadcastPlan;                          // read from the settings when it is needed
     int m_colorTheme=0;
 };
 
@@ -220,6 +230,7 @@ public:
     Q_INVOKABLE bool giveStyleMark(double mark);
     Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
+    Q_INVOKABLE QVariantList broadcastSample(const QString &part) const; // the same cards of a made-up season, for the settings
     Q_INVOKABLE QVariantList broadcast(const QString &part) const; // cards for television: "before", "between" the rounds or "ending"
     Q_INVOKABLE bool celebrateJump3D(); // the best of the finished competition on the podium
     Q_INVOKABLE void publishJump3D(const QVariant &picture); // the latest jump with a picture of the 3D view, to Discord

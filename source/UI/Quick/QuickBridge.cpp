@@ -179,7 +179,49 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
 void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit changed();}
 void QuickAppearance::setBroadcastPreview(bool shown){if(shown==m_broadcastPreview)return;m_broadcastPreview=shown;QSettings().setValue("quickUi/broadcast/preview",shown);emit changed();}
 void QuickAppearance::setBroadcastResults(bool shown){if(shown==m_broadcastResults)return;m_broadcastResults=shown;QSettings().setValue("quickUi/broadcast/results",shown);emit changed();}
-void QuickAppearance::setBroadcastMode(int mode){mode=qBound(0,mode,2);if(mode==m_broadcastMode)return;m_broadcastMode=mode;QSettings().setValue("quickUi/broadcast/mode",mode);emit changed();}
+void QuickAppearance::setBroadcastMode(int mode){mode=qBound(0,mode,2);if(mode==m_broadcastMode)return;m_broadcastMode=mode;QSettings().setValue("quickUi/broadcast/mode",mode);broadcastChanged();}
+// The settings keep only what differs from the usual set of a style, so every style has its own choice.
+static QString broadcastChangesKey(int style){return "quickUi/broadcast/cards"+QString::number(style);}
+static const QStringList broadcastEvents{"contest","qualification","trial","training"},broadcastShots{"fans","forerunner","eyes","tricks"}; // the events in the order of Broadcast::Event::Kind
+Broadcast::Plan QuickAppearance::programme() const
+{
+    QSettings settings;Broadcast::Plan plan(m_broadcastMode);
+    for(const auto &key:settings.value(broadcastChangesKey(m_broadcastMode)).toStringList())if(!plan.cards.remove(key))plan.cards.insert(key);
+    plan.tempo=QVector<double>{1.35,1.,.7}[qBound(0,settings.value("quickUi/broadcast/tempo",1).toInt(),2)];
+    plan.curious=qBound(0,settings.value("quickUi/broadcast/curious",int(Broadcast::Plan::Usual)).toInt(),2);
+    plan.prices=settings.value("quickUi/broadcast/prices",true).toBool();
+    for(const auto &event:settings.value("quickUi/broadcast/silent").toStringList())if(const int kind=broadcastEvents.indexOf(event);kind>=0)plan.silent.insert(kind);
+    return plan;
+}
+QVariantMap QuickAppearance::broadcastPlan() const
+{
+    if(!m_broadcastPlan.isEmpty())return m_broadcastPlan;
+    QSettings settings;const auto plan=programme();const auto quiet=settings.value("quickUi/broadcast/shotsOff").toStringList();QVariantMap cards,events,shots;
+    for(const auto &key:Broadcast::Plan::before()+Broadcast::Plan::between()+Broadcast::Plan::ending())cards[key]=plan.cards.contains(key);
+    for(int i=0;i<broadcastEvents.size();++i)events[broadcastEvents[i]]=!plan.silent.contains(i);
+    for(const auto &shot:broadcastShots)shots[shot]=!quiet.contains(shot);
+    const int tempo=qBound(0,settings.value("quickUi/broadcast/tempo",1).toInt(),2),often=qBound(0,settings.value("quickUi/broadcast/shots",2).toInt(),3);
+    m_broadcastPlan={{"cards",cards},{"events",events},{"shotKinds",shots},{"tempo",tempo},{"curious",plan.curious},{"prices",plan.prices},{"shots",often},
+        {"own",plan.cards!=Broadcast::Plan::usual(m_broadcastMode) || tempo!=1 || plan.curious!=Broadcast::Plan::Usual || !plan.prices || often!=2 || !plan.silent.isEmpty() || !quiet.isEmpty()}};
+    return m_broadcastPlan;
+}
+void QuickAppearance::setBroadcastPlan(const QString &key,const QVariant &value)
+{
+    if(!QStringList{"tempo","curious","prices","shots"}.contains(key) || broadcastPlan().value(key)==value)return;
+    QSettings().setValue("quickUi/broadcast/"+key,value);broadcastChanged();
+}
+void QuickAppearance::switchBroadcast(const QString &list,const QString &key,bool shown)
+{
+    const auto known=broadcastPlan().value(list).toMap();if(!known.contains(key) || known.value(key).toBool()==shown)return;
+    const QString name=list=="cards"?broadcastChangesKey(m_broadcastMode):list=="events"?QString("quickUi/broadcast/silent"):QString("quickUi/broadcast/shotsOff");
+    QSettings settings;auto changes=settings.value(name).toStringList();if(!changes.removeAll(key))changes.append(key);
+    settings.setValue(name,changes);broadcastChanged();
+}
+void QuickAppearance::resetBroadcast()
+{
+    QSettings settings;for(const auto &key:{broadcastChangesKey(m_broadcastMode),QString("quickUi/broadcast/silent"),QString("quickUi/broadcast/shotsOff"),QString("quickUi/broadcast/tempo"),QString("quickUi/broadcast/curious"),QString("quickUi/broadcast/prices"),QString("quickUi/broadcast/shots")})settings.remove(key);
+    broadcastChanged();
+}
 void QuickAppearance::setBroadcastWhole(bool whole){if(whole==m_broadcastWhole)return;m_broadcastWhole=whole;QSettings().setValue("quickUi/broadcast/wholeResults",whole);emit changed();}
 void QuickAppearance::setBroadcastJingle(bool played){if(played==m_broadcastJingle)return;m_broadcastJingle=played;QSettings().setValue("quickUi/broadcast/jingle",played);emit changed();}
 void QuickAppearance::setPlaceArrows(bool shown){if(shown==m_placeArrows)return;m_placeArrows=shown;QSettings().setValue("quickUi/placeArrows",shown);emit changed();}
@@ -1926,8 +1968,9 @@ bool QuickBridge::awaitJump3D()
 QVariantList QuickBridge::broadcast(const QString &part) const
 {
     auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
-    return window?QuickBroadcast::cards(*window,part,m_appearance->broadcastMode()):QVariantList();
+    return window?QuickBroadcast::cards(*window,part,m_appearance->programme()):QVariantList();
 }
+QVariantList QuickBridge::broadcastSample(const QString &part) const {return QuickBroadcast::sample(part,m_appearance->programme());}
 bool QuickBridge::celebrateJump3D()
 {
     auto *view=qobject_cast<Jump3DView *>(m_jump3DView.data());auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);

@@ -1,4 +1,5 @@
 #include "QuickBroadcast.h"
+#include "../../broadcast/Sample.h"
 #include "../../broadcast/Lands.h"
 #include "Jump3DView.h"
 #include "../Competition/CompetitionManagerWindow.h"
@@ -257,11 +258,28 @@ static void tidy(QVariantMap &card)
     if(const auto it=card.find("rows");it!=card.end() && it->userType()==QMetaType::QVariantList){auto rows=it->toList();for(auto &r:rows)if(r.userType()==QMetaType::QVariantMap){auto m=r.toMap();if(const auto t=m.find("text");t!=m.end()){*t=tidy(t->toString(),false);r=m;}}*it=rows;}
 }
 
-QVariantList cards(const CompetitionManagerWindow &window,const QString &part,int mode)
+QVariantList sample(const QString &part,const Plan &plan)
+{
+    // Athletes and hills of the player's own database, chosen evenly, so the cards look like theirs.
+    static Sample season;static QString language;
+    if(const auto now=QLocale().name();language!=now) { // the words of the standings are translated
+        language=now;QVector<Starter> athletes;QVector<Event> hills;const auto people=GlobalDatabase::get()->getGlobalJumpers();const auto places=GlobalDatabase::get()->getGlobalHills();
+        const int wanted=std::min(50,int(people.size()));QSet<QString> known;
+        for(int i=0;i<wanted;++i){auto s=starter(&people[i*people.size()/wanted],0);if(!s.id.isEmpty() && !s.name.trimmed().isEmpty() && !known.contains(s.id)){known.insert(s.id);athletes.append(s);}}
+        for(const auto &h:places)if(h.getHSPoint()>=125 && h.getHSPoint()<=150 && hills.size()<9){Event e;e.hill=h.getName();e.country=code(h.getCountryCode());e.k=h.getKPoint();e.hs=h.getHSPoint();hills.append(e);}
+        season=SampleSeason::make(athletes,hills);
+        for(const auto &c:GlobalDatabase::get()->getCountries())season.day.countries.insert(c.getAlpha3(),Lands::name(code(c.getAlpha3()),c.getName()));
+    }
+    Studio studio(season.day,flag,plan);auto out=part=="before"?studio.before():part=="between"?studio.between(season.half):studio.ending(season.whole,season.tables);
+    for(auto &c:out){auto m=c.toMap();tidy(m);c=m;}
+    return out;
+}
+
+QVariantList cards(const CompetitionManagerWindow &window,const QString &part,const Plan &plan)
 {
     if(!window.getManager() || !window.getManager()->getCompetitionInfo())return {};
     QSettings settings;auto told=settings.value("quickUi/broadcast/told").toStringList();
-    Studio studio(day(window),flag,mode,told);QVariantList out;
+    Studio studio(day(window),flag,plan,told);QVariantList out;
     if(part=="before")out=studio.before();else if(part=="between")out=studio.between(now(window));else out=studio.ending(now(window),moved(window));
     for(auto &c:out){auto m=c.toMap();tidy(m);c=m;}
     told+=studio.told();settings.setValue("quickUi/broadcast/told",QStringList(told.mid(std::max(0,int(told.size())-60))));

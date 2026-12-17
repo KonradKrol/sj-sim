@@ -1,5 +1,6 @@
 #pragma once
 #include "../source/UI/Quick/QuickBroadcast.h"
+#include "../source/broadcast/Sample.h"
 #include "../source/competitions/PlaceMovement.h"
 
 // The analyst knows only results, so a season made by hand is enough to check what it says.
@@ -82,6 +83,56 @@ static void broadcastAnalystRegressions()
     qInfo()<<"PASS: television preview, facts, odds and cards from results only";
 }
 
+// Every card can be taken away or added, the tempo and the number of curiosities are chosen by the viewer.
+static void broadcastPlanRegressions()
+{
+    using namespace Broadcast;
+    const auto flag=[](const QString &country){return "flag:"+country;};const auto sample=SampleSeason::make({},{});
+    check(sample.day.starters.size()>=12 && sample.day.past.size()>30 && sample.day.tables.size()==2 && sample.whole.scores.size()==sample.day.starters.size() && sample.half.scores.first().after.size()==1 && sample.whole.scores.first().after.size()==2,"the made-up season is complete");
+    const auto make=[&](const Plan &plan,const QString &part){Studio studio(sample.day,flag,plan);return part=="before"?studio.before():part=="between"?studio.between(sample.half):studio.ending(sample.whole,sample.tables);};
+    const auto slots_=[](const QVariantList &cards){QStringList list;for(const auto &c:cards)list.append(c.toMap()["slot"].toString());return list;};
+    const auto lasting=[](const QVariantList &cards){double sum=0;for(const auto &c:cards)sum+=c.toMap()["seconds"].toDouble()+c.toMap()["pageSeconds"].toDouble();return sum;};
+    const QVector<QPair<QString,QStringList>> parts{{"before",Plan::before()},{"between",Plan::between()},{"ending",Plan::ending()}};
+    for(const auto &[part,keys]:parts)for(const auto &key:keys) {
+        if(key=="break.rise")continue; // nobody can rise in the first round
+        Plan all(Plan::Numbers);const bool shown=slots_(make(all,part)).contains(key);check(shown || key=="battles",QString("the card is in the programme: %1 of %2").arg(key,slots_(make(all,part)).join(",")));
+        all.cards.remove(key);check(!slots_(make(all,part)).contains(key),"a card that is switched off is not shown: "+key);
+        Plan one(Plan::Short);one.cards={key};const auto only=slots_(make(one,part));for(const auto &slot:only)check(slot==key || slot.isEmpty(),"nothing else is shown: "+key+" "+only.join(","));
+        check(!shown || key=="battles" || only.contains(key),"a card can be added to the short style: "+key);
+    }
+    for(int style=0;style<3;++style) {
+        Plan plan(style),quick(style),calm(style);quick.tempo=.7;calm.tempo=1.35;
+        check(plan.cards==Plan::usual(style),"the usual cards of a style");
+        for(const auto &part:parts){const double usual=lasting(make(plan,part.first));check(std::abs(lasting(make(quick,part.first))-usual*.7)<.1 && std::abs(lasting(make(calm,part.first))-usual*1.35)<.1,"the tempo of the cards");}
+    }
+    Plan few,many;few.curious=Plan::Few;many.curious=Plan::Many;check(slots_(make(few,"before")).count("facts")==1 && slots_(make(many,"before")).count("facts")>=3,"less or more curiosities");
+    Plan quiet;quiet.silent.insert(Event::Contest);for(const auto &part:parts)check(make(quiet,part.first).isEmpty(),"no cards before events that are switched off");
+    Plan modest;modest.prices=false;for(const auto &c:make(modest,"before"))if(c.toMap()["slot"]=="favourite" || c.toMap()["slot"]=="watch")check(!c.toMap().contains("figure") && !c.toMap().contains("prices"),"no odds beside the favourite");
+    { // in the last contest only those who can really win the standings are named
+        auto last=sample.day;for(auto &t:last.tables)t.left=1;last.number=last.contests;
+        for(int gap:{0,40,99}) {
+            auto day=last;auto &rows=day.tables[0].rows;for(int i=0;i<rows.size();++i)rows[i].points=1000-(i?gap+i*.5:0);
+            const Analyst analyst(day);const auto real=analyst.contenders(day.tables[0]);check(!real.isEmpty() && real.size()<=3,QString("a few contenders: %1").arg(real.size()));
+            {auto notes=day;auto &t=notes.tables[0];t.scored=true;t.most=340;const Analyst other(notes);const auto able=other.contenders(t);check(!able.isEmpty() && able.size()<=3,"contenders by notes");if(gap==99)check(able.size()==1,"99 points of notes cannot be made up: "+able.join(", "));
+                for(const auto &b:other.battles())check(b.table!=t.name || !b.fact.text.contains("wygrana daje"),"a win brings no fixed points there: "+b.fact.text);}
+            if(gap==99)check(real.size()==1 && real.first()==rows.first().name,"a big lead leaves one: "+real.join(", "));
+            for(const auto &b:analyst.battles())check(!b.fact.text.contains(QRegularExpression("[1-9][0-9] (zawodnik|osób|kraj)")),"no crowd of contenders: "+b.fact.text);
+        }
+    }
+    // The choice is kept in the settings, separately for every style, and can be taken back.
+    QSettings settings;settings.remove("quickUi/broadcast");
+    {
+        QuickAppearance first;check(!first.broadcastPlan()["own"].toBool() && first.programme().cards==Plan::usual(0),"nothing is changed at first");
+        first.switchBroadcast("cards","odds",false);first.switchBroadcast("events","training",false);first.switchBroadcast("shotKinds","fans",false);first.setBroadcastPlan("tempo",2);first.setBroadcastPlan("nonsense",2);first.switchBroadcast("cards","nonsense",true);
+        QuickAppearance later;const auto plan=later.programme();check(!plan.cards.contains("odds") && plan.silent==QSet<int>{Event::Training} && plan.tempo<.8 && !later.broadcastPlan()["shotKinds"].toMap()["fans"].toBool() && later.broadcastPlan()["own"].toBool(),"the choice survives a restart");
+        later.setBroadcastMode(1);check(later.programme().cards==Plan::usual(1),"another style has its own cards");later.setBroadcastMode(0);check(!later.programme().cards.contains("odds"),"and the first one keeps its choice");
+        later.switchBroadcast("cards","odds",true);check(later.programme().cards==Plan::usual(0),"the card comes back");later.switchBroadcast("cards","power",true);check(later.programme().cards.contains("power"),"a card of another style can be added");
+        later.resetBroadcast();check(!later.broadcastPlan()["own"].toBool() && later.programme().cards==Plan::usual(0) && later.programme().silent.isEmpty() && later.programme().tempo==1,"back to the usual programme");
+    }
+    for(const auto &part:parts)check(QuickBroadcast::sample(part.first,Plan()).size()>=2,"the sample of the settings: "+part.first);
+    qInfo()<<"PASS: the programme as the viewer wants it";
+}
+
 // A whole weekend of a real season, played in the windows of the program.
 // The first standings of a calendar are the main ones of a preview: their order can be changed and the change taken back.
 static void standingsOrderRegressions()
@@ -107,6 +158,7 @@ static void broadcastSeasonRegressions(MainWindow &main)
     // Only for pictures that are looked at: the language of the numbers, another size of the window and another kind of preview.
     if(!folder.isEmpty())QLocale::setDefault(QLocale(QLocale::Polish,QLocale::Poland));
     if(const auto size=qEnvironmentVariable("SJ_BROADCAST_SIZE").split('x');size.size()==2)main.resize(size[0].toInt(),size[1].toInt());
+    if(qEnvironmentVariableIsSet("SJ_BROADCAST_DARK"))qApp->findChild<QuickAppearance *>()->setDark(true);
     if(qEnvironmentVariableIsSet("SJ_BROADCAST_MODE"))qApp->findChild<QuickAppearance *>()->setBroadcastMode(qEnvironmentVariableIntValue("SJ_BROADCAST_MODE"));
     QFile dump(folder.isEmpty()?data.path()+"/cards.txt":folder+"/cards.txt");check(dump.open(QIODevice::WriteOnly),"dump of the cards");QTextStream out(&dump);
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
@@ -153,6 +205,21 @@ static void broadcastSeasonRegressions(MainWindow &main)
                     }
                     if(i<count-1)QMetaObject::invokeMethod(show,"next");
                 }
+                if(part=="before") { // the settings over the preview: a card is switched off there and the preview begins again without it
+                    auto *style=qApp->findChild<QuickAppearance *>();const auto has=[&](const QString &slot){for(const auto &s:show->property("slides").toList())if(s.toMap()["card"].toMap()["slot"]==slot)return true;return false;};
+                    QMetaObject::invokeMethod(item(content,"broadcastCustomize"),"clicked");QQuickItem *sample=nullptr;
+                    check(until([&]{sample=item(content,"broadcastSample");return sample && sample->property("active").toBool();},4000),"the settings show a sample");
+                    check(show->property("held").toBool(),"the preview waits behind the settings");const int all=sample->property("slides").toList().size();QTest::qWait(folder.isEmpty()?100:900);
+                    if(!folder.isEmpty())quick->grab().save(folder+"/settings-1.png");
+                    const QString slot=has("hill")?"hill":has("weather")?"weather":"last";check(all>=3 && has(slot),"cards of the preview");
+                    QMetaObject::invokeMethod(item(content,"broadcastCard-"+slot),"clicked");check(until([&]{return sample->property("slides").toList().size()<all;},2000) && !style->programme().cards.contains(slot),"the sample follows the choice");
+                    QMetaObject::invokeMethod(item(content,"broadcastCard-power"),"clicked");check(until([&]{return sample->property("card").toMap()["slot"]=="power";},2000) || style->broadcastMode()==1,"a new card is shown at once");
+                    if(!folder.isEmpty()){QTest::qWait(900);quick->grab().save(folder+"/settings-2.png");QMetaObject::invokeMethod(item(content,"broadcastPart-2"),"clicked");QTest::qWait(1200);quick->grab().save(folder+"/settings-3.png");}
+                    QMetaObject::invokeMethod(item(content,"broadcastReset"),"clicked");check(until([&]{return !style->broadcastPlan()["own"].toBool();},1000),"the usual cards come back");
+                    style->switchBroadcast("cards",slot,false);
+                    QMetaObject::invokeMethod(item(content,"broadcastDone"),"clicked");check(until([&]{return !item(content,"broadcastSample") && show->property("active").toBool() && !has(slot);},4000),"the preview begins again without the card");
+                    style->resetBroadcast();
+                }
                 QMetaObject::invokeMethod(show,"end",Q_ARG(QVariant,false));check(!show->property("active").toBool(),"the cards leave the picture");
             };
             if(pictured) {
@@ -185,12 +252,12 @@ static void broadcastSeasonRegressions(MainWindow &main)
             }
             check(manager->checkCompetitionEnd(),"the event ends: "+name);
             if(const auto end=QuickBroadcast::now(*window);manager->getCompetitionRules()->getRoundsReference().size()>1) { // the arrows of the tables tell the same as the cards
-                int same=0,other=0;const auto &list=manager->getResults()->getResultsReference();
+                int same=0,other=0;QString which;const auto &list=manager->getResults()->getResultsReference();
                 for(const auto &r:list)for(const auto &s:end.scores)if((r.getJumper() && s.id==r.getJumper()->getIDStr()) || (r.getTeam() && s.id==CountryCodes::toFis(r.getTeam()->getCountryCode()))) {
                     if(s.after.size()<2 || s.out)continue;
-                    const int change=s.after[s.after.size()-2]-s.after.last(),shown=PlaceMovement::sincePreviousRound(*manager->getResults(),r);if(s.after.size()==end.rounds && change==shown)++same;else if(s.after.size()==end.rounds)++other;
+                    const int change=s.after[s.after.size()-2]-s.after.last(),shown=PlaceMovement::sincePreviousRound(*manager->getResults(),r);if(s.after.size()==end.rounds && change==shown)++same;else if(s.after.size()==end.rounds){++other;which+=QString(" %1: %2->%3, place %4, %5 points, the table tells %6;").arg(s.name).arg(s.after[s.after.size()-2]).arg(s.after.last()).arg(r.getPosition()).arg(s.points,0,'f',3).arg(shown);}
                 }
-                check(same>5 && other==0,QString("arrows in the tables: %1 the same, %2 different").arg(same).arg(other));
+                check(same>5 && other==0,QString("arrows in the tables: %1 the same, %2 different").arg(same).arg(other)+which);
             }
             write(name+" · KONIEC",QuickBroadcast::cards(*window,"ending",0));
             if(pictured){watch("ending");const auto view=qobject_cast<Jump3DView *>(item(content,"jump3DScene"));if(manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Competition)check(until([&]{return view->celebrating();},6000),"the podium comes after the results");}
@@ -200,7 +267,7 @@ static void broadcastSeasonRegressions(MainWindow &main)
         for(auto *config:season->findChildren<CompetitionConfigWindow *>())if(config->isVisible()){busy=true;QMetaObject::invokeMethod(config,"on_pushButton_submit_clicked",Qt::DirectConnection);busy=false;return;}
     });watcher.start(30);
     qInfo()<<"season open after"<<clock.elapsed();clock.restart();check(season->simulateSeasonEvents(skip?skip:7)==(skip?skip:7),"a few events are played before");
-    if(qEnvironmentVariableIsSet("SJ_BROADCAST_CONTEST"))for(int i=0;i<12;++i){auto *next=season->getSimulationSave()->getNextCompetition();if(!next || (next->getSerieType()==CompetitionInfo::Competition && next->getRules().getCompetitionType()==(qEnvironmentVariable("SJ_BROADCAST_CONTEST")=="team"?CompetitionRules::Team:CompetitionRules::Individual)))break;season->simulateSeasonEvents(1);}
+    if(qEnvironmentVariableIsSet("SJ_BROADCAST_CONTEST"))for(int i=0;i<60;++i){auto *next=season->getSimulationSave()->getNextCompetition();if(!next || (next->getSerieType()==CompetitionInfo::Competition && next->getRules().getCompetitionType()==(qEnvironmentVariable("SJ_BROADCAST_CONTEST")=="team"?CompetitionRules::Team:CompetitionRules::Individual)))break;season->simulateSeasonEvents(1);}
     if(const QString file=qEnvironmentVariable("SJ_BROADCAST_SEASON");!file.isEmpty()) { // results of the season, for choosing the weights of the forecast
         QJsonArray list;auto *calendar=season->getSimulationSave()->getActualSeason()->getActualCalendar();
         for(auto *e:calendar->getCompetitionsReference())if(e->getPlayed()) {

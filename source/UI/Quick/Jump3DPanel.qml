@@ -14,6 +14,7 @@ Pane {
     readonly property var values: trial.values
     signal closeRequested()
     signal helpRequested()
+    signal programmeRequested()
     signal jumpRequested()
     padding: 0
     background: Rectangle { color: Theme.surface; Rectangle { width: 1; height: parent.height; color: Theme.divider } }
@@ -49,11 +50,8 @@ Pane {
                     Divider {}
                     SectionTitle { text: qsTr("Zapowiedź i podsumowanie") }
                     SCheck { objectName: "jump3DPreview"; text: qsTr("Zapowiedź przed zawodami"); checked: appearance.broadcastPreview; Layout.fillWidth: true; onClicked: appearance.broadcastPreview=checked }
-                    Label { visible: appearance.broadcastPreview; text: qsTr("Rodzaj zapowiedzi"); color: Theme.ink; font.pointSize: Theme.caption }
-                    SChoice { objectName: "jump3DPreviewMode"; visible: appearance.broadcastPreview; Layout.fillWidth: true; model: [qsTr("Telewizyjna"),qsTr("Ze statystykami"),qsTr("Skrót")]; currentIndex: appearance.broadcastMode; Accessible.name: qsTr("Rodzaj zapowiedzi"); onActivated: function(index){appearance.broadcastMode=index} }
                     SCheck { objectName: "jump3DResultsCards"; text: qsTr("Plansze w przerwach i po zawodach"); checked: appearance.broadcastResults; Layout.fillWidth: true; onClicked: appearance.broadcastResults=checked }
-                    SCheck { objectName: "jump3DJingle"; visible: appearance.broadcastPreview || appearance.broadcastResults; text: qsTr("Dżingiel na wejściu i przy ważnych planszach"); checked: appearance.broadcastJingle; Layout.fillWidth: true; onClicked: appearance.broadcastJingle=checked }
-                    SCheck { objectName: "jump3DWhole"; text: qsTr("Całe listy naraz zamiast po 10"); checked: appearance.broadcastWhole; Layout.fillWidth: true; onClicked: appearance.broadcastWhole=checked }
+                    SButton { objectName: "jump3DProgramme"; text: qsTr("Dostosuj zapowiedzi i wyniki…"); hint: qsTr("Styl, tempo, plansze, ujęcia i dźwięk, z podglądem"); Layout.fillWidth: true; onClicked: panel.programmeRequested() }
                 }
                 Divider { visible: panel.competition }
                 SectionTitle { text: qsTr("Skocznia i pogoda") }

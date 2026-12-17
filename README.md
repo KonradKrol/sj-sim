@@ -16,7 +16,7 @@ Symulator skoków narciarskich. Układasz sezon, wybierasz skoczków i skocznie,
 
 Skok liczy symulacja. Widok 3D pokazuje go na skoczni zbudowanej według jej certyfikatu, z tym samym wiatrem, belką i odległością.
 
-W przeglądzie sezonu wybierz „Rozegraj na żywo (3D)”. Zawody zaczyna zapowiedź, w przerwie i na końcu są wyniki z awansami. Kursy i ciekawostki powstają tylko z wyników, nie z ukrytej formy zawodników. Rodzaj zapowiedzi (telewizyjna, ze statystykami, skrót) zmienisz w widoku 3D, możesz też ją wyłączyć.
+W przeglądzie sezonu wybierz „Rozegraj na żywo (3D)”. Zawody zaczyna zapowiedź, w przerwie i na końcu są wyniki z awansami. Kursy i ciekawostki powstają tylko z wyników, nie z ukrytej formy zawodników. Styl, tempo, plansze i ujęcia wybierzesz w „Dostosuj” w widoku 3D, z podglądem. Zapowiedź możesz też wyłączyć.
 
 ![Zawodnik na belce, nocny konkurs w Zakopanem](docs/images/readme-konkurs-belka.jpg)
 

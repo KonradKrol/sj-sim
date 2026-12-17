@@ -562,11 +562,14 @@ QVariantList Jump3DView::programme(const QString &part,const QVariantList &cards
     if(const auto ordered=qApp->property("jump3DShots");ordered.isValid())for(const auto &shot:ordered.toList())views.append(S(shot.toInt())); // tests do not wait for chance
     else {
         QSettings settings;const int number=settings.value("quickUi/broadcast/previews",int(QRandomGenerator::global()->bounded(1000))).toInt();settings.setValue("quickUi/broadcast/previews",(number+1)%1000000);
-        if(m_playback.crowd>0 && due(number,2,5))views.append(S::Fans);
-        if(due(number,4,1))views.append(S::Forerunner);
-        if(due(number,12,3))views.append(S::Tricks);
-        if(due(number,10,2))views.append(S::ForerunnerEyes);
-        m_background=!views.contains(S::Forerunner) && due(number,3,4);
+        // The viewer chooses how often: never, seldom, usually or often, and which of them.
+        const int often=qBound(0,settings.value("quickUi/broadcast/shots",2).toInt(),3);const auto off=settings.value("quickUi/broadcast/shotsOff").toStringList();
+        const auto now=[&](const char *name,int every,quint32 salt){return often>0 && !off.contains(QLatin1String(name)) && due(number,often==1?every*2:often==3?std::max(1,every/2):every,salt);};
+        if(m_playback.crowd>0 && now("fans",2,5))views.append(S::Fans);
+        if(now("forerunner",4,1))views.append(S::Forerunner);
+        if(now("tricks",12,3))views.append(S::Tricks);
+        if(now("eyes",10,2))views.append(S::ForerunnerEyes);
+        m_background=!views.contains(S::Forerunner) && now("forerunner",3,4);
     }
     auto list=cards;int at=3;
     for(const auto shot:std::as_const(views)) {

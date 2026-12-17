@@ -11,5 +11,6 @@ Broadcast::Day day(const CompetitionManagerWindow &window);              // as i
 Broadcast::Event now(const CompetitionManagerWindow &window);            // with the results so far
 QVector<Broadcast::Moved> moved(const CompetitionManagerWindow &window); // the standings with today's points
 QString flag(const QString &country);
-QVariantList cards(const CompetitionManagerWindow &window,const QString &part,int mode); // "before", "between" or "ending"
+QVariantList cards(const CompetitionManagerWindow &window,const QString &part,const Broadcast::Plan &plan); // "before", "between" or "ending"
+QVariantList sample(const QString &part,const Broadcast::Plan &plan); // the same cards of a made-up season, for the settings
 }
