@@ -24,7 +24,7 @@ GridLayout {
         property bool chosen: false
         property string note
         property Component picture
-        Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; Layout.preferredWidth: 0
+        Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 0
         implicitHeight: Theme.dp(start.wide ? 210 : 168)
         hoverEnabled: true; activeFocusOnTab: true
         Accessible.role: Accessible.RadioButton; Accessible.name: text; Accessible.description: note; Accessible.checked: chosen
@@ -95,11 +95,10 @@ GridLayout {
 
     ColumnLayout {
         Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 1; Layout.alignment: Qt.AlignTop
-        Layout.fillHeight: start.wide
         spacing: Theme.dp(8)
         Title { text: qsTr("Jak rozegrać") }
         RowLayout {
-            Layout.fillWidth: true; Layout.fillHeight: true; spacing: Theme.dp(10)
+            Layout.fillWidth: true; spacing: Theme.dp(10)
             Way {
                 objectName: "playWay3D"; text: qsTr("W 3D"); picture: hillPicture
                 enabled: !!start.values.in3D; chosen: start.scene
