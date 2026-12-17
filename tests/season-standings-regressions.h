@@ -70,6 +70,14 @@ static void seasonStandingsRegressions(MainWindow &main) {
     bridge->chooseVirtualStandings(nations.getIDStr());QTest::qWait(300);bridge->refresh();check(season()["selected"].toInt()==2,"another classification");
     if(!folder.isEmpty())quick->grabFramebuffer().save(folder+"/season-nations.png");
     QMetaObject::invokeMethod(item(content,"raceStartListTitle"),"clicked");QTest::qWait(100);check(item(content,"raceStartList")->isVisible(),"back to the start list");
+    // In the 3D window the same standings take the place of the results, until they are switched off again.
+    main.resize(1240,790);main.show();const auto shown=[&](const char *name){auto *found=item(content,name);return found && found->isVisible();};
+    const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return shown("jump3DSeasonButton");},12000) && !shown("jump3DSeason"),"the 3D window offers the standings of the season, switched off");
+    QMetaObject::invokeMethod(item(content,"jump3DSeasonButton"),"clicked");check(waitFor([&]{return shown("jump3DSeason");},4000),"they appear over the picture");QTest::qWait(1500);
+    if(!folder.isEmpty())quick->grab().save(folder+"/season-3d.png");
+    QMetaObject::invokeMethod(item(content,"jump3DSeasonButton"),"clicked");check(waitFor([&]{return !shown("jump3DSeason");},4000),"and go away");
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");waitFor([&]{return !shown("jump3DSeasonButton");},4000);
     info.setClassifications({});
     qInfo()<<"PASS: virtual standings of the season";
 }

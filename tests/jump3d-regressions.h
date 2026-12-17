@@ -1190,6 +1190,39 @@ static void jump3DRolesRegressions(MainWindow &main) {
     qInfo()<<"PASS: fan, judge and the replay beside the tables";
 }
 
+// In a team event the mark of the viewer changes the result of the athlete and of the team.
+static void jump3DTeamJudgeRegressions(MainWindow &main) {
+    QVector<Jumper> athletes;athletes.reserve(4);QVector<Jumper *> pointers;QString error;
+    for(int i=0;i<4;++i) {
+        auto profile=AthleteProfile::create();profile.name="Team";profile.surname=QString::number(i);profile.country=i<2?"POL":"NOR";profile.personalBest=500;
+        Jumper jumper;check(jumper.setSimulationProfile(profile,error),"team judge athlete fixture");athletes.append(jumper);pointers.append(&athletes.last());
+    }
+    auto profile=HillProfile::create();profile.name="Zakopane";profile.k=125;profile.hs=140;profile.record=500;profile.pointsAtK=HillProfile::automaticPointsAtK(125);profile.pointsPerMetre=HillProfile::automaticPointsPerMetre(125);
+    Hill hill;check(hill.setSimulationProfile(profile,error),"team judge hill fixture");
+    CompetitionInfo info(&hill);CompetitionRules rules;rules.setCompetitionType(CompetitionRules::Team);rules.setJumpersInTeamCount(2);rules.setHasDsq(false);rules.setHasJudgesPoints(true);rules.setWindAverageCalculatingType(WindsCalculator::Original);
+    rules.setRounds({RoundInfo(2,true),RoundInfo(2,true)});info.setRules(rules);
+    TeamCompetitionManager manager;manager.setCompetitionInfo(&info);manager.setCompetitionRules(info.getRulesPointer());manager.setResults(&info.getResultsReference());manager.setActualRound(1);manager.setActualGate(12);manager.getRoundsStartingGatesReference().append(12);
+    Team a("POL"),b("NOR");a.setJumpers(pointers.mid(0,2));b.setJumpers(pointers.mid(2,2));info.setTeams({a,b});info.getTeamsReference().detach();
+    QVector<Team *> entries;for(auto &team:info.getTeamsReference())entries.append(&team);
+    manager.getRoundsTeamsReference().append(entries);manager.setActualGroup(1);manager.setupStartListStatusesForActualRound(true);manager.setActualStartListIndex(0);manager.setActualJumperToNextUnfinished();
+    SimulationWeatherSetup setup;setup.setHill(profile);setup.applyPreset(2);CompetitionManagerWindow window(&manager,&main,true);window.bindWeatherSetup(&setup,4321);window.show();QTest::qWait(300);
+    auto *quick=scene(&window);auto *content=quick->quickWindow()->contentItem();
+    const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
+    const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the team event starts on the beam");
+    view()->setRoleAutomatic(false);QMetaObject::invokeMethod(item(content,"jump3DRole"),"chosen",Q_ARG(int,int(Jump3DView::Judge)));QTest::qWait(80);
+    const int seat=window.judgeSeat();Jumper *jumper=manager.getActualJumper();Team *team=manager.getActualTeam();bool given=false;
+    QTimer clock;QObject::connect(&clock,&QTimer::timeout,&clock,[&]{if(view() && view()->playing())view()->skipToResult();else if(window.judgeAwaited())given=window.giveStyleMark(20) || given;});clock.start(100);
+    QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return given && window.getLiveStage()==0;},30000),"a judge gives a mark in a team event");clock.stop();
+    auto *result=info.getResultsReference().getResultOfTeam(team);check(result && result->getJumps().size()==1 && result->getJumps().first().getJudges().value(seat)==20,"the mark lies in the jump of the team");
+    if(result) {
+        auto expected=result->getJumps().first();JumpSimulator::score(expected,hill,*info.getRulesPointer());auto *own=result->getTeamJumperResult(jumper);
+        check(own && std::abs(expected.getPoints()-result->getPointsSum())<1e-9 && std::abs(own->getPointsSum()-result->getPointsSum())<1e-9,QString("team %1, athlete %2, jump %3").arg(result->getPointsSum()).arg(own?own->getPointsSum():-1).arg(expected.getPoints()));
+    }
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");waitFor([&]{return !view();},4000);window.hide();
+    qInfo()<<"PASS: a judge in a team event";
+}
+
 static void jump3DSupporterRegressions() {
     for(const auto &certificate:jump3DVariedHills()) {
         const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
@@ -1230,5 +1263,5 @@ static void jump3DSupporterRegressions() {
 }
 
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DSupporterRegressions();jump3DCompetitionRegressions(main);jump3DKnockoutRegressions(main);jump3DRolesRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DSupporterRegressions();jump3DCompetitionRegressions(main);jump3DKnockoutRegressions(main);jump3DRolesRegressions(main);jump3DTeamJudgeRegressions(main);
 }
