@@ -48,19 +48,29 @@ jobs:
         run: |
           $installer = Get-ChildItem dist/SjSim-*-windows-x64-Setup.exe | Select-Object -First 1
           ./scripts/test-windows-installer.ps1 -Installer $installer.FullName
+      - name: Test the portable archive
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist/SjSim-*-windows-x64-portable.zip | Select-Object -First 1
+          $folder = Join-Path $env:RUNNER_TEMP 'portable'
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $folder
+          $program = Get-ChildItem -Path $folder -Recurse -Filter 'sj-sim.exe' | Select-Object -First 1
+          New-Item -ItemType File -Path (Join-Path $program.DirectoryName 'portable.txt') | Out-Null
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:QT_QPA_PLATFORM = 'offscreen'; $env:QT_QUICK_BACKEND = 'software'
+          $process = Start-Process -FilePath $program.FullName -ArgumentList '--deployment-smoke' -WorkingDirectory $program.DirectoryName -PassThru
+          if (-not $process.WaitForExit(90000)) { $process.Kill(); throw 'The portable program did not finish its test' }
+          if ($process.ExitCode -ne 0) { throw "The portable program failed: $($process.ExitCode)" }
       - uses: actions/upload-artifact@v6
         with:
           name: windows-release
           path: |
             dist/SjSim-*-windows-x64-Setup.exe
             dist/SjSim-*-windows-x64-Setup.exe.sha256
+            dist/SjSim-*-windows-x64-portable.zip
+            dist/SjSim-*-windows-x64-portable.zip.sha256
           if-no-files-found: error
           retention-days: 14
-      - name: Upload portable build
-        uses: actions/upload-artifact@v4
-        with:
-          name: SjSim-Windows-Portable
-          path: dist/windows-bundle/
 
   linux:
     runs-on: ubuntu-22.04

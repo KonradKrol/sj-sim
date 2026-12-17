@@ -80,6 +80,27 @@ try {
         [IO.File]::WriteAllText("$artifact.sha256", "$hash  $name`n")
         Write-Host "Installer ready: $artifact"
     }
+    if (-not $BundleOnly) {
+        # The same program without an installer: unpack and run. Windows that has never seen the
+        # Visual C++ runtime needs its libraries beside the program.
+        $portable = Join-Path $workspace "SjSim-$packageVersion"
+        Copy-Item -Recurse -LiteralPath $stage -Destination $portable
+        $redistInPortable = Join-Path $portable 'vc_redist.x64.exe'
+        if (Test-Path -LiteralPath $redistInPortable) { Remove-Item -Force -LiteralPath $redistInPortable }
+        if (-not $env:VCToolsRedistDir) { throw "VCToolsRedistDir is not set: run from the Visual Studio command prompt" }
+        $crt = Get-ChildItem -Directory -Path (Join-Path $env:VCToolsRedistDir 'x64') -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+        if (-not $crt) { throw "The Visual C++ runtime libraries were not found under $env:VCToolsRedistDir" }
+        Get-ChildItem -LiteralPath $crt.FullName -Filter '*.dll' | ForEach-Object { Copy-Item -Force -LiteralPath $_.FullName -Destination $portable }
+        Copy-Item -LiteralPath (Join-Path $repoRoot 'packaging/windows/CZYTAJ.txt') -Destination (Join-Path $portable 'CZYTAJ.txt')
+        $zipName = "SjSim-$packageVersion-windows-x64-portable.zip"
+        $zip = Join-Path $outputPath $zipName
+        if (Test-Path -LiteralPath $zip) { Remove-Item -Force -LiteralPath $zip }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::CreateFromDirectory($portable, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
+        $zipHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+        [IO.File]::WriteAllText("$zip.sha256", "$zipHash  $zipName`n")
+        Write-Host "Portable archive ready: $zip"
+    }
     if ($KeepBundle -or $BundleOnly) {
         $bundle = Join-Path $outputPath 'windows-bundle'
         if (Test-Path -LiteralPath $bundle) {
