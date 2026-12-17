@@ -42,6 +42,16 @@ const QVector<Scenery> &Scenery::all()
         late.clouds=.70f;late.gradient=.44f;late.zenith={.100f,.190f,.385f};late.horizon={.55f,.58f,.66f};late.glow={.40f,.26f,.12f};
         late.ambientAbove={.210f,.272f,.380f};late.ambientBelow={.250f,.252f,.278f};late.exposure=.76f;late.usual=.46f;
         result.append(late);
+        // Morning: the sun already over the ridges, still low and clear, a little mist left in the valley, long shadows.
+        Scenery morning=day;morning.id="morning";morning.sunDirection=QVector3D(-.62f,.34f,.71f).normalized();morning.sunColour={1.66f,1.43f,1.20f};
+        morning.clouds=.66f;morning.gradient=.44f;morning.haze=.10f;morning.zenith={.092f,.182f,.385f};morning.horizon={.53f,.59f,.70f};morning.glow={.34f,.25f,.16f};
+        morning.ambientAbove={.200f,.262f,.375f};morning.ambientBelow={.240f,.250f,.282f};morning.exposure=.78f;morning.usual=.46f;
+        result.append(morning);
+        // Early afternoon, about two o'clock: the light of noon, softer and from the side.
+        Scenery early=day;early.id="early";early.sunDirection=QVector3D(.66f,.52f,.54f).normalized();early.sunColour={1.76f,1.58f,1.34f};
+        early.clouds=.72f;early.gradient=.45f;early.zenith={.096f,.196f,.412f};early.horizon={.55f,.64f,.77f};early.glow={.20f,.14f,.07f};
+        early.ambientAbove={.216f,.280f,.388f};early.ambientBelow={.258f,.268f,.294f};early.exposure=.71f;early.usual=.51f;
+        result.append(early);
         return result;
     }();
     return list;

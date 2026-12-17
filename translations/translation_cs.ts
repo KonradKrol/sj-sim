@@ -27860,8 +27860,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Před západem slunce</translation>
         </message>
         <message>
-            <source>Dzień</source>
-            <translation>Den</translation>
+            <source>Przed południem, około 10:30</source>
+            <translation>Dopoledne, kolem 10:30</translation>
         </message>
         <message>
             <source>Ustawienia 3D</source>
@@ -29525,6 +29525,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Bezchmurne niebo. Za dnia słońce i ostre cienie.</source>
             <translation>Bezoblačná obloha. Ve dne slunce a ostré stíny.</translation>
+        </message>
+        <message>
+            <source>Rano</source>
+            <translation>Ráno</translation>
+        </message>
+        <message>
+            <source>Wczesne popołudnie, około 14:00</source>
+            <translation>Brzy odpoledne, kolem 14:00</translation>
         </message>
     </context>
 <context>

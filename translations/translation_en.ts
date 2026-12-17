@@ -27859,8 +27859,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Before sunset</translation>
         </message>
         <message>
-            <source>Dzień</source>
-            <translation>Day</translation>
+            <source>Przed południem, około 10:30</source>
+            <translation>Before noon, about 10:30</translation>
         </message>
         <message>
             <source>Ustawienia 3D</source>
@@ -29524,6 +29524,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Bezchmurne niebo. Za dnia słońce i ostre cienie.</source>
             <translation>Cloudless sky. Sunshine and sharp shadows by day.</translation>
+        </message>
+        <message>
+            <source>Rano</source>
+            <translation>Morning</translation>
+        </message>
+        <message>
+            <source>Wczesne popołudnie, około 14:00</source>
+            <translation>Early afternoon, about 2 p.m.</translation>
         </message>
     </context>
 <context>

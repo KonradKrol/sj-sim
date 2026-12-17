@@ -410,10 +410,11 @@ QVector3D Surroundings::sunAt(float latitudeDegrees,std::optional<float> bearing
     const double declination=(season==0?-15.:season==2?20.:2.)*.0174533,latitude=double(latitudeDegrees)*.0174533;
     const double day=std::acos(std::clamp(-std::tan(latitude)*std::tan(declination),-1.,1.))/.261799; // hours from noon to sunset
     struct Hour {const char *id;double hours;int from;}; // from: 0 noon, -1 sunrise, 1 sunset
-    static const Hour hours[]{{"dawn",.7,-1},{"day",-1.6,0},{"noon",0,0},{"afternoon",2.4,0},{"golden",-1.1,1},{"dusk",-.1,1}};
+    // Late in the afternoon is later in summer than in winter: five eighths of the way from noon to sunset. So is the morning.
+    const Hour hours[]{{"dawn",.7,-1},{"morning",-std::max(2.9,day*.60),0},{"day",-1.6,0},{"noon",0,0},{"early",2,0},{"afternoon",std::max(2.6,day*.625),0},{"golden",-1.1,1},{"dusk",-.1,1}};
     const Hour *h=nullptr;for(const auto &one:hours)if(hour==QLatin1String(one.id))h=&one;
     if(!h)return chosen; // by night the moon stays where the scenery put it
-    double at=h->from<0?-day+h->hours:h->from>0?day+h->hours:std::min(h->hours,day-1.4); // short winter days: the afternoon is not after sunset
+    double at=h->from<0?-day+h->hours:h->from>0?day+h->hours:std::clamp(h->hours,-day+1.1,day-1.4); // short winter days: the afternoon is not after sunset
     const double angle=at*.261799;
     const double rise=std::asin(std::sin(latitude)*std::sin(declination)+std::cos(latitude)*std::cos(declination)*std::cos(angle));
     const double azimuth=std::atan2(std::sin(angle),std::cos(angle)*std::sin(latitude)-std::tan(declination)*std::cos(latitude))+3.14159265; // from the north

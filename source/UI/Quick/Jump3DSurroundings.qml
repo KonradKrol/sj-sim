@@ -8,7 +8,7 @@ ColumnLayout {
     property var scene
     property var sceneries: []
     readonly property var now: scene.environment
-    readonly property var sceneryNames: ({dawn:qsTr("Świt"),day:qsTr("Dzień"),noon:qsTr("Południe"),afternoon:qsTr("Późne popołudnie"),golden:qsTr("Przed zachodem słońca"),dusk:qsTr("Zmierzch"),night:qsTr("Noc, reflektory")})
+    readonly property var sceneryNames: ({dawn:qsTr("Świt"),morning:qsTr("Rano"),day:qsTr("Przed południem, około 10:30"),noon:qsTr("Południe"),early:qsTr("Wczesne popołudnie, około 14:00"),afternoon:qsTr("Późne popołudnie"),golden:qsTr("Przed zachodem słońca"),dusk:qsTr("Zmierzch"),night:qsTr("Noc, reflektory")})
     spacing: Theme.dp(8)
     component Caption: Label { color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     Caption { text: qsTr("Pora dnia") }
