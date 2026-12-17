@@ -85,12 +85,13 @@ static void seasonStandingsRegressions(MainWindow &main) {
         if(!board->isVisible())QMetaObject::invokeMethod(item(content,button),"clicked");
         check(waitFor([&]{return board->isVisible() && board->opacity()>.9;},4000),QString("the list is shown: ")+name);
         board->setProperty("longest",4);QTest::qWait(300);const int all=board->property("rows").toList().size();check(all>4 && reader->property("longer").toBool(),QString("there is more to read: %1 %2").arg(name).arg(all));
-        const double zoom=scene->property("zoom").toDouble();check(reader->property("first").toInt()==0,"it begins with the first place");
+        const double zoom=scene->property("zoom").toDouble(),height=board->height(),width=board->width();check(reader->property("first").toInt()==0,"it begins with the first place");
         wheel(board,-120);check(waitFor([&]{return reader->property("first").toInt()==std::min(3,all-4);},2000),QString("the wheel moves the list: %1 %2").arg(name).arg(reader->property("first").toInt()));
         if(!folder.isEmpty())quick->grab().save(folder+"/scroll-"+name+".png");
         bridge->refresh();QTest::qWait(150);check(reader->property("first").toInt()==std::min(3,all-4),"new data do not take the reader away");
         for(int i=0;i<20;++i)wheel(board,-120);check(waitFor([&]{return reader->property("first").toInt()==all-4;},2000),QString("to the last place: %1 %2 of %3").arg(name).arg(reader->property("first").toInt()).arg(all));
         check(qFuzzyCompare(scene->property("zoom").toDouble(),zoom),"the camera stays where it is");
+        check(std::abs(board->height()-height)<1 && std::abs(board->width()-width)<1,QString("reading does not change the size of the list: %1 %2 -> %3").arg(name).arg(height).arg(board->height()));
         wheel(board,120*20);check(waitFor([&]{return reader->property("first").toInt()==0;},2000),"and back to the first one");
         wheel(board,-120);check(waitFor([&]{return reader->property("first").toInt()==0 && !reader->property("reading").toBool();},9000),"a list that nobody reads goes back by itself");
         board->setProperty("longest",12);

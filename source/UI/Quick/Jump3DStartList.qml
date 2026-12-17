@@ -11,8 +11,9 @@ Item {
     readonly property var rows: list.rows || []
     readonly property int remaining: Number(list.remaining || 0)
     readonly property real rowHeight: Theme.captionMetrics.height+Theme.dp(8)
-    readonly property real fixedHeight: header.height+Theme.dp(22)+(remaining>3 ? foot.height+Theme.dp(6) : 0)
-    readonly property int capacity: Math.max(3,Math.min(longest,Math.floor((room-fixedHeight)/rowHeight)))
+    function fitting(space) {return Math.max(3,Math.min(longest,Math.floor(space/rowHeight)))}
+    readonly property real free: room-header.height-Theme.dp(22)
+    readonly property int capacity: remaining<=fitting(free) ? fitting(free) : fitting(free-foot.height-Theme.dp(6)) // the last line takes its place only when there is more
     readonly property bool ranked: rows.some(function(row){return !!row.place}) // after the first round the place counts
     readonly property int below: Math.max(0,remaining-reader.first-capacity) // still under the visible ones
     implicitHeight: content.implicitHeight+Theme.dp(18)
