@@ -48,7 +48,7 @@ Item {
     BroadcastName {
         x: photo.visible ? photo.x+photo.width+Theme.dp(8) : photo.x
         width: note.x-x-Theme.dp(8); height: parent.height; verticalAlignment: Text.AlignVCenter
-        full: line.entry.name || ""; country: line.entry.country || ""
+        full: line.entry.name || ""; country: line.entry.country || ""; whole: !!line.entry.whole
         font.pointSize: line.compact ? Theme.caption : Theme.body
     }
     Label { id: note; x: value.x-width-Theme.dp(8); width: line.noteWidth; height: parent.height; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: line.entry.note || (line.entry.place ? qsTr("%1. miejsce").arg(line.entry.place) : ""); color: Theme.headerMuted; font.family: Theme.mono; font.pointSize: Theme.caption; elide: Text.ElideRight }

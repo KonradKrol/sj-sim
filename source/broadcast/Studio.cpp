@@ -19,6 +19,7 @@ Studio::Card Studio::card(const QString &kind,const QString &title,double second
 QVariantMap Studio::row(const QString &id,const QString &name,const QString &country) const
 {
     QVariantMap r{{"name",name},{"country",country},{"flag",m_flag?m_flag(country):QString()}};
+    if(id==country)r["whole"]=true; // a team: its name is not a first name and a surname
     if(const auto *s=m_day.starter(id);s && !s->photo.isEmpty())r["photo"]=s->photo;
     return r;
 }

@@ -117,7 +117,7 @@ Item {
     component Head: Column {
         property string title: show.card.title || ""
         property string subtitle: show.card.subtitle || ""
-        property string side: show.slide && show.slide.pages>1 ? qsTr("%1–%2 z %3").arg(show.slide.from+1).arg(show.slide.from+show.slide.count).arg(show.card.rows.length) : ""
+        property string side: show.slide && show.slide.pages>1 ? (show.slide.count>1 ? (show.slide.from+1)+"–" : "")+qsTr("%1 z %2").arg(show.slide.from+show.slide.count).arg(show.card.rows.length) : ""
         spacing: Theme.dp(1)
         Item {
             width: parent.width; height: name.implicitHeight
@@ -226,7 +226,7 @@ Item {
                         Row {
                             spacing: Theme.dp(10); visible: !!show.card.name; x: Theme.dp(14)
                             Image { anchors.verticalCenter: parent.verticalCenter; source: show.card.flag || ""; visible: source.toString().length>0; width: Theme.dp(28); height: Theme.dp(19); sourceSize.width: 84; sourceSize.height: 56; fillMode: Image.PreserveAspectFit }
-                            BroadcastName { full: show.card.name || ""; country: show.card.country || "" }
+                            BroadcastName { full: show.card.name || ""; whole: !!show.card.whole; country: show.card.country || "" }
                         }
                         Words { x: Theme.dp(14); width: parent.width-x; text: show.card.text || "" }
                     }
@@ -257,7 +257,7 @@ Item {
                                 Rectangle { visible: !!show.card.number; width: visible ? Theme.dp(34) : 0; height: Theme.dp(34); radius: Theme.dp(4); color: Theme.snow; anchors.verticalCenter: parent.verticalCenter
                                     Label { anchors.centerIn: parent; text: show.card.number || ""; color: Theme.stadium; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight } }
                                 Image { anchors.verticalCenter: parent.verticalCenter; source: show.card.flag || ""; visible: source.toString().length>0; width: Theme.dp(42); height: Theme.dp(28); sourceSize.width: 126; sourceSize.height: 84; fillMode: Image.PreserveAspectFit }
-                                BroadcastName { anchors.verticalCenter: parent.verticalCenter; full: show.card.name || ""; country: show.card.country || ""; font.family: Theme.displayFamily; font.pointSize: Theme.title*.95 }
+                                BroadcastName { anchors.verticalCenter: parent.verticalCenter; full: show.card.name || ""; whole: !!show.card.whole; country: show.card.country || ""; font.family: Theme.displayFamily; font.pointSize: Theme.title*.95 }
                             }
                             Row { // the latest places, the newest on the right
                                 visible: (show.card.places || []).length>0; spacing: Theme.dp(6)
@@ -616,8 +616,8 @@ Item {
                     Rectangle { anchors { fill: parent; topMargin: Theme.dp(2); bottomMargin: Theme.dp(2) } radius: Theme.dp(4); color: Qt.rgba(1,1,1,.06) }
                     Label { x: Theme.dp(6); width: Theme.dp(30); height: parent.height; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: row.lead; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
                     Image { x: Theme.dp(48); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(48); height: Theme.dp(32); source: row.flag || ""; sourceSize.width: 144; sourceSize.height: 96; fillMode: Image.PreserveAspectFit }
-                    Label { x: Theme.dp(108); width: Theme.dp(50); height: parent.height; verticalAlignment: Text.AlignVCenter; text: row.name; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
-                    Label { x: Theme.dp(168); width: parent.width-x-Theme.dp(10); height: parent.height; verticalAlignment: Text.AlignVCenter; text: (row.squad || []).join("  ·  "); color: Theme.snow; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; font.pointSize: Theme.body*.95 }
+                    Label { id: nation; x: Theme.dp(108); width: Math.min(Theme.dp(168),parent.width*.3); height: parent.height; verticalAlignment: Text.AlignVCenter; text: row.name; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; fontSizeMode: Text.HorizontalFit; minimumPointSize: Theme.caption; elide: Text.ElideRight }
+                    Label { x: nation.x+nation.width+Theme.dp(12); width: parent.width-x-Theme.dp(10); height: parent.height; verticalAlignment: Text.AlignVCenter; text: (row.squad || []).map(function(name){return name.replace(/ /g,"\u00a0")}).join("\u00a0\u00a0·  "); color: Theme.snow; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; font.pointSize: Theme.body*.95 }
                 }
             }
         }
