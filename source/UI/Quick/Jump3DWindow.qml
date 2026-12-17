@@ -23,7 +23,7 @@ Popup {
     readonly property var nameNode: competition ? ui.find("label_nameAndSurname") : null
     readonly property bool settled: !jumping && !trial.busy && (scene.finished || !scene.called || !scene.playing)
     // During a jump the controls leave the picture until the pointer moves.
-    readonly property bool controlsShown: !scene.playing && !scene.celebrating || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open
+    readonly property bool controlsShown: !scene.playing && !scene.celebrating || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open || simulateButton.open
     // Between two jumps: the result first, then the next athlete on the beam.
     readonly property bool atBeam: competition && scene.waiting
     // The result stays with the number of its athlete, although the next one is already called.
@@ -44,11 +44,31 @@ Popup {
     property bool automaticRound: false
     function customize() {if(programmeSettings.active)return;programmeSettings.heldBefore=broadcast.held;broadcast.held=true;programmeSettings.active=true}
     function present(part) {return competition && (part==="before" ? appearance.broadcastPreview : appearance.broadcastResults) && broadcast.start(part,scene.programme(part,ui.broadcast(part)))}
+    // The break belongs to the button of the next round: it shows the cards first, then the round begins.
+    function nextRound() {
+        if(!roundPause || complete || !nextControl || !nextControl.values.enabled)return
+        const round=Number(ui.context.round || 1)
+        if(ui.context.roundComplete && breakShown!==round){breakShown=round;if(present("between"))return}
+        ui.activate(nextControl.values.id)
+    }
+    // Jumps that nobody watches.
+    property bool simulating: false
+    function simulate(part,count) {
+        if(!canJump || starting || simulating)return
+        simulating=true;previewed=true;skipped=true;autoReplay.stop();notices.clear();ui.simulateIn3D(part,count)
+    }
+    function simulated() {
+        simulating=false
+        if(!opened)return
+        if(complete || roundPause)ui.openJump3D(scene) // the whole hill; the results and the break follow
+        else showNext(true)
+        scene.forceActiveFocus()
+    }
     function presented(part) {
         scene.forceActiveFocus()
         scene.stopPresenting()
         if(part==="before"){previewed=true;followByItself()}
-        else if(part==="between"){if(automaticRound && roundPause && nextControl && nextControl.values.enabled)ui.activate(nextControl.values.id)}
+        else if(part==="between"){if(roundPause && nextControl && nextControl.values.enabled)ui.activate(nextControl.values.id)}
         else if(part==="ending" && canCelebrate && !celebrated)celebrate()
     }
     // The best three on the podium, once by itself and then whenever the viewer asks for it.
@@ -57,14 +77,14 @@ Popup {
     readonly property bool tableTime: roundPause || complete
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
-    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running || presenting || breakSoon.running || programmeSettings.active)
+    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running || presenting || breakSoon.running || programmeSettings.active || simulating || simulateButton.open)
     readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,ui.context.windValue,nameNode ? nameNode.values.text : "",
         beatNode ? beatNode.values.text : "",advanceNode ? advanceNode.values.text : ""].join("|") : ""
     // The lines on the snow follow the same values as the panel with the conditions.
     readonly property var beatNode: competition ? ui.find("label_toBeatDistance") : null
     readonly property var advanceNode: competition ? ui.find("label_toAdvancementDistance") : null
     readonly property var gateNode: competition ? ui.find("spinBox_actualGate") : null
-    readonly property bool canJump: competition && !presenting && settled && !complete && !roundPause && !!jumpControl && jumpControl.values.enabled
+    readonly property bool canJump: competition && !presenting && !simulating && settled && !complete && !roundPause && !!jumpControl && jumpControl.values.enabled
     parent: Overlay.overlay
     modal: true; focus: true
     readonly property real gap: parent && parent.width>Theme.dp(900) ? Math.round(Theme.dp(14)) : 0 // whole pixels keep the picture sharp
@@ -167,6 +187,7 @@ Popup {
     Connections {
         target: ui
         function onRaceNotice(title,text) {notices.append({title:title,text:text})}
+        function onSimulatedIn3D() {popup.simulated()}
     }
     Timer { id: seatAgain; interval: 60; onTriggered: if(popup.atBeam)popup.showNext(true) }
     Timer { interval: 1500; running: popup.starting; onTriggered: popup.starting=false }
@@ -182,12 +203,12 @@ Popup {
         running: popup.opened && popup.canCelebrate && !popup.celebrated && !scene.celebrating && !popup.panelOpen && !popup.presenting && !popup.endingAwaited
         onTriggered: popup.celebrate()
     }
-    // The last result is seen first, then the cards of the break or of the end.
+    // The last result is seen first, then the cards of the end; the break comes by itself only between automatic jumps.
     Timer {
         id: breakSoon
         interval: 3600+(notices.count>0 ? 1600 : 0)+(scene.pairMeeting ? 2600 : 0)
         running: popup.competition && popup.opened && popup.roundPause && !!ui.context.roundComplete && !popup.complete && popup.breakShown!==Number(ui.context.round || 1) && appearance.broadcastResults
-            && scene.called && scene.ready && popup.settled && !scene.playing && !autoReplay.running && !popup.panelOpen && !popup.presenting
+            && popup.automaticRound && scene.called && scene.ready && popup.settled && !scene.playing && !autoReplay.running && !popup.panelOpen && !popup.presenting
         onTriggered: {popup.breakShown=Number(ui.context.round || 1);popup.present("between")}
     }
     Timer {
@@ -231,6 +252,7 @@ Popup {
             else if(digit>=0 && !shift)scene.camera=digit
             else if(popup.competition && event.key===Qt.Key_K){if(!event.isAutoRepeat)popup.toggleStandings()}
             else if(popup.competition && event.key===Qt.Key_L){if(!event.isAutoRepeat)popup.toggleStartList()}
+            else if(popup.competition && !control && event.key===Qt.Key_N && simulateButton.visible){if(!event.isAutoRepeat)simulateButton.show()}
             else if(popup.seasonAvailable && event.key===Qt.Key_V){if(!event.isAutoRepeat)popup.toggleSeason()}
             else if(!control && event.key===Qt.Key_G){if(!event.isAutoRepeat){scene.flightGraphics=!scene.flightGraphics;toast.show(scene.flightGraphics ? qsTr("Dane lotu: włączone") : qsTr("Dane lotu: wyłączone"))}}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
@@ -636,6 +658,7 @@ Popup {
                             ["R  P",qsTr("Powtórka ostatniego skoku")],
                             ["K",qsTr("Klasyfikacja w konkursie")],
                             ["L",qsTr("Lista startowa w konkursie")],
+                            ["N",qsTr("Symuluj skoki bez oglądania")],
                             ["V",qsTr("Wirtualna klasyfikacja sezonu w trakcie konkursu")],
                             ["PgUp PgDn",qsTr("Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą")],
                             ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
@@ -899,6 +922,16 @@ Popup {
                         onClicked: {sending=true;scene.grabToImage(function(result){sending=false;ui.publishJump3D(result.image)});scene.forceActiveFocus()}
                     }
                     Jump3DButton { visible: !scene.playing; objectName: "jump3DReplay"; text: qsTr("Powtórka"); hint: (popup.competition ? qsTr("Obejrzyj ostatni skok jeszcze raz (klawisz R)") : qsTr("Obejrzyj skok jeszcze raz (klawisz R)"))+". "+qsTr("Sposób pokazania zmienisz u góry w trakcie powtórki."); enabled: scene.hasJump && popup.settled; onClicked: {autoReplay.stop();scene.replay();scene.forceActiveFocus()} }
+                    Jump3DSimulate {
+                        id: simulateButton
+                        objectName: "jump3DSimulate"
+                        visible: popup.competition && !scene.playing && !popup.complete && !popup.roundPause && popup.role===Jump3DView.Viewer
+                        enabled: popup.canJump && !popup.starting
+                        team: Number(ui.context.group || 0)>0
+                        remaining: Math.max(1,Number(ui.context.athleteCount || 1)-Number(ui.context.athlete || 1)+1)
+                        lastRound: Number(ui.context.round || 1)>=Number(ui.context.roundCount || 1)
+                        onRequested: function(part,count){popup.simulate(part,count);scene.forceActiveFocus()}
+                    }
                     Jump3DButton {
                         objectName: "jump3DPrimary"
                         visible: !scene.playing && (popup.competition || !popup.panelOpen) // the panel has its own button
@@ -911,7 +944,7 @@ Popup {
                         onClicked: {
                             if(!popup.competition)popup.trialJump()
                             else if(popup.complete)popup.close()
-                            else if(round)ui.activate(popup.nextControl.values.id)
+                            else if(round)popup.nextRound()
                             else if(popup.atBeam)popup.nextJump()
                             else popup.showNext(false)
                             scene.forceActiveFocus()
@@ -923,6 +956,13 @@ Popup {
             }
         }
 
+        Item { // a moment without pictures
+            objectName: "jump3DSimulating"
+            anchors.centerIn: parent; width: waitingText.implicitWidth+Theme.dp(44); height: waitingText.implicitHeight+Theme.dp(26)
+            visible: popup.simulating
+            Jump3DGlass { anchors.fill: parent }
+            Label { id: waitingText; anchors.centerIn: parent; text: qsTr("Symulacja skoków…"); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
+        }
         Jump3DBroadcast {
             id: broadcast
             anchors { fill: parent; margins: Theme.dp(popup.small ? 10 : 24) }

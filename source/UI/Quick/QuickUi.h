@@ -232,6 +232,7 @@ public:
     Q_INVOKABLE void setJudgeSeat(int seat);
     Q_INVOKABLE bool giveStyleMark(double mark);
     Q_INVOKABLE void jumpIn3D();
+    Q_INVOKABLE void simulateIn3D(const QString &part,int count); // ends with simulatedIn3D()
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
     Q_INVOKABLE QVariantList broadcastSample(const QString &part) const; // the same cards of a made-up season, for the settings
     Q_INVOKABLE QVariantList broadcast(const QString &part) const; // cards for television: "before", "between" the rounds or "ending"
@@ -272,6 +273,7 @@ signals:
     void focusChanged();
     void resultViewOptionsRequested(int field,qreal x,qreal y,qreal width);
     void raceNotice(const QString &title,const QString &text);
+    void simulatedIn3D();
 private:
     QuickNode *node(QWidget *widget, bool force = false, bool includeTabPage = true);
     QuickNode *layoutNode(QLayout *layout);

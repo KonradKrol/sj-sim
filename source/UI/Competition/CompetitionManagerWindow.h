@@ -101,6 +101,9 @@ public:
     void setJump3DOpen(bool open);
     void jumpIn3D() { if(jump3DOpen)on_pushButton_jump_clicked(); }
     bool isJump3DOpen() const { return jump3DOpen; }
+    // Jumps that nobody watches: "jumps" (so many), to the end of the "group", the "round" or the "competition".
+    // Without questions and messages; it stops at the end of a round, because the break follows there.
+    void simulateIn3D(const QString &part,int count);
     void setJump3DCue(int cue);
     // What the 3D view has to know about the athlete who jumps next.
     struct Jump3DNext {Jumper *athlete=nullptr;int number=0,gate=1;double toBeat=-1,toAdvance=-1;};
@@ -157,7 +160,8 @@ private:
     bool jumpInProgress;
     int liveStage=0;
     bool autoPlayback=false;
-    bool jump3DOpen=false;
+    bool jump3DOpen=false,quietSimulation=false;
+    int quietCount=1;
     int judging=-1;bool judgeWaits=false;double judgeMark=0;
     ReplayedJump replayed;
     CompetitionSingleResult *latestResult();

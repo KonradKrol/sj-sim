@@ -2068,6 +2068,13 @@ void QuickBridge::setJudgeSeat(int seat) {if(auto *window=qobject_cast<Competiti
 bool QuickBridge::giveStyleMark(double mark) {auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);return window && window->giveStyleMark(mark);}
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
+void QuickBridge::simulateIn3D(const QString &part,int count)
+{
+    QTimer::singleShot(60,this,[this,part,count]{ // the word about it is seen first
+        if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->simulateIn3D(part,count);
+        refresh();emit simulatedIn3D();
+    });
+}
 void QuickBridge::skipCurrentJump() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->skipCurrentJump();});}
 
 void QuickBridge::editNextKoGroups() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->editNextKoGroups();});}

@@ -990,7 +990,7 @@ void CompetitionManagerWindow::autoSimulateRound()
     if(property("resultHistoryPaused").toBool())return;
     if(manager->checkCompetitionEnd())
         return;
-    if(QMessageBox::question(this, tr("Automatyczna symulacja serii"),
+    if(!quietSimulation && QMessageBox::question(this, tr("Automatyczna symulacja serii"),
                              tr("Rozegrać automatycznie wszystkie pozostałe skoki w aktualnej serii?"),
                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
         return;
@@ -1118,7 +1118,7 @@ void CompetitionManagerWindow::autoSimulateCompetition()
     if(property("resultHistoryPaused").toBool())return;
     if(manager->checkCompetitionEnd())
         return;
-    if(!property("quickSeasonSimulation").toBool() && QMessageBox::question(this, tr("Automatyczna symulacja konkursu"),
+    if(!quietSimulation && !property("quickSeasonSimulation").toBool() && QMessageBox::question(this, tr("Automatyczna symulacja konkursu"),
                              tr("Rozegrać automatycznie cały pozostały konkurs? Tej operacji nie można cofnąć."),
                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
         return;
@@ -1299,7 +1299,7 @@ void CompetitionManagerWindow::autoSimulateGroup()
     if(property("resultHistoryPaused").toBool())return;
     if(manager->checkCompetitionEnd())
         return;
-    if(QMessageBox::question(this, tr("Automatyczna symulacja grupy"),
+    if(!quietSimulation && QMessageBox::question(this, tr("Automatyczna symulacja grupy"),
                              tr("Rozegrać automatycznie wszystkie pozostałe skoki w aktualnej grupie?"),
                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
         return;
@@ -1392,8 +1392,8 @@ void CompetitionManagerWindow::autoSimulateJumps()
     if(manager->checkCompetitionEnd())
         return;
 
-    bool ok;
-    const int jumpsCount = QInputDialog::getInt(this, tr("Symulacja kilku skoków"),
+    bool ok = true;
+    const int jumpsCount = quietSimulation ? quietCount : QInputDialog::getInt(this, tr("Symulacja kilku skoków"),
                                                 tr("Liczba kolejnych skoków (maksymalnie 10 000)"),
                                                 5, 1, 10000, 1, &ok);
     if(ok == true){
@@ -1459,6 +1459,8 @@ void CompetitionManagerWindow::autoSimulateJumps()
                 manager->setActualJumperToNextUnfinished();
 
             if(manager->checkCompetitionEnd() == true)
+                break;
+            if(quietSimulation && manager->checkRoundEnd()) // the 3D view shows the break before the next round
                 break;
             if(manager->checkRoundEnd() && (manager->getActualRound() != manager->getCompetitionRules()->getRounds().count() && manager->getActualRound() != manager->getCompetitionInfo()->getExceptionalRoundsCount()) && i+1 < jumpsCount){
                 if(type == CompetitionRules::Individual)
@@ -1556,6 +1558,7 @@ void CompetitionManagerWindow::autoSimulateJumps()
             setupGoToNextButtonForCompetitionEnd();
             showMessageBoxForCompetitionEnd();
         }
+        else if(quietSimulation && manager->checkRoundEnd())setupGoToNextButtonForNextRound();
         refreshAutomaticJumpPreview(jumperResultsWidget,manager->getResults(),lastSimulatedJumper);
     }
 }
@@ -1574,7 +1577,8 @@ void CompetitionManagerWindow::showPersonalBestNotification(const QString &title
 void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords)
 {
     if(jump.getDNS())return;
-    const bool announce=!property("quickSeasonSimulation").toBool(),in3D=jump3DOpen && !multipleRecords;
+    // Many jumps simulated in the 3D view: only a new record of the hill is told.
+    const bool announce=!property("quickSeasonSimulation").toBool() && !quietSimulation,in3D=jump3DOpen && !multipleRecords && !quietSimulation;
     const auto metres=[](double distance){return QLocale().toString(distance,'f',1)+" m";};
     if(jump.getJumper() && !originalPersonalBests.contains(jump.getJumper()))originalPersonalBests.insert(jump.getJumper(),jump.getJumper()->getPersonalBest());
     if(jump.getHill() && !originalHillRecords.contains(jump.getHill()))originalHillRecords.insert(jump.getHill(),jump.getHill()->getRecord());
@@ -1586,7 +1590,7 @@ void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords
         }
         else if(roundDoubleToHalf(jump.getDistance()) > roundDoubleToHalf(jump.getHill()->getRecord()))
         {
-            if(in3D)emit jump3DNotice(tr("Rekord skoczni"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getHill()->getRecord())));
+            if(in3D || (quietSimulation && jump3DOpen))emit jump3DNotice(tr("Rekord skoczni"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getHill()->getRecord())));
             else if(announce)QMessageBox::information(this, QObject::tr("Nowy rekord skoczni"), tr("Po skoku na odległość %1m, %2 ustanowił nowy rekord skoczni %3 (wcześniej %4m).").arg(QString::number(jump.getDistance(), 'f', 1)).arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
 
             if(singleCompetition){
@@ -1604,12 +1608,12 @@ void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords
     if(roundDoubleToHalf(jump.getDistance()) == roundDoubleToHalf(jump.getJumper()->getPersonalBest()) && multipleRecords == false && personalBestNotificationsSuppressed == false)
     {
         if(in3D)emit jump3DNotice(tr("Wyrównany rekord życiowy"),metres(jump.getDistance()));
-        else QMessageBox::information(this, QObject::tr("Wyrównanie rekordu życiowego"), tr("%1 wyrównał swój własny rekord życiowy, skacząc %2m").arg(jump.getJumper()->getTextInfo()).arg(QString::number(jump.getDistance(), 'f', 1)), QMessageBox::Ok);
+        else if(!quietSimulation)QMessageBox::information(this, QObject::tr("Wyrównanie rekordu życiowego"), tr("%1 wyrównał swój własny rekord życiowy, skacząc %2m").arg(jump.getJumper()->getTextInfo()).arg(QString::number(jump.getDistance(), 'f', 1)), QMessageBox::Ok);
     }
     else if(roundDoubleToHalf(jump.getDistance()) > roundDoubleToHalf(jump.getJumper()->getPersonalBest()))
     {
         if(in3D)emit jump3DNotice(tr("Rekord życiowy"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getJumper()->getPersonalBest())));
-        else if(personalBestNotificationsSuppressed == false)
+        else if(personalBestNotificationsSuppressed == false && !quietSimulation)
             showPersonalBestNotification(
                 tr("Pobicie rekordu życiowego"),
                 tr("%1 pobił swój własny rekord życiowy, skacząc %2m (poprzedni rekord: %3m)")
@@ -1708,6 +1712,17 @@ void CompetitionManagerWindow::setJump3DOpen(bool open)
 {
     if(open==jump3DOpen)return;
     jump3DOpen=open;emit jump3DChanged();
+}
+
+void CompetitionManagerWindow::simulateIn3D(const QString &part,int count)
+{
+    if(!jump3DOpen || !manager || manager->checkCompetitionEnd() || manager->checkRoundEnd())return;
+    QScopedValueRollback<bool> quiet(quietSimulation,true);quietCount=std::clamp(count,1,10000);
+    if(part=="jumps")autoSimulateJumps();
+    else if(part=="group" && getType()==CompetitionRules::Team)autoSimulateGroup();
+    else if(part=="round")autoSimulateRound();
+    else if(part=="competition")autoSimulateCompetition();
+    if(!manager->checkCompetitionEnd() && !manager->checkRoundEnd()){applyAutomaticGate(this);refreshNextAthlete();}
 }
 
 void CompetitionManagerWindow::setJudgeSeat(int seat)
