@@ -91,9 +91,11 @@ Popup {
         if(automaticRound && !complete && !roundPause)ui.setAutomaticPlayback(true)
         followByItself()
     }
-    function seat() {notices.clear();if(canCelebrate)celebrated=ui.celebrateJump3D() || celebrated;else ui.awaitJump3D()}
+    // A curtain that began before the last result must not open the ceremony: the cards of the end come first.
+    function seat() {notices.clear();if(!canCelebrate)ui.awaitJump3D();else if(!endingAwaited && !presenting)celebrated=ui.celebrateJump3D() || celebrated}
     function celebrate() {
         if(!canCelebrate || scene.celebrating)return
+        endingShown=true // asked for before the cards: the viewer wants the podium
         if(Theme.motion===0)seat()
         else curtain.restart()
     }
