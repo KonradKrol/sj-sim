@@ -284,6 +284,8 @@ void CompetitionInfo::setTeams(const QVector<Team> &newTeams)
 
 QVector<QVector<KOGroup> > &CompetitionInfo::getRoundsKOGroupsReference()
 {
+    // The managers and tables keep the addresses of these groups: a later round must not move the earlier ones.
+    if(roundsKOGroups.isEmpty() && roundsKOGroups.capacity()<64)roundsKOGroups.reserve(64);
     return roundsKOGroups;
 }
 

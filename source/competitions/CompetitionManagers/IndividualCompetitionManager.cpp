@@ -7,6 +7,7 @@
 
 IndividualCompetitionManager::IndividualCompetitionManager() : AbstractCompetitionManager(CompetitionRules::Individual)
 {
+    roundsJumpers.reserve(64); // references to the rounds stay valid
     connect(this, &IndividualCompetitionManager::actualStartListIndexChanged, this, [this](){
         const int roundIndex = actualRound - 1;
         if(roundIndex < 0 || roundIndex >= roundsJumpers.count()
@@ -347,6 +348,8 @@ void IndividualCompetitionManager::setupNextRound(QVector<KOGroup> manualGroups)
         competitionInfo->getRoundsKOGroupsReference().push_back(getFilteredGroupsForNextRound());
         roundsKOGroups.push_back(&competitionInfo->getRoundsKOGroupsReference().last());
     }
+    auto &stored=competitionInfo->getRoundsKOGroupsReference();const int before=int(stored.size()-roundsKOGroups.size());
+    if(before>=0)for(int i=0;i<roundsKOGroups.size();++i)roundsKOGroups[i]=&stored[before+i]; // wherever the list lies now
 
     if(competitionRules->getRoundsReference()[actualRound - 1].getKO())
         roundsJumpers.last() = getFilteredJumpersForNextRound(true);

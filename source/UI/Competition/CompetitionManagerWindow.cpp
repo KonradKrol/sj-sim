@@ -217,7 +217,7 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
             dynamic_cast<IndividualCompetitionManager *>(manager)->setKOManager(KOManager);
             KOManager->updateActualGroup(manager->getActualJumper());
             KOManager->setIndManager(dynamic_cast<IndividualCompetitionManager *>(manager));
-            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->first(), this);
+            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->first(), this);
             ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
             ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
         }
@@ -1213,7 +1213,7 @@ void CompetitionManagerWindow::autoSimulateCompetition()
                         KOManager->updateActualGroup(manager->getActualJumper());
                         KOManager->setIndManager(dynamic_cast<IndividualCompetitionManager *>(manager));
                         indManager->setKOManager(KOManager);
-                        KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->first(), this);
+                        KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->first(), this);
                         ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
                         ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
                         ui->tableView_KOGroupResults->show();
@@ -1489,7 +1489,7 @@ void CompetitionManagerWindow::autoSimulateJumps()
                             KOManager->updateActualGroup(manager->getActualJumper());
                             KOManager->setIndManager(dynamic_cast<IndividualCompetitionManager *>(manager));
                             indManager->setKOManager(KOManager);
-                            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->first(), this);
+                            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->first(), this);
                             ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
                             ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
                             ui->tableView_KOGroupResults->show();
