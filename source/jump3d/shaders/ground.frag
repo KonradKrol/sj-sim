@@ -56,6 +56,34 @@ vec3 matting(float d,float z,float half_,float near_,out float tilt) {
     float white=marked*clamp((ragged-abs(z))/side+.5,0.,1.)*mix(.75,1.,near_);
     return mix(colour,vec3(.50,.56,.53)*depth*(.7+.5*strands),white*.80);
 }
+// Spruces of a distant forest, drawn on its surface: each covers the ground behind it as a cone would for this eye.
+// x brightness, y snow, z how much of this point they cover, w the shade of green.
+vec4 distantTrees(vec3 p,vec3 n,vec3 view,float thick) {
+    const float cell=6.6;
+    float wide=max(length(dFdx(p.xz)),.05)*shift.z,shown=1.-smoothstep(1.6,4.2,wide);vec4 mean=vec4(.62,.17,.80,.5);
+    if(shown<=0.)return mean;
+    vec2 away_=-view.xz/max(length(view.xz),1e-3),aside=vec2(-away_.y,away_.x);
+    float rise=max(view.y/max(length(view.xz),1e-3)-dot(n.xz,away_)/max(n.y,.2),.75); // how fast the sight comes down to the ground behind a tree
+    float left=1.;vec3 sum=vec3(0.);
+    for(int i=int(clamp(ceil((16./rise-4.)/8.6),0.,2.));i>=0&&left>.12;--i) { // from the nearest to the eye
+        vec2 base=floor((p.xz-away_*(float(i)*8.6+1.))/cell-.5);
+        for(int k=0;k<4;++k) {
+            vec2 at=base+vec2(k&1,k>>1);float own=hash(at+19.7);
+            if(fract(own*17.3)>thick*1.15)continue;
+            float other=fract(own*91.7);
+            vec2 d=p.xz-(at+.5+(vec2(own,other)-.5)*.95)*cell;
+            float tall=10.5+6.*own,up=dot(d,away_)*rise/tall,side=dot(d,aside);
+            if(up<-.12||up>1.)continue;
+            float half_=(1.75+.9*other)*(1.-max(up,0.))*(.82+.36*fract(up*(5.+4.*own)+other)); // whorls
+            float cover=clamp((half_-abs(side))/wide+.5,0.,1.)*left;
+            if(cover<=0.)continue;
+            float lit=side/max(half_,.2)*dot(aside,sunDirection.xz)*sunDirection.w;
+            sum+=cover*vec3((.30+.72*max(up,0.))*(.75+.5*other)*(1.+.45*lit),smoothstep(.15,.9,up+.5*fract(up*(5.+4.*own)+other)-.25)*(.22+.40*own),other);left-=cover;
+        }
+    }
+    float all=1.-left;vec4 seen=all>.001?vec4(sum/all,0.).xyzw:vec4(0.);
+    return mix(mean,vec4(seen.xy,all,seen.z),shown);
+}
 void main() {
     way=vec2(0.);
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
@@ -63,6 +91,9 @@ void main() {
     bool prepared=vPrepared>.5;castShadows(vPosition,normal,.012);
     // Relief of the snow: wide drifts, wind ripples and grains.
     vec4 wide=texture(noiseMap,vPosition.xz*.031),fine=texture(noiseMap,vPosition.xz*.37+wide.rg*.04);
+    // Far away the eye takes in many copies of that picture at once: there two wider, turned ones take its place.
+    float distant=prepared?0.:smoothstep(90.,300.,far);
+    if(distant>0.)wide=mix(wide,texture(noiseMap,mat2(.79,.61,-.61,.79)*vPosition.xz*.0113)*.5+texture(noiseMap,mat2(.37,-.93,.93,.37)*vPosition.xz*.0037)*.5,distant);
     // Where snow lies: everywhere on a hill in snow, beside it as much as chosen.
     float beside=abs(vPosition.z)-halfWidthAt(vPosition.x),mats=0.,snowy=1.;
     if(prepared){snowy=1.-nature.y;mats=nature.y*(1.-smoothstep(matsEnd()-.2,matsEnd()+.2,vPosition.x));}
@@ -78,7 +109,7 @@ void main() {
         // The far slopes lie outside that map: their woods come with the surface and get natural edges.
         float mapped=smoothstep(.01,.05,min(min(on.x,on.y),min(1.-on.x,1.-on.y)));
         if(mapped<1.) {
-            float ragged=texture(noiseMap,vPosition.xz*.0062).g*.5+texture(noiseMap,vPosition.xz*.027).r*.5;
+            float ragged=texture(noiseMap,vPosition.xz*.0062).g*.4+texture(noiseMap,mat2(.91,.42,-.42,.91)*vPosition.xz*.0173).r*.3+wide.g*.3;
             canopy=mix(smoothstep(.34,.60,vCanopy+(ragged-.5)*.5),vCanopy,mapped);cover=mix(vec4(0.,canopy,0.,0.),cover,mapped);
         }
         // Roads are ploughed down to the asphalt or packed, streams stay open.
@@ -89,7 +120,7 @@ void main() {
     vec2 slope=(wide.gb-.5)*(prepared?.12:.36)+(fine.gb-.5)*(prepared?.16:.28);
     if(!prepared&&snowy>0.) {
         // Wind carves long ridges into the snow that nobody treads.
-        vec2 blown=mat2(.94,.34,-.34,.94)*vPosition.xz;slope+=(texture(noiseMap,blown*vec2(.055,.21)+wide.rg*.05).gb-.5)*.34;
+        vec2 blown=mat2(.94,.34,-.34,.94)*vPosition.xz;slope+=(texture(noiseMap,blown*vec2(.055,.21)+wide.rg*.05).gb-.5)*.34*(1.-.85*distant);
     }
     float rake=0.,pressed=0.,sunken=0.,crumbs=0.,ice=0.;
     if(prepared&&snowy>0.) {
@@ -132,7 +163,7 @@ void main() {
 
     vec3 albedo=vec3(.84,.87,.905)*(.90+.15*fine.r+.03*rake)*(1.-vec3(.13,.10,.06)*hollow*shownLumps);
     // Old snow: dust of the forest and of the salt, ice where it was polished.
-    float stained=smoothstep(.46,.74,texture(noiseMap,vPosition.xz*.083+wide.rg*.11).r*.62+fine.b*.38)*snowy;albedo*=1.-vec3(.10,.095,.085)*stained;
+    float stained=smoothstep(.46,.74,texture(noiseMap,vPosition.xz*.083+wide.rg*.11).r*.62+fine.b*.38)*snowy*(1.-.8*distant);albedo*=1.-vec3(.10,.095,.085)*stained;
     if(!prepared)albedo*=.84+.24*wide.r;
     else if(snowy>0.) {
         // Bands pressed across the hill and narrow tracks of earlier jumpers along it.
@@ -237,9 +268,11 @@ void main() {
         if(canopy>.01) {
             // Crowns of a distant forest, with snow caught on them in the winter.
             // The shade and the lower branches between the trees that stand on it.
-            float crown=texture(noiseMap,vPosition.xz*.23).r*.6+texture(noiseMap,vPosition.xz*.061).r*.4,leaf=leafy(texture(noiseMap,vPosition.xz*.0046).r*.5+crown*.5,vPosition.y);
-            vec3 wood=crownColour(leaf,fine.r)*(.22+.75*crown);
-            albedo=mix(albedo,mix(wood,vec3(.60,.64,.70),nature.x*.34*smoothstep(.40,.75,crown)),canopy);
+            float leaf=leafy(texture(noiseMap,vPosition.xz*.0046).r*.5+.25*wide.r+.12,vPosition.y);vec4 grove=distantTrees(vPosition,normalize(vNormal),view,vCanopy);
+            vec3 wood=crownColour(leaf,grove.w)*mix(.20+.12*fine.r,grove.x,grove.z);
+            wood=mix(wood,vec3(.60,.64,.70),nature.x*mix(.16,grove.y,grove.z));
+            canopy=mix(canopy,max(canopy,smoothstep(0.,.35,canopy)),grove.z); // the edge of a forest is made of whole trees
+            albedo=mix(albedo,wood,canopy);
             open*=1.-.40*canopy;wet*=1.-canopy;snowy*=1.-.85*canopy;
         }
     }
