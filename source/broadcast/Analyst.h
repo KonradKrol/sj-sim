@@ -24,6 +24,7 @@ public:
     const Forecast &forecast() const {return m_forecast;}
     QVector<Fact> before() const;                       // everything that fits today, unsorted
     QVector<Fact> after(const Event &now,bool final) const; // after a round or the whole event
+    QStringList contenders(const Table &table) const;   // who can really win the standings in the last contest, at most three
     QVector<Battle> battles() const;                    // who fights for what in the standings
     QVector<Bet> bets() const;                          // curious ones, beside who wins
     QStringList reasons(const QString &id,int most) const; // why somebody is the favourite

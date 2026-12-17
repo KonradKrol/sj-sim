@@ -3,6 +3,7 @@
 #include <QLocale>
 #include <QRegularExpression>
 #include <algorithm>
+#include <numeric>
 #include <cmath>
 
 namespace Broadcast {
@@ -305,7 +306,7 @@ void Analyst::standings(QVector<Fact> &out) const
     if(reign>=4)add("leader-reign","table",rows[0].id,5.2+reign*.1,0,tr("Na czele od dawna"),tr("%1 prowadzi w klasyfikacji „%2” nieprzerwanie od %3 konkursów.").arg(rows[0].name,t.name).arg(reign),QString::number(reign),counted(reign,tr("konkurs na prowadzeniu|konkursy na prowadzeniu|konkursów na prowadzeniu")));
     else if(reign==1 && t.steps.size()>=3)add("leader-new","table",rows[0].id,6.5,0,tr("Nowy lider"),tr("%1 broni prowadzenia w klasyfikacji „%2” po raz pierwszy od zmiany na czele.").arg(rows[0].name,t.name),"1.",tr("miejsce, od ostatniego konkursu"));
     if(leaders.size()>=3)add("leader-many","table",{},5,1,tr("Prowadzenie przechodzi z rąk do rąk"),tr("Klasyfikacja „%1” ma w tym sezonie już %2 różnych liderów.").arg(t.name).arg(leaders.size()),QString::number(leaders.size()),counted(leaders.size(),tr("lider w sezonie|liderzy w sezonie|liderów w sezonie")));
-    if(t.most>0)for(const auto &r:rows) {
+    if(t.most>0 && !t.scored)for(const auto &r:rows) {
         if(r.place>25)break;
         const double target=(std::floor(r.points/500)+1)*500;
         if(target>=1000-1 && target-r.points<=t.most && (t.teams || m_day.starter(r.id)))add("table-round","milestone",r.id,4.7,1,tr("Okrągła suma"),tr("%1 ma %2. Do granicy %3 brakuje %4, czyli mniej niż za jedną wygraną.").arg(r.name,points(r.points),points(target),points(target-r.points)),number(target-r.points),tr("pkt do okrągłej sumy"));
@@ -357,6 +358,30 @@ QVector<Fact> Analyst::known() const
     hillAndSeason(out);venue(out);seasonNumbers(out);standings(out);tablesMore(out);return out;
 }
 
+// Names of those who can win the standings today and not only on paper: at least one time in twenty when
+// the contest is played many times with the chances that come from the results.
+QStringList Analyst::contenders(const Table &t) const
+{
+    QStringList names;const auto &r=t.rows;if(r.isEmpty())return names;
+    if(t.teams!=m_day.today.team || m_forecast.isEmpty()) { // no forecast for them: close to the lead
+        for(const auto &x:r)if(names.size()<3 && r[0].points-x.points<=t.swing()*.35)names.append(x.name);
+        return names;
+    }
+    static const double shares[]={1,.8,.6,.5,.45,.4,.36,.32,.29,.26,.24,.22,.2,.18,.16,.15,.14,.13,.12,.11,.1,.09,.08,.07,.06,.05,.04,.03,.02,.01};
+    struct One {const Table::Row *row;int runner;};QVector<One> near_;
+    for(const auto &x:r)if(near_.size()<20 && r[0].points-x.points<=(t.scored?t.swing()*2:t.most))near_.append({&x,m_forecast.find(x.id)});
+    QVector<int> won(near_.size(),0);int plays=0;
+    m_forecast.chance([&](const QVector<int> &order,const QVector<float> &notes){ // every play counts for whoever wins it
+        int best=-1;double most=-1e9;++plays;
+        for(int i=0;i<near_.size();++i){const int place=near_[i].runner<0?-1:int(order.indexOf(near_[i].runner));const double sum=near_[i].row->points+(place<0?0:t.scored?notes[near_[i].runner]:place<30 && place<t.paid?shares[place]*t.most:0);if(sum>most){most=sum;best=i;}}
+        if(best>=0)++won[best];
+        return false;});
+    QVector<int> order(near_.size());std::iota(order.begin(),order.end(),0);std::stable_sort(order.begin(),order.end(),[&](int a,int b){return won[a]>won[b];});
+    QVector<int> real;for(int i:order)if(real.size()<3 && won[i]*20>=std::max(1,plays))real.append(i);
+    std::sort(real.begin(),real.end());for(int i:real)names.append(near_[i].row->name); // in the order of the standings
+    return names;
+}
+
 QVector<Battle> Analyst::battles() const
 {
     QVector<Battle> out;
@@ -366,19 +391,27 @@ QVector<Battle> Analyst::battles() const
             out.append({{key,"battle",r[from].id,weight*share,0,title,t.teams?spoken(text):text,figure,unit},r.mid(from,count),t.name});};
         const double lead=r[0].points-r[1].points,possible=t.left*t.most;
         if(t.left>=1) {
-            int alive=0;while(alive<r.size() && r[0].points-r[alive].points<possible)++alive;
+            const auto real=contenders(t);
             if(lead>possible)add("title-won",last?7:4,tr("Wszystko jasne na szczycie"),tr("%1 ma już pewne zwycięstwo w klasyfikacji „%2”. Przewaga wynosi %3.").arg(r[0].name,t.name,points(lead)),0,std::min(3,int(r.size())),number(lead),tr("pkt przewagi"));
-            else if(last)add("title-today",12,tr("Dziś rozstrzyga się wszystko"),alive<=1?tr("To ostatni konkurs klasyfikacji „%1”. %2 prowadzi o %3.").arg(t.name,r[0].name,points(lead)):tr("Ostatni konkurs klasyfikacji „%1”. Szansę na zwycięstwo ma jeszcze %2. Przewaga lidera: %3, wygrana daje %4.").arg(t.name,t.teams?QString::number(alive)+" "+counted(alive,tr("kraj|kraje|krajów")):athletes(alive)).arg(points(lead),points(t.most)),0,std::clamp(alive,2,5),number(lead),tr("pkt przewagi lidera"));
+            else if(last) {
+                // Only those who can really still win are named, not everybody whom the numbers allow.
+                QString text;
+                if(real.size()<=1)text=tr("Ostatni konkurs klasyfikacji „%1”. %2 prowadzi o %3 i tylko duża niespodzianka może to zmienić.").arg(t.name,r[0].name,points(lead));
+                else if(real.size()==2)text=t.scored || t.teams?tr("Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2 i %3. Przewaga lidera: %4.").arg(t.name,real[0],real[1],points(lead)):tr("Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2 i %3. Przewaga lidera: %4, wygrana daje %5.").arg(t.name,real[0],real[1],points(lead),points(t.most));
+                else text=t.scored || t.teams?tr("Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5.").arg(t.name,real[0],real[1],real[2],points(lead)):tr("Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5, wygrana daje %6.").arg(t.name,real[0],real[1],real[2],points(lead),points(t.most));
+                int shown=2;for(int i=0;i<r.size() && i<6;++i)if(real.contains(r[i].name))shown=std::max(shown,i+1);
+                add("title-today",12,tr("Dziś rozstrzyga się wszystko"),text,0,std::min(shown,int(r.size())),number(lead),tr("pkt przewagi lidera"));
+            }
             else if(lead>=possible-t.most)add("title-near",8.5,tr("Tytuł w zasięgu ręki"),tr("%1 może już dziś zapewnić sobie zwycięstwo w klasyfikacji „%2”. Potem do końca: %3.").arg(r[0].name,t.name,contests(t.left-1)),0,2,number(lead),tr("pkt przewagi"));
-            else if(lead<=t.most*.8 && lead>=0)add("lead",lead<=t.most*.3?8:5.5,tr("Walka o prowadzenie"),lead<.05?tr("%1 i %2 mają w klasyfikacji „%3” tyle samo punktów.").arg(r[0].name,r[1].name,t.name):tr("%2 traci do prowadzenia %4. W klasyfikacji „%3” lider (%1) może się dziś zmienić.").arg(r[0].name,r[1].name,t.name,points(lead)),0,std::min(3,int(r.size())),number(lead),tr("pkt różnicy na szczycie"));
+            else if(lead<=t.swing()*.8 && lead>=0)add("lead",lead<=t.swing()*.3?8:5.5,tr("Walka o prowadzenie"),lead<.05?tr("%1 i %2 mają w klasyfikacji „%3” tyle samo punktów.").arg(r[0].name,r[1].name,t.name):tr("%2 traci do prowadzenia %4. W klasyfikacji „%3” lider (%1) może się dziś zmienić.").arg(r[0].name,r[1].name,t.name,points(lead)),0,std::min(3,int(r.size())),number(lead),tr("pkt różnicy na szczycie"));
         }
         // Pairs further down that have been close to each other for a long time.
         for(const int place:{2,3,5,10}) {
             if(r.size()<=place)continue;
-            const auto &a=r[place-1],&b=r[place];const double gap=a.points-b.points;if(gap>t.most*(last?1.:.3))continue;
-            int rivals=0;for(int i=t.steps.size()-1;i>=0;--i){double x=-1,y=-1;for(const auto &o:t.steps[i].top){if(o.id==a.id)x=o.points;if(o.id==b.id)y=o.points;}if(x<0 || y<0 || std::abs(x-y)>t.most*.6)break;++rivals;}
+            const auto &a=r[place-1],&b=r[place];const double gap=a.points-b.points;if(gap>t.swing()*(last?1.:.3))continue;
+            int rivals=0;for(int i=t.steps.size()-1;i>=0;--i){double x=-1,y=-1;for(const auto &o:t.steps[i].top){if(o.id==a.id)x=o.points;if(o.id==b.id)y=o.points;}if(x<0 || y<0 || std::abs(x-y)>t.swing()*.6)break;++rivals;}
             int swaps=0;QString ahead;for(const auto &s:t.steps){int x=99,y=99;for(const auto &o:s.top){if(o.id==a.id)x=o.place;if(o.id==b.id)y=o.place;}if(x==99 || y==99 || x==y)continue;const QString now=x<y?a.id:b.id;if(!ahead.isEmpty() && now!=ahead)++swaps;ahead=now;}
-            if(!last && rivals<3 && gap>t.most*.12)continue;
+            if(!last && rivals<3 && gap>t.swing()*.12)continue;
             QString text=tr("Miejsce %1. klasyfikacji „%2”: %3 ma %4 przewagi, za plecami jest %5.").arg(place).arg(t.name,a.name,gap<.05?points(0):points(gap),b.name);
             if(rivals>=4)text+=" "+tr("Ta walka trwa już %1.").arg(contests(rivals));
             if(swaps>=2)text+=" "+tr("Kolejność zmienia się w tym czasie już %1.").arg(times(swaps));
@@ -502,10 +535,10 @@ QVector<Fact> Analyst::seen(const Event &now,bool final) const
     const bool contest=now.kind==Event::Contest;
     // How far apart they are.
     if(!final) {
-        int close=0;for(const auto &s:scores)if(s.place>1 && first.points-s.points<=10)++close;
+        int close=0;for(const auto &s:scores)if(s.place>1 && first.points-s.points<=6)++close; // further away it is not a fight any more
         if(margin<=1.5 && margin>.05)add("now-close","margin",first.id,7,0,tr("Na szczycie ciasno"),tr("Prowadzi %1, drugie miejsce: %2. Różnica to tylko %3.").arg(first.name,scores[1].name,points(margin)),number(margin,1),tr("pkt przewagi"));
         else if(margin>=8)add("now-clear","margin",first.id,6.6,0,tr("Duża przewaga"),tr("%1 ma już %2 przewagi. W przeliczeniu na odległość to około %3.").arg(first.name,points(margin),metres(std::round(margin/std::max(.5,m_day.metrePoints)*2)/2)),number(margin,1),tr("pkt przewagi"));
-        if(close>=4)add("now-many","margin",{},5.8,0,tr("Sprawa otwarta"),tr("Nie dalej niż 10 pkt od prowadzenia: jeszcze %1.").arg(now.team?QString::number(close)+" "+counted(close,tr("drużyna|drużyny|drużyn")):persons(close)),QString::number(close),now.team?counted(close,tr("drużyna w zasięgu liderów|drużyny w zasięgu liderów|drużyn w zasięgu liderów")):counted(close,tr("osoba w zasięgu lidera|osoby w zasięgu lidera|osób w zasięgu lidera")));
+        if(close>=3 && close<=8)add("now-many","margin",{},5.8,0,tr("Sprawa otwarta"),tr("Nie dalej niż 6 pkt od prowadzenia: jeszcze %1.").arg(now.team?QString::number(close)+" "+counted(close,tr("drużyna|drużyny|drużyn")):persons(close)),QString::number(close),now.team?counted(close,tr("drużyna w zasięgu liderów|drużyny w zasięgu liderów|drużyn w zasięgu liderów")):counted(close,tr("osoba w zasięgu lidera|osoby w zasięgu lidera|osób w zasięgu lidera")));
         if(m_contests.size()>=5 && rounds==1){int kept=0,of=0;for(int i:m_contests){const auto &e=m_day.past[i];if(!e.scores.isEmpty() && e.scores.first().after.size()>1){++of;if(e.scores.first().after.first()==1)++kept;}}if(of>=5)add("now-keeps","round",first.id,5,1,tr("Czy to się utrzyma?"),tr("Lider po pierwszej serii wygrywa w tym sezonie %1 z %2 konkursów.").arg(kept).arg(of),QString::number(qRound(100.*kept/of))+"%",tr("obronionych prowadzeń"));}
     } else if(contest) {
         if(margin<=1 && margin>.05)add("end-close","margin",first.id,8,0,tr("O włos"),tr("%1 wygrywa z przewagą %2. Drugie miejsce: %3.").arg(first.name,points(margin),scores[1].name),number(margin,1),tr("pkt przewagi"));

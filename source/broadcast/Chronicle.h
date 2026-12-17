@@ -51,6 +51,8 @@ struct Table {
     int left=0;                  // contests still to come, today's one included
     double most=0,second=0;      // points for the first and the second place
     int paid=30;                 // how many places bring points
+    bool scored=false;           // the notes of the jumps are added up, like at the Four Hills
+    double swing() const {return scored?most*.12:most;} // what one contest can change between two of the best
     const Row *of(const QString &id) const {for(const auto &r:rows)if(r.id==id)return &r;return nullptr;}
 };
 

@@ -136,7 +136,7 @@ static Table table(Classification &source,SeasonCalendar &calendar,const Competi
         r.name=t.teams?countryName(r.id):result->getJumper()->getNameAndSurname();r.country=t.teams?r.id:code(result->getJumper()->getCountryCode());r.points=result->getPointsSum();now.insert(r.id,r);
     }
     t.rows=ranked(now);
-    const auto points=source.getPointsForPlaces();
+    const auto points=source.getPointsForPlaces();t.scored=source.getPunctationType()!=Classification::PointsForPlaces;
     if(source.getPunctationType()==Classification::PointsForPlaces && !points.isEmpty()){t.paid=0;for(auto it=points.cbegin();it!=points.cend();++it)if(it.value()>0)t.paid=std::max(t.paid,it.key());if(!t.paid)t.paid=30;}
     if(t.teams || source.getPunctationType()!=Classification::PointsForPlaces)t.most=highest>0?highest*1.05:300;
     else {t.most=points.value(1);t.second=points.value(2);}
