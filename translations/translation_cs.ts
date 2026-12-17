@@ -4556,7 +4556,41 @@ Ověřte, že existuje a má odpovídající oprávnění.</translation>
             <source>Zawodnicy w pierwszej serii skaczą od najsłabszego do najlepszego wyniku kwalifikacji. Dotyczy konkursów indywidualnych bez grup KO.</source>
             <translation>V prvním kole skáčou závodníci od nejslabšího po nejlepší výsledek kvalifikace. Platí pro závody jednotlivců bez skupin KO.</translation>
         </message>
-</context>
+    <message>
+            <source>Nie można wznowić konkursu</source>
+            <translation>V závodě nelze pokračovat</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać pliku %1
+%2</source>
+            <translation>Soubor %1 se nepodařilo uložit
+%2</translation>
+        </message>
+        <message>
+            <source>Nie zapisano konkursu</source>
+            <translation>Závod nebyl uložen</translation>
+        </message>
+        <message>
+            <source>Usunąć zapisany konkurs %1? Nie będzie można go dokończyć.</source>
+            <translation>Smazat uložený závod %1? Už ho nebude možné dokončit.</translation>
+        </message>
+        <message>
+            <source>Usuń zapis</source>
+            <translation>Smazat uložený závod</translation>
+        </message>
+        <message>
+            <source>Usuń zapisany konkurs</source>
+            <translation>Smazat uložený závod</translation>
+        </message>
+        <message>
+            <source>Wróć</source>
+            <translation>Zpět</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+    </context>
     <context>
         <name>CompetitionInfoEditorWidget</name>
         <message>
@@ -5508,7 +5542,43 @@ Pro dodatečnou kompenzaci musí skokan dosáhnout 95 % bodu HS (%1 m).</transla
             <source>Rekord życiowy</source>
             <translation>Osobní rekord</translation>
         </message>
-</context>
+    <message>
+            <source>Czeka już zapisany konkurs: %1. Można przechować tylko jeden. Zastąpić go tym konkursem?</source>
+            <translation>Už čeká uložený závod: %1. Uchovat lze jen jeden. Nahradit ho tímto závodem?</translation>
+        </message>
+        <message>
+            <source>Konkurs można zapisać i dokończyć później. Wyjście bez zapisywania usunie %1.</source>
+            <translation>Závod lze uložit a dokončit později. Odchod bez uložení smaže %1.</translation>
+        </message>
+        <message>
+            <source>Konkurs można zapisać po zakończeniu serii.</source>
+            <translation>Závod lze uložit po skončení kola.</translation>
+        </message>
+        <message>
+            <source>Wyjść bez zakończenia wydarzenia? Skoki oddane od ostatniego zapisu zostaną usunięte.</source>
+            <translation>Odejít bez dokončení závodu? Skoky od posledního uložení budou smazány.</translation>
+        </message>
+        <message>
+            <source>Zapisany konkurs</source>
+            <translation>Uložený závod</translation>
+        </message>
+        <message>
+            <source>Zapisz i wróć później</source>
+            <translation>Uložit a vrátit se později</translation>
+        </message>
+        <message>
+            <source>Zastąp</source>
+            <translation>Nahradit</translation>
+        </message>
+        <message>
+            <source>oddane skoki</source>
+            <translation>odskákané skoky</translation>
+        </message>
+        <message>
+            <source>skoki oddane od ostatniego zapisu</source>
+            <translation>skoky od posledního uložení</translation>
+        </message>
+    </context>
     <context>
         <name>CompetitionQuickBridge</name>
         <message>
@@ -16999,6 +17069,86 @@ Chyba: </translation>
             <source>Forma tego zawodnika zostanie wyliczona przy najbliższym wydarzeniu. Wtedy zmienisz jej okres.</source>
             <translation>Forma tohoto závodníka se vypočítá při nejbližší události. Pak můžete změnit její období.</translation>
         </message>
+        <message>
+            <source>Osłabienie premii formy przy wysokim OVR</source>
+            <translation>Oslabení prémie za formu při vysokém OVR</translation>
+        </message>
+        <message>
+            <source>Rozrzut odległości: wpływ poziomu perka</source>
+            <translation>Rozptyl délek: vliv úrovně perku</translation>
+        </message>
+        <message>
+            <source>Regularny: kształt strat</source>
+            <translation>Vyrovnaný: tvar ztrát</translation>
+        </message>
+        <message>
+            <source>Nierówny: kształt strat</source>
+            <translation>Nevyrovnaný: tvar ztrát</translation>
+        </message>
+        <message>
+            <source>Zmniejsza tylko premię za formę powyżej 50. Działa płynnie od OVR 75 do 100. Np. 0,35 przy OVR 100 zmniejsza premię o 35%; kary za niską formę pozostają pełne.</source>
+            <translation>Snižuje jen prémii za formu nad 50. Působí plynule od OVR 75 do 100. Např. 0,35 při OVR 100 sníží prémii o 35 %; tresty za nízkou formu zůstávají plné.</translation>
+        </message>
+        <message>
+            <source>Określa wpływ odchylenia formy od 50 na K odniesienia: wpływ formy = 1 minus ten parametr. Np. 0,70 oznacza 0,30 pkt jakości za punkt formy, przed osłabieniem premii przy wysokim OVR.</source>
+            <translation>Určuje vliv odchylky formy od 50 na referenčním K: vliv formy = 1 minus tento parametr. Např. 0,70 znamená 0,30 bodu kvality za bod formy, před oslabením prémie při vysokém OVR.</translation>
+        </message>
+        <message>
+            <source>Zmiana różnic odległości względem K na poziom perka. Np. 0,02 daje na poziomie IV do 39% większe lub mniejsze różnice.</source>
+            <translation>Změna rozdílů délek vůči K na úroveň perku. Např. 0,02 dává na úrovni IV až o 39 % větší nebo menší rozdíly.</translation>
+        </message>
+        <message>
+            <source>Wybiera zachowanie opadów w czasie. Zmienne wahają się wokół ustawionego natężenia.</source>
+            <translation>Volí chování srážek v čase. Proměnlivé kolísají kolem nastavené intenzity.</translation>
+        </message>
+        <message>
+            <source>Kształt ujemnych losowań: 1 zachowuje rozkład. Powyżej 1 mocniej oddziela drobne straty od dużych wpadek. Dodatnich losowań nie zmienia.</source>
+            <translation>Tvar záporných losování: 1 zachovává rozdělení. Nad 1 výrazněji odděluje drobné ztráty od velkých nezdarů. Kladná losování nemění.</translation>
+        </message>
+        <message>
+            <source>Skaluje różnice wiatru wzdłuż zeskoku. Np. 0,95 zachowuje 95% ich bazowej wielkości, bez zmiany siły wyjściowej.</source>
+            <translation>Škáluje rozdíly větru podél doskočiště. Např. 0,95 zachová 95 % jejich základní velikosti beze změny výchozí síly.</translation>
+        </message>
+        <message>
+            <source>Wszystkie losowane warunki: różnice na zeskoku</source>
+            <translation>Všechny losované podmínky: rozdíly na doskočišti</translation>
+        </message>
+        <message>
+            <source>Perk skoczni: kompaktowa / rozległa</source>
+            <translation>Perk můstku: kompaktní / rozlehlý</translation>
+        </message>
+        <message>
+            <source>Wzmacnia różnice OVR względem 70, bez zwiększania losowości. Np. 1 zachowuje zwykły wpływ, a 1,5 zwiększa różnice o połowę.</source>
+            <translation>Zesiluje rozdíly OVR vůči 70 bez zvýšení náhodnosti. Např. 1 zachová běžný vliv a 1,5 zvětší rozdíly o polovinu.</translation>
+        </message>
+        <message>
+            <source>Spłaszcza oceny powyżej 19,25 przed zaokrągleniem. Np. niższa wartość utrudnia otrzymanie 20, a 1 wyłącza ograniczenie.</source>
+            <translation>Zplošťuje známky nad 19,25 před zaokrouhlením. Např. nižší hodnota ztěžuje zisk dvacítky a 1 omezení vypne.</translation>
+        </message>
+        <message>
+            <source>Średnia kara w nocie sędziego za rodzaj lądowania. Konkretna kara jest losowa. Np. zwiększenie z 1 do 2 pogarsza noty średnio o punkt, bez zmiany ryzyka błędu.</source>
+            <translation>Průměrná srážka ve známce rozhodčího za druh doskoku. Konkrétní srážka je náhodná. Např. zvýšení z 1 na 2 zhorší známky v průměru o bod beze změny rizika chyby.</translation>
+        </message>
+        <message>
+            <source>Wybiera zachowanie opadów w czasie. Np. zmienne wahają się wokół ustawionego natężenia, a narastające zaczynają się słabo.</source>
+            <translation>Vybírá chování srážek v čase. Např. proměnlivé kolísají kolem nastavené intenzity a sílící začínají slabě.</translation>
+        </message>
+        <message>
+            <source>Średni losowy bonus jakości w treningu i próbie. Np. 2 daje średnio 2 punkty jakości w treningu i 0,8 w kwalifikacjach; w konkursie nie działa.</source>
+            <translation>Průměrný náhodný bonus kvality v tréninku a zkušebním kole. Např. 2 dává v průměru 2 body kvality v tréninku a 0,8 v kvalifikaci; v závodě neplatí.</translation>
+        </message>
+        <message>
+            <source>Średnia kara jakości za Oszczędza siły w treningu i próbie. Małe straty są częstsze niż duże. Np. 5 odejmuje średnio 5 punktów jakości w treningu i 1 w kwalifikacjach; w konkursie nie działa.</source>
+            <translation>Průměrná srážka kvality za Šetří síly v tréninku a zkušebním kole. Malé ztráty jsou častější než velké. Např. 5 ubere v průměru 5 bodů kvality v tréninku a 1 v kvalifikaci; v závodě neplatí.</translation>
+        </message>
+        <message>
+            <source>Kształt ujemnych losowań, dodatnich nie zmienia. Np. 1 zachowuje rozkład, a większa wartość mocniej oddziela drobne straty od dużych wpadek.</source>
+            <translation>Tvar záporných losování, kladná se nemění. Např. 1 zachová rozdělení a větší hodnota výrazněji oddělí drobné ztráty od velkých nezdarů.</translation>
+        </message>
+        <message>
+            <source>Wpływ skoczni na różnice odległości między skoczkami. Np. +3 rozciąga różnice między lepszymi i słabszymi skokami, a −3 je zmniejsza.</source>
+            <translation>Vliv můstku na rozdíly délek mezi skokany. Např. +3 roztahuje rozdíly mezi lepšími a slabšími skoky a −3 je zmenšuje.</translation>
+        </message>
     </context>
     <context>
         <name>QuickBridge</name>
@@ -17829,6 +17979,18 @@ Chyba: </translation>
             <source>Dotyczy tej serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
             <translation>Platí pro toto kolo KO ve dvojicích a 3D pohled. Kdo skočí první, čeká dole pod můstkem na soupeře. Po skoku druhého se pozdraví a na obrazovce se objeví grafika dvojice. Výsledky se nemění.</translation>
         </message>
+        <message>
+            <source>Pojawi się po tym skoku.</source>
+            <translation>Objeví se po tomto skoku.</translation>
+        </message>
+        <message>
+            <source>Na razie kolejność w zawodach. Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.</source>
+            <translation>Zatím pořadí závodu. Body přibudou, až bude něčí bodované místo jisté.</translation>
+        </message>
+        <message>
+            <source>Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.</source>
+            <translation>Body přibudou, až bude něčí bodované místo jisté.</translation>
+        </message>
     </context>
     <context>
         <name>QuickCalendar</name>
@@ -18639,6 +18801,14 @@ Chyba: </translation>
         <message>
             <source>Otwiera widok 3D z najlepszą trójką konkursu na podium.</source>
             <translation>Otevře 3D pohled s nejlepší trojicí soutěže na stupních vítězů.</translation>
+        </message>
+        <message>
+            <source>Zapisuje konkurs po tej serii. Dokończysz go później.</source>
+            <translation>Uloží závod po tomto kole. Dokončíš ho později.</translation>
+        </message>
+        <message>
+            <source>Zapisz i wróć później</source>
+            <translation>Uložit a vrátit se později</translation>
         </message>
     </context>
     <context>
@@ -19749,6 +19919,22 @@ startovní listiny</translation>
             <location filename="../source/UI/Quick/SetupFooter.qml" line="16" />
             <source>Ctrl+Enter · rozpocznij symulację</source>
             <translation>Ctrl+Enter · zahájit simulaci</translation>
+        </message>
+        <message>
+            <source>Ctrl+Enter · rozegraj</source>
+            <translation>Ctrl+Enter · odehrát</translation>
+        </message>
+        <message>
+            <source>Rozegraj w 3D</source>
+            <translation>Odehrát ve 3D</translation>
+        </message>
+        <message>
+            <source>Rozegraj</source>
+            <translation>Odehrát</translation>
+        </message>
+        <message>
+            <source>Sprawdza ustawienia i zaczyna konkurs.</source>
+            <translation>Zkontroluje nastavení a zahájí závod.</translation>
         </message>
     </context>
     <context>
@@ -21015,6 +21201,34 @@ Zbývá v sezóně: %1. Větší číslo odehraje sezónu do konce.</translation
         <message>
             <source>Zmiana formy</source>
             <translation>Změna formy</translation>
+        </message>
+        <message>
+            <source>Możesz rozpocząć ten konkurs od nowa.</source>
+            <translation>Tento závod můžeš začít znovu.</translation>
+        </message>
+        <message>
+            <source>Nie można wznowić konkursu</source>
+            <translation>V závodě nelze pokračovat</translation>
+        </message>
+        <message>
+            <source>Po zapisaniu konkursu zmieniono jego zasady albo skocznię. Wznowiony konkurs dokończysz na zasadach z dnia zapisu.</source>
+            <translation>Po uložení závodu se změnila jeho pravidla nebo můstek. Závod dokončíš podle pravidel ze dne uložení.</translation>
+        </message>
+        <message>
+            <source>Usunąć zapisane skoki i zacząć ten konkurs od początku?</source>
+            <translation>Smazat uložené skoky a začít tento závod od začátku?</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+        <message>
+            <source>Zacznij konkurs od nowa</source>
+            <translation>Začít závod znovu</translation>
+        </message>
+        <message>
+            <source>Zacznij od nowa</source>
+            <translation>Začít znovu</translation>
         </message>
     </context>
     <context>
@@ -26698,6 +26912,18 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Rozegraj w tabelach</source>
             <translation>Odehrát v tabulkách</translation>
         </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+        <message>
+            <source>Zacznij od nowa</source>
+            <translation>Začít znovu</translation>
+        </message>
+        <message>
+            <source>Zapisany po %1. serii</source>
+            <translation>Uloženo po %1. kole</translation>
+        </message>
     </context>
 <context>
     <name>RaceLiveSettings</name>
@@ -29346,6 +29572,22 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą</source>
             <translation>Další místa ve startovní listině a v pořadí, také kolečkem myši nad seznamem</translation>
         </message>
+        <message>
+            <source>Symuluj skoki bez oglądania</source>
+            <translation>Simulovat skoky bez sledování</translation>
+        </message>
+        <message>
+            <source>Symulacja skoków…</source>
+            <translation>Simulace skoků…</translation>
+        </message>
+        <message>
+            <source>Zapisuje konkurs po tej serii. Dokończysz go później.</source>
+            <translation>Uloží závod po tomto kole. Dokončíš ho později.</translation>
+        </message>
+        <message>
+            <source>Zapisz i wróć później</source>
+            <translation>Uložit a vrátit se později</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29637,6 +29879,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Wczesne popołudnie, około 14:00</source>
             <translation>Brzy odpoledne, kolem 14:00</translation>
+        </message>
+        <message>
+            <source>Niebo i opady</source>
+            <translation>Obloha a srážky</translation>
         </message>
     </context>
 <context>
@@ -30440,6 +30686,46 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Wybierz plansze, tempo, ujęcia i dźwięk</source>
             <translation>Vyberte přehledy, tempo, záběry a zvuk</translation>
+        </message>
+        <message>
+            <source>dziś</source>
+            <translation>dnes</translation>
+        </message>
+        <message>
+            <source>drużynowo</source>
+            <translation>družstva</translation>
+        </message>
+        <message>
+            <source>w konkursie</source>
+            <translation>v závodě</translation>
+        </message>
+        <message>
+            <source>bez awansu</source>
+            <translation>bez postupu</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b.</translation>
+        </message>
+        <message>
+            <source>ostatnio</source>
+            <translation>nyní</translation>
+        </message>
+        <message>
+            <source>wcześniej</source>
+            <translation>dříve</translation>
+        </message>
+        <message>
+            <source>Wznów (spacja)</source>
+            <translation>Pokračovat (mezerník)</translation>
+        </message>
+        <message>
+            <source>Enter – pomiń</source>
+            <translation>Enter – přeskočit</translation>
+        </message>
+        <message>
+            <source>Pomiń</source>
+            <translation>Přeskočit</translation>
         </message>
     </context>
 <context>
@@ -34508,6 +34794,74 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5.</source>
             <translation>Poslední závod pořadí „%1“. O celkové vítězství bojují %2, %3 a %4. Náskok vedoucího: %5.</translation>
         </message>
+        <message>
+            <source>Najgorsze warunki sezonu ma %1: za wiatr dostaje średnio %2 na skok.</source>
+            <translation>Nejhorší podmínky sezony má %1: za vítr dostává v průměru %2 na skok.</translation>
+        </message>
+        <message>
+            <source>%1 skacze w najlepszym wietrze ze wszystkich: za wiatr traci średnio %2 na skok.</source>
+            <translation>%1 skáče v nejlepším větru ze všech: za vítr ztrácí v průměru %2 na skok.</translation>
+        </message>
+        <message>
+            <source>w kwalifikacjach</source>
+            <translation>v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>w serii próbnej</source>
+            <translation>ve zkušebním kole</translation>
+        </message>
+        <message>
+            <source>na treningu</source>
+            <translation>v tréninku</translation>
+        </message>
+        <message>
+            <source>wygrana tutaj|wygrane tutaj|wygranych tutaj</source>
+            <translation>výhra zde|výhry zde|výher zde</translation>
+        </message>
+        <message>
+            <source>najwyżej tutaj</source>
+            <translation>nejlepší umístění zde</translation>
+        </message>
+        <message>
+            <source>wygrana w sezonie|wygrane w sezonie|wygranych w sezonie</source>
+            <translation>výhra v sezoně|výhry v sezoně|výher v sezoně</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem, a na koniec %2. miejsce: %1.</source>
+            <translation>Nejnižší kurz před závodem, a nakonec %2. místo: %1.</translation>
+        </message>
+        <message>
+            <source>%1 za niższą belkę dostaje najwięcej: średnio %2 na skok.</source>
+            <translation>%1 dostává za nižší nájezd nejvíc: v průměru %2 na skok.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji na %2. miejscu, a w dzisiejszych kursach na %3.</source>
+            <translation>%1 je v pořadí na %2. místě a v dnešních kurzech na %3.</translation>
+        </message>
+        <message>
+            <source>%1 nie ma jeszcze punktów w klasyfikacji, a w dzisiejszych kursach jest na %2. miejscu.</source>
+            <translation>%1 ještě nemá v pořadí body a v dnešních kurzech je na %2. místě.</translation>
+        </message>
+        <message>
+            <source>Najwięcej punktów za wiatr w jednym skoku: %1, %2 (%3).</source>
+            <translation>Nejvíc bodů za vítr v jednom skoku: %1, %2 (%3).</translation>
+        </message>
+        <message>
+            <source>%1 zaczyna treningi od %2. miejsca, a kończy na %3. miejscu.</source>
+            <translation>%1 začíná tréninky na %2. místě a končí na %3. místě.</translation>
+        </message>
+        <message>
+            <source>Belka w tej serii: od %1 do %2.</source>
+            <translation>Nájezd v tomto kole: od %1 do %2.</translation>
+        </message>
+        <message>
+            <source>%1 w kursach przed konkursem na %2. miejscu, a w wynikach na %3.</source>
+            <translation>%1 v kurzech před závodem na %2. místě, ve výsledcích na %3.</translation>
+        </message>
+        <message>
+            <source>pkt więcej za wiatr niż %1</source>
+            <translation>bodu za vítr více než %1</translation>
+        </message>
     </context>
 <context>
     <name>Broadcast::Studio</name>
@@ -34854,6 +35208,118 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Sezon dopiero się zaczyna. Do rozegrania: %1.</source>
             <translation>Sezona teprve začíná. Na programu: %1.</translation>
+        </message>
+        <message>
+            <source>punkt K</source>
+            <translation>bod K</translation>
+        </message>
+        <message>
+            <source>rozmiar skoczni</source>
+            <translation>velikost můstku</translation>
+        </message>
+        <message>
+            <source>rekord</source>
+            <translation>rekord</translation>
+        </message>
+        <message>
+            <source>prędkość na progu</source>
+            <translation>rychlost na hraně</translation>
+        </message>
+        <message>
+            <source>różnica wysokości</source>
+            <translation>výškový rozdíl</translation>
+        </message>
+        <message>
+            <source>Warunki</source>
+            <translation>Podmínky</translation>
+        </message>
+        <message>
+            <source>pod narty</source>
+            <translation>protivítr</translation>
+        </message>
+        <message>
+            <source>w plecy</source>
+            <translation>vítr do zad</translation>
+        </message>
+        <message>
+            <source>z boku</source>
+            <translation>boční vítr</translation>
+        </message>
+        <message>
+            <source>prawie cisza</source>
+            <translation>téměř bezvětří</translation>
+        </message>
+        <message>
+            <source>przy progu, %1</source>
+            <translation>u hrany, %1</translation>
+        </message>
+        <message>
+            <source>niżej, %1</source>
+            <translation>níže, %1</translation>
+        </message>
+        <message>
+            <source>za 1 m/s</source>
+            <translation>za 1 m/s</translation>
+        </message>
+        <message>
+            <source>Bardzo zmiennie</source>
+            <translation>Velmi proměnlivé</translation>
+        </message>
+        <message>
+            <source>Zmiennie</source>
+            <translation>Proměnlivé</translation>
+        </message>
+        <message>
+            <source>belka</source>
+            <translation>nájezd</translation>
+        </message>
+        <message>
+            <source>Sezon</source>
+            <translation>Sezona</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs tej klasyfikacji</source>
+            <translation>Poslední závod tohoto pořadí</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy</source>
+            <translation>Poslední závody</translation>
+        </message>
+        <message>
+            <source>kurs na wygraną</source>
+            <translation>kurz na výhru</translation>
+        </message>
+        <message>
+            <source>pkt na skok więcej niż wcześniej</source>
+            <translation>bodů na skok víc než dříve</translation>
+        </message>
+        <message>
+            <source>Średnio na skok wobec pierwszej dziesiątki</source>
+            <translation>Průměr na skok oproti první desítce</translation>
+        </message>
+        <message>
+            <source>Szanse w parze</source>
+            <translation>Šance ve dvojici</translation>
+        </message>
+        <message>
+            <source>Nowy lider</source>
+            <translation>Nový lídr</translation>
+        </message>
+        <message>
+            <source>w ostatniej serii</source>
+            <translation>v posledním kole</translation>
+        </message>
+        <message>
+            <source>ostatni skok</source>
+            <translation>poslední skok</translation>
+        </message>
+        <message>
+            <source>%1.</source>
+            <translation>%1.</translation>
+        </message>
+        <message>
+            <source>wynik serii</source>
+            <translation>v kole</translation>
         </message>
     </context>
 <context>
@@ -35253,6 +35719,30 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Po planszach jest ceremonia na podium.</source>
             <translation>Po přehledech následuje slavnostní vyhlášení.</translation>
         </message>
+        <message>
+            <source>Punkt K, rozmiar, rekord i przekrój skoczni.</source>
+            <translation>Bod K, velikost, rekord a profil můstku.</translation>
+        </message>
+        <message>
+            <source>Warunki</source>
+            <translation>Podmínky</translation>
+        </message>
+        <message>
+            <source>Wiatr, punkty za 1 m/s i dzisiejsza belka.</source>
+            <translation>Vítr, body za 1 m/s a dnešní nájezd.</translation>
+        </message>
+        <message>
+            <source>Sezon</source>
+            <translation>Sezona</translation>
+        </message>
+        <message>
+            <source>Przelot drona</source>
+            <translation>Let dronu</translation>
+        </message>
+        <message>
+            <source>Kurs przy faworycie, gdy nie ma tablicy kursów</source>
+            <translation>Kurz u favorita, když není tabulka kurzů</translation>
+        </message>
     </context>
 <context>
     <name>Broadcast::SampleSeason</name>
@@ -35263,6 +35753,155 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Puchar Narodów</source>
             <translation>Pohár národů</translation>
+        </message>
+    </context>
+<context>
+    <name>CompetitionStart</name>
+    <message>
+            <source>Jak rozegrać</source>
+            <translation>Jak odehrát</translation>
+        </message>
+        <message>
+            <source>W 3D</source>
+            <translation>Ve 3D</translation>
+        </message>
+        <message>
+            <source>Skocznia, zapowiedź i dekoracja jak w telewizji</source>
+            <translation>Můstek, upoutávka a vyhlášení jako v televizi</translation>
+        </message>
+        <message>
+            <source>Tej skoczni nie da się pokazać w 3D</source>
+            <translation>Tento můstek nelze zobrazit ve 3D</translation>
+        </message>
+        <message>
+            <source>W tabelach</source>
+            <translation>V tabulkách</translation>
+        </message>
+        <message>
+            <source>Same wyniki i liczby, szybciej</source>
+            <translation>Jen výsledky a čísla, rychleji</translation>
+        </message>
+        <message>
+            <source>Pogoda</source>
+            <translation>Počasí</translation>
+        </message>
+        <message>
+            <source>Wiatr</source>
+            <translation>Vítr</translation>
+        </message>
+        <message>
+            <source>Własne ustawienia</source>
+            <translation>Vlastní nastavení</translation>
+        </message>
+        <message>
+            <source>Według skoczni</source>
+            <translation>Podle můstku</translation>
+        </message>
+        <message>
+            <source>Wiatr ustawisz na osobnej karcie.</source>
+            <translation>Vítr nastavíte na samostatné kartě.</translation>
+        </message>
+        <message>
+            <source>Losuj wiatr</source>
+            <translation>Náhodný vítr</translation>
+        </message>
+        <message>
+            <source>Losuje wiatr, jaki zwykle wieje na tej skoczni.</source>
+            <translation>Vylosuje vítr, jaký na tomto můstku obvykle fouká.</translation>
+        </message>
+        <message>
+            <source>Ustaw dokładnie</source>
+            <translation>Nastavit přesně</translation>
+        </message>
+        <message>
+            <source>Konkurs zapisany po %1. serii</source>
+            <translation>Závod uložený po %1. kole</translation>
+        </message>
+        <message>
+            <source>Usuń zapis</source>
+            <translation>Smazat uložený závod</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DSimulate</name>
+    <message>
+            <source>1 skok</source>
+            <translation>1 skok</translation>
+        </message>
+        <message>
+            <source>%1 skoki</source>
+            <translation>%1 skoky</translation>
+        </message>
+        <message>
+            <source>%1 skoków</source>
+            <translation>%1 skoků</translation>
+        </message>
+        <message>
+            <source>Symuluj ▾</source>
+            <translation>Simulovat ▾</translation>
+        </message>
+        <message>
+            <source>Symuluj skoki bez oglądania</source>
+            <translation>Simulovat skoky bez sledování</translation>
+        </message>
+        <message>
+            <source>Rozegraj skoki bez oglądania: kilka, całą serię albo wszystko do końca (klawisz N)</source>
+            <translation>Odehrát skoky bez sledování: několik, celé kolo nebo vše do konce (klávesa N)</translation>
+        </message>
+        <message>
+            <source>Mniej skoków</source>
+            <translation>Méně skoků</translation>
+        </message>
+        <message>
+            <source>Więcej skoków</source>
+            <translation>Více skoků</translation>
+        </message>
+        <message>
+            <source>Symuluj %1</source>
+            <translation>Simulovat %1</translation>
+        </message>
+        <message>
+            <source>Do końca grupy</source>
+            <translation>Do konce skupiny</translation>
+        </message>
+        <message>
+            <source>Do końca zawodów</source>
+            <translation>Do konce závodu</translation>
+        </message>
+        <message>
+            <source>Do końca serii</source>
+            <translation>Do konce kola</translation>
+        </message>
+        <message>
+            <source>Zostało: %1.</source>
+            <translation>Zbývá: %1.</translation>
+        </message>
+        <message>
+            <source>Na pewno? Kliknij jeszcze raz</source>
+            <translation>Opravdu? Klikněte ještě jednou</translation>
+        </message>
+        <message>
+            <source>Wszystkie pozostałe serie. Tego nie da się cofnąć.</source>
+            <translation>Všechna zbývající kola. Nelze vrátit zpět.</translation>
+        </message>
+    </context>
+<context>
+    <name>PausedCompetition</name>
+    <message>
+            <source>W bazie nie ma już skoczni tego konkursu.</source>
+            <translation>Můstek tohoto závodu už není v databázi.</translation>
+        </message>
+        <message>
+            <source>W bazie nie ma już zawodnika, który skakał w tym konkursie.</source>
+            <translation>Závodník, který v tomto závodě skákal, už není v databázi.</translation>
+        </message>
+        <message>
+            <source>Zapis konkursu jest niepełny.</source>
+            <translation>Uložený závod je neúplný.</translation>
         </message>
     </context>
 </TS>
