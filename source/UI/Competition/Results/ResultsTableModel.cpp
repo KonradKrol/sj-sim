@@ -1,6 +1,7 @@
 #include "../../../competitions/CompetitionManagers/KORoundManager.h"
 #include "ResultsTableModel.h"
 #include "../../../competitions/CompetitionAdvancement.h"
+#include "../../../competitions/PlaceMovement.h"
 
 #include "../../../competitions/CompetitionResults.h"
 #include "../../../competitions/CompetitionManagers/IndividualCompetitionManager.h"
@@ -30,6 +31,7 @@ QVariant ResultsTableModel::data(const QModelIndex &index, int role) const
         return QVariant();
 
     if(role==CompetitionAdvancement::LatestJumpRole)return results->containsLatestJump(results->getResultsReference().at(index.row()));
+    if(role==CompetitionAdvancement::PlaceChangeRole)return PlaceMovement::sincePreviousRound(*results,results->getResultsReference().at(index.row()));
     auto *jumper=results->getResultsReference().at(index.row()).getJumper();
     const auto *status=startListStatuses?StartListCompetitorStatus::getStatusOfJumper(jumper,*startListStatuses):nullptr;
     int roundStatus=manager && !status && results->getResultsReference().at(index.row()).getScoringRound()<manager->getActualRound()?StartListCompetitorStatus::SureDroppedOut

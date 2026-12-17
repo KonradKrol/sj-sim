@@ -1,4 +1,5 @@
 #include "TeamResultsTreeModel.h"
+#include "../../../competitions/PlaceMovement.h"
 #include "../../../competitions/CompetitionAdvancement.h"
 #include <QFont>
 #include <QPixmap>
@@ -116,6 +117,7 @@ QVariant TeamResultsTreeModel::data(const QModelIndex &index, int role) const
         }
         return false;
     }
+    if(role==CompetitionAdvancement::PlaceChangeRole)return result && results && item==header?PlaceMovement::sincePreviousRound(*results,*result):0;
     const int roundStatus=result && result->isTeamDisqualified()?StartListCompetitorStatus::SureDroppedOut:manager && result && manager->getAdvanceStatusOfTeam(team)<0 && result->getScoringRound()<manager->getActualRound()?StartListCompetitorStatus::SureDroppedOut
         :manager && manager->getActualRound()<manager->effectiveRoundsCount()?manager->getAdvanceStatusOfTeam(team):-1;
     const int qualificationStatus=manager?manager->qualificationStatus(team):-1;

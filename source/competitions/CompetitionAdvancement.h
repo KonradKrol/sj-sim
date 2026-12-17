@@ -46,7 +46,8 @@ enum ModelRole {
     QualificationStatusRole,
     QualificationTargetRole,
     LuckyLoserRole,
-    LatestJumpRole
+    LatestJumpRole,
+    PlaceChangeRole // places gained since the previous round, negative: lost
 };
 }
 

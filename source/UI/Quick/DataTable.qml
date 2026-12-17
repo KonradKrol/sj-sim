@@ -57,7 +57,8 @@ FocusScope {
     readonly property bool ranked: headers.length > 1 && /^(poz|miejsce|rank|place|lp|nr|#)/i.test(headers[0])
     readonly property int nameColumn: ranked && columns === 4 ? 2 : 1
     readonly property real resultNumberWidth: Math.max(76,Theme.bodyMetrics.advanceWidth("999,9 m")+22)
-    readonly property real resultRankWidth: Math.max(48,Theme.bodyMetrics.advanceWidth("999.")+22)
+    readonly property bool placeArrows: (raceResults || teamResults) && appearance.placeArrows
+    readonly property real resultRankWidth: Math.max(48,Theme.bodyMetrics.advanceWidth("999.")+22)+(placeArrows ? Theme.dp(30) : 0)
     readonly property real teamScoreWidth: Math.max(84,Theme.bodyMetrics.advanceWidth("9999,9")+22)
     readonly property real totalWidth: {
         var total=0
