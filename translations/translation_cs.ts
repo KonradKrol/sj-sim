@@ -30739,6 +30739,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Dostosuj zapowiedź</source>
             <translation>Přizpůsobit upoutávku</translation>
         </message>
+        <message>
+            <source>Dostosuj przerwę</source>
+            <translation>Přizpůsobit přestávku</translation>
+        </message>
+        <message>
+            <source>Dostosuj podsumowanie</source>
+            <translation>Přizpůsobit shrnutí</translation>
+        </message>
     </context>
 <context>
     <name>Broadcast::Analyst</name>

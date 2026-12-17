@@ -649,7 +649,7 @@ Item {
     }
 
     Pane {
-        visible: show.active && !show.sample && show.part==="before" && show.index>=0
+        visible: show.active && !show.sample && show.index>=0
         anchors { right: parent.right; top: parent.top }
         padding: 0
         background: Rectangle {
@@ -672,7 +672,8 @@ Item {
             }
             Jump3DButton {
                 objectName: "broadcastCustomize"
-                text: qsTr("Dostosuj zapowiedź")
+                text: show.part==="between" ? qsTr("Dostosuj przerwę")
+                      : show.part==="ending" ? qsTr("Dostosuj podsumowanie") : qsTr("Dostosuj zapowiedź")
                 onClicked: show.customizeRequested()
             }
         }

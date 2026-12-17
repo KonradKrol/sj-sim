@@ -30738,6 +30738,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Dostosuj zapowiedź</source>
             <translation>Customize preview</translation>
         </message>
+        <message>
+            <source>Dostosuj przerwę</source>
+            <translation>Customize break</translation>
+        </message>
+        <message>
+            <source>Dostosuj podsumowanie</source>
+            <translation>Customize summary</translation>
+        </message>
     </context>
 <context>
     <name>Broadcast::Analyst</name>

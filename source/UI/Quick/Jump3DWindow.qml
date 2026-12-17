@@ -991,14 +991,19 @@ Popup {
             property bool heldBefore: false
             active: false; visible: false
             onLoaded: item.open()
-            sourceComponent: Component { BroadcastSettings { onClosed: {
-                programmeSettings.active=false;scene.forceActiveFocus()
-                if(!broadcast.active)return
-                broadcast.held=programmeSettings.heldBefore
-                if(broadcast.part==="before"){if(appearance.broadcastPreview)broadcast.previewChanged();else broadcast.end(true)}
-                else if(!appearance.broadcastResults)broadcast.end(true)
-                else broadcast.start(broadcast.part,scene.programme(broadcast.part,ui.broadcast(broadcast.part)))
-            } } }
+            sourceComponent: Component {
+                BroadcastSettings {
+                    chosen: !broadcast.active ? 0 : broadcast.part==="between" ? 1 : broadcast.part==="ending" ? 2 : 0
+                    onClosed: {
+                        programmeSettings.active=false;scene.forceActiveFocus()
+                        if(!broadcast.active)return
+                        broadcast.held=programmeSettings.heldBefore
+                        if(broadcast.part==="before"){if(appearance.broadcastPreview)broadcast.previewChanged();else broadcast.end(true)}
+                        else if(!appearance.broadcastResults)broadcast.end(true)
+                        else broadcast.start(broadcast.part,scene.programme(broadcast.part,ui.broadcast(broadcast.part)))
+                    }
+                }
+            }
         }
 
         Item {
