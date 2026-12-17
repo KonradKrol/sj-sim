@@ -49,6 +49,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "windeployqt failed: $LASTEXITCODE" }
     Copy-Item -Recurse -LiteralPath (Join-Path $repoRoot 'flags') -Destination (Join-Path $stage 'flags')
     Copy-Item -Recurse -LiteralPath (Join-Path $repoRoot 'data/defaults') -Destination (Join-Path $stage 'Defaults')
+    Copy-Item -Recurse -LiteralPath (Join-Path $repoRoot 'data/surroundings') -Destination (Join-Path $stage 'Surroundings')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'LICENSE') -Destination (Join-Path $stage 'LICENSE.txt')
     $translationDir = Join-Path $stage 'translations'
     New-Item -ItemType Directory -Force -Path $translationDir | Out-Null

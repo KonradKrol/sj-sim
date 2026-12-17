@@ -21,6 +21,8 @@ class HillGeometry;
 // z across, to the right when looking down the hill.
 class Surroundings {
 public:
+    // Where the maps are: the folder Surroundings beside the program, or the one named here or in SJSIM_SURROUNDINGS.
+    static void setFolder(const QString &path);
     // Nothing when the hill has no map.
     static std::shared_ptr<const Surroundings> of(const HillGeometry &hill);
     static bool available(const QString &id); // whether a map comes with the game for this hill
@@ -45,7 +47,8 @@ public:
     QImage mountainShade(const QVector3D &sun,QRectF &area) const;
     // How much the mountains hide the sun from a point: 0 not at all, 1 wholly. dx and dz lead towards
     // the sun over the ground, rise is how much it climbs on a metre of that way.
-    float hidden(float x,float y,float z,float dx,float dz,float rise) const;
+    float hidden(float x,float y,float z,float dx,float dz,float rise,bool forests=false) const;
+    float forestTop(float x,float z) const; // how high a forest stands above the ground here, roughly
     bool covers(float x,float z) const; // whether the fine heights reach this place
 
     // What covers the land, one pixel per two metres: r paved, g forest, b water, a light of the street lamps.
@@ -58,6 +61,9 @@ public:
     QVector4D photoV() const {const double h=photoSize/2;return {float(-m_along.y()/photoSize),float(-m_right.y()/photoSize),float((h-m_origin.y())/photoSize),0};}
     QRectF coverArea; // the game x and z of the left, top, right and bottom edge of the picture
     float forest(float x,float z) const; // 0 open land, 1 thick forest
+    // Far around, from the satellites: x the share of forest, y of bare rock and lasting snow, z of water.
+    QVector3D land(float x,float z) const;
+    bool landKnown() const {return !m_land.isNull();}
     // The same forest smoothed over some tens of metres, for the crowns of the distant forest seen as one surface.
     float canopy(float x,float z) const;
     // How tall the trees stand here by the laser scan, the highest within a few metres; 0 where it does not
@@ -87,13 +93,16 @@ public:
 private:
     Surroundings()=default;
     bool read(const QString &id);
+    float covered(const QPointF &p) const; // share of forest by the satellites, or -1 where they do not reach
+    int coverClass(const QPointF &p) const;
     void place(const HillGeometry &hill);
     void paint(const HillGeometry &hill);
     QPointF geo(float x,float z) const {return m_origin+m_along*double(x)+m_right*double(z);}
     QPointF game(const QPointF &p) const; // metres east and north to x and z
-    static float sample(const QImage &image,float low,float step,float size,const QPointF &p,float scale=.1f);
+    static float sample(const QImage &image,float low,float step,float size,const QPointF &p,float scale);
     float local(const QPointF &p) const; // the near heights, with the laser scan close to the hill where there is one
-    QImage m_near,m_far,m_fine,m_trees,m_houses;
+    QImage m_near,m_far,m_fine,m_trees,m_houses,m_classes,m_land;
+    float m_nearScale=.1f,m_farScale=.1f,m_classSize=0,m_classStep=10,m_landSize=0,m_landStep=100;
     float m_treeStep=2,m_treeSize=0,m_treeScale=.2f;
     float treeShare(const QVector<float> &share,const QPointF &p) const; // share of the ground under crowns around p
     float m_fineLow=0,m_fineStep=2,m_fineSize=0,m_fineScale=.02f;

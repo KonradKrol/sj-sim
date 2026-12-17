@@ -27,8 +27,13 @@ struct HillCertificate {
     std::optional<float> latitude; // degrees
     std::optional<float> bearing;  // radians clockwise from north, if surveyed
 
+    // Under this name the surroundings of the hill are stored. A hill whose shape was changed keeps the place
+    // of its certificate, one without a certificate is known by its name and size.
+    QString map;
+    QString mapId() const {return map.isEmpty()?id:map;}
+    static QString mapName(const QString &name,double hs);
     bool sameViewAs(const HillCertificate &other) const {
-        return id==other.id && latitude==other.latitude && bearing==other.bearing;
+        return id==other.id && mapId()==other.mapId() && latitude==other.latitude && bearing==other.bearing;
     }
 
     QJsonObject toJson() const;

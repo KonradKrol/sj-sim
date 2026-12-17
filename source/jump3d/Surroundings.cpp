@@ -1,5 +1,7 @@
 #include "Surroundings.h"
 #include "HillGeometry.h"
+#include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QPair>
@@ -29,29 +31,58 @@ float area(const QVector<QPointF> &ring)
 }
 }
 
+namespace {
+QString chosenFolder;
+QString mapsFolder()
+{
+    if(!chosenFolder.isEmpty())return chosenFolder;
+    static const QString found=[] {
+        const auto wished=qEnvironmentVariable("SJSIM_SURROUNDINGS");
+        const auto beside=QCoreApplication::applicationDirPath();
+        for(const auto &path:{wished,beside+QStringLiteral("/Surroundings"),beside+QStringLiteral("/../Resources/Surroundings")})
+            if(!path.isEmpty() && QFile::exists(path+QStringLiteral("/index.json")))return path;
+        return QString();
+    }();
+    return found;
+}
+QJsonObject readJson(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly)?QJsonDocument::fromJson(file.readAll()).object():QJsonObject();
+}
+// The files of the place where a hill stands, without their endings; hills close together share one place.
+QString siteOf(const QString &id)
+{
+    const QString folder=mapsFolder();if(folder.isEmpty())return {};
+    static QHash<QString,QJsonObject> known;
+    auto found=known.constFind(folder);
+    if(found==known.constEnd())found=known.insert(folder,readJson(folder+QStringLiteral("/index.json")).value("hills").toObject());
+    const QString site=found->value(id).toString();
+    return site.isEmpty()?QString():folder+QLatin1Char('/')+site;
+}
+}
+void Surroundings::setFolder(const QString &path) {chosenFolder=path;}
+
 std::shared_ptr<const Surroundings> Surroundings::of(const HillGeometry &hill)
 {
     std::shared_ptr<Surroundings> s(new Surroundings);
-    if(!s->read(hill.certificate().id))return nullptr;
+    if(!s->read(hill.certificate().mapId()))return nullptr;
     s->place(hill);s->paint(hill);
     return s;
 }
 
-bool Surroundings::available(const QString &id)
-{
-    return QFile::exists(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
-}
+bool Surroundings::available(const QString &id) {return !siteOf(id).isEmpty();}
 
 namespace {
 // Who made the scan and who took the photograph near a hill, read once from its map.
 QPair<QString,QString> credits(const QString &id)
 {
     static QHash<QString,QPair<QString,QString>> known;
-    const auto found=known.constFind(id);if(found!=known.constEnd())return *found;
-    QFile file(QStringLiteral(":/jump3d/surroundings/")+id+QStringLiteral(".json"));
-    const auto json=file.open(QIODevice::ReadOnly)?QJsonDocument::fromJson(file.readAll()).object():QJsonObject();
+    const QString site=siteOf(id);if(site.isEmpty())return {};
+    const auto found=known.constFind(site);if(found!=known.constEnd())return *found;
+    const auto json=readJson(site+QStringLiteral(".json"));
     const QPair<QString,QString> result{json.value("scan").toString(),json.value("photo").toObject().value("credit").toString()};
-    known.insert(id,result);return result;
+    known.insert(site,result);return result;
 }
 }
 QString Surroundings::scanCredit(const QString &id) {return credits(id).first;}
@@ -59,10 +90,8 @@ QString Surroundings::photoCredit(const QString &id) {return credits(id).second;
 
 bool Surroundings::read(const QString &id)
 {
-    const QString base=QStringLiteral(":/jump3d/surroundings/")+id;
-    QFile file(base+QStringLiteral(".json"));
-    if(!file.open(QIODevice::ReadOnly))return false;
-    const auto json=QJsonDocument::fromJson(file.readAll()).object();
+    const QString base=siteOf(id);if(base.isEmpty())return false;
+    const auto json=readJson(base+QStringLiteral(".json"));
     if(json.value("format").toString()!="sjsim-surroundings")return false;
     m_near=QImage(base+QStringLiteral("-near.png")).convertToFormat(QImage::Format_Grayscale16);
     m_far=QImage(base+QStringLiteral("-far.png")).convertToFormat(QImage::Format_Grayscale16);
@@ -85,11 +114,19 @@ bool Surroundings::read(const QString &id)
         m_fineLow=float(exact.value("low").toDouble());m_fineStep=float(exact.value("step").toDouble(2));
         m_fineSize=m_fine.isNull()?0:float(exact.value("size").toDouble());m_fineScale=float(exact.value("scale").toDouble(.02));
     }
+    if(json.contains("cover")) {
+        // Classes of the land cover seen by the satellites: 10 m a pixel near the hill, shares of 100 m far around.
+        const auto near10=json.value("cover").toObject(),far100=json.value("land").toObject();
+        m_classes=QImage(base+QStringLiteral("-cover.png")).convertToFormat(QImage::Format_Grayscale8);
+        m_classSize=m_classes.isNull()?0:float(near10.value("size").toDouble());m_classStep=float(near10.value("step").toDouble(10));
+        m_land=QImage(base+QStringLiteral("-land.png")).convertToFormat(QImage::Format_RGB888);
+        m_landSize=float(far100.value("size").toDouble(40000));m_landStep=float(far100.value("step").toDouble(100));
+    }
     quint16 peak=0;for(int j=0;j<m_far.height();++j){const auto *row=reinterpret_cast<const quint16 *>(m_far.constScanLine(j));for(int i=0;i<m_far.width();++i)peak=std::max(peak,row[i]);}
-    const auto fine=json.value("near").toObject(),coarse=json.value("far").toObject(),hill=json.value("hill").toObject();
-    m_nearLow=float(fine.value("low").toDouble());m_nearStep=float(fine.value("step").toDouble(6));m_nearSize=float(fine.value("size").toDouble(2400));
-    m_farLow=float(coarse.value("low").toDouble());m_farStep=float(coarse.value("step").toDouble(100));m_farSize=float(coarse.value("size").toDouble(40000));
-    m_peak=m_farLow+.1f*peak;
+    const auto fine=json.value("near").toObject(),coarse=json.value("far").toObject(),hill=json.value("hills").toObject().value(id).toObject();
+    m_nearLow=float(fine.value("low").toDouble());m_nearStep=float(fine.value("step").toDouble(6));m_nearSize=float(fine.value("size").toDouble(2400));m_nearScale=float(fine.value("scale").toDouble(.1));
+    m_farLow=float(coarse.value("low").toDouble());m_farStep=float(coarse.value("step").toDouble(100));m_farSize=float(coarse.value("size").toDouble(40000));m_farScale=float(coarse.value("scale").toDouble(.1));
+    m_peak=m_farLow+m_farScale*peak;
     m_latitude=float(json.value("centre").toObject().value("lat").toDouble(46));
     const auto top=hill.value("top").toArray(),bottom=hill.value("bottom").toArray();
     m_top={top.at(0).toDouble(),top.at(1).toDouble()};m_bottom={bottom.at(0).toDouble(),bottom.at(1).toDouble()};
@@ -129,7 +166,7 @@ float Surroundings::sample(const QImage &image,float low,float step,float size,c
 }
 float Surroundings::local(const QPointF &p) const
 {
-    const float rough=sample(m_near,m_nearLow,m_nearStep,m_nearSize,p); // "near" is a word taken on Windows
+    const float rough=sample(m_near,m_nearLow,m_nearStep,m_nearSize,p,m_nearScale); // "near" is a word taken on Windows
     if(m_fineSize<=0)return rough;
     const float edge=m_fineSize*.5f-3*m_fineStep,out=float(std::max(std::abs(p.x()),std::abs(p.y())));
     if(out>=edge)return rough;
@@ -149,7 +186,7 @@ float Surroundings::distant(float x,float z) const
     const QPointF p=geo(x,z);
     // Near the hill the fine heights, further the coarse ones, without a step between them.
     const float edge=m_nearSize*.5f-3*m_nearStep,out=float(std::max(std::abs(p.x()),std::abs(p.y())));
-    const float coarse=sample(m_far,m_farLow,m_farStep,m_farSize,p)-m_lift;
+    const float coarse=sample(m_far,m_farLow,m_farStep,m_farSize,p,m_farScale)-m_lift;
     if(out>=edge)return coarse;
     const float fine=local(p)-m_lift,w=std::clamp((edge-out)/150.f,0.f,1.f);
     return coarse+(fine-coarse)*w;
@@ -160,21 +197,20 @@ bool Surroundings::covers(float x,float z) const
     return std::abs(p.x())<edge && std::abs(p.y())<edge;
 }
 
-// Where the hill lies: the line of the hill on the map is moved along and across and turned a little,
+// Where the hill lies: the place found when the map was made is moved a little along, across and around,
 // until the real ground under it has the shape of the landing hill and the outrun of the certificate and
 // lies level across them, as they were built. A line on the slope beside them can fall just as they do,
-// but it leans across; and of two places that fit about as well, the one drawn on the map wins, with
-// the edge of the table somewhere on the line drawn there.
+// but it leans across; and of two places that fit about as well, the nearer one wins.
 void Surroundings::place(const HillGeometry &hill)
 {
     QVector<float> xs,targets,widths;
-    const float k=float(hill.certificate().k),end=float(hill.xEnd());
+    const float end=float(hill.xEnd());
     // Where a laser scan shows the ground as it is, the landing hill down to the end of the transition curve:
     // it is built as the certificate says, while the outrun is often shaped anew around a stadium. The
     // coarser heights elsewhere smooth the landing hill away, and need the outrun too.
     const float last=m_fineSize>0?std::min(end,float(hill.xU())+25):end+40;
     for(float x=std::max(5.f,float(hill.xP())*.3f);x<=last;x+=3){xs.append(x);targets.append(float(hill.landingY(std::min(x,end))));widths.append(float(hill.widthAt(std::min(x,end)))*.30f);}
-    const QPointF line=unit(m_bottom-m_top);const double length=std::hypot(m_bottom.x()-m_top.x(),m_bottom.y()-m_top.y());
+    const QPointF line=unit(m_bottom-m_top);const double edge=-hill.start().x(); // from the top of the inrun to the edge of the table
     struct Fit {double cost=1e30,turn=0,across=0,along=0,lift=0;} best;
     const auto score=[&](double turn,double across,double along) {
         const QPointF a=turned(line,turn),r(a.y(),-a.x()),origin=m_top+line*along+r*across;
@@ -184,13 +220,12 @@ void Surroundings::place(const HillGeometry &hill)
             const double d=local(p)-targets[i],lean=local(p+aside)-local(p-aside);sum+=d;squares+=d*d;leaning+=lean*lean;
         }
         const double mean=sum/xs.size();
-        Fit f;f.cost=squares/xs.size()-mean*mean+.25*leaning/xs.size()+.003*across*across+40*turn*turn+.02*std::pow(std::max({0.,-along,along-length}),2);f.turn=turn;f.across=across;f.along=along;f.lift=mean;
+        Fit f;f.cost=squares/xs.size()-mean*mean+.25*leaning/xs.size()+.003*across*across+40*turn*turn+.002*(along-edge)*(along-edge);f.turn=turn;f.across=across;f.along=along;f.lift=mean;
         if(f.cost<best.cost)best=f;
     };
-    const double reach=std::max(260.,double(k)*1.6);
-    for(double turn=-.105;turn<=.106;turn+=.026)for(double across=-40;across<=40;across+=4)for(double along=-reach;along<=length+120;along+=3)score(turn,across,along);
+    for(double turn=-.021;turn<=.022;turn+=.007)for(double across=-4;across<=4;across+=1)for(double along=edge-10;along<=edge+10;along+=1)score(turn,across,along);
     const Fit coarse=best;
-    for(double turn=coarse.turn-.026;turn<=coarse.turn+.027;turn+=.0065)for(double across=coarse.across-4;across<=coarse.across+4;across+=1)for(double along=coarse.along-3;along<=coarse.along+3;along+=.5)score(turn,across,along);
+    for(double turn=coarse.turn-.0035;turn<=coarse.turn+.0036;turn+=.0035)for(double across=coarse.across-.5;across<=coarse.across+.5;across+=.5)for(double along=coarse.along-.5;along<=coarse.along+.5;along+=.25)score(turn,across,along);
     m_along=turned(line,best.turn);m_right={m_along.y(),-m_along.x()};
     m_origin=m_top+line*best.along+m_right*best.across;
     m_lift=float(best.lift);
@@ -201,15 +236,17 @@ void Surroundings::paint(const HillGeometry &hill)
     const float x0=-800,x1=float(hill.xEnd())+800,z0=-800,z1=800,pixel=2;
     coverArea=QRectF(QPointF(x0,z0),QPointF(x1,z1));
     const int w=int((x1-x0)/pixel),h=int((z1-z0)/pixel);
-    // Forest where the map says so; where it says nothing, on the steep slopes, as in the mountains.
+    // Forest where the map says so; where it says nothing, as seen by the satellites, or else on the steep slopes.
     QImage forest(w,h,QImage::Format_Grayscale8);
     for(int j=0;j<h;++j) {
         auto *row=forest.scanLine(j);const float z=z0+(j+.5f)*pixel;
         for(int i=0;i<w;++i) {
             const float x=x0+(i+.5f)*pixel,e=4;
             const float dx=(ground(x+e,z)-ground(x-e,z))/(2*e),dz=(ground(x,z+e)-ground(x,z-e))/(2*e),slope=std::sqrt(dx*dx+dz*dz);
-            const float t=std::clamp((slope-.14f)/(.30f-.14f),0.f,1.f);
-            row[i]=quint8(255*(.10f+.80f*t*t*(3-2*t)));
+            const float t=std::clamp((slope-.14f)/(.30f-.14f),0.f,1.f),seen=covered(geo(x,z));
+            // The satellites saw where the trees stand; their cells of ten metres get a natural edge.
+            const float edge=std::clamp((seen-.30f)/.40f,0.f,1.f);
+            row[i]=quint8(255*(seen>=0?.02f+.93f*edge*edge*(3-2*edge):.10f+.80f*t*t*(3-2*t)));
         }
     }
     const auto toGame=[&](const QVector<QPointF> &ring){QPolygonF p;p.reserve(ring.size());for(const auto &q:ring)p.append(game(q));return p;};
@@ -274,17 +311,25 @@ void Surroundings::paint(const HillGeometry &hill)
         QPainter p(&paved);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
         p.setBrush(QColor(150,150,150));for(const auto &s:m_parking)p.drawPolygon(toGame(s.points)); // packed snow or gravel
         for(const auto &s:m_roads){QPainterPath path;const auto line=toGame(s.points);path.moveTo(line.first());for(int i=1;i<line.size();++i)path.lineTo(line[i]);
-            p.strokePath(path,QPen(QColor(s.kind?255:120,s.kind?255:120,s.kind?255:120),double(s.width),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
+            p.strokePath(path,QPen(QColor(s.kind?255:120,s.kind?255:120,s.kind?255:120),std::max(4.4,double(s.width)),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
     }
     {
         QPainter p(&water);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
         p.setBrush(QColor(255,255,255));for(const auto &s:m_water)p.drawPolygon(toGame(s.points));
         for(const auto &s:m_rivers){QPainterPath path;const auto line=toGame(s.points);path.moveTo(line.first());for(int i=1;i<line.size();++i)path.lineTo(line[i]);
-            p.strokePath(path,QPen(Qt::white,double(s.width),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
+            p.strokePath(path,QPen(Qt::white,std::max(4.,double(s.width)),Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));}
     }
     {
         QPainter p(&houses);p.setRenderHint(QPainter::Antialiasing);p.setTransform(QTransform::fromScale(1/pixel,1/pixel).translate(-x0,-z0));p.setPen(Qt::NoPen);
         p.setBrush(QColor(255,255,255));for(const auto &f:m_footprints+m_stands)p.drawPolygon(toGame(f.ring));
+    }
+    // A road at an angle to the points of the map would have teeth: its edges are made as soft as one point.
+    for(auto *image:{&paved,&water}) {
+        const QImage sharp=*image;
+        for(int j=1;j+1<h;++j) {
+            const auto *a=sharp.constScanLine(j-1),*b=sharp.constScanLine(j),*c=sharp.constScanLine(j+1);auto *out=image->scanLine(j);
+            for(int i=1;i+1<w;++i)out[i]=quint8((a[i-1]+a[i+1]+c[i-1]+c[i+1]+2*(a[i]+c[i]+b[i-1]+b[i+1])+4*b[i]+8)/16);
+        }
     }
     // Street lamps every thirty-odd metres along the paved roads where people live, on alternate sides.
     {
@@ -386,7 +431,7 @@ QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
     const float cell=10,x0=float(coverArea.left())-300,x1=float(coverArea.right())+300,z0=-1100,z1=1100;
     const int w=int((x1-x0)/cell),h=int((z1-z0)/cell);
     area=QRectF(QPointF(x0,z0),QPointF(x0+w*cell,z0+h*cell));
-    QImage result(w,h,QImage::Format_Grayscale8);result.fill(255);
+    QImage result(w,h,QImage::Format_RGBA8888);result.fill(Qt::white);
     const float flat=std::hypot(sun.x(),sun.z());
     if(sun.y()<=0 || flat<1e-4f)return result;
     const float dx=sun.x()/flat,dz=sun.z()/flat,rise=sun.y()/flat;
@@ -396,7 +441,10 @@ QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
             auto *row=result.scanLine(j);const float z=z0+(j+.5f)*cell;
             for(int i=0;i<w;++i) {
                 const float x=x0+(i+.5f)*cell;
-                row[i]=quint8(255*(1-hidden(x,distant(x,z)+1.5f,z,dx,dz,rise)));
+                const float ground=distant(x,z),open=1-hidden(x,ground+1.5f,z,dx,dz,rise);
+                row[i*4]=quint8(255*open);
+                // The same with the forests standing on the ridges, for the land that the map of near shadows does not reach.
+                row[i*4+1]=open<=0?0:quint8(255*std::min(open,1-hidden(x,ground+1.5f+forestTop(x,z),z,dx,dz,rise,true)));
             }
         }
     };
@@ -407,11 +455,13 @@ QImage Surroundings::mountainShade(const QVector3D &sun,QRectF &area) const
     return result;
 }
 
-float Surroundings::hidden(float x,float y,float z,float dx,float dz,float rise) const
+float Surroundings::forestTop(float x,float z) const {const float c=canopy(x,z);return c<=.2f?0.f:c>=.7f?15.f:30*(c-.2f);}
+
+float Surroundings::hidden(float x,float y,float z,float dx,float dz,float rise,bool forests) const
 {
     float worst=-1;
     for(float t=40;t<16000 && worst<.01f;t=t*1.065f+4) {
-        const float above=(distant(x+dx*t,z+dz*t)-(y+t*rise))/t;
+        const float above=(distant(x+dx*t,z+dz*t)+(forests && t<900?forestTop(x+dx*t,z+dz*t):0.f)-(y+t*rise))/t;
         worst=std::max(worst,above);
         if(y+t*rise>m_peak-m_lift)break; // above every mountain around
     }
@@ -419,6 +469,32 @@ float Surroundings::hidden(float x,float y,float z,float dx,float dz,float rise)
     return s*s*(3-2*s);
 }
 
+int Surroundings::coverClass(const QPointF &p) const
+{
+    const int i=int(std::floor((p.x()+m_classSize*.5)/m_classStep)),j=int(std::floor((m_classSize*.5-p.y())/m_classStep));
+    return m_classSize>0 && i>=0 && j>=0 && i<m_classes.width() && j<m_classes.height()?m_classes.constScanLine(j)[i]:0;
+}
+float Surroundings::covered(const QPointF &p) const
+{
+    // Trees count whole, shrubs a little; the four cells around the point are blended.
+    const double s=m_classStep;const QPointF q(p.x()/s-.5,p.y()/s-.5);const double bx=std::floor(q.x()),by=std::floor(q.y()),ax=q.x()-bx,ay=q.y()-by;
+    float sum=0;
+    for(int k=0;k<4;++k) {
+        const int kind=coverClass(QPointF((bx+(k&1)+.5)*s,(by+(k>>1)+.5)*s));if(!kind)return -1;
+        sum+=float((k&1?ax:1-ax)*(k>>1?ay:1-ay))*(kind==10?1.f:kind==20?.35f:0.f);
+    }
+    return sum;
+}
+QVector3D Surroundings::land(float x,float z) const
+{
+    if(m_land.isNull())return {};
+    const QPointF p=geo(x,z);const double fx=(p.x()+m_landSize*.5)/m_landStep-.5,fy=(m_landSize*.5-p.y())/m_landStep-.5;
+    const int i=std::clamp(int(std::floor(fx)),0,m_land.width()-2),j=std::clamp(int(std::floor(fy)),0,m_land.height()-2);
+    const float ax=std::clamp(float(fx-i),0.f,1.f),ay=std::clamp(float(fy-j),0.f,1.f);
+    const auto *a=m_land.constScanLine(j)+i*3,*b=m_land.constScanLine(j+1)+i*3;
+    const auto mix=[&](int k){return ((a[k]*(1-ax)+a[k+3]*ax)*(1-ay)+(b[k]*(1-ax)+b[k+3]*ax)*ay)/255.f;};
+    return {mix(0),mix(1),mix(2)};
+}
 float Surroundings::forest(float x,float z) const {return coverAt(cover,coverArea,x,z,1);}
 float Surroundings::canopy(float x,float z) const
 {

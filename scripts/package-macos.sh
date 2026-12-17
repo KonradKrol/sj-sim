@@ -40,6 +40,7 @@ mkdir -p "${resources}/translations"
 # Read-only game assets: AppPaths::resources() points to Contents/Resources on macOS.
 cp -R "${repo_root}/flags" "${resources}/flags"
 cp -R "${repo_root}/data/defaults" "${resources}/Defaults"
+cp -R "${repo_root}/data/surroundings" "${resources}/Surroundings"
 cp "${repo_root}/LICENSE" "${resources}/LICENSE"
 for language in en cs; do
     lrelease -nounfinished "${repo_root}/translations/translation_${language}.ts" -qm "${resources}/translations/translation_${language}.qm"

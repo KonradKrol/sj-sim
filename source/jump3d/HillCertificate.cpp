@@ -145,6 +145,18 @@ void CertificateLibrary::locate(const QString &hillName,double k,double hs,const
     if(target){target->latitude=site.latitude;target->bearing=site.bearing;}
 }
 
+QString HillCertificate::mapName(const QString &name,double hs)
+{
+    QString plain;
+    for(const QChar c:name.toLower().normalized(QString::NormalizationForm_D)) {
+        const ushort u=c.unicode();
+        if((u>='a' && u<='z') || (u>='0' && u<='9'))plain+=c;
+        else if(u==0x142)plain+=QLatin1Char('l');
+        else if((u==' ' || u=='-') && !plain.isEmpty() && !plain.endsWith(QLatin1Char('-')))plain+=QLatin1Char('-');
+    }
+    return plain+QStringLiteral("-hs")+QString::number(qRound(hs));
+}
+
 std::optional<HillCertificate> CertificateLibrary::geometry(const HillProfile &profile) const
 {
     const auto *reference=find(profile.name,profile.k,profile.hs);
@@ -210,6 +222,7 @@ std::optional<HillCertificate> CertificateLibrary::geometry(const HillProfile &p
     applyLocation(profile.location,result);
     result.number.clear();result.document.clear();result.validUntil.clear();result.matches.clear();
     const auto bytes=QJsonDocument(result.toJson()).toJson(QJsonDocument::Compact);
+    result.map=reference?reference->id:HillCertificate::mapName(profile.name,profile.hs);
     result.id=profile.id+'-'+QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex().left(16));
     return result;
 }
