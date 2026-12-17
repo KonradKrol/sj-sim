@@ -104,7 +104,8 @@ public:
     // Time the graphics card needed for a recent picture, 0 when not measured yet.
     double gpuMilliseconds() const {return m_gpuMilliseconds;}
 private:
-    struct Buffer {GLuint vao=0,vertices=0,indices=0,instances=0;int count=0,instanceCount=0;};
+    struct Piece {float low[3],high[3];}; // the box around some consecutive triangles of a large mesh
+    struct Buffer {GLuint vao=0,vertices=0,indices=0,instances=0;int count=0,instanceCount=0;QVector<Piece> pieces;QVector<std::pair<int,int>> seen;}; // seen: first and number of the corners in the picture
     struct Target {GLuint fbo=0,colour=0;int width=0,height=0;};
     GLuint program(const QByteArray &vertex,const QByteArray &fragment,const QByteArray &defines,QString &error);
     GLuint texture(const QImage &image,bool repeat,bool mipmaps=true,float anisotropy=8);
@@ -115,6 +116,8 @@ private:
     void resolve(bool hazy);
     Buffer upload(const Mesh &mesh);
     Buffer upload(const SkinMesh &mesh);
+    void look(Buffer &buffer);             // which pieces are in the picture
+    void drawSeen(const Buffer &buffer);
     void describe(const Mesh *);
     void attachInstances(Buffer &buffer,const void *data,int count);
     Buffer withOwnInstances(const Buffer &mesh); // same triangles, separate dynamic placement
@@ -196,7 +199,7 @@ private:
     QSize m_size,m_renderSize;
     int m_detail=-1,m_wantedDetail=0,m_refusedDetail=-1,m_sizedDetail=-1;
     GLuint m_bounceProgram=0,m_distance=0,m_occlusion=0,m_soften=0,m_resolve=0,m_settle=0,m_cover=0,m_spread=0;
-    GLuint m_tracks=0,m_plainDepth=0,m_gather=0;
+    GLuint m_tracks=0,m_plainDepth=0,m_softNoise=0,m_gather=0;
     GLuint m_land=0;QVector4D m_landArea; // what covers the land of a hill with a map
     GLuint m_photo=0;QVector4D m_photoU,m_photoV; // the aerial photograph of the land near a hill
     GLuint m_valley=0;QVector4D m_valleyArea;QVector3D m_valleySun; // shade of its mountains for this sun

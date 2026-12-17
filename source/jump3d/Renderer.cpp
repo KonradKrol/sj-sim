@@ -35,6 +35,7 @@ namespace Jump3D {
 namespace {
 constexpr int lightShadowSize=1024,sunShadowSize=4096,skierShadowSize=768,skierCoverSize=64,sunLayer=HillScene::maximumLights;
 constexpr GLint shadowDepth=0x81A5;     // GL_DEPTH_COMPONENT16: centimetres at the ranges of the shadow maps
+constexpr int pieceCorners=768; // of one piece of a large mesh that is drawn or left out as a whole
 constexpr GLenum packedColour=0x8C3A; // GL_R11F_G11F_B10F: half the memory, enough for soft light
 constexpr int treeSteps=128,snowCount=5200,sprayLimit=5200,trailCount=64,trailPoints=26;
 QByteArray resource(const char *name) {QFile file(QStringLiteral(":/jump3d/shaders/")+QLatin1String(name));return file.open(QIODevice::ReadOnly)?file.readAll():QByteArray();}
@@ -67,6 +68,7 @@ Renderer::~Renderer()
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
     release(m_bounce);for(auto &t:m_near)release(t);release(m_small);for(auto &t:m_distances)release(t);for(auto &t:m_memory)release(t);for(auto &t:m_figure)release(t);glDeleteTextures(2,m_figureExtra);
     if(m_plainDepth)glDeleteSamplers(1,&m_plainDepth);
+    if(m_softNoise)glDeleteSamplers(1,&m_softNoise);
     release(m_haze);release(m_rawHaze);release(m_measured);release(m_coarse);release(m_skierCover);for(auto &o:m_outputs){release(o.target);if(o.done)glDeleteSync(o.done);}for(auto &t:m_bloom)release(t);
     glDeleteQueries(4,m_timer);glDeleteBuffers(1,&m_uniformBuffer);glDeleteBuffers(readbacks,m_readback);glDeleteVertexArrays(1,&m_emptyVao);
 }
@@ -89,7 +91,7 @@ GLuint Renderer::program(const QByteArray &vertex,const QByteArray &fragment,con
     if(!ok){char log[2048];GLsizei size=0;glGetProgramInfoLog(result,sizeof(log),&size,log);if(error.isEmpty())error=QString::fromLatin1(vertex+"+"+fragment)+": "+QString::fromLocal8Bit(log,size);glDeleteProgram(result);return 0;}
     const GLuint block=glGetUniformBlockIndex(result,"Frame");if(block!=GL_INVALID_INDEX)glUniformBlockBinding(result,block,0);
     glUseProgram(result);
-    const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"lightShadow",1},{"skierShadow",2},{"skierCover",13},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",14},{"source",4},{"distances",15},{"nations",4},
+    const std::pair<const char *,int> samplers[]{{"noiseMap",0},{"softNoise",18},{"lightShadow",1},{"skierShadow",2},{"skierCover",13},{"sunShadow",3},{"atlas",4},{"panorama",4},{"needles",4},{"bib",5},{"scene",4},{"bloom",6},{"haze",14},{"source",4},{"distances",15},{"nations",4},
         {"bounceMap",8},{"trackMap",9},{"coverMap",7},{"photoMap",5},{"valleyLight",16},{"panoramaSun",17},{"lightDepth",10},{"skierDepth",11},{"sunDepth",12},{"distanceMap",4},{"colours",4},{"infos",5},{"depths",6},{"occlusion",7},{"before",5},{"past",6},{"motion",7},{"distant",5},{"figure",7},{"ahead",6},{"meter",9}};
     for(const auto &s:samplers){const GLint at=glGetUniformLocation(result,s.first);if(at>=0)glUniform1i(at,s.second);}
     return result;
@@ -151,12 +153,15 @@ bool Renderer::initialize(QString &error)
     m_depth=program("depth.vert","empty.frag",{},error);m_treeDepth=program("tree.vert","tree.frag","#define DEPTH\n",error);m_skierDepth=program("skier.vert","empty.frag","#define DEPTH\n",error);
     m_distance=program("screen.vert","distance.frag",{},error);m_soften=program("screen.vert","soften.frag",{},error);m_settle=program("screen.vert","settle.frag",{},error);
     m_cover=program("screen.vert","cover.frag",{},error);m_spread=program("screen.vert","spread.frag",{},error);m_gather=program("screen.vert","gather.frag",{},error);m_join=program("screen.vert","figure.frag",{},error);
-    m_meter=program("screen.vert","meter.frag",{},error);m_shrink=program("screen.vert","shrink.frag",{},error);m_grow=program("screen.vert","grow.frag",{},error);m_final=program("screen.vert","final.frag",{},error);
+    m_meter=program("screen.vert","meter.frag",{},error);m_shrink=program("screen.vert","shrink.frag",{},error);m_grow=program("screen.vert","grow.frag",{},error);m_final=program("final.vert","final.frag",{},error);
     if(!error.isEmpty() || !compile(0,error))return false;
     glGenSamplers(1,&m_plainDepth);
     for(const GLenum p:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glSamplerParameteri(m_plainDepth,p,GL_NEAREST);
     for(const GLenum p:{GL_TEXTURE_WRAP_S,GL_TEXTURE_WRAP_T})glSamplerParameteri(m_plainDepth,p,GL_CLAMP_TO_EDGE);
     glSamplerParameteri(m_plainDepth,GL_TEXTURE_COMPARE_MODE,GL_NONE);
+    glGenSamplers(1,&m_softNoise);glSamplerParameteri(m_softNoise,GL_TEXTURE_MIN_FILTER,GL_LINEAR_MIPMAP_LINEAR);glSamplerParameteri(m_softNoise,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+    for(const GLenum p:{GL_TEXTURE_WRAP_S,GL_TEXTURE_WRAP_T})glSamplerParameteri(m_softNoise,p,GL_REPEAT);
+    glSamplerParameterf(m_softNoise,GL_TEXTURE_MIN_LOD,3);
 
     { // Tileable noise: r height, gb its slope, a another octave.
         constexpr int size=512;QVector<float> height(size*size,0.f);std::mt19937 random(7);std::uniform_real_distribution<float> unit(0,1);
@@ -229,7 +234,36 @@ Renderer::Buffer Renderer::upload(const Mesh &mesh)
     Buffer b;b.count=int(mesh.indices.size());glGenVertexArrays(1,&b.vao);glGenBuffers(1,&b.vertices);glGenBuffers(1,&b.indices);
     glBindVertexArray(b.vao);glBindBuffer(GL_ARRAY_BUFFER,b.vertices);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(mesh.vertices.size())*GLsizeiptr(sizeof(Vertex)),mesh.vertices.constData(),GL_STATIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,b.indices);glBufferData(GL_ELEMENT_ARRAY_BUFFER,GLsizeiptr(mesh.indices.size())*4,mesh.indices.constData(),GL_STATIC_DRAW);
-    describe(&mesh);glBindVertexArray(0);return b;
+    describe(&mesh);glBindVertexArray(0);
+    if(b.count>=pieceCorners*8)for(int from=0;from<b.count;from+=pieceCorners) {
+        Piece p{{1e9f,1e9f,1e9f},{-1e9f,-1e9f,-1e9f}};
+        for(int i=from;i<std::min(b.count,from+pieceCorners);++i)for(int a=0;a<3;++a) {
+            const float v=mesh.vertices[int(mesh.indices[i])].position[a];p.low[a]=std::min(p.low[a],v);p.high[a]=std::max(p.high[a],v);
+        }
+        b.pieces.append(p);
+    }
+    return b;
+}
+
+// Pieces of the land and of the buildings that lie beside or behind the picture are not sent to the card at all.
+void Renderer::look(Buffer &b)
+{
+    b.seen.clear();if(b.pieces.isEmpty()){b.seen.append({0,b.count});return;}
+    const float *m=m_uniforms->viewProjection;float side[5][4]; // left, right, below, above and behind
+    for(int i=0;i<4;++i){const float w=m[i*4+3];side[0][i]=w+m[i*4];side[1][i]=w-m[i*4];side[2][i]=w+m[i*4+1];side[3][i]=w-m[i*4+1];side[4][i]=w+m[i*4+2];}
+    for(int n=0;n<b.pieces.size();++n) {
+        const auto &p=b.pieces[n];bool in=true;
+        for(int s=0;s<5 && in;++s){float most=side[s][3];for(int a=0;a<3;++a)most+=std::max(side[s][a]*p.low[a],side[s][a]*p.high[a]);in=most>-.01f;}
+        if(!in)continue;
+        const int from=n*pieceCorners,count=std::min(pieceCorners,b.count-from);
+        if(!b.seen.isEmpty() && b.seen.last().first+b.seen.last().second==from)b.seen.last().second+=count;else b.seen.append({from,count});
+    }
+}
+
+void Renderer::drawSeen(const Buffer &b)
+{
+    glBindVertexArray(b.vao);
+    for(const auto &s:b.seen)glDrawElements(GL_TRIANGLES,s.second,GL_UNSIGNED_INT,reinterpret_cast<const void *>(quintptr(s.first)*4));
 }
 
 void Renderer::weather(const Environment &environment)
@@ -698,7 +732,7 @@ void Renderer::renderFigures(const Scene &scene,bool hazy)
     bind(0,m_noise);bind(4,m_atlas);bind(5,m_bib);bind(6,m_distances[m_turn].colour);if(m_detail>0)bind(7,m_near[2].colour);bind(8,m_bounce.colour);bind(14,m_haze.colour);
     glBindFramebuffer(GL_FRAMEBUFFER,m_figure[2].fbo);glViewport(0,0,m_size.width(),m_size.height());glEnable(GL_SCISSOR_TEST);glScissor(area.x(),area.y(),area.width(),area.height());
     glEnable(GL_DEPTH_TEST);glDepthMask(GL_TRUE);glClearColor(0,0,0,0);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
-    use(m_skier);set(m_skier,"window",{1.f/m_size.width(),1.f/m_size.height(),hazy?1.f:0.f,0});drawFigures(m_skier,scene,false);
+    STAGE("jumper drawn");use(m_skier);set(m_skier,"window",{1.f/m_size.width(),1.f/m_size.height(),hazy?1.f:0.f,0});drawFigures(m_skier,scene,false);
     glDisable(GL_DEPTH_TEST);glDepthMask(GL_FALSE);
     STAGE("join");glBindFramebuffer(GL_FRAMEBUFFER,m_figure[m_turn].fbo);use(m_join);bind(4,m_figure[2].colour);bind(5,m_figure[1-m_turn].colour);bind(7,m_figureExtra[0]);
     bind(6,m_figureExtra[1]);
@@ -775,6 +809,7 @@ void Renderer::renderSkierShadows(const Scene &scene)
         }
     }
     glDisable(GL_POLYGON_OFFSET_FILL);
+    STAGE("shadow cover");
     // Most of the snow is nowhere near the shadow: a coarse picture of it tells where not to look.
     glDisable(GL_DEPTH_TEST);glDisable(GL_BLEND);glViewport(0,0,m_coarse.width,m_coarse.height);
     bind(2,m_skierShadow,GL_TEXTURE_2D_ARRAY);glBindFramebuffer(GL_FRAMEBUFFER,m_coarse.fbo);use(m_cover);
@@ -865,6 +900,7 @@ void Renderer::resize(QSize size)
     // Patterns are drawn as finely as the window shows them, not as coarsely as the small picture would.
     m_fineness=std::log2(float(w)/float(size.width()))-.4f;QVector<GLuint> patterns{m_noise,m_atlas,m_needles,m_bib,m_tracks,m_places};for(const auto &b:m_bibs)patterns.append(b.second);
     for(const GLuint t:patterns)if(t){glBindTexture(GL_TEXTURE_2D,t);glTexParameterf(GL_TEXTURE_2D,0x8501,t==m_needles?m_fineness*.6f:m_fineness);} // a whole forest of fine needles is expensive
+    glSamplerParameterf(m_softNoise,0x8501,m_fineness);
     release(m_small);const auto exact=[&]{for(const GLenum f:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glTexParameteri(GL_TEXTURE_2D,f,GL_NEAREST);};
     for(auto &t:m_distances){release(t);t=target(w,h,0x822D,GL_RED,GL_HALF_FLOAT);exact();} // GL_R16F
     m_small=target(w,h,packedColour,GL_RGB,GL_HALF_FLOAT);exact();glDrawBuffers(2,places);
@@ -1248,29 +1284,32 @@ void Renderer::updateTrails(const Scene &scene,double seconds)
 void Renderer::drawWorld(const Scene &scene)
 {
     bind(0,m_noise);bind(1,m_lightShadow,GL_TEXTURE_2D_ARRAY);bind(2,m_skierShadow,GL_TEXTURE_2D_ARRAY);bind(3,m_sunShadow);bind(4,m_atlas);bind(5,m_bib);
-    bind(8,m_bounce.colour);bind(9,m_tracks);bind(13,m_skierCover.colour);
+    bind(8,m_bounce.colour);bind(9,m_tracks);bind(13,m_skierCover.colour);bind(18,m_noise);glBindSampler(18,m_softNoise);
     if(m_detail>0){bind(10,m_lightShadow,GL_TEXTURE_2D_ARRAY);bind(11,m_skierShadow,GL_TEXTURE_2D_ARRAY);bind(12,m_sunShadow);for(GLuint i=10;i<13;++i)glBindSampler(i,m_plainDepth);}
     glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LEQUAL);glDepthMask(GL_TRUE);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);
     // The jumper first: everything behind is rejected early.
-    STAGE("jumper");const GLenum places[]{GL_COLOR_ATTACHMENT0,GL_COLOR_ATTACHMENT1,GL_COLOR_ATTACHMENT2};glDrawBuffers(3,places);
+    STAGE("jumper small");const GLenum places[]{GL_COLOR_ATTACHMENT0,GL_COLOR_ATTACHMENT1,GL_COLOR_ATTACHMENT2};glDrawBuffers(3,places);const float still[4]{};glClearBufferfv(GL_COLOR,2,still); // only what moves on its own writes its way
     use(m_skierSmall);drawFigures(m_skierSmall,scene,true);
     if(scene.ceremony>=0 && m_ceremony){drawCeremony(scene);}
     if(!scene.stylePortrait)drawHill(scene);
+    glColorMaski(2,GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);
     STAGE("sky");use(m_sky);bind(4,m_panorama);
     glUniform1i(uniform(m_sky,"stylePortrait"),scene.stylePortrait);
     set(m_sky,"panoramaRange",{HillScene::panoramaLow,HillScene::panoramaHigh,m_scenery.veil,m_scenery.air.gloom});
     glUniform1f(uniform(m_sky,"panoramaShaded"),m_valleyArea.z()>0 && m_panoramaSun?1.f:0.f);
-    glDepthMask(GL_FALSE);screen();glDepthMask(GL_TRUE);
+    glDepthMask(GL_FALSE);screen();glDepthMask(GL_TRUE);glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
 }
 
 void Renderer::drawHill(const Scene &scene)
 {
     // Lamps make each point of the buildings expensive: first only the nearest walls are found.
-    STAGE("structures");const auto build=[&]{for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}};
+    STAGE("structures");for(auto *b:{&m_beam,&m_structures,&m_landing,&m_terrain})look(*b);
+    const auto build=[&]{for(const auto *b:{&m_beam,&m_structures})drawSeen(*b);};
+    const auto moving=[&](bool on){const GLboolean write=on?GL_TRUE:GL_FALSE;glColorMaski(2,write,write,write,write);};
     use(m_depth);glUniformMatrix4fv(uniform(m_depth,"depthMatrix"),1,GL_FALSE,m_uniforms->viewProjection);glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);build();
-    for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);} // what a ridge hides is not drawn either
+    for(const auto *b:{&m_landing,&m_terrain})drawSeen(*b); // what a ridge hides is not drawn either
     glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
-    use(m_object);glDepthMask(GL_FALSE);build();glDepthMask(GL_TRUE);
+    use(m_object);moving(false);glDepthMask(GL_FALSE);build();glDepthMask(GL_TRUE);moving(true);
     if(scene.held && !scene.held->indices.isEmpty()) {
         // What the viewer holds as a fan: new every picture, it moves with the head.
         release(m_heldThings);m_heldThings=upload(*scene.held);
@@ -1281,14 +1320,14 @@ void Renderer::drawHill(const Scene &scene)
     STAGE("crowd");drawCrowd(scene);
     // A crown is ten branches deep. First only their places are found, then each point of the picture gets
     // the colours of the nearest one; the few triangles of the far trees need no such care.
-    STAGE("trees");bind(4,m_needles);
+    bind(4,m_needles);
     const auto plant=[&](int from,int to){for(int i=from;i<to;++i){const auto &b=m_visibleTrees[i];if(b.instanceCount<1)continue;glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}};
-    use(m_treePlaces);glUniform1f(uniform(m_treePlaces,"bare"),bareTrees());glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);plant(0,4);glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
-    use(m_tree);glUniform1f(uniform(m_tree,"bare"),bareTrees());glDepthMask(GL_FALSE);glDepthFunc(GL_EQUAL);plant(0,4);glDepthMask(GL_TRUE);glDepthFunc(GL_LEQUAL);plant(4,6);
+    STAGE("tree places");use(m_treePlaces);glUniform1f(uniform(m_treePlaces,"bare"),bareTrees());glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);plant(0,4);glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);moving(false);
+    STAGE("trees");use(m_tree);glUniform1f(uniform(m_tree,"bare"),bareTrees());glDepthMask(GL_FALSE);glDepthFunc(GL_EQUAL);plant(0,4);glDepthMask(GL_TRUE);glDepthFunc(GL_LEQUAL);STAGE("far trees");plant(4,6);
     // The ground is expensive, so whatever hides it comes first.
     GLint covered=0,photographed=0;glActiveTexture(GL_TEXTURE7);glGetIntegerv(GL_TEXTURE_BINDING_2D,&covered);if(m_land)bind(7,m_land);
     glActiveTexture(GL_TEXTURE5);glGetIntegerv(GL_TEXTURE_BINDING_2D,&photographed);if(m_photo)bind(5,m_photo);
-    STAGE("ground");use(m_ground);set(m_ground,"coverArea",m_landArea);set(m_ground,"photoU",m_photo?m_photoU:QVector4D());set(m_ground,"photoV",m_photoV);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
+    STAGE("ground");use(m_ground);set(m_ground,"coverArea",m_landArea);set(m_ground,"photoU",m_photo?m_photoU:QVector4D());set(m_ground,"photoV",m_photoV);set(m_ground,"trackArea",{1/HillScene::tracksWidth,1/m_hill->tracksLength,0,0});set(m_ground,"torn",tornSnow(scene));for(const auto *b:{&m_landing,&m_terrain})drawSeen(*b);
     bind(7,GLuint(covered));bind(5,GLuint(photographed));
 }
 

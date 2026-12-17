@@ -111,6 +111,17 @@ float HillScene::invented(float x,float z) const
     return y;
 }
 
+// Triangles between the points of a grid, in narrow bands that go up and down by turns: neighbours in the list
+// are neighbours on the ground, so the card works out each point once and whole pieces can be left out.
+static void weave(Mesh &mesh,int lines,int points)
+{
+    constexpr int band=8;bool back=false;
+    for(int from=0;from+1<points;from+=band,back=!back)for(int n=0;n+1<lines;++n)for(int j=from;j<std::min(from+band,points-1);++j) {
+        const int i=back?lines-2-n:n;const quint32 a=quint32(i*points+j),b=a+1,c=a+quint32(points),d=c+1;
+        mesh.triangle(a,b,d);mesh.triangle(a,d,c);
+    }
+}
+
 void HillScene::buildGround()
 {
     // With a map the real valley reaches as far as the camera sees; without one a bowl of forest.
@@ -150,10 +161,7 @@ void HillScene::buildGround()
         terrain.add({x,ground(x,z)+canopy*crownHeight,z},n.normalized(),{x,z},s);
     }
     const int rows=int(full.size());
-    for(int i=0;i+1<xs.size();++i)for(int j=0;j+1<rows;++j) {
-        const quint32 a=quint32(i*rows+j),b=a+1,c=a+quint32(rows),d=c+1;
-        terrain.triangle(a,b,d);terrain.triangle(a,d,c);
-    }
+    weave(terrain,int(xs.size()),rows);
     // Landing hill: uv = competition distance and metres from the axis.
     constexpr int across=40;
     QVector<float> along;
@@ -167,10 +175,7 @@ void HillScene::buildGround()
             landing.add({x,y-edge*edge*.25f,side},{std::sin(angle),std::cos(angle),0},{float(hill.distanceAt(std::max(x,1e-3f))),side},s);
         }
     }
-    for(int i=0;i+1<along.size();++i)for(int j=0;j<across;++j) {
-        const quint32 a=quint32(i*(across+1)+j),b=a+1,c=a+across+1,d=c+1;
-        landing.triangle(a,b,d);landing.triangle(a,d,c);
-    }
+    weave(landing,int(along.size()),across+1);
 }
 
 void HillScene::buildInrun()

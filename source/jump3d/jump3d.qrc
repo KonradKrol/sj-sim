@@ -162,6 +162,7 @@
 <file>shaders/ribbon.vert</file>
 <file>shaders/scatter.frag</file>
 <file>shaders/settle.frag</file>
+<file>shaders/final.vert</file>
 <file>shaders/screen.vert</file>
 <file>shaders/meter.frag</file>
 <file>shaders/shrink.frag</file>

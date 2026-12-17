@@ -213,7 +213,7 @@ private:
             // Every level keeps the picture fluid: a slower card sees fewer points at once and needs a few
             // more pictures to show all of them. The jumper always has every point of the picture.
             struct Level {double busy,longest;float least,most;};
-            static constexpr Level levels[]{{.78,13,.45f,.8f},{.86,14,.48f,1},{.95,15,.48f,1},{1.05,16,.44f,1.5f}};
+            static constexpr Level levels[]{{.78,13,.50f,.9f},{.86,14,.54f,1},{.95,15,.54f,1},{1.05,16,.49f,1.68f}};
             const double pixels=double(p.size.width())*p.size.height();const Level &wish=levels[std::clamp(p.quality,0,3)];
             if(level!=p.quality || full!=p.fullResolution) {
                 level=p.quality;full=p.fullResolution;adjusted=previous;
@@ -226,7 +226,7 @@ private:
             if(moment-adjusted>700 && renderer.gpuMilliseconds()>0) {
                 // Small windows on fast cards get more points than they show, for even smoother edges.
                 // At the full resolution the picture never has fewer points than the window, even if it comes later.
-                const float least=full?1.f:wish.least,ceiling=std::max(least,p.quality==Jump3DView::Highest?float(std::clamp(std::sqrt(9.6e6/pixels),1.,double(wish.most))):wish.most);
+                const float least=full?1.f:wish.least,ceiling=std::max(least,p.quality==Jump3DView::Highest?float(std::clamp(std::sqrt(12e6/pixels),1.,double(wish.most))):wish.most);
                 const double budget=std::clamp(interval*wish.busy,11.,wish.longest),load=renderer.gpuMilliseconds();float wanted=std::clamp(scale,least,ceiling);
                 if(load>budget)wanted=std::max(least,wanted*float(std::pow(budget*.90/load,.8)));else if(load<budget*.70)wanted=std::min(ceiling,wanted*1.10f);
                 if(std::abs(wanted-scale)>=.03f || wanted==ceiling || (full && wanted==least))scale=wanted;
