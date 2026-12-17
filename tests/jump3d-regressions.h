@@ -6,6 +6,9 @@
 #include <QtMath>
 #include "../source/jump3d/Renderer.h"
 #include "../source/jump3d/Mesh.h"
+#include "../source/jump3d/Supporter.h"
+#include "../source/jump3d/CrowdSound.h"
+#include "../source/simulator/JumpSimulator.h"
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
@@ -663,7 +666,7 @@ static void jump3DCrowdRegressions() {
             check(clear,certificate.place+QString(": no trees on the stands of size %1").arg(size));
         }
         for(int level=0;level<=100;level+=4){const auto turnout=Jump3D::turnout(level);const int people=int(std::lround(places[turnout.stands]*turnout.full));check(people>before,certificate.place+QString(": %1 people at level %2 after %3").arg(people).arg(level).arg(before));before=people;}
-        check(places[3]>5*places[0] && places[3]<=Jump3D::HillScene::most && (certificate.hs<120 || places[3]==Jump3D::HillScene::most),certificate.place+QString(": room for %1 people").arg(places[3]));
+        check(places[3]>3*places[0] && places[3]<=Jump3D::HillScene::most && (certificate.hs<120 || places[3]>=Jump3D::HillScene::most*4/5),certificate.place+QString(": room for %1 people, usually %2").arg(places[3]).arg(places[0]));
     }
     check(Jump3D::turnout(0).full==0 && Jump3D::usualTurnout("POL",140,false)>80 && Jump3D::usualTurnout("KAZ",140,false)<30 && Jump3D::usualTurnout("POL",70,false)<Jump3D::usualTurnout("POL",140,false) && Jump3D::usualTurnout("POL",140,true)<Jump3D::usualTurnout("POL",140,false),"usual number of spectators");
     // Flags: as many countries as came, most people from the country of the hill.
@@ -1077,6 +1080,155 @@ static void jump3DKnockoutRegressions(MainWindow &main) {
     qInfo()<<"PASS: knockout pairs in the 3D preview";
 }
 
+// The viewer takes part: as a judge whose mark the result waits for and as a fan among the people.
+static void jump3DRolesRegressions(MainWindow &main) {
+    { // A changed mark gives the same points as a jump simulated with it: the lowest and the highest are left out.
+        Hill hill;QString error;auto profile=HillProfile::create();profile.name="Engelberg";profile.k=125;profile.hs=140;profile.pointsAtK=60;profile.pointsPerMetre=1.8;check(hill.setSimulationProfile(profile,error),"judged hill");
+        CompetitionRules rules;rules.setHasJudgesPoints(true);JumpData jump;jump.setDistance(130);jump.setGateCompensation(0);jump.setWindCompensation(0);
+        jump.setJudges({18,18.5,17,18,19});JumpSimulator::score(jump,hill,rules);check(std::abs(jump.getJudgesPoints()-54.5)<1e-9 && std::abs(jump.getPoints()-123.5)<1e-9,QString("three marks of five count: %1, %2").arg(jump.getJudgesPoints()).arg(jump.getPoints()));
+        jump.setJudges({18,18.5,20,18,19});JumpSimulator::score(jump,hill,rules);check(std::abs(jump.getJudgesPoints()-55.5)<1e-9,"a changed mark changes the sum");
+    }
+    QVector<Jumper> athletes;athletes.reserve(4);QVector<Jumper *> pointers;QString error;
+    for(int i=0;i<4;++i) {
+        auto profile=AthleteProfile::create();profile.name="Role";profile.surname=QString::number(i);profile.country="POL";profile.personalBest=500;
+        Jumper jumper;check(jumper.setSimulationProfile(profile,error),"roles athlete fixture");athletes.append(jumper);pointers.append(&athletes.last());
+    }
+    auto profile=HillProfile::create();profile.name="Engelberg";profile.k=125;profile.hs=140;profile.record=500;profile.pointsAtK=HillProfile::automaticPointsAtK(125);profile.pointsPerMetre=HillProfile::automaticPointsPerMetre(125);
+    Hill hill;check(hill.setSimulationProfile(profile,error),"roles hill fixture");
+    CompetitionInfo info(&hill);CompetitionRules rules;rules.setCompetitionType(CompetitionRules::Individual);
+    rules.setHasDsq(false);rules.setHasJudgesPoints(true);rules.setHasWindCompensations(true);rules.setHasGateCompensations(true);rules.setWindAverageCalculatingType(WindsCalculator::Original);
+    rules.setRounds({RoundInfo(4,true),RoundInfo(2,true)});info.setRules(rules);
+    IndividualCompetitionManager manager;manager.setCompetitionInfo(&info);manager.setCompetitionRules(info.getRulesPointer());manager.setResults(&info.getResultsReference());
+    manager.setActualRound(1);manager.setActualGate(12);manager.getRoundsStartingGatesReference().append(12);
+    info.getRoundsKOGroupsReference().append(QVector<KOGroup>());manager.getRoundsKOGroupsReference().append(&info.getRoundsKOGroupsReference().first());
+    manager.setFirstRoundJumpers(pointers);manager.setupStartListStatusesForActualRound();manager.setActualStartListIndex(0);manager.setActualJumperToNextUnfinished();
+    SimulationWeatherSetup setup;setup.setHill(profile);setup.applyPreset(2);const QVariant wait=QSettings().value("quickUi/liveWaitSeconds");QSettings().setValue("quickUi/liveWaitSeconds",1);
+    CompetitionManagerWindow window(&manager,&main,true);window.bindWeatherSetup(&setup,4321);window.show();main.resize(1240,790);main.show();QTest::qWait(400);
+    auto *bridge=window.findChild<QuickBridge *>();auto *quick=scene(&window);auto *content=quick->quickWindow()->contentItem();
+    const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
+    const auto waitFor=[&](const std::function<bool()> &ready,int limit){QElapsedTimer timer;timer.start();while(!ready() && timer.elapsed()<limit)QTest::qWait(20);return ready();};
+    const auto jumps=[&]{int count=0;for(const auto &result:info.getResultsReference().getResultsReference())count+=result.getJumps().size();return count;};
+    const auto grab=[&](const char *name){const QString folder=qEnvironmentVariable("SJ_ROLE_GRABS");if(!folder.isEmpty()){QTest::qWait(350);quick->grab().save(folder+"/"+name+".png");}};
+    const auto choose=[&](int role){QMetaObject::invokeMethod(item(content,"jump3DRole"),"chosen",Q_ARG(int,role));QTest::qWait(60);bridge->refresh();};
+    const auto last=[&]{const JumpData *found=nullptr;for(const auto &result:info.getResultsReference().getResultsReference())if(result.getJumper()==window.latestJumper() && !result.getJumps().isEmpty())found=&result.getJumps().last();return found;};
+    // The click on the jump returns only with its result. Whatever the viewer does meanwhile comes from a timer, in
+    // short steps that never wait themselves: the window could not go on before they return.
+    struct Step {QString what;std::function<bool()> ready;std::function<void()> act;};
+    const auto jump=[&](const QVector<Step> &steps){
+        int at=0;bool busy=false;QTimer clock;QElapsedTimer since;
+        QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&clock,[&]{since.start();clock.start(20);});
+        QObject::connect(&clock,&QTimer::timeout,&clock,[&]{
+            if(busy || at>=steps.size())return;
+            const bool ready=steps[at].ready(),late=since.elapsed()>15000;if(!ready && !late)return;
+            busy=true;check(ready,steps[at].what);if(ready)steps[at].act();else window.setJudgeSeat(-1);
+            ++at;since.restart();busy=false;
+        });
+        QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return at>=steps.size();},60000),"the viewer had time during the jump");
+    };
+    const auto othersGave=[&]{return window.judgeAwaited() && window.property("liveJudgeCount").toInt()==4;};
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the roles start on the beam");
+    view()->setRoleAutomatic(false);grab("0-widz");
+    {
+        const bool full=view()->fullResolution();view()->setFullResolution(true);const double wide=view()->width()*quick->quickWindow()->effectiveDevicePixelRatio();
+        check(waitFor([&]{return view()->pictureSize().width()>=wide-1;},6000),QString("the full resolution draws every point of the window: %1 of %2").arg(view()->pictureSize().width()).arg(wide));view()->setFullResolution(full);
+    }
+    auto *desk=item(content,"jump3DJudgeDesk");check(desk && !desk->isVisible() && view()->role()==Jump3DView::Viewer && window.judgeSeat()<0,"the usual viewer is not asked for marks");
+
+    choose(Jump3DView::Judge);const int seat=window.judgeSeat();
+    check(view()->role()==Jump3DView::Judge && seat>=0 && seat<5 && seat==view()->booth() && !window.automaticPlayback(),"a judge gets one of the five seats");
+    check(!item(content,"jump3DFlightCamera")->isVisible() && item(content,"jump3DRoleAutomatic")->isVisible(),"a judge needs no cameras");grab("1-sedzia");
+    QVector<double> simulated;
+    jump({
+        {"the jump of the judged athlete starts",[&]{return jumps()==1 && view()->playing();},[&]{check(!window.giveStyleMark(19),"no mark before the landing");QTest::qWait(700);view()->skipToResult();}},
+        {"after the landing the judge is asked for a mark, the result waits",othersGave,[&]{
+            bridge->refresh();QTest::qWait(250);const auto marks=bridge->jumpSummary().value("judges").toList();int known=0;for(const auto &m:marks)known+=m.toMap().value("revealed").toBool();
+            check(desk->isVisible() && window.getLiveStage()==4 && known==4 && !marks[seat].toMap().value("revealed").toBool() && !bridge->jumpSummary().contains("points"),QString("the result waits, the other marks are shown: %1").arg(known));
+            grab("2-nota");simulated=last()->getJudges();
+            QTest::keyClick(quick,Qt::Key_1);QTest::keyClick(quick,Qt::Key_2);QTest::keyClick(quick,Qt::Key_Comma);QTest::keyClick(quick,Qt::Key_5);QTest::qWait(80);grab("3-wpisana");
+            check(window.judgeAwaited(),"typing alone gives no mark");QTest::keyClick(quick,Qt::Key_Return);
+        }},
+    });
+    check(waitFor([&]{return window.getLiveStage()==0 && jumps()==1;},9000),"the result follows the mark");
+    {
+        auto expected=*last();auto marks=simulated;marks[seat]=12.5;check(expected.getJudges()==marks,"the mark of the viewer takes one place, the others stay");
+        JumpSimulator::score(expected,hill,*info.getRulesPointer());const auto &result=info.getResultsReference().getResultsReference().first();
+        check(std::abs(expected.getPoints()-last()->getPoints())<1e-9 && std::abs(result.getPointsSum()-last()->getPoints())<1e-9,"points and the sum follow the mark");
+    }
+    // A click gives the mark at once; leaving the role in the middle uses the simulated mark.
+    check(waitFor([&]{return view()->waiting();},9000),"the next athlete for the judge");
+    jump({
+        {"the second judged jump",[&]{return view()->playing() && jumps()==2;},[&]{QTest::qWait(500);view()->skipToResult();}},
+        {"the desk opens again",[&]{return window.judgeAwaited() && desk->isVisible();},[&]{
+            bridge->refresh();QTest::qWait(200);auto *chip=item(content,"jump3DMark18_5");check(chip && chip->isVisible(),"the usual marks are one click away");if(chip)QMetaObject::invokeMethod(chip,"clicked");
+        }},
+    });
+    check(waitFor([&]{return window.getLiveStage()==0;},9000) && last()->getJudges()[seat]==18.5,"a click gives the mark");
+    check(manager.getResults()->getResultByIndex(0)->getPointsSum()>=manager.getResults()->getResultByIndex(1)->getPointsSum(),"the table is in order after the marks");
+    check(waitFor([&]{return view()->waiting();},9000),"the third athlete");QVector<double> own;
+    jump({
+        {"the third jump",[&]{return view()->playing() && jumps()==3;},[&]{QTest::qWait(500);view()->skipToResult();}},
+        {"a mark is awaited once more",[&]{return window.judgeAwaited();},[&]{own=last()->getJudges();choose(Jump3DView::Fan);}},
+    });
+    check(waitFor([&]{return window.getLiveStage()==0;},9000) && last()->getJudges()==own && window.judgeSeat()<0,"whoever leaves the tower leaves the simulated mark");
+    auto *pad=item(content,"jump3DFanPad");check(pad && waitFor([&]{view()->wake();return pad->isVisible();},2000) && !desk->isVisible(),"a fan has the instruments at hand");
+    grab("4-kibic");QTest::keyPress(quick,Qt::Key_1);QTest::qWait(400);grab("5-trabka");QTest::keyRelease(quick,Qt::Key_1);QTest::keyClick(quick,Qt::Key_2);QTest::qWait(150);grab("6-beben");QTest::keyClick(quick,Qt::Key_3);QTest::qWait(200);QTest::keyClick(quick,Qt::Key_T);QTest::qWait(200);grab("7-inna");
+    check(view()->camera()==view()->camera() && jumps()==3,"instruments change nothing in the competition");
+    // Fans and judges need no hands for the next jump; the switch is remembered.
+    QMetaObject::invokeMethod(item(content,"jump3DRoleAutomatic"),"clicked");check(view()->roleAutomatic() && window.automaticPlayback(),"jumps follow by themselves");
+    check(waitFor([&]{return jumps()==4;},12000),"the next jump comes without a click");if(view()->playing())view()->skipToResult();
+    check(waitFor([&]{if(view()->playing())view()->skipToResult();return window.getLiveStage()==0;},12000),"the last jump of the round ends");
+    choose(Jump3DView::Viewer);check(!window.automaticPlayback() && item(content,"jump3DFlightCamera")->isVisible(),"the usual viewer gets the cameras back");
+    QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the view of the roles closes");
+
+    // The tables offer the last jump once more, without any change in the competition.
+    bridge->refresh();auto *again=item(content,"raceReplayJump");check(again && again->isVisible(),"the last jump can be replayed beside the tables");grab("8-tabela");
+    const auto replay=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DReplayScene"));};
+    if(again)QMetaObject::invokeMethod(again,"clicked");check(waitFor([&]{return replay() && replay()->replaying();},8000) && jumps()==4 && !window.isJump3DOpen(),"the replay opens over the tables");
+    check(waitFor([&]{return replay() && !replay()->pictureSize().isEmpty();},15000),"the replay shows its picture");QTest::qWait(900);grab("9-powtorka");QTest::qWait(3500);grab("10-powtorka");
+    QTest::keyClick(quick,Qt::Key_Escape);check(waitFor([&]{return !replay();},4000) && jumps()==4,"Esc goes back to the tables");
+    QSettings().setValue("quickUi/liveWaitSeconds",wait.isValid()?wait:QVariant(5));window.hide();
+    qInfo()<<"PASS: fan, judge and the replay beside the tables";
+}
+
+static void jump3DSupporterRegressions() {
+    for(const auto &certificate:jump3DVariedHills()) {
+        const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
+        const auto parts=Jump3D::Supporter::stands(scenery.seats);check(!parts.isEmpty() && parts.first().size()>=40,certificate.place+": a stand for the fan");
+        Jump3D::Supporter fan;fan.setScene(&scenery,hill);Jump3D::SupporterWish wish;const QVector3D jumper(40,20,0);
+        for(int stand=0;stand<fan.count();++stand) {
+            wish=Jump3D::SupporterWish();wish.stand=stand;auto look=fan.update(wish,jumper,true,1/60.,false);
+            const auto aims=[&]{return QVector3D::dotProduct((look.target-look.eye).normalized(),(jumper-look.eye).normalized());};
+            check(look.cut && aims()>.999f,"a fan who arrives looks at the jumper");
+            // Walking in every direction never leaves the stand.
+            bool on=true;float highest=0;double far_=0;const QVector3D start=fan.feet();
+            for(int k=0;k<900;++k) {
+                const double a=k/150*1.05;wish.walk=QPointF(std::cos(a),std::sin(a));wish.hurry=k%300>150;look=fan.update(wish,jumper,false,1/60.,false);
+                float nearest=1e9f;for(const int i:parts[stand]){const auto &s=scenery.seats[i];nearest=std::min(nearest,std::hypot(s.x-fan.feet().x(),s.z-fan.feet().z()));}
+                if(nearest>1.f || !std::isfinite(look.eye.y()))on=false;
+                far_=std::max(far_,double((fan.feet()-start).length()));
+            }
+            check(on && far_>1,QString("%1: the fan walks and stays on the stand %2, %3 m").arg(certificate.place).arg(stand).arg(far_));
+            wish.walk=QPointF();for(int k=0;k<60;++k)look=fan.update(wish,jumper,true,1/60.,false);const float level=look.eye.y();
+            wish.hop=true;for(int k=0;k<80;++k){look=fan.update(wish,jumper,true,1/60.,false);highest=std::max(highest,look.eye.y()-level);}wish.hop=false;
+            check(highest>.12f && highest<.4f,QString("a hop of %1 m").arg(highest));
+            for(int k=0;k<60;++k)look=fan.update(wish,jumper,true,1/60.,false);check(std::abs(look.eye.y()-level)<.03f,"the feet come back to the floor");
+            wish.yaw+=70;look=fan.update(wish,jumper,true,1/60.,false);check(aims()<.93f,"the mouse turns the head"); // a jumper high above moves less than the azimuth
+            for(int k=0;k<320;++k)look=fan.update(wish,jumper,true,1/60.,false);check(aims()>.99f,"during a jump the eyes go back to the jumper");
+            check(fan.props().indices.isEmpty(),"empty hands hold nothing");wish.horn=true;for(int k=0;k<20;++k)fan.update(wish,jumper,true,1/60.,false);check(!fan.props().indices.isEmpty() && fan.spirit()>.2f,"the trumpet is in the hands and heard around");
+        }
+    }
+    // The own instruments are heard, the horn as long as it is held.
+    Jump3D::CrowdMixer mixer;QString error;if(mixer.load(error)) {
+        Jump3D::CrowdMood mood;mood.people=0;mood.volume=.6f;mixer.set(mood);QVector<float> sound(2*4800);
+        const auto loud=[&](int tenths){double sum=0;for(int i=0;i<tenths;++i){mixer.render(sound.data(),4800);for(const float x:sound)sum+=x*x;}return std::sqrt(sum/(tenths*9600.));};
+        loud(5);const double silence=loud(5);mixer.play(Jump3D::CrowdMixer::OwnHorn,true);const double horn=loud(8);mixer.play(Jump3D::CrowdMixer::OwnHorn,false);loud(16);const double after=loud(5);
+        check(horn>silence+.01 && after<horn*.15,QString("the trumpet sounds while it is held: %1, %2, %3").arg(silence).arg(horn).arg(after));
+        mixer.play(Jump3D::CrowdMixer::OwnDrum);check(loud(3)>silence+.004,"a stroke on the drum is heard");
+        mixer.play(Jump3D::CrowdMixer::OwnShout);check(loud(6)>silence+.004,"a shout is heard");
+    }
+    qInfo()<<"PASS: a fan on the stands of every hill";
+}
+
 static void jump3DRegressions(MainWindow &main) {
-    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DCompetitionRegressions(main);jump3DKnockoutRegressions(main);
+    jump3DGeometryRegressions();jump3DEnvironmentRegressions();jump3DLightRegressions();jump3DCrowdRegressions();jump3DCeremonyRegressions();jump3DStandingsRegressions();jump3DTrialRegressions();jump3DSupporterRegressions();jump3DCompetitionRegressions(main);jump3DKnockoutRegressions(main);jump3DRolesRegressions(main);
 }

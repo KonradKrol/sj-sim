@@ -192,6 +192,7 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
     const int kind=entire?200+int(choice.whole):inrun?100+int(choice.inrun):int(choice.flight);
     const bool jumpInTime=frame.time<m_time-1e-6 || frame.time>m_time+.5;
     if(!m_prepared || (!m_started && m_position<0))prepare(animation);
+    if(choice.booth!=m_booth || choice.judging!=m_judging){m_booth=choice.booth;m_judging=choice.judging;m_started=false;}
     const bool cut=!m_started || kind!=m_kind || jumpInTime || control.mirrored!=m_control.mirrored;
     if(cut){m_started=false;m_position=-1;}
     const bool still=frame.time==m_time && m_started;m_steady=choice.steady;m_nature=float(animation.script().seed%9973);
@@ -771,7 +772,7 @@ View CameraDirector::wholeJump(WholeCamera camera,const JumpAnimation &animation
     switch(camera) {
     case WholeCamera::Judge:
         // The middle judge leans out of the window: the roof and the frame of the booth stay at the edges of the picture.
-        return eyes(m_scene->towerCentre+V(.1f,-.50f,2.85f),frame,skier,50,4.5f,seconds,40);
+        return eyes(m_scene->towerCentre+V(.1f+2.45f*float(m_booth),-.50f-.42f*float(m_booth),m_judging?4.1f:2.85f),frame,skier,50,4.5f,seconds,40);
     case WholeCamera::StandsLeft:return eyes(m_stands[0],frame,skier,54,5.5f,seconds,40);
     case WholeCamera::StandsMiddle:return eyes(m_stands[1],frame,skier,50,5,seconds,34); // far away: the eyes fix on the jumper
     case WholeCamera::StandsRight:return eyes(m_stands[2],frame,skier,54,5.5f,seconds,40);

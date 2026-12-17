@@ -1710,6 +1710,54 @@ void CompetitionManagerWindow::setJump3DOpen(bool open)
     jump3DOpen=open;emit jump3DChanged();
 }
 
+void CompetitionManagerWindow::setJudgeSeat(int seat)
+{
+    seat=seat>=0 && seat<5?seat:-1;if(seat==judging)return;
+    judging=seat;emit judgeChanged();
+}
+
+bool CompetitionManagerWindow::giveStyleMark(double mark)
+{
+    if(!judgeWaits || !std::isfinite(mark) || mark<1 || mark>20)return false;
+    judgeMark=std::round(mark*2)/2;emit judgeChanged();return true;
+}
+
+// The result of whoever has just jumped; in a team event the one of the athlete, not of the team.
+CompetitionSingleResult *CompetitionManagerWindow::latestResult()
+{
+    if(type==CompetitionRules::Individual)return manager->getResults()->getResultOfIndividualJumper(manager->getActualJumper());
+    auto *team=manager->getResults()->getResultOfTeam(static_cast<TeamCompetitionManager *>(manager)->getActualTeam());
+    return team?team->getTeamJumperResult(manager->getActualJumper()):nullptr;
+}
+
+// A mark of the viewer takes the place of the simulated one; points, places and advancement follow it.
+void CompetitionManagerWindow::reviseStyleMark(int seat,double mark)
+{
+    auto *result=type==CompetitionRules::Individual?manager->getResults()->getResultOfIndividualJumper(manager->getActualJumper())
+        :manager->getResults()->getResultOfTeam(static_cast<TeamCompetitionManager *>(manager)->getActualTeam());
+    if(!result || result->getJumpsReference().isEmpty())return;
+    auto &jump=result->getJumpsReference().last();auto marks=jump.getJudges();
+    if(jump.getJumper()!=manager->getActualJumper() || seat<0 || seat>=marks.size() || !jump.getHill())return;
+    marks[seat]=mark;jump.setJudges(marks);JumpSimulator::score(jump,*jump.getHill(),*manager->getCompetitionRules());
+    result->updatePointsSum();if(type==CompetitionRules::Team)result->updateTeamJumpersResults();
+    standingsAfterJump();
+    if(auto *shown=latestResult()){jumperResultsWidget->setJumperResult(shown);jumperResultsWidget->fillWidget();}
+}
+
+void CompetitionManagerWindow::standingsAfterJump()
+{
+    manager->updateLastQualifiedResult();
+    manager->updateLeaderResult();
+    manager->updateLast10Judges();
+    if(KOManager != nullptr)
+    {
+        KOManager->updateActualGroup(manager->getActualJumper());
+        KOManager->updateJumpersSortedByResults();
+        KOManager->updateStatuses();
+    }
+    manager->updateCompetitorsAdvanceStatuses();
+}
+
 void CompetitionManagerWindow::setJump3DCue(int cue)
 {
     if(cue<=jump3DCue)return;
@@ -1774,10 +1822,13 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
         }
         return isVisible();
     };
+    const auto conceal=[this](QWidget *info){
     jumperResultsWidget->getUi()->label_actualPosition->hide();
     jumperResultsWidget->getUi()->label_pointsSum->hide();
     for(const auto *name:{"label_distance","label_judges","label_judgesPoints","label_points","label_landingType","label_averageWind","label_windPoints","label_gatePoints","label_totalCompensation","label_takeoffRating","label_flightRating","label_random","label_snowRain","label_positionInRound","label_positionInGroup","label_positionInCompetition"})
         if(auto *label=info->findChild<QLabel *>(name))label->hide();
+    };
+    conceal(info);
     setProperty("liveJudgeCount",0);
     setProperty("liveJudgeMask",0);
     setProperty("liveWindVisible",false);
@@ -1820,15 +1871,39 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
         info->getUi()->label_judges->setVisible(c->getJudges());
         setLiveStage(4);
         const int count=qMin(5,jump->getJudges().size());
+        // The viewer who is one of the judges gives a mark any time after the landing, the others do not wait for it.
+        judgeMark=0;judgeWaits=in3D && jump3DOpen && judging>=0 && judging<count;const int own=judgeWaits?judging:-1;emit judgeChanged();
+        const auto given=qScopeGuard([this]{if(judgeWaits){judgeWaits=false;emit judgeChanged();}});
         QVector<double> intervals;double sum=0;
         for(int i=0;i<count;++i){const double value=.35+QRandomGenerator::global()->generateDouble()*1.3;intervals.append(value);sum+=value;}
         const int windowMs=in3D?(jump3DCue>=3?600:3600):scalableMs-landingMs; // short when the animation was skipped
-        const auto updateMarks=[info,count](int mask){QStringList texts;for(int i=0;i<count;++i)texts.append(mask & (1<<i)?QString::number(info->getJumpData()->getJudges()[i],'f',1):QString::fromUtf8("—"));info->getUi()->label_judges->setText(texts.join(" | "));};
+        const auto updateMarks=[&info,count](int mask){QStringList texts;for(int i=0;i<count;++i)texts.append(mask & (1<<i)?QString::number(info->getJumpData()->getJudges()[i],'f',1):QString::fromUtf8("—"));info->getUi()->label_judges->setText(texts.join(" | "));};
         updateMarks(0);
         QVector<int> order;for(int i=0;i<count;++i)order.append(i);
         for(int i=count-1;i>0;--i)order.swapItemsAt(i,QRandomGenerator::global()->bounded(i+1));
+        if(own>=0){order.removeOne(own);order.append(own);}
         int elapsed=0,mask=0;
         for(int i=0;i<count;++i) {
+            if(order[i]==own) {
+                while(isVisible() && jump3DOpen && judging==own && judgeMark<=0) {
+                    QEventLoop loop;
+                    connect(this,&QDialog::finished,&loop,&QEventLoop::quit);
+                    connect(this,&CompetitionManagerWindow::judgeChanged,&loop,&QEventLoop::quit);
+                    connect(this,&CompetitionManagerWindow::jump3DChanged,&loop,&QEventLoop::quit);
+                    loop.exec();
+                }
+                if(!isVisible())return;
+                judgeWaits=false;
+                if(judgeMark>0) {
+                    reviseStyleMark(own,judgeMark);
+                    info=tabs->count()?qobject_cast<JumpDataDetailedInfoWindow *>(tabs->widget(tabs->count()-1)):nullptr;
+                    if(!info || !info->getJumpData())return;
+                    jump=info->getJumpData();info->show();conceal(info);
+                    info->getUi()->label_distance->setVisible(c->getDistance());info->getUi()->label_landingType->setVisible(c->getLandingType());info->getUi()->label_judges->setVisible(c->getJudges());
+                }
+                mask|=1<<own;setProperty("liveJudgeMask",mask);updateMarks(mask);setProperty("liveJudgeCount",i+1);emit judgeChanged();emit liveStageChanged(4);
+                continue;
+            }
             const int delay=i==count-1?windowMs-elapsed:qRound(windowMs*intervals[i]/sum);
             if(!wait(qMax(1,delay)))return;
             elapsed+=delay;mask|=(1<<order[i]);setProperty("liveJudgeMask",mask);updateMarks(mask);setProperty("liveJudgeCount",i+1);emit liveStageChanged(4);
@@ -2195,28 +2270,9 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     if(jump.getLanding().getType() == Landing::Fall && jump.getDistance() >= 0.95 * jump.getHill()->getHSPoint() && manager->getCompetitionRules()->getHas95HSRule())
         ok = true;
     StartListCompetitorStatus::getStatusOfJumper(manager->getActualJumper(), manager->getStartListStatusesReference())->setQualifiedBy95HSRule(ok);
-    manager->updateLastQualifiedResult();
-    manager->updateLeaderResult();
-    manager->updateLast10Judges();
-    /*updateToAdvanceDistanceLabel();
-    updateToBeatDistanceLabel();*/
-    if(KOManager != nullptr)
-    {
-        KOManager->updateActualGroup(manager->getActualJumper());
-        KOManager->updateJumpersSortedByResults();
-        KOManager->updateStatuses();
-    }
-    manager->updateCompetitorsAdvanceStatuses();
+    standingsAfterJump();
 
-    CompetitionSingleResult *displayedResult = nullptr;
-    if(type == CompetitionRules::Individual){
-        displayedResult = manager->getResults()->getResultOfIndividualJumper(manager->getActualJumper());
-    }
-    else if(type == CompetitionRules::Team){
-        CompetitionSingleResult *teamResult = manager->getResults()->getResultOfTeam(tmManager->getActualTeam());
-        if(teamResult != nullptr)
-            displayedResult = teamResult->getTeamJumperResult(manager->getActualJumper());
-    }
+    CompetitionSingleResult *displayedResult = latestResult();
     if(displayedResult != nullptr)
     {
         if(jumperResultsWidget->isHidden())
@@ -2226,10 +2282,17 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     }
     else
         jumperResultsWidget->hide();
-    if(in3D) {
+    {
         const auto manipulated=currentInputJumpManipulator.getExactSimulationWind();
         jump3DField=manipulated?manipulated:currentInputJumpManipulator.getExactWinds().isEmpty()?simulationWeather:nullptr;
-        emit jump3DStarted(jump,toBeat,toAdvance,startNumber);
+        replayed=ReplayedJump();
+        if(!jump.getDSQ() && !jump.getDNS()) {
+            const auto forecast=manager->property("predictedMeasuredWind");
+            replayed.jump=std::make_shared<JumpData>(jump);replayed.toBeat=toBeat;replayed.toAdvance=toAdvance;replayed.number=startNumber;
+            replayed.forecast=forecast.isValid()?forecast.toDouble():ui->label_actualAvgWind->text().section(' ',0,0).toDouble(); // of this jump, still unchanged
+            replayed.wind=property("simulationWindPreview").toList();replayed.field=jump3DField;
+        }
+        if(in3D)emit jump3DStarted(jump,toBeat,toAdvance,startNumber);
     }
     if(progressive && !jump.getDSQ() && !jump.getDNS())
         executeLiveCompetitionEffects();

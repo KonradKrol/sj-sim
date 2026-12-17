@@ -8,8 +8,9 @@ ColumnLayout {
     readonly property var waits: [1,3,5,10,15,30]
     readonly property var gateSetting: ui.find("checkBox_automaticRaceGate")
     readonly property var weatherNode: ui.find("pushButton_windsGeneratorSettings")
+    property var scene: null
     spacing: Theme.dp(8)
-    SCheck { objectName: "jump3DAutomatic"; text: qsTr("Oddawaj skoki automatycznie"); checked: !!ui.context.automaticPlayback; enabled: !ui.context.complete && !ui.context.roundComplete; Layout.fillWidth: true; onClicked: ui.setAutomaticPlayback(checked) }
+    SCheck { objectName: "jump3DAutomatic"; text: qsTr("Oddawaj skoki automatycznie"); checked: !!ui.context.automaticPlayback; enabled: !ui.context.complete && !ui.context.roundComplete; Layout.fillWidth: true; onClicked: {ui.setAutomaticPlayback(checked);if(part.scene && part.scene.role>0)part.scene.roleAutomatic=checked} }
     Label { text: qsTr("Przerwa między skokami"); visible: !!ui.context.automaticPlayback; color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     SChoice {
         objectName: "jump3DWaitSeconds"; Layout.fillWidth: true

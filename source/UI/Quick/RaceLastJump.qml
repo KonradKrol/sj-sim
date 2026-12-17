@@ -6,6 +6,8 @@ Pane {
     id: jump
     objectName: "raceLastJump"
     property bool dense: false
+    property bool replays: false // of the competition that goes on now
+    Loader { id: replayWindow; active: false; visible: false; onLoaded: {item.title=[jump.summary.name,jump.summary.distance].filter(function(part){return !!part}).join(" · ");item.open()} sourceComponent: Component { Jump3DReplayWindow { onClosed: replayWindow.active=false } } }
     readonly property var summary: ui.jumpSummary
     readonly property var visibility: summary.visibility || ({})
     function shows(key){return visibility[key]!==false}
@@ -40,6 +42,13 @@ Pane {
                     text: jump.summary.leaderGap>0 ? qsTr("Do lidera: %1 pkt").arg(Number(jump.summary.leaderGap).toLocaleString(Qt.locale(Theme.localeName),'f',1)) : qsTr("Lider")
                     color: Theme.muted; font.pointSize: Theme.caption
                 }
+            }
+            SToolButton {
+                objectName: "raceReplayJump"
+                visible: jump.replays && !!ui.context.jump3DAvailable && !!ui.context.replayable && ui.context.replayable===jump.summary.name
+                iconSource: "qrc:/ui/icons/tools/jump3d.svg"; text: qsTr("Powtórka")
+                hint: qsTr("Obejrzyj ostatni skok w 3D")
+                onClicked: replayWindow.active=true
             }
             SChoice {
                 objectName: "jumpRoundChoice"

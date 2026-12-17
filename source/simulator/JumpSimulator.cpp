@@ -543,16 +543,18 @@ void JumpSimulator::calculateCompensations()
     jumpData.setTotalCompensation(roundDoubleToOnePlace(jumpData.getTotalCompensation()));
 }
 
-void JumpSimulator::calculatePoints()
+void JumpSimulator::calculatePoints() {score(jumpData,*hill,*competitionRules);}
+
+void JumpSimulator::score(JumpData &jumpData,const Hill &hill,const CompetitionRules &competitionRules)
 {
-    jumpData.points = hill->getPointsForKPoint();
-    jumpData.points += (roundDoubleToHalf(jumpData.getDistance()) - hill->getKPoint())
-                       * hill->getPointsForMeter();
+    jumpData.points = hill.getPointsForKPoint();
+    jumpData.points += (roundDoubleToHalf(jumpData.getDistance()) - hill.getKPoint())
+                       * hill.getPointsForMeter();
     jumpData.points += jumpData.getGateCompensation();
     jumpData.points += jumpData.getWindCompensation();
 
     jumpData.judgesPoints = 0;
-    if (competitionRules->getHasJudgesPoints()) {
+    if (competitionRules.getHasJudgesPoints()) {
         double min = 20, max = 0;
         for (const auto jg : jumpData.getJudges()) {
             if (jg > max)

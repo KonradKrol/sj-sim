@@ -1,4 +1,5 @@
 #pragma once
+#include "../../jump3d/Supporter.h"
 #include "../../jump3d/Cameras.h"
 #include "../../jump3d/Pair.h"
 #include "../../jump3d/CrowdSound.h"
@@ -46,6 +47,7 @@ struct Jump3DPlayback {
     std::shared_ptr<const Jump3D::Audience> audience;int favourite=-1;
     std::shared_ptr<const Jump3D::Celebration> celebration; // the podium instead of a jump
     int quality=1;                    // Jump3DView::Quality
+    bool fullResolution=false;        // every point of the window in every picture, however long it takes
     QSize size;
     double refreshRate=60;            // of the screen
     bool away=false;                  // another program is being used
@@ -56,6 +58,8 @@ struct Jump3DPlayback {
     QPointF flyTurn;                  // held turning: right, up, each -1..1
     double flyYaw=0,flyPitch=0;       // degrees turned with the mouse since the start
     double flyFieldOfView=55;bool flyFast=false;
+    // The viewer takes part in the event: as a fan on the stands or as a judge in the tower.
+    int role=0,booth=2;double roleZoom=1;Jump3D::SupporterWish fan;
 };
 
 class Jump3DThread;
@@ -83,6 +87,10 @@ class Jump3DView : public QQuickItem {
     // The athletes of a knockout pair meet at the bottom after this jump.
     Q_PROPERTY(bool pairMeeting READ pairMeeting NOTIFY stateChanged)
     Q_PROPERTY(bool flying READ flying WRITE setFlying NOTIFY settingsChanged) // the free camera of the keys and the mouse
+    // Who watches: the usual cameras, the eyes of a fan on the stands or of one of the five judges.
+    Q_PROPERTY(int role READ role WRITE setRole NOTIFY settingsChanged)
+    Q_PROPERTY(int booth READ booth WRITE setBooth NOTIFY settingsChanged)                 // 0..4, of the judge
+    Q_PROPERTY(bool roleAutomatic READ roleAutomatic WRITE setRoleAutomatic NOTIFY settingsChanged) // fans and judges need no hands for the next jump
     Q_PROPERTY(QVariantMap flightData READ flightData NOTIFY stateChanged) // speed and height after 20 m, after 100 m on large hills and at the landing
     Q_PROPERTY(bool flightGraphics READ flightGraphics WRITE setFlightGraphics NOTIFY settingsChanged) // television boxes with those figures
     // The best of a finished competition stand on the podium.
@@ -123,6 +131,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool standingsShown READ standingsShown WRITE setStandingsShown NOTIFY settingsChanged)
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY settingsChanged)
     Q_PROPERTY(int quality READ quality WRITE setQuality NOTIFY settingsChanged)
+    Q_PROPERTY(bool fullResolution READ fullResolution WRITE setFullResolution NOTIFY settingsChanged)
     Q_PROPERTY(bool motionBlur READ motionBlur WRITE setMotionBlur NOTIFY settingsChanged)
     Q_PROPERTY(QSize pictureSize READ pictureSize NOTIFY measured)
     Q_PROPERTY(int phase READ phase NOTIFY telemetryChanged)
@@ -139,6 +148,10 @@ public:
     Q_ENUM(Quality)
     enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,CameraCount};
     Q_ENUM(Camera)
+    enum Role {Viewer,Fan,Judge};
+    Q_ENUM(Role)
+    enum FanSound {Horn,Drum,Shout};
+    Q_ENUM(FanSound)
     enum InrunCamera {InrunGate,InrunTable,InrunRail,InrunFree,InrunStand,InrunSame,InrunHalf,InrunCameraCount};
     Q_ENUM(InrunCamera)
     // One camera for the whole jump, over both others until it is switched off.
@@ -215,6 +228,18 @@ public:
     Q_INVOKABLE void zoomBy(double steps); // positive: closer, one step of the mouse wheel
     bool flying() const {return m_playback.flying;}
     void setFlying(bool flying);
+    int role() const {return m_playback.role;}
+    void setRole(int role);
+    int booth() const {return m_playback.booth;}
+    void setBooth(int booth);
+    bool roleAutomatic() const {return m_roleAutomatic;}
+    void setRoleAutomatic(bool automatic);
+    // The fan: walks with the keys of the free camera, looks around with the mouse, makes noise and hops.
+    Q_INVOKABLE void fanLook(double right,double up);
+    Q_INVOKABLE void fanUse(int sound,bool on=true);
+    Q_INVOKABLE void fanHop(bool on);
+    Q_INVOKABLE void fanStand(int step);
+    Q_INVOKABLE void fanRest(); // lets go of everything that is held
     Q_INVOKABLE bool flyKey(int key,bool pressed,bool fast); // false: the key does not steer the free camera
     Q_INVOKABLE void flyLook(double right,double up);        // degrees
     Q_INVOKABLE void flyStop();                              // nothing is held any more
@@ -264,6 +289,8 @@ public:
     void setReducedMotion(bool reduced);
     int quality() const {return m_playback.quality;}
     void setQuality(int quality);
+    bool fullResolution() const {return m_playback.fullResolution;}
+    void setFullResolution(bool on);
     bool motionBlur() const {return m_playback.motionBlur;}
     void setMotionBlur(bool shown);
     QSize pictureSize() const {return m_pictureSize;}
@@ -293,7 +320,7 @@ protected:
 #endif
     void itemChange(ItemChange change,const ItemChangeData &value) override;
 private:
-    QSet<int> m_flyKeys; // held keys of the free camera
+    QSet<int> m_flyKeys;bool m_roleAutomatic=true;QElapsedTimer m_lastShout; // held keys of the free camera
     friend class Jump3DThread;
     void publish();
     // Place of the camera on the air in m_controls.

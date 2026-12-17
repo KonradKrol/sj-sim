@@ -107,6 +107,14 @@ public:
     Jump3DNext jump3DNext();
     void publishLatestJump(const QImage &picture=QImage()); // to the Discord webhook, with a picture if there is one
     int startNumber(const Jumper *jumper) const; // of the first round, also when nobody has asked for it before
+    // The viewer is one of the five judges (0..4, -1: nobody): the result waits for this mark.
+    void setJudgeSeat(int seat);
+    int judgeSeat() const { return judging; }
+    bool judgeAwaited() const { return judgeWaits; }
+    bool giveStyleMark(double mark); // 1..20 in halves
+    // The last jump once more, also when it was not watched in 3D.
+    struct ReplayedJump {std::shared_ptr<const JumpData> jump;double toBeat=-1,toAdvance=-1,forecast=0;int number=1;QVariantList wind;std::shared_ptr<const SimulationV2::WeatherField> field;};
+    const ReplayedJump &lastReplay() const { return replayed; }
     const Jumper *latestJumper() const { return lastJumper; }
     const Team *latestTeam() const { return lastTeam; }
     std::shared_ptr<const SimulationV2::WeatherField> raceWeather() const { return simulationWeather; }
@@ -121,6 +129,7 @@ signals:
     void liveStageChanged(int stage);
     void jump3DStarted(const JumpData &jump,double toBeat,double toAdvance,int number);
     void jump3DChanged();
+    void judgeChanged();
     // Records are announced on the picture of the 3D view instead of in a separate window.
     void jump3DNotice(const QString &title,const QString &text);
 
@@ -149,6 +158,11 @@ private:
     int liveStage=0;
     bool autoPlayback=false;
     bool jump3DOpen=false;
+    int judging=-1;bool judgeWaits=false;double judgeMark=0;
+    ReplayedJump replayed;
+    CompetitionSingleResult *latestResult();
+    void reviseStyleMark(int seat,double mark);
+    void standingsAfterJump();
     int jump3DCue=0;
     QHash<const Jumper *,int> startNumbers; // of the first round, worn until the end
     int actualStartNumber();

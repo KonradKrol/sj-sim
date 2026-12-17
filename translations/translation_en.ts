@@ -18725,7 +18725,15 @@ Error: </translation>
             <source>Forma dnia</source>
             <translation>Daily form</translation>
         </message>
-</context>
+    <message>
+            <source>Powtórka</source>
+            <translation>Replay</translation>
+        </message>
+        <message>
+            <source>Obejrzyj ostatni skok w 3D</source>
+            <translation>Watch the last jump in 3D</translation>
+        </message>
+    </context>
     <context>
         <name>RaceOptions</name>
         <message>
@@ -18799,6 +18807,14 @@ Error: </translation>
             <location filename="../source/UI/Quick/RaceScreen.qml" line="119" />
             <source>Pokaż pełne wyniki</source>
             <translation>Show full results</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtual standings</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne: liczy się najgorsze miejsce, jakie może jeszcze zająć w tej serii. Wyszarzeni jeszcze nie skakali. Strzałka pokazuje zmianę miejsca względem stanu przed konkursem.</source>
+            <translation>Season standings with the points that everyone is already sure of in this competition: the worst place still possible in this round counts. Those in grey have not jumped yet. The arrow shows the change of place since before the competition.</translation>
         </message>
     </context>
     <context>
@@ -28354,6 +28370,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Nogawki · tył</source>
             <translation>Legs · back</translation>
         </message>
+        <message>
+            <source>Pełna rozdzielczość</source>
+            <translation>Full resolution</translation>
+        </message>
+        <message>
+            <source>Tło jest rysowane w każdym punkcie okna, więc las, trybuny i śnieg są ostrzejsze także w ruchu. Na słabszej karcie graficznej obraz będzie mniej płynny.</source>
+            <translation>The background is drawn in every point of the window, so the forest, the stands and the snow are sharper in motion too. On a slower graphics card the picture will be less fluid.</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -29081,6 +29105,70 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Najlepsza trójka konkursu na podium (spacja)</source>
             <translation>The best three of the competition on the podium (space)</translation>
         </message>
+        <message>
+            <source>Oglądasz jako</source>
+            <translation>You watch as</translation>
+        </message>
+        <message>
+            <source>Zwykły widz, kibic na trybunie albo sędzia. Konkurs trwa dalej.</source>
+            <translation>A usual viewer, a fan on the stand or a judge. The competition goes on.</translation>
+        </message>
+        <message>
+            <source>Widz</source>
+            <translation>Viewer</translation>
+        </message>
+        <message>
+            <source>Kamery telewizyjne, które wybierasz obok</source>
+            <translation>Television cameras that you choose beside</translation>
+        </message>
+        <message>
+            <source>Kibic</source>
+            <translation>Fan</translation>
+        </message>
+        <message>
+            <source>Stoisz wśród ludzi na trybunie: chodzisz, trąbisz, bębnisz i krzyczysz</source>
+            <translation>You stand among the people on the stand: you walk, blow the trumpet, drum and shout</translation>
+        </message>
+        <message>
+            <source>Sędzia</source>
+            <translation>Judge</translation>
+        </message>
+        <message>
+            <source>W tym konkursie nie ma not za styl, więc tylko patrzysz z wieży</source>
+            <translation>This competition has no style marks, so you only watch from the tower</translation>
+        </message>
+        <message>
+            <source>Siedzisz w wieży i po każdym skoku dajesz notę za styl. Wynik na nią czeka.</source>
+            <translation>You sit in the tower and give a style mark after every jump. The result waits for it.</translation>
+        </message>
+        <message>
+            <source>Skoki same: co %1 s</source>
+            <translation>Automatic jumps: every %1 s</translation>
+        </message>
+        <message>
+            <source>Skoki same: nie</source>
+            <translation>Automatic jumps: off</translation>
+        </message>
+        <message>
+            <source>Następny skok oddaje się sam kilka sekund po wyniku. Przerwę zmienisz w Ustawieniach.</source>
+            <translation>The next jump comes by itself a few seconds after the result. Change the pause in Settings.</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja sezonu w trakcie konkursu</source>
+            <translation>Virtual season standings during the competition</translation>
+        </message>
+        <message>
+            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i inna trybuna</source>
+            <translation>As a fan: trumpet, drum, shout, hop and another stand</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtual standings</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne (klawisz V)</source>
+            <translation>Season standings with the points that everyone is already sure of in this competition (key V)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29725,4 +29813,199 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <translation>The judges' tower can stand on the left or on the right.</translation>
     </message>
 </context>
+<context>
+    <name>Jump3DFan</name>
+    <message>
+            <source>Kibic na trybunie</source>
+            <translation>Fan on the stand</translation>
+        </message>
+        <message>
+            <source>Trąbka</source>
+            <translation>Trumpet</translation>
+        </message>
+        <message>
+            <source>Trąbisz, dopóki trzymasz</source>
+            <translation>You blow as long as you hold it</translation>
+        </message>
+        <message>
+            <source>Bęben</source>
+            <translation>Drum</translation>
+        </message>
+        <message>
+            <source>Jedno uderzenie</source>
+            <translation>One stroke</translation>
+        </message>
+        <message>
+            <source>Krzyk</source>
+            <translation>Shout</translation>
+        </message>
+        <message>
+            <source>Krzyczysz, a ludzie obok razem z tobą</source>
+            <translation>You shout and the people beside you join in</translation>
+        </message>
+        <message>
+            <source>Podskoki</source>
+            <translation>Hop</translation>
+        </message>
+        <message>
+            <source>Skaczesz, dopóki trzymasz</source>
+            <translation>You hop as long as you hold it</translation>
+        </message>
+        <message>
+            <source>Inna trybuna</source>
+            <translation>Another stand</translation>
+        </message>
+        <message>
+            <source>Przejdź na następną trybunę</source>
+            <translation>Go to the next stand</translation>
+        </message>
+        <message>
+            <source>W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć.</source>
+            <translation>W, S, A, D: walk. Drag with the mouse to look around.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DJudge</name>
+    <message>
+            <source>Twoja nota za styl</source>
+            <translation>Your style mark</translation>
+        </message>
+        <message>
+            <source>Nota przyjęta: %1</source>
+            <translation>Mark accepted: %1</translation>
+        </message>
+        <message>
+            <source>Wybrana: %1. Enter zatwierdza.</source>
+            <translation>Chosen: %1. Enter confirms.</translation>
+        </message>
+        <message>
+            <source>Twoje miejsce</source>
+            <translation>Your seat</translation>
+        </message>
+        <message>
+            <source>Sędzia %1</source>
+            <translation>Judge %1</translation>
+        </message>
+        <message>
+            <source>Ty</source>
+            <translation>You</translation>
+        </message>
+        <message>
+            <source>Nota %1</source>
+            <translation>Mark %1</translation>
+        </message>
+        <message>
+            <source>Noty od 15,0 do 20,0</source>
+            <translation>Marks from 15.0 to 20.0</translation>
+        </message>
+        <message>
+            <source>Niższe noty: od 1,0</source>
+            <translation>Lower marks: from 1.0</translation>
+        </message>
+        <message>
+            <source>Kliknij notę albo wpisz ją i naciśnij Enter. Wynik czeka na ciebie.</source>
+            <translation>Click a mark, or type it and press Enter. The result waits for you.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DReplayWindow</name>
+    <message>
+            <source>Powtórka skoku w 3D</source>
+            <translation>Replay of the jump in 3D</translation>
+        </message>
+        <message>
+            <source>Podgląd 3D nie działa na tym komputerze</source>
+            <translation>The 3D view does not work on this computer</translation>
+        </message>
+        <message>
+            <source>Nie ma jeszcze skoku do powtórzenia</source>
+            <translation>There is no jump to replay yet</translation>
+        </message>
+        <message>
+            <source>Przygotowuję skocznię…</source>
+            <translation>Preparing the hill…</translation>
+        </message>
+        <message>
+            <source>Powtórka</source>
+            <translation>Replay</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Close</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Classic television</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Close-ups in slow motion</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Long lens from the tower</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Usual cameras</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki</source>
+            <translation>How the replay is shown</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Resume</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pause</translation>
+        </message>
+        <message>
+            <source>Jeszcze raz</source>
+            <translation>Once more</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DSeason</name>
+    <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtual standings</translation>
+        </message>
+        <message>
+            <source>Następna klasyfikacja sezonu</source>
+            <translation>Next season standings</translation>
+        </message>
+        <message>
+            <source>Punkty pojawią się po pierwszym skoku.</source>
+            <translation>Points appear after the first jump.</translation>
+        </message>
+    </context>
+<context>
+    <name>RaceSeasonStandings</name>
+    <message>
+            <source>Klasyfikacja sezonu</source>
+            <translation>Season standings</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>pts</translation>
+        </message>
+        <message>
+            <source>awans o %1</source>
+            <translation>up by %1</translation>
+        </message>
+        <message>
+            <source>spadek o %1</source>
+            <translation>down by %1</translation>
+        </message>
+        <message>
+            <source>jeszcze nie skakał</source>
+            <translation>has not jumped yet</translation>
+        </message>
+        <message>
+            <source>Punkty pojawią się po pierwszym skoku.</source>
+            <translation>Points appear after the first jump.</translation>
+        </message>
+    </context>
 </TS>

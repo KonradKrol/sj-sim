@@ -18726,7 +18726,15 @@ Chyba: </translation>
             <source>Forma dnia</source>
             <translation>Denní forma</translation>
         </message>
-</context>
+    <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Obejrzyj ostatni skok w 3D</source>
+            <translation>Podívej se na poslední skok ve 3D</translation>
+        </message>
+    </context>
     <context>
         <name>RaceOptions</name>
         <message>
@@ -18800,6 +18808,14 @@ Chyba: </translation>
             <location filename="../source/UI/Quick/RaceScreen.qml" line="119" />
             <source>Pokaż pełne wyniki</source>
             <translation>Zobrazit úplné výsledky</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtuální pořadí</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne: liczy się najgorsze miejsce, jakie może jeszcze zająć w tej serii. Wyszarzeni jeszcze nie skakali. Strzałka pokazuje zmianę miejsca względem stanu przed konkursem.</source>
+            <translation>Pořadí sezony s body, které už má každý v tomto závodě jisté: počítá se nejhorší místo, na kterém může v tomto kole ještě skončit. Zašedlí ještě neskákali. Šipka ukazuje změnu pořadí oproti stavu před závodem.</translation>
         </message>
     </context>
     <context>
@@ -28355,6 +28371,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Nogawki · tył</source>
             <translation>Nohavice · vzadu</translation>
         </message>
+        <message>
+            <source>Pełna rozdzielczość</source>
+            <translation>Plné rozlišení</translation>
+        </message>
+        <message>
+            <source>Tło jest rysowane w każdym punkcie okna, więc las, trybuny i śnieg są ostrzejsze także w ruchu. Na słabszej karcie graficznej obraz będzie mniej płynny.</source>
+            <translation>Pozadí se kreslí v každém bodě okna, takže les, tribuny i sníh jsou ostřejší i v pohybu. Na slabší grafické kartě bude obraz méně plynulý.</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DWindow</name>
@@ -29082,6 +29106,70 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Najlepsza trójka konkursu na podium (spacja)</source>
             <translation>Nejlepší trojice soutěže na stupních vítězů (mezerník)</translation>
         </message>
+        <message>
+            <source>Oglądasz jako</source>
+            <translation>Sleduješ jako</translation>
+        </message>
+        <message>
+            <source>Zwykły widz, kibic na trybunie albo sędzia. Konkurs trwa dalej.</source>
+            <translation>Běžný divák, fanoušek na tribuně nebo rozhodčí. Závod pokračuje.</translation>
+        </message>
+        <message>
+            <source>Widz</source>
+            <translation>Divák</translation>
+        </message>
+        <message>
+            <source>Kamery telewizyjne, które wybierasz obok</source>
+            <translation>Televizní kamery, které si vybíráš vedle</translation>
+        </message>
+        <message>
+            <source>Kibic</source>
+            <translation>Fanoušek</translation>
+        </message>
+        <message>
+            <source>Stoisz wśród ludzi na trybunie: chodzisz, trąbisz, bębnisz i krzyczysz</source>
+            <translation>Stojíš mezi lidmi na tribuně: chodíš, troubíš, bubnuješ a křičíš</translation>
+        </message>
+        <message>
+            <source>Sędzia</source>
+            <translation>Rozhodčí</translation>
+        </message>
+        <message>
+            <source>W tym konkursie nie ma not za styl, więc tylko patrzysz z wieży</source>
+            <translation>V tomto závodě nejsou známky za styl, takže se jen díváš z věže</translation>
+        </message>
+        <message>
+            <source>Siedzisz w wieży i po każdym skoku dajesz notę za styl. Wynik na nią czeka.</source>
+            <translation>Sedíš ve věži a po každém skoku dáváš známku za styl. Výsledek na ni čeká.</translation>
+        </message>
+        <message>
+            <source>Skoki same: co %1 s</source>
+            <translation>Automatické skoky: po %1 s</translation>
+        </message>
+        <message>
+            <source>Skoki same: nie</source>
+            <translation>Automatické skoky: ne</translation>
+        </message>
+        <message>
+            <source>Następny skok oddaje się sam kilka sekund po wyniku. Przerwę zmienisz w Ustawieniach.</source>
+            <translation>Další skok přijde sám několik sekund po výsledku. Pauzu změníš v Nastavení.</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja sezonu w trakcie konkursu</source>
+            <translation>Virtuální pořadí sezony během závodu</translation>
+        </message>
+        <message>
+            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i inna trybuna</source>
+            <translation>Jako fanoušek: trubka, buben, křik, poskoky a jiná tribuna</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtuální pořadí</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne (klawisz V)</source>
+            <translation>Pořadí sezony s body, které už má každý v tomto závodě jisté (klávesa V)</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29726,4 +29814,199 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <translation>Věž rozhodčích může stát vlevo, nebo vpravo.</translation>
     </message>
 </context>
+<context>
+    <name>Jump3DFan</name>
+    <message>
+            <source>Kibic na trybunie</source>
+            <translation>Fanoušek na tribuně</translation>
+        </message>
+        <message>
+            <source>Trąbka</source>
+            <translation>Trubka</translation>
+        </message>
+        <message>
+            <source>Trąbisz, dopóki trzymasz</source>
+            <translation>Troubíš, dokud držíš</translation>
+        </message>
+        <message>
+            <source>Bęben</source>
+            <translation>Buben</translation>
+        </message>
+        <message>
+            <source>Jedno uderzenie</source>
+            <translation>Jeden úder</translation>
+        </message>
+        <message>
+            <source>Krzyk</source>
+            <translation>Křik</translation>
+        </message>
+        <message>
+            <source>Krzyczysz, a ludzie obok razem z tobą</source>
+            <translation>Křičíš a lidé vedle s tebou</translation>
+        </message>
+        <message>
+            <source>Podskoki</source>
+            <translation>Poskoky</translation>
+        </message>
+        <message>
+            <source>Skaczesz, dopóki trzymasz</source>
+            <translation>Skáčeš, dokud držíš</translation>
+        </message>
+        <message>
+            <source>Inna trybuna</source>
+            <translation>Jiná tribuna</translation>
+        </message>
+        <message>
+            <source>Przejdź na następną trybunę</source>
+            <translation>Přejít na další tribunu</translation>
+        </message>
+        <message>
+            <source>W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć.</source>
+            <translation>W, S, A, D: chůze. Tažením myší se rozhlédneš.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DJudge</name>
+    <message>
+            <source>Twoja nota za styl</source>
+            <translation>Tvoje známka za styl</translation>
+        </message>
+        <message>
+            <source>Nota przyjęta: %1</source>
+            <translation>Známka přijata: %1</translation>
+        </message>
+        <message>
+            <source>Wybrana: %1. Enter zatwierdza.</source>
+            <translation>Vybráno: %1. Enter potvrdí.</translation>
+        </message>
+        <message>
+            <source>Twoje miejsce</source>
+            <translation>Tvoje místo</translation>
+        </message>
+        <message>
+            <source>Sędzia %1</source>
+            <translation>Rozhodčí %1</translation>
+        </message>
+        <message>
+            <source>Ty</source>
+            <translation>Ty</translation>
+        </message>
+        <message>
+            <source>Nota %1</source>
+            <translation>Známka %1</translation>
+        </message>
+        <message>
+            <source>Noty od 15,0 do 20,0</source>
+            <translation>Známky od 15,0 do 20,0</translation>
+        </message>
+        <message>
+            <source>Niższe noty: od 1,0</source>
+            <translation>Nižší známky: od 1,0</translation>
+        </message>
+        <message>
+            <source>Kliknij notę albo wpisz ją i naciśnij Enter. Wynik czeka na ciebie.</source>
+            <translation>Klikni na známku, nebo ji napiš a stiskni Enter. Výsledek čeká na tebe.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DReplayWindow</name>
+    <message>
+            <source>Powtórka skoku w 3D</source>
+            <translation>Opakování skoku ve 3D</translation>
+        </message>
+        <message>
+            <source>Podgląd 3D nie działa na tym komputerze</source>
+            <translation>3D zobrazení na tomto počítači nefunguje</translation>
+        </message>
+        <message>
+            <source>Nie ma jeszcze skoku do powtórzenia</source>
+            <translation>Zatím není žádný skok k opakování</translation>
+        </message>
+        <message>
+            <source>Przygotowuję skocznię…</source>
+            <translation>Připravuji můstek…</translation>
+        </message>
+        <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Zavřít</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Klasická televizní</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Detaily ve zpomaleném záběru</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Dlouhý objektiv z věže</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Běžné kamery</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki</source>
+            <translation>Způsob zobrazení opakování</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Pokračovat</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pauza</translation>
+        </message>
+        <message>
+            <source>Jeszcze raz</source>
+            <translation>Ještě jednou</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DSeason</name>
+    <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtuální pořadí</translation>
+        </message>
+        <message>
+            <source>Następna klasyfikacja sezonu</source>
+            <translation>Další pořadí sezony</translation>
+        </message>
+        <message>
+            <source>Punkty pojawią się po pierwszym skoku.</source>
+            <translation>Body se objeví po prvním skoku.</translation>
+        </message>
+    </context>
+<context>
+    <name>RaceSeasonStandings</name>
+    <message>
+            <source>Klasyfikacja sezonu</source>
+            <translation>Pořadí sezony</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b.</translation>
+        </message>
+        <message>
+            <source>awans o %1</source>
+            <translation>posun nahoru o %1</translation>
+        </message>
+        <message>
+            <source>spadek o %1</source>
+            <translation>pokles o %1</translation>
+        </message>
+        <message>
+            <source>jeszcze nie skakał</source>
+            <translation>ještě neskákal</translation>
+        </message>
+        <message>
+            <source>Punkty pojawią się po pierwszym skoku.</source>
+            <translation>Body se objeví po prvním skoku.</translation>
+        </message>
+    </context>
 </TS>

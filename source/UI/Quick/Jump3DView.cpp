@@ -78,8 +78,9 @@ private:
     {
         Jump3D::Outfit recordedOutfit;
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
+        Jump3D::Supporter supporter;
         int flyRevision=-1;Jump3D::View lastView;QVector3D flyEye,flyVelocity;double flyYaw=0,flyPitch=0; // the free camera
-        int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
+        bool lastFan=false,full=false;int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
             {
@@ -88,8 +89,9 @@ private:
                     (m_playback.stylePortrait && m_playback.reducedMotion && !m_changed)))m_wake.wait(&m_mutex);
                 if(m_stop)return;
                 p=m_playback;m_taken=false;m_changed=false;p.cameras.steady=p.reducedMotion;
+                if(p.role==Jump3DView::Judge){p.cameras.whole=Jump3D::WholeCamera::Judge;p.cameras.wholeControl=Jump3D::CameraControl();p.cameras.wholeControl.zoom=p.roleZoom;p.cameras.booth=p.booth-2;p.cameras.judging=true;}
             }
-            if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
+            if(const int wanted=Jump3D::turnout(p.crowd).stands;p.hill!=hill || wanted!=stands){renderer.setCelebration(nullptr);hill=p.hill;stands=wanted;renderer.setHill(*hill,stands);director.setScene(renderer.hillScene(),*hill);supporter.setScene(renderer.hillScene(),*hill);revision=-1;previous=clockMilliseconds();}
             if(p.animation!=animation || p.revision!=revision) {
                 animation=p.animation;revision=p.revision;renderer.setAnimation(animation.get());director.restart();shot=-1;
                 if(animation && !animation->script().outfit.isEmpty())recordedOutfit=Jump3D::Outfit::from(animation->script().outfit);
@@ -174,6 +176,14 @@ private:
                 const auto shot=ceremony->view(scene.ceremony,aspect,p.reducedMotion);
                 scene.view=Jump3D::View();scene.view.eye=shot.eye;scene.view.target=shot.target;scene.view.fieldOfView=shot.fieldOfView;
             }
+            if(p.role==Jump3DView::Fan && shotNow<0 && !p.celebration && !p.stylePortrait) {
+                // With the eyes of a fan; a replay is watched on the big screen, with its own cameras.
+                const bool jumping=animation && p.running && !p.waiting && (scene.frame.phase==Jump3D::Phase::Inrun || scene.frame.phase==Jump3D::Phase::Flight || scene.frame.phase==Jump3D::Phase::Landed);
+                auto wish=p.fan;wish.zoom=p.roleZoom;wish.walk=QPointF(p.flyMove.x(),p.flyMove.z());wish.hurry=p.flyFast;
+                const QVector3D seen=animation?scene.skier.pelvis*.6f+scene.skier.head*.4f:QVector3D(0,float(hill->landingY(0)),0);
+                const bool wasFan=lastFan;lastFan=true;scene.view=supporter.update(wish,seen,jumping,p.paused?0:seconds,p.reducedMotion);scene.view.cut=scene.view.cut || !wasFan;
+                scene.held=&supporter.props();scene.heldBefore=supporter.carried();scene.peopleFrom=.80f;scene.fanSpirit=supporter.spirit();
+            } else lastFan=false;
             if(p.flying && !p.stylePortrait) {
                 // The free camera starts where the picture was and then goes its own way, also during a pause.
                 if(p.flyRevision!=flyRevision) {
@@ -205,22 +215,28 @@ private:
             struct Level {double busy,longest;float least,most;};
             static constexpr Level levels[]{{.78,13,.45f,.8f},{.86,14,.48f,1},{.95,15,.48f,1},{1.05,16,.44f,1.5f}};
             const double pixels=double(p.size.width())*p.size.height();const Level &wish=levels[std::clamp(p.quality,0,3)];
-            if(level!=p.quality){level=p.quality;scale=usual[std::clamp(level,0,3)];whole=share[std::clamp(level,0,3)];adjusted=previous;}
-            renderer.setQuality(scale,whole*(p.quality==Jump3DView::Smooth?float(std::min(1.,std::sqrt(1.5e6/pixels))):1));renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
+            if(level!=p.quality || full!=p.fullResolution) {
+                level=p.quality;full=p.fullResolution;adjusted=previous;
+                scale=full?1.f:float(usual[std::clamp(level,0,3)]);whole=full?1.f:float(share[std::clamp(level,0,3)]);
+            }
+            renderer.setQuality(scale,whole*(p.quality==Jump3DView::Smooth && !full?float(std::min(1.,std::sqrt(1.5e6/pixels))):1));renderer.setDetail(p.quality==Jump3DView::Highest?2:p.quality==Jump3DView::High?1:0);renderer.setMotionBlur(p.motionBlur?.5f:0);
             int shown=-1,waiting=-1;{QMutexLocker lock(&m_mutex);shown=m_shown;waiting=m_picture.slot;}
             Jump3D::Picture picture;
             if(m_shared)picture=renderer.renderShared(scene,p.size,played,shown,waiting);else picture.image=renderer.render(scene,p.size,played);
             if(moment-adjusted>700 && renderer.gpuMilliseconds()>0) {
                 // Small windows on fast cards get more points than they show, for even smoother edges.
-                const float ceiling=p.quality==Jump3DView::Highest?float(std::clamp(std::sqrt(9.6e6/pixels),1.,double(wish.most))):wish.most;
-                const double budget=std::clamp(interval*wish.busy,11.,wish.longest),load=renderer.gpuMilliseconds();float wanted=std::clamp(scale,wish.least,ceiling);
-                if(load>budget)wanted=std::max(wish.least,wanted*float(std::pow(budget*.90/load,.8)));else if(load<budget*.70)wanted=std::min(ceiling,wanted*1.10f);
-                if(std::abs(wanted-scale)>=.03f || wanted==ceiling)scale=wanted;
-                // When even the fewest points are too many for a card, the whole picture gets smaller, down to three fifths.
-                if(scale<=wish.least+.001f && load>std::max(budget,19.) && whole>.6f)whole=std::max(.6f,whole*.87f);
-                else if(whole<1 && load<budget*.68){whole=std::min(1.f,whole/.87f);if(whole>.98f)whole=1;}
-                share[std::clamp(p.quality,0,3)]=whole;
-                adjusted=moment;usual[std::clamp(p.quality,0,3)]=scale; // the next window starts from here
+                // At the full resolution the picture never has fewer points than the window, even if it comes later.
+                const float least=full?1.f:wish.least,ceiling=std::max(least,p.quality==Jump3DView::Highest?float(std::clamp(std::sqrt(9.6e6/pixels),1.,double(wish.most))):wish.most);
+                const double budget=std::clamp(interval*wish.busy,11.,wish.longest),load=renderer.gpuMilliseconds();float wanted=std::clamp(scale,least,ceiling);
+                if(load>budget)wanted=std::max(least,wanted*float(std::pow(budget*.90/load,.8)));else if(load<budget*.70)wanted=std::min(ceiling,wanted*1.10f);
+                if(std::abs(wanted-scale)>=.03f || wanted==ceiling || (full && wanted==least))scale=wanted;
+                adjusted=moment;
+                if(!full) {
+                    // When even the fewest points are too many for a card, the whole picture gets smaller, down to three fifths.
+                    if(scale<=least+.001f && load>std::max(budget,19.) && whole>.6f)whole=std::max(.6f,whole*.87f);
+                    else if(whole<1 && load<budget*.68){whole=std::min(1.f,whole/.87f);if(whole>.98f)whole=1;}
+                    share[std::clamp(p.quality,0,3)]=whole;usual[std::clamp(p.quality,0,3)]=scale; // the next window starts from here
+                }
             }
             {
                 QMutexLocker lock(&m_mutex);
@@ -288,9 +304,10 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     }
     applyControls();
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
+    m_playback.fullResolution=settings.value("quickUi/jump3d/fullResolution",false).toBool();
     m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",true).toBool();
     m_replayStyle=qBound(0,settings.value("quickUi/jump3d/replayStyle",int(ReplayClassic)).toInt(),ReplayStyleCount-1);
-    m_autoReplay=settings.value("quickUi/jump3d/autoReplay",false).toBool();
+    m_autoReplay=settings.value("quickUi/jump3d/autoReplay",false).toBool();m_roleAutomatic=settings.value("quickUi/jump3d/roleAutomatic",true).toBool();
     m_byDate=settings.value("quickUi/jump3d/environmentByDate",true).toBool();
     m_gale=float(qBound(0,settings.value("quickUi/jump3d/gale",0).toInt(),100))/100;m_fog=float(qBound(0,settings.value("quickUi/jump3d/fog",0).toInt(),100))/100;
     if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
@@ -393,7 +410,7 @@ void Jump3DView::previewStyle(const QVariantMap &values)
         m_playback.hill=std::make_shared<Jump3D::HillGeometry>(*background);
         m_playback.scenery="day";
         m_playback.crowd=0;
-        m_playback.quality=Smooth;
+        m_playback.quality=Smooth;m_playback.fullResolution=false;
         m_playback.motionBlur=false;
         m_playback.environment.weather=Jump3D::Environment::Dry;
         m_soundTimer.stop();
@@ -667,9 +684,38 @@ void Jump3DView::restoreSavedViews()
 }
 void Jump3DView::zoomBy(double steps)
 {
+    if(m_playback.role!=Viewer && !m_playback.flying && !replaying()){m_playback.roleZoom=qBound(.3,m_playback.roleZoom*std::pow(.9,steps),1.35);publish();return;}
     if(m_playback.flying){m_playback.flyFieldOfView=qBound(14.,m_playback.flyFieldOfView*std::pow(.9,steps),90.);publish();return;}
     auto &c=m_controls[slot()];c.zoom=boundedZoom(c.zoom*std::pow(2.,-steps*.2));controlChanged();
 }
+void Jump3DView::setRole(int role)
+{
+    role=qBound(int(Viewer),role,int(Judge));if(role==m_playback.role)return;
+    setFlying(false);fanRest();m_playback.role=role;m_playback.roleZoom=1;m_playback.fan.stand=0;publish();emit settingsChanged();
+}
+void Jump3DView::setBooth(int booth) {booth=qBound(0,booth,4);if(booth==m_playback.booth)return;m_playback.booth=booth;publish();emit settingsChanged();}
+void Jump3DView::setRoleAutomatic(bool automatic)
+{
+    if(automatic==m_roleAutomatic)return;
+    m_roleAutomatic=automatic;QSettings().setValue("quickUi/jump3d/roleAutomatic",automatic);emit settingsChanged();
+}
+void Jump3DView::fanLook(double right,double up) {if(m_playback.role!=Fan)return;m_playback.fan.yaw+=right;m_playback.fan.pitch+=up;publish();}
+void Jump3DView::fanUse(int sound,bool on)
+{
+    if(m_playback.role!=Fan)on=false;
+    using Mixer=Jump3D::CrowdMixer;auto &fan=m_playback.fan;
+    if(sound==Horn) {
+        if(fan.horn==on)return;
+        fan.horn=on;if(m_sound)m_sound->mixer().play(Mixer::OwnHorn,on);
+    } else if(on) {
+        if(sound==Drum)++fan.beats;else if(m_lastShout.isValid() && m_lastShout.elapsed()<900)return;else {m_lastShout.start();++fan.shouts;}
+        if(m_sound)m_sound->mixer().play(sound==Drum?Mixer::OwnDrum:Mixer::OwnShout);
+    }
+    publish();
+}
+void Jump3DView::fanHop(bool on) {on=on && m_playback.role==Fan;if(on==m_playback.fan.hop)return;m_playback.fan.hop=on;publish();}
+void Jump3DView::fanStand(int step) {if(m_playback.role!=Fan)return;m_playback.fan.stand+=step;publish();}
+void Jump3DView::fanRest() {fanUse(Horn,false);fanHop(false);flyStop();}
 void Jump3DView::setFlying(bool flying)
 {
     if(flying==m_playback.flying)return;
@@ -680,7 +726,7 @@ bool Jump3DView::flyKey(int key,bool pressed,bool fast)
 {
     // Keys as in games: W, S, A, D or the arrows fly, Q and E (or Page Down and Page Up) go down and up.
     static const QSet<int> steering{Qt::Key_W,Qt::Key_S,Qt::Key_A,Qt::Key_D,Qt::Key_Q,Qt::Key_E,Qt::Key_Left,Qt::Key_Right,Qt::Key_Up,Qt::Key_Down,Qt::Key_PageUp,Qt::Key_PageDown};
-    if(!m_playback.flying || !steering.contains(key))return false;
+    if((!m_playback.flying && m_playback.role!=Fan) || !steering.contains(key))return false;
     if(pressed)m_flyKeys.insert(key);else m_flyKeys.remove(key);
     const auto held=[this](int a,int b){return float(m_flyKeys.contains(a))-float(m_flyKeys.contains(b));};
     m_playback.flyMove=QVector3D(std::clamp(held(Qt::Key_D,Qt::Key_A)+held(Qt::Key_Right,Qt::Key_Left),-1.f,1.f),
@@ -725,9 +771,9 @@ void Jump3DView::setScenery(const QString &scenery)
 QVariantMap Jump3DView::environment() const
 {
     const auto &e=m_playback.environment;
-    return {{"mapped",m_playback.hill && Jump3D::Surroundings::available(m_playback.hill->certificate().id)},
-            {"scan",m_playback.hill?Jump3D::Surroundings::scanCredit(m_playback.hill->certificate().id):QString()},
-            {"photo",m_playback.hill?Jump3D::Surroundings::photoCredit(m_playback.hill->certificate().id):QString()},{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
+    return {{"mapped",m_playback.hill && Jump3D::Surroundings::available(m_playback.hill->certificate().mapId())},
+            {"scan",m_playback.hill?Jump3D::Surroundings::scanCredit(m_playback.hill->certificate().mapId()):QString()},
+            {"photo",m_playback.hill?Jump3D::Surroundings::photoCredit(m_playback.hill->certificate().mapId()):QString()},{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
 }
 void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
 {
@@ -857,7 +903,7 @@ Jump3D::CrowdMood Jump3DView::crowdMood() const
 {
     Jump3D::CrowdMood mood;const auto &p=m_playback;
     mood.people=p.crowd>0?m_spectators:0;mood.volume=float(m_crowdVolume)/100;mood.quiet=p.paused;
-    mood.amid=!p.celebration && Jump3D::CameraChoice::amid(p.cameras.whole)?1.f:0.f; // a camera among the people hears them up close
+    mood.amid=!p.celebration && (p.role==Fan || (p.role==Viewer && Jump3D::CameraChoice::amid(p.cameras.whole)))?1.f:0.f; // a camera among the people hears them up close
     if(p.audience && p.favourite>=0 && p.favourite<p.audience->shares.size()) {
         const auto &shares=p.audience->shares;mood.own=std::sqrt(shares[p.favourite]/std::max(.01f,*std::max_element(shares.cbegin(),shares.cend())));
         mood.home=!m_host.isEmpty() && m_favourite==m_host;mood.supporters=Jump3D::supportersOf(m_favourite);
@@ -930,6 +976,12 @@ void Jump3DView::setFavourite(const QString &country)
     const int favourite=int(m_nations.indexOf(m_favourite));if(favourite==m_playback.favourite)return;
     m_playback.favourite=favourite;publish();
 }
+void Jump3DView::setFullResolution(bool on)
+{
+    if(on==m_playback.fullResolution)return;
+    m_playback.fullResolution=on;QSettings().setValue("quickUi/jump3d/fullResolution",on);publish();emit settingsChanged();
+}
+
 void Jump3DView::setQuality(int quality)
 {
     quality=qBound(0,quality,3);if(quality==m_playback.quality)return;

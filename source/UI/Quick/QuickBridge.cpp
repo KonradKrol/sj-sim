@@ -710,6 +710,8 @@ void QuickBridge::refresh() {
                             {"athlete",qMin(manager->getActualStartListIndex()+1,manager->getStartListStatusesReference().size())},{"athleteCount",manager->getStartListStatusesReference().size()}};
         if(auto *team=dynamic_cast<TeamCompetitionManager *>(manager))context["group"]=team->getActualGroup();
         context["automaticPlayback"]=window->automaticPlayback();
+        context["judge"]=QVariantMap{{"seat",window->judgeSeat()},{"waiting",window->judgeAwaited()},{"marked",manager->getCompetitionRules() && manager->getCompetitionRules()->getHasJudgesPoints()}};
+        if(const auto last=window->lastReplay().jump;last && last->getJumper() && window->getLiveStage()==0)context["replayable"]=last->getJumper()->getNameAndSurname();
         context["liveWaitSeconds"]=QSettings().value("quickUi/liveWaitSeconds",5);
         context["liveFlightSeconds"]=QSettings().value("quickUi/liveFlightSeconds",7);
         context["manipulationPending"]=window->property("jumpManipulationPending");
@@ -1830,6 +1832,20 @@ bool QuickBridge::exportHillShape(const QVariantMap &values) const
     return file.open(QIODevice::WriteOnly) && file.write(bytes)==bytes.size() && file.commit();
 }
 
+// The last jump of the competition as an animation, exactly as it was simulated.
+static bool playJump3D(CompetitionManagerWindow &window,Jump3DView &view)
+{
+    const auto &last=window.lastReplay();auto *info=window.getManager()?window.getManager()->getCompetitionInfo():nullptr;auto *hill=info?info->getHill():nullptr;
+    const auto c=raceHillShape(hill);if(!last.jump || !hill || !c)return false;
+    view.setAudience(startingCountries(window.getManager()),hill->getCountryCode());
+    if(last.jump->getJumper())view.setFavourite(last.jump->getJumper()->getCountryCode());
+    auto script=Jump3DScript::from(*last.jump,hill->getKPoint(),hill->getHSPoint(),last.field,window.jump3DModel());
+    const auto series=info->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
+    if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
+    view.play(script,*c,QString::number(last.number),last.toBeat,last.toAdvance,last.wind,last.forecast,completedPairPartner(window,last.jump->getJumper(),*hill,*c));
+    return true;
+}
+
 void QuickBridge::openJump3D(QObject *object)
 {
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
@@ -1840,19 +1856,8 @@ void QuickBridge::openJump3D(QObject *object)
     view->setImportance(event==CompetitionInfo::Competition?1:event==CompetitionInfo::Qualifications?.72:event==CompetitionInfo::TrialRound?.62:.36);
     connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
     const auto certificate=[window]{return raceHillShape(window->getManager()->getCompetitionInfo()->getHill());};
-    connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double toBeat,double toAdvance,int number){
-        const auto c=certificate();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
-        if(hill)view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
-        if(jump.getJumper())view->setFavourite(jump.getJumper()->getCountryCode());
-        if(!c || !hill){window->setJump3DOpen(false);return;}
-        const auto forecast=window->getManager()->property("predictedMeasuredWind");const auto *shown=window->findChild<QLabel *>("label_actualAvgWind"); // of this jump, still unchanged
-        auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),window->jump3DWeather(),window->jump3DModel());
-        const auto series=window->getManager()->getCompetitionInfo()->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
-        if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
-        view->play(script,*c,QString::number(number),toBeat,toAdvance,
-            window->property("simulationWindPreview").toList(),forecast.isValid()?forecast.toDouble():shown?shown->text().section(' ',0,0).toDouble():0,
-            completedPairPartner(*window,jump.getJumper(),*hill,*c));
-    });
+    connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view]{if(!playJump3D(*window,*view))window->setJump3DOpen(false);});
+    connect(window,&CompetitionManagerWindow::judgeChanged,this,&QuickBridge::deferRefresh,Qt::UniqueConnection);
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
     if(auto *hill=window->getManager()->getCompetitionInfo()->getHill())view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
@@ -1909,6 +1914,15 @@ void QuickBridge::publishJump3D(const QVariant &picture)
 {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->publishLatestJump(picture.value<QImage>());
 }
+bool QuickBridge::replayJump3D(QObject *object)
+{
+    auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!view || !window || !window->getManager() || window->getLiveStage()>0)return false;
+    view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());view->setImportance(1);
+    return playJump3D(*window,*view);
+}
+void QuickBridge::setJudgeSeat(int seat) {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window)){window->setJudgeSeat(seat);deferRefresh();}}
+bool QuickBridge::giveStyleMark(double mark) {auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);return window && window->giveStyleMark(mark);}
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
 void QuickBridge::skipCurrentJump() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->skipCurrentJump();});}

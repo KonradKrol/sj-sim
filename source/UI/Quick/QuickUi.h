@@ -192,6 +192,11 @@ public:
     Q_INVOKABLE QVariantMap importHillShape() const;
     Q_INVOKABLE bool exportHillShape(const QVariantMap &certificate) const;
     Q_INVOKABLE void closeJump3D();
+    // The last jump in a view that takes no part in the competition; false when there is none.
+    Q_INVOKABLE bool replayJump3D(QObject *view);
+    // The viewer as one of the five judges: 0..4, -1 leaves the tower. The result waits for the mark.
+    Q_INVOKABLE void setJudgeSeat(int seat);
+    Q_INVOKABLE bool giveStyleMark(double mark);
     Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
     Q_INVOKABLE bool celebrateJump3D(); // the best of the finished competition on the podium

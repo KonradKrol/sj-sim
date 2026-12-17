@@ -48,6 +48,8 @@ struct CameraChoice {
     InrunCamera inrun=InrunCamera::Gate;
     WholeCamera whole=WholeCamera::None;
     CameraControl flightControl,inrunControl,wholeControl;
+    int booth=0;            // of the judge: -2 nearest the table, 2 the lowest one
+    bool judging=false;     // the viewer gives the marks: leans out further, past the roofs of the other booths
     bool steady=false;      // without the movements of an operator, for people who prefer less motion
     static constexpr double handover=.7; // seconds after the take-off
     // Whether the inrun camera is on the air at this moment of a jump.
@@ -144,6 +146,7 @@ private:
     int m_position=-1;
     double m_time=0;
     QVector3D m_tower[2],m_slope[2],m_front[2]; // places of the fixed cameras, [1]: mirrored
+    int m_booth=0;bool m_judging=false;
     QVector3D m_stands[3]; // eyes among the people: left of the outrun, behind its end, right
     QVector<float> m_rope; // height of the snow under the cable camera, smoothed, every metre from m_ropeFrom
     float m_ropeFrom=0,m_lead=0,m_carriage=0; // where the carriage of the cable camera is

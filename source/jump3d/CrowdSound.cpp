@@ -45,6 +45,11 @@ bool CrowdMixer::load(QString &error)
 
 void CrowdMixer::set(const CrowdMood &mood) {QMutexLocker lock(&m_mutex);m_next=mood;}
 void CrowdMixer::happen(int events) {QMutexLocker lock(&m_mutex);m_events|=events;}
+void CrowdMixer::play(Own sound,bool on)
+{
+    QMutexLocker lock(&m_mutex);
+    if(sound==OwnHorn)m_ownHorn=on;else if(sound==OwnDrum)++m_ownDrums;else ++m_ownShouts;
+}
 int CrowdMixer::voices() const {return int(std::count_if(std::begin(m_voices),std::end(m_voices),[](const Voice &v){return v.active;}));}
 
 bool CrowdMixer::clapping() const
@@ -53,21 +58,37 @@ bool CrowdMixer::clapping() const
     return std::any_of(std::begin(m_voices),std::end(m_voices),[](const Voice &v){return v.active && (v.sample==Claps || v.sample==Hurray);});
 }
 
-void CrowdMixer::start(Sample sample,float gain,float pan,double speed,double from,double seconds,int delay)
+CrowdMixer::Voice *CrowdMixer::start(Sample sample,float gain,float pan,double speed,double from,double seconds,int delay)
 {
     const auto &clip=m_clips[sample];
     for(auto &v:m_voices)if(!v.active) {
         const float angle=(std::clamp(pan,-1.f,1.f)+1)*.785398f;
         v.sample=sample;v.at=from*rate;v.speed=speed;v.end=seconds>0?std::min<double>(clip.frames-2,v.at+seconds*rate*speed):clip.frames-2;
-        v.left=gain*std::cos(angle);v.right=gain*std::sin(angle);v.delay=delay;v.release=seconds>0?rate/28:64;v.active=true;return;
+        v.left=gain*std::cos(angle);v.right=gain*std::sin(angle);v.delay=delay;v.release=seconds>0?rate/28:64;v.active=true;v.own=false;return &v;
     }
+    return nullptr;
 }
 
 void CrowdMixer::act(int frames)
 {
-    int events=0;
-    if(m_mutex.tryLock()){m_mood=m_next;events=m_events;m_events=0;m_mutex.unlock();}
+    int events=0,drums=0,shouts=0;bool horn=m_horn;
+    if(m_mutex.tryLock()){m_mood=m_next;events=m_events;m_events=0;horn=m_ownHorn;drums=m_ownDrums;shouts=m_ownShouts;m_ownDrums=m_ownShouts=0;m_mutex.unlock();}
     const auto &m=m_mood;const float time=float(frames)/rate,loud=loudness(m.people),crowd=loud*loud;
+    // The instruments of the viewer, close to the ear. A breath lasts as long as the recording, then comes the next one.
+    m_breath-=time;if(m_horn && (!m_horn->active || m_horn->sample!=Vuvuzela))m_horn=nullptr;
+    if(horn && !m_horn && m_breath<=0){m_horn=start(Vuvuzela,.34f,.05f,.965+.02*random(),.02);if(m_horn)m_horn->release=rate/14;m_breath=.32f;}
+    else if(!horn && m_horn){m_horn->end=std::min(m_horn->end,m_horn->at+.07*rate*m_horn->speed);m_horn=nullptr;m_breath=.05f;}
+    else if(m_horn)m_breath=.32f;
+    for(int i=0;i<std::min(drums,2);++i) {
+        const auto mine=[](Voice *v){if(v)v->own=true;};
+        start(Drum,.40f+.05f*random(),-.06f,.93+.03*random());
+        if(m.people>200)for(int k=0;k<3;++k)if(random()<.5f)mine(start(Claps,.07f,random()*1.4f-.7f,.9+.2*random(),.15*int(random()*5.99f),.13,int(random()*1500)));
+    }
+    for(int i=0;i<std::min(shouts,1);++i) {
+        const auto mine=[](Voice *v){if(v)v->own=true;};
+        mine(start(Hurray,.30f,0,.98+.06*random()));
+        if(m.people>60)for(int k=0;k<2+int(3*loud);++k)mine(start(Hurray,.05f+.07f*random(),random()*1.7f-.85f,.88+.24*random(),0,0,int(rate*(.25+.55*random()))));
+    }
     // Joy breaks out at once and fades slowly.
     const float wanted=m.quiet?0:m.cheer;m_cheer+=(wanted-m_cheer)*(1-std::exp(-time*(wanted>m_cheer?5.f:.9f)));
     m_applause+=((m.applause?1.f:0.f)-m_applause)*(1-std::exp(-time*(m.applause?9.f:5.f)));
@@ -78,7 +99,7 @@ void CrowdMixer::act(int frames)
     m_loops[1].wanted=1.15f*std::pow(loud,1.1f)*clapping*(1-.30f*ease(.7f,1,cheer))*mass;
     m_loops[2].wanted=2.05f*std::pow(loud,1.35f)*std::pow(ease(.30f,1.f,cheer),1.15f)*(.45f+.55f*own)*noise*(.25f+.75f*mass)*(m_applause>.02f?m_applause:0.f);
     m_loops[3].wanted=m.quiet?0:1.05f*std::pow(loud,1.3f)*m.flight*(.30f+.70f*own)*mass;
-    if(!m.applause)for(auto &v:m_voices)if(v.active && (v.sample==Claps || v.sample==Hurray) && v.end>v.at+.3*rate*v.speed){v.end=v.at+.3*rate*v.speed;v.release=int(.3*rate);} // the next athlete gets ready
+    if(!m.applause)for(auto &v:m_voices)if(v.active && !v.own && (v.sample==Claps || v.sample==Hurray) && v.end>v.at+.3*rate*v.speed){v.end=v.at+.3*rate*v.speed;v.release=int(.3*rate);} // the next athlete gets ready
     if(m.people<=0)return;
     const int few=std::min<int>(int(std::size(m_clappers)),std::max(1,int(m.people*.32f)));
     if(mass<1 && m.applause && clapping>.02f)for(int i=0;i<few;++i) {

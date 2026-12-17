@@ -42,7 +42,7 @@ Pane {
             ColumnLayout {
                 width: scroll.availableWidth; spacing: Theme.dp(8)
                 SectionTitle { visible: panel.competition; text: qsTr("Konkurs") }
-                Loader { active: panel.competition; visible: active; Layout.fillWidth: true; sourceComponent: Component { Jump3DContest {} } }
+                Loader { active: panel.competition; visible: active; Layout.fillWidth: true; sourceComponent: Component { Jump3DContest { scene: panel.scene } } }
                 Divider { visible: panel.competition }
                 SectionTitle { text: qsTr("Skocznia i pogoda") }
                 Jump3DSurroundings { Layout.fillWidth: true; scene: panel.scene; sceneries: panel.trial.sceneries }
@@ -54,6 +54,11 @@ Pane {
                     HelpDot { explanation: qsTr("Wyższy poziom ma dokładniejsze cienie, światło i śnieg. Na każdym poziomie ostrość tła dopasowuje się do karty graficznej, żeby ruch był płynny. Płynna obniża też rozdzielczość obrazu.") }
                 }
                 SChoice { objectName: "jump3DQuality"; Layout.fillWidth: true; model: [qsTr("Płynna"),qsTr("Wyraźna"),qsTr("Wysoka"),qsTr("Najwyższa")]; currentIndex: panel.scene.quality; Accessible.name: qsTr("Jakość obrazu"); onActivated: function(index){panel.scene.quality=index} }
+                RowLayout {
+                    Layout.fillWidth: true
+                    SCheck { objectName: "jump3DFullResolution"; text: qsTr("Pełna rozdzielczość"); checked: panel.scene.fullResolution; Layout.fillWidth: true; onClicked: panel.scene.fullResolution=checked }
+                    HelpDot { explanation: qsTr("Tło jest rysowane w każdym punkcie okna, więc las, trybuny i śnieg są ostrzejsze także w ruchu. Na słabszej karcie graficznej obraz będzie mniej płynny.") }
+                }
                 Label { objectName: "jump3DMeasured"; visible: !panel.competition && panel.scene.framesPerSecond>0; text: qsTr("Teraz: %1 klatek na sekundę, %2 × %3 pikseli").arg(Math.round(panel.scene.framesPerSecond)).arg(panel.scene.pictureSize.width).arg(panel.scene.pictureSize.height); color: Theme.muted; font.pointSize: Theme.caption-1; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 SCheck { objectName: "jump3DBlur"; text: qsTr("Rozmycie tła w ruchu"); checked: panel.scene.motionBlur; Layout.fillWidth: true; onClicked: panel.scene.motionBlur=checked }
                 SCheck { objectName: "jump3DConditionsShown"; text: qsTr("Pokazuj wiatr i potrzebną odległość"); checked: panel.scene.conditionsShown; Layout.fillWidth: true; onClicked: panel.scene.conditionsShown=checked }
