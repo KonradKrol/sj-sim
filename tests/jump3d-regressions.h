@@ -1137,6 +1137,17 @@ static void jump3DRolesRegressions(MainWindow &main) {
     choose(Jump3DView::Judge);const int seat=window.judgeSeat();
     check(view()->role()==Jump3DView::Judge && seat>=0 && seat<5 && seat==view()->booth() && !window.automaticPlayback(),"a judge gets one of the five seats");
     check(!item(content,"jump3DFlightCamera")->isVisible() && item(content,"jump3DRoleAutomatic")->isVisible(),"a judge needs no cameras");grab("1-sedzia");
+    {
+        auto *camera=item(content,"jump3DJudgeCamera");const int before=view()->judgeCamera();check(camera && camera->isVisible(),"a judge chooses where to look from");
+        const auto choice=[&](int index){QMetaObject::invokeMethod(camera,"chosen",Q_ARG(int,index));QTest::qWait(60);};
+        choice(Jump3DView::JudgeWindow);check(!view()->viewChanged() && !view()->usualCameras(),"the judge looks out of the window");
+        auto *lens=item(content,"jump3DLens");const QPoint from=lens->mapToScene(QPointF(lens->width()*.5,lens->height()*.6)).toPoint();
+        QTest::mousePress(quick->quickWindow(),Qt::RightButton,Qt::ControlModifier,from);QTest::mouseMove(quick->quickWindow(),from+QPoint(60,20));QTest::qWait(30);QTest::mouseMove(quick->quickWindow(),from+QPoint(150,30));QTest::qWait(30);QTest::mouseRelease(quick->quickWindow(),Qt::RightButton,Qt::ControlModifier,from+QPoint(150,30));
+        check(view()->viewChanged() && view()->viewUnsaved(),"Ctrl and the right button turn the camera of the judge");grab("1b-sedzia-obrot");view()->resetView();check(!view()->viewChanged(),"the usual view comes back");
+        for(const int index:{int(Jump3DView::JudgeInside),int(Jump3DView::JudgeHighest),int(Jump3DView::JudgeLowest)}){choice(index);grab(qPrintable(QString("1c-sedzia-%1").arg(index)));}
+        choice(Jump3DView::JudgeTelevision);check(view()->usualCameras() && item(content,"jump3DFlightCamera")->isVisible() && window.judgeSeat()==seat,"television cameras for the judge, the seat stays");grab("1d-sedzia-tv");
+        choice(Jump3DView::JudgeWindow);check(!item(content,"jump3DFlightCamera")->isVisible(),"back at the window");view()->setJudgeCamera(before);
+    }
     QVector<double> simulated;
     jump({
         {"the jump of the judged athlete starts",[&]{return jumps()==1 && view()->playing();},[&]{check(!window.giveStyleMark(19),"no mark before the landing");QTest::qWait(700);view()->skipToResult();}},
@@ -1172,20 +1183,47 @@ static void jump3DRolesRegressions(MainWindow &main) {
     check(waitFor([&]{return window.getLiveStage()==0;},9000) && last()->getJudges()==own && window.judgeSeat()<0,"whoever leaves the tower leaves the simulated mark");
     auto *pad=item(content,"jump3DFanPad");check(pad && waitFor([&]{view()->wake();return pad->isVisible();},2000) && !desk->isVisible(),"a fan has the instruments at hand");
     grab("4-kibic");QTest::keyPress(quick,Qt::Key_1);QTest::qWait(400);grab("5-trabka");QTest::keyRelease(quick,Qt::Key_1);QTest::keyClick(quick,Qt::Key_2);QTest::qWait(150);grab("6-beben");QTest::keyClick(quick,Qt::Key_3);QTest::qWait(200);QTest::keyClick(quick,Qt::Key_T);QTest::qWait(200);grab("7-inna");
+    {
+        auto *stand=item(content,"jump3DStand");const auto stands=view()->fanStands();check(stand && stand->isVisible() && stands.size()>=3,QString("a fan chooses among %1 stands").arg(stands.size()));
+        for(int i=0;i<stands.size();++i){QMetaObject::invokeMethod(stand,"chosen",Q_ARG(int,i));check(waitFor([&]{return view()->fanPlace()==i;},3000),QString("the fan stands on the stand %1").arg(i));grab(qPrintable(QString("7b-trybuna-%1").arg(i)));}
+        QTest::keyClick(quick,Qt::Key_T);check(waitFor([&]{return view()->fanPlace()==0;},3000),"T goes on to the first stand after the last one");
+    }
     check(view()->camera()==view()->camera() && jumps()==3,"instruments change nothing in the competition");
     // Fans and judges need no hands for the next jump; the switch is remembered.
+    check(waitFor([&]{return view()->waiting();},9000),"the fourth athlete");QSettings().setValue("quickUi/liveWaitSeconds",5);
     QMetaObject::invokeMethod(item(content,"jump3DRoleAutomatic"),"clicked");check(view()->roleAutomatic() && window.automaticPlayback(),"jumps follow by themselves");
-    check(waitFor([&]{return jumps()==4;},12000),"the next jump comes without a click");if(view()->playing())view()->skipToResult();
+    QTest::qWait(1000);check(jumps()==3,"not at once");check(waitFor([&]{return jumps()==4;},12000),"the next jump comes without a click");if(view()->playing())view()->skipToResult();
     check(waitFor([&]{if(view()->playing())view()->skipToResult();return window.getLiveStage()==0;},12000),"the last jump of the round ends");
+    { // The second round: the whole pause passes with the athlete on the beam, the place after the first round stays beside the jump.
+        QElapsedTimer sat,played;bool waited=false;double shortest=1e9;int second=0;QStringList before,after;QTimer watch;
+        QObject::connect(&window,&CompetitionManagerWindow::jump3DStarted,&watch,[&]{++second;shortest=std::min(shortest,sat.isValid()?sat.elapsed()/1000.:0.);played.start();});
+        QObject::connect(&watch,&QTimer::timeout,&watch,[&]{
+            if(!view())return;
+            if(view()->waiting() && !waited)sat.start();waited=view()->waiting();
+            if(view()->playing() && played.isValid() && played.elapsed()>1500 && before.size()<second) {
+                auto *rank=item(content,"jump3DRank"),*place=item(content,"jump3DPosition"),*note=item(content,"jump3DPositionNote");
+                before<<(rank && rank->isVisible() && note->property("text").toString().contains("po 1. serii")?place->property("text").toString():QString("-"));
+                const QString folder=qEnvironmentVariable("SJ_ROLE_GRABS");if(!folder.isEmpty())quick->grab().save(folder+QString("/7c-miejsce-%1.png").arg(second));
+                view()->skipToResult();
+            }
+            if(auto *fact=item(content,"jump3DPlaceBefore");fact && fact->isVisible() && after.size()<second && window.getLiveStage()==0)after<<fact->property("value").toString();
+        });watch.start(20);
+        check(waitFor([&]{auto *go=item(content,"jump3DPrimary");bridge->refresh();return go && go->isEnabled() && manager.checkRoundEnd() && !view()->playing();},9000),"the second round can begin");
+        QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
+        check(waitFor([&]{return jumps()==6 && window.getLiveStage()==0;},60000),QString("both jumps of the second round follow by themselves: %1").arg(jumps()));QTest::qWait(500);
+        check(second==2 && shortest>4.4 && shortest<7,QString("five seconds with the athlete on the beam: %1").arg(shortest));
+        check(before==QStringList({"2.","1."}),"the place after the first round is shown during the jump: "+before.join(" "));
+        check(after==QStringList({"2. miejsce","1. miejsce"}),"and beside the result: "+after.join(" "));grab("7d-po-skoku");
+    }
     choose(Jump3DView::Viewer);check(!window.automaticPlayback() && item(content,"jump3DFlightCamera")->isVisible(),"the usual viewer gets the cameras back");
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the view of the roles closes");
 
     // The tables offer the last jump once more, without any change in the competition.
     bridge->refresh();auto *again=item(content,"raceReplayJump");check(again && again->isVisible(),"the last jump can be replayed beside the tables");grab("8-tabela");
     const auto replay=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DReplayScene"));};
-    if(again)QMetaObject::invokeMethod(again,"clicked");check(waitFor([&]{return replay() && replay()->replaying();},8000) && jumps()==4 && !window.isJump3DOpen(),"the replay opens over the tables");
+    if(again)QMetaObject::invokeMethod(again,"clicked");check(waitFor([&]{return replay() && replay()->replaying();},8000) && jumps()==6 && !window.isJump3DOpen(),"the replay opens over the tables");
     check(waitFor([&]{return replay() && !replay()->pictureSize().isEmpty();},15000),"the replay shows its picture");QTest::qWait(900);grab("9-powtorka");QTest::qWait(3500);grab("10-powtorka");
-    QTest::keyClick(quick,Qt::Key_Escape);check(waitFor([&]{return !replay();},4000) && jumps()==4,"Esc goes back to the tables");
+    QTest::keyClick(quick,Qt::Key_Escape);check(waitFor([&]{return !replay();},4000) && jumps()==6,"Esc goes back to the tables");
     QSettings().setValue("quickUi/liveWaitSeconds",wait.isValid()?wait:QVariant(5));window.hide();
     qInfo()<<"PASS: fan, judge and the replay beside the tables";
 }
@@ -1226,22 +1264,25 @@ static void jump3DTeamJudgeRegressions(MainWindow &main) {
 static void jump3DSupporterRegressions() {
     for(const auto &certificate:jump3DVariedHills()) {
         const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);
-        const auto parts=Jump3D::Supporter::stands(scenery.seats);check(!parts.isEmpty() && parts.first().size()>=40,certificate.place+": a stand for the fan");
+        const auto parts=Jump3D::Supporter::stands(scenery,hill);using Stand=Jump3D::Supporter::Stand;int sides=0;for(const auto &p:parts){sides|=1<<p.side;check(p.seats.size()>=40 && p.number>=1 && p.number<=p.of,certificate.place+": a stand for the fan");}
+        check((sides&7)==7,certificate.place+": a stand on the left, in the middle and on the right");
+        for(const auto &p:parts){double z=0;for(const int i:p.seats)z+=scenery.seats[i].z;z/=p.seats.size();if(p.side!=Stand::Middle)check((z>0)==(p.side==Stand::Left || p.side==Stand::SlopeLeft),certificate.place+": a stand is on the side that its name says");}
         Jump3D::Supporter fan;fan.setScene(&scenery,hill);Jump3D::SupporterWish wish;const QVector3D jumper(40,20,0);
         for(int stand=0;stand<fan.count();++stand) {
-            wish=Jump3D::SupporterWish();wish.stand=stand;auto look=fan.update(wish,jumper,true,1/60.,false);
+            wish=Jump3D::SupporterWish();wish.stand=stand;auto look=fan.update(wish,jumper,true,1/60.,false);check(fan.stand()==stand,"the fan comes to the chosen stand");
             const auto aims=[&]{return QVector3D::dotProduct((look.target-look.eye).normalized(),(jumper-look.eye).normalized());};
             check(look.cut && aims()>.999f,"a fan who arrives looks at the jumper");
             // Walking in every direction never leaves the stand.
             bool on=true;float highest=0;double far_=0;const QVector3D start=fan.feet();
             for(int k=0;k<900;++k) {
                 const double a=k/150*1.05;wish.walk=QPointF(std::cos(a),std::sin(a));wish.hurry=k%300>150;look=fan.update(wish,jumper,false,1/60.,false);
-                float nearest=1e9f;for(const int i:parts[stand]){const auto &s=scenery.seats[i];nearest=std::min(nearest,std::hypot(s.x-fan.feet().x(),s.z-fan.feet().z()));}
+                float nearest=1e9f;for(const auto &p:parts)if(p.ground==parts[stand].ground)for(const int i:p.seats){const auto &s=scenery.seats[i];nearest=std::min(nearest,std::hypot(s.x-fan.feet().x(),s.z-fan.feet().z()));}
                 if(nearest>1.f || !std::isfinite(look.eye.y()))on=false;
                 far_=std::max(far_,double((fan.feet()-start).length()));
             }
             check(on && far_>1,QString("%1: the fan walks and stays on the stand %2, %3 m").arg(certificate.place).arg(stand).arg(far_));
-            wish.walk=QPointF();for(int k=0;k<60;++k)look=fan.update(wish,jumper,true,1/60.,false);const float level=look.eye.y();
+            wish.walk=QPointF();++wish.arrivals;look=fan.update(wish,jumper,false,1/60.,false);check((fan.feet()-start).length()<.1f && fan.stand()==stand,"the same stand chosen again takes the fan back to its middle");
+            for(int k=0;k<60;++k)look=fan.update(wish,jumper,true,1/60.,false);const float level=look.eye.y();
             wish.hop=true;for(int k=0;k<80;++k){look=fan.update(wish,jumper,true,1/60.,false);highest=std::max(highest,look.eye.y()-level);}wish.hop=false;
             check(highest>.12f && highest<.4f,QString("a hop of %1 m").arg(highest));
             for(int k=0;k<60;++k)look=fan.update(wish,jumper,true,1/60.,false);check(std::abs(look.eye.y()-level)<.03f,"the feet come back to the floor");

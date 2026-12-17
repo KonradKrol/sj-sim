@@ -7,67 +7,81 @@
 namespace Jump3D {
 namespace {
 using V=QVector3D;
-constexpr float cell=1.1f,tall=1.72f,reach=.98f; // metres: grid of places, eyes above the floor, how far from a place one can stand
+constexpr float cell=1.1f,tall=1.72f,reach=.98f,stride=1.9f; // metres: grid of places, eyes above the floor, how far from a place one can stand, how far apart two places are still one stand
 constexpr double degree=.01745329252;
 float toward(float a,float b,float rate,double seconds) {return a+(b-a)*float(1-std::exp(-rate*seconds));}
 QPair<int,int> square(float x,float z) {return {int(std::floor(x/cell)),int(std::floor(z/cell))};}
 }
 
-QVector<QVector<int>> Supporter::stands(const QVector<Seat> &seats)
+QVector<Supporter::Stand> Supporter::stands(const HillScene &scene,const HillGeometry &hill)
 {
+    const auto &seats=scene.seats;const float end=float(hill.xEnd()),start=float(hill.xU())-13,wide=scene.halfWidth(end);
+    const auto side=[&](const Seat &s) {
+        if(s.x>end && std::abs(s.z)<wide+(s.x-end))return Stand::Middle;
+        return s.x<start?(s.z>0?Stand::SlopeLeft:Stand::SlopeRight):s.z>0?Stand::Left:Stand::Right;
+    };
     QHash<QPair<int,int>,QVector<int>> cells;for(int i=0;i<seats.size();++i)cells[square(seats[i].x,seats[i].z)].append(i);
-    QVector<int> part(seats.size(),-1);QVector<QVector<int>> found;
+    QVector<int> part(seats.size(),-1);QVector<Stand> found;int grounds=0;
     for(int i=0;i<seats.size();++i) {
         if(part[i]>=0)continue;
-        QVector<int> open{i},members;part[i]=int(found.size());
+        // Everybody who can be reached on foot, over the stairs as well; then each side by itself.
+        QVector<int> open{i};Stand sides[5];part[i]=grounds;
         while(!open.isEmpty()) {
-            const int at=open.takeLast();members.append(at);const auto home=square(seats[at].x,seats[at].z);
-            for(int a=-1;a<=1;++a)for(int b=-1;b<=1;++b)for(const int other:cells.value({home.first+a,home.second+b})) {
+            const int at=open.takeLast();sides[side(seats[at])].seats.append(at);const auto home=square(seats[at].x,seats[at].z);
+            for(int a=-2;a<=2;++a)for(int b=-2;b<=2;++b)for(const int other:cells.value({home.first+a,home.second+b})) {
                 if(part[other]>=0)continue;
                 const float dx=seats[other].x-seats[at].x,dz=seats[other].z-seats[at].z;
-                if(dx*dx+dz*dz<1.25f*1.25f && std::abs(seats[other].y-seats[at].y)<.75f){part[other]=part[at];open.append(other);}
+                if(dx*dx+dz*dz<stride*stride && std::abs(seats[other].y-seats[at].y)<.75f){part[other]=grounds;open.append(other);}
             }
         }
-        found.append(members);
+        for(int k=0;k<5;++k)if(!sides[k].seats.isEmpty()){sides[k].side=k;sides[k].ground=grounds;found.append(sides[k]);}
+        ++grounds;
     }
     // A few people on a platform are not a stand; on a hill without stands the biggest group will do.
-    std::stable_sort(found.begin(),found.end(),[](const auto &a,const auto &b){return a.size()>b.size();});
-    while(found.size()>1 && (found.last().size()<40 || found.size()>9))found.removeLast();
+    if(found.isEmpty())return found;
+    std::stable_sort(found.begin(),found.end(),[](const Stand &a,const Stand &b){return a.seats.size()>b.seats.size();});
+    while(found.size()>1 && found.last().seats.size()<40)found.removeLast();
+    const auto along=[&](const Stand &s){double sum=0;for(const int i:s.seats)sum+=s.side==Stand::Middle?-seats[i].z:seats[i].x;return sum/s.seats.size();};
+    std::stable_sort(found.begin(),found.end(),[&](const Stand &a,const Stand &b){return a.side!=b.side?a.side<b.side:along(a)<along(b);});
+    int of[5]{};for(auto &s:found)s.number=++of[s.side];
+    for(auto &s:found)s.of=of[s.side];
     return found;
 }
 
 void Supporter::setScene(const HillScene *scene,const HillGeometry &hill)
 {
-    Q_UNUSED(hill)
-    m_seats=scene?scene->seats:QVector<Seat>();m_stands=stands(m_seats);m_cells.clear();m_stand=-1;m_ready=false;
+    m_seats=scene?scene->seats:QVector<Seat>();m_stands=scene?stands(*scene,hill):QVector<Stand>();m_cells.clear();m_placed=m_ready=false;m_here=0;
+    m_standOf.fill(-1,m_seats.size());for(int k=0;k<m_stands.size();++k)for(const int i:m_stands[k].seats)m_standOf[i]=k;
 }
 
 void Supporter::enter(int stand)
 {
-    m_stand=m_stands.isEmpty()?0:((stand%count())+count())%count();m_ready=false;m_cells.clear();m_speed=V();m_up=m_rise=m_dip=0;
+    m_placed=true;m_ready=false;m_cells.clear();m_speed=V();m_up=m_rise=m_dip=0;m_here=0;
     if(m_stands.isEmpty())return;
-    const auto &members=m_stands[m_stand];V middle;
-    for(const int i:members){const auto &s=m_seats[i];m_cells[square(s.x,s.z)].append(i);middle+=V(s.x,s.y,s.z);}
+    if(stand>=0)m_here=stand%count();
+    else for(int k=1;k<count();++k)if(m_stands[k].seats.size()>m_stands[m_here].seats.size())m_here=k;
+    for(const auto &s:m_stands)if(s.ground==m_stands[m_here].ground)for(const int i:s.seats)m_cells[square(m_seats[i].x,m_seats[i].z)].append(i);
+    const auto &members=m_stands[m_here].seats;V middle;for(const int i:members){const auto &s=m_seats[i];middle+=V(s.x,s.y,s.z);}
     // A good place: in the lower half, near the middle, where others stand as well.
     middle/=float(members.size());float best=1e9f;
     for(const int i:members){const auto &s=m_seats[i];const float score=(V(s.x,0,s.z)-V(middle.x(),0,middle.z())).length()*.35f+std::abs(s.y-middle.y()+.7f)+s.wish*2;if(score<best){best=score;m_at=V(s.x,s.y,s.z);}}
     m_floor=m_at.y();
 }
 
-bool Supporter::floor(float x,float z,float &y) const
+bool Supporter::floor(float x,float z,float &y,int *seat) const
 {
     const auto home=square(x,z);float nearest=reach*reach;bool found=false;
     for(int a=-1;a<=1;++a)for(int b=-1;b<=1;++b)for(const int i:m_cells.value({home.first+a,home.second+b})) {
         const auto &s=m_seats[i];const float dx=s.x-x,dz=s.z-z,d=dx*dx+dz*dz;
-        if(d<nearest){nearest=d;y=s.y;found=true;}
+        if(d<nearest){nearest=d;y=s.y;found=true;if(seat)*seat=i;}
     }
     return found;
 }
 
 View Supporter::update(const SupporterWish &wish,const V &jumper,bool jumping,double seconds,bool reduced)
 {
-    const int wanted=m_stands.isEmpty()?0:((wish.stand%count())+count())%count();const bool arrived=m_stand!=wanted || !m_ready;
-    if(m_stand!=wanted || (m_stands.isEmpty() && !m_ready))enter(wish.stand);
+    const bool moves=!m_placed || wish.stand!=m_wanted || wish.arrivals!=m_arrivals,arrived=moves || !m_ready;
+    if(moves){m_wanted=wish.stand;m_arrivals=wish.arrivals;enter(wish.stand);}
     m_clock+=seconds;const float dt=float(seconds);
     // The eyes follow the jumper; whoever looks around with the mouse gets them back after a moment, sooner during a jump.
     const V eyes=m_at+V(0,tall,0),to=(jumper-eyes).normalized();
@@ -90,8 +104,8 @@ View Supporter::update(const SupporterWish &wish,const V &jumper,bool jumping,do
     if(!m_stands.isEmpty()) {
         const V before=m_at;float y=m_floor;
         for(const V &way:{m_speed*dt,V(m_speed.x()*dt,0,0),V(0,0,m_speed.z()*dt)}) {
-            float there=0;if(!floor(m_at.x()+way.x(),m_at.z()+way.z(),there) || std::abs(there-m_floor)>.8f)continue;
-            m_at+=way;y=there;break;
+            float there=0;int seat=-1;if(!floor(m_at.x()+way.x(),m_at.z()+way.z(),there,&seat) || std::abs(there-m_floor)>.8f)continue;
+            m_at+=way;y=there;if(m_standOf[seat]>=0)m_here=m_standOf[seat];break;
         }
         m_floor=y;const float gone=(m_at-before).length();m_stride+=gone;if(gone<dt*.05f)m_speed*=.5f;
         m_at.setY(toward(m_at.y(),m_floor,10,seconds));

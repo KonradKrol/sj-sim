@@ -27783,6 +27783,22 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Za HS %1 m</source>
             <translation>Past HS %1 m</translation>
         </message>
+        <message>
+            <source>miejsce drużyny</source>
+            <translation>place of the team</translation>
+        </message>
+        <message>
+            <source>po %1. serii</source>
+            <translation>after round %1</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>After round %1</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>place %1</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DPanel</name>
@@ -29142,24 +29158,24 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>You sit in the tower and give a style mark after every jump. The result waits for it.</translation>
         </message>
         <message>
-            <source>Skoki same: co %1 s</source>
-            <translation>Automatic jumps: every %1 s</translation>
+            <source>Skoki same: po %1 s</source>
+            <translation>Automatic jumps: after %1 s</translation>
         </message>
         <message>
             <source>Skoki same: nie</source>
             <translation>Automatic jumps: off</translation>
         </message>
         <message>
-            <source>Następny skok oddaje się sam kilka sekund po wyniku. Przerwę zmienisz w Ustawieniach.</source>
-            <translation>The next jump comes by itself a few seconds after the result. Change the pause in Settings.</translation>
+            <source>Następny zawodnik siada na belce i po tylu sekundach skacze sam. Czas zmienisz w Ustawieniach.</source>
+            <translation>The next athlete sits on the bar and jumps by themselves after this many seconds. Change the time in Settings.</translation>
         </message>
         <message>
             <source>Wirtualna klasyfikacja sezonu w trakcie konkursu</source>
             <translation>Virtual season standings during the competition</translation>
         </message>
         <message>
-            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i inna trybuna</source>
-            <translation>As a fan: trumpet, drum, shout, hop and another stand</translation>
+            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i następna trybuna</source>
+            <translation>As a fan: trumpet, drum, shout, hop and the next stand</translation>
         </message>
         <message>
             <source>Wirtualna klasyfikacja</source>
@@ -29168,6 +29184,62 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne (klawisz V)</source>
             <translation>Season standings with the points that everyone is already sure of in this competition (key V)</translation>
+        </message>
+        <message>
+            <source>Trybuna</source>
+            <translation>Stand</translation>
+        </message>
+        <message>
+            <source>Miejsce, z którego oglądasz. Klawisz T przenosi na następną trybunę.</source>
+            <translation>Where you watch from. The T key takes you to the next stand.</translation>
+        </message>
+        <message>
+            <source>Kamera</source>
+            <translation>Camera</translation>
+        </message>
+        <message>
+            <source>Skąd oglądasz skoki. Notę dajesz zawsze jako ten sam sędzia.</source>
+            <translation>Where you watch the jumps from. You always give the mark as the same judge.</translation>
+        </message>
+        <message>
+            <source>Twoje okno</source>
+            <translation>Your window</translation>
+        </message>
+        <message>
+            <source>Wychylasz się z okna swojej budki</source>
+            <translation>You lean out of the window of your booth</translation>
+        </message>
+        <message>
+            <source>W głębi budki</source>
+            <translation>Inside the booth</translation>
+        </message>
+        <message>
+            <source>Ze środka twojej budki: widać ramę okna i dach</source>
+            <translation>From inside your booth: the window frame and the roof are in view</translation>
+        </message>
+        <message>
+            <source>Budka najbliżej progu</source>
+            <translation>The booth nearest the take-off</translation>
+        </message>
+        <message>
+            <source>Najwyższa budka wieży: lepiej widać wybicie</source>
+            <translation>The highest booth of the tower: a better view of the take-off</translation>
+        </message>
+        <message>
+            <source>Budka najniżej</source>
+            <translation>The lowest booth</translation>
+        </message>
+        <message>
+            <source>Najniższa budka wieży: lepiej widać lądowanie</source>
+            <translation>The lowest booth of the tower: a better view of the landing</translation>
+        </message>
+        <message>
+            <source>Kamery telewizyjne</source>
+            <translation>Television cameras</translation>
+        </message>
+        <message>
+            <source>Te same kamery, które ma zwykły widz. Wybierasz je obok.</source>
+            <translation>The same cameras as for an ordinary viewer. Choose them beside.</translation>
         </message>
     </context>
 <context>
@@ -29852,16 +29924,56 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>You hop as long as you hold it</translation>
         </message>
         <message>
-            <source>Inna trybuna</source>
-            <translation>Another stand</translation>
+            <source>Następna trybuna</source>
+            <translation>Next stand</translation>
         </message>
         <message>
-            <source>Przejdź na następną trybunę</source>
-            <translation>Go to the next stand</translation>
+            <source>Każdą trybunę wybierzesz też z listy u góry ekranu</source>
+            <translation>You can also choose any stand from the list at the top</translation>
         </message>
         <message>
             <source>W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć.</source>
             <translation>W, S, A, D: walk. Drag with the mouse to look around.</translation>
+        </message>
+        <message>
+            <source>Lewa</source>
+            <translation>Left</translation>
+        </message>
+        <message>
+            <source>Środkowa</source>
+            <translation>Middle</translation>
+        </message>
+        <message>
+            <source>Prawa</source>
+            <translation>Right</translation>
+        </message>
+        <message>
+            <source>Lewa przy zeskoku</source>
+            <translation>Left, by the landing hill</translation>
+        </message>
+        <message>
+            <source>Prawa przy zeskoku</source>
+            <translation>Right, by the landing hill</translation>
+        </message>
+        <message>
+            <source>Po lewej stronie wybiegu, patrząc na skocznię</source>
+            <translation>On the left of the outrun, facing the hill</translation>
+        </message>
+        <message>
+            <source>Za końcem wybiegu, na wprost skoczni</source>
+            <translation>Behind the end of the outrun, facing the hill</translation>
+        </message>
+        <message>
+            <source>Po prawej stronie wybiegu, patrząc na skocznię</source>
+            <translation>On the right of the outrun, facing the hill</translation>
+        </message>
+        <message>
+            <source>Przy płocie po lewej stronie zeskoku, blisko lądujących</source>
+            <translation>By the fence on the left of the landing hill, close to the landings</translation>
+        </message>
+        <message>
+            <source>Przy płocie po prawej stronie zeskoku, blisko lądujących</source>
+            <translation>By the fence on the right of the landing hill, close to the landings</translation>
         </message>
     </context>
 <context>

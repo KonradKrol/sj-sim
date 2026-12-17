@@ -24,6 +24,11 @@ Item {
         else if(what===4)scene.fanStand(1)
         else scene.fanUse(what===1 ? Jump3DView.Drum : Jump3DView.Shout)
     }
+    // The names say where a stand is for somebody who looks at the hill from the outrun.
+    readonly property var stands: scene.fanStands.map(function(stand){return {
+        name: [qsTr("Lewa"),qsTr("Środkowa"),qsTr("Prawa"),qsTr("Lewa przy zeskoku"),qsTr("Prawa przy zeskoku")][stand.side]+(stand.of>1 ? " "+stand.number : ""),
+        note: [qsTr("Po lewej stronie wybiegu, patrząc na skocznię"),qsTr("Za końcem wybiegu, na wprost skoczni"),qsTr("Po prawej stronie wybiegu, patrząc na skocznię"),
+               qsTr("Przy płocie po lewej stronie zeskoku, blisko lądujących"),qsTr("Przy płocie po prawej stronie zeskoku, blisko lądujących")][stand.side]}})
     implicitWidth: column.implicitWidth+Theme.dp(20); implicitHeight: column.implicitHeight+Theme.dp(20)
     Accessible.role: Accessible.Grouping; Accessible.name: qsTr("Kibic na trybunie")
     Jump3DGlass { anchors.fill: parent }
@@ -47,7 +52,7 @@ Item {
         Act { objectName: "jump3DFanShout"; what: 2; shortcut: "3"; text: qsTr("Krzyk"); hint: qsTr("Krzyczysz, a ludzie obok razem z tobą") }
         Act { objectName: "jump3DFanHop"; what: 3; shortcut: "4"; text: qsTr("Podskoki"); hint: qsTr("Skaczesz, dopóki trzymasz") }
         Rectangle { width: parent.width; height: 1; color: Qt.rgba(Theme.snow.r,Theme.snow.g,Theme.snow.b,.16) }
-        Act { objectName: "jump3DFanStand"; what: 4; shortcut: "T"; plain: true; text: qsTr("Inna trybuna"); hint: qsTr("Przejdź na następną trybunę") }
+        Act { objectName: "jump3DFanStand"; what: 4; shortcut: "T"; plain: true; visible: pad.stands.length>1; text: qsTr("Następna trybuna"); hint: qsTr("Każdą trybunę wybierzesz też z listy u góry ekranu") }
         Label { width: Theme.dp(168); wrapMode: Text.WordWrap; text: qsTr("W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć."); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
     }
 }

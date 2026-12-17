@@ -13,6 +13,8 @@ Pane {
     readonly property bool marked: !trial && !out && !!mark.name && mark.name===summary.name
     function decimal(value){return Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)}
     readonly property var visibility: summary.visibility || ({})
+    readonly property int placeBefore: trial ? 0 : Number(summary.placeBefore || 0) // after the rounds before, of the team in a team event
+    readonly property string beforeText: (summary.teamBefore ? qsTr("miejsce drużyny") : qsTr("miejsce"))+"\n"+qsTr("po %1. serii").arg(summary.roundBefore || 1)
     readonly property bool out: !!summary.dsq || !!summary.dns
     function shows(key){return visibility[key]!==false && summary[key]!==undefined && summary[key]!==""}
     function signedColor(value){return value>0 ? Theme.success : value<0 ? Theme.danger : Theme.ink}
@@ -59,17 +61,21 @@ Pane {
                 Label { objectName: "jump3DName"; text: card.summary.name || "—"; color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.WordWrap }
             }
             Rectangle {
+                objectName: "jump3DRank"
                 readonly property bool known: card.shows("position") && card.summary.positionNumber>0 && card.shows("points")
-                color: Theme.selection; radius: Theme.dp(6)
-                opacity: known ? 1 : 0
+                // Until the result is known, the place after the rounds before.
+                readonly property bool before: !known && !card.out && card.placeBefore>0
+                color: before ? "transparent" : Theme.selection; radius: Theme.dp(6)
+                border.width: before ? 1 : 0; border.color: Theme.divider
+                opacity: known || before ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
                 visible: opacity>0
                 implicitWidth: rank.implicitWidth+Theme.dp(16); implicitHeight: rank.implicitHeight+Theme.dp(6)
                 Row {
                     id: rank
                     anchors.centerIn: parent; spacing: Theme.dp(6)
-                    Label { objectName: "jump3DPosition"; text: card.summary.positionNumber>0 ? card.summary.positionNumber+"." : ""; color: Theme.accent; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.weight: Font.ExtraBold }
-                    Label { text: qsTr("miejsce"); color: Theme.ink; font.pointSize: Theme.caption; anchors.verticalCenter: parent.verticalCenter }
+                    Label { objectName: "jump3DPosition"; text: rank.parent.before ? card.placeBefore+"." : card.summary.positionNumber>0 ? card.summary.positionNumber+"." : ""; color: rank.parent.before ? Theme.ink : Theme.accent; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.weight: Font.ExtraBold }
+                    Label { objectName: "jump3DPositionNote"; text: rank.parent.before ? card.beforeText : qsTr("miejsce"); color: Theme.ink; font.pointSize: Theme.caption; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
@@ -103,10 +109,11 @@ Pane {
             Fact { visible: card.shows("compensation"); caption: qsTr("Rekomp."); value: card.signedText(card.summary.compensation,card.summary.compensationValue); valueColor: card.signedColor(card.summary.compensationValue) }
         }
         Jump3DReveal {
-            width: parent.width; shown: card.shows("points") && (card.shows("totalPoints") || leader.text.length>0)
+            width: parent.width; shown: card.shows("points") && (card.shows("totalPoints") || leader.text.length>0 || card.placeBefore>0)
             Flow {
                 width: parent.width; spacing: Theme.dp(16)
                 Fact { visible: card.shows("totalPoints"); caption: qsTr("Suma"); value: card.summary.totalPoints || "—" }
+                Fact { objectName: "jump3DPlaceBefore"; visible: card.placeBefore>0; caption: qsTr("Po %1. serii").arg(card.summary.roundBefore || 1); value: qsTr("%1. miejsce").arg(card.placeBefore) }
                 Label {
                     id: leader
                     text: card.visibility.leaderGap!==false && card.summary.leaderGap!==undefined ? card.summary.leaderGap>0 ? qsTr("Do lidera: %1 pkt").arg(Number(card.summary.leaderGap).toLocaleString(Qt.locale(Theme.localeName),'f',1)) : qsTr("Lider") : ""

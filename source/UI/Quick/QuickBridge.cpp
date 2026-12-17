@@ -1003,6 +1003,17 @@ void QuickBridge::refresh() {
             for(const auto *key:{"takeoff","flight","random","snow"})summary.remove(key);
             if((rules && !rules->getHas95HSRule()) || !(stage==0 || stage>=2))summary.remove("hs95");
         }
+        // The place after the rounds before stays beside the athlete during the whole jump.
+        if(auto *manager=window?window->getManager():nullptr;manager && displayedJump && displayedJump->getJumper() && !(history && history->active())) {
+            const bool team=dynamic_cast<TeamCompetitionManager *>(manager);auto *preview=qobject_cast<JumperCompetitionResultsWidget *>(selected);
+            const int jumps=team?qMax(1,manager->getCompetitionRules()->getJumpersInTeamCount()):1; // of one round
+            auto *ranked=!team?manager->getResults()->getResultOfIndividualJumper(displayedJump->getJumper())
+                :displayedJump->getJumper()==window->latestJumper() && window->latestTeam()?manager->getResults()->getResultOfTeam(const_cast<Team *>(window->latestTeam())):nullptr;
+            const int round=!ranked?1:team?(int(ranked->getJumps().size())-1)/jumps+1:preview && preview->getJumperResult()?preview->selectedRound()+1:1;
+            if(round>1)if(const auto standing=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,(round-1)*jumps);!standing.isEmpty()) {
+                summary["placeBefore"]=standing.value("position");summary["roundBefore"]=round-1;summary["teamBefore"]=team;
+            }
+        }
         if(summary!=m_jumpSummary) { m_jumpSummary=summary;emit changed(); }
     }
     m_refreshing=false;
@@ -1871,6 +1882,7 @@ bool QuickBridge::awaitJump3D()
     const auto next=window->jump3DNext();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
     const auto certificate=raceHillShape(hill);
     if(!next.athlete || !certificate)return false;
+    const bool arrives=!view->waiting();
     Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
     Jump3DScript::applyAppearance(script,next.athlete);
     const auto field=window->raceWeather();const double seconds=window->raceSeconds();
@@ -1879,6 +1891,8 @@ bool QuickBridge::awaitJump3D()
     view->setFavourite(next.athlete->getCountryCode());
     view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble(),
                 completedPairPartner(*window,next.athlete,*hill,*certificate));
+    // For a fan and a judge the whole pause passes with the athlete on the beam, not partly during the last result.
+    if(arrives && view->role()!=Jump3DView::Viewer)window->scheduleAutomaticJump();
     return true;
 }
 bool QuickBridge::celebrateJump3D()

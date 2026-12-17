@@ -27784,6 +27784,22 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Za HS %1 m</source>
             <translation>Za HS %1 m</translation>
         </message>
+        <message>
+            <source>miejsce drużyny</source>
+            <translation>místo družstva</translation>
+        </message>
+        <message>
+            <source>po %1. serii</source>
+            <translation>po %1. kole</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>Po %1. kole</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DPanel</name>
@@ -29143,7 +29159,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Sedíš ve věži a po každém skoku dáváš známku za styl. Výsledek na ni čeká.</translation>
         </message>
         <message>
-            <source>Skoki same: co %1 s</source>
+            <source>Skoki same: po %1 s</source>
             <translation>Automatické skoky: po %1 s</translation>
         </message>
         <message>
@@ -29151,16 +29167,16 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Automatické skoky: ne</translation>
         </message>
         <message>
-            <source>Następny skok oddaje się sam kilka sekund po wyniku. Przerwę zmienisz w Ustawieniach.</source>
-            <translation>Další skok přijde sám několik sekund po výsledku. Pauzu změníš v Nastavení.</translation>
+            <source>Następny zawodnik siada na belce i po tylu sekundach skacze sam. Czas zmienisz w Ustawieniach.</source>
+            <translation>Další závodník si sedne na lavici a po tolika sekundách skočí sám. Čas změníš v Nastavení.</translation>
         </message>
         <message>
             <source>Wirtualna klasyfikacja sezonu w trakcie konkursu</source>
             <translation>Virtuální pořadí sezony během závodu</translation>
         </message>
         <message>
-            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i inna trybuna</source>
-            <translation>Jako fanoušek: trubka, buben, křik, poskoky a jiná tribuna</translation>
+            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i następna trybuna</source>
+            <translation>Jako fanoušek: trubka, buben, křik, poskoky a další tribuna</translation>
         </message>
         <message>
             <source>Wirtualna klasyfikacja</source>
@@ -29169,6 +29185,62 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne (klawisz V)</source>
             <translation>Pořadí sezony s body, které už má každý v tomto závodě jisté (klávesa V)</translation>
+        </message>
+        <message>
+            <source>Trybuna</source>
+            <translation>Tribuna</translation>
+        </message>
+        <message>
+            <source>Miejsce, z którego oglądasz. Klawisz T przenosi na następną trybunę.</source>
+            <translation>Místo, odkud se díváš. Klávesa T tě přenese na další tribunu.</translation>
+        </message>
+        <message>
+            <source>Kamera</source>
+            <translation>Kamera</translation>
+        </message>
+        <message>
+            <source>Skąd oglądasz skoki. Notę dajesz zawsze jako ten sam sędzia.</source>
+            <translation>Odkud sleduješ skoky. Známku dáváš vždy jako stejný rozhodčí.</translation>
+        </message>
+        <message>
+            <source>Twoje okno</source>
+            <translation>Tvoje okno</translation>
+        </message>
+        <message>
+            <source>Wychylasz się z okna swojej budki</source>
+            <translation>Vykláníš se z okna své kabiny</translation>
+        </message>
+        <message>
+            <source>W głębi budki</source>
+            <translation>Uvnitř kabiny</translation>
+        </message>
+        <message>
+            <source>Ze środka twojej budki: widać ramę okna i dach</source>
+            <translation>Zevnitř tvé kabiny: je vidět rám okna a střecha</translation>
+        </message>
+        <message>
+            <source>Budka najbliżej progu</source>
+            <translation>Kabina nejblíž odrazu</translation>
+        </message>
+        <message>
+            <source>Najwyższa budka wieży: lepiej widać wybicie</source>
+            <translation>Nejvyšší kabina věže: lépe je vidět odraz</translation>
+        </message>
+        <message>
+            <source>Budka najniżej</source>
+            <translation>Nejnižší kabina</translation>
+        </message>
+        <message>
+            <source>Najniższa budka wieży: lepiej widać lądowanie</source>
+            <translation>Nejnižší kabina věže: lépe je vidět dopad</translation>
+        </message>
+        <message>
+            <source>Kamery telewizyjne</source>
+            <translation>Televizní kamery</translation>
+        </message>
+        <message>
+            <source>Te same kamery, które ma zwykły widz. Wybierasz je obok.</source>
+            <translation>Stejné kamery jako pro běžného diváka. Vybereš je vedle.</translation>
         </message>
     </context>
 <context>
@@ -29853,16 +29925,56 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Skáčeš, dokud držíš</translation>
         </message>
         <message>
-            <source>Inna trybuna</source>
-            <translation>Jiná tribuna</translation>
+            <source>Następna trybuna</source>
+            <translation>Další tribuna</translation>
         </message>
         <message>
-            <source>Przejdź na następną trybunę</source>
-            <translation>Přejít na další tribunu</translation>
+            <source>Każdą trybunę wybierzesz też z listy u góry ekranu</source>
+            <translation>Každou tribunu vybereš i ze seznamu nahoře</translation>
         </message>
         <message>
             <source>W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć.</source>
             <translation>W, S, A, D: chůze. Tažením myší se rozhlédneš.</translation>
+        </message>
+        <message>
+            <source>Lewa</source>
+            <translation>Levá</translation>
+        </message>
+        <message>
+            <source>Środkowa</source>
+            <translation>Prostřední</translation>
+        </message>
+        <message>
+            <source>Prawa</source>
+            <translation>Pravá</translation>
+        </message>
+        <message>
+            <source>Lewa przy zeskoku</source>
+            <translation>Levá u doskočiště</translation>
+        </message>
+        <message>
+            <source>Prawa przy zeskoku</source>
+            <translation>Pravá u doskočiště</translation>
+        </message>
+        <message>
+            <source>Po lewej stronie wybiegu, patrząc na skocznię</source>
+            <translation>Vlevo od dojezdu při pohledu na můstek</translation>
+        </message>
+        <message>
+            <source>Za końcem wybiegu, na wprost skoczni</source>
+            <translation>Za koncem dojezdu, naproti můstku</translation>
+        </message>
+        <message>
+            <source>Po prawej stronie wybiegu, patrząc na skocznię</source>
+            <translation>Vpravo od dojezdu při pohledu na můstek</translation>
+        </message>
+        <message>
+            <source>Przy płocie po lewej stronie zeskoku, blisko lądujących</source>
+            <translation>U plotu vlevo od doskočiště, blízko dopadů</translation>
+        </message>
+        <message>
+            <source>Przy płocie po prawej stronie zeskoku, blisko lądujących</source>
+            <translation>U plotu vpravo od doskočiště, blízko dopadů</translation>
         </message>
     </context>
 <context>

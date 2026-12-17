@@ -60,6 +60,7 @@ struct Jump3DPlayback {
     double flyFieldOfView=55;bool flyFast=false;
     // The viewer takes part in the event: as a fan on the stands or as a judge in the tower.
     int role=0,booth=2;double roleZoom=1;Jump3D::SupporterWish fan;
+    int judgeCamera=0;Jump3D::CameraControl judgeControl; // what the judge looks through, turned with the mouse
 };
 
 class Jump3DThread;
@@ -90,6 +91,10 @@ class Jump3DView : public QQuickItem {
     // Who watches: the usual cameras, the eyes of a fan on the stands or of one of the five judges.
     Q_PROPERTY(int role READ role WRITE setRole NOTIFY settingsChanged)
     Q_PROPERTY(int booth READ booth WRITE setBooth NOTIFY settingsChanged)                 // 0..4, of the judge
+    Q_PROPERTY(int judgeCamera READ judgeCamera WRITE setJudgeCamera NOTIFY settingsChanged) // one of JudgeCamera; the mark stays with the booth
+    Q_PROPERTY(bool usualCameras READ usualCameras NOTIFY settingsChanged) // the cameras of television show the jump, not the eyes of a fan or a judge
+    Q_PROPERTY(QVariantList fanStands READ fanStands NOTIFY fanMoved)      // {side, number, of}: the stands of this hill
+    Q_PROPERTY(int fanPlace READ fanPlace NOTIFY fanMoved)                 // where the fan is, an index of fanStands
     Q_PROPERTY(bool roleAutomatic READ roleAutomatic WRITE setRoleAutomatic NOTIFY settingsChanged) // fans and judges need no hands for the next jump
     Q_PROPERTY(QVariantMap flightData READ flightData NOTIFY stateChanged) // speed and height after 20 m, after 100 m on large hills and at the landing
     Q_PROPERTY(bool flightGraphics READ flightGraphics WRITE setFlightGraphics NOTIFY settingsChanged) // television boxes with those figures
@@ -149,6 +154,8 @@ public:
     enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,CameraCount};
     Q_ENUM(Camera)
     enum Role {Viewer,Fan,Judge};
+    enum JudgeCamera {JudgeWindow,JudgeInside,JudgeHighest,JudgeLowest,JudgeTelevision,JudgeCameraCount};
+    enum StandSide {StandLeft,StandMiddle,StandRight,StandSlopeLeft,StandSlopeRight}; // as Jump3D::Supporter::Stand
     Q_ENUM(Role)
     enum FanSound {Horn,Drum,Shout};
     Q_ENUM(FanSound)
@@ -232,13 +239,19 @@ public:
     void setRole(int role);
     int booth() const {return m_playback.booth;}
     void setBooth(int booth);
+    int judgeCamera() const {return m_playback.judgeCamera;}
+    void setJudgeCamera(int camera);
+    bool usualCameras() const {return m_playback.role==Viewer || (m_playback.role==Judge && m_playback.judgeCamera==JudgeTelevision);}
+    QVariantList fanStands() const {return m_fanStands;}
+    int fanPlace() const {return m_fanPlace;}
     bool roleAutomatic() const {return m_roleAutomatic;}
     void setRoleAutomatic(bool automatic);
     // The fan: walks with the keys of the free camera, looks around with the mouse, makes noise and hops.
     Q_INVOKABLE void fanLook(double right,double up);
     Q_INVOKABLE void fanUse(int sound,bool on=true);
     Q_INVOKABLE void fanHop(bool on);
-    Q_INVOKABLE void fanStand(int step);
+    Q_INVOKABLE void fanStand(int step); // to the next one
+    Q_INVOKABLE void fanGo(int stand);   // to one of fanStands
     Q_INVOKABLE void fanRest(); // lets go of everything that is held
     Q_INVOKABLE bool flyKey(int key,bool pressed,bool fast); // false: the key does not steer the free camera
     Q_INVOKABLE void flyLook(double right,double up);        // degrees
@@ -310,6 +323,7 @@ signals:
     void telemetryChanged();
     void measured();
     void spectatorsChanged();
+    void fanMoved();
     void cueReached(int cue,bool replay);
 protected:
     QSGNode *updatePaintNode(QSGNode *node,UpdatePaintNodeData *) override;
@@ -324,7 +338,7 @@ private:
     friend class Jump3DThread;
     void publish();
     // Place of the camera on the air in m_controls.
-    int slot() const {return wholeCamera()!=WholeNone?wholeSlot+wholeCamera()-1:m_inrunOnAir?CameraCount+inrunCamera():camera();}
+    int slot() const {return m_playback.role==Judge && !usualCameras()?judgeSlot:wholeCamera()!=WholeNone?wholeSlot+wholeCamera()-1:m_inrunOnAir?CameraCount+inrunCamera():camera();}
     static Jump3D::CameraControl usualControl(int slot);
     static bool isFree(int slot) {return freedom(slot)!=Fixed;}
     static int freedom(int slot);
@@ -342,12 +356,14 @@ private:
     void startPlayback(double from);
     void resizePicture();
     double now() const; // animation second
+    void fanArrived(const QVariantList &stands,int place);
     void frameArrived(QSize rendered,int spectators,const Jump3D::Ear &ear);
     void applyCrowd();
     void updateSound();
     Jump3DPlayback m_playback;
-    static constexpr int wholeSlot=CameraCount+InrunCameraCount,viewCount=wholeSlot+WholeCameraCount-1;
-    Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump
+    static constexpr int wholeSlot=CameraCount+InrunCameraCount,judgeSlot=wholeSlot+WholeCameraCount-1,viewCount=judgeSlot+1;
+    Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump, at last the eyes of the judge
+    QVariantList m_fanStands;int m_fanPlace=0;
     bool m_inrunOnAir=false;
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;

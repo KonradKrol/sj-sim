@@ -186,7 +186,7 @@ Popup {
             // The free camera takes its keys first, at any moment, also during the ceremony.
             if(scene.flying && !control && scene.flyKey(event.key,true,shift))return
             if(event.key===Qt.Key_Escape){if(popup.helpShown)popup.helpShown=false;else if(scene.flying)scene.flying=false;else popup.close()}
-            else if(!control && event.key===Qt.Key_F && popup.role===Jump3DView.Viewer){if(!event.isAutoRepeat)scene.flying=!scene.flying}
+            else if(!control && event.key===Qt.Key_F && scene.usualCameras){if(!event.isAutoRepeat)scene.flying=!scene.flying}
             else if(!control && event.key===Qt.Key_M){if(!event.isAutoRepeat)scene.toggleSound()}
             else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R && event.key!==Qt.Key_K)event.accepted=false // the ceremony has its own camera
             else if(control && event.key===Qt.Key_S)scene.saveView()
@@ -248,7 +248,7 @@ Popup {
             onPressed: function(mouse) {
                 last=Qt.point(mouse.x,mouse.y);scene.forceActiveFocus()
                 const control=mouse.modifiers & Qt.ControlModifier
-                mode=scene.flying ? "fly" : fan.active ? "look" : popup.role!==Jump3DView.Viewer ? "" : mouse.button===Qt.RightButton ? (turns || control ? "turn" : "") : turns && control ? "move" : ""
+                mode=scene.flying ? "fly" : fan.active ? "look" : !scene.usualCameras && popup.role!==Jump3DView.Judge ? "" : mouse.button===Qt.RightButton ? (turns || control ? "turn" : "") : turns && control ? "move" : ""
             }
             onPositionChanged: function(mouse) {
                 const x=mouse.x-last.x,y=mouse.y-last.y
@@ -335,13 +335,34 @@ Popup {
                             {name:qsTr("Sędzia"),note:(ui.context.judge || {}).marked===false ? qsTr("W tym konkursie nie ma not za styl, więc tylko patrzysz z wieży") : qsTr("Siedzisz w wieży i po każdym skoku dajesz notę za styl. Wynik na nią czeka.")}]
                         onChosen: function(index){popup.setRole(index);scene.forceActiveFocus()}
                     }
+                    Jump3DChooser {
+                        objectName: "jump3DStand"; listName: "jump3DStands"
+                        visible: popup.role===Jump3DView.Fan && !scene.replaying && fan.stands.length>1
+                        caption: qsTr("Trybuna"); current: scene.fanPlace; onAir: true
+                        hint: open ? "" : qsTr("Miejsce, z którego oglądasz. Klawisz T przenosi na następną trybunę.")
+                        choices: fan.stands
+                        onChosen: function(index){scene.fanGo(index);scene.forceActiveFocus()}
+                    }
+                    Jump3DChooser {
+                        objectName: "jump3DJudgeCamera"; listName: "jump3DJudgeCameras"
+                        visible: popup.role===Jump3DView.Judge && !scene.replaying
+                        caption: qsTr("Kamera"); current: scene.judgeCamera; onAir: !scene.usualCameras
+                        hint: open ? "" : qsTr("Skąd oglądasz skoki. Notę dajesz zawsze jako ten sam sędzia.")
+                        choices: [
+                            {name:qsTr("Twoje okno"),note:qsTr("Wychylasz się z okna swojej budki")},
+                            {name:qsTr("W głębi budki"),note:qsTr("Ze środka twojej budki: widać ramę okna i dach")},
+                            {name:qsTr("Budka najbliżej progu"),note:qsTr("Najwyższa budka wieży: lepiej widać wybicie")},
+                            {name:qsTr("Budka najniżej"),note:qsTr("Najniższa budka wieży: lepiej widać lądowanie")},
+                            {name:qsTr("Kamery telewizyjne"),note:qsTr("Te same kamery, które ma zwykły widz. Wybierasz je obok.")}]
+                        onChosen: function(index){scene.judgeCamera=index;scene.forceActiveFocus()}
+                    }
                     Jump3DButton {
                         objectName: "jump3DRoleAutomatic"
                         visible: popup.role!==Jump3DView.Viewer
                         plain: true; toggled: scene.roleAutomatic
                         implicitHeight: inrunChooser.implicitHeight; font.pointSize: Theme.caption; font.weight: Font.DemiBold
-                        text: scene.roleAutomatic ? qsTr("Skoki same: co %1 s").arg(ui.context.liveWaitSeconds || 5) : qsTr("Skoki same: nie")
-                        hint: qsTr("Następny skok oddaje się sam kilka sekund po wyniku. Przerwę zmienisz w Ustawieniach.")
+                        text: scene.roleAutomatic ? qsTr("Skoki same: po %1 s").arg(ui.context.liveWaitSeconds || 5) : qsTr("Skoki same: nie")
+                        hint: qsTr("Następny zawodnik siada na belce i po tylu sekundach skacze sam. Czas zmienisz w Ustawieniach.")
                         Accessible.role: Accessible.CheckBox; Accessible.checked: scene.roleAutomatic
                         onClicked: {scene.roleAutomatic=!scene.roleAutomatic;if(scene.roleAutomatic)popup.followByItself();else ui.setAutomaticPlayback(false);scene.forceActiveFocus()}
                     }
@@ -362,7 +383,7 @@ Popup {
                     Jump3DChooser {
                         id: inrunChooser
                         objectName: "jump3DInrunCamera"; listName: "jump3DInrunCameras"
-                        visible: !scene.replaying ? popup.role===Jump3DView.Viewer : scene.replayStyle===3
+                        visible: !scene.replaying ? scene.usualCameras : scene.replayStyle===3
                         caption: qsTr("Na rozbiegu"); current: popup.inrunOrder.indexOf(scene.inrunCamera); onAir: scene.inrunOnAir
                         opacity: popup.wholeOnAir ? .5 : 1
                         hint: open ? "" : popup.wholeOnAir ? qsTr("Teraz pokazuje kamera całego skoku") : qsTr("Kamera od belki do wyjścia z progu (Shift i cyfra)")
@@ -379,7 +400,7 @@ Popup {
                     Jump3DChooser {
                         id: flightChooser
                         objectName: "jump3DFlightCamera"; listName: "jump3DFlightCameras"
-                        visible: !scene.replaying ? popup.role===Jump3DView.Viewer : scene.replayStyle===3
+                        visible: !scene.replaying ? scene.usualCameras : scene.replayStyle===3
                         caption: qsTr("W locie"); current: scene.camera; onAir: !scene.inrunOnAir && !popup.wholeOnAir
                         opacity: popup.wholeOnAir ? .5 : 1
                         hint: open ? "" : popup.wholeOnAir ? qsTr("Teraz pokazuje kamera całego skoku") : qsTr("Kamera lotu, lądowania i wybiegu (cyfry 1–9 i 0)")
@@ -400,7 +421,7 @@ Popup {
                     Jump3DChooser {
                         id: wholeChooser
                         objectName: "jump3DWholeCamera"; listName: "jump3DWholeCameras"
-                        visible: !scene.replaying ? popup.role===Jump3DView.Viewer : scene.replayStyle===3
+                        visible: !scene.replaying ? scene.usualCameras : scene.replayStyle===3
                         caption: qsTr("Cały skok"); current: scene.wholeCamera; onAir: popup.wholeOnAir
                         hint: open ? "" : qsTr("Jedna kamera od belki do zatrzymania. Zastępuje dwie pozostałe, dopóki jej nie wyłączysz (Ctrl i cyfra, Ctrl 0 wyłącza).")
                         choices: [
@@ -420,7 +441,7 @@ Popup {
                     }
                     Jump3DButton {
                         objectName: "jump3DFly"
-                        visible: popup.role===Jump3DView.Viewer
+                        visible: scene.usualCameras
                         plain: true; toggled: scene.flying
                         implicitHeight: inrunChooser.implicitHeight
                         font.pointSize: Theme.caption; font.weight: Font.DemiBold
@@ -489,7 +510,7 @@ Popup {
                 width: viewRow.implicitWidth+Theme.dp(8); height: viewRow.implicitHeight+Theme.dp(8)
                 x: cameras.fits ? Math.max(0,Math.min(parent.width-width,cameras.x+(cameras.width-width)/2)) : 0
                 y: cameras.y+cameras.height+Theme.dp(6)
-                opacity: cameras.opacity; visible: opacity>0 && !scene.celebrating && popup.role===Jump3DView.Viewer
+                opacity: cameras.opacity; visible: opacity>0 && !scene.celebrating && popup.role!==Jump3DView.Fan
                 Jump3DGlass { anchors.fill: parent }
                 Row {
                     id: viewRow
@@ -580,7 +601,7 @@ Popup {
                             ["V",qsTr("Wirtualna klasyfikacja sezonu w trakcie konkursu")],
                             ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
                             ["F",qsTr("Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza")],
-                            ["1–4  T",qsTr("Jako kibic: trąbka, bęben, krzyk, podskoki i inna trybuna")],
+                            ["1–4  T",qsTr("Jako kibic: trąbka, bęben, krzyk, podskoki i następna trybuna")],
                             ["1–9  0",qsTr("Kamera lotu")],
                             ["Shift 1–7",qsTr("Kamera rozbiegu")],
                             ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],
