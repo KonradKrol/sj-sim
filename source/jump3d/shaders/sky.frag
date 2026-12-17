@@ -25,8 +25,11 @@ vec4 mountains(vec3 d) {
     // Below the snow line the slopes are green, or brown before and after the winter.
     float line=mix(nature.z<.5?.62:nature.z<1.5?.55:nature.z<2.5?1.12:.74,-.25,nature.x),high=smoothstep(-.07,.07,v+(fine.r-.5)*.30+(1.-n.y)*-.15-line);
     vec3 base=mix(mix(meadow()*.85,vec3(.86,.90,.96),high),vec3(.115,.115,.130),rock);
-    vec3 wood=nature.z<.5?vec3(.030,.045,.048):nature.z<2.5?vec3(.020,.042,.022):mix(vec3(.026,.040,.020),vec3(.120,.070,.016),smoothstep(.52,.64,fine.a*.2+fine.r*.8));
-    base=mix(base,mix(wood,vec3(.030,.045,.048),high),t.a*(.80+.2*fine.r));
+    vec3 wood;
+    // Single crowns on the slopes that are near enough, then only the patches of leaves and needles.
+    vec4 grove=texture(noiseMap,vec2(at.x*23.,v*3.1)),single=texture(noiseMap,vec2(at.x*173.+v*11.,v*29.-at.x*37.))*.5+texture(noiseMap,vec2(at.x*71.-v*19.,v*17.+at.x*59.))*.5;
+    wood=crownColour(leafy(grove.r*.6+fine.r*.4,camera.y+rise*far*9500.),grove.b)*mix(1.,.40+1.2*single.r,1.-.6*smoothstep(.1,.6,far))*(.72+.56*fine.r);
+    base=mix(base,mix(wood,mix(wood,vec3(.45,.49,.55),.28*smoothstep(.45,.75,single.g)),high),t.a*(.88+.12*fine.r));
     float lit=1.-.80*min(1.,skyHorizon.w*1.4)*smoothstep(.45,.56,textureLod(noiseMap,vec2(at.x*5.+time*.0011,v*1.1+time*.0004),1.).r); // clouds shade whole slopes
     if(panoramaShaded>0.)lit*=textureLod(panoramaSun,at,0.).r;
     // Alpenglow: with the sun low the summits it still reaches turn rose above the valley in the shade.

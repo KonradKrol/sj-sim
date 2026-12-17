@@ -5,9 +5,17 @@ layout(location=3) in vec4 colour;
 layout(location=4) in vec4 material;
 layout(location=5) in vec4 place;
 layout(location=6) in vec4 look; // turn, lean, shade, kind
-out vec2 vUv;centroid out vec3 vLight;centroid out vec3 vPosition;flat out float vCard;centroid out vec3 vBase;centroid out float vSnow;flat out float vKind;
+out vec2 vUv;centroid out vec3 vLight;centroid out vec3 vPosition;flat out float vCard;centroid out vec3 vBase;centroid out float vSnow;flat out float vKind;flat out float vSimple;
+invariant gl_Position; // the places found first have to be met again exactly
+uniform float bare; // broadleaved trees that have lost their leaves
 #ifdef DEPTH
 uniform mat4 depthMatrix;
+#else
+// What stands between this twig and the sun: the upper side of a forest is bright, its inside dark.
+float treeSun(vec3 world) {
+    vec3 uv=(sunMatrix*vec4(world+sunDirection.xyz*1.5,1.)).xyz*.5+.5;
+    return any(lessThan(uv,vec3(.002)))||any(greaterThan(uv,vec3(.998)))?1.:textureLod(sunShadow,vec3(uv.xy,uv.z-.0004),0.);
+}
 #endif
 float hash(vec2 q) {return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
 float lumps(vec2 q) {vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -33,9 +41,16 @@ void main() {
     float bend=height*height*place.w;
     world+=blow.xyz*bend*(.0065+.0050*sin(phase)+.0025*sin(phase*2.3+1.7));
     world.y+=sin(time*5.1+position.x*31.+position.z*27.+look.w*50.)*blow.w*.006*place.w*.06*vec3(1.).x*step(.5,material.a);
+#ifdef PLACES
+    vLight=vec3(0.);
+#else
     vec3 light=ambient(world,normalize(mix(n,vec3(0.,1.,0.),.25)));
-    if(sunDirection.w>.5)light+=sunColour.rgb*cloudGap(world)*max(0.,(dot(n,sunDirection.xyz)+.30)/1.30);
-    int count=int(windGrid.w),lamps=lampsAt(world.x);
+    if(sunDirection.w>.5) {
+        // Against the sun the light comes through needles and even more through leaves.
+        float through=pow(max(0.,dot(normalize(world-camera.xyz),sunDirection.xyz)),3.)*(look.w>=1.&&look.w<2.?.75:.28)*step(.5,material.a);
+        light+=sunColour.rgb*cloudGap(world)*treeSun(world)*(max(0.,(dot(n,sunDirection.xyz)+.30)/1.30)+through);
+    }
+    int count=material.a<.5&&distance(camera.xyz,place.xyz)>150.?0:lampCount(),lamps=lampsAt(world.x); // the lamps do not reach the far slopes
     for(int i=0;i<count;++i) {
         if((lamps&(1<<i))==0)continue;
         vec3 d=lightPosition[i].xyz-world;float l2=dot(d,d),range=lightPosition[i].w;
@@ -46,10 +61,11 @@ void main() {
         light+=lightColour[i].rgb*cone*edge*edge/(l2+25.)*max(0.,(dot(n,l)+.45)/1.45);
     }
     vLight=light*colour.a*look.z;
+#endif
 #else
     vLight=vec3(0.);
 #endif
-    vPosition=world;vKind=look.w;vUv=uv;vCard=material.a;vBase=colour.rgb;vSnow=smoothstep(.0,.75,n.y)*(.75+.5*fract(look.w));
+    vPosition=world;vKind=look.w;vSimple=step(.5,material.y);vUv=vec2(uv.x,(uv.y+(look.w>=1.&&look.w<2.&&material.a>.5?(fract(look.w*7.31)<bare?2.:1.):0.))/3.);vCard=material.a;vBase=colour.rgb;vSnow=smoothstep(.0,.75,n.y)*(.75+.5*fract(look.w));
 #ifdef DEPTH
     gl_Position=depthMatrix*vec4(world,1.);
 #else

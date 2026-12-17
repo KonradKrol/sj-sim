@@ -36,7 +36,7 @@ void main() {
     vec2 q=(uv+shift.xy*.5)*sizes.xy;ivec2 i=ivec2(floor(q)),last=ivec2(sizes.xy)-1;
     // How close the nine points around were looked at: once in points of the window, once in their own.
     vec2 own=fract(q)-.5,big=sizes.zw/sizes.xy;vec3 far3=vec3(-1.,0.,1.);
-    vec3 dx=far3-own.x,dy=far3-own.y,sx=exp(-3.6*dx*dx*big.x*big.x),sy=exp(-3.6*dy*dy*big.y*big.y),wx=exp(-1.9*dx*dx),wy=exp(-1.9*dy*dy);
+    vec3 dx=far3-own.x,dy=far3-own.y,sx=exp(-2.6*dx*dx*big.x*big.x),sy=exp(-2.6*dy*dy*big.y*big.y),wx=exp(-1.9*dx*dx),wy=exp(-1.9*dy*dy);
     vec3 sharp=vec3(0.),soft=vec3(0.),mean=vec3(0.),square=vec3(0.);float seen=0.,around=0.,count=0.,own_=0.;
     for(int y=0;y<3;++y)for(int x=0;x<3;++x) {
         vec3 c=texelFetch(scene,clamp(i+ivec2(x-1,y-1),ivec2(0),last),0).rgb;if(c.r>5e4)continue;c=apart(fold(c));

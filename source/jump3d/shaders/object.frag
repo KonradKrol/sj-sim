@@ -1,8 +1,14 @@
 in vec3 vPosition;in vec3 vNormal;in vec2 vUv;in vec4 vColour;in vec4 vMaterial;
 layout(location=0) out vec4 result;layout(location=1) out vec4 away;layout(location=2) out vec2 way;
 uniform sampler2D atlas;
+#ifdef HELD
+in vec2 vWay;
+#endif
 void main() {
     way=vec2(0.);
+#ifdef HELD
+    way=vWay;
+#endif
     vec3 view=normalize(camera.xyz-vPosition),normal=normalize(vNormal);
     if(!gl_FrontFacing)normal=-normal;
     castShadows(vPosition,normal,.03);
@@ -33,7 +39,8 @@ void main() {
         bool printed=vMaterial.a>.5;
         if(printed)base=mix(vec3(dot(base,vec3(.3,.6,.1))),base,.86);
         if(nature.y<.5&&nature.x>.3) {
-            float rime=smoothstep(.52,.70,patch_*.55+grain.g*.45)*(printed?.22:.42*(1.-.5*metal));
+            float rare=texture(noiseMap,mat2(.83,.56,-.56,.83)*vec2(along,vPosition.y)*.047+.31).r; // so that the same patches do not come back every few metres
+            float rime=smoothstep(.52,.70,patch_*.30+rare*.40+grain.g*.30)*(printed?.22:.42*(1.-.5*metal));
             if(printed&&vUv.x<.251&&vUv.y>.249&&vUv.y<.439)rime=max(rime,.85*smoothstep(.86,.97,fract((vUv.y-.25)*8.)+(texture(noiseMap,vec2(along*.19,.3)).r-.5)*.55+(grain.r-.5)*.16)); // the lower edge of the boards
             base=mix(base,vec3(.66,.70,.75),rime);rough=mix(rough,.85,rime);
         }

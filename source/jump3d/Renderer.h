@@ -58,6 +58,8 @@ struct Scene {
     // The other athlete of a knockout pair, who waits at the bottom of the outrun.
     struct Partner {bool shown=false;SkierTransforms skier;QString number;Outfit outfit;};
     Partner partner;
+    // Seen with the eyes of a fan: what the fan holds and where it was one picture ago, how near people are drawn, how loud the fan is.
+    const Mesh *held=nullptr;QMatrix4x4 heldBefore;float peopleFrom=2.6f,fanSpirit=0;
 };
 
 // A finished picture: either pixels, or a texture that another context of the same group can draw.
@@ -133,6 +135,7 @@ private:
     void updateParticles(const Scene &scene,double seconds);
     void updateTrails(const Scene &scene,double seconds);
     void selectTrees(const Scene &scene);
+    float bareTrees() const {return m_environment.season==Environment::Winter?1.f:m_environment.season==Environment::Autumn?.15f:0.f;} // broadleaved trees without leaves
     void selectCrowd(const Scene &scene,double seconds);
     void drawCrowd(const Scene &scene);
     void drawCeremony(const Scene &scene);
@@ -159,7 +162,7 @@ private:
     bool m_initialized=false,m_first=true,m_sunReady=false;
     GLuint m_uniformBuffer=0;
     QVector<std::pair<std::pair<GLuint,const char *>,GLint>> m_locations;
-    GLuint m_ground=0,m_object=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0,m_meter=0;
+    GLuint m_ground=0,m_object=0,m_heldObject=0,m_tree=0,m_flag=0,m_skier=0,m_sky=0,m_particle=0,m_ribbon=0,m_depth=0,m_treeDepth=0,m_treePlaces=0,m_skierDepth=0,m_scatter=0,m_shrink=0,m_grow=0,m_final=0,m_meter=0;
     GLuint m_noise=0,m_atlas=0,m_needles=0,m_bib=0,m_panorama=0;
     QString m_bibNumber;QImage m_lettering;
     GLuint m_partnerBib=0;QString m_partnerBibNumber;QVector<float> m_partnerBefore; // of the other athlete of a pair
@@ -171,12 +174,12 @@ private:
     // The audience: everybody, then those in the picture near the camera, further away, far away and with flags.
     GLuint m_crowd=0,m_crowdFlag=0,m_nations=0;
     std::shared_ptr<const Audience> m_audience;
-    QVector<Spectator> m_people,m_chosenPeople[4];int m_present=0;
-    Buffer m_spectators[3],m_handFlags;
+    QVector<Spectator> m_people,m_chosenPeople[5];int m_present=0;
+    Buffer m_spectators[4],m_handFlags;
     QVector<QVector4D> m_teamColours;
     float m_cheer=.12f,m_applause=0;double m_cheerClock=0;float m_cheerStep=0;bool m_seated=false;
     void placeBeam(int gate);
-    Buffer m_terrain,m_landing,m_structures,m_trees[2],m_visibleTrees[2],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam;
+    Buffer m_terrain,m_landing,m_structures,m_trees[6],m_visibleTrees[6],m_flags,m_skierMesh,m_distantSkier,m_flakes,m_trails,m_beam,m_heldThings;
     int m_beamGate=0;
     GLuint m_lightShadow=0,m_sunShadow=0,m_skierShadow=0,m_shadowFbo=0,m_emptyVao=0;
     // A small picture of the world: colours, facts about each point, way of the jumper, depth.
@@ -227,8 +230,8 @@ private:
     QVector<Spray> m_spray;double m_sprayTime=0; // up to which second of the jump the snow was thrown
     QVector<Trail> m_wind;
     QVector<float> m_dynamic;
-    QVector<TreeInstance> m_chosenTrees[2],m_trodden; // m_trodden: the fall line after the jumper
-    QVector<std::pair<int,const TreeInstance *>> m_treeOrder[2]; // step of distance
+    QVector<TreeInstance> m_chosenTrees[6],m_trodden; // m_trodden: the fall line after the jumper
+    QVector<std::pair<int,const TreeInstance *>> m_treeOrder[4]; // step of distance
     QVector3D m_lastEye;double m_drift=0;
     bool m_trackStarted=false;
     quint32 m_random=1;

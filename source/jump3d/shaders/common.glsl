@@ -42,7 +42,7 @@ layout(std140) uniform Frame {
     vec4 sea;               // fog lying in the valley: height of its top, softness of it, density (0: none); w: lightning at this moment
     vec4 bolt;              // where the lightning is, its number
     vec4 valley;            // shade of the real mountains: x and z of its corner, 1/length, 1/width; z=0: none
-    vec4 snowLie;           // x and z towards the midday sun
+    vec4 snowLie;           // x and z towards the midday sun; share of broadleaved trees in the valley and the height above which none grow
 };
 uniform sampler2D noiseMap;
 uniform sampler2D bounceMap; // a: height of the ground
@@ -102,9 +102,17 @@ vec4 windAt(float x) {
 vec4 airAt(float x) {vec4 w=windAt(x);w.xz+=storm.yz*storm.x;w.w=length(w.xyz);return w;}
 // Colour of the open ground: old grass in winter, fresh in spring, deep in summer, brown in autumn.
 vec3 meadow() {
-    vec3 grass=nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.080,.135,.032):nature.z<2.5?vec3(.056,.096,.031):vec3(.128,.108,.040);
+    vec3 grass=nature.z<.5?vec3(.105,.098,.052):nature.z<1.5?vec3(.088,.148,.034):nature.z<2.5?vec3(.076,.128,.036):vec3(.140,.118,.042);
     return mix(grass,vec3(.168,.146,.080),.60*weather.z); // burnt by the sun
 }
+// The crowns of a far forest seen as one surface, by the season; leaf: 0 needles, 1 leaves.
+vec3 crownColour(float leaf,float own) {
+    vec3 needle=(nature.z<.5?vec3(.020,.034,.028):nature.z<1.5?vec3(.024,.050,.022):nature.z<2.5?vec3(.019,.045,.019):vec3(.024,.042,.020))*mix(vec3(.82,.90,1.05),vec3(1.25,1.15,.85),own);
+    vec3 leaves=nature.z<.5?vec3(.070,.060,.052):nature.z<1.5?vec3(.066,.130,.030):nature.z<2.5?mix(vec3(.026,.066,.020),vec3(.044,.084,.028),own):mix(vec3(.205,.135,.022),vec3(.215,.072,.016),smoothstep(.25,.95,own));
+    return mix(needle,leaves,leaf);
+}
+// Where leaves grow in a far forest: in patches, fewer with every metre up the mountain.
+float leafy(float place,float y) {float share=snowLie.z*(1.-smoothstep(snowLie.w-600.,snowLie.w,y));return smoothstep(-.10,.10,share*1.1-place);}
 // Whether snow lies on a place with this noise (0..1, even distribution): the share of nature.x.
 float snowLies(float place) {return smoothstep(-.035,.035,nature.x*1.15-.075-place);}
 // Where snow stays longest when only part of the land is white: high up, on slopes turned away from the

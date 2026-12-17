@@ -146,6 +146,12 @@ Scenery Scenery::in(const Environment &e) const
         s.zenith*=lead*(1-.72f*g);s.horizon*=lead*(1-.58f*g);s.ambientAbove*=lead*(1-.55f*g);s.ambientBelow*=1-.52f*g;s.usual*=1-.34f*g;
     }
     if(air.broken>0)s.clouds+=(1-s.clouds)*(dark?.65f:1.f)*air.broken;
+    if(s.sunShadows && veil<.5f) {
+        // A fair day: a deep blue sky, a strong sun and clear shade. Without the bright snow the eye opens wider.
+        const float fair=1-2*veil;const auto tint=[&](QVector3D &c,const QVector3D &by){c*=mix(QVector3D(1,1,1),by,fair);};
+        tint(s.zenith,{.60f,.88f,1.28f});tint(s.horizon,{.80f,.94f,1.10f});tint(s.ambientAbove,{.84f,.94f,1.05f});
+        s.sunColour*=1+(.16f+.20f*(1-ground))*fair;s.ambientAbove*=1-.20f*(1-ground)*fair;s.exposure*=1+.42f*(1-ground)*fair;s.usual*=1+.45f*(1-ground)*fair;
+    }
     if(e.weather==Environment::Dry)s.clouds*=.06f; // a clear sky: now and then a thin wisp, nothing more
     if(air.frost>0) { // clean and cold
         s.zenith*=QVector3D(.80f,.93f,1.12f);s.horizon*=QVector3D(.96f,1.f,1.05f);s.ambientAbove*=QVector3D(.90f,1.f,1.13f);s.ambientBelow*=QVector3D(.93f,1.f,1.10f);s.clouds*=.35f;s.haze*=1.5f;

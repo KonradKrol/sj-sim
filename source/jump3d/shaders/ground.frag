@@ -72,12 +72,18 @@ void main() {
         snowy=nature.x>.9999?1.:nature.x<.0001?0.:smoothstep(-edge,edge,nature.x*1.15-.075-place);
         snowy=max(snowy,(1.-nature.y)*(1.-smoothstep(1.2,4.2,beside+(wide.r-.5)*5.))*step(0.,vPosition.x)*step(vPosition.x,hillEnds.y+4.));
     }
-    vec4 cover=vec4(0.);float road=0.;
+    vec4 cover=vec4(0.);float road=0.,canopy=vCanopy;
     if(!prepared&&coverArea.z>0.) {
-        cover=texture(coverMap,(vPosition.xz-coverArea.xy)*coverArea.zw);
+        vec2 on=(vPosition.xz-coverArea.xy)*coverArea.zw;cover=texture(coverMap,on);
+        // The far slopes lie outside that map: their woods come with the surface and get natural edges.
+        float mapped=smoothstep(.01,.05,min(min(on.x,on.y),min(1.-on.x,1.-on.y)));
+        if(mapped<1.) {
+            float ragged=texture(noiseMap,vPosition.xz*.0062).g*.5+texture(noiseMap,vPosition.xz*.027).r*.5;
+            canopy=mix(smoothstep(.34,.60,vCanopy+(ragged-.5)*.5),vCanopy,mapped);cover=mix(vec4(0.,canopy,0.,0.),cover,mapped);
+        }
         // Roads are ploughed down to the asphalt or packed, streams stay open.
-        road=smoothstep(.22,.55,cover.r+(fine.r-.5)*.25)*(1.-vCanopy);
-        snowy*=(1.-.78*road*mix(.40,1.,smoothstep(.75,.95,cover.r)))*(1.-cover.b*(nature.x>.6?.45:1.)*(1.-vCanopy)); // asphalt is cleared, the rest packed
+        road=smoothstep(.22,.55,cover.r+(fine.r-.5)*.25)*(1.-canopy);
+        snowy*=(1.-.78*road*mix(.40,1.,smoothstep(.75,.95,cover.r)))*(1.-cover.b*(nature.x>.6?.45:1.)*(1.-canopy)); // asphalt is cleared, the rest packed
     }
     vec2 footprint=max(abs(dFdx(vPosition.xz)),abs(dFdy(vPosition.xz)))*shift.z;float grainy=max(footprint.x,footprint.y);
     vec2 slope=(wide.gb-.5)*(prepared?.12:.36)+(fine.gb-.5)*(prepared?.16:.28);
@@ -106,7 +112,7 @@ void main() {
 #if DETAIL>0
         float crumbly=snowy*(1.-smoothstep(.010,.035,grainy));
         if(crumbly>0.) {
-            vec4 small=texture(noiseMap,vPosition.zx*1.87+fine.rg*.07);float f2=.66-.20*many-.10*lumps,a2=clamp((small.r-f2)/.15,0.,1.);
+            vec4 small=texture(noiseMap,mat2(.96,.28,-.28,.96)*vPosition.zx*1.31+fine.rg*.30+other.gb*.35);float f2=.66-.20*many-.10*lumps+(big.r-.5)*.34,a2=clamp((small.r-f2)/.15,0.,1.);
             slope-=(small.bg*2.-1.)*a2*(1.-a2)*40.*.13*crumbly;hollow=max(hollow,(1.-a2)*smoothstep(f2-.2,f2,small.r)*.7*crumbly);
             slope+=(texture(noiseMap,vPosition.xz*6.3).gb-.5)*.22*crumbly;
         }
@@ -150,7 +156,7 @@ void main() {
             // Needles and moss under the trees, asphalt and gravel on the roads, dark water in the streams.
             bare=mix(bare,vec3(.030,.031,.017)*(.6+.8*fine.r),cover.g*.80);
             vec3 surface=mix(vec3(.115,.102,.083),vec3(.052,.054,.058),smoothstep(.62,.90,cover.r))*(.78+.36*fine.r+.12*wide.r);
-            bare=mix(bare,surface,road);bare=mix(bare,vec3(.010,.017,.019),cover.b*(1.-vCanopy));
+            bare=mix(bare,surface,road);bare=mix(bare,vec3(.010,.017,.019),cover.b*(1.-canopy));
         }
         if(photoU.w>0.&&!prepared) {
             // The aerial photograph gives every meadow, field, path and patch of gravel near the hill its own colour.
@@ -159,12 +165,13 @@ void main() {
             if(inside>0.) {
                 vec3 seen=pow(texture(photoMap,at).rgb,vec3(2.2));
                 float bright=max(dot(seen,vec3(.2126,.7152,.0722)),1e-4),green=max(smoothstep(.02,.18,(seen.g-max(seen.r,seen.b))/bright),smoothstep(.075,.035,bright)); // dark: crowns of the woods
+                green=max(green,smoothstep(.16,.42,(max(seen.r,seen.g)-seen.b)/bright)*(1.-road));green=max(green,.6*(1.-road)*(1.-smoothstep(.24,.36,bright))); // pale and brown: taken before the spring
                 // Grass and fields keep the colour of the game and of its season; the photograph tells only how
                 // bright they are, field by field. Roads, gravel and car parks take its colour, which is shown bright
                 // for the eye: held down to that of concrete, without the blue of the sky in the shade.
                 vec3 grass=meadow()*1.15*pow(bright/.16,.65);
                 seen.b=min(seen.b,max(seen.r,seen.g)*1.02);
-                vec3 other=mix(vec3(bright),seen,.85)*(.105*(1.-exp(-bright/.105))/bright);
+                vec3 other=mix(vec3(bright),seen,.40)*(.105*(1.-exp(-bright/.105))/bright);
                 seen=mix(other,grass,green)*(.80+.40*(blades*.45+tufts*.55));
                 bare=mix(bare,seen,inside*(1.-.75*cover.g)*(1.-mats));
             }
@@ -225,14 +232,15 @@ void main() {
     float open=vOpen*bodyOcclusion(vPosition,normal)*(1.-.45*sunken-.35*grooveDepth)*(1.-.20*hollow*shownLumps);
     float wet=max(mats*.75,nature.w*.6*(1.-snowy));
     if(coverArea.z>0.) {
-        wet=max(wet,cover.b*.95*(1.-snowy)*(1.-vCanopy));
+        wet=max(wet,cover.b*.95*(1.-snowy)*(1.-canopy));
         albedo*=1.-.16*cover.g*snowy; // needles and bark on the snow of the forest
-        if(vCanopy>.01) {
+        if(canopy>.01) {
             // Crowns of a distant forest, with snow caught on them in the winter.
-            float crown=texture(noiseMap,vPosition.xz*.23).r*.6+texture(noiseMap,vPosition.xz*.061).r*.4;
-            vec3 wood=nature.z<.5?vec3(.030,.045,.048):nature.z<2.5?vec3(.020,.042,.022):mix(vec3(.026,.040,.020),vec3(.120,.070,.016),smoothstep(.52,.64,crown));
-            albedo=mix(albedo,mix(wood*(.5+.9*crown),vec3(.60,.64,.70),nature.x*.30*smoothstep(.55,.80,crown)),vCanopy);
-            open*=1.-.35*vCanopy;wet*=1.-vCanopy;snowy*=1.-.85*vCanopy;
+            // The shade and the lower branches between the trees that stand on it.
+            float crown=texture(noiseMap,vPosition.xz*.23).r*.6+texture(noiseMap,vPosition.xz*.061).r*.4,leaf=leafy(texture(noiseMap,vPosition.xz*.0046).r*.5+crown*.5,vPosition.y);
+            vec3 wood=crownColour(leaf,fine.r)*(.22+.75*crown);
+            albedo=mix(albedo,mix(wood,vec3(.60,.64,.70),nature.x*.34*smoothstep(.40,.75,crown)),canopy);
+            open*=1.-.40*canopy;wet*=1.-canopy;snowy*=1.-.85*canopy;
         }
     }
     // Each square of the snow as big as a pixel hides one crystal.

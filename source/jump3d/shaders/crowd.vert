@@ -5,14 +5,15 @@ layout(location=2) in vec2 uv;       // x: part of the body
 layout(location=5) in vec4 place;    // xyz, size
 layout(location=6) in vec4 look;     // turn, seed, country, 1: carries a flag
 uniform vec4 mood;                   // noise 0..1, share of movement, country of the jumper, clock of the movement
-uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps; y: last step of the clock
+uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps; y: last step of the clock; z: who is nearer to the camera is left out; w: how loud the fan is whose eyes it has
 uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered, w: people turn after it
 uniform vec4 team[24];               // two colours for every country
 out vec2 vWay;out vec3 vPosition;out vec3 vShade;out vec3 vColour;out vec2 vUv;flat out float vTeam;
 float any(float n) {return fract(sin(look.y*917.3+n*37.71)*43758.5453);}
 float joy() {
     float own=look.z>=0.&&abs(look.z-mood.z)<.5?1.:0.;
-    return clamp(mood.x*(.62+.62*any(1.)+.30*own),0.,1.);
+    float near_=applause.w*smoothstep(11.,2.5,distance(camera.xyz,place.xyz)); // the neighbours of a fan who makes noise join in
+    return clamp(max(mood.x*(.62+.62*any(1.)+.30*own),near_*(.45+.60*any(33.))),0.,1.);
 }
 float raised(float clock) { // angle of the arms: hanging, clapping, thrown up
     float e=joy();return .18+.10*any(2.)+1.05*smoothstep(.22,.42,e)*(.15+.85*applause.x)+1.45*smoothstep(.50,.85,e)+mood.y*.30*e*sin(clock*7.5+any(3.)*6.28);
@@ -108,6 +109,7 @@ void main() {
     else if(part==9)colour=warm?jacket:one;
     else if(part==6||part==7)colour=warm||any(27.)<.3?skin:vec3(.03);
     else if(part==8)colour=vec3(.45,.46,.48);
+    else if(part==10)colour=vec3(.62,.60,.57);else if(part==11)colour=any(34.)<.4?vec3(.05,.08,.10):vec3(.030,.018,.012);else if(part==12)colour=skin*vec3(.86,.62,.60);else if(part==13)colour=hair;
     else if(part==0&&look.z>=0.&&any(28.)<.22)colour=one*.8; // in the shirt of the team
     vColour=colour;
     vShade=lit(world,normalize(mix(n,vec3(0.,1.,0.),.12)),.30)*mix(.45,1.,smoothstep(.0,1.3,position.y));
@@ -117,5 +119,5 @@ void main() {
 #endif
     vPosition=world;
     vWay=wayFrom(old,viewProjection*vec4(world,1.));
-    gl_Position=close<2.6?vec4(0.,0.,-2.,1.):viewProjection*vec4(world,1.); // nobody stands in front of the camera
+    gl_Position=close<applause.z?vec4(0.,0.,-2.,1.):viewProjection*vec4(world,1.); // nobody stands in front of the camera
 }

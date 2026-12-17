@@ -60,8 +60,8 @@ Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uni
 Renderer::~Renderer()
 {
     if(!m_initialized)return;
-    for(auto *buffer:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
-    for(GLuint p:{m_ground,m_object,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
+    for(auto *buffer:{&m_heldThings,&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_trees[2],&m_trees[3],&m_trees[4],&m_trees[5],&m_visibleTrees[0],&m_visibleTrees[1],&m_visibleTrees[2],&m_visibleTrees[3],&m_visibleTrees[4],&m_visibleTrees[5],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
+    for(GLuint p:{m_ground,m_object,m_heldObject,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_treePlaces,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
     const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_land,m_photo,m_valley,m_panoramaSun,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
@@ -215,7 +215,7 @@ bool Renderer::compile(int detail,QString &error)
 {
     const QByteArray level="#define DETAIL "+QByteArray::number(detail)+"\n",cloth=level+"#define FLAG\n";
     struct Wanted {GLuint *to;const char *vertex,*fragment;QByteArray defines;};
-    const Wanted all[]{{&m_ground,"ground.vert","ground.frag",level+"#define SNOW\n"},{&m_object,"object.vert","object.frag",level},{&m_tree,"tree.vert","tree.frag",level},{&m_flag,"flag.vert","flag.frag",level},
+    const Wanted all[]{{&m_ground,"ground.vert","ground.frag",level+"#define SNOW\n"},{&m_object,"object.vert","object.frag",level},{&m_heldObject,"object.vert","object.frag",level+"#define HELD\n"},{&m_tree,"tree.vert","tree.frag",level},{&m_treePlaces,"tree.vert","tree.frag",level+"#define PLACES\n"},{&m_flag,"flag.vert","flag.frag",level},
         {&m_crowd,"crowd.vert","crowd.frag",level},{&m_crowdFlag,"crowd.vert","crowd.frag",cloth},{&m_banner,"banner.vert","crowd.frag",cloth},{&m_skier,"skier.vert","skier.frag",level+"#define CONTACTS\n"},{&m_skierSmall,"skier.vert","skier.frag",level+"#define SMALL\n"},
         {&m_scatter,"screen.vert","scatter.frag",level},{&m_resolve,"screen.vert","resolve.frag",level+"#define CONTACTS\n"},{&m_occlusion,"screen.vert","occlusion.frag",level}};
     QVector<GLuint> made;for(const auto &w:all)made.append(program(w.vertex,w.fragment,w.defines,error));
@@ -259,13 +259,31 @@ Renderer::Buffer Renderer::withOwnInstances(const Buffer &mesh)
 void Renderer::selectTrees(const Scene &scene)
 {
     const float *m=m_uniforms->viewProjection;const QVector3D eye=scene.view.eye;const float widest=std::max(std::abs(m[0])+std::abs(m[4])+std::abs(m[8]),1.f),tallest=std::max(std::abs(m[1])+std::abs(m[5])+std::abs(m[9]),1.f);
-    m_treeOrder[0].clear();m_treeOrder[1].clear();int count[2][treeSteps]{};
+    for(auto &order:m_treeOrder)order.clear();
+    int count[4][treeSteps]{};
+    constexpr float plain=150; // further away a few triangles are enough for the trees of the groves
     for(const auto *list:{&m_hill->nearTrees,&m_hill->farTrees})for(const auto &t:*list) {
         const float r=t.scale*.56f,x=t.x,y=t.y+t.scale*.5f,z=t.z;
         const float w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<-r)continue;
         if(std::abs(m[0]*x+m[4]*y+m[8]*z+m[12])>w+r*widest || std::abs(m[1]*x+m[5]*y+m[9]*z+m[13])>w+r*tallest)continue;
-        const float farOff=(QVector3D(x,y,z)-eye).length();const int detail=farOff<52?0:1,step=std::min(treeSteps-1,int(farOff*.25f));
+        const float farOff=(QVector3D(x,y,z)-eye).length();const int detail=(farOff<52?0:1)+(t.leafy()?2:0),step=std::min(treeSteps-1,int(farOff*.25f));
         m_treeOrder[detail].append({step,&t});++count[detail][step];
+    }
+    // The groves of the valley: simple trees, but the usual ones where a flying camera comes close.
+    m_chosenTrees[4].clear();m_chosenTrees[5].clear();
+    QVector<std::pair<float,const HillScene::Grove *>> order;for(const auto &g:m_hill->groves)order.append({(g.middle-eye).lengthSquared(),&g});
+    std::sort(order.begin(),order.end(),[](const auto &a,const auto &b){return a.first<b.first;});
+    for(const auto &o:order) {
+        const auto &g=*o.second;
+        const QVector3D &p=g.middle;const float w=m[3]*p.x()+m[7]*p.y()+m[11]*p.z()+m[15];if(w<-g.reach)continue;
+        if(std::abs(m[0]*p.x()+m[4]*p.y()+m[8]*p.z()+m[12])>w+g.reach*widest || std::abs(m[1]*p.x()+m[5]*p.y()+m[9]*p.z()+m[13])>w+g.reach*tallest)continue;
+        const bool close=(p-eye).length()<g.reach+plain;
+        if(!close){m_chosenTrees[4]+=g.needles;m_chosenTrees[5]+=g.leaves;continue;}
+        for(const auto *list:{&g.needles,&g.leaves})for(const auto &t:*list) {
+            const float farOff=(QVector3D(t.x,t.y+t.scale*.5f,t.z)-eye).length();const bool leafy=list==&g.leaves;
+            if(farOff>plain){m_chosenTrees[leafy?5:4].append(t);continue;}
+            const int detail=(farOff<52?0:1)+(leafy?2:0),step=std::min(treeSteps-1,int(farOff*.25f));m_treeOrder[detail].append({step,&t});++count[detail][step];
+        }
     }
     // The twigs of the fall line. Where the skis have crossed it they lie in the snow.
     m_trodden.clear();if(!m_environment.plastic)m_trodden=m_hill->twigs;
@@ -277,11 +295,11 @@ void Renderer::selectTrees(const Scene &scene)
         const int detail=farOff<9?0:1,step=std::min(treeSteps-1,int(farOff*.25f));m_treeOrder[detail].append({step,&t});++count[detail][step];
     }
     // From the nearest to the furthest: hidden branches are rejected without drawing them.
-    for(int i=0;i<2;++i) {
+    for(int i=0;i<4;++i) {
         int at=0;for(int &c:count[i]){const int here=c;c=at;at+=here;}
         m_chosenTrees[i].resize(at);auto *sorted=m_chosenTrees[i].data();for(const auto &e:m_treeOrder[i])sorted[count[i][e.first]++]=*e.second;
     }
-    for(int i=0;i<2;++i) {
+    for(int i=0;i<6;++i) {
         auto &b=m_visibleTrees[i];b.instanceCount=int(m_chosenTrees[i].size());
         glBindBuffer(GL_ARRAY_BUFFER,b.instances);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(b.instanceCount)*32,m_chosenTrees[i].constData(),GL_STREAM_DRAW);
     }
@@ -322,15 +340,22 @@ void Renderer::selectCrowd(const Scene &scene,double seconds)
     const float widest=std::max(std::abs(m[0])+std::abs(m[4])+std::abs(m[8]),1.f),tallest=std::max(std::abs(m[1])+std::abs(m[5])+std::abs(m[9]),1.f);
     const float lens=1/std::tan(scene.view.fieldOfView*.00872665f); // a long lens brings distant people near
     m_present=std::min<int>(int(m_people.size()),int(std::lround(m_people.size()*turnout(scene.crowd).full)));
+    // Nobody stands right before a fan: the way to the hill stays free, wherever the head is turned.
+    const bool among=scene.peopleFrom<2;const float hillX=float(m_geometry.certificate().n)*.6f-eye.x(),hillZ=-eye.z(),hillFar=std::max(1.f,std::hypot(hillX,hillZ));
     for(int i=0;i<m_present;++i) {
         const auto &p=m_people[i];constexpr float r=1.9f;const float x=p.x,y=p.y+1.1f,z=p.z,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<-r)continue;
         if(std::abs(m[0]*x+m[4]*y+m[8]*z+m[12])>w+r*widest || std::abs(m[1]*x+m[5]*y+m[9]*z+m[13])>w+r*tallest)continue;
         const float farOff=(QVector3D(x,y,z)-eye).length()/lens;
-        m_chosenPeople[farOff<13?0:farOff<48?1:2].append(p);
+        if(among) {
+            const float dx=x-eye.x(),dz=z-eye.z(),off=std::hypot(dx,dz);
+            if(off<1.9f && p.y+1.62f>eye.y()-.22f && dx*hillX+dz*hillZ>.72f*off*hillFar)continue;
+        }
+        // Beside the viewer among the fans stand people with faces.
+        m_chosenPeople[among && farOff<7.5f?4:farOff<13?0:farOff<48?1:2].append(p);
         if(p.carries>.5f && p.team>=0)m_chosenPeople[3].append(p);
     }
-    Buffer *buffers[]{&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags};
-    for(int i=0;i<4;++i) {
+    Buffer *buffers[]{&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags,&m_spectators[3]};
+    for(int i=0;i<5;++i) {
         buffers[i]->instanceCount=int(m_chosenPeople[i].size());if(m_chosenPeople[i].isEmpty())continue;
         glBindBuffer(GL_ARRAY_BUFFER,buffers[i]->instances);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(m_chosenPeople[i].size())*GLsizeiptr(sizeof(Spectator)),m_chosenPeople[i].constData(),GL_STREAM_DRAW);
     }
@@ -341,13 +366,13 @@ void Renderer::drawCrowd(const Scene &scene)
     if(scene.crowd<=0 || m_people.isEmpty())return;
     for(GLuint program:{m_crowd,m_crowdFlag}) {
         if(program==m_crowdFlag && (!m_nations || m_chosenPeople[3].isEmpty()))continue;
-        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,0,0});set(program,"sight",QVector4D(scene.view.target,scene.reducedMotion?0.f:1.f));
+        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,scene.peopleFrom,scene.fanSpirit});set(program,"sight",QVector4D(scene.view.target,scene.reducedMotion?0.f:1.f));
         glUniform4fv(uniform(program,"team"),2*Audience::most,reinterpret_cast<const float *>(m_teamColours.constData()));
         if(program==m_crowdFlag) {
             glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);glBindVertexArray(m_handFlags.vao);
             glDrawElementsInstanced(GL_TRIANGLES,m_handFlags.count,GL_UNSIGNED_INT,nullptr,m_handFlags.instanceCount);
-        } else for(int i=0;i<3;++i)if(!m_chosenPeople[i].isEmpty()) {
-            glBindVertexArray(m_spectators[i].vao);glDrawElementsInstanced(GL_TRIANGLES,m_spectators[i].count,GL_UNSIGNED_INT,nullptr,m_spectators[i].instanceCount);
+        } else for(const int i:{4,0,1,2})if(!m_chosenPeople[i].isEmpty()) {
+            const Buffer &figure=m_spectators[i==4?3:i];glBindVertexArray(figure.vao);glDrawElementsInstanced(GL_TRIANGLES,figure.count,GL_UNSIGNED_INT,nullptr,figure.instanceCount);
         }
     }
 }
@@ -379,14 +404,19 @@ void Renderer::release(Buffer &b)
 
 void Renderer::setHill(const HillGeometry &hill,int stands)
 {
-    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_visibleTrees[0],&m_visibleTrees[1],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags,&m_banners})release(*b);
+    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_trees[2],&m_trees[3],&m_trees[4],&m_trees[5],&m_visibleTrees[0],&m_visibleTrees[1],&m_visibleTrees[2],&m_visibleTrees[3],&m_visibleTrees[4],&m_visibleTrees[5],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_spectators[3],&m_handFlags,&m_banners})release(*b);
     m_beamGate=0;
     const bool same=m_hill && m_geometry.certificate().id==hill.certificate().id; // only the stands change
     if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_photo,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
     if(!same){m_valleySun={};m_valleyArea={};}
     const auto before=std::move(m_hill);m_geometry=hill;m_hill=std::make_unique<HillScene>(hill,stands,same?before.get():nullptr);
     m_terrain=upload(m_hill->terrain);m_landing=upload(m_hill->landing);m_structures=upload(m_hill->structures);
-    for(int i=0;i<2;++i){m_trees[i]=upload(m_hill->trees[i]);const auto &list=i?m_hill->farTrees:m_hill->nearTrees;attachInstances(m_trees[i],list.constData(),int(list.size()));m_visibleTrees[i]=withOwnInstances(m_trees[i]);}
+    for(int i=0;i<6;++i) {
+        m_trees[i]=upload(m_hill->trees[i]);QVector<TreeInstance> list;
+        if(i>3)for(const auto &g:m_hill->groves)list+=i==4?g.needles:g.leaves;
+        else for(const auto &t:i%2?m_hill->farTrees:m_hill->nearTrees)if(t.leafy()==(i>1))list.append(t);
+        attachInstances(m_trees[i],list.constData(),int(list.size()));m_visibleTrees[i]=withOwnInstances(m_trees[i]);
+    }
     { // One waving cloth, repeated for every flag.
         struct Corner {float u,v;};QVector<Corner> grid;QVector<quint32> index;constexpr int w=14,h=6;
         for(int y=0;y<=h;++y)for(int x=0;x<=w;++x)grid.append({float(x)/w,float(y)/h});
@@ -399,7 +429,7 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
             glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,m_flags.indices);glBindVertexArray(0);attachInstances(b,nullptr,0);
         }
         attachInstances(m_flags,m_hill->flags.constData(),int(m_hill->flags.size()));
-        for(int i=0;i<3;++i){const Buffer figure=upload(buildSpectator(i));m_spectators[i]=figure;attachInstances(m_spectators[i],nullptr,0);}
+        for(int i=0;i<4;++i){const Buffer figure=upload(i==3?buildNeighbour():buildSpectator(i));m_spectators[i]=figure;attachInstances(m_spectators[i],nullptr,0);}
         m_seated=false;
     }
     if(!same) {
@@ -466,7 +496,8 @@ void Renderer::renderStaticShadows()
         use(m_depth);glUniformMatrix4fv(uniform(m_depth,"depthMatrix"),1,GL_FALSE,m_uniforms->lightMatrix[i]);
         for(const auto *b:{&m_terrain,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
         use(m_treeDepth);glUniformMatrix4fv(uniform(m_treeDepth,"depthMatrix"),1,GL_FALSE,m_uniforms->lightMatrix[i]);
-        glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,m_needles);glBindVertexArray(m_trees[0].vao);glDrawElementsInstanced(GL_TRIANGLES,m_trees[0].count,GL_UNSIGNED_INT,nullptr,m_trees[0].instanceCount);
+        glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,m_needles);glUniform1f(uniform(m_treeDepth,"bare"),.6f);
+        for(const auto *b:{&m_trees[0],&m_trees[2]}){glBindVertexArray(b->vao);glDrawElementsInstanced(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr,b->instanceCount);}
     }
     glDisable(GL_POLYGON_OFFSET_FILL);glBindFramebuffer(GL_FRAMEBUFFER,0);
 }
@@ -530,8 +561,8 @@ void Renderer::renderSunShadow()
 {
     // One large map over the whole hill, drawn again only when the time of day changes.
     const QVector3D centre(float(m_geometry.xEnd()*.5-40),float(m_geometry.yU()*.45),0),direction=m_scenery.sunDirection;
-    QMatrix4x4 view,projection;view.lookAt(centre+direction*320,centre,{0,1,0});
-    const float extent=float(m_geometry.xEnd()+140)*.5f;projection.ortho(-extent,extent,-extent*.62f,extent*.62f,20,700);
+    QMatrix4x4 view,projection;view.lookAt(centre+direction*430,centre,{0,1,0});
+    const float extent=float(m_geometry.xEnd()+140)*.5f;projection.ortho(-extent,extent,-extent*.62f,extent*.62f,10,1000);
     store(m_uniforms->sunMatrix,projection*view);m_sunReady=true;
     if(!m_scenery.sunShadows)return;
     glBindFramebuffer(GL_FRAMEBUFFER,m_shadowFbo);glFramebufferTexture2D(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_TEXTURE_2D,m_sunShadow,0);
@@ -539,7 +570,7 @@ void Renderer::renderSunShadow()
     glEnable(GL_POLYGON_OFFSET_FILL);glPolygonOffset(2.f,4.f);
     use(m_depth);glUniformMatrix4fv(uniform(m_depth,"depthMatrix"),1,GL_FALSE,m_uniforms->sunMatrix);
     for(const auto *b:{&m_terrain,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
-    use(m_treeDepth);glUniformMatrix4fv(uniform(m_treeDepth,"depthMatrix"),1,GL_FALSE,m_uniforms->sunMatrix);glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,m_needles);
+    use(m_treeDepth);glUniformMatrix4fv(uniform(m_treeDepth,"depthMatrix"),1,GL_FALSE,m_uniforms->sunMatrix);glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D,m_needles);glUniform1f(uniform(m_treeDepth,"bare"),bareTrees());
     for(const auto &b:m_trees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
     glDisable(GL_POLYGON_OFFSET_FILL);glBindFramebuffer(GL_FRAMEBUFFER,0);
 }
@@ -833,7 +864,7 @@ void Renderer::resize(QSize size)
     }
     // Patterns are drawn as finely as the window shows them, not as coarsely as the small picture would.
     m_fineness=std::log2(float(w)/float(size.width()))-.4f;QVector<GLuint> patterns{m_noise,m_atlas,m_needles,m_bib,m_tracks,m_places};for(const auto &b:m_bibs)patterns.append(b.second);
-    for(const GLuint t:patterns)if(t){glBindTexture(GL_TEXTURE_2D,t);glTexParameterf(GL_TEXTURE_2D,0x8501,t==m_needles?m_fineness*.35f:m_fineness);} // a whole forest of fine needles is expensive
+    for(const GLuint t:patterns)if(t){glBindTexture(GL_TEXTURE_2D,t);glTexParameterf(GL_TEXTURE_2D,0x8501,t==m_needles?m_fineness*.6f:m_fineness);} // a whole forest of fine needles is expensive
     release(m_small);const auto exact=[&]{for(const GLenum f:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glTexParameteri(GL_TEXTURE_2D,f,GL_NEAREST);};
     for(auto &t:m_distances){release(t);t=target(w,h,0x822D,GL_RED,GL_HALF_FLOAT);exact();} // GL_R16F
     m_small=target(w,h,packedColour,GL_RGB,GL_HALF_FLOAT);exact();glDrawBuffers(2,places);
@@ -880,7 +911,8 @@ GLuint Renderer::bib(const QString &number)
 void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
 {
     auto &u=*m_uniforms;const auto &v=scene.view;
-    QMatrix4x4 view,projection;projection.perspective(v.fieldOfView,aspect,v.nearPlane,900);view.lookAt(v.eye,v.target,v.up);
+    constexpr float drawnTo=4200; // the far corners of the real ground seen from a high camera
+    QMatrix4x4 view,projection;projection.perspective(v.fieldOfView,aspect,v.nearPlane,drawnTo);view.lookAt(v.eye,v.target,v.up);
     const QMatrix4x4 both=projection*view;
     const bool fresh=m_first || v.cut;if(fresh)m_figureAge=0;
     store(u.previousViewProjection,fresh?both:m_steadyView);store(u.cameraBefore,fresh?v.eye:m_lastCamera,fresh?float(std::fmod(scene.clock,1000.)):u.camera[3]);
@@ -907,7 +939,7 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     QMatrix4x4 shaken;shaken.translate(u.shift[0],u.shift[1]);
     store(u.viewProjection,shaken*both);store(u.inverseViewProjection,both.inverted());
     store(u.camera,v.eye,float(std::fmod(scene.clock,1000.)));
-    const float half=std::tan(v.fieldOfView*.00872665f);u.lens[0]=half*aspect;u.lens[1]=half;u.lens[2]=v.nearPlane;u.lens[3]=900;
+    const float half=std::tan(v.fieldOfView*.00872665f);u.lens[0]=half*aspect;u.lens[1]=half;u.lens[2]=v.nearPlane;u.lens[3]=drawnTo;
     m_sunAhead=QVector4D(view.mapVector(m_scenery.sunDirection).normalized(),m_scenery.sunShadows?1.f:0.f);
     float gust=0;
     for(int i=0;i<32;++i) {
@@ -936,6 +968,7 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
         QPointF noon=m_hill && m_hill->real?m_hill->real->noon():where.latitude && where.bearing?Surroundings::noonAt(*where.latitude,*where.bearing)
             :QPointF(Scenery::byId("day").sunDirection.x(),Scenery::byId("day").sunDirection.z());
         noon/=std::max(1e-6,std::hypot(noon.x(),noon.y()));u.snowLie[0]=float(noon.x());u.snowLie[1]=float(noon.y());
+        u.snowLie[2]=m_hill?m_hill->leafShare:0;u.snowLie[3]=m_hill?m_hill->leafTop:0;
     }
     m_drift+=seconds*(.4+gust+m_storm);u.hillEnds[2]=float(std::fmod(m_drift,400.));
     u.marks[3]=float(scene.toBeat);u.hillEnds[3]=float(scene.toAdvance);
@@ -1232,11 +1265,26 @@ void Renderer::drawWorld(const Scene &scene)
 
 void Renderer::drawHill(const Scene &scene)
 {
-    STAGE("structures");use(m_object);for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}
+    // Lamps make each point of the buildings expensive: first only the nearest walls are found.
+    STAGE("structures");const auto build=[&]{for(const auto *b:{&m_beam,&m_structures}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);}};
+    use(m_depth);glUniformMatrix4fv(uniform(m_depth,"depthMatrix"),1,GL_FALSE,m_uniforms->viewProjection);glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);build();
+    for(const auto *b:{&m_landing,&m_terrain}){glBindVertexArray(b->vao);glDrawElements(GL_TRIANGLES,b->count,GL_UNSIGNED_INT,nullptr);} // what a ridge hides is not drawn either
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    use(m_object);glDepthMask(GL_FALSE);build();glDepthMask(GL_TRUE);
+    if(scene.held && !scene.held->indices.isEmpty()) {
+        // What the viewer holds as a fan: new every picture, it moves with the head.
+        release(m_heldThings);m_heldThings=upload(*scene.held);
+        use(m_heldObject);glUniformMatrix4fv(uniform(m_heldObject,"heldBefore"),1,GL_FALSE,scene.heldBefore.constData());
+        glBindVertexArray(m_heldThings.vao);glDrawElements(GL_TRIANGLES,m_heldThings.count,GL_UNSIGNED_INT,nullptr);
+    }
     STAGE("flags");use(m_flag);glBindVertexArray(m_flags.vao);glDrawElementsInstanced(GL_TRIANGLES,m_flags.count,GL_UNSIGNED_INT,nullptr,m_flags.instanceCount);
     STAGE("crowd");drawCrowd(scene);
-    STAGE("trees");use(m_tree);bind(4,m_needles);
-    for(const auto &b:m_visibleTrees){glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}
+    // A crown is ten branches deep. First only their places are found, then each point of the picture gets
+    // the colours of the nearest one; the few triangles of the far trees need no such care.
+    STAGE("trees");bind(4,m_needles);
+    const auto plant=[&](int from,int to){for(int i=from;i<to;++i){const auto &b=m_visibleTrees[i];if(b.instanceCount<1)continue;glBindVertexArray(b.vao);glDrawElementsInstanced(GL_TRIANGLES,b.count,GL_UNSIGNED_INT,nullptr,b.instanceCount);}};
+    use(m_treePlaces);glUniform1f(uniform(m_treePlaces,"bare"),bareTrees());glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);plant(0,4);glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    use(m_tree);glUniform1f(uniform(m_tree,"bare"),bareTrees());glDepthMask(GL_FALSE);glDepthFunc(GL_EQUAL);plant(0,4);glDepthMask(GL_TRUE);glDepthFunc(GL_LEQUAL);plant(4,6);
     // The ground is expensive, so whatever hides it comes first.
     GLint covered=0,photographed=0;glActiveTexture(GL_TEXTURE7);glGetIntegerv(GL_TEXTURE_BINDING_2D,&covered);if(m_land)bind(7,m_land);
     glActiveTexture(GL_TEXTURE5);glGetIntegerv(GL_TEXTURE_BINDING_2D,&photographed);if(m_photo)bind(5,m_photo);
@@ -1375,7 +1423,7 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     glDisable(GL_BLEND);
     STAGE("final");glBindFramebuffer(GL_FRAMEBUFFER,output.fbo);glViewport(0,0,output.width,output.height);use(m_final);
     bind(4,picture.colour);bind(5,m_distances[m_turn].colour);bind(7,m_figure[m_turn].colour);set(m_final,"area",area);bind(6,m_bloom.isEmpty()?0:m_bloom.first().colour);
-    set(m_final,"settings",{shutter,m_scenery.exposure,.42f,.55f});set(m_final,"texel",{m_size.width()<output.width?1.f:0.f,0,float(m_size.width()),float(m_size.height())});
+    set(m_final,"settings",{shutter,m_scenery.exposure,.28f,.55f});set(m_final,"texel",{m_size.width()<output.width?1.f:0.f,0,float(m_size.width()),float(m_size.height())});
     // A long lens close to the jumper cannot keep the forest sharp as well, a wide one can.
     const float distance=(scene.skier.pelvis-scene.view.eye).length(),shownHeight=2*distance*std::tan(scene.view.fieldOfView*.00872665f);
     const bool focused=m_detail>0 && !scene.view.firstPerson && scene.ceremony<0 && !area.isNull() && around.width()>0;

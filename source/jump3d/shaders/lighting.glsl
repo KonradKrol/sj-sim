@@ -96,21 +96,27 @@ float bodyOcclusion(vec3 position,vec3 normal) {
 }
 float ggx(float nh,float rough) {float a=rough*rough,a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d+1e-5);}
 
-float sunVisible(vec3 position,vec3 normal) {
-    vec4 p=sunMatrix*vec4(position+normal*.16,1.);vec3 uv=p.xyz*.5+.5;
-    if(any(lessThan(uv.xy,vec2(.002)))||any(greaterThan(uv.xy,vec2(.998)))||uv.z>1.)return 1.;
-    uv.z-=.0007;float sum=0.;
+float sunMapped(vec3 position,vec3 normal,out float inside) {
+    vec4 p=sunMatrix*vec4(position+normal*.16,1.);vec3 uv=p.xyz*.5+.5,rim=min(uv,1.-uv);
+    inside=smoothstep(.002,.05,min(rim.x,min(rim.y,rim.z)));if(inside<=0.)return 1.;
+    uv.z-=.00048;float sum=0.;
 #ifdef SOFT
     const int looks=DETAIL>1?5:4,taps=DETAIL>1?6:5;float turn=speckle(),before=0.,found=0.;
-    for(int n=0;n<looks;++n){float d=texture(sunDepth,uv.xy+disc(n,looks,turn)*.0021).r;if(d<uv.z-.0004){before+=d;found+=1.;}}
+    for(int n=0;n<looks;++n){float d=texture(sunDepth,uv.xy+disc(n,looks,turn)*.0021).r;if(d<uv.z-.00028){before+=d;found+=1.;}}
     if(found<.5)return 1.;
-    float metre=length(vec3(sunMatrix[0][0],sunMatrix[1][0],sunMatrix[2][0]))*.5,wide=clamp((uv.z-before/found)*680.*.0055*metre+.00010,.00022,.0021);
+    float metre=length(vec3(sunMatrix[0][0],sunMatrix[1][0],sunMatrix[2][0]))*.5,wide=clamp((uv.z-before/found)*990.*.0055*metre+.00010,.00022,.0021);
     for(int n=0;n<taps;++n)sum+=texture(sunShadow,vec3(uv.xy+disc(n,taps,turn)*wide*vec2(1.,1.6),uv.z));
     return sum/float(taps);
 #endif
     const float t=1.15/4096.;
     for(int y=-1;y<=1;++y)for(int x=-1;x<=1;++x)sum+=texture(sunShadow,vec3(uv.xy+vec2(float(x)+.3*float(y),float(y)-.3*float(x))*t,uv.z));
     return sum/9.;
+}
+
+// Further away only the great shadows are known: those of the mountains and of the forests on them.
+float sunVisible(vec3 position,vec3 normal) {
+    float inside=0.,seen=sunMapped(position,normal,inside);
+    return inside>=1.||valley.z<=0.?seen:mix(textureLod(valleyLight,(position.xz-valley.xy)*valley.zw,0.).g,seen,inside);
 }
 
 // Shadows that are asked for once, at the beginning of a shader: in the middle of it, between all the
