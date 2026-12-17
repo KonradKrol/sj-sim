@@ -61,6 +61,9 @@ bool hasValidUuidFields(const QJsonValue &value)
             if(it.key() == QStringLiteral("id") && id == QStringLiteral("-1"))
                 return false;
         }
+        // The certificate of a hill has a number of its own kind, which nothing in the save points to.
+        if(it.key() == QStringLiteral("certificate"))
+            continue;
         if(!hasValidUuidFields(it.value()))
             return false;
     }
@@ -351,8 +354,8 @@ bool SimulationSave::saveToFile(QString dir, QString fileName)
     if(!isLoaded())return false;
     if(!hasSerializableGraph(*this))
     {
-        QMessageBox::critical(nullptr, QObject::tr("Nie moĹĽna zapisaÄ‡ zapisu symulacji"),
-                              QObject::tr("Zapis zawiera nieprawidĹ‚owe powiÄ…zania. Plik nie zostaĹ‚ zmieniony."));
+        QMessageBox::critical(nullptr, QObject::tr("Nie można zapisać symulacji"),
+                              QObject::tr("Zapis zawiera nieprawidłowe powiązania. Plik nie został zmieniony."));
         return false;
     }
     if(fileName == "!default")
@@ -383,6 +386,8 @@ bool SimulationSave::saveToFile(QString dir, QString fileName)
             QObject::tr("Nie udało się bezpiecznie zapisać pliku %1. Poprzedni plik pozostał bez zmian.").arg(filePath));
         return false;
     }
+    if(!hasRequiredSaveStructure(saveObject)) // never a file that would be refused when it is opened
+        qWarning().noquote()<<"This save could not be opened again:"<<filePath;
     mainObject.insert("simulation-save",saveObject);
     document.setObject(mainObject);
 
