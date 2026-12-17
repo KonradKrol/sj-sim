@@ -30219,11 +30219,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Przedskoczek</source>
             <translation>Předskokan</translation>
         </message>
-        <message>
-            <source>Skacze przed zawodami i sprawdza skocznię. Ten skok się nie liczy.</source>
-            <translation>Skáče před závodem a zkouší můstek. Tento skok se nepočítá.</translation>
-        </message>
-    </context>
+        </context>
 <context>
     <name>BroadcastRow</name>
     <message>
@@ -30469,14 +30465,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 míst</translation>
         </message>
         <message>
-            <source>%1 skoczek</source>
-            <translation>%1 skokan</translation>
-        </message>
-        <message>
-            <source>%1 skoczków</source>
-            <translation>%1 skokanů</translation>
-        </message>
-        <message>
             <source>%1 osoba</source>
             <translation>%1 osoba</translation>
         </message>
@@ -30513,20 +30501,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Poslední závody patří jednomu jménu: %1, %2 v řadě.</translation>
         </message>
         <message>
-            <source>wygrane z rzędu</source>
-            <translation>vítězství v řadě</translation>
-        </message>
-        <message>
             <source>Stałe miejsce na podium</source>
             <translation>Stálé místo na stupních</translation>
         </message>
         <message>
             <source>%1 nie schodzi z podium od %2 konkursów.</source>
             <translation>%1 neopouští stupně vítězů v posledních %2 závodech.</translation>
-        </message>
-        <message>
-            <source>z rzędu na podium</source>
-            <translation>v řadě na stupních</translation>
         </message>
         <message>
             <source>Zawsze w dziesiątce</source>
@@ -30541,10 +30521,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Bez přestávky v desítce v posledních %2 závodech: %1.</translation>
         </message>
         <message>
-            <source>dziesiątki z rzędu</source>
-            <translation>desítky v řadě</translation>
-        </message>
-        <message>
             <source>Punkty za każdym razem</source>
             <translation>Body pokaždé</translation>
         </message>
@@ -30555,10 +30531,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>jeszcze nigdy w tych wynikach</source>
             <translation>v těchto výsledcích ještě nikdy</translation>
-        </message>
-        <message>
-            <source>konkursy z punktami</source>
-            <translation>závody s body</translation>
         </message>
         <message>
             <source>Czy przełamie złą passę?</source>
@@ -30573,20 +30545,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%2 bez bodů: na tohle u jména %1 nejsme zvyklí. Dnes je další šance.</translation>
         </message>
         <message>
-            <source>konkursy bez punktów</source>
-            <translation>závody bez bodů</translation>
-        </message>
-        <message>
             <source>Dawno bez zwycięstwa</source>
             <translation>Dlouho bez vítězství</translation>
         </message>
         <message>
             <source>Ostatnia wygrana: %2, %3 temu. %1 ma na koncie %4.</source>
             <translation>Poslední vítězství: %2, od té doby %3. %1 má na kontě %4.</translation>
-        </message>
-        <message>
-            <source>konkursy od ostatniej wygranej</source>
-            <translation>závody od posledního vítězství</translation>
         </message>
         <message>
             <source>Wciąż bez zwycięstwa</source>
@@ -30601,16 +30565,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Stupně už byly, %3. Ten nejvyšší ještě ne: %1 čeká na první vítězství.</translation>
         </message>
         <message>
-            <source>podia bez wygranej</source>
-            <translation>stupně bez vítězství</translation>
-        </message>
-        <message>
             <source>O krok od podium</source>
             <translation>Krok od stupňů</translation>
-        </message>
-        <message>
-            <source>Najlepszy wynik to %2. miejsce. %1 jeszcze nigdy nie stoi na podium.</source>
-            <translation>Nejlepší výsledek je %2. místo. %1 na první stupně stále čeká.</translation>
         </message>
         <message>
             <source>najlepsze miejsce</source>
@@ -30642,7 +30598,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>%1 startuje dziś w konkursie po raz %2.</source>
-            <translation>%1 dnes startuje v závodě po %2.</translation>
+            <translation>Pro %1 je to dnes %2. start v závodě.</translation>
         </message>
         <message>
             <source>start w konkursie</source>
@@ -30669,10 +30625,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 se vrací do závodu po přestávce. Poslední start: %2.</translation>
         </message>
         <message>
-            <source>opuszczone konkursy</source>
-            <translation>vynechané závody</translation>
-        </message>
-        <message>
             <source>Ulubiona skocznia</source>
             <translation>Oblíbený můstek</translation>
         </message>
@@ -30689,10 +30641,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Vítězství tu už bylo</translation>
         </message>
         <message>
-            <source>%1 wie, jak się tu wygrywa: ma w %2 jedno zwycięstwo i %3.</source>
-            <translation>%1 ví, jak se tu vyhrává: v roce %2 jedno vítězství a k tomu %3.</translation>
-        </message>
-        <message>
             <source>miejsce na tej skoczni</source>
             <translation>místo na tomto můstku</translation>
         </message>
@@ -30703,10 +30651,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>%1 ma tu %2 w %3 startach.</source>
             <translation>%1 tu má %2 při %3 startech.</translation>
-        </message>
-        <message>
-            <source>podia na tej skoczni</source>
-            <translation>stupně na tomto můstku</translation>
         </message>
         <message>
             <source>Ta skocznia nie leży</source>
@@ -30729,10 +30673,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1: v posledních třech závodech průměrně %2. místo, ve třech předchozích %3.</translation>
         </message>
         <message>
-            <source>miejsc średnio wyżej</source>
-            <translation>míst v průměru výš</translation>
-        </message>
-        <message>
             <source>Coś się zacięło</source>
             <translation>Něco se zadrhlo</translation>
         </message>
@@ -30741,20 +30681,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1: ještě nedávno průměrně %3. místo, v posledních třech závodech %2.</translation>
         </message>
         <message>
-            <source>miejsc średnio niżej</source>
-            <translation>míst v průměru níž</translation>
-        </message>
-        <message>
             <source>Mistrz kwalifikacji</source>
             <translation>Mistr kvalifikací</translation>
-        </message>
-        <message>
-            <source>%1 wygrywa w sezonie %2 kwalifikacje i żadnego konkursu. Czas na ten drugi krok.</source>
-            <translation>%1 má v sezoně vyhrané kvalifikace (%2) a žádný závod. Je čas na druhý krok.</translation>
-        </message>
-        <message>
-            <source>wygrane kwalifikacje</source>
-            <translation>vyhrané kvalifikace</translation>
         </message>
         <message>
             <source>Mistrz treningów</source>
@@ -30785,20 +30713,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Narozeniny na můstku</translation>
         </message>
         <message>
-            <source>%1 kończy dziś %2. Najlepszy prezent jest chyba jasny.</source>
-            <translation>%1 dnes slaví %2. Nejlepší dárek je asi jasný.</translation>
-        </message>
-        <message>
             <source>urodziny dokładnie dziś</source>
             <translation>narozeniny přesně dnes</translation>
         </message>
         <message>
             <source>Rekord życiowy do pobicia</source>
             <translation>Osobní rekord na dosah</translation>
-        </message>
-        <message>
-            <source>Najdalszy skok w życiu: %2. Ta skocznia ma rozmiar %3, więc dziś można go poprawić. %1 ma na to widoki.</source>
-            <translation>Nejdelší skok kariéry: %2. Tento můstek má velikost %3, takže ho lze dnes zlepšit. %1 má naději.</translation>
         </message>
         <message>
             <source>rekord życiowy</source>
@@ -30823,10 +30743,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Najbardziej nieprzewidywalne wyniki sezonu: %1. Raz blisko czołówki, raz daleko.</source>
             <translation>Nejméně předvídatelné výsledky sezony: %1. Jednou u špičky, jindy daleko.</translation>
-        </message>
-        <message>
-            <source>miejsc od średniej</source>
-            <translation>míst od průměru</translation>
         </message>
         <message>
             <source>Ekspert od drugiej serii</source>
@@ -30857,10 +30773,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 v této sezoně přistává za velikostí můstku %2, nejčastěji ze startujících.</translation>
         </message>
         <message>
-            <source>skoki poza HS</source>
-            <translation>skoky za HS</translation>
-        </message>
-        <message>
             <source>Najdalszy skok sezonu</source>
             <translation>Nejdelší skok sezony</translation>
         </message>
@@ -30873,24 +30785,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>v závodě</translation>
         </message>
         <message>
-            <source>Styl na miarę not</source>
-            <translation>Styl, který si zaslouží známky</translation>
-        </message>
-        <message>
             <source>Najwyższe noty za styl ma w tym sezonie %1: średnio %2 za skok.</source>
             <translation>Nejvyšší známky za styl v této sezoně: %1, průměrně %2 za skok.</translation>
         </message>
         <message>
             <source>pkt za styl na skok</source>
             <translation>b. za styl na skok</translation>
-        </message>
-        <message>
-            <source>Pod wiatr szczęściu</source>
-            <translation>Štěstí fouká proti</translation>
-        </message>
-        <message>
-            <source>Najgorsze warunki sezonu trafia %1: przelicznik wiatru dodaje średnio %2 za skok.</source>
-            <translation>Nejhorší podmínky sezony: %1. Přepočet větru přidává v průměru %2 za skok.</translation>
         </message>
         <message>
             <source>pkt za wiatr na skok</source>
@@ -30973,10 +30873,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Naposledy na tomto místě</translation>
         </message>
         <message>
-            <source>Ostatni konkurs na tej skoczni wygrywa %1, przewaga nad drugim miejscem: %2.</source>
-            <translation>Poslední závod na tomto můstku vyhrává %1, náskok před druhým místem: %2.</translation>
-        </message>
-        <message>
             <source>pkt przewagi</source>
             <translation>b. náskoku</translation>
         </message>
@@ -31001,10 +30897,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Stačí vedení?</translation>
         </message>
         <message>
-            <source>Na tej skoczni lider po pierwszej serii wygrywa konkurs w %1 na %2 przypadków.</source>
-            <translation>Na tomto můstku vedoucí po prvním kole vyhrává závod v %1 z %2 případů.</translation>
-        </message>
-        <message>
             <source>prowadzeń dowiezionych do końca</source>
             <translation>vedení udržených do konce</translation>
         </message>
@@ -31013,20 +30905,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Pokaždé někdo jiný</translation>
         </message>
         <message>
-            <source>Dotychczasowe konkursy na tej skoczni: %1. Za każdym razem wygrywał ktoś inny.</source>
-            <translation>Dosavadní závody na tomto můstku: %1. Pokaždé vyhrál někdo jiný.</translation>
-        </message>
-        <message>
-            <source>różni zwycięzcy</source>
-            <translation>různí vítězové</translation>
-        </message>
-        <message>
             <source>Rekord do pobicia</source>
             <translation>Rekord k překonání</translation>
-        </message>
-        <message>
-            <source>Najdalej skacze tu %1: %2. Rozmiar skoczni to %3.</source>
-            <translation>Nejdál tu skáče %1: %2. Velikost můstku je %3.</translation>
         </message>
         <message>
             <source>Rekord skoczni wynosi %1, czyli %2 za jej rozmiarem.</source>
@@ -31061,14 +30941,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Tlačenice na stupních</translation>
         </message>
         <message>
-            <source>Tyle różnych nazwisk jest już w tym sezonie na podium: %1.</source>
-            <translation>Tolik různých jmen už v této sezoně stálo na stupních: %1.</translation>
-        </message>
-        <message>
-            <source>nazwiska na podium</source>
-            <translation>jména na stupních</translation>
-        </message>
-        <message>
             <source>Ile zwykle wystarcza</source>
             <translation>Kolik obvykle stačí</translation>
         </message>
@@ -31091,18 +30963,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Czy kwalifikacje coś mówią?</source>
             <translation>Říkají kvalifikace něco?</translation>
-        </message>
-        <message>
-            <source>Zwycięzca kwalifikacji wygrywa potem konkurs w %1 na %2 przypadków.</source>
-            <translation>Vítěz kvalifikace pak vyhrává závod v %1 z %2 případů.</translation>
-        </message>
-        <message>
-            <source>W tym sezonie zwycięzca kwalifikacji jeszcze ani razu nie wygrał potem konkursu. Prób było %1.</source>
-            <translation>V této sezoně vítěz kvalifikace ještě ani jednou nevyhrál závod. Pokusů bylo %1.</translation>
-        </message>
-        <message>
-            <source>wygranych kwalifikacji i konkursu</source>
-            <translation>vyhraná kvalifikace i závod</translation>
         </message>
         <message>
             <source>Ostatnio o włos</source>
@@ -31153,10 +31013,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Je to %1. z %2 závodů sezony: přesně polovina cesty.</translation>
         </message>
         <message>
-            <source>konkursy sezonu</source>
-            <translation>závody sezony</translation>
-        </message>
-        <message>
             <source>Ostatni konkurs sezonu</source>
             <translation>Poslední závod sezony</translation>
         </message>
@@ -31173,16 +31029,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Země na startovní listině: %1. Nejpočetnější skupina: %2, %3.</translation>
         </message>
         <message>
-            <source>kraje na starcie</source>
-            <translation>země na startu</translation>
-        </message>
-        <message>
             <source>W pojedynkę za cały kraj</source>
             <translation>Sám za celou zemi</translation>
-        </message>
-        <message>
-            <source>%2 ma dziś na starcie tylko jedno nazwisko: %1. Za to z dorobkiem, bo na koncie jest %3.</source>
-            <translation>%2 má dnes na startu jen jedno jméno: %1. Zato s výsledky, na kontě je %3.</translation>
         </message>
         <message>
             <source>osoba z tego kraju</source>
@@ -31191,14 +31039,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Przed własną publicznością</source>
             <translation>Před domácím publikem</translation>
-        </message>
-        <message>
-            <source>Gospodarze wystawiają dziś %1. Ich najlepszy wynik sezonu: %2. miejsce (%3).</source>
-            <translation>Pořadatelská země dnes staví %1. Její nejlepší výsledek sezony: %2. místo (%3).</translation>
-        </message>
-        <message>
-            <source>skoczkowie gospodarzy</source>
-            <translation>skokani pořadatelské země</translation>
         </message>
         <message>
             <source>Gospodarze umieją tu wygrywać</source>
@@ -31229,16 +31069,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1: %2 v sezoně, nejvíc ze všech zemí.</translation>
         </message>
         <message>
-            <source>zwycięstwa w sezonie</source>
-            <translation>vítězství v sezoně</translation>
-        </message>
-        <message>
             <source>Kto wypełnia dziesiątkę</source>
             <translation>Kdo plní první desítku</translation>
-        </message>
-        <message>
-            <source>%1 zajmuje %2% wszystkich miejsc w pierwszych dziesiątkach sezonu.</source>
-            <translation>%1 obsazuje %2% všech míst v prvních desítkách sezony.</translation>
         </message>
         <message>
             <source>miejsc w dziesiątkach</source>
@@ -31249,20 +31081,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Země bez stupňů vítězů</translation>
         </message>
         <message>
-            <source>%1 czeka na podium od %2 konkursów.</source>
-            <translation>%1 čeká na stupně vítězů už %2 závodů.</translation>
-        </message>
-        <message>
-            <source>konkursy bez podium</source>
-            <translation>závody bez stupňů vítězů</translation>
-        </message>
-        <message>
             <source>Najlepiej w tych dniach</source>
             <translation>Nejlépe v těchto dnech</translation>
-        </message>
-        <message>
-            <source>%1 ma najlepsze wyniki od przyjazdu na skocznię: średnio %2. miejsce w %3 seriach.</source>
-            <translation>%1 má nejlepší výsledky od příjezdu na můstek: průměrně %2. místo v %3 kolech.</translation>
         </message>
         <message>
             <source>średnie miejsce w weekend</source>
@@ -31321,10 +31141,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Překvapení kvalifikace</translation>
         </message>
         <message>
-            <source>%1 zajmuje w nich %2. miejsce, a w konkursie najlepszy wynik to dotąd %3. miejsce.</source>
-            <translation>%1 v ní má %2. místo, zatímco v závodě je zatím nejlepším výsledkem %3. místo.</translation>
-        </message>
-        <message>
             <source>miejsce w kwalifikacjach</source>
             <translation>místo v kvalifikaci</translation>
         </message>
@@ -31337,20 +31153,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 je v pořadí na %2. místě, v kvalifikaci až %3.</translation>
         </message>
         <message>
-            <source>%1 jest na %2. miejscu klasyfikacji i nie ma tej osoby w konkursie: w kwalifikacjach %3. miejsce.</source>
-            <translation>%1 je v pořadí na %2. místě a v závodě chybí: v kvalifikaci %3. místo.</translation>
-        </message>
-        <message>
             <source>Na czele od dawna</source>
             <translation>Dlouho v čele</translation>
         </message>
         <message>
             <source>%1 prowadzi w klasyfikacji „%2” nieprzerwanie od %3 konkursów.</source>
             <translation>%1 vede pořadí „%2“ nepřetržitě v posledních %3 závodech.</translation>
-        </message>
-        <message>
-            <source>konkursy na prowadzeniu</source>
-            <translation>závody ve vedení</translation>
         </message>
         <message>
             <source>Nowy lider</source>
@@ -31371,10 +31179,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Klasyfikacja „%1” ma w tym sezonie już %2 różnych liderów.</source>
             <translation>Pořadí „%1“ má v této sezoně už %2 různých lídrů.</translation>
-        </message>
-        <message>
-            <source>liderzy w sezonie</source>
-            <translation>lídři v sezoně</translation>
         </message>
         <message>
             <source>Okrągła suma</source>
@@ -31405,10 +31209,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Vysoko bez stupňů vítězů</translation>
         </message>
         <message>
-            <source>%1 jest na %2. miejscu klasyfikacji i ani razu nie stoi na podium. To zasługa równych wyników.</source>
-            <translation>%1 je v pořadí na %2. místě a ani jednou na stupních. To je zásluha vyrovnaných výsledků.</translation>
-        </message>
-        <message>
             <source>miejsce bez żadnego podium</source>
             <translation>místo bez jediných stupňů</translation>
         </message>
@@ -31421,16 +31221,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 se ve třech závodech posouvá nejméně o %2, teď je na %3. místě.</translation>
         </message>
         <message>
-            <source>miejsc w trzy konkursy</source>
-            <translation>míst za tři závody</translation>
-        </message>
-        <message>
             <source>Poprzedni konkurs drużynowy</source>
             <translation>Předchozí závod družstev</translation>
-        </message>
-        <message>
-            <source>Ostatnio wygrywa %1 (%2)%3.</source>
-            <translation>Naposledy vyhrává %1 (%2)%3.</translation>
         </message>
         <message>
             <source>, przewaga %1</source>
@@ -31447,10 +31239,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Drużyna bez wygranej</source>
             <translation>Družstvo bez vítězství</translation>
-        </message>
-        <message>
-            <source>%1 ma %2 w konkursach drużynowych i żadnego zwycięstwa.</source>
-            <translation>%1 má v závodech družstev %2 a žádné vítězství.</translation>
         </message>
         <message>
             <source>Najmocniejsze ogniwo</source>
@@ -31477,24 +31265,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nejvyrovnanější sestava</translation>
         </message>
         <message>
-            <source>%1 ma najrówniejszą drużynę: średnie miejsca najlepszego i najsłabszego dzieli tylko %2.</source>
-            <translation>%1 má nejvyrovnanější družstvo: průměrná místa nejlepšího a nejslabšího dělí jen %2.</translation>
-        </message>
-        <message>
-            <source>miejsc różnicy w składzie</source>
-            <translation>míst rozdílu v sestavě</translation>
-        </message>
-        <message>
             <source>Skład z doświadczeniem</source>
             <translation>Sestava se zkušenostmi</translation>
-        </message>
-        <message>
-            <source>%1 wystawia w składzie %2 z podium konkursu na koncie.</source>
-            <translation>%1 má v sestavě %2 se stupni vítězů na kontě.</translation>
-        </message>
-        <message>
-            <source>w składzie z podium</source>
-            <translation>v sestavě se stupni</translation>
         </message>
         <message>
             <source>Ile drużyn walczy</source>
@@ -31503,10 +31275,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Drużyny na starcie: %1. Druga seria jest dla %2 najlepszych.</source>
             <translation>Družstva na startu: %1. Druhé kolo je pro %2 nejlepších.</translation>
-        </message>
-        <message>
-            <source>drużyny na starcie</source>
-            <translation>družstva na startu</translation>
         </message>
         <message>
             <source>Wszystko jasne na szczycie</source>
@@ -31526,7 +31294,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>Ostatni konkurs klasyfikacji „%1”. Szansę na zwycięstwo ma jeszcze %2. Przewaga lidera: %3, wygrana daje %4.</source>
-            <translation>Poslední závod pořadí „%1“. Šanci na celkové vítězství má ještě %2. Náskok vedoucího: %3, vítězství dává %4.</translation>
+            <translation>Poslední závod pořadí „%1“. O celkové vítězství ještě bojuje: %2. Náskok vedoucího: %3, vítězství dává %4.</translation>
         </message>
         <message>
             <source>pkt przewagi lidera</source>
@@ -31559,14 +31327,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Miejsce %1. klasyfikacji „%2”: %3 ma %4 przewagi, za plecami jest %5.</source>
             <translation>%1. místo pořadí „%2“: %3 má náskok %4, hned za zády je %5.</translation>
-        </message>
-        <message>
-            <source>Ta walka trwa już od %1 konkursów.</source>
-            <translation>Tento boj trvá už %1 závodů.</translation>
-        </message>
-        <message>
-            <source>Zamieniali się miejscami %1.</source>
-            <translation>Místa si vyměnili %1.</translation>
         </message>
         <message>
             <source>Walka o podium klasyfikacji</source>
@@ -31673,10 +31433,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Někdo z pořadatelské země v první desítce</translation>
         </message>
         <message>
-            <source>Co najmniej %1 osoby z kraju gospodarzy w pierwszej dziesiątce</source>
-            <translation>Nejméně %1 osoby z pořadatelské země v první desítce</translation>
-        </message>
-        <message>
             <source>Zwycięstwo dla kraju: %1</source>
             <translation>Vítězství pro zemi: %1</translation>
         </message>
@@ -31689,28 +31445,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nahoře je těsno</translation>
         </message>
         <message>
-            <source>%1 prowadzi przed %2 tylko o %3.</source>
-            <translation>%1 vede před %2 jen o %3.</translation>
-        </message>
-        <message>
             <source>Duża przewaga</source>
             <translation>Velký náskok</translation>
         </message>
         <message>
-            <source>%1 ma już %2 przewagi. To mniej więcej %3 dalszego skoku.</source>
-            <translation>%1 má už náskok %2. To je asi %3 delšího skoku.</translation>
-        </message>
-        <message>
             <source>Sprawa otwarta</source>
             <translation>Otevřená věc</translation>
-        </message>
-        <message>
-            <source>Co najwyżej 10 pkt do prowadzenia traci jeszcze %1.</source>
-            <translation>Nejvýše 10 b. na vedení ztrácí ještě %1.</translation>
-        </message>
-        <message>
-            <source>w zasięgu lidera</source>
-            <translation>v dosahu vedoucího</translation>
         </message>
         <message>
             <source>Czy to się utrzyma?</source>
@@ -31735,10 +31475,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Najciaśniej w sezonie</source>
             <translation>Nejtěsněji v sezoně</translation>
-        </message>
-        <message>
-            <source>Żaden wcześniejszy konkurs sezonu nie kończy się tak małą różnicą: %1.</source>
-            <translation>Žádný dřívější závod sezony neskončil tak malým rozdílem: %1.</translation>
         </message>
         <message>
             <source>pkt, najmniej w sezonie</source>
@@ -31786,11 +31522,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>%1 wygrywa po %2 konkursach przerwy.</source>
-            <translation>%1 vyhrává po přestávce, která trvala závodů: %2.</translation>
-        </message>
-        <message>
-            <source>konkursy czekania</source>
-            <translation>závody čekání</translation>
+            <translation>%1 vyhrává po %2 závodech čekání.</translation>
         </message>
         <message>
             <source>Kolejne zwycięstwo</source>
@@ -31799,10 +31531,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>%1 ma teraz %2, z czego %3 w tym sezonie.</source>
             <translation>%1 má teď %2, z toho %3 v této sezoně.</translation>
-        </message>
-        <message>
-            <source>zwycięstwa w sumie</source>
-            <translation>vítězství celkem</translation>
         </message>
         <message>
             <source>Najdalej</source>
@@ -31827,10 +31555,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Skoki do rozmiaru skoczni (%1) lub dalej: %2.</source>
             <translation>Skoky k velikosti můstku (%1) nebo dál: %2.</translation>
-        </message>
-        <message>
-            <source>skoki do HS lub dalej</source>
-            <translation>skoky k HS nebo dál</translation>
         </message>
         <message>
             <source>Rekord skoczni</source>
@@ -31897,10 +31621,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Pády v tomto kole: %1.</translation>
         </message>
         <message>
-            <source>upadki</source>
-            <translation>pády</translation>
-        </message>
-        <message>
             <source>Krócej, a wygrywa</source>
             <translation>Kratší skoky, a přesto výhra</translation>
         </message>
@@ -31925,24 +31645,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Dvě místa na stupních</translation>
         </message>
         <message>
-            <source>%1 ma w pierwszej trójce %2.</source>
-            <translation>%1 má v první trojici %2.</translation>
-        </message>
-        <message>
-            <source>w pierwszej trójce</source>
-            <translation>v první trojici</translation>
-        </message>
-        <message>
             <source>Siła drużyny</source>
             <translation>Síla družstva</translation>
-        </message>
-        <message>
-            <source>%1 ma w pierwszej dziesiątce %2.</source>
-            <translation>%1 má v první desítce %2.</translation>
-        </message>
-        <message>
-            <source>w pierwszej dziesiątce</source>
-            <translation>v první desítce</translation>
         </message>
         <message>
             <source>Pierwszy raz na podium</source>
@@ -31981,16 +31685,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Obrat nepřichází</translation>
         </message>
         <message>
-            <source>%1 nadal bez punktów, to już %2 konkursów.</source>
-            <translation>%1 stále bez bodů, závodů v řadě už je %2.</translation>
-        </message>
-        <message>
             <source>Najlepszy wynik</source>
             <translation>Nejlepší výsledek</translation>
-        </message>
-        <message>
-            <source>%1 jeszcze nigdy nie kończy konkursu tak wysoko: %2. miejsce zamiast dotychczasowego %3.</source>
-            <translation>%1 ještě nikdy nekončí závod tak vysoko: %2. místo místo dosavadního %3.</translation>
         </message>
         <message>
             <source>najlepsze miejsce w karierze</source>
@@ -31999,14 +31695,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Z daleka do czołówki</source>
             <translation>Zdaleka mezi nejlepší</translation>
-        </message>
-        <message>
-            <source>Po pierwszej serii %2. miejsce, na końcu %3. Tak wygląda konkurs, który kończy %1.</source>
-            <translation>Po prvním kole %2. místo, na konci %3. Tak vypadá závod, který končí %1.</translation>
-        </message>
-        <message>
-            <source>miejsc od pierwszej serii</source>
-            <translation>míst od prvního kola</translation>
         </message>
         <message>
             <source>Najlepszy skok na pocieszenie</source>
@@ -32061,24 +31749,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Při počítání jednotlivců vyhrává %1 (%2).</translation>
         </message>
         <message>
-            <source>Dwoje to za mało</source>
-            <translation>Dva nestačí</translation>
-        </message>
-        <message>
-            <source>%1 ma co najmniej dwa z pięciu najlepszych wyników osobno, a jako drużyna jest na %2. miejscu.</source>
-            <translation>%1 má nejméně dva z pěti nejlepších výsledků jednotlivců, ale jako družstvo je na %2. místě.</translation>
-        </message>
-        <message>
             <source>miejsce drużyny</source>
             <translation>místo družstva</translation>
         </message>
         <message>
             <source>Dzień nie dla faworyta</source>
             <translation>Den, který favoritovi nepřeje</translation>
-        </message>
-        <message>
-            <source>%1 ma przed konkursem najniższy kurs, a kończy na %2. miejscu.</source>
-            <translation>%1 má před závodem nejnižší kurz a končí na %2. místě.</translation>
         </message>
         <message>
             <source>miejsce faworyta</source>
@@ -32225,20 +31901,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 má v této sezoně průměrně %2. místo. V předchozích to bylo %3.</translation>
         </message>
         <message>
-            <source>miejsc lepiej niż dawniej</source>
-            <translation>míst lépe než dřív</translation>
-        </message>
-        <message>
             <source>Trudniejszy sezon</source>
             <translation>Těžší sezona</translation>
         </message>
         <message>
             <source>%1: dawniej średnio %2. miejsce, w tym sezonie %3. Wynik w dziesiątce byłby dziś dobrym znakiem.</source>
             <translation>%1: dříve průměrně %2. místo, v této sezoně %3. Výsledek v desítce by dnes byl dobrým znamením.</translation>
-        </message>
-        <message>
-            <source>miejsc gorzej niż dawniej</source>
-            <translation>míst hůře než dřív</translation>
         </message>
         <message>
             <source>Ciągle drugie miejsce</source>
@@ -32249,10 +31917,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 v této sezoně končí na druhém místě už %2. Vítězství: %3.</translation>
         </message>
         <message>
-            <source>drugie miejsca w sezonie</source>
-            <translation>druhá místa v sezoně</translation>
-        </message>
-        <message>
             <source>Tuż za dziesiątką</source>
             <translation>Těsně za desítkou</translation>
         </message>
@@ -32261,40 +31925,16 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 obsazuje 11. nebo 12. místo v této sezoně už %2. K desítce chybí maličkost.</translation>
         </message>
         <message>
-            <source>wyniki tuż za dziesiątką</source>
-            <translation>výsledky těsně za desítkou</translation>
-        </message>
-        <message>
             <source>O jedno miejsce za mało</source>
             <translation>O jedno místo méně</translation>
-        </message>
-        <message>
-            <source>%1 w tym sezonie już %2 odpada jako pierwszy skoczek pod kreską.</source>
-            <translation>%1 v této sezoně už %2 končí jako první pod čarou.</translation>
-        </message>
-        <message>
-            <source>razy tuż pod kreską</source>
-            <translation>krát těsně pod čarou</translation>
         </message>
         <message>
             <source>Druga seria wciąż czeka</source>
             <translation>Druhé kolo stále čeká</translation>
         </message>
         <message>
-            <source>%1 ma w tym sezonie %2 i ani razu nie skacze w drugiej serii.</source>
-            <translation>%1 má v této sezoně %2 a ani jednou neskáče ve druhém kole.</translation>
-        </message>
-        <message>
-            <source>drugie serie w sezonie</source>
-            <translation>druhá kola v sezoně</translation>
-        </message>
-        <message>
             <source>Dziesiątka na horyzoncie</source>
             <translation>Desítka na obzoru</translation>
-        </message>
-        <message>
-            <source>%1 nigdy nie kończy konkursu w pierwszej dziesiątce. Najbliżej było %2. miejsce.</source>
-            <translation>%1 ještě nikdy nekončí závod v první desítce. Nejblíž bylo %2. místo.</translation>
         </message>
         <message>
             <source>Polowanie na pierwsze punkty</source>
@@ -32305,20 +31945,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 má za sebou %2 a stále čeká na první body.</translation>
         </message>
         <message>
-            <source>starty bez punktów</source>
-            <translation>starty bez bodů</translation>
-        </message>
-        <message>
             <source>Piękna seria przerwana</source>
             <translation>Konec pěkné série</translation>
-        </message>
-        <message>
-            <source>%1 po %2 konkursach z rzędu w dziesiątce kończy ostatni na %3. miejscu. Czas zacząć od nowa.</source>
-            <translation>%1 po %2 závodech v řadě v desítce končí ten poslední na %3. místě. Je čas začít znovu.</translation>
-        </message>
-        <message>
-            <source>dziesiątki z rzędu do tamtego dnia</source>
-            <translation>desítky v řadě do toho dne</translation>
         </message>
         <message>
             <source>Wypadek przy pracy?</source>
@@ -32349,20 +31977,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Každý závod lepší než ten předchozí: %1, %2.</translation>
         </message>
         <message>
-            <source>poprawy z rzędu</source>
-            <translation>zlepšení v řadě</translation>
-        </message>
-        <message>
             <source>Po schodach w dół</source>
             <translation>Po schodech dolů</translation>
         </message>
         <message>
             <source>Każdy konkurs trochę gorszy od poprzedniego: %1, %2. Pora to zatrzymać.</source>
             <translation>Každý závod o něco horší než ten předchozí: %1, %2. Je čas to zastavit.</translation>
-        </message>
-        <message>
-            <source>spadki z rzędu</source>
-            <translation>poklesy v řadě</translation>
         </message>
         <message>
             <source>Zaczarowane miejsce</source>
@@ -32373,28 +31993,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 už %2 závody končí přesně na stejném, %3. místě.</translation>
         </message>
         <message>
-            <source>to samo miejsce z rzędu</source>
-            <translation>stejné místo v řadě</translation>
-        </message>
-        <message>
             <source>Tu wszystko się zaczęło</source>
             <translation>Tady to všechno začalo</translation>
         </message>
         <message>
-            <source>%1 odnosi na tej skoczni pierwsze zwycięstwo w karierze. Dziś ma na koncie %2.</source>
-            <translation>%1 na tomto můstku získává první vítězství kariéry. Dnes má na kontě %2.</translation>
-        </message>
-        <message>
-            <source>zwycięstwa od tamtej pory</source>
-            <translation>vítězství od té doby</translation>
-        </message>
-        <message>
             <source>Miejsce dobrych wspomnień</source>
             <translation>Místo dobrých vzpomínek</translation>
-        </message>
-        <message>
-            <source>Pierwsze podium w karierze zdobywa %1 właśnie tutaj.</source>
-            <translation>První stupně vítězů v kariéře získává %1 právě tady.</translation>
         </message>
         <message>
             <source>Pech z protokołu</source>
@@ -32405,20 +32009,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 v této sezoně už %2 končí závod bez platného skoku.</translation>
         </message>
         <message>
-            <source>konkursy bez ważnego skoku</source>
-            <translation>závody bez platného skoku</translation>
-        </message>
-        <message>
             <source>Prowadzenie, które ucieka</source>
             <translation>Vedení, které uniká</translation>
         </message>
         <message>
             <source>%1 prowadzi w tym sezonie po pierwszej serii już %2, ale żadnego z tych konkursów nie wygrywa.</source>
             <translation>%1 vede v této sezoně po prvním kole už %2, ale žádný z těch závodů nevyhrává.</translation>
-        </message>
-        <message>
-            <source>stracone prowadzenia</source>
-            <translation>ztracená vedení</translation>
         </message>
         <message>
             <source>Wygrywa serie, nie konkursy</source>
@@ -32461,10 +32057,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 má na kontě %2, ale žádné ve vlastní zemi.</translation>
         </message>
         <message>
-            <source>wygrane we własnym kraju</source>
-            <translation>vítězství ve vlastní zemi</translation>
-        </message>
-        <message>
             <source>Młodość w czołówce</source>
             <translation>Mládí na špici</translation>
         </message>
@@ -32493,10 +32085,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 za chvíli oslaví %2. Dobrý výsledek by byl dárkem předem.</translation>
         </message>
         <message>
-            <source>dni do urodzin</source>
-            <translation>dny do narozenin</translation>
-        </message>
-        <message>
             <source>Okrągły skok</source>
             <translation>Kulatý skok</translation>
         </message>
@@ -32505,20 +32093,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 může dnes předvést %2. závodní skok v této uložené hře.</translation>
         </message>
         <message>
-            <source>skoki w konkursach</source>
-            <translation>skoky v závodech</translation>
-        </message>
-        <message>
             <source>Dziesiątka to drugi dom</source>
             <translation>V desítce jako doma</translation>
-        </message>
-        <message>
-            <source>Najwięcej miejsc w pierwszej dziesiątce sezonu: %1, %2 na %3 konkursów.</source>
-            <translation>Nejvíc míst v první desítce sezony: %1, %2 z %3 závodů.</translation>
-        </message>
-        <message>
-            <source>miejsca w dziesiątce</source>
-            <translation>místa v desítce</translation>
         </message>
         <message>
             <source>Stały gość na podium</source>
@@ -32527,10 +32103,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Nikt nie stoi w tym sezonie na podium częściej: %1, już %2.</source>
             <translation>Nikdo není v této sezoně na stupních častěji: %1, už %2.</translation>
-        </message>
-        <message>
-            <source>podia w sezonie</source>
-            <translation>stupně v sezoně</translation>
         </message>
         <message>
             <source>Najwięcej metrów w powietrzu</source>
@@ -32565,20 +32137,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 má v této sezoně nejvíc pádů: %2.</translation>
         </message>
         <message>
-            <source>upadki w konkursach</source>
-            <translation>pády v závodech</translation>
-        </message>
-        <message>
             <source>Awans sezonu</source>
             <translation>Posun sezony</translation>
         </message>
         <message>
             <source>%1 ma największy skok w górę w jednej serii: z %2. na %3. miejsce (%4).</source>
             <translation>%1 má největší posun v jednom kole: z %2. na %3. místo (%4).</translation>
-        </message>
-        <message>
-            <source>miejsc w jednej serii</source>
-            <translation>míst v jednom kole</translation>
         </message>
         <message>
             <source>Spadek sezonu</source>
@@ -32605,20 +32169,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 v této sezoně už %2 vyhrává závod s nejlepším skokem v každém kole.</translation>
         </message>
         <message>
-            <source>wygrane wszystkich serii</source>
-            <translation>vyhraná všechna kola</translation>
-        </message>
-        <message>
             <source>Wygrywa o włos</source>
             <translation>Vyhrává o vlásek</translation>
         </message>
         <message>
             <source>%1 wygrywa w tym sezonie już %2 z przewagą mniejszą niż 2 pkt.</source>
             <translation>%1 v této sezoně už %2 vyhrává s náskokem menším než 2 b.</translation>
-        </message>
-        <message>
-            <source>wygrane o włos</source>
-            <translation>vítězství o vlásek</translation>
         </message>
         <message>
             <source>Najwyraźniejsza wygrana sezonu</source>
@@ -32669,10 +32225,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Ve druhém kole každého závodu sezony: %1.</translation>
         </message>
         <message>
-            <source>nazwiska bez wpadki</source>
-            <translation>jména bez zaváhání</translation>
-        </message>
-        <message>
             <source>Najgorętsze nazwisko tygodni</source>
             <translation>Nejžhavější jméno posledních týdnů</translation>
         </message>
@@ -32693,20 +32245,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 a %2 v této sezoně už %3 sousedí ve výsledcích závodu.</translation>
         </message>
         <message>
-            <source>razy obok siebie w wynikach</source>
-            <translation>krát vedle sebe ve výsledcích</translation>
-        </message>
-        <message>
             <source>To samo nazwisko</source>
             <translation>Stejné příjmení</translation>
         </message>
         <message>
             <source>Na liście startowej dwa razy widnieje nazwisko %1: %2 i %3.</source>
             <translation>Na startovní listině je dvakrát příjmení %1: %2 a %3.</translation>
-        </message>
-        <message>
-            <source>osoby o tym nazwisku</source>
-            <translation>osoby s tímto příjmením</translation>
         </message>
         <message>
             <source>Wspólne urodziny</source>
@@ -32753,10 +32297,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nejdelší příjmení dne má %1 písmen: %2.</translation>
         </message>
         <message>
-            <source>liter w nazwisku</source>
-            <translation>písmen v příjmení</translation>
-        </message>
-        <message>
             <source>Kto zaczyna</source>
             <translation>Kdo začíná</translation>
         </message>
@@ -32791,10 +32331,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Bez ostatniego zwycięzcy</source>
             <translation>Bez posledního vítěze</translation>
-        </message>
-        <message>
-            <source>Poprzedni konkurs na tej skoczni wygrywa %1. Tego nazwiska nie ma dziś na starcie, więc wygra ktoś inny.</source>
-            <translation>Předchozí závod na tomto můstku vyhrává %1. Toto jméno dnes na startu není, takže vyhraje někdo jiný.</translation>
         </message>
         <message>
             <source>tron do zajęcia</source>
@@ -32853,14 +32389,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Černý kůň</translation>
         </message>
         <message>
-            <source>W klasyfikacji dopiero %2. miejsce, ale ostatnie wyniki stawiają %1 na %3. pozycji wśród kandydatów do wygranej.</source>
-            <translation>V pořadí až %2. místo, ale podle posledních výsledků je %1 mezi kandidáty na vítězství na %3. pozici.</translation>
-        </message>
-        <message>
-            <source>W klasyfikacji jeszcze bez punktów, ale ostatnie wyniki stawiają %1 na %2. pozycji wśród kandydatów do wygranej.</source>
-            <translation>V pořadí zatím bez bodů, ale podle posledních výsledků je %1 mezi kandidáty na vítězství na %2. pozici.</translation>
-        </message>
-        <message>
             <source>kurs na podium</source>
             <translation>kurz na stupně</translation>
         </message>
@@ -32879,10 +32407,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>To %1. konkurs na tej skoczni w tym zapisie. Niewiele miejsc widziało ich tyle.</source>
             <translation>Je to %1. závod na tomto můstku v této uložené hře. Málokteré místo jich vidělo tolik.</translation>
-        </message>
-        <message>
-            <source>konkursy na tej skoczni</source>
-            <translation>závody na tomto můstku</translation>
         </message>
         <message>
             <source>Ile trzeba skoczyć, żeby wygrać</source>
@@ -32925,10 +32449,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Pády v dosavadních závodech na tomto můstku: %1.</translation>
         </message>
         <message>
-            <source>upadki w konkursach tutaj</source>
-            <translation>pády v závodech zde</translation>
-        </message>
-        <message>
             <source>Skocznia znana z wiatru</source>
             <translation>Můstek známý větrem</translation>
         </message>
@@ -32953,16 +32473,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Kdo tu sbírá stupně</translation>
         </message>
         <message>
-            <source>%1 ma na tej skoczni %2, najwięcej ze wszystkich krajów.</source>
-            <translation>%1 má na tomto můstku %2, nejvíc ze všech zemí.</translation>
-        </message>
-        <message>
             <source>Podium dla wielu</source>
             <translation>Stupně pro mnohé</translation>
-        </message>
-        <message>
-            <source>Na podium stało tu już tyle różnych nazwisk: %1.</source>
-            <translation>Na stupních tu stálo už tolik různých jmen: %1.</translation>
         </message>
         <message>
             <source>Najwyższa nota w tym miejscu</source>
@@ -32981,10 +32493,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Tady se dá ztráta dohnat</translation>
         </message>
         <message>
-            <source>%1 wygrywa tu kiedyś konkurs z %2. miejsca po pierwszej serii.</source>
-            <translation>%1 tu kdysi vyhrává závod z %2. místa po prvním kole.</translation>
-        </message>
-        <message>
             <source>po pierwszej serii i na końcu</source>
             <translation>po prvním kole a na konci</translation>
         </message>
@@ -32997,16 +32505,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Největší posun ve výsledcích závodu: %1, z %2. na %3. místo.</translation>
         </message>
         <message>
-            <source>miejsc w drugiej serii</source>
-            <translation>míst ve druhém kole</translation>
-        </message>
-        <message>
             <source>Rok temu tutaj</source>
             <translation>Před rokem zde</translation>
-        </message>
-        <message>
-            <source>W poprzednim sezonie wygrywa tu %1.</source>
-            <translation>V předchozí sezoně tu vyhrává %1.</translation>
         </message>
         <message>
             <source>Skoki: %1 i %2.</source>
@@ -33173,14 +32673,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Pořadatel stále dokola</translation>
         </message>
         <message>
-            <source>%1 gości w tym sezonie już %2. konkurs.</source>
-            <translation>%1 hostí v této sezoně už %2. závod.</translation>
-        </message>
-        <message>
-            <source>konkursy w tym kraju</source>
-            <translation>závody v této zemi</translation>
-        </message>
-        <message>
             <source>Po przerwie</source>
             <translation>Po přestávce</translation>
         </message>
@@ -33189,20 +32681,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Poslední závod byl před %1 dny. Kdo ten čas dobře využil?</translation>
         </message>
         <message>
-            <source>dni bez konkursu</source>
-            <translation>dní bez závodu</translation>
-        </message>
-        <message>
             <source>Tydzień bez odpoczynku</source>
             <translation>Týden bez odpočinku</translation>
         </message>
         <message>
             <source>To %1. konkurs w ciągu dziewięciu dni. Świeże nogi mogą dziś znaczyć więcej niż forma.</source>
             <translation>Je to %1. závod během devíti dnů. Svěží nohy dnes mohou znamenat víc než forma.</translation>
-        </message>
-        <message>
-            <source>konkursy w dziewięć dni</source>
-            <translation>závody za devět dní</translation>
         </message>
         <message>
             <source>Pierwszy konkurs roku</source>
@@ -33273,10 +32757,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Vyhrává nejdelší skok?</translation>
         </message>
         <message>
-            <source>Najdłuższy skok konkursu należy do zwycięzcy w %1 na %2 przypadków.</source>
-            <translation>Nejdelší skok závodu patří vítězi v %1 z %2 případů.</translation>
-        </message>
-        <message>
             <source>najdalej i na pierwszym miejscu</source>
             <translation>nejdál a první</translation>
         </message>
@@ -33295,10 +32775,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Starty bez ważnego skoku w konkursach tego sezonu: %1.</source>
             <translation>Starty bez platného skoku v závodech této sezony: %1.</translation>
-        </message>
-        <message>
-            <source>starty bez wyniku</source>
-            <translation>starty bez výsledku</translation>
         </message>
         <message>
             <source>Najdroższy wiatr sezonu</source>
@@ -33349,10 +32825,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>V této sezoně se žádné vítězství neopakuje v dalším závodě.</translation>
         </message>
         <message>
-            <source>powtórzone wygrane</source>
-            <translation>zopakovaná vítězství</translation>
-        </message>
-        <message>
             <source>Hymny tego sezonu</source>
             <translation>Hymny této sezony</translation>
         </message>
@@ -33361,16 +32833,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Země s vítězstvím v této sezoně: %1. Země se stupni: %2.</translation>
         </message>
         <message>
-            <source>kraje ze zwycięstwem</source>
-            <translation>země s vítězstvím</translation>
-        </message>
-        <message>
             <source>Podium tylko dla jednego kraju</source>
             <translation>Stupně jen pro jednu zemi</translation>
-        </message>
-        <message>
-            <source>%1 zajmuje w tym sezonie całe podium jednego konkursu: %2.</source>
-            <translation>%1 v této sezoně obsazuje celé stupně jednoho závodu: %2.</translation>
         </message>
         <message>
             <source>miejsca na podium</source>
@@ -33379,14 +32843,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Kto prowadzi na półmetku?</source>
             <translation>Kdo vede v polovině?</translation>
-        </message>
-        <message>
-            <source>Po pierwszej serii prowadziło w tym sezonie już %1 różnych skoczków.</source>
-            <translation>Po prvním kole vedlo v této sezoně už %1 různých skokanů.</translation>
-        </message>
-        <message>
-            <source>liderzy po pierwszej serii</source>
-            <translation>vedoucí po prvním kole</translation>
         </message>
         <message>
             <source>Bilet do drugiej serii</source>
@@ -33421,16 +32877,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>První vítězství kariéry získané v této sezoně: %1.</translation>
         </message>
         <message>
-            <source>pierwsze zwycięstwa w karierze</source>
-            <translation>první vítězství v kariéře</translation>
-        </message>
-        <message>
             <source>Jak skacze się w koszulce lidera</source>
             <translation>Jak se skáče v čele pořadí</translation>
-        </message>
-        <message>
-            <source>Lider klasyfikacji wygrywa następny konkurs w %1 na %2 przypadków.</source>
-            <translation>Vedoucí pořadí vyhrává další závod v %1 z %2 případů.</translation>
         </message>
         <message>
             <source>wygrane lidera</source>
@@ -33477,24 +32925,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1: v posledním závodě ani jeden bod. Dnes na startu: %2.</translation>
         </message>
         <message>
-            <source>punkty w ostatnim konkursie</source>
-            <translation>body v posledním závodě</translation>
-        </message>
-        <message>
             <source>Podium tak, zwycięstwo nie</source>
             <translation>Stupně ano, vítězství ne</translation>
         </message>
         <message>
-            <source>%1 ma w tym sezonie %2, ale wciąż bez wygranej.</source>
-            <translation>%1 má v této sezoně %2, ale stále bez vítězství.</translation>
-        </message>
-        <message>
             <source>Młoda kadra</source>
             <translation>Mladý tým</translation>
-        </message>
-        <message>
-            <source>%1 stawia na młodość: średnia wieku to %2 roku.</source>
-            <translation>%1 sází na mládí: průměrný věk je %2 roku.</translation>
         </message>
         <message>
             <source>średni wiek kadry</source>
@@ -33505,20 +32941,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Malá výprava, velké jméno</translation>
         </message>
         <message>
-            <source>%2 ma dziś na starcie: %3. Mimo to %1 jest w klasyfikacji na %4. miejscu.</source>
-            <translation>%2 má dnes na startu: %3. Přesto je %1 v pořadí na %4. místě.</translation>
-        </message>
-        <message>
             <source>Kraj w górę</source>
             <translation>Země jde nahoru</translation>
         </message>
         <message>
             <source>%1: najlepszy wynik kraju to w trzech ostatnich konkursach średnio %2. miejsce, o %3 wyżej niż wcześniej.</source>
             <translation>%1: nejlepší výsledek země je ve třech posledních závodech průměrně %2. místo, o %3 výš než dříve.</translation>
-        </message>
-        <message>
-            <source>miejsc wyżej</source>
-            <translation>míst výš</translation>
         </message>
         <message>
             <source>Kraj szuka formy</source>
@@ -33529,28 +32957,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1: nejlepší výsledek země klesl ve třech posledních závodech průměrně na %2. místo.</translation>
         </message>
         <message>
-            <source>miejsc niżej</source>
-            <translation>míst níž</translation>
-        </message>
-        <message>
             <source>Nie jedna gwiazda</source>
             <translation>Nejen jedna hvězda</translation>
         </message>
         <message>
-            <source>%1 ma w tym sezonie na podium już %2 różne nazwiska. Żaden kraj nie ma ich więcej.</source>
-            <translation>%1 má v této sezoně na stupních už %2 různá jména. Žádná země jich nemá víc.</translation>
-        </message>
-        <message>
             <source>Hymn na okrągło</source>
             <translation>Stejná hymna stále dokola</translation>
-        </message>
-        <message>
-            <source>%1 wygrywa %2 z rzędu, i to nie jedną osobą.</source>
-            <translation>%1 vyhrává %2 v řadě, a to ne jen s jedním jménem.</translation>
-        </message>
-        <message>
-            <source>wygrane kraju z rzędu</source>
-            <translation>vítězství země v řadě</translation>
         </message>
         <message>
             <source>Pojedynek krajów</source>
@@ -33581,24 +32993,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nejširší špička</translation>
         </message>
         <message>
-            <source>%1 ma w pierwszej trzydziestce klasyfikacji %2, najwięcej ze wszystkich.</source>
-            <translation>%1 má v první třicítce pořadí %2, nejvíc ze všech.</translation>
-        </message>
-        <message>
-            <source>w pierwszej trzydziestce</source>
-            <translation>v první třicítce</translation>
-        </message>
-        <message>
             <source>Dziesiątka z całego świata</source>
             <translation>Desítka z celého světa</translation>
         </message>
         <message>
             <source>W pierwszej dziesiątce klasyfikacji są skoczkowie z %1 krajów.</source>
             <translation>V první desítce pořadí jsou skokani z %1 zemí.</translation>
-        </message>
-        <message>
-            <source>kraje w dziesiątce</source>
-            <translation>země v desítce</translation>
         </message>
         <message>
             <source>Najlepiej na próbie generalnej</source>
@@ -33637,14 +33037,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Kvalifikace pod jednou vlajkou</translation>
         </message>
         <message>
-            <source>%1 ma w dziesiątce kwalifikacji %2.</source>
-            <translation>%1 má v desítce kvalifikace %2.</translation>
-        </message>
-        <message>
-            <source>w dziesiątce kwalifikacji</source>
-            <translation>v desítce kvalifikace</translation>
-        </message>
-        <message>
             <source>Najdalej, ale nie najwyżej</source>
             <translation>Nejdál, ale ne nejvýš</translation>
         </message>
@@ -33677,10 +33069,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Rekord visí ve vzduchu</translation>
         </message>
         <message>
-            <source>%1 skacze w treningu %2, a rekord skoczni to %3.</source>
-            <translation>%1 skáče v tréninku %2 a rekord můstku je %3.</translation>
-        </message>
-        <message>
             <source>najdłuższy skok treningów</source>
             <translation>nejdelší skok tréninků</translation>
         </message>
@@ -33693,10 +33081,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 začíná tréninky %2. místem a končí na %3. Můstek už nemá tajemství.</translation>
         </message>
         <message>
-            <source>miejsc między treningami</source>
-            <translation>míst mezi tréninky</translation>
-        </message>
-        <message>
             <source>Zawsze w trójce</source>
             <translation>Vždy v trojici</translation>
         </message>
@@ -33705,20 +33089,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 končí každý trénink na tomto můstku v první trojici.</translation>
         </message>
         <message>
-            <source>treningi w trójce</source>
-            <translation>tréninky v trojici</translation>
-        </message>
-        <message>
             <source>Każdy trening dla kogoś innego</source>
             <translation>Každý trénink pro někoho jiného</translation>
         </message>
         <message>
             <source>Treningi: %1, różni zwycięzcy: tyle samo. Trudno o wskazówkę.</source>
             <translation>Tréninky: %1, různí vítězové: stejný počet. Těžko hledat nápovědu.</translation>
-        </message>
-        <message>
-            <source>różne nazwiska na czele</source>
-            <translation>různá jména v čele</translation>
         </message>
         <message>
             <source>Tempo lidera</source>
@@ -33773,10 +33149,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 ztrácí v posledním závodě nejvíc ze špice: %2. místo je minulostí.</translation>
         </message>
         <message>
-            <source>miejsca po ostatnim konkursie</source>
-            <translation>místa po posledním závodě</translation>
-        </message>
-        <message>
             <source>Ucieczka lidera</source>
             <translation>Únik vedoucího</translation>
         </message>
@@ -33801,24 +33173,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Uzavřená trojice</translation>
         </message>
         <message>
-            <source>Na podium klasyfikacji od %1 konkursów są te same nazwiska: %2, %3 i %4.</source>
-            <translation>Na stupních pořadí jsou už %1 závodů stejná jména: %2, %3 a %4.</translation>
-        </message>
-        <message>
-            <source>konkursy bez zmiany trójki</source>
-            <translation>závody se stejnou trojicí</translation>
-        </message>
-        <message>
             <source>Ilu już punktuje</source>
             <translation>Kolik jich už boduje</translation>
-        </message>
-        <message>
-            <source>W klasyfikacji „%1” punkty ma już %2.</source>
-            <translation>V pořadí „%1“ má body už %2.</translation>
-        </message>
-        <message>
-            <source>z punktami w sezonie</source>
-            <translation>s body v sezoně</translation>
         </message>
         <message>
             <source>Klub wielkich liczb</source>
@@ -33826,11 +33182,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko %2.</source>
-            <translation>Hranici %1 b. v této sezoně zatím překonává jen %2.</translation>
-        </message>
-        <message>
-            <source>Ponad %1 pkt ma w tym sezonie na razie tylko tylu skoczków: %2.</source>
-            <translation>Víc než %1 b. má v této sezoně zatím jen tolik skokanů: %2.</translation>
+            <translation>Přes hranici %1 bodů jsou v této sezoně zatím jen %2.</translation>
         </message>
         <message>
             <source>pkt w klasyfikacji</source>
@@ -33842,11 +33194,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>%1 jest na %2. miejscu klasyfikacji. Wygrana dałaby dziś awans nawet na %3.</source>
-            <translation>%1 je v pořadí na %2. místě. Výhra by dnes mohla přinést až %3.</translation>
-        </message>
-        <message>
-            <source>miejsc do zyskania</source>
-            <translation>míst k zisku</translation>
+            <translation>%1 je v pořadí na %2. místě. Výhra by dnes mohla přinést až %3. místo.</translation>
         </message>
         <message>
             <source>Wielka trójka i reszta</source>
@@ -33869,10 +33217,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Od %1. místa dolů se %2 vejde do %3. Jeden dobrý skok tu změní všechno.</translation>
         </message>
         <message>
-            <source>skoczkowie obok siebie</source>
-            <translation>skokani vedle sebe</translation>
-        </message>
-        <message>
             <source>Przebudowany skład</source>
             <translation>Přestavěná sestava</translation>
         </message>
@@ -33887,10 +33231,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Drużynówki bez jednego pana</source>
             <translation>Závody družstev bez jednoho pána</translation>
-        </message>
-        <message>
-            <source>Konkursy drużynowe sezonu: %1. Za każdym razem wygrywał inny kraj.</source>
-            <translation>Závody družstev sezony: %1. Pokaždé vyhrála jiná země.</translation>
         </message>
         <message>
             <source>O ile wygrywa się drużynowo</source>
@@ -33909,10 +33249,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 v této sezoně už %2 končí závod družstev druhé a ani jednou první.</translation>
         </message>
         <message>
-            <source>drugie miejsca drużyny</source>
-            <translation>druhá místa družstva</translation>
-        </message>
-        <message>
             <source>Młodość przeciw doświadczeniu</source>
             <translation>Mládí proti zkušenosti</translation>
         </message>
@@ -33921,16 +33257,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nejmladší sestava: %1, průměrně %2 roku. Nejstarší: %3, průměrně %4.</translation>
         </message>
         <message>
-            <source>lat różnicy średniej</source>
-            <translation>let rozdílu průměrů</translation>
-        </message>
-        <message>
             <source>Najlepiej z ostatnich tygodni</source>
             <translation>Nejlepší z posledních týdnů</translation>
-        </message>
-        <message>
-            <source>Skład %1 ma najlepszą średnią miejsc z ostatnich startów indywidualnych: %2.</source>
-            <translation>Sestava %1 má nejlepší průměr míst z posledních individuálních startů: %2.</translation>
         </message>
         <message>
             <source>średnie miejsce czwórki</source>
@@ -34017,10 +33345,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Všichni postupují</translation>
         </message>
         <message>
-            <source>%1 ma w drugiej serii wszystkich swoich skoczków: %2.</source>
-            <translation>%1 má ve druhém kole všechny své skokany: %2.</translation>
-        </message>
-        <message>
             <source>Ile skoków za punkt K</source>
             <translation>Kolik skoků za bod K</translation>
         </message>
@@ -34065,10 +33389,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Dělené místo</translation>
         </message>
         <message>
-            <source>Co do dziesiątej części punktu równo: %1 i %2 dzielą %3. miejsce.</source>
-            <translation>Na desetinu bodu stejně: %1 a %2 se dělí o %3. místo.</translation>
-        </message>
-        <message>
             <source>ten sam wynik</source>
             <translation>stejný výsledek</translation>
         </message>
@@ -34085,10 +33405,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nejlepší z domácích</translation>
         </message>
         <message>
-            <source>%1 daje miejscowym kibicom najwięcej radości: %2. miejsce.</source>
-            <translation>%1 dělá místním fanouškům největší radost: %2. místo.</translation>
-        </message>
-        <message>
             <source>miejsce najlepszego gospodarza</source>
             <translation>místo nejlepšího z domácích</translation>
         </message>
@@ -34103,10 +33419,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Faworyt w grze</source>
             <translation>Favorit ve hře</translation>
-        </message>
-        <message>
-            <source>%1 ma przed konkursem najniższy kurs, a po pierwszej serii jest na %2. miejscu i traci %3.</source>
-            <translation>%1 má před závodem nejnižší kurz a po prvním kole je na %2. místě se ztrátou %3.</translation>
         </message>
         <message>
             <source>pkt straty do prowadzenia</source>
@@ -34137,24 +33449,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Umí ubránit vedení?</translation>
         </message>
         <message>
-            <source>%1 ma już za sobą prowadzenia po pierwszej serii. Było ich %2, a do końca wytrwało %3.</source>
-            <translation>%1 už po prvním kole v minulosti vede. Takových závodů je %2 a do konce vydrželo vedení v %3.</translation>
-        </message>
-        <message>
             <source>obronione prowadzenia</source>
             <translation>obhájená vedení</translation>
         </message>
         <message>
             <source>Krok od pierwszego zwycięstwa</source>
             <translation>Krok od prvního vítězství</translation>
-        </message>
-        <message>
-            <source>%1 prowadzi, a nigdy jeszcze nie wygrywa konkursu. Został jeden skok.</source>
-            <translation>%1 vede a ještě nikdy nevyhrává závod. Zbývá jeden skok.</translation>
-        </message>
-        <message>
-            <source>dotychczasowe wygrane</source>
-            <translation>dosavadní vítězství</translation>
         </message>
         <message>
             <source>Komplet: najlepszy skok w każdej serii</source>
@@ -34178,7 +33478,7 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         </message>
         <message>
             <source>%1 wygrywa na tej skoczni już po raz %2.</source>
-            <translation>%1 vyhrává na tomto můstku už po %2.</translation>
+            <translation>%1 znovu vyhrává na tomto můstku. Je to zde výhra číslo %2.</translation>
         </message>
         <message>
             <source>Te same trzy nazwiska</source>
@@ -34195,10 +33495,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Z góry na dół w jeden konkurs</source>
             <translation>Z vrcholu dolů za jeden závod</translation>
-        </message>
-        <message>
-            <source>%1 wygrywa poprzedni konkurs, a ten kończy na %2. miejscu.</source>
-            <translation>%1 vyhrává předchozí závod a tento končí na %2. místě.</translation>
         </message>
         <message>
             <source>od ostatniego konkursu</source>
@@ -34233,14 +33529,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Znovu stejná hymna</translation>
         </message>
         <message>
-            <source>%1 ma teraz w tym sezonie %2.</source>
-            <translation>%1 má teď v této sezoně %2.</translation>
-        </message>
-        <message>
-            <source>wygrane kraju w sezonie</source>
-            <translation>vítězství země v sezoně</translation>
-        </message>
-        <message>
             <source>Znów tak blisko</source>
             <translation>Zase tak blízko</translation>
         </message>
@@ -34273,10 +33561,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Poprvé v desítce</translation>
         </message>
         <message>
-            <source>%1 nigdy wcześniej nie kończy konkursu w pierwszej dziesiątce. Dziś: %2. miejsce.</source>
-            <translation>%1 ještě nikdy nekončí závod v první desítce. Dnes: %2. místo.</translation>
-        </message>
-        <message>
             <source>miejsce, pierwsza dziesiątka</source>
             <translation>místo, první desítka</translation>
         </message>
@@ -34289,10 +33573,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 po %2 výhrách v řadě končí na %3. místě.</translation>
         </message>
         <message>
-            <source>wygrane z rzędu do dziś</source>
-            <translation>výhry v řadě do dneška</translation>
-        </message>
-        <message>
             <source>Pierwszy raz od dawna poza podium</source>
             <translation>Poprvé po dlouhé době mimo stupně</translation>
         </message>
@@ -34301,20 +33581,8 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 po %2 závodech opouští stupně: dnes %3. místo.</translation>
         </message>
         <message>
-            <source>konkursy na podium z rzędu</source>
-            <translation>závody na stupních v řadě</translation>
-        </message>
-        <message>
             <source>Pierwszy raz od dawna bez punktów</source>
             <translation>Poprvé po dlouhé době bez bodů</translation>
-        </message>
-        <message>
-            <source>%1 punktuje w %2 konkursach z rzędu. Dziś ta seria się kończy.</source>
-            <translation>%1 boduje ve %2 závodech v řadě. Dnes ta série končí.</translation>
-        </message>
-        <message>
-            <source>konkursy z punktami z rzędu</source>
-            <translation>závody s body v řadě</translation>
         </message>
         <message>
             <source>Powrót na podium</source>
@@ -34323,10 +33591,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>%1 staje na podium po raz pierwszy od %2 konkursów.</source>
             <translation>%1 je na stupních poprvé po %2 závodech.</translation>
-        </message>
-        <message>
-            <source>konkursy przerwy</source>
-            <translation>závody přestávky</translation>
         </message>
         <message>
             <source>Podium przed dwudziestką</source>
@@ -34353,20 +33617,12 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>%1 padá v posledním kole z %2. na %3. místo.</translation>
         </message>
         <message>
-            <source>miejsc w ostatniej serii</source>
-            <translation>míst v posledním kole</translation>
-        </message>
-        <message>
             <source>Więcej, niż mówiły kursy</source>
             <translation>Víc, než říkaly kurzy</translation>
         </message>
         <message>
             <source>%1 przed konkursem dopiero na %2. miejscu wśród kandydatów, a na mecie %3.</source>
             <translation>%1 před závodem až na %2. místě mezi kandidáty, v cíli na %3.</translation>
-        </message>
-        <message>
-            <source>miejsc lepiej niż w kursach</source>
-            <translation>míst lépe než v kurzech</translation>
         </message>
         <message>
             <source>Pojedynek o szczyt klasyfikacji</source>
@@ -34383,10 +33639,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Lider bez punktów</source>
             <translation>Vedoucí bez bodů</translation>
-        </message>
-        <message>
-            <source>%1 prowadzi w klasyfikacji, ale dziś nie zdobywa nic.</source>
-            <translation>%1 vede pořadí, ale dnes nezískává nic.</translation>
         </message>
         <message>
             <source>pkt lidera dzisiaj</source>
@@ -34425,12 +33677,792 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Vedení po prvním kole ještě není výhra. V této sezoně vydrželo v %1 z %2 závodů.</translation>
         </message>
         <message>
-            <source>Dziś na belce zobaczymy skoczków z %1 krajów. Największą grupę ma %2: %3.</source>
-            <translation>Dnes na lavičce uvidíme skokany z %1 zemí. Největší skupinu má %2: %3.</translation>
-        </message>
-        <message>
             <source>Miejscowi kibice mają komu dopingować: na starcie jest %1. Najlepszy wynik sezonu: %2. miejsce (%3).</source>
             <translation>Místní fanoušci mají komu fandit: na startu je %1. Nejlepší výsledek sezony: %2. místo (%3).</translation>
+        </message>
+        <message>
+            <source>wygrana z rzędu|wygrane z rzędu|wygranych z rzędu</source>
+            <translation>výhra v řadě|výhry v řadě|výher v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs z rzędu na podium|konkursy z rzędu na podium|konkursów z rzędu na podium</source>
+            <translation>závod v řadě na stupních|závody v řadě na stupních|závodů v řadě na stupních</translation>
+        </message>
+        <message>
+            <source>dziesiątka z rzędu|dziesiątki z rzędu|dziesiątek z rzędu</source>
+            <translation>umístění v desítce v řadě|umístění v desítce v řadě|umístění v desítce v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs z punktami|konkursy z punktami|konkursów z punktami</source>
+            <translation>závod s body|závody s body|závodů s body</translation>
+        </message>
+        <message>
+            <source>konkurs bez punktów|konkursy bez punktów|konkursów bez punktów</source>
+            <translation>závod bez bodů|závody bez bodů|závodů bez bodů</translation>
+        </message>
+        <message>
+            <source>konkurs od ostatniej wygranej|konkursy od ostatniej wygranej|konkursów od ostatniej wygranej</source>
+            <translation>závod od poslední výhry|závody od poslední výhry|závodů od poslední výhry</translation>
+        </message>
+        <message>
+            <source>podium bez wygranej|podia bez wygranej|podiów bez wygranej</source>
+            <translation>umístění na stupních bez výhry|umístění na stupních bez výhry|umístění na stupních bez výhry</translation>
+        </message>
+        <message>
+            <source>opuszczony konkurs|opuszczone konkursy|opuszczonych konkursów</source>
+            <translation>vynechaný závod|vynechané závody|vynechaných závodů</translation>
+        </message>
+        <message>
+            <source>wygrana na tej skoczni|wygrane na tej skoczni|wygranych na tej skoczni</source>
+            <translation>výhra na tomto můstku|výhry na tomto můstku|výher na tomto můstku</translation>
+        </message>
+        <message>
+            <source>podium na tej skoczni|podia na tej skoczni|podiów na tej skoczni</source>
+            <translation>umístění na stupních na tomto můstku|umístění na stupních na tomto můstku|umístění na stupních na tomto můstku</translation>
+        </message>
+        <message>
+            <source>miejsce średnio wyżej|miejsca średnio wyżej|miejsc średnio wyżej</source>
+            <translation>místo průměrně výš|místa průměrně výš|míst průměrně výš</translation>
+        </message>
+        <message>
+            <source>miejsce średnio niżej|miejsca średnio niżej|miejsc średnio niżej</source>
+            <translation>místo průměrně níž|místa průměrně níž|míst průměrně níž</translation>
+        </message>
+        <message>
+            <source>wygrane kwalifikacje|wygrane kwalifikacje|wygranych kwalifikacji</source>
+            <translation>vyhraná kvalifikace|vyhrané kvalifikace|vyhraných kvalifikací</translation>
+        </message>
+        <message>
+            <source>miejsce od średniej|miejsca od średniej|miejsc od średniej</source>
+            <translation>místo od průměru|místa od průměru|míst od průměru</translation>
+        </message>
+        <message>
+            <source>skok poza HS|skoki poza HS|skoków poza HS</source>
+            <translation>skok za HS|skoky za HS|skoků za HS</translation>
+        </message>
+        <message>
+            <source>zwycięzca|różni zwycięzcy|różnych zwycięzców</source>
+            <translation>vítěz|různí vítězové|různých vítězů</translation>
+        </message>
+        <message>
+            <source>nazwisko na podium|nazwiska na podium|nazwisk na podium</source>
+            <translation>jméno na stupních|jména na stupních|jmen na stupních</translation>
+        </message>
+        <message>
+            <source>kraj na starcie|kraje na starcie|krajów na starcie</source>
+            <translation>země na startu|země na startu|zemí na startu</translation>
+        </message>
+        <message>
+            <source>skoczek gospodarzy|skoczków gospodarzy|skoczków gospodarzy</source>
+            <translation>domácí skokan|domácí skokani|domácích skokanů</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w sezonie|zwycięstwa w sezonie|zwycięstw w sezonie</source>
+            <translation>vítězství v sezoně|vítězství v sezoně|vítězství v sezoně</translation>
+        </message>
+        <message>
+            <source>konkurs bez podium|konkursy bez podium|konkursów bez podium</source>
+            <translation>závod bez stupňů vítězů|závody bez stupňů vítězů|závodů bez stupňů vítězů</translation>
+        </message>
+        <message>
+            <source>konkurs na prowadzeniu|konkursy na prowadzeniu|konkursów na prowadzeniu</source>
+            <translation>závod ve vedení|závody ve vedení|závodů ve vedení</translation>
+        </message>
+        <message>
+            <source>lider w sezonie|liderzy w sezonie|liderów w sezonie</source>
+            <translation>lídr v sezoně|lídři v sezoně|lídrů v sezoně</translation>
+        </message>
+        <message>
+            <source>miejsce w trzy konkursy|miejsca w trzy konkursy|miejsc w trzy konkursy</source>
+            <translation>místo za tři závody|místa za tři závody|míst za tři závody</translation>
+        </message>
+        <message>
+            <source>miejsce różnicy w składzie|miejsca różnicy w składzie|miejsc różnicy w składzie</source>
+            <translation>místo rozdílu v sestavě|místa rozdílu v sestavě|míst rozdílu v sestavě</translation>
+        </message>
+        <message>
+            <source>osoba z podium na koncie|osoby z podium na koncie|osób z podium na koncie</source>
+            <translation>člen sestavy se stupni vítězů|členové sestavy se stupni vítězů|členů sestavy se stupni vítězů</translation>
+        </message>
+        <message>
+            <source>drużyna na starcie|drużyny na starcie|drużyn na starcie</source>
+            <translation>tým na startu|týmy na startu|týmů na startu</translation>
+        </message>
+        <message>
+            <source>osoba w zasięgu lidera|osoby w zasięgu lidera|osób w zasięgu lidera</source>
+            <translation>skokan na dosah vedení|skokani na dosah vedení|skokanů na dosah vedení</translation>
+        </message>
+        <message>
+            <source>konkurs czekania|konkursy czekania|konkursów czekania</source>
+            <translation>závod čekání|závody čekání|závodů čekání</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w sumie|zwycięstwa w sumie|zwycięstw w sumie</source>
+            <translation>vítězství celkem|vítězství celkem|vítězství celkem</translation>
+        </message>
+        <message>
+            <source>skok do HS lub dalej|skoki do HS lub dalej|skoków do HS lub dalej</source>
+            <translation>skok na HS nebo dál|skoky na HS nebo dál|skoků na HS nebo dál</translation>
+        </message>
+        <message>
+            <source>upadek|upadki|upadków</source>
+            <translation>pád|pády|pádů</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej trójce|skoczków w pierwszej trójce|skoczków w pierwszej trójce</source>
+            <translation>skokan v první trojce|skokani v první trojce|skokanů v první trojce</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej dziesiątce|skoczków w pierwszej dziesiątce|skoczków w pierwszej dziesiątce</source>
+            <translation>skokan v první desítce|skokani v první desítce|skokanů v první desítce</translation>
+        </message>
+        <message>
+            <source>miejsce od pierwszej serii|miejsca od pierwszej serii|miejsc od pierwszej serii</source>
+            <translation>místo od prvního kola|místa od prvního kola|míst od prvního kola</translation>
+        </message>
+        <message>
+            <source>drugie miejsce w sezonie|drugie miejsca w sezonie|drugich miejsc w sezonie</source>
+            <translation>druhé místo v sezoně|druhá místa v sezoně|druhých míst v sezoně</translation>
+        </message>
+        <message>
+            <source>wynik tuż za dziesiątką|wyniki tuż za dziesiątką|wyników tuż za dziesiątką</source>
+            <translation>výsledek těsně za desítkou|výsledky těsně za desítkou|výsledků těsně za desítkou</translation>
+        </message>
+        <message>
+            <source>raz tuż pod kreską|razy tuż pod kreską|razy tuż pod kreską</source>
+            <translation>kolo těsně pod čarou|kola těsně pod čarou|kol těsně pod čarou</translation>
+        </message>
+        <message>
+            <source>start bez punktów|starty bez punktów|startów bez punktów</source>
+            <translation>start bez bodů|starty bez bodů|startů bez bodů</translation>
+        </message>
+        <message>
+            <source>dziesiątka z rzędu do tamtego dnia|dziesiątki z rzędu do tamtego dnia|dziesiątek z rzędu do tamtego dnia</source>
+            <translation>umístění v desítce v řadě do toho dne|umístění v desítce v řadě do toho dne|umístění v desítce v řadě do toho dne</translation>
+        </message>
+        <message>
+            <source>lepszy wynik z rzędu|lepsze wyniki z rzędu|lepszych wyników z rzędu</source>
+            <translation>lepší výsledek v řadě|lepší výsledky v řadě|lepších výsledků v řadě</translation>
+        </message>
+        <message>
+            <source>gorszy wynik z rzędu|gorsze wyniki z rzędu|gorszych wyników z rzędu</source>
+            <translation>horší výsledek v řadě|horší výsledky v řadě|horších výsledků v řadě</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w karierze|zwycięstwa w karierze|zwycięstw w karierze</source>
+            <translation>vítězství v kariéře|vítězství v kariéře|vítězství v kariéře</translation>
+        </message>
+        <message>
+            <source>konkurs bez ważnego skoku|konkursy bez ważnego skoku|konkursów bez ważnego skoku</source>
+            <translation>závod bez platného skoku|závody bez platného skoku|závodů bez platného skoku</translation>
+        </message>
+        <message>
+            <source>stracone prowadzenie|stracone prowadzenia|straconych prowadzeń</source>
+            <translation>ztracené vedení|ztracená vedení|ztracených vedení</translation>
+        </message>
+        <message>
+            <source>wygrana seria|wygrane serie|wygranych serii</source>
+            <translation>vyhrané kolo|vyhraná kola|vyhraných kol</translation>
+        </message>
+        <message>
+            <source>dzień do urodzin|dni do urodzin|dni do urodzin</source>
+            <translation>den do narozenin|dny do narozenin|dní do narozenin</translation>
+        </message>
+        <message>
+            <source>miejsce w dziesiątce|miejsca w dziesiątce|miejsc w dziesiątce</source>
+            <translation>umístění v desítce|umístění v desítce|umístění v desítce</translation>
+        </message>
+        <message>
+            <source>podium w sezonie|podia w sezonie|podiów w sezonie</source>
+            <translation>umístění na stupních v sezoně|umístění na stupních v sezoně|umístění na stupních v sezoně</translation>
+        </message>
+        <message>
+            <source>upadek w konkursach|upadki w konkursach|upadków w konkursach</source>
+            <translation>pád v závodech|pády v závodech|pádů v závodech</translation>
+        </message>
+        <message>
+            <source>miejsce w jednej serii|miejsca w jednej serii|miejsc w jednej serii</source>
+            <translation>místo v jednom kole|místa v jednom kole|míst v jednom kole</translation>
+        </message>
+        <message>
+            <source>konkurs z kompletem wygranych serii|konkursy z kompletem wygranych serii|konkursów z kompletem wygranych serii</source>
+            <translation>závod se všemi vyhranými koly|závody se všemi vyhranými koly|závodů se všemi vyhranými koly</translation>
+        </message>
+        <message>
+            <source>wygrana o włos|wygrane o włos|wygranych o włos</source>
+            <translation>výhra o vlásek|výhry o vlásek|výher o vlásek</translation>
+        </message>
+        <message>
+            <source>nazwisko bez wpadki|nazwiska bez wpadki|nazwisk bez wpadki</source>
+            <translation>jméno bez zaváhání|jména bez zaváhání|jmen bez zaváhání</translation>
+        </message>
+        <message>
+            <source>raz obok siebie w wynikach|razy obok siebie w wynikach|razy obok siebie w wynikach</source>
+            <translation>závod vedle sebe ve výsledcích|závody vedle sebe ve výsledcích|závodů vedle sebe ve výsledcích</translation>
+        </message>
+        <message>
+            <source>osoba o tym nazwisku|osoby o tym nazwisku|osób o tym nazwisku</source>
+            <translation>osoba s tímto příjmením|osoby s tímto příjmením|osob s tímto příjmením</translation>
+        </message>
+        <message>
+            <source>litera w nazwisku|litery w nazwisku|liter w nazwisku</source>
+            <translation>písmeno v příjmení|písmena v příjmení|písmen v příjmení</translation>
+        </message>
+        <message>
+            <source>upadek na tej skoczni|upadki na tej skoczni|upadków na tej skoczni</source>
+            <translation>pád na tomto můstku|pády na tomto můstku|pádů na tomto můstku</translation>
+        </message>
+        <message>
+            <source>miejsce w drugiej serii|miejsca w drugiej serii|miejsc w drugiej serii</source>
+            <translation>místo ve druhém kole|místa ve druhém kole|míst ve druhém kole</translation>
+        </message>
+        <message>
+            <source>dzień bez konkursu|dni bez konkursu|dni bez konkursu</source>
+            <translation>den bez závodu|dny bez závodu|dní bez závodu</translation>
+        </message>
+        <message>
+            <source>konkurs w dziewięć dni|konkursy w dziewięć dni|konkursów w dziewięć dni</source>
+            <translation>závod za devět dní|závody za devět dní|závodů za devět dní</translation>
+        </message>
+        <message>
+            <source>start bez wyniku|starty bez wyniku|startów bez wyniku</source>
+            <translation>start bez výsledku|starty bez výsledku|startů bez výsledku</translation>
+        </message>
+        <message>
+            <source>powtórzona wygrana|powtórzone wygrane|powtórzonych wygranych</source>
+            <translation>zopakovaná výhra|zopakované výhry|zopakovaných výher</translation>
+        </message>
+        <message>
+            <source>kraj ze zwycięstwem|kraje ze zwycięstwem|krajów ze zwycięstwem</source>
+            <translation>země s vítězstvím|země s vítězstvím|zemí s vítězstvím</translation>
+        </message>
+        <message>
+            <source>lider po pierwszej serii|liderzy po pierwszej serii|liderów po pierwszej serii</source>
+            <translation>lídr po prvním kole|lídři po prvním kole|lídrů po prvním kole</translation>
+        </message>
+        <message>
+            <source>pierwsze zwycięstwo w karierze|pierwsze zwycięstwa w karierze|pierwszych zwycięstw w karierze</source>
+            <translation>první vítězství v kariéře|první vítězství v kariéře|prvních vítězství v kariéře</translation>
+        </message>
+        <message>
+            <source>miejsce wyżej|miejsca wyżej|miejsc wyżej</source>
+            <translation>místo výš|místa výš|míst výš</translation>
+        </message>
+        <message>
+            <source>miejsce niżej|miejsca niżej|miejsc niżej</source>
+            <translation>místo níž|místa níž|míst níž</translation>
+        </message>
+        <message>
+            <source>wygrana kraju z rzędu|wygrane kraju z rzędu|wygranych kraju z rzędu</source>
+            <translation>výhra země v řadě|výhry země v řadě|výher země v řadě</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej trzydziestce|skoczków w pierwszej trzydziestce|skoczków w pierwszej trzydziestce</source>
+            <translation>skokan v první třicítce|skokani v první třicítce|skokanů v první třicítce</translation>
+        </message>
+        <message>
+            <source>kraj w dziesiątce|kraje w dziesiątce|krajów w dziesiątce</source>
+            <translation>země v desítce|země v desítce|zemí v desítce</translation>
+        </message>
+        <message>
+            <source>skoczek w dziesiątce kwalifikacji|skoczków w dziesiątce kwalifikacji|skoczków w dziesiątce kwalifikacji</source>
+            <translation>skokan v desítce kvalifikace|skokani v desítce kvalifikace|skokanů v desítce kvalifikace</translation>
+        </message>
+        <message>
+            <source>miejsce między treningami|miejsca między treningami|miejsc między treningami</source>
+            <translation>místo mezi tréninky|místa mezi tréninky|míst mezi tréninky</translation>
+        </message>
+        <message>
+            <source>trening w trójce|treningi w trójce|treningów w trójce</source>
+            <translation>trénink v trojce|tréninky v trojce|tréninků v trojce</translation>
+        </message>
+        <message>
+            <source>nazwisko na czele|różne nazwiska na czele|różnych nazwisk na czele</source>
+            <translation>jméno v čele|různá jména v čele|různých jmen v čele</translation>
+        </message>
+        <message>
+            <source>miejsce po ostatnim konkursie|miejsca po ostatnim konkursie|miejsc po ostatnim konkursie</source>
+            <translation>místo po posledním závodě|místa po posledním závodě|míst po posledním závodě</translation>
+        </message>
+        <message>
+            <source>konkurs bez zmiany trójki|konkursy bez zmiany trójki|konkursów bez zmiany trójki</source>
+            <translation>závod beze změny trojky|závody beze změny trojky|závodů beze změny trojky</translation>
+        </message>
+        <message>
+            <source>skoczek z punktami w sezonie|skoczków z punktami w sezonie|skoczków z punktami w sezonie</source>
+            <translation>skokan s body v sezoně|skokani s body v sezoně|skokanů s body v sezoně</translation>
+        </message>
+        <message>
+            <source>miejsce do zyskania|miejsca do zyskania|miejsc do zyskania</source>
+            <translation>místo k získání|místa k získání|míst k získání</translation>
+        </message>
+        <message>
+            <source>skoczek obok siebie|skoczków obok siebie|skoczków obok siebie</source>
+            <translation>skokan vedle sebe|skokani vedle sebe|skokanů vedle sebe</translation>
+        </message>
+        <message>
+            <source>drugie miejsce drużyny|drugie miejsca drużyny|drugich miejsc drużyny</source>
+            <translation>druhé místo týmu|druhá místa týmu|druhých míst týmu</translation>
+        </message>
+        <message>
+            <source>wygrana kraju w sezonie|wygrane kraju w sezonie|wygranych kraju w sezonie</source>
+            <translation>výhra země v sezoně|výhry země v sezoně|výher země v sezoně</translation>
+        </message>
+        <message>
+            <source>wygrana z rzędu do dziś|wygrane z rzędu do dziś|wygranych z rzędu do dziś</source>
+            <translation>výhra v řadě do dneška|výhry v řadě do dneška|výher v řadě do dneška</translation>
+        </message>
+        <message>
+            <source>konkurs na podium z rzędu|konkursy na podium z rzędu|konkursów na podium z rzędu</source>
+            <translation>závod na stupních v řadě|závody na stupních v řadě|závodů na stupních v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs z punktami z rzędu|konkursy z punktami z rzędu|konkursów z punktami z rzędu</source>
+            <translation>závod s body v řadě|závody s body v řadě|závodů s body v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs przerwy|konkursy przerwy|konkursów przerwy</source>
+            <translation>závod přestávky|závody přestávky|závodů přestávky</translation>
+        </message>
+        <message>
+            <source>miejsce w ostatniej serii|miejsca w ostatniej serii|miejsc w ostatniej serii</source>
+            <translation>místo v posledním kole|místa v posledním kole|míst v posledním kole</translation>
+        </message>
+        <message>
+            <source>miejsce lepiej niż dawniej|miejsca lepiej niż dawniej|miejsc lepiej niż dawniej</source>
+            <translation>místo lépe než dřív|místa lépe než dřív|míst lépe než dřív</translation>
+        </message>
+        <message>
+            <source>miejsce gorzej niż dawniej|miejsca gorzej niż dawniej|miejsc gorzej niż dawniej</source>
+            <translation>místo hůř než dřív|místa hůř než dřív|míst hůř než dřív</translation>
+        </message>
+        <message>
+            <source>miejsce lepiej niż w kursach|miejsca lepiej niż w kursach|miejsc lepiej niż w kursach</source>
+            <translation>místo lépe než v kurzech|místa lépe než v kurzech|míst lépe než v kurzech</translation>
+        </message>
+        <message>
+            <source>Najlepszy wynik do tej pory: %2. miejsce. %1 wciąż czeka na pierwsze podium.</source>
+            <translation>Nejlepší dosavadní výsledek: %2. místo. %1 stále čeká na první stupně vítězů.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa. Dorobek na tej skoczni (%2): jedno zwycięstwo, a razem %3.</source>
+            <translation>%1 ví, jak se tu vyhrává. Bilance na tomto můstku (%2): jedno vítězství a celkem %3.</translation>
+        </message>
+        <message>
+            <source>Wygrane kwalifikacje w tym sezonie: %2, wygrane konkursy: 0. %1 czeka na ten drugi krok.</source>
+            <translation>Vyhrané kvalifikace v této sezoně: %2, vyhrané závody: 0. %1 čeká na ten druhý krok.</translation>
+        </message>
+        <message>
+            <source>%1 kończy dziś %2. Najlepszy prezent? Daleki skok.</source>
+            <translation>%1 dnes slaví %2. Nejlepší dárek? Daleký skok.</translation>
+        </message>
+        <message>
+            <source>Najlepsze noty za styl</source>
+            <translation>Nejlepší známky za styl</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana na tej skoczni: %1, przewaga nad drugim miejscem %2.</source>
+            <translation>Poslední výhra na tomto můstku: %1, náskok před druhým místem %2.</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni lider po pierwszej serii wygrywa konkurs w %1 z %2 przypadków.</source>
+            <translation>Na tomto můstku vyhrává lídr po prvním kole závod v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>Dotychczasowe konkursy na tej skoczni: %1. Za każdym razem wygrywa ktoś inny.</source>
+            <translation>Dosavadní závody na tomto můstku: %1. Pokaždé vyhrává někdo jiný.</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni: %1, %2. Jej rozmiar to %3.</source>
+            <translation>Rekord můstku: %1, %2. Velikost můstku je %3.</translation>
+        </message>
+        <message>
+            <source>Różne nazwiska na podium w tym sezonie: już %1.</source>
+            <translation>Různá jména na stupních v této sezoně: už %1.</translation>
+        </message>
+        <message>
+            <source>Zwycięzca kwalifikacji wygrywa potem konkurs w %1 z %2 przypadków.</source>
+            <translation>Vítěz kvalifikace pak vyhrává závod v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>W tym sezonie wygrane kwalifikacje jeszcze ani razu nie dały wygranej w konkursie. Dotychczasowe próby: %1.</source>
+            <translation>V této sezoně vyhraná kvalifikace ještě nikdy nepřinesla výhru v závodě. Dosavadní pokusy: %1.</translation>
+        </message>
+        <message>
+            <source>kwalifikacje i konkurs wygrane razem</source>
+            <translation>kvalifikace i závod vyhrané spolu</translation>
+        </message>
+        <message>
+            <source>konkurs sezonu</source>
+            <translation>závod sezony</translation>
+        </message>
+        <message>
+            <source>Dziś na belce zobaczymy skoczków z %1 krajów. Najliczniejsza grupa: %2, %3.</source>
+            <translation>Dnes na lavičce uvidíme skokany z %1 zemí. Nejpočetnější skupina: %2, %3.</translation>
+        </message>
+        <message>
+            <source>%2: dziś na starcie tylko jedno nazwisko, %1. Za to z dorobkiem: %3.</source>
+            <translation>%2: dnes na startu jen jedno jméno, %1. Zato s bilancí: %3.</translation>
+        </message>
+        <message>
+            <source>Gospodarze na liście startowej: %1. Ich najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>Domácí na startovní listině: %1. Jejich nejlepší výsledek sezony: %2. místo (%3).</translation>
+        </message>
+        <message>
+            <source>%1: %2% wszystkich miejsc w pierwszych dziesiątkach sezonu.</source>
+            <translation>%1: %2 % všech míst v prvních desítkách sezony.</translation>
+        </message>
+        <message>
+            <source>%1: od %2 konkursów bez podium.</source>
+            <translation>%1: už %2 závodů bez stupňů vítězů.</translation>
+        </message>
+        <message>
+            <source>%1 ma najlepsze wyniki od przyjazdu na skocznię. Średnie miejsce z %3 serii: %2.</source>
+            <translation>%1 má nejlepší výsledky od příjezdu na můstek. Průměrné místo z %3 kol: %2.</translation>
+        </message>
+        <message>
+            <source>Na liście startowej brakuje %2. miejsca klasyfikacji. %1 kończy kwalifikacje na %3. miejscu i odpada.</source>
+            <translation>Na startovní listině chybí %2. místo pořadí. %1 končí v kvalifikaci na %3. místě a vypadává.</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji bez ani jednego podium w sezonie. To zasługa równych wyników.</source>
+            <translation>%1 je na %2. místě pořadí bez jediných stupňů vítězů v sezoně. To je zásluha vyrovnaných výsledků.</translation>
+        </message>
+        <message>
+            <source>Ostatni zwycięzca: %1 (%2)%3.</source>
+            <translation>Poslední vítěz: %1 (%2)%3.</translation>
+        </message>
+        <message>
+            <source>%1: %2 w konkursach drużynowych i wciąż bez zwycięstwa.</source>
+            <translation>%1: %2 v závodech družstev a stále bez vítězství.</translation>
+        </message>
+        <message>
+            <source>%1: w składzie %2 z podium konkursu na koncie.</source>
+            <translation>%1: v sestavě %2 se stupni vítězů na kontě.</translation>
+        </message>
+        <message>
+            <source>Kolejność zmienia się w tym czasie już %1.</source>
+            <translation>Pořadí se za tu dobu mění už %1.</translation>
+        </message>
+        <message>
+            <source>Co najmniej %1 z kraju gospodarzy w pierwszej dziesiątce</source>
+            <translation>Nejméně %1 z pořadatelské země v první desítce</translation>
+        </message>
+        <message>
+            <source>Prowadzi %1, drugie miejsce: %2. Różnica to tylko %3.</source>
+            <translation>Vede %1, druhé místo: %2. Rozdíl je jen %3.</translation>
+        </message>
+        <message>
+            <source>%1 ma już %2 przewagi. W przeliczeniu na odległość to około %3.</source>
+            <translation>%1 má už náskok %2. V přepočtu na vzdálenost je to asi %3.</translation>
+        </message>
+        <message>
+            <source>Nie dalej niż 10 pkt od prowadzenia: jeszcze %1.</source>
+            <translation>Ne dál než 10 bodů od vedení: ještě %1.</translation>
+        </message>
+        <message>
+            <source>Tak małej przewagi zwycięzcy jeszcze w tym sezonie nie było: %1.</source>
+            <translation>Tak malý náskok vítěze v této sezoně ještě nebyl: %1.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej trójce %2.</source>
+            <translation>%1: v první trojce %2.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej dziesiątce %2.</source>
+            <translation>%1: v první desítce %2.</translation>
+        </message>
+        <message>
+            <source>%1 nadal bez punktów. Licznik pokazuje już %2.</source>
+            <translation>%1 stále bez bodů. Počítadlo ukazuje už %2.</translation>
+        </message>
+        <message>
+            <source>To najlepszy wynik w karierze: %1, %2. miejsce. Dotychczas najwyżej %3.</source>
+            <translation>Nejlepší výsledek kariéry: %1, %2. místo. Dosud nejvýš %3.</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii %2. miejsce, na końcu %3. Taki marsz w górę ma za sobą %1.</source>
+            <translation>Po prvním kole %2. místo, na konci %3. Takový postup má za sebou %1.</translation>
+        </message>
+        <message>
+            <source>Dwa dobre wyniki to za mało</source>
+            <translation>Dva dobré výsledky nestačí</translation>
+        </message>
+        <message>
+            <source>%1 ma co najmniej dwa z pięciu najlepszych wyników indywidualnych, a zajmuje %2. miejsce.</source>
+            <translation>%1 má nejméně dva z pěti nejlepších individuálních výsledků, a přesto je na %2. místě.</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem, a na mecie %2. miejsce: %1.</source>
+            <translation>Nejnižší kurz před závodem a v cíli %2. místo: %1.</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy pierwszą serię o jedno miejsce za nisko.</source>
+            <translation>%1 už %2 v této sezoně končí první kolo o jedno místo příliš nízko.</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie %2, ale jeszcze ani jednej drugiej serii.</source>
+            <translation>%1 má v této sezoně %2, ale ještě ani jedno druhé kolo.</translation>
+        </message>
+        <message>
+            <source>drugich serii w sezonie</source>
+            <translation>druhých kol v sezoně</translation>
+        </message>
+        <message>
+            <source>%1 czeka na debiut w pierwszej dziesiątce konkursu. Najlepszy wynik do tej pory: %2. miejsce.</source>
+            <translation>%1 čeká na první umístění v desítce závodu. Nejlepší dosavadní výsledek: %2. místo.</translation>
+        </message>
+        <message>
+            <source>miejsce, ciągle to samo</source>
+            <translation>místo, pořád stejné</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo w karierze właśnie na tej skoczni. %1 ma dziś na koncie %2.</source>
+            <translation>První vítězství kariéry právě na tomto můstku. Dnes má %1 na kontě %2.</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni %1 ma za sobą pierwsze podium w karierze.</source>
+            <translation>Na tomto můstku má %1 za sebou první stupně vítězů kariéry.</translation>
+        </message>
+        <message>
+            <source>wygranych we własnym kraju</source>
+            <translation>výher doma</translation>
+        </message>
+        <message>
+            <source>Najczęściej w pierwszej dziesiątce: %1. Tak kończy się %2 z %3 konkursów sezonu.</source>
+            <translation>Nejčastěji v první desítce: %1, a to v %2 z %3 závodů sezony.</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana na tej skoczni: %1. Tego nazwiska nie ma dziś na starcie, więc wygra ktoś inny.</source>
+            <translation>Poslední výhra na tomto můstku: %1. To jméno dnes na startu není, takže vyhraje někdo jiný.</translation>
+        </message>
+        <message>
+            <source>%1: %2 na tej skoczni, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: %2 na tomto můstku, nejvíc ze všech zemí.</translation>
+        </message>
+        <message>
+            <source>Różne nazwiska na podium tej skoczni: już %1.</source>
+            <translation>Různá jména na stupních tohoto můstku: už %1.</translation>
+        </message>
+        <message>
+            <source>Wygrana z %2. miejsca po pierwszej serii? Tutaj to możliwe. Ma ją na koncie %1.</source>
+            <translation>Výhra z %2. místa po prvním kole? Tady je to možné. Na kontě ji má %1.</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo w poprzednim sezonie: %1.</source>
+            <translation>Vítězství v minulé sezoně: %1.</translation>
+        </message>
+        <message>
+            <source>%1: to już %2. konkurs tego sezonu w tym kraju.</source>
+            <translation>%1: to už je %2. závod této sezony v této zemi.</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu należy do zwycięzcy w %1 z %2 przypadków.</source>
+            <translation>Nejdelší skok závodu patří vítězi v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>%1: całe podium jednego konkursu w tym sezonie (%2).</source>
+            <translation>%1: celé stupně vítězů jednoho závodu v této sezoně (%2).</translation>
+        </message>
+        <message>
+            <source>Różni liderzy po pierwszej serii w tym sezonie: już %1.</source>
+            <translation>Různí lídři po prvním kole v této sezoně: už %1.</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji wygrywa następny konkurs w %1 z %2 przypadków.</source>
+            <translation>Lídr pořadí vyhrává další závod v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>punktów w ostatnim konkursie</source>
+            <translation>bodů v posledním závodě</translation>
+        </message>
+        <message>
+            <source>%1: %2 w tym sezonie, ale wciąż bez wygranej.</source>
+            <translation>%1: %2 v této sezoně, ale stále bez výhry.</translation>
+        </message>
+        <message>
+            <source>%1: postawiono na młodość, średnia wieku to %2 roku.</source>
+            <translation>%1: sází se na mládí, průměrný věk je %2 roku.</translation>
+        </message>
+        <message>
+            <source>%2: na starcie %3. Mimo to %1 jest w klasyfikacji na %4. miejscu.</source>
+            <translation>%2: na startu %3. Přesto je %1 v pořadí na %4. místě.</translation>
+        </message>
+        <message>
+            <source>%1: już %2 na podium w tym sezonie. Żaden kraj nie ma ich więcej.</source>
+            <translation>%1: už %2 na stupních v této sezoně. Žádná země jich nemá víc.</translation>
+        </message>
+        <message>
+            <source>%1: %2 z rzędu, i to nie jednej osoby.</source>
+            <translation>%1: %2 v řadě, a ne od jediného člověka.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej trzydziestce klasyfikacji %2, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: v první třicítce pořadí %2, nejvíc ze všech zemí.</translation>
+        </message>
+        <message>
+            <source>%1: w dziesiątce kwalifikacji %2.</source>
+            <translation>%1: v desítce kvalifikace %2.</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok treningów: %1, %2. Rekord skoczni to %3.</source>
+            <translation>Nejdelší skok tréninků: %1, %2. Rekord můstku je %3.</translation>
+        </message>
+        <message>
+            <source>Konkursy drużynowe sezonu: %1. Za każdym razem wygrywa inny kraj.</source>
+            <translation>Závody družstev v sezoně: %1. Pokaždé vyhrává jiná země.</translation>
+        </message>
+        <message>
+            <source>roku różnicy średniego wieku</source>
+            <translation>roku rozdílu průměrného věku</translation>
+        </message>
+        <message>
+            <source>Najlepsza średnia miejsc z ostatnich startów indywidualnych: %1 (%2).</source>
+            <translation>Nejlepší průměr míst z posledních individuálních startů: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>%1: w drugiej serii wszyscy, którzy byli na starcie. Razem %2.</source>
+            <translation>%1: ve druhém kole všichni, kdo startovali. Celkem %2.</translation>
+        </message>
+        <message>
+            <source>Najwięcej radości miejscowym kibicom daje dziś %1: %2. miejsce.</source>
+            <translation>Nejvíc radosti místním fanouškům dělá dnes %1: %2. místo.</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem i %2. miejsce po pierwszej serii: %1. Strata do prowadzenia: %3.</source>
+            <translation>Nejnižší kurz před závodem a %2. místo po prvním kole: %1. Ztráta na vedení: %3.</translation>
+        </message>
+        <message>
+            <source>%1 nie prowadzi po raz pierwszy. Wcześniejsze prowadzenia po pierwszej serii: %2, dowiezione do końca: %3.</source>
+            <translation>%1 nevede poprvé. Dřívější vedení po prvním kole: %2, udržená do konce: %3.</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi i nadal czeka na pierwszą wygraną w karierze. Został jeden skok.</source>
+            <translation>%1 vede a stále čeká na první výhru kariéry. Zbývá jeden skok.</translation>
+        </message>
+        <message>
+            <source>dotychczasowych wygranych</source>
+            <translation>dosavadních výher</translation>
+        </message>
+        <message>
+            <source>Po wygranej w poprzednim konkursie %1 kończy ten na %2. miejscu.</source>
+            <translation>Po výhře v předchozím závodě končí %1 tento na %2. místě.</translation>
+        </message>
+        <message>
+            <source>%1: razem już %2 w tym sezonie.</source>
+            <translation>%1: celkem už %2 v této sezoně.</translation>
+        </message>
+        <message>
+            <source>%1 po raz pierwszy w karierze kończy konkurs w pierwszej dziesiątce: %2. miejsce.</source>
+            <translation>%1 poprvé v kariéře končí závod v první desítce: %2. místo.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z punktami z rzędu %1 dziś nie punktuje.</source>
+            <translation>Po %2 závodech v řadě s body %1 dnes neboduje.</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji, ale dziś zostaje bez punktów.</source>
+            <translation>%1 vede pořadí, ale dnes zůstává bez bodů.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z rzędu w dziesiątce przyszło %3. miejsce. %1 zaczyna liczyć od nowa.</source>
+            <translation>Po %2 závodech v řadě v desítce přišlo %3. místo. %1 začíná počítat znovu.</translation>
+        </message>
+        <message>
+            <source>Z punktami w klasyfikacji „%1”: już %2.</source>
+            <translation>S body v pořadí „%1“: už %2.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji dopiero na %2. miejscu, ale kolejność według kursów na wygraną to dziś %3. miejsce.</source>
+            <translation>%1 je v pořadí teprve na %2. místě, ale podle dnešních kurzů na výhru je to %3. místo.</translation>
+        </message>
+        <message>
+            <source>%1 nie ma jeszcze punktów w klasyfikacji, ale kolejność według kursów na wygraną to dziś %2. miejsce.</source>
+            <translation>%1 ještě nemá body v pořadí, ale podle dnešních kurzů na výhru je to %2. místo.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa. Dorobek na tej skoczni (%2): jedno zwycięstwo.</source>
+            <translation>%1 ví, jak se tu vyhrává. Bilance na tomto můstku (%2): jedno vítězství.</translation>
+        </message>
+        <message>
+            <source>Najdalszy skok w życiu: %2. Ta skocznia ma rozmiar %3, więc dziś można go poprawić. %1 ma na to szansę.</source>
+            <translation>Nejdelší skok v životě: %2. Tento můstek má velikost %3, takže dnes ho lze zlepšit. %1 na to má šanci.</translation>
+        </message>
+        <message>
+            <source>%1 kończy kwalifikacje na %2. miejscu. Najlepszy wynik w konkursie to dotąd %3. miejsce.</source>
+            <translation>%1 končí v kvalifikaci na %2. místě. Nejlepší výsledek v závodě je dosud %3. místo.</translation>
+        </message>
+        <message>
+            <source>Pechowe podmuchy</source>
+            <translation>Smolné poryvy</translation>
+        </message>
+        <message>
+            <source>Najgorsze warunki sezonu ma %1: przelicznik wiatru dodaje średnio %2 za skok.</source>
+            <translation>Nejhorší podmínky sezony má %1: větrný koeficient přidává v průměru %2 za skok.</translation>
+        </message>
+        <message>
+            <source>%1 ma teraz %2, wszystkie w tym sezonie.</source>
+            <translation>%1 má teď %2, všechna v této sezoně.</translation>
+        </message>
+        <message>
+            <source>Najrówniejszy skład ma %1. Różnica średnich miejsc najlepszego i najsłabszego skoczka to tylko %2.</source>
+            <translation>Nejvyrovnanější sestavu má %1. Rozdíl průměrných míst nejlepšího a nejslabšího skokana je jen %2.</translation>
+        </message>
+        <message>
+            <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko jedna osoba: %2.</source>
+            <translation>Hranici %1 bodů v této sezoně zatím překračuje jediný člověk: %2.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z rzędu w dziesiątce ostatni kończy się bez miejsca w wynikach. %1 zaczyna liczyć od nowa.</source>
+            <translation>Po %2 závodech v řadě v desítce skončil poslední bez místa ve výsledcích. %1 začíná počítat znovu.</translation>
+        </message>
+        <message>
+            <source>Co do dziesiątej części punktu równo. Miejsce %3. dzielą %1 i %2.</source>
+            <translation>Shodně na desetinu bodu. O %3. místo se dělí %1 a %2.</translation>
+        </message>
+        <message>
+            <source>Czołowa drużyna za burtą</source>
+            <translation>Špičkový tým vypadává</translation>
+        </message>
+        <message>
+            <source>Kurs na wygraną przed konkursem: %2. Mało kto stawiał na ten kraj: %1.</source>
+            <translation>Kurz na výhru před závodem: %2. Málokdo sázel na tuto zemi: %1.</translation>
+        </message>
+        <message>
+            <source>skoczek|skoczków|skoczków</source>
+            <translation>skokan|skokani|skokanů</translation>
+        </message>
+        <message>
+            <source>kraj|kraje|krajów</source>
+            <translation>země|země|zemí</translation>
+        </message>
+        <message>
+            <source>drużyna|drużyny|drużyn</source>
+            <translation>tým|týmy|týmů</translation>
+        </message>
+        <message>
+            <source>drużyna w zasięgu liderów|drużyny w zasięgu liderów|drużyn w zasięgu liderów</source>
+            <translation>tým na dosah vedoucích|týmy na dosah vedoucích|týmů na dosah vedoucích</translation>
+        </message>
+        <message>
+            <source>nazwisko|nazwiska|nazwisk</source>
+            <translation>jméno|jména|jmen</translation>
+        </message>
+        <message>
+            <source>konkurs w tym kraju</source>
+            <translation>závod v této zemi</translation>
+        </message>
+        <message>
+            <source>skok w konkursach</source>
+            <translation>skok v závodech</translation>
+        </message>
+        <message>
+            <source>Ta walka trwa już %1.</source>
+            <translation>Tento boj trvá už %1.</translation>
+        </message>
+        <message>
+            <source>Podium klasyfikacji nie zmienia się już %1: %2, %3 i %4.</source>
+            <translation>Stupně v pořadí se nemění už %1: %2, %3 a %4.</translation>
         </message>
     </context>
 <context>
@@ -34596,10 +34628,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Na startu je %1 a míst v závodě %2. Postupují všichni s platným skokem, bojuje se o dobré startovní číslo.</translation>
         </message>
         <message>
-            <source>Do konkursu wchodzi %1 najlepszych. Po jednym skoku odpada dziś %2.</source>
-            <translation>Do závodu postupuje %1 nejlepších. Po jednom skoku dnes vypadne %2.</translation>
-        </message>
-        <message>
             <source>Klasyfikacja przed konkursem</source>
             <translation>Pořadí před závodem</translation>
         </message>
@@ -34622,10 +34650,6 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>kurs na zwycięstwo</source>
             <translation>kurz na vítězství</translation>
-        </message>
-        <message>
-            <source>Najbliżej w kursach: %1.</source>
-            <translation>Nejblíž v kurzech: %1.</translation>
         </message>
         <message>
             <source>Kogo warto obserwować</source>
@@ -34778,6 +34802,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>pierwsza dziesiątka</source>
             <translation>první desítka</translation>
+        </message>
+        <message>
+            <source>Do konkursu wchodzi %1 najlepszych. Bez awansu zostanie dziś: %2.</source>
+            <translation>Do závodu postupuje %1 nejlepších. Bez postupu dnes zůstane: %2.</translation>
+        </message>
+        <message>
+            <source>Sezon dopiero się zaczyna. Do rozegrania: %1.</source>
+            <translation>Sezona teprve začíná. Na programu: %1.</translation>
         </message>
     </context>
 </TS>

@@ -100,10 +100,15 @@ static void standingsOrderRegressions()
 
 static void broadcastSeasonRegressions(MainWindow &main)
 {
+    const QString folder=qEnvironmentVariable("SJ_BROADCAST_GRABS");
     QTemporaryDir data;check(data.isValid(),"broadcast season storage");auto *database=GlobalDatabase::get();const auto originalSaves=database->getEditableGlobalSimulationSaves();const bool loaded=database->getLoadedSimulationSaves();
     const auto oldName=QCoreApplication::applicationName();QCoreApplication::setApplicationName("BroadcastTest-"+QUuid::createUuid().toString(QUuid::WithoutBraces));database->getEditableGlobalSimulationSaves().clear();database->setLoadedSimulationSaves(true);
     qApp->setProperty("exampleSeasonStorageRoot",data.path());main.show();main.resize(1280,800);auto *bridge=main.findChild<QuickBridge *>();bridge->refresh();
-    const QString folder=qEnvironmentVariable("SJ_BROADCAST_GRABS");QFile dump(folder.isEmpty()?data.path()+"/cards.txt":folder+"/cards.txt");check(dump.open(QIODevice::WriteOnly),"dump of the cards");QTextStream out(&dump);
+    // Only for pictures that are looked at: the language of the numbers, another size of the window and another kind of preview.
+    if(!folder.isEmpty())QLocale::setDefault(QLocale(QLocale::Polish,QLocale::Poland));
+    if(const auto size=qEnvironmentVariable("SJ_BROADCAST_SIZE").split('x');size.size()==2)main.resize(size[0].toInt(),size[1].toInt());
+    if(qEnvironmentVariableIsSet("SJ_BROADCAST_MODE"))qApp->findChild<QuickAppearance *>()->setBroadcastMode(qEnvironmentVariableIntValue("SJ_BROADCAST_MODE"));
+    QFile dump(folder.isEmpty()?data.path()+"/cards.txt":folder+"/cards.txt");check(dump.open(QIODevice::WriteOnly),"dump of the cards");QTextStream out(&dump);
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
     out.setCodec("UTF-8");
 #endif
@@ -148,7 +153,7 @@ static void broadcastSeasonRegressions(MainWindow &main)
                 content=quick->quickWindow()->contentItem();check(item(content,"raceJump3D"),"the 3D view is offered");const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
                 using Shot=Jump3D::ProgrammeShot;qApp->setProperty("jump3DShots",QVariantList{int(Shot::Fans),int(Shot::Forerunner),int(Shot::Tricks),int(Shot::ForerunnerEyes)});
                 // Chosen in the overview of the season: the view opens by itself.
-                check(until([&]{return view();},8000),"the competition begins in 3D at once");until([&]{return view() && view()->ready();},60000);check(view()->presenting(),"the hill is shown behind the cards");
+                check(until([&]{return view();},8000),"the competition begins in 3D at once");until([&]{return view() && view()->ready();},60000);check(view()->presenting(),"the hill is shown behind the cards");if(const auto hour=qEnvironmentVariable("SJ_BROADCAST_HOUR");!hour.isEmpty())view()->setScenery(hour);
                 watch("before");check(!view()->presenting(),"and leaves the place to the jumps");
                 check(until([&]{return view() && view()->waiting();},8000),"then the first athlete sits on the beam");
                 // One jump is watched, the rest of the round passes quickly.
@@ -189,6 +194,7 @@ static void broadcastSeasonRegressions(MainWindow &main)
         for(auto *config:season->findChildren<CompetitionConfigWindow *>())if(config->isVisible()){busy=true;QMetaObject::invokeMethod(config,"on_pushButton_submit_clicked",Qt::DirectConnection);busy=false;return;}
     });watcher.start(30);
     qInfo()<<"season open after"<<clock.elapsed();clock.restart();check(season->simulateSeasonEvents(skip?skip:7)==(skip?skip:7),"a few events are played before");
+    if(qEnvironmentVariableIsSet("SJ_BROADCAST_CONTEST"))for(int i=0;i<12;++i){auto *next=season->getSimulationSave()->getNextCompetition();if(!next || (next->getSerieType()==CompetitionInfo::Competition && next->getRules().getCompetitionType()==(qEnvironmentVariable("SJ_BROADCAST_CONTEST")=="team"?CompetitionRules::Team:CompetitionRules::Individual)))break;season->simulateSeasonEvents(1);}
     if(const QString file=qEnvironmentVariable("SJ_BROADCAST_SEASON");!file.isEmpty()) { // results of the season, for choosing the weights of the forecast
         QJsonArray list;auto *calendar=season->getSimulationSave()->getActualSeason()->getActualCalendar();
         for(auto *e:calendar->getCompetitionsReference())if(e->getPlayed()) {

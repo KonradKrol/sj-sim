@@ -1,4 +1,5 @@
 #include "QuickBroadcast.h"
+#include "../../broadcast/Lands.h"
 #include "Jump3DView.h"
 #include "../Competition/CompetitionManagerWindow.h"
 #include "../Seasons/SimulationSaveManagerWindow.h"
@@ -11,6 +12,8 @@
 #include "../../seasons/SimulationSave.h"
 #include "../../seasons/VirtualStandings.h"
 #include <QFileInfo>
+#include <QLocale>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QUrl>
 #include <algorithm>
@@ -30,7 +33,7 @@ static QString countryName(const QString &country)
 {
     static QHash<QString,QString> names;
     if(names.isEmpty())for(const auto &c:GlobalDatabase::get()->getCountries())names.insert(c.getAlpha3(),c.getName());
-    return names.value(code(country),code(country));
+    return Lands::name(code(country),names.value(code(country),code(country)));
 }
 
 // The place of every jump in its round.
@@ -76,9 +79,9 @@ Event event(const CompetitionInfo &source,int season,bool results)
         const int count=(r+1)*size;QVector<qint64> points;
         for(const auto *result:order)points.append(result->getJumps().size()>=count?qRound64(result->pointsForJumps(count,r+1)*10):std::numeric_limits<qint64>::min());
         for(int i=0;i<order.size();++i)if(points[i]>std::numeric_limits<qint64>::min()) {
-            int place=1+int(std::count_if(points.cbegin(),points.cend(),[&](qint64 p){return p>points[i];}));
-            // After a round of duels somebody further down may go on: then the last place of the next round counts.
-            if(r+1<most && order[i]->getJumps().size()>count && r+1<rounds.size() && rounds[r+1].getCount()>0)place=std::min(place,rounds[r+1].getCount());
+            // After a round of duels somebody with fewer points may go on: places are counted among those who do, as in the tables.
+            const bool on=r+1<most && order[i]->getJumps().size()>count;int place=1;
+            for(int j=0;j<order.size();++j)if(points[j]>points[i] && (!on || order[j]->getJumps().size()>count))++place;
             e.scores[i].after.append(place);
         }
     }
@@ -144,7 +147,7 @@ Day day(const CompetitionManagerWindow &window)
 {
     Day d;auto *manager=window.getManager();auto *info=manager?manager->getCompetitionInfo():nullptr;if(!info)return d;
     const auto *save=saveOf(window);const int season=save && save->getActualSeason()?save->getActualSeason()->getSeasonNumber():1;
-    for(const auto &c:GlobalDatabase::get()->getCountries())d.countries.insert(c.getAlpha3(),c.getName());
+    for(const auto &c:GlobalDatabase::get()->getCountries())d.countries.insert(c.getAlpha3(),Lands::name(code(c.getAlpha3()),c.getName()));
     d.today=event(*info,season,false);d.today.played=false;d.seed=quint32(qHash(info->getIDStr())&0x7fffffff)|1u;d.gate=manager->getRoundsStartingGates().value(0,manager->getActualGate());
     const auto &rounds=info->getRulesPointer()->getRoundsReference();
     d.today.advance=d.today.kind==Event::Qualification?manager->qualificationLimit():rounds.size()>1 && !d.today.knockout?rounds[1].getCount():0;
@@ -235,12 +238,32 @@ QString flag(const QString &country)
     const auto path=AppPaths::flagFile(CountryCodes::toIso(country));return QFileInfo::exists(path)?QUrl::fromLocalFile(path).toString():QString();
 }
 
+// The last touch of a language: an abbreviation at the end of a sentence has one full stop, not two, and
+// English places are 1st, 2nd and 3rd.
+static QString tidy(QString text,bool figure)
+{
+    static const QRegularExpression stops(QStringLiteral("(?<!\\.)\\.\\.(?!\\.)")),one(QStringLiteral("(?<![\\d.,])1 pts\\b")),place(QStringLiteral("(?<![\\d.])(\\d+)\\.(?=$| )"));
+    text.replace(stops,".");if(QLocale().language()!=QLocale::English)return text;
+    text.replace(one,"1 pt");
+    if(figure)for(auto m=place.match(text);m.hasMatch();m=place.match(text)) {
+        const int n=m.captured(1).toInt(),last=n%10;
+        text.replace(m.capturedStart(),m.capturedLength(),m.captured(1)+(n%100>10 && n%100<14?"th":last==1?"st":last==2?"nd":last==3?"rd":"th"));
+    }
+    return text;
+}
+static void tidy(QVariantMap &card)
+{
+    for(const char *key:{"text","unit","figure"})if(const auto it=card.find(key);it!=card.end() && it->userType()==QMetaType::QString)*it=tidy(it->toString(),qstrcmp(key,"figure")==0);
+    if(const auto it=card.find("rows");it!=card.end() && it->userType()==QMetaType::QVariantList){auto rows=it->toList();for(auto &r:rows)if(r.userType()==QMetaType::QVariantMap){auto m=r.toMap();if(const auto t=m.find("text");t!=m.end()){*t=tidy(t->toString(),false);r=m;}}*it=rows;}
+}
+
 QVariantList cards(const CompetitionManagerWindow &window,const QString &part,int mode)
 {
     if(!window.getManager() || !window.getManager()->getCompetitionInfo())return {};
     QSettings settings;auto told=settings.value("quickUi/broadcast/told").toStringList();
     Studio studio(day(window),flag,mode,told);QVariantList out;
     if(part=="before")out=studio.before();else if(part=="between")out=studio.between(now(window));else out=studio.ending(now(window),moved(window));
+    for(auto &c:out){auto m=c.toMap();tidy(m);c=m;}
     told+=studio.told();settings.setValue("quickUi/broadcast/told",QStringList(told.mid(std::max(0,int(told.size())-60))));
     return out;
 }

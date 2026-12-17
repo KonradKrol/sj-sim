@@ -44,6 +44,7 @@ public:
     static QString athletes(int n);
     static QString persons(int n);
     static QString years(int n);
+    static QString counted(int n,const QString &forms);  // picks from "one|a few|many"
     static QString points(double p) {return tr("%1 pkt").arg(number(p,std::abs(p-qRound(p))<.05?0:1));}
     static QString metres(double m) {return tr("%1 m").arg(number(m,std::abs(m-qRound(m))<.05?0:1));}
     static QString hill(const Event &e) {return e.hill+" HS"+QString::number(qRound(e.hs));}
@@ -53,6 +54,10 @@ private:
     static int form(int n);                             // 0: one, 1: a few, 2: many
     const Career &career(const QString &id) const;
     QString name(const QString &id) const;
+    QString spoken(const QString &text) const;           // a country that does something is a team
+    QVector<Fact> spoken(QVector<Fact> facts) const;
+    QVector<Fact> seen(const Event &now,bool final) const;
+    QVector<Fact> known() const;
     QString pick(const QStringList &variants,const QString &salt) const;
     bool paid(int place) const {return place>0 && place<=(m_day.tables.isEmpty()?30:m_day.tables.first().paid);}
     void people(QVector<Fact> &out) const;

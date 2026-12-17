@@ -30218,11 +30218,7 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Przedskoczek</source>
             <translation>Forerunner</translation>
         </message>
-        <message>
-            <source>Skacze przed zawodami i sprawdza skocznię. Ten skok się nie liczy.</source>
-            <translation>Jumps before the event and checks the hill. This jump does not count.</translation>
-        </message>
-    </context>
+        </context>
 <context>
     <name>BroadcastRow</name>
     <message>
@@ -30468,14 +30464,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 places</translation>
         </message>
         <message>
-            <source>%1 skoczek</source>
-            <translation>%1 jumper</translation>
-        </message>
-        <message>
-            <source>%1 skoczków</source>
-            <translation>%1 jumpers</translation>
-        </message>
-        <message>
             <source>%1 osoba</source>
             <translation>%1 person</translation>
         </message>
@@ -30512,20 +30500,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The latest contests belong to one person: %1, %2 in a row.</translation>
         </message>
         <message>
-            <source>wygrane z rzędu</source>
-            <translation>wins in a row</translation>
-        </message>
-        <message>
             <source>Stałe miejsce na podium</source>
             <translation>A permanent place on the podium</translation>
         </message>
         <message>
             <source>%1 nie schodzi z podium od %2 konkursów.</source>
             <translation>%1 has not left the podium for %2 contests.</translation>
-        </message>
-        <message>
-            <source>z rzędu na podium</source>
-            <translation>in a row on the podium</translation>
         </message>
         <message>
             <source>Zawsze w dziesiątce</source>
@@ -30540,10 +30520,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>In the top ten for %2 contests without a break: %1.</translation>
         </message>
         <message>
-            <source>dziesiątki z rzędu</source>
-            <translation>top tens in a row</translation>
-        </message>
-        <message>
             <source>Punkty za każdym razem</source>
             <translation>Points every time</translation>
         </message>
@@ -30554,10 +30530,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>jeszcze nigdy w tych wynikach</source>
             <translation>never yet in these results</translation>
-        </message>
-        <message>
-            <source>konkursy z punktami</source>
-            <translation>contests with points</translation>
         </message>
         <message>
             <source>Czy przełamie złą passę?</source>
@@ -30572,20 +30544,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%2 without points: %1 has got us used to something else. Today brings another chance.</translation>
         </message>
         <message>
-            <source>konkursy bez punktów</source>
-            <translation>contests without points</translation>
-        </message>
-        <message>
             <source>Dawno bez zwycięstwa</source>
             <translation>A long time without a win</translation>
         </message>
         <message>
             <source>Ostatnia wygrana: %2, %3 temu. %1 ma na koncie %4.</source>
             <translation>Last win: %2, %3 ago. %1 has %4 in total.</translation>
-        </message>
-        <message>
-            <source>konkursy od ostatniej wygranej</source>
-            <translation>contests since the last win</translation>
         </message>
         <message>
             <source>Wciąż bez zwycięstwa</source>
@@ -30600,16 +30564,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The podium has been reached, %3. The top step not yet: %1 is waiting for a first win.</translation>
         </message>
         <message>
-            <source>podia bez wygranej</source>
-            <translation>podiums without a win</translation>
-        </message>
-        <message>
             <source>O krok od podium</source>
             <translation>A step from the podium</translation>
-        </message>
-        <message>
-            <source>Najlepszy wynik to %2. miejsce. %1 jeszcze nigdy nie stoi na podium.</source>
-            <translation>The best result is place %2. %1 has never stood on the podium.</translation>
         </message>
         <message>
             <source>najlepsze miejsce</source>
@@ -30668,10 +30624,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 returns to the contest after a break. Last start: %2.</translation>
         </message>
         <message>
-            <source>opuszczone konkursy</source>
-            <translation>missed contests</translation>
-        </message>
-        <message>
             <source>Ulubiona skocznia</source>
             <translation>Favourite hill</translation>
         </message>
@@ -30688,10 +30640,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A taste of victory here</translation>
         </message>
         <message>
-            <source>%1 wie, jak się tu wygrywa: ma w %2 jedno zwycięstwo i %3.</source>
-            <translation>%1 knows how to win here: one win in %2 and %3.</translation>
-        </message>
-        <message>
             <source>miejsce na tej skoczni</source>
             <translation>place on this hill</translation>
         </message>
@@ -30702,10 +30650,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>%1 ma tu %2 w %3 startach.</source>
             <translation>%1 has %2 here in %3 starts.</translation>
-        </message>
-        <message>
-            <source>podia na tej skoczni</source>
-            <translation>podiums on this hill</translation>
         </message>
         <message>
             <source>Ta skocznia nie leży</source>
@@ -30728,10 +30672,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1: place %2 on average in the last three contests, place %3 in the three before them.</translation>
         </message>
         <message>
-            <source>miejsc średnio wyżej</source>
-            <translation>places higher on average</translation>
-        </message>
-        <message>
             <source>Coś się zacięło</source>
             <translation>Something is stuck</translation>
         </message>
@@ -30740,20 +30680,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1: not long ago place %3 on average, in the last three contests %2.</translation>
         </message>
         <message>
-            <source>miejsc średnio niżej</source>
-            <translation>places lower on average</translation>
-        </message>
-        <message>
             <source>Mistrz kwalifikacji</source>
             <translation>Champion of qualifications</translation>
-        </message>
-        <message>
-            <source>%1 wygrywa w sezonie %2 kwalifikacje i żadnego konkursu. Czas na ten drugi krok.</source>
-            <translation>%1 has won %2 qualifications this season and not one contest. Time for the second step.</translation>
-        </message>
-        <message>
-            <source>wygrane kwalifikacje</source>
-            <translation>won qualifications</translation>
         </message>
         <message>
             <source>Mistrz treningów</source>
@@ -30784,20 +30712,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Birthday at the hill</translation>
         </message>
         <message>
-            <source>%1 kończy dziś %2. Najlepszy prezent jest chyba jasny.</source>
-            <translation>%1 is %2 old today. The best present is probably clear.</translation>
-        </message>
-        <message>
             <source>urodziny dokładnie dziś</source>
             <translation>birthday exactly today</translation>
         </message>
         <message>
             <source>Rekord życiowy do pobicia</source>
             <translation>Personal best within reach</translation>
-        </message>
-        <message>
-            <source>Najdalszy skok w życiu: %2. Ta skocznia ma rozmiar %3, więc dziś można go poprawić. %1 ma na to widoki.</source>
-            <translation>The longest jump so far: %2. This hill has the size %3, so it can be improved today. %1 has a chance.</translation>
         </message>
         <message>
             <source>rekord życiowy</source>
@@ -30822,10 +30742,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Najbardziej nieprzewidywalne wyniki sezonu: %1. Raz blisko czołówki, raz daleko.</source>
             <translation>The most unpredictable results of the season: %1. Once near the top, once far away.</translation>
-        </message>
-        <message>
-            <source>miejsc od średniej</source>
-            <translation>places from the average</translation>
         </message>
         <message>
             <source>Ekspert od drugiej serii</source>
@@ -30856,10 +30772,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has landed beyond the hill size %2 this season, more often than anyone on the start list.</translation>
         </message>
         <message>
-            <source>skoki poza HS</source>
-            <translation>jumps beyond HS</translation>
-        </message>
-        <message>
             <source>Najdalszy skok sezonu</source>
             <translation>Longest jump of the season</translation>
         </message>
@@ -30872,24 +30784,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>in a contest</translation>
         </message>
         <message>
-            <source>Styl na miarę not</source>
-            <translation>Style worthy of the marks</translation>
-        </message>
-        <message>
             <source>Najwyższe noty za styl ma w tym sezonie %1: średnio %2 za skok.</source>
             <translation>The highest style marks this season: %1, %2 per jump on average.</translation>
         </message>
         <message>
             <source>pkt za styl na skok</source>
             <translation>style pts per jump</translation>
-        </message>
-        <message>
-            <source>Pod wiatr szczęściu</source>
-            <translation>Against the wind of luck</translation>
-        </message>
-        <message>
-            <source>Najgorsze warunki sezonu trafia %1: przelicznik wiatru dodaje średnio %2 za skok.</source>
-            <translation>The worst conditions of the season: %1. The wind factor adds %2 per jump on average.</translation>
         </message>
         <message>
             <source>pkt za wiatr na skok</source>
@@ -30972,10 +30872,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Last time here</translation>
         </message>
         <message>
-            <source>Ostatni konkurs na tej skoczni wygrywa %1, przewaga nad drugim miejscem: %2.</source>
-            <translation>The last contest on this hill was won by %1, the lead over second place: %2.</translation>
-        </message>
-        <message>
             <source>pkt przewagi</source>
             <translation>pts of lead</translation>
         </message>
@@ -31000,10 +30896,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Is the lead enough?</translation>
         </message>
         <message>
-            <source>Na tej skoczni lider po pierwszej serii wygrywa konkurs w %1 na %2 przypadków.</source>
-            <translation>On this hill the leader after the first round has won the contest in %1 of %2 cases.</translation>
-        </message>
-        <message>
             <source>prowadzeń dowiezionych do końca</source>
             <translation>leads kept to the end</translation>
         </message>
@@ -31012,20 +30904,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Somebody else every time</translation>
         </message>
         <message>
-            <source>Dotychczasowe konkursy na tej skoczni: %1. Za każdym razem wygrywał ktoś inny.</source>
-            <translation>Contests on this hill so far: %1. Every time somebody else has won.</translation>
-        </message>
-        <message>
-            <source>różni zwycięzcy</source>
-            <translation>different winners</translation>
-        </message>
-        <message>
             <source>Rekord do pobicia</source>
             <translation>A record to beat</translation>
-        </message>
-        <message>
-            <source>Najdalej skacze tu %1: %2. Rozmiar skoczni to %3.</source>
-            <translation>The longest jump here: %1, %2. The hill size is %3.</translation>
         </message>
         <message>
             <source>Rekord skoczni wynosi %1, czyli %2 za jej rozmiarem.</source>
@@ -31060,14 +30940,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A crowd on the podium</translation>
         </message>
         <message>
-            <source>Tyle różnych nazwisk jest już w tym sezonie na podium: %1.</source>
-            <translation>So many different names have been on the podium this season: %1.</translation>
-        </message>
-        <message>
-            <source>nazwiska na podium</source>
-            <translation>names on the podium</translation>
-        </message>
-        <message>
             <source>Ile zwykle wystarcza</source>
             <translation>How much is usually enough</translation>
         </message>
@@ -31090,18 +30962,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Czy kwalifikacje coś mówią?</source>
             <translation>Do qualifications tell anything?</translation>
-        </message>
-        <message>
-            <source>Zwycięzca kwalifikacji wygrywa potem konkurs w %1 na %2 przypadków.</source>
-            <translation>The winner of the qualification has then won the contest in %1 of %2 cases.</translation>
-        </message>
-        <message>
-            <source>W tym sezonie zwycięzca kwalifikacji jeszcze ani razu nie wygrał potem konkursu. Prób było %1.</source>
-            <translation>This season the winner of the qualification has not won the contest even once. There were %1 attempts.</translation>
-        </message>
-        <message>
-            <source>wygranych kwalifikacji i konkursu</source>
-            <translation>qualification and contest won</translation>
         </message>
         <message>
             <source>Ostatnio o włos</source>
@@ -31152,10 +31012,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>This is contest %1 of %2 this season: exactly half of the way.</translation>
         </message>
         <message>
-            <source>konkursy sezonu</source>
-            <translation>contests of the season</translation>
-        </message>
-        <message>
             <source>Ostatni konkurs sezonu</source>
             <translation>The last contest of the season</translation>
         </message>
@@ -31172,16 +31028,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Countries on the start list: %1. The biggest group: %2, %3.</translation>
         </message>
         <message>
-            <source>kraje na starcie</source>
-            <translation>countries on the start list</translation>
-        </message>
-        <message>
             <source>W pojedynkę za cały kraj</source>
             <translation>Alone for the whole country</translation>
-        </message>
-        <message>
-            <source>%2 ma dziś na starcie tylko jedno nazwisko: %1. Za to z dorobkiem, bo na koncie jest %3.</source>
-            <translation>%2 has only one name on the start list today: %1. But one with results: %3.</translation>
         </message>
         <message>
             <source>osoba z tego kraju</source>
@@ -31190,14 +31038,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Przed własną publicznością</source>
             <translation>In front of the home crowd</translation>
-        </message>
-        <message>
-            <source>Gospodarze wystawiają dziś %1. Ich najlepszy wynik sezonu: %2. miejsce (%3).</source>
-            <translation>The hosts start with %1 today. Their best result of the season: place %2 (%3).</translation>
-        </message>
-        <message>
-            <source>skoczkowie gospodarzy</source>
-            <translation>jumpers of the hosts</translation>
         </message>
         <message>
             <source>Gospodarze umieją tu wygrywać</source>
@@ -31228,16 +31068,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1: %2 this season, the most of all countries.</translation>
         </message>
         <message>
-            <source>zwycięstwa w sezonie</source>
-            <translation>wins this season</translation>
-        </message>
-        <message>
             <source>Kto wypełnia dziesiątkę</source>
             <translation>Who fills the top ten</translation>
-        </message>
-        <message>
-            <source>%1 zajmuje %2% wszystkich miejsc w pierwszych dziesiątkach sezonu.</source>
-            <translation>%1 takes %2% of all top ten places of the season.</translation>
         </message>
         <message>
             <source>miejsc w dziesiątkach</source>
@@ -31248,20 +31080,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A country without a podium</translation>
         </message>
         <message>
-            <source>%1 czeka na podium od %2 konkursów.</source>
-            <translation>%1 has been waiting for a podium for %2 contests.</translation>
-        </message>
-        <message>
-            <source>konkursy bez podium</source>
-            <translation>contests without a podium</translation>
-        </message>
-        <message>
             <source>Najlepiej w tych dniach</source>
             <translation>The best of these days</translation>
-        </message>
-        <message>
-            <source>%1 ma najlepsze wyniki od przyjazdu na skocznię: średnio %2. miejsce w %3 seriach.</source>
-            <translation>%1 has the best results since the arrival at the hill: place %2 on average in %3 rounds.</translation>
         </message>
         <message>
             <source>średnie miejsce w weekend</source>
@@ -31320,10 +31140,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Surprise of the qualification</translation>
         </message>
         <message>
-            <source>%1 zajmuje w nich %2. miejsce, a w konkursie najlepszy wynik to dotąd %3. miejsce.</source>
-            <translation>%1 took place %2 there, while the best contest result so far is place %3.</translation>
-        </message>
-        <message>
             <source>miejsce w kwalifikacjach</source>
             <translation>place in the qualification</translation>
         </message>
@@ -31336,20 +31152,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 is in place %2 of the standings, but only %3 in the qualification.</translation>
         </message>
         <message>
-            <source>%1 jest na %2. miejscu klasyfikacji i nie ma tej osoby w konkursie: w kwalifikacjach %3. miejsce.</source>
-            <translation>%1 is in place %2 of the standings and misses the contest: place %3 in the qualification.</translation>
-        </message>
-        <message>
             <source>Na czele od dawna</source>
             <translation>At the top for a long time</translation>
         </message>
         <message>
             <source>%1 prowadzi w klasyfikacji „%2” nieprzerwanie od %3 konkursów.</source>
             <translation>%1 has led the standings &quot;%2&quot; without a break for %3 contests.</translation>
-        </message>
-        <message>
-            <source>konkursy na prowadzeniu</source>
-            <translation>contests in the lead</translation>
         </message>
         <message>
             <source>Nowy lider</source>
@@ -31370,10 +31178,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Klasyfikacja „%1” ma w tym sezonie już %2 różnych liderów.</source>
             <translation>The standings &quot;%1&quot; have already had %2 different leaders this season.</translation>
-        </message>
-        <message>
-            <source>liderzy w sezonie</source>
-            <translation>leaders this season</translation>
         </message>
         <message>
             <source>Okrągła suma</source>
@@ -31404,10 +31208,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>High without a podium</translation>
         </message>
         <message>
-            <source>%1 jest na %2. miejscu klasyfikacji i ani razu nie stoi na podium. To zasługa równych wyników.</source>
-            <translation>%1 is in place %2 of the standings without a single podium. Even results do it.</translation>
-        </message>
-        <message>
             <source>miejsce bez żadnego podium</source>
             <translation>place without any podium</translation>
         </message>
@@ -31420,16 +31220,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has moved up by at least %2 in three contests and is now in place %3.</translation>
         </message>
         <message>
-            <source>miejsc w trzy konkursy</source>
-            <translation>places in three contests</translation>
-        </message>
-        <message>
             <source>Poprzedni konkurs drużynowy</source>
             <translation>The previous team contest</translation>
-        </message>
-        <message>
-            <source>Ostatnio wygrywa %1 (%2)%3.</source>
-            <translation>The last winner is %1 (%2)%3.</translation>
         </message>
         <message>
             <source>, przewaga %1</source>
@@ -31441,15 +31233,11 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         </message>
         <message>
             <source>%1 wygrywa konkursy drużynowe %2 z rzędu.</source>
-            <translation>%1 has won %2 team contests in a row.</translation>
+            <translation>%1 has won the team contests %2 in a row.</translation>
         </message>
         <message>
             <source>Drużyna bez wygranej</source>
             <translation>A team without a win</translation>
-        </message>
-        <message>
-            <source>%1 ma %2 w konkursach drużynowych i żadnego zwycięstwa.</source>
-            <translation>%1 has %2 in team contests and not a single win.</translation>
         </message>
         <message>
             <source>Najmocniejsze ogniwo</source>
@@ -31476,24 +31264,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The most even line-up</translation>
         </message>
         <message>
-            <source>%1 ma najrówniejszą drużynę: średnie miejsca najlepszego i najsłabszego dzieli tylko %2.</source>
-            <translation>%1 has the most even team: the average places of the best and the weakest differ by only %2.</translation>
-        </message>
-        <message>
-            <source>miejsc różnicy w składzie</source>
-            <translation>places of difference in the team</translation>
-        </message>
-        <message>
             <source>Skład z doświadczeniem</source>
             <translation>A line-up with experience</translation>
-        </message>
-        <message>
-            <source>%1 wystawia w składzie %2 z podium konkursu na koncie.</source>
-            <translation>%1 starts with %2 who have stood on a contest podium.</translation>
-        </message>
-        <message>
-            <source>w składzie z podium</source>
-            <translation>in the team with a podium</translation>
         </message>
         <message>
             <source>Ile drużyn walczy</source>
@@ -31502,10 +31274,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Drużyny na starcie: %1. Druga seria jest dla %2 najlepszych.</source>
             <translation>Teams on the start list: %1. The second round is for the best %2.</translation>
-        </message>
-        <message>
-            <source>drużyny na starcie</source>
-            <translation>teams on the start list</translation>
         </message>
         <message>
             <source>Wszystko jasne na szczycie</source>
@@ -31558,14 +31326,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Miejsce %1. klasyfikacji „%2”: %3 ma %4 przewagi, za plecami jest %5.</source>
             <translation>Place %1 of the standings &quot;%2&quot;: %3 is %4 ahead, right behind comes %5.</translation>
-        </message>
-        <message>
-            <source>Ta walka trwa już od %1 konkursów.</source>
-            <translation>This fight has lasted for %1 contests.</translation>
-        </message>
-        <message>
-            <source>Zamieniali się miejscami %1.</source>
-            <translation>They have swapped places %1.</translation>
         </message>
         <message>
             <source>Walka o podium klasyfikacji</source>
@@ -31672,10 +31432,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Somebody from the host country in the top ten</translation>
         </message>
         <message>
-            <source>Co najmniej %1 osoby z kraju gospodarzy w pierwszej dziesiątce</source>
-            <translation>At least %1 people from the host country in the top ten</translation>
-        </message>
-        <message>
             <source>Zwycięstwo dla kraju: %1</source>
             <translation>A win for: %1</translation>
         </message>
@@ -31688,28 +31444,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Tight at the top</translation>
         </message>
         <message>
-            <source>%1 prowadzi przed %2 tylko o %3.</source>
-            <translation>%1 leads %2 by only %3.</translation>
-        </message>
-        <message>
             <source>Duża przewaga</source>
             <translation>A big lead</translation>
         </message>
         <message>
-            <source>%1 ma już %2 przewagi. To mniej więcej %3 dalszego skoku.</source>
-            <translation>%1 is already %2 ahead. That is about %3 of a longer jump.</translation>
-        </message>
-        <message>
             <source>Sprawa otwarta</source>
             <translation>An open question</translation>
-        </message>
-        <message>
-            <source>Co najwyżej 10 pkt do prowadzenia traci jeszcze %1.</source>
-            <translation>At most 10 pts behind the lead: %1.</translation>
-        </message>
-        <message>
-            <source>w zasięgu lidera</source>
-            <translation>within reach of the leader</translation>
         </message>
         <message>
             <source>Czy to się utrzyma?</source>
@@ -31734,10 +31474,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Najciaśniej w sezonie</source>
             <translation>The tightest of the season</translation>
-        </message>
-        <message>
-            <source>Żaden wcześniejszy konkurs sezonu nie kończy się tak małą różnicą: %1.</source>
-            <translation>No earlier contest of the season ended with such a small difference: %1.</translation>
         </message>
         <message>
             <source>pkt, najmniej w sezonie</source>
@@ -31788,20 +31524,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 wins after a break of %2 contests.</translation>
         </message>
         <message>
-            <source>konkursy czekania</source>
-            <translation>contests of waiting</translation>
-        </message>
-        <message>
             <source>Kolejne zwycięstwo</source>
             <translation>Another win</translation>
         </message>
         <message>
             <source>%1 ma teraz %2, z czego %3 w tym sezonie.</source>
             <translation>%1 now has %2, %3 of them this season.</translation>
-        </message>
-        <message>
-            <source>zwycięstwa w sumie</source>
-            <translation>wins in total</translation>
         </message>
         <message>
             <source>Najdalej</source>
@@ -31826,10 +31554,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Skoki do rozmiaru skoczni (%1) lub dalej: %2.</source>
             <translation>Jumps to the hill size (%1) or further: %2.</translation>
-        </message>
-        <message>
-            <source>skoki do HS lub dalej</source>
-            <translation>jumps to HS or further</translation>
         </message>
         <message>
             <source>Rekord skoczni</source>
@@ -31896,10 +31620,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Falls in this round: %1.</translation>
         </message>
         <message>
-            <source>upadki</source>
-            <translation>falls</translation>
-        </message>
-        <message>
             <source>Krócej, a wygrywa</source>
             <translation>Shorter, yet the winner</translation>
         </message>
@@ -31924,24 +31644,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Two places on the podium</translation>
         </message>
         <message>
-            <source>%1 ma w pierwszej trójce %2.</source>
-            <translation>%1 has %2 in the top three.</translation>
-        </message>
-        <message>
-            <source>w pierwszej trójce</source>
-            <translation>in the top three</translation>
-        </message>
-        <message>
             <source>Siła drużyny</source>
             <translation>Strength of the team</translation>
-        </message>
-        <message>
-            <source>%1 ma w pierwszej dziesiątce %2.</source>
-            <translation>%1 has %2 in the top ten.</translation>
-        </message>
-        <message>
-            <source>w pierwszej dziesiątce</source>
-            <translation>in the top ten</translation>
         </message>
         <message>
             <source>Pierwszy raz na podium</source>
@@ -31980,16 +31684,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>No turn for the better</translation>
         </message>
         <message>
-            <source>%1 nadal bez punktów, to już %2 konkursów.</source>
-            <translation>%1 still without points, that makes %2 contests.</translation>
-        </message>
-        <message>
             <source>Najlepszy wynik</source>
             <translation>The best result</translation>
-        </message>
-        <message>
-            <source>%1 jeszcze nigdy nie kończy konkursu tak wysoko: %2. miejsce zamiast dotychczasowego %3.</source>
-            <translation>%1 has never finished a contest so high: place %2 instead of %3 until now.</translation>
         </message>
         <message>
             <source>najlepsze miejsce w karierze</source>
@@ -31998,14 +31694,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Z daleka do czołówki</source>
             <translation>From far behind to the top</translation>
-        </message>
-        <message>
-            <source>Po pierwszej serii %2. miejsce, na końcu %3. Tak wygląda konkurs, który kończy %1.</source>
-            <translation>Place %2 after the first round, %3 at the end. That is the contest of %1.</translation>
-        </message>
-        <message>
-            <source>miejsc od pierwszej serii</source>
-            <translation>places since the first round</translation>
         </message>
         <message>
             <source>Najlepszy skok na pocieszenie</source>
@@ -32060,24 +31748,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Counted one by one, %1 would win (%2).</translation>
         </message>
         <message>
-            <source>Dwoje to za mało</source>
-            <translation>Two are not enough</translation>
-        </message>
-        <message>
-            <source>%1 ma co najmniej dwa z pięciu najlepszych wyników osobno, a jako drużyna jest na %2. miejscu.</source>
-            <translation>%1 has at least two of the five best individual results, but as a team takes place %2.</translation>
-        </message>
-        <message>
             <source>miejsce drużyny</source>
             <translation>place of the team</translation>
         </message>
         <message>
             <source>Dzień nie dla faworyta</source>
             <translation>Not a day for the favourite</translation>
-        </message>
-        <message>
-            <source>%1 ma przed konkursem najniższy kurs, a kończy na %2. miejscu.</source>
-            <translation>%1 has the lowest odds before the contest and finishes in place %2.</translation>
         </message>
         <message>
             <source>miejsce faworyta</source>
@@ -32224,20 +31900,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 takes place %2 on average this season. In the earlier ones it was %3.</translation>
         </message>
         <message>
-            <source>miejsc lepiej niż dawniej</source>
-            <translation>places better than before</translation>
-        </message>
-        <message>
             <source>Trudniejszy sezon</source>
             <translation>A harder season</translation>
         </message>
         <message>
             <source>%1: dawniej średnio %2. miejsce, w tym sezonie %3. Wynik w dziesiątce byłby dziś dobrym znakiem.</source>
             <translation>%1: earlier place %2 on average, this season %3. A top ten result would be a good sign today.</translation>
-        </message>
-        <message>
-            <source>miejsc gorzej niż dawniej</source>
-            <translation>places worse than before</translation>
         </message>
         <message>
             <source>Ciągle drugie miejsce</source>
@@ -32248,10 +31916,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has finished second %2 this season. Wins: %3.</translation>
         </message>
         <message>
-            <source>drugie miejsca w sezonie</source>
-            <translation>second places this season</translation>
-        </message>
-        <message>
             <source>Tuż za dziesiątką</source>
             <translation>Just outside the top ten</translation>
         </message>
@@ -32260,40 +31924,16 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has taken place 11 or 12 this season %2. Only a little is missing to the top ten.</translation>
         </message>
         <message>
-            <source>wyniki tuż za dziesiątką</source>
-            <translation>results just outside the top ten</translation>
-        </message>
-        <message>
             <source>O jedno miejsce za mało</source>
             <translation>One place short</translation>
-        </message>
-        <message>
-            <source>%1 w tym sezonie już %2 odpada jako pierwszy skoczek pod kreską.</source>
-            <translation>%1 has been the first one below the line %2 this season.</translation>
-        </message>
-        <message>
-            <source>razy tuż pod kreską</source>
-            <translation>times just below the line</translation>
         </message>
         <message>
             <source>Druga seria wciąż czeka</source>
             <translation>The second round is still waiting</translation>
         </message>
         <message>
-            <source>%1 ma w tym sezonie %2 i ani razu nie skacze w drugiej serii.</source>
-            <translation>%1 has %2 this season and not a single jump in the second round.</translation>
-        </message>
-        <message>
-            <source>drugie serie w sezonie</source>
-            <translation>second rounds this season</translation>
-        </message>
-        <message>
             <source>Dziesiątka na horyzoncie</source>
             <translation>The top ten on the horizon</translation>
-        </message>
-        <message>
-            <source>%1 nigdy nie kończy konkursu w pierwszej dziesiątce. Najbliżej było %2. miejsce.</source>
-            <translation>%1 has never finished a contest in the top ten. The closest was place %2.</translation>
         </message>
         <message>
             <source>Polowanie na pierwsze punkty</source>
@@ -32304,20 +31944,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has %2 behind and is still waiting for the first points.</translation>
         </message>
         <message>
-            <source>starty bez punktów</source>
-            <translation>starts without points</translation>
-        </message>
-        <message>
             <source>Piękna seria przerwana</source>
             <translation>The end of a fine streak</translation>
-        </message>
-        <message>
-            <source>%1 po %2 konkursach z rzędu w dziesiątce kończy ostatni na %3. miejscu. Czas zacząć od nowa.</source>
-            <translation>After %2 contests in a row in the top ten %1 finished the last one in place %3. Time to start again.</translation>
-        </message>
-        <message>
-            <source>dziesiątki z rzędu do tamtego dnia</source>
-            <translation>top tens in a row until that day</translation>
         </message>
         <message>
             <source>Wypadek przy pracy?</source>
@@ -32348,20 +31976,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Every contest better than the one before: %1, %2.</translation>
         </message>
         <message>
-            <source>poprawy z rzędu</source>
-            <translation>improvements in a row</translation>
-        </message>
-        <message>
             <source>Po schodach w dół</source>
             <translation>Down the stairs</translation>
         </message>
         <message>
             <source>Każdy konkurs trochę gorszy od poprzedniego: %1, %2. Pora to zatrzymać.</source>
             <translation>Every contest a little worse than the one before: %1, %2. Time to stop it.</translation>
-        </message>
-        <message>
-            <source>spadki z rzędu</source>
-            <translation>drops in a row</translation>
         </message>
         <message>
             <source>Zaczarowane miejsce</source>
@@ -32372,28 +31992,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has finished in exactly the same place, %3, for %2 contests.</translation>
         </message>
         <message>
-            <source>to samo miejsce z rzędu</source>
-            <translation>the same place in a row</translation>
-        </message>
-        <message>
             <source>Tu wszystko się zaczęło</source>
             <translation>Where it all began</translation>
         </message>
         <message>
-            <source>%1 odnosi na tej skoczni pierwsze zwycięstwo w karierze. Dziś ma na koncie %2.</source>
-            <translation>%1 took the first win of a career on this hill. Today the total is %2.</translation>
-        </message>
-        <message>
-            <source>zwycięstwa od tamtej pory</source>
-            <translation>wins since then</translation>
-        </message>
-        <message>
             <source>Miejsce dobrych wspomnień</source>
             <translation>A place of good memories</translation>
-        </message>
-        <message>
-            <source>Pierwsze podium w karierze zdobywa %1 właśnie tutaj.</source>
-            <translation>It was here that %1 stood on a podium for the first time.</translation>
         </message>
         <message>
             <source>Pech z protokołu</source>
@@ -32404,20 +32008,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has ended a contest without a valid jump %2 this season.</translation>
         </message>
         <message>
-            <source>konkursy bez ważnego skoku</source>
-            <translation>contests without a valid jump</translation>
-        </message>
-        <message>
             <source>Prowadzenie, które ucieka</source>
             <translation>The lead that slips away</translation>
         </message>
         <message>
             <source>%1 prowadzi w tym sezonie po pierwszej serii już %2, ale żadnego z tych konkursów nie wygrywa.</source>
             <translation>%1 has led after the first round %2 this season but has not won any of those contests.</translation>
-        </message>
-        <message>
-            <source>stracone prowadzenia</source>
-            <translation>lost leads</translation>
         </message>
         <message>
             <source>Wygrywa serie, nie konkursy</source>
@@ -32460,10 +32056,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has %2 but none in the home country.</translation>
         </message>
         <message>
-            <source>wygrane we własnym kraju</source>
-            <translation>wins in the home country</translation>
-        </message>
-        <message>
             <source>Młodość w czołówce</source>
             <translation>Youth at the top</translation>
         </message>
@@ -32489,11 +32081,7 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         </message>
         <message>
             <source>%1 za chwilę kończy %2. Dobry wynik byłby prezentem przed czasem.</source>
-            <translation>%1 is about to turn %2. A good result would be an early present.</translation>
-        </message>
-        <message>
-            <source>dni do urodzin</source>
-            <translation>days to the birthday</translation>
+            <translation>%1 is about to celebrate %2. A good result would be an early present.</translation>
         </message>
         <message>
             <source>Okrągły skok</source>
@@ -32504,20 +32092,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 may make contest jump number %2 of this save today.</translation>
         </message>
         <message>
-            <source>skoki w konkursach</source>
-            <translation>jumps in contests</translation>
-        </message>
-        <message>
             <source>Dziesiątka to drugi dom</source>
             <translation>At home in the top ten</translation>
-        </message>
-        <message>
-            <source>Najwięcej miejsc w pierwszej dziesiątce sezonu: %1, %2 na %3 konkursów.</source>
-            <translation>Most top ten places of the season: %1, %2 in %3 contests.</translation>
-        </message>
-        <message>
-            <source>miejsca w dziesiątce</source>
-            <translation>places in the top ten</translation>
         </message>
         <message>
             <source>Stały gość na podium</source>
@@ -32526,10 +32102,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Nikt nie stoi w tym sezonie na podium częściej: %1, już %2.</source>
             <translation>Nobody has been on the podium more often this season: %1, %2 already.</translation>
-        </message>
-        <message>
-            <source>podia w sezonie</source>
-            <translation>podiums this season</translation>
         </message>
         <message>
             <source>Najwięcej metrów w powietrzu</source>
@@ -32564,20 +32136,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has the most falls this season: %2.</translation>
         </message>
         <message>
-            <source>upadki w konkursach</source>
-            <translation>falls in contests</translation>
-        </message>
-        <message>
             <source>Awans sezonu</source>
             <translation>The climb of the season</translation>
         </message>
         <message>
             <source>%1 ma największy skok w górę w jednej serii: z %2. na %3. miejsce (%4).</source>
             <translation>%1 has the biggest climb in a single round: from place %2 to %3 (%4).</translation>
-        </message>
-        <message>
-            <source>miejsc w jednej serii</source>
-            <translation>places in one round</translation>
         </message>
         <message>
             <source>Spadek sezonu</source>
@@ -32604,20 +32168,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has won a contest with the best jump of every round %2 this season.</translation>
         </message>
         <message>
-            <source>wygrane wszystkich serii</source>
-            <translation>wins of every round</translation>
-        </message>
-        <message>
             <source>Wygrywa o włos</source>
             <translation>Wins by a hair</translation>
         </message>
         <message>
             <source>%1 wygrywa w tym sezonie już %2 z przewagą mniejszą niż 2 pkt.</source>
             <translation>%1 has won %2 this season with a lead below 2 pts.</translation>
-        </message>
-        <message>
-            <source>wygrane o włos</source>
-            <translation>wins by a hair</translation>
         </message>
         <message>
             <source>Najwyraźniejsza wygrana sezonu</source>
@@ -32668,10 +32224,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>In the second round of every contest of the season: %1.</translation>
         </message>
         <message>
-            <source>nazwiska bez wpadki</source>
-            <translation>names without a slip</translation>
-        </message>
-        <message>
             <source>Najgorętsze nazwisko tygodni</source>
             <translation>The hottest name of these weeks</translation>
         </message>
@@ -32692,20 +32244,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 and %2 have been neighbours in the results of a contest %3 this season.</translation>
         </message>
         <message>
-            <source>razy obok siebie w wynikach</source>
-            <translation>times next to each other</translation>
-        </message>
-        <message>
             <source>To samo nazwisko</source>
             <translation>The same surname</translation>
         </message>
         <message>
             <source>Na liście startowej dwa razy widnieje nazwisko %1: %2 i %3.</source>
             <translation>The surname %1 is on the start list twice: %2 and %3.</translation>
-        </message>
-        <message>
-            <source>osoby o tym nazwisku</source>
-            <translation>people with this surname</translation>
         </message>
         <message>
             <source>Wspólne urodziny</source>
@@ -32752,10 +32296,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The longest surname of the day has %1 letters: %2.</translation>
         </message>
         <message>
-            <source>liter w nazwisku</source>
-            <translation>letters in the surname</translation>
-        </message>
-        <message>
             <source>Kto zaczyna</source>
             <translation>Who goes first</translation>
         </message>
@@ -32790,10 +32330,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Bez ostatniego zwycięzcy</source>
             <translation>Without the last winner</translation>
-        </message>
-        <message>
-            <source>Poprzedni konkurs na tej skoczni wygrywa %1. Tego nazwiska nie ma dziś na starcie, więc wygra ktoś inny.</source>
-            <translation>The previous contest on this hill was won by %1. This name is not on the start list today, so somebody else will win.</translation>
         </message>
         <message>
             <source>tron do zajęcia</source>
@@ -32852,14 +32388,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The dark horse</translation>
         </message>
         <message>
-            <source>W klasyfikacji dopiero %2. miejsce, ale ostatnie wyniki stawiają %1 na %3. pozycji wśród kandydatów do wygranej.</source>
-            <translation>Only place %2 in the standings, but by the latest results %1 is number %3 among those who can win.</translation>
-        </message>
-        <message>
-            <source>W klasyfikacji jeszcze bez punktów, ale ostatnie wyniki stawiają %1 na %2. pozycji wśród kandydatów do wygranej.</source>
-            <translation>Still without points in the standings, but by the latest results %1 is number %2 among those who can win.</translation>
-        </message>
-        <message>
             <source>kurs na podium</source>
             <translation>odds for the podium</translation>
         </message>
@@ -32878,10 +32406,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>To %1. konkurs na tej skoczni w tym zapisie. Niewiele miejsc widziało ich tyle.</source>
             <translation>This is contest number %1 on this hill in this save. Few places have seen so many.</translation>
-        </message>
-        <message>
-            <source>konkursy na tej skoczni</source>
-            <translation>contests on this hill</translation>
         </message>
         <message>
             <source>Ile trzeba skoczyć, żeby wygrać</source>
@@ -32924,10 +32448,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Falls in the contests on this hill so far: %1.</translation>
         </message>
         <message>
-            <source>upadki w konkursach tutaj</source>
-            <translation>falls in contests here</translation>
-        </message>
-        <message>
             <source>Skocznia znana z wiatru</source>
             <translation>A hill known for its wind</translation>
         </message>
@@ -32952,16 +32472,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Who collects podiums here</translation>
         </message>
         <message>
-            <source>%1 ma na tej skoczni %2, najwięcej ze wszystkich krajów.</source>
-            <translation>%1 has %2 on this hill, the most of all countries.</translation>
-        </message>
-        <message>
             <source>Podium dla wielu</source>
             <translation>A podium for many</translation>
-        </message>
-        <message>
-            <source>Na podium stało tu już tyle różnych nazwisk: %1.</source>
-            <translation>So many different names have already stood on the podium here: %1.</translation>
         </message>
         <message>
             <source>Najwyższa nota w tym miejscu</source>
@@ -32980,10 +32492,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Here you can come back</translation>
         </message>
         <message>
-            <source>%1 wygrywa tu kiedyś konkurs z %2. miejsca po pierwszej serii.</source>
-            <translation>%1 once won a contest here from place %2 after the first round.</translation>
-        </message>
-        <message>
             <source>po pierwszej serii i na końcu</source>
             <translation>after the first round and at the end</translation>
         </message>
@@ -32996,16 +32504,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The biggest climb in a contest: %1, from place %2 to %3.</translation>
         </message>
         <message>
-            <source>miejsc w drugiej serii</source>
-            <translation>places in the second round</translation>
-        </message>
-        <message>
             <source>Rok temu tutaj</source>
             <translation>A year ago here</translation>
-        </message>
-        <message>
-            <source>W poprzednim sezonie wygrywa tu %1.</source>
-            <translation>Last season %1 won here.</translation>
         </message>
         <message>
             <source>Skoki: %1 i %2.</source>
@@ -33172,14 +32672,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A host again and again</translation>
         </message>
         <message>
-            <source>%1 gości w tym sezonie już %2. konkurs.</source>
-            <translation>%1 hosts contest number %2 of this season.</translation>
-        </message>
-        <message>
-            <source>konkursy w tym kraju</source>
-            <translation>contests in this country</translation>
-        </message>
-        <message>
             <source>Po przerwie</source>
             <translation>After a break</translation>
         </message>
@@ -33188,20 +32680,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The last contest was %1 days ago. Who has used the time well?</translation>
         </message>
         <message>
-            <source>dni bez konkursu</source>
-            <translation>days without a contest</translation>
-        </message>
-        <message>
             <source>Tydzień bez odpoczynku</source>
             <translation>A week without rest</translation>
         </message>
         <message>
             <source>To %1. konkurs w ciągu dziewięciu dni. Świeże nogi mogą dziś znaczyć więcej niż forma.</source>
             <translation>This is contest number %1 within nine days. Fresh legs may mean more than shape today.</translation>
-        </message>
-        <message>
-            <source>konkursy w dziewięć dni</source>
-            <translation>contests in nine days</translation>
         </message>
         <message>
             <source>Pierwszy konkurs roku</source>
@@ -33272,10 +32756,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Does the longest jump win?</translation>
         </message>
         <message>
-            <source>Najdłuższy skok konkursu należy do zwycięzcy w %1 na %2 przypadków.</source>
-            <translation>The longest jump of the contest belongs to the winner in %1 of %2 cases.</translation>
-        </message>
-        <message>
             <source>najdalej i na pierwszym miejscu</source>
             <translation>longest and first</translation>
         </message>
@@ -33294,10 +32774,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Starty bez ważnego skoku w konkursach tego sezonu: %1.</source>
             <translation>Starts without a valid jump in the contests of this season: %1.</translation>
-        </message>
-        <message>
-            <source>starty bez wyniku</source>
-            <translation>starts without a result</translation>
         </message>
         <message>
             <source>Najdroższy wiatr sezonu</source>
@@ -33348,10 +32824,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>This season no win has been repeated in the next contest.</translation>
         </message>
         <message>
-            <source>powtórzone wygrane</source>
-            <translation>repeated wins</translation>
-        </message>
-        <message>
             <source>Hymny tego sezonu</source>
             <translation>The anthems of this season</translation>
         </message>
@@ -33360,16 +32832,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Countries with a win this season: %1. Countries with a podium: %2.</translation>
         </message>
         <message>
-            <source>kraje ze zwycięstwem</source>
-            <translation>countries with a win</translation>
-        </message>
-        <message>
             <source>Podium tylko dla jednego kraju</source>
             <translation>A podium for one country only</translation>
-        </message>
-        <message>
-            <source>%1 zajmuje w tym sezonie całe podium jednego konkursu: %2.</source>
-            <translation>%1 took the whole podium of one contest this season: %2.</translation>
         </message>
         <message>
             <source>miejsca na podium</source>
@@ -33378,14 +32842,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Kto prowadzi na półmetku?</source>
             <translation>Who leads at half-time?</translation>
-        </message>
-        <message>
-            <source>Po pierwszej serii prowadziło w tym sezonie już %1 różnych skoczków.</source>
-            <translation>%1 different athletes have led after the first round this season.</translation>
-        </message>
-        <message>
-            <source>liderzy po pierwszej serii</source>
-            <translation>leaders after the first round</translation>
         </message>
         <message>
             <source>Bilet do drugiej serii</source>
@@ -33420,16 +32876,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>First win of a career taken this season: %1.</translation>
         </message>
         <message>
-            <source>pierwsze zwycięstwa w karierze</source>
-            <translation>first wins of a career</translation>
-        </message>
-        <message>
             <source>Jak skacze się w koszulce lidera</source>
             <translation>Jumping as the leader</translation>
-        </message>
-        <message>
-            <source>Lider klasyfikacji wygrywa następny konkurs w %1 na %2 przypadków.</source>
-            <translation>The leader of the standings won the next contest in %1 of %2 cases.</translation>
         </message>
         <message>
             <source>wygrane lidera</source>
@@ -33476,24 +32924,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1: not a single point in the last contest. On the start list today: %2.</translation>
         </message>
         <message>
-            <source>punkty w ostatnim konkursie</source>
-            <translation>points in the last contest</translation>
-        </message>
-        <message>
             <source>Podium tak, zwycięstwo nie</source>
             <translation>Podiums yes, a win no</translation>
         </message>
         <message>
-            <source>%1 ma w tym sezonie %2, ale wciąż bez wygranej.</source>
-            <translation>%1 has %2 this season but still no win.</translation>
-        </message>
-        <message>
             <source>Młoda kadra</source>
             <translation>A young squad</translation>
-        </message>
-        <message>
-            <source>%1 stawia na młodość: średnia wieku to %2 roku.</source>
-            <translation>%1 trusts in youth: the average age is %2.</translation>
         </message>
         <message>
             <source>średni wiek kadry</source>
@@ -33504,20 +32940,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A small team, a big name</translation>
         </message>
         <message>
-            <source>%2 ma dziś na starcie: %3. Mimo to %1 jest w klasyfikacji na %4. miejscu.</source>
-            <translation>%2 on the start list today: %3. Yet %1 is in place %4 of the standings.</translation>
-        </message>
-        <message>
             <source>Kraj w górę</source>
             <translation>A country on the rise</translation>
         </message>
         <message>
             <source>%1: najlepszy wynik kraju to w trzech ostatnich konkursach średnio %2. miejsce, o %3 wyżej niż wcześniej.</source>
             <translation>%1: the best result of the country was place %2 on average in the last three contests, %3 higher than before.</translation>
-        </message>
-        <message>
-            <source>miejsc wyżej</source>
-            <translation>places higher</translation>
         </message>
         <message>
             <source>Kraj szuka formy</source>
@@ -33528,28 +32956,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1: the best result of the country fell to place %2 on average in the last three contests.</translation>
         </message>
         <message>
-            <source>miejsc niżej</source>
-            <translation>places lower</translation>
-        </message>
-        <message>
             <source>Nie jedna gwiazda</source>
             <translation>Not just one star</translation>
         </message>
         <message>
-            <source>%1 ma w tym sezonie na podium już %2 różne nazwiska. Żaden kraj nie ma ich więcej.</source>
-            <translation>%1 has had %2 different names on the podium this season. No country has more.</translation>
-        </message>
-        <message>
             <source>Hymn na okrągło</source>
             <translation>The same anthem again and again</translation>
-        </message>
-        <message>
-            <source>%1 wygrywa %2 z rzędu, i to nie jedną osobą.</source>
-            <translation>%1 has won %2 in a row, and not with one person only.</translation>
-        </message>
-        <message>
-            <source>wygrane kraju z rzędu</source>
-            <translation>wins of the country in a row</translation>
         </message>
         <message>
             <source>Pojedynek krajów</source>
@@ -33580,24 +32992,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The widest front</translation>
         </message>
         <message>
-            <source>%1 ma w pierwszej trzydziestce klasyfikacji %2, najwięcej ze wszystkich.</source>
-            <translation>%1 has %2 in the top thirty of the standings, the most of all.</translation>
-        </message>
-        <message>
-            <source>w pierwszej trzydziestce</source>
-            <translation>in the top thirty</translation>
-        </message>
-        <message>
             <source>Dziesiątka z całego świata</source>
             <translation>A top ten from all over</translation>
         </message>
         <message>
             <source>W pierwszej dziesiątce klasyfikacji są skoczkowie z %1 krajów.</source>
             <translation>The top ten of the standings has athletes from %1 countries.</translation>
-        </message>
-        <message>
-            <source>kraje w dziesiątce</source>
-            <translation>countries in the top ten</translation>
         </message>
         <message>
             <source>Najlepiej na próbie generalnej</source>
@@ -33636,14 +33036,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A qualification under one flag</translation>
         </message>
         <message>
-            <source>%1 ma w dziesiątce kwalifikacji %2.</source>
-            <translation>%1 has %2 in the top ten of the qualification.</translation>
-        </message>
-        <message>
-            <source>w dziesiątce kwalifikacji</source>
-            <translation>in the top ten of the qualification</translation>
-        </message>
-        <message>
             <source>Najdalej, ale nie najwyżej</source>
             <translation>The longest, yet not the highest</translation>
         </message>
@@ -33676,10 +33068,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A record is in the air</translation>
         </message>
         <message>
-            <source>%1 skacze w treningu %2, a rekord skoczni to %3.</source>
-            <translation>%1 jumped %2 in training, and the hill record is %3.</translation>
-        </message>
-        <message>
             <source>najdłuższy skok treningów</source>
             <translation>longest jump in training</translation>
         </message>
@@ -33692,10 +33080,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 began the trainings in place %2 and finished in place %3. The hill has no more secrets.</translation>
         </message>
         <message>
-            <source>miejsc między treningami</source>
-            <translation>places between the trainings</translation>
-        </message>
-        <message>
             <source>Zawsze w trójce</source>
             <translation>Always in the top three</translation>
         </message>
@@ -33704,20 +33088,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has finished every training on this hill in the top three.</translation>
         </message>
         <message>
-            <source>treningi w trójce</source>
-            <translation>trainings in the top three</translation>
-        </message>
-        <message>
             <source>Każdy trening dla kogoś innego</source>
             <translation>Every training to somebody else</translation>
         </message>
         <message>
             <source>Treningi: %1, różni zwycięzcy: tyle samo. Trudno o wskazówkę.</source>
             <translation>Trainings: %1, different winners: the same number. Hardly a hint.</translation>
-        </message>
-        <message>
-            <source>różne nazwiska na czele</source>
-            <translation>different names at the top</translation>
         </message>
         <message>
             <source>Tempo lidera</source>
@@ -33772,10 +33148,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 lost the most of all at the top in the last contest: place %2 is history.</translation>
         </message>
         <message>
-            <source>miejsca po ostatnim konkursie</source>
-            <translation>places after the last contest</translation>
-        </message>
-        <message>
             <source>Ucieczka lidera</source>
             <translation>The leader runs away</translation>
         </message>
@@ -33800,24 +33172,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A closed top three</translation>
         </message>
         <message>
-            <source>Na podium klasyfikacji od %1 konkursów są te same nazwiska: %2, %3 i %4.</source>
-            <translation>The same names have been on the podium of the standings for %1 contests: %2, %3 and %4.</translation>
-        </message>
-        <message>
-            <source>konkursy bez zmiany trójki</source>
-            <translation>contests with the same three</translation>
-        </message>
-        <message>
             <source>Ilu już punktuje</source>
             <translation>How many have scored</translation>
-        </message>
-        <message>
-            <source>W klasyfikacji „%1” punkty ma już %2.</source>
-            <translation>%2 already have points in the standings &quot;%1&quot;.</translation>
-        </message>
-        <message>
-            <source>z punktami w sezonie</source>
-            <translation>with points this season</translation>
         </message>
         <message>
             <source>Klub wielkich liczb</source>
@@ -33825,11 +33181,7 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         </message>
         <message>
             <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko %2.</source>
-            <translation>Only %2 has passed the mark of %1 pts this season so far.</translation>
-        </message>
-        <message>
-            <source>Ponad %1 pkt ma w tym sezonie na razie tylko tylu skoczków: %2.</source>
-            <translation>Only so many athletes have more than %1 pts this season: %2.</translation>
+            <translation>So far this season only %2 have passed %1 points.</translation>
         </message>
         <message>
             <source>pkt w klasyfikacji</source>
@@ -33842,10 +33194,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>%1 jest na %2. miejscu klasyfikacji. Wygrana dałaby dziś awans nawet na %3.</source>
             <translation>%1 is in place %2 of the standings. A win could bring place %3 today.</translation>
-        </message>
-        <message>
-            <source>miejsc do zyskania</source>
-            <translation>places to gain</translation>
         </message>
         <message>
             <source>Wielka trójka i reszta</source>
@@ -33868,10 +33216,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>From place %1 down as many as %2 are within %3. One good jump changes everything here.</translation>
         </message>
         <message>
-            <source>skoczkowie obok siebie</source>
-            <translation>athletes side by side</translation>
-        </message>
-        <message>
             <source>Przebudowany skład</source>
             <translation>A rebuilt line-up</translation>
         </message>
@@ -33886,10 +33230,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Drużynówki bez jednego pana</source>
             <translation>Team contests without one master</translation>
-        </message>
-        <message>
-            <source>Konkursy drużynowe sezonu: %1. Za każdym razem wygrywał inny kraj.</source>
-            <translation>Team contests of the season: %1. A different country has won every time.</translation>
         </message>
         <message>
             <source>O ile wygrywa się drużynowo</source>
@@ -33908,10 +33248,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 has finished a team contest second %2 this season and never first.</translation>
         </message>
         <message>
-            <source>drugie miejsca drużyny</source>
-            <translation>second places of the team</translation>
-        </message>
-        <message>
             <source>Młodość przeciw doświadczeniu</source>
             <translation>Youth against experience</translation>
         </message>
@@ -33920,16 +33256,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The youngest line-up: %1, %2 on average. The oldest: %3, %4 on average.</translation>
         </message>
         <message>
-            <source>lat różnicy średniej</source>
-            <translation>years between the averages</translation>
-        </message>
-        <message>
             <source>Najlepiej z ostatnich tygodni</source>
             <translation>The best of the latest weeks</translation>
-        </message>
-        <message>
-            <source>Skład %1 ma najlepszą średnią miejsc z ostatnich startów indywidualnych: %2.</source>
-            <translation>The line-up of %1 has the best average place of the latest individual starts: %2.</translation>
         </message>
         <message>
             <source>średnie miejsce czwórki</source>
@@ -34016,10 +33344,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>All of them go through</translation>
         </message>
         <message>
-            <source>%1 ma w drugiej serii wszystkich swoich skoczków: %2.</source>
-            <translation>%1 has all of its athletes in the second round: %2.</translation>
-        </message>
-        <message>
             <source>Ile skoków za punkt K</source>
             <translation>How many beyond the K point</translation>
         </message>
@@ -34064,10 +33388,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>A dead heat</translation>
         </message>
         <message>
-            <source>Co do dziesiątej części punktu równo: %1 i %2 dzielą %3. miejsce.</source>
-            <translation>Equal to a tenth of a point: %1 and %2 share place %3.</translation>
-        </message>
-        <message>
             <source>ten sam wynik</source>
             <translation>the same score</translation>
         </message>
@@ -34084,10 +33404,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The best of the hosts</translation>
         </message>
         <message>
-            <source>%1 daje miejscowym kibicom najwięcej radości: %2. miejsce.</source>
-            <translation>%1 gives the local fans the most joy: place %2.</translation>
-        </message>
-        <message>
             <source>miejsce najlepszego gospodarza</source>
             <translation>place of the best host</translation>
         </message>
@@ -34102,10 +33418,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Faworyt w grze</source>
             <translation>The favourite is in the game</translation>
-        </message>
-        <message>
-            <source>%1 ma przed konkursem najniższy kurs, a po pierwszej serii jest na %2. miejscu i traci %3.</source>
-            <translation>%1 had the lowest odds before the contest and is in place %2 after the first round, %3 behind.</translation>
         </message>
         <message>
             <source>pkt straty do prowadzenia</source>
@@ -34136,24 +33448,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Can this lead be defended?</translation>
         </message>
         <message>
-            <source>%1 ma już za sobą prowadzenia po pierwszej serii. Było ich %2, a do końca wytrwało %3.</source>
-            <translation>%1 has led after the first round before. It happened %2 times and held to the end %3 times.</translation>
-        </message>
-        <message>
             <source>obronione prowadzenia</source>
             <translation>leads defended</translation>
         </message>
         <message>
             <source>Krok od pierwszego zwycięstwa</source>
             <translation>One step from the first win</translation>
-        </message>
-        <message>
-            <source>%1 prowadzi, a nigdy jeszcze nie wygrywa konkursu. Został jeden skok.</source>
-            <translation>%1 leads and has never won a contest. One jump is left.</translation>
-        </message>
-        <message>
-            <source>dotychczasowe wygrane</source>
-            <translation>wins so far</translation>
         </message>
         <message>
             <source>Komplet: najlepszy skok w każdej serii</source>
@@ -34196,10 +33496,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>From the top to the bottom in one contest</translation>
         </message>
         <message>
-            <source>%1 wygrywa poprzedni konkurs, a ten kończy na %2. miejscu.</source>
-            <translation>%1 won the previous contest and finishes this one in place %2.</translation>
-        </message>
-        <message>
             <source>od ostatniego konkursu</source>
             <translation>since the last contest</translation>
         </message>
@@ -34230,14 +33526,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Kolejny raz ten sam hymn</source>
             <translation>The same anthem again</translation>
-        </message>
-        <message>
-            <source>%1 ma teraz w tym sezonie %2.</source>
-            <translation>%1 now has %2 this season.</translation>
-        </message>
-        <message>
-            <source>wygrane kraju w sezonie</source>
-            <translation>wins of the country this season</translation>
         </message>
         <message>
             <source>Znów tak blisko</source>
@@ -34272,10 +33560,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>For the first time in the top ten</translation>
         </message>
         <message>
-            <source>%1 nigdy wcześniej nie kończy konkursu w pierwszej dziesiątce. Dziś: %2. miejsce.</source>
-            <translation>%1 has never finished a contest in the top ten before. Today: place %2.</translation>
-        </message>
-        <message>
             <source>miejsce, pierwsza dziesiątka</source>
             <translation>place, first top ten</translation>
         </message>
@@ -34288,10 +33572,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>After %2 wins in a row %1 finishes in place %3.</translation>
         </message>
         <message>
-            <source>wygrane z rzędu do dziś</source>
-            <translation>wins in a row until today</translation>
-        </message>
-        <message>
             <source>Pierwszy raz od dawna poza podium</source>
             <translation>Off the podium for the first time in a while</translation>
         </message>
@@ -34300,20 +33580,8 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 leaves the podium after %2 contests: place %3 today.</translation>
         </message>
         <message>
-            <source>konkursy na podium z rzędu</source>
-            <translation>contests on the podium in a row</translation>
-        </message>
-        <message>
             <source>Pierwszy raz od dawna bez punktów</source>
             <translation>Without points for the first time in a while</translation>
-        </message>
-        <message>
-            <source>%1 punktuje w %2 konkursach z rzędu. Dziś ta seria się kończy.</source>
-            <translation>%1 scored in %2 contests in a row. Today that streak ends.</translation>
-        </message>
-        <message>
-            <source>konkursy z punktami z rzędu</source>
-            <translation>contests with points in a row</translation>
         </message>
         <message>
             <source>Powrót na podium</source>
@@ -34322,10 +33590,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>%1 staje na podium po raz pierwszy od %2 konkursów.</source>
             <translation>%1 is on the podium for the first time in %2 contests.</translation>
-        </message>
-        <message>
-            <source>konkursy przerwy</source>
-            <translation>contests in between</translation>
         </message>
         <message>
             <source>Podium przed dwudziestką</source>
@@ -34352,20 +33616,12 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 drops from place %2 to %3 in the last round.</translation>
         </message>
         <message>
-            <source>miejsc w ostatniej serii</source>
-            <translation>places in the last round</translation>
-        </message>
-        <message>
             <source>Więcej, niż mówiły kursy</source>
             <translation>More than the odds said</translation>
         </message>
         <message>
             <source>%1 przed konkursem dopiero na %2. miejscu wśród kandydatów, a na mecie %3.</source>
             <translation>%1 was only number %2 among the candidates before the contest and finishes in place %3.</translation>
-        </message>
-        <message>
-            <source>miejsc lepiej niż w kursach</source>
-            <translation>places better than the odds</translation>
         </message>
         <message>
             <source>Pojedynek o szczyt klasyfikacji</source>
@@ -34382,10 +33638,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Lider bez punktów</source>
             <translation>The leader without points</translation>
-        </message>
-        <message>
-            <source>%1 prowadzi w klasyfikacji, ale dziś nie zdobywa nic.</source>
-            <translation>%1 leads the standings but gets nothing today.</translation>
         </message>
         <message>
             <source>pkt lidera dzisiaj</source>
@@ -34424,12 +33676,792 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>Leading after the first round is not a win yet. This season it has held in %1 of %2 contests.</translation>
         </message>
         <message>
-            <source>Dziś na belce zobaczymy skoczków z %1 krajów. Największą grupę ma %2: %3.</source>
+            <source>Miejscowi kibice mają komu dopingować: na starcie jest %1. Najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>The local fans have somebody to cheer for: %1. The best result of the season: place %2 (%3).</translation>
+        </message>
+        <message>
+            <source>wygrana z rzędu|wygrane z rzędu|wygranych z rzędu</source>
+            <translation>win in a row|wins in a row|wins in a row</translation>
+        </message>
+        <message>
+            <source>konkurs z rzędu na podium|konkursy z rzędu na podium|konkursów z rzędu na podium</source>
+            <translation>contest in a row on the podium|contests in a row on the podium|contests in a row on the podium</translation>
+        </message>
+        <message>
+            <source>dziesiątka z rzędu|dziesiątki z rzędu|dziesiątek z rzędu</source>
+            <translation>top ten in a row|top tens in a row|top tens in a row</translation>
+        </message>
+        <message>
+            <source>konkurs z punktami|konkursy z punktami|konkursów z punktami</source>
+            <translation>contest with points|contests with points|contests with points</translation>
+        </message>
+        <message>
+            <source>konkurs bez punktów|konkursy bez punktów|konkursów bez punktów</source>
+            <translation>contest without points|contests without points|contests without points</translation>
+        </message>
+        <message>
+            <source>konkurs od ostatniej wygranej|konkursy od ostatniej wygranej|konkursów od ostatniej wygranej</source>
+            <translation>contest since the last win|contests since the last win|contests since the last win</translation>
+        </message>
+        <message>
+            <source>podium bez wygranej|podia bez wygranej|podiów bez wygranej</source>
+            <translation>podium without a win|podiums without a win|podiums without a win</translation>
+        </message>
+        <message>
+            <source>opuszczony konkurs|opuszczone konkursy|opuszczonych konkursów</source>
+            <translation>missed contest|missed contests|missed contests</translation>
+        </message>
+        <message>
+            <source>wygrana na tej skoczni|wygrane na tej skoczni|wygranych na tej skoczni</source>
+            <translation>win on this hill|wins on this hill|wins on this hill</translation>
+        </message>
+        <message>
+            <source>podium na tej skoczni|podia na tej skoczni|podiów na tej skoczni</source>
+            <translation>podium on this hill|podiums on this hill|podiums on this hill</translation>
+        </message>
+        <message>
+            <source>miejsce średnio wyżej|miejsca średnio wyżej|miejsc średnio wyżej</source>
+            <translation>place higher on average|places higher on average|places higher on average</translation>
+        </message>
+        <message>
+            <source>miejsce średnio niżej|miejsca średnio niżej|miejsc średnio niżej</source>
+            <translation>place lower on average|places lower on average|places lower on average</translation>
+        </message>
+        <message>
+            <source>wygrane kwalifikacje|wygrane kwalifikacje|wygranych kwalifikacji</source>
+            <translation>qualification won|qualifications won|qualifications won</translation>
+        </message>
+        <message>
+            <source>miejsce od średniej|miejsca od średniej|miejsc od średniej</source>
+            <translation>place from the mean|places from the mean|places from the mean</translation>
+        </message>
+        <message>
+            <source>skok poza HS|skoki poza HS|skoków poza HS</source>
+            <translation>jump beyond HS|jumps beyond HS|jumps beyond HS</translation>
+        </message>
+        <message>
+            <source>zwycięzca|różni zwycięzcy|różnych zwycięzców</source>
+            <translation>winner|different winners|different winners</translation>
+        </message>
+        <message>
+            <source>nazwisko na podium|nazwiska na podium|nazwisk na podium</source>
+            <translation>name on the podium|names on the podium|names on the podium</translation>
+        </message>
+        <message>
+            <source>kraj na starcie|kraje na starcie|krajów na starcie</source>
+            <translation>country on the start list|countries on the start list|countries on the start list</translation>
+        </message>
+        <message>
+            <source>skoczek gospodarzy|skoczków gospodarzy|skoczków gospodarzy</source>
+            <translation>home athlete|home athletes|home athletes</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w sezonie|zwycięstwa w sezonie|zwycięstw w sezonie</source>
+            <translation>win this season|wins this season|wins this season</translation>
+        </message>
+        <message>
+            <source>konkurs bez podium|konkursy bez podium|konkursów bez podium</source>
+            <translation>contest without a podium|contests without a podium|contests without a podium</translation>
+        </message>
+        <message>
+            <source>konkurs na prowadzeniu|konkursy na prowadzeniu|konkursów na prowadzeniu</source>
+            <translation>contest in the lead|contests in the lead|contests in the lead</translation>
+        </message>
+        <message>
+            <source>lider w sezonie|liderzy w sezonie|liderów w sezonie</source>
+            <translation>leader this season|leaders this season|leaders this season</translation>
+        </message>
+        <message>
+            <source>miejsce w trzy konkursy|miejsca w trzy konkursy|miejsc w trzy konkursy</source>
+            <translation>place in three contests|places in three contests|places in three contests</translation>
+        </message>
+        <message>
+            <source>miejsce różnicy w składzie|miejsca różnicy w składzie|miejsc różnicy w składzie</source>
+            <translation>place between the team members|places between the team members|places between the team members</translation>
+        </message>
+        <message>
+            <source>osoba z podium na koncie|osoby z podium na koncie|osób z podium na koncie</source>
+            <translation>team member with a podium|team members with a podium|team members with a podium</translation>
+        </message>
+        <message>
+            <source>drużyna na starcie|drużyny na starcie|drużyn na starcie</source>
+            <translation>team on the start list|teams on the start list|teams on the start list</translation>
+        </message>
+        <message>
+            <source>osoba w zasięgu lidera|osoby w zasięgu lidera|osób w zasięgu lidera</source>
+            <translation>athlete within reach of the lead|athletes within reach of the lead|athletes within reach of the lead</translation>
+        </message>
+        <message>
+            <source>konkurs czekania|konkursy czekania|konkursów czekania</source>
+            <translation>contest of waiting|contests of waiting|contests of waiting</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w sumie|zwycięstwa w sumie|zwycięstw w sumie</source>
+            <translation>win in total|wins in total|wins in total</translation>
+        </message>
+        <message>
+            <source>skok do HS lub dalej|skoki do HS lub dalej|skoków do HS lub dalej</source>
+            <translation>jump to HS or beyond|jumps to HS or beyond|jumps to HS or beyond</translation>
+        </message>
+        <message>
+            <source>upadek|upadki|upadków</source>
+            <translation>fall|falls|falls</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej trójce|skoczków w pierwszej trójce|skoczków w pierwszej trójce</source>
+            <translation>athlete in the top three|athletes in the top three|athletes in the top three</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej dziesiątce|skoczków w pierwszej dziesiątce|skoczków w pierwszej dziesiątce</source>
+            <translation>athlete in the top ten|athletes in the top ten|athletes in the top ten</translation>
+        </message>
+        <message>
+            <source>miejsce od pierwszej serii|miejsca od pierwszej serii|miejsc od pierwszej serii</source>
+            <translation>place since the first round|places since the first round|places since the first round</translation>
+        </message>
+        <message>
+            <source>drugie miejsce w sezonie|drugie miejsca w sezonie|drugich miejsc w sezonie</source>
+            <translation>second place this season|second places this season|second places this season</translation>
+        </message>
+        <message>
+            <source>wynik tuż za dziesiątką|wyniki tuż za dziesiątką|wyników tuż za dziesiątką</source>
+            <translation>result just outside the top ten|results just outside the top ten|results just outside the top ten</translation>
+        </message>
+        <message>
+            <source>raz tuż pod kreską|razy tuż pod kreską|razy tuż pod kreską</source>
+            <translation>time just below the line|times just below the line|times just below the line</translation>
+        </message>
+        <message>
+            <source>start bez punktów|starty bez punktów|startów bez punktów</source>
+            <translation>start without points|starts without points|starts without points</translation>
+        </message>
+        <message>
+            <source>dziesiątka z rzędu do tamtego dnia|dziesiątki z rzędu do tamtego dnia|dziesiątek z rzędu do tamtego dnia</source>
+            <translation>top ten in a row until that day|top tens in a row until that day|top tens in a row until that day</translation>
+        </message>
+        <message>
+            <source>lepszy wynik z rzędu|lepsze wyniki z rzędu|lepszych wyników z rzędu</source>
+            <translation>better result in a row|better results in a row|better results in a row</translation>
+        </message>
+        <message>
+            <source>gorszy wynik z rzędu|gorsze wyniki z rzędu|gorszych wyników z rzędu</source>
+            <translation>worse result in a row|worse results in a row|worse results in a row</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w karierze|zwycięstwa w karierze|zwycięstw w karierze</source>
+            <translation>career win|career wins|career wins</translation>
+        </message>
+        <message>
+            <source>konkurs bez ważnego skoku|konkursy bez ważnego skoku|konkursów bez ważnego skoku</source>
+            <translation>contest without a valid jump|contests without a valid jump|contests without a valid jump</translation>
+        </message>
+        <message>
+            <source>stracone prowadzenie|stracone prowadzenia|straconych prowadzeń</source>
+            <translation>lost lead|lost leads|lost leads</translation>
+        </message>
+        <message>
+            <source>wygrana seria|wygrane serie|wygranych serii</source>
+            <translation>round won|rounds won|rounds won</translation>
+        </message>
+        <message>
+            <source>dzień do urodzin|dni do urodzin|dni do urodzin</source>
+            <translation>day to the birthday|days to the birthday|days to the birthday</translation>
+        </message>
+        <message>
+            <source>miejsce w dziesiątce|miejsca w dziesiątce|miejsc w dziesiątce</source>
+            <translation>top ten place|top ten places|top ten places</translation>
+        </message>
+        <message>
+            <source>podium w sezonie|podia w sezonie|podiów w sezonie</source>
+            <translation>podium this season|podiums this season|podiums this season</translation>
+        </message>
+        <message>
+            <source>upadek w konkursach|upadki w konkursach|upadków w konkursach</source>
+            <translation>fall in contests|falls in contests|falls in contests</translation>
+        </message>
+        <message>
+            <source>miejsce w jednej serii|miejsca w jednej serii|miejsc w jednej serii</source>
+            <translation>place in one round|places in one round|places in one round</translation>
+        </message>
+        <message>
+            <source>konkurs z kompletem wygranych serii|konkursy z kompletem wygranych serii|konkursów z kompletem wygranych serii</source>
+            <translation>contest with every round won|contests with every round won|contests with every round won</translation>
+        </message>
+        <message>
+            <source>wygrana o włos|wygrane o włos|wygranych o włos</source>
+            <translation>narrow win|narrow wins|narrow wins</translation>
+        </message>
+        <message>
+            <source>nazwisko bez wpadki|nazwiska bez wpadki|nazwisk bez wpadki</source>
+            <translation>name without a slip|names without a slip|names without a slip</translation>
+        </message>
+        <message>
+            <source>raz obok siebie w wynikach|razy obok siebie w wynikach|razy obok siebie w wynikach</source>
+            <translation>time side by side in the results|times side by side in the results|times side by side in the results</translation>
+        </message>
+        <message>
+            <source>osoba o tym nazwisku|osoby o tym nazwisku|osób o tym nazwisku</source>
+            <translation>person with this name|people with this name|people with this name</translation>
+        </message>
+        <message>
+            <source>litera w nazwisku|litery w nazwisku|liter w nazwisku</source>
+            <translation>letter in the name|letters in the name|letters in the name</translation>
+        </message>
+        <message>
+            <source>upadek na tej skoczni|upadki na tej skoczni|upadków na tej skoczni</source>
+            <translation>fall on this hill|falls on this hill|falls on this hill</translation>
+        </message>
+        <message>
+            <source>miejsce w drugiej serii|miejsca w drugiej serii|miejsc w drugiej serii</source>
+            <translation>place in the second round|places in the second round|places in the second round</translation>
+        </message>
+        <message>
+            <source>dzień bez konkursu|dni bez konkursu|dni bez konkursu</source>
+            <translation>day without a contest|days without a contest|days without a contest</translation>
+        </message>
+        <message>
+            <source>konkurs w dziewięć dni|konkursy w dziewięć dni|konkursów w dziewięć dni</source>
+            <translation>contest in nine days|contests in nine days|contests in nine days</translation>
+        </message>
+        <message>
+            <source>start bez wyniku|starty bez wyniku|startów bez wyniku</source>
+            <translation>start without a result|starts without a result|starts without a result</translation>
+        </message>
+        <message>
+            <source>powtórzona wygrana|powtórzone wygrane|powtórzonych wygranych</source>
+            <translation>repeated win|repeated wins|repeated wins</translation>
+        </message>
+        <message>
+            <source>kraj ze zwycięstwem|kraje ze zwycięstwem|krajów ze zwycięstwem</source>
+            <translation>country with a win|countries with a win|countries with a win</translation>
+        </message>
+        <message>
+            <source>lider po pierwszej serii|liderzy po pierwszej serii|liderów po pierwszej serii</source>
+            <translation>leader after the first round|leaders after the first round|leaders after the first round</translation>
+        </message>
+        <message>
+            <source>pierwsze zwycięstwo w karierze|pierwsze zwycięstwa w karierze|pierwszych zwycięstw w karierze</source>
+            <translation>first career win|first career wins|first career wins</translation>
+        </message>
+        <message>
+            <source>miejsce wyżej|miejsca wyżej|miejsc wyżej</source>
+            <translation>place higher|places higher|places higher</translation>
+        </message>
+        <message>
+            <source>miejsce niżej|miejsca niżej|miejsc niżej</source>
+            <translation>place lower|places lower|places lower</translation>
+        </message>
+        <message>
+            <source>wygrana kraju z rzędu|wygrane kraju z rzędu|wygranych kraju z rzędu</source>
+            <translation>win of the country in a row|wins of the country in a row|wins of the country in a row</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej trzydziestce|skoczków w pierwszej trzydziestce|skoczków w pierwszej trzydziestce</source>
+            <translation>athlete in the top thirty|athletes in the top thirty|athletes in the top thirty</translation>
+        </message>
+        <message>
+            <source>kraj w dziesiątce|kraje w dziesiątce|krajów w dziesiątce</source>
+            <translation>country in the top ten|countries in the top ten|countries in the top ten</translation>
+        </message>
+        <message>
+            <source>skoczek w dziesiątce kwalifikacji|skoczków w dziesiątce kwalifikacji|skoczków w dziesiątce kwalifikacji</source>
+            <translation>athlete in the top ten of the qualification|athletes in the top ten of the qualification|athletes in the top ten of the qualification</translation>
+        </message>
+        <message>
+            <source>miejsce między treningami|miejsca między treningami|miejsc między treningami</source>
+            <translation>place between the trainings|places between the trainings|places between the trainings</translation>
+        </message>
+        <message>
+            <source>trening w trójce|treningi w trójce|treningów w trójce</source>
+            <translation>training in the top three|trainings in the top three|trainings in the top three</translation>
+        </message>
+        <message>
+            <source>nazwisko na czele|różne nazwiska na czele|różnych nazwisk na czele</source>
+            <translation>name at the top|different names at the top|different names at the top</translation>
+        </message>
+        <message>
+            <source>miejsce po ostatnim konkursie|miejsca po ostatnim konkursie|miejsc po ostatnim konkursie</source>
+            <translation>place after the last contest|places after the last contest|places after the last contest</translation>
+        </message>
+        <message>
+            <source>konkurs bez zmiany trójki|konkursy bez zmiany trójki|konkursów bez zmiany trójki</source>
+            <translation>contest with the same three|contests with the same three|contests with the same three</translation>
+        </message>
+        <message>
+            <source>skoczek z punktami w sezonie|skoczków z punktami w sezonie|skoczków z punktami w sezonie</source>
+            <translation>athlete with points this season|athletes with points this season|athletes with points this season</translation>
+        </message>
+        <message>
+            <source>miejsce do zyskania|miejsca do zyskania|miejsc do zyskania</source>
+            <translation>place to gain|places to gain|places to gain</translation>
+        </message>
+        <message>
+            <source>skoczek obok siebie|skoczków obok siebie|skoczków obok siebie</source>
+            <translation>athlete side by side|athletes side by side|athletes side by side</translation>
+        </message>
+        <message>
+            <source>drugie miejsce drużyny|drugie miejsca drużyny|drugich miejsc drużyny</source>
+            <translation>second place of the team|second places of the team|second places of the team</translation>
+        </message>
+        <message>
+            <source>wygrana kraju w sezonie|wygrane kraju w sezonie|wygranych kraju w sezonie</source>
+            <translation>win of the country this season|wins of the country this season|wins of the country this season</translation>
+        </message>
+        <message>
+            <source>wygrana z rzędu do dziś|wygrane z rzędu do dziś|wygranych z rzędu do dziś</source>
+            <translation>win in a row until today|wins in a row until today|wins in a row until today</translation>
+        </message>
+        <message>
+            <source>konkurs na podium z rzędu|konkursy na podium z rzędu|konkursów na podium z rzędu</source>
+            <translation>contest in a row on the podium|contests in a row on the podium|contests in a row on the podium</translation>
+        </message>
+        <message>
+            <source>konkurs z punktami z rzędu|konkursy z punktami z rzędu|konkursów z punktami z rzędu</source>
+            <translation>contest with points in a row|contests with points in a row|contests with points in a row</translation>
+        </message>
+        <message>
+            <source>konkurs przerwy|konkursy przerwy|konkursów przerwy</source>
+            <translation>contest away from the podium|contests away from the podium|contests away from the podium</translation>
+        </message>
+        <message>
+            <source>miejsce w ostatniej serii|miejsca w ostatniej serii|miejsc w ostatniej serii</source>
+            <translation>place in the last round|places in the last round|places in the last round</translation>
+        </message>
+        <message>
+            <source>miejsce lepiej niż dawniej|miejsca lepiej niż dawniej|miejsc lepiej niż dawniej</source>
+            <translation>place better than before|places better than before|places better than before</translation>
+        </message>
+        <message>
+            <source>miejsce gorzej niż dawniej|miejsca gorzej niż dawniej|miejsc gorzej niż dawniej</source>
+            <translation>place worse than before|places worse than before|places worse than before</translation>
+        </message>
+        <message>
+            <source>miejsce lepiej niż w kursach|miejsca lepiej niż w kursach|miejsc lepiej niż w kursach</source>
+            <translation>place better than the odds said|places better than the odds said|places better than the odds said</translation>
+        </message>
+        <message>
+            <source>Najlepszy wynik do tej pory: %2. miejsce. %1 wciąż czeka na pierwsze podium.</source>
+            <translation>Best result so far: place %2. %1 is still waiting for the first podium.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa. Dorobek na tej skoczni (%2): jedno zwycięstwo, a razem %3.</source>
+            <translation>%1 knows how to win here. The record on this hill (%2): one win and in all %3.</translation>
+        </message>
+        <message>
+            <source>Wygrane kwalifikacje w tym sezonie: %2, wygrane konkursy: 0. %1 czeka na ten drugi krok.</source>
+            <translation>Qualifications won this season: %2, contests won: 0. %1 is waiting for that second step.</translation>
+        </message>
+        <message>
+            <source>%1 kończy dziś %2. Najlepszy prezent? Daleki skok.</source>
+            <translation>%1 celebrates %2 today. The best present? A long jump.</translation>
+        </message>
+        <message>
+            <source>Najlepsze noty za styl</source>
+            <translation>The best marks for style</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana na tej skoczni: %1, przewaga nad drugim miejscem %2.</source>
+            <translation>The last win on this hill: %1, the margin over second place %2.</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni lider po pierwszej serii wygrywa konkurs w %1 z %2 przypadków.</source>
+            <translation>On this hill the leader after the first round wins the contest in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>Dotychczasowe konkursy na tej skoczni: %1. Za każdym razem wygrywa ktoś inny.</source>
+            <translation>Contests on this hill so far: %1. Somebody else wins every time.</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni: %1, %2. Jej rozmiar to %3.</source>
+            <translation>Hill record: %1, %2. The size of the hill is %3.</translation>
+        </message>
+        <message>
+            <source>Różne nazwiska na podium w tym sezonie: już %1.</source>
+            <translation>Different names on the podium this season: already %1.</translation>
+        </message>
+        <message>
+            <source>Zwycięzca kwalifikacji wygrywa potem konkurs w %1 z %2 przypadków.</source>
+            <translation>The winner of the qualification then wins the contest in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>W tym sezonie wygrane kwalifikacje jeszcze ani razu nie dały wygranej w konkursie. Dotychczasowe próby: %1.</source>
+            <translation>This season winning the qualification has not brought a contest win yet. Attempts so far: %1.</translation>
+        </message>
+        <message>
+            <source>kwalifikacje i konkurs wygrane razem</source>
+            <translation>qualification and contest won together</translation>
+        </message>
+        <message>
+            <source>konkurs sezonu</source>
+            <translation>contest of the season</translation>
+        </message>
+        <message>
+            <source>Dziś na belce zobaczymy skoczków z %1 krajów. Najliczniejsza grupa: %2, %3.</source>
             <translation>Today athletes from %1 countries sit on the gate. The biggest group: %2, %3.</translation>
         </message>
         <message>
-            <source>Miejscowi kibice mają komu dopingować: na starcie jest %1. Najlepszy wynik sezonu: %2. miejsce (%3).</source>
-            <translation>The local fans have somebody to cheer for: %1. The best result of the season: place %2 (%3).</translation>
+            <source>%2: dziś na starcie tylko jedno nazwisko, %1. Za to z dorobkiem: %3.</source>
+            <translation>%2: only one name on the start list today, %1. But with a record: %3.</translation>
+        </message>
+        <message>
+            <source>Gospodarze na liście startowej: %1. Ich najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>The hosts on the start list: %1. Their best result of the season: place %2 (%3).</translation>
+        </message>
+        <message>
+            <source>%1: %2% wszystkich miejsc w pierwszych dziesiątkach sezonu.</source>
+            <translation>%1: %2% of all top ten places of the season.</translation>
+        </message>
+        <message>
+            <source>%1: od %2 konkursów bez podium.</source>
+            <translation>%1: no podium for %2 contests.</translation>
+        </message>
+        <message>
+            <source>%1 ma najlepsze wyniki od przyjazdu na skocznię. Średnie miejsce z %3 serii: %2.</source>
+            <translation>%1 has had the best results since arriving at the hill. Mean place of %3 rounds: %2.</translation>
+        </message>
+        <message>
+            <source>Na liście startowej brakuje %2. miejsca klasyfikacji. %1 kończy kwalifikacje na %3. miejscu i odpada.</source>
+            <translation>Place %2 of the standings is missing from the start list. %1 ends the qualification in place %3 and is out.</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji bez ani jednego podium w sezonie. To zasługa równych wyników.</source>
+            <translation>%1 is in place %2 of the standings without a single podium this season. Steady results do that.</translation>
+        </message>
+        <message>
+            <source>Ostatni zwycięzca: %1 (%2)%3.</source>
+            <translation>The last winner: %1 (%2)%3.</translation>
+        </message>
+        <message>
+            <source>%1: %2 w konkursach drużynowych i wciąż bez zwycięstwa.</source>
+            <translation>%1: %2 in team contests and still no win.</translation>
+        </message>
+        <message>
+            <source>%1: w składzie %2 z podium konkursu na koncie.</source>
+            <translation>%1: %2 in the line-up with a podium to their name.</translation>
+        </message>
+        <message>
+            <source>Kolejność zmienia się w tym czasie już %1.</source>
+            <translation>The order has changed %1 in that time.</translation>
+        </message>
+        <message>
+            <source>Co najmniej %1 z kraju gospodarzy w pierwszej dziesiątce</source>
+            <translation>At least %1 from the host country in the top ten</translation>
+        </message>
+        <message>
+            <source>Prowadzi %1, drugie miejsce: %2. Różnica to tylko %3.</source>
+            <translation>%1 leads, second place: %2. The difference is only %3.</translation>
+        </message>
+        <message>
+            <source>%1 ma już %2 przewagi. W przeliczeniu na odległość to około %3.</source>
+            <translation>%1 already leads by %2. In distance that is about %3.</translation>
+        </message>
+        <message>
+            <source>Nie dalej niż 10 pkt od prowadzenia: jeszcze %1.</source>
+            <translation>Within 10 points of the lead: another %1.</translation>
+        </message>
+        <message>
+            <source>Tak małej przewagi zwycięzcy jeszcze w tym sezonie nie było: %1.</source>
+            <translation>The winner&apos;s margin has not been this small this season: %1.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej trójce %2.</source>
+            <translation>%1: %2 in the top three.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej dziesiątce %2.</source>
+            <translation>%1: %2 in the top ten.</translation>
+        </message>
+        <message>
+            <source>%1 nadal bez punktów. Licznik pokazuje już %2.</source>
+            <translation>%1 still without points. The count is now %2.</translation>
+        </message>
+        <message>
+            <source>To najlepszy wynik w karierze: %1, %2. miejsce. Dotychczas najwyżej %3.</source>
+            <translation>The best result of the career: %1, place %2. The best before: %3.</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii %2. miejsce, na końcu %3. Taki marsz w górę ma za sobą %1.</source>
+            <translation>Place %2 after the first round, %3 at the end. Such a climb for %1.</translation>
+        </message>
+        <message>
+            <source>Dwa dobre wyniki to za mało</source>
+            <translation>Two good results are not enough</translation>
+        </message>
+        <message>
+            <source>%1 ma co najmniej dwa z pięciu najlepszych wyników indywidualnych, a zajmuje %2. miejsce.</source>
+            <translation>%1 has at least two of the five best individual results and still takes place %2.</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem, a na mecie %2. miejsce: %1.</source>
+            <translation>The lowest odds before the contest and place %2 at the end: %1.</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy pierwszą serię o jedno miejsce za nisko.</source>
+            <translation>%1 has ended the first round one place too low %2 this season.</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie %2, ale jeszcze ani jednej drugiej serii.</source>
+            <translation>%1 has %2 this season but no second round yet.</translation>
+        </message>
+        <message>
+            <source>drugich serii w sezonie</source>
+            <translation>second rounds this season</translation>
+        </message>
+        <message>
+            <source>%1 czeka na debiut w pierwszej dziesiątce konkursu. Najlepszy wynik do tej pory: %2. miejsce.</source>
+            <translation>%1 is waiting for a first top ten in a contest. Best result so far: place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce, ciągle to samo</source>
+            <translation>place, the same again</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo w karierze właśnie na tej skoczni. %1 ma dziś na koncie %2.</source>
+            <translation>The first win of the career came on this very hill. Today %1 has %2.</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni %1 ma za sobą pierwsze podium w karierze.</source>
+            <translation>On this hill %1 took the first podium of the career.</translation>
+        </message>
+        <message>
+            <source>wygranych we własnym kraju</source>
+            <translation>wins at home</translation>
+        </message>
+        <message>
+            <source>Najczęściej w pierwszej dziesiątce: %1. Tak kończy się %2 z %3 konkursów sezonu.</source>
+            <translation>Most often in the top ten: %1, in %2 of %3 contests of the season.</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana na tej skoczni: %1. Tego nazwiska nie ma dziś na starcie, więc wygra ktoś inny.</source>
+            <translation>The last win on this hill: %1. That name is not on the start list today, so somebody else will win.</translation>
+        </message>
+        <message>
+            <source>%1: %2 na tej skoczni, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: %2 on this hill, the most of all countries.</translation>
+        </message>
+        <message>
+            <source>Różne nazwiska na podium tej skoczni: już %1.</source>
+            <translation>Different names on the podium of this hill: already %1.</translation>
+        </message>
+        <message>
+            <source>Wygrana z %2. miejsca po pierwszej serii? Tutaj to możliwe. Ma ją na koncie %1.</source>
+            <translation>A win from place %2 after the first round? It is possible here. %1 has one.</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo w poprzednim sezonie: %1.</source>
+            <translation>The win of last season: %1.</translation>
+        </message>
+        <message>
+            <source>%1: to już %2. konkurs tego sezonu w tym kraju.</source>
+            <translation>%1: this is already contest number %2 of the season in this country.</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu należy do zwycięzcy w %1 z %2 przypadków.</source>
+            <translation>The longest jump of a contest belongs to the winner in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>%1: całe podium jednego konkursu w tym sezonie (%2).</source>
+            <translation>%1: the whole podium of one contest this season (%2).</translation>
+        </message>
+        <message>
+            <source>Różni liderzy po pierwszej serii w tym sezonie: już %1.</source>
+            <translation>Different leaders after the first round this season: already %1.</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji wygrywa następny konkurs w %1 z %2 przypadków.</source>
+            <translation>The leader of the standings wins the next contest in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>punktów w ostatnim konkursie</source>
+            <translation>points in the last contest</translation>
+        </message>
+        <message>
+            <source>%1: %2 w tym sezonie, ale wciąż bez wygranej.</source>
+            <translation>%1: %2 this season, but still no win.</translation>
+        </message>
+        <message>
+            <source>%1: postawiono na młodość, średnia wieku to %2 roku.</source>
+            <translation>%1: youth comes first, the mean age is %2.</translation>
+        </message>
+        <message>
+            <source>%2: na starcie %3. Mimo to %1 jest w klasyfikacji na %4. miejscu.</source>
+            <translation>%2: %3 on the start list. Yet %1 is in place %4 of the standings.</translation>
+        </message>
+        <message>
+            <source>%1: już %2 na podium w tym sezonie. Żaden kraj nie ma ich więcej.</source>
+            <translation>%1: already %2 on the podium this season. No country has more.</translation>
+        </message>
+        <message>
+            <source>%1: %2 z rzędu, i to nie jednej osoby.</source>
+            <translation>%1: %2 in a row, and not by one athlete only.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej trzydziestce klasyfikacji %2, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: %2 in the top thirty of the standings, the most of all countries.</translation>
+        </message>
+        <message>
+            <source>%1: w dziesiątce kwalifikacji %2.</source>
+            <translation>%1: %2 in the top ten of the qualification.</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok treningów: %1, %2. Rekord skoczni to %3.</source>
+            <translation>The longest jump of the trainings: %1, %2. The hill record is %3.</translation>
+        </message>
+        <message>
+            <source>Konkursy drużynowe sezonu: %1. Za każdym razem wygrywa inny kraj.</source>
+            <translation>Team contests of the season: %1. Another country wins every time.</translation>
+        </message>
+        <message>
+            <source>roku różnicy średniego wieku</source>
+            <translation>years between the mean ages</translation>
+        </message>
+        <message>
+            <source>Najlepsza średnia miejsc z ostatnich startów indywidualnych: %1 (%2).</source>
+            <translation>The best mean place of the latest individual starts: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>%1: w drugiej serii wszyscy, którzy byli na starcie. Razem %2.</source>
+            <translation>%1: everybody who started is in the second round. In all %2.</translation>
+        </message>
+        <message>
+            <source>Najwięcej radości miejscowym kibicom daje dziś %1: %2. miejsce.</source>
+            <translation>The home fans cheer most for %1 today: place %2.</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem i %2. miejsce po pierwszej serii: %1. Strata do prowadzenia: %3.</source>
+            <translation>The lowest odds before the contest and place %2 after the first round: %1. Behind the lead: %3.</translation>
+        </message>
+        <message>
+            <source>%1 nie prowadzi po raz pierwszy. Wcześniejsze prowadzenia po pierwszej serii: %2, dowiezione do końca: %3.</source>
+            <translation>%1 is not in the lead for the first time. Earlier leads after the first round: %2, kept until the end: %3.</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi i nadal czeka na pierwszą wygraną w karierze. Został jeden skok.</source>
+            <translation>%1 leads and is still waiting for the first win of the career. One jump is left.</translation>
+        </message>
+        <message>
+            <source>dotychczasowych wygranych</source>
+            <translation>wins so far</translation>
+        </message>
+        <message>
+            <source>Po wygranej w poprzednim konkursie %1 kończy ten na %2. miejscu.</source>
+            <translation>After winning the previous contest %1 ends this one in place %2.</translation>
+        </message>
+        <message>
+            <source>%1: razem już %2 w tym sezonie.</source>
+            <translation>%1: already %2 this season.</translation>
+        </message>
+        <message>
+            <source>%1 po raz pierwszy w karierze kończy konkurs w pierwszej dziesiątce: %2. miejsce.</source>
+            <translation>%1 ends a contest in the top ten for the first time: place %2.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z punktami z rzędu %1 dziś nie punktuje.</source>
+            <translation>After %2 contests in a row with points %1 scores nothing today.</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji, ale dziś zostaje bez punktów.</source>
+            <translation>%1 leads the standings but stays without points today.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z rzędu w dziesiątce przyszło %3. miejsce. %1 zaczyna liczyć od nowa.</source>
+            <translation>After %2 contests in a row in the top ten came place %3. %1 starts counting again.</translation>
+        </message>
+        <message>
+            <source>Z punktami w klasyfikacji „%1”: już %2.</source>
+            <translation>With points in the standings “%1”: already %2.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji dopiero na %2. miejscu, ale kolejność według kursów na wygraną to dziś %3. miejsce.</source>
+            <translation>%1 is only in place %2 of the standings, but by today&apos;s odds to win it is place %3.</translation>
+        </message>
+        <message>
+            <source>%1 nie ma jeszcze punktów w klasyfikacji, ale kolejność według kursów na wygraną to dziś %2. miejsce.</source>
+            <translation>%1 has no points in the standings yet, but by today&apos;s odds to win it is place %2.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa. Dorobek na tej skoczni (%2): jedno zwycięstwo.</source>
+            <translation>%1 knows how to win here. The record on this hill (%2): one win.</translation>
+        </message>
+        <message>
+            <source>Najdalszy skok w życiu: %2. Ta skocznia ma rozmiar %3, więc dziś można go poprawić. %1 ma na to szansę.</source>
+            <translation>The longest jump ever: %2. This hill has a size of %3, so it can be improved today. %1 has a chance.</translation>
+        </message>
+        <message>
+            <source>%1 kończy kwalifikacje na %2. miejscu. Najlepszy wynik w konkursie to dotąd %3. miejsce.</source>
+            <translation>%1 ends the qualification in place %2. The best result in a contest so far is place %3.</translation>
+        </message>
+        <message>
+            <source>Pechowe podmuchy</source>
+            <translation>Unlucky gusts</translation>
+        </message>
+        <message>
+            <source>Najgorsze warunki sezonu ma %1: przelicznik wiatru dodaje średnio %2 za skok.</source>
+            <translation>The worst conditions of the season for %1: the wind factor adds %2 per jump on average.</translation>
+        </message>
+        <message>
+            <source>%1 ma teraz %2, wszystkie w tym sezonie.</source>
+            <translation>%1 now has %2, all of them this season.</translation>
+        </message>
+        <message>
+            <source>Najrówniejszy skład ma %1. Różnica średnich miejsc najlepszego i najsłabszego skoczka to tylko %2.</source>
+            <translation>The most even line-up: %1. Between the mean places of the best and the weakest athlete there are only %2.</translation>
+        </message>
+        <message>
+            <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko jedna osoba: %2.</source>
+            <translation>So far this season only one athlete has passed %1 points: %2.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z rzędu w dziesiątce ostatni kończy się bez miejsca w wynikach. %1 zaczyna liczyć od nowa.</source>
+            <translation>After %2 contests in a row in the top ten the last one ended without a place. %1 starts counting again.</translation>
+        </message>
+        <message>
+            <source>Co do dziesiątej części punktu równo. Miejsce %3. dzielą %1 i %2.</source>
+            <translation>Level to a tenth of a point. Place %3 is shared by %1 and %2.</translation>
+        </message>
+        <message>
+            <source>Czołowa drużyna za burtą</source>
+            <translation>A top team is out</translation>
+        </message>
+        <message>
+            <source>Kurs na wygraną przed konkursem: %2. Mało kto stawiał na ten kraj: %1.</source>
+            <translation>The odds before the contest: %2. Hardly anybody backed this country: %1.</translation>
+        </message>
+        <message>
+            <source>skoczek|skoczków|skoczków</source>
+            <translation>athlete|athletes|athletes</translation>
+        </message>
+        <message>
+            <source>kraj|kraje|krajów</source>
+            <translation>country|countries|countries</translation>
+        </message>
+        <message>
+            <source>drużyna|drużyny|drużyn</source>
+            <translation>team|teams|teams</translation>
+        </message>
+        <message>
+            <source>drużyna w zasięgu liderów|drużyny w zasięgu liderów|drużyn w zasięgu liderów</source>
+            <translation>team within reach of the leaders|teams within reach of the leaders|teams within reach of the leaders</translation>
+        </message>
+        <message>
+            <source>nazwisko|nazwiska|nazwisk</source>
+            <translation>name|names|names</translation>
+        </message>
+        <message>
+            <source>konkurs w tym kraju</source>
+            <translation>contest in this country</translation>
+        </message>
+        <message>
+            <source>skok w konkursach</source>
+            <translation>jump in contests</translation>
+        </message>
+        <message>
+            <source>Ta walka trwa już %1.</source>
+            <translation>This fight has lasted for %1.</translation>
+        </message>
+        <message>
+            <source>Podium klasyfikacji nie zmienia się już %1: %2, %3 i %4.</source>
+            <translation>The podium of the standings has not changed for %1: %2, %3 and %4.</translation>
         </message>
     </context>
 <context>
@@ -34595,10 +34627,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>%1 on the start list and %2 places in the contest. Everybody with a valid jump goes through, the fight is for a good start number.</translation>
         </message>
         <message>
-            <source>Do konkursu wchodzi %1 najlepszych. Po jednym skoku odpada dziś %2.</source>
-            <translation>The best %1 go into the contest. After one jump %2 go home today.</translation>
-        </message>
-        <message>
             <source>Klasyfikacja przed konkursem</source>
             <translation>Standings before the contest</translation>
         </message>
@@ -34621,10 +34649,6 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>kurs na zwycięstwo</source>
             <translation>odds to win</translation>
-        </message>
-        <message>
-            <source>Najbliżej w kursach: %1.</source>
-            <translation>Closest in the odds: %1.</translation>
         </message>
         <message>
             <source>Kogo warto obserwować</source>
@@ -34777,6 +34801,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>pierwsza dziesiątka</source>
             <translation>top ten</translation>
+        </message>
+        <message>
+            <source>Do konkursu wchodzi %1 najlepszych. Bez awansu zostanie dziś: %2.</source>
+            <translation>The best %1 go through to the contest. Left out today: %2.</translation>
+        </message>
+        <message>
+            <source>Sezon dopiero się zaczyna. Do rozegrania: %1.</source>
+            <translation>The season is only beginning. To be played: %1.</translation>
         </message>
     </context>
 </TS>
