@@ -182,6 +182,16 @@ Mesh buildNeighbour(int detail)
         const int strands=n(17);for(const float end:{-1.f,1.f})for(int i=0;i<strands;++i){const float y=-.17f*(i+.5f)/strands,half=.0032f*17/strands;b.surface(15,{{0,y+half,end},{0,y-half,end},{0,y+half*.8f,end*1.20f},{0,y-half*.8f,end*1.20f}},2,2,false,&behind);}
     }
     const int pole=int(b.m.vertices.size());b.m.tube({0,0,0},{0,1,0},.014f,.011f,8,{});for(int i=pole;i<b.m.vertices.size();++i){b.m.vertices[i].uv[0]=8;b.m.vertices[i].uv[1]=1;}
+    // Where a surface closes in one point its normal comes from the triangles around it.
+    auto &v=b.m.vertices;const auto at=[&](quint32 i){return V(v[int(i)].position[0],v[int(i)].position[1],v[int(i)].position[2]);};
+    for(int i=0;i<v.size();++i) {
+        const V own(v[i].normal[0],v[i].normal[1],v[i].normal[2]);if(own.length()>.5f)continue;
+        V sum;for(int k=0;k+2<b.m.indices.size();k+=3)if(const quint32 x=b.m.indices[k],y=b.m.indices[k+1],z=b.m.indices[k+2];int(x)==i || int(y)==i || int(z)==i) {
+            V face=V::crossProduct(at(y)-at(x),at(z)-at(x));V beside;for(const quint32 j:{x,y,z})beside+=V(v[int(j)].normal[0],v[int(j)].normal[1],v[int(j)].normal[2]);
+            sum+=V::dotProduct(face,beside)<0?-face:face;
+        }
+        sum=sum.lengthSquared()>0?sum/sum.length():V(0,1,0);for(int c=0;c<3;++c)v[i].normal[c]=sum[c];
+    }
     return b.m;
 }
 
