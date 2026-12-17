@@ -1,5 +1,6 @@
 #pragma once
 #include "../../jump3d/CrowdSound.h"
+#include "../../jump3d/Jingle.h"
 #include "../../jump3d/JumperSound.h"
 #include "../../jump3d/SoundDevice.h"
 #include "../../jump3d/WeatherSound.h"
@@ -18,6 +19,7 @@ public:
     Jump3D::CrowdMixer &mixer() {return m_mixer;}
     Jump3D::JumperSound &jumper() {return m_jumper;}
     Jump3D::WeatherSound &weather() {return m_weather;}
+    Jump3D::Jingle &jingle() {return m_jingle;}
 private:
     enum State {Closed,Opening,Playing,Failed};
     std::atomic<int> m_state{Closed};
@@ -25,6 +27,7 @@ private:
     bool m_loaded=false;
     Jump3D::CrowdMixer m_mixer;
     Jump3D::WeatherSound m_weather;
+    Jump3D::Jingle m_jingle;
     Jump3D::JumperSound m_jumper; // the last one: it keeps the sum from being too loud
     Jump3D::SoundDevice m_device;
 };

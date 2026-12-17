@@ -6,7 +6,7 @@ layout(location=5) in vec4 place;    // xyz, size
 layout(location=6) in vec4 look;     // turn, seed, country, 1: carries a flag
 uniform vec4 mood;                   // noise 0..1, share of movement, country of the jumper, clock of the movement
 uniform vec4 applause;               // x: 0 before the landing: arms go up, but nobody claps; y: last step of the clock; z: who is nearer to the camera is left out; w: how loud the fan is whose eyes it has
-uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered, w: people turn after it
+uniform vec4 sight;                  // what the camera looks at: flags in front of it are lowered, w: people turn after it, 2: it is the camera itself, they greet it
 uniform vec4 team[24];               // two colours for every country
 out vec2 vWay;out vec3 vPosition;out vec3 vShade;out vec3 vColour;out vec2 vUv;flat out float vTeam;
 float any(float n) {return fract(sin(look.y*917.3+n*37.71)*43758.5453);}
@@ -32,12 +32,14 @@ vec3 poleAt(float clock) {
 // Everybody follows the jumper: the head all the way, the shoulders half of it, the feet stay.
 float facing;
 float turned(float share,float most) {
+    bool greets=sight.w>1.5;if(greets){share=min(1.,share+.50);most=2.6;}
     float d=atan(sight.z-place.z,sight.x-place.x)-look.x;d-=6.2831853*floor(d/6.2831853+.5);
-    return look.x+clamp(d*share,-most,most)*smoothstep(3.1,2.2,abs(d))*sight.w;
+    return look.x+clamp(d*share,-most,most)*(greets?1.:smoothstep(3.1,2.2,abs(d))*sight.w);
 }
 vec3 toWorld(vec3 p) {float c=cos(facing),s=sin(facing);return vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);}
 vec3 lit(vec3 world,vec3 n,float wrap) {
     vec3 light=ambient(world,n);
+    if(sight.w>1.5){vec3 d=camera.xyz+vec3(0.,.6,0.)-world;float l=dot(d,d);light+=vec3(.86,.80,.72)*max(0.,(dot(n,d)/sqrt(l)+.35)/1.35)/(1.+l*.022);} // the lamp of the camera
     if(sunDirection.w>.5)light+=sunColour.rgb*cloudGap(world)*max(0.,(dot(n,sunDirection.xyz)+wrap)/(1.+wrap));
     int count=int(windGrid.w),lamps=lampsAt(world.x);
     for(int i=0;i<count;++i) {
@@ -79,12 +81,14 @@ void main() {
     if(part>=4&&part<=7) {
         bool right=part==5||part==7;vec3 pivot=vec3(shoulder.xy,right?shoulder.z:-shoulder.z);
         float clap=smoothstep(.16,.34,e)*(1.-smoothstep(.46,.62,e))*applause.x,angle=raised(clock);
-        if(right&&look.w>.5){angle=2.15;clap=0.;}
+        bool waves=sight.w>1.5&&any(40.)<.72;float sway=0.; // one hand high, from side to side
+        if(waves){clap=0.;angle=right?2.55+.25*any(41.):.22+.2*any(42.);if(right)sway=.12+.50*mood.y*sin(clock*(8.+2.5*any(43.))+any(44.)*6.28);}
+        if(right&&look.w>.5){angle=2.15;clap=sway=0.;}
         vec3 q=p-pivot;float c=cos(angle),s=sin(angle);
         q=vec3(q.x*c-q.y*s,q.x*s+q.y*c,q.z);n=vec3(n.x*c-n.y*s,n.x*s+n.y*c,n.z);
         float reach=length(q);
         q.z+=(right?-1.:1.)*reach*clap*(.30+.16*mood.y*sin(clock*11.+any(12.)*6.28));
-        q.z+=(right?1.:-1.)*reach*.28*smoothstep(.5,.9,e);
+        q.z+=(right?1.:-1.)*reach*.28*smoothstep(.5,.9,e)*(waves?0.:1.)+reach*sway;
         p=pivot+q;
     }
     if(part==8) {

@@ -195,6 +195,7 @@
 <file>Jump3DSlider.qml</file>
 <file>Jump3DColour.qml</file>
 <file>Jump3DStandings.qml</file>
+<file>Jump3DBroadcast.qml</file><file>BroadcastRow.qml</file><file>BroadcastName.qml</file>
 <file>Jump3DStartList.qml</file>
 <file>Jump3DSeason.qml</file><file>Jump3DJudge.qml</file><file>Jump3DFan.qml</file><file>Jump3DReplayWindow.qml</file>
 <file>RaceSeasonStandings.qml</file>

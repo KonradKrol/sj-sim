@@ -31,6 +31,13 @@ class QuickAppearance : public QObject {
     Q_PROPERTY(bool reducedMotion READ reducedMotion WRITE setReducedMotion NOTIFY changed)
     Q_PROPERTY(int teamResultsMode READ teamResultsMode WRITE setTeamResultsMode NOTIFY changed)
     Q_PROPERTY(bool virtualStandings READ virtualStandings WRITE setVirtualStandings NOTIFY changed)
+    // The television programme of the 3D view: which parts are shown, how much they say, long lists by ten or at once.
+    Q_PROPERTY(bool broadcastPreview READ broadcastPreview WRITE setBroadcastPreview NOTIFY changed)
+    Q_PROPERTY(bool broadcastResults READ broadcastResults WRITE setBroadcastResults NOTIFY changed)
+    Q_PROPERTY(int broadcastMode READ broadcastMode WRITE setBroadcastMode NOTIFY changed)
+    Q_PROPERTY(bool broadcastJingle READ broadcastJingle WRITE setBroadcastJingle NOTIFY changed)
+    Q_PROPERTY(bool broadcastWhole READ broadcastWhole WRITE setBroadcastWhole NOTIFY changed)
+    Q_PROPERTY(bool placeArrows READ placeArrows WRITE setPlaceArrows NOTIFY changed) // of the ordinary tables of results
     Q_PROPERTY(qreal uiScale READ uiScale WRITE setUiScale NOTIFY changed)
     Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY changed)
 public:
@@ -50,6 +57,18 @@ public:
     int teamResultsMode() const { return m_teamResultsMode; }
     bool virtualStandings() const { return m_virtualStandings; }
     void setVirtualStandings(bool shown);
+    bool broadcastPreview() const { return m_broadcastPreview; }
+    void setBroadcastPreview(bool shown);
+    bool broadcastResults() const { return m_broadcastResults; }
+    void setBroadcastResults(bool shown);
+    int broadcastMode() const { return m_broadcastMode; }
+    void setBroadcastMode(int mode);
+    bool broadcastJingle() const { return m_broadcastJingle; }
+    void setBroadcastJingle(bool played);
+    bool broadcastWhole() const { return m_broadcastWhole; }
+    void setBroadcastWhole(bool whole);
+    bool placeArrows() const { return m_placeArrows; }
+    void setPlaceArrows(bool shown);
     void setTeamResultsMode(int mode);
     qreal uiScale() const { return m_uiScale; }
     qreal textScale() const { return m_textScale; }
@@ -68,6 +87,8 @@ private:
     qreal m_textScale,m_uiScale;
     int m_teamResultsMode=0;
     bool m_virtualStandings=false;
+    bool m_broadcastPreview=true,m_broadcastResults=true,m_broadcastWhole=false,m_broadcastJingle=true,m_placeArrows=false;
+    int m_broadcastMode=0;
     int m_colorTheme=0;
 };
 
@@ -199,6 +220,7 @@ public:
     Q_INVOKABLE bool giveStyleMark(double mark);
     Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
+    Q_INVOKABLE QVariantList broadcast(const QString &part) const; // cards for television: "before", "between" the rounds or "ending"
     Q_INVOKABLE bool celebrateJump3D(); // the best of the finished competition on the podium
     Q_INVOKABLE void publishJump3D(const QVariant &picture); // the latest jump with a picture of the 3D view, to Discord
     Q_INVOKABLE void setLivePreference(const QString &name,int value);
@@ -213,6 +235,8 @@ public:
     Q_INVOKABLE void copyWindSector(int editorId,int sector);
     Q_INVOKABLE void selectWindSector(int editorId,int sector);
     Q_INVOKABLE void activate(int id, int entry = -1);
+    Q_INVOKABLE void playIn3D(int id);  // the same button, and the competition that it starts opens in the 3D view
+    Q_INVOKABLE bool takePlayIn3D();    // asked once by the window of the competition
     Q_INVOKABLE void triggerAction(int id);
     Q_INVOKABLE bool shortcut(int owner, const QString &sequence);
     Q_INVOKABLE void launch(const QString &destination);

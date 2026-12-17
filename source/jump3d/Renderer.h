@@ -60,6 +60,8 @@ struct Scene {
     Partner partner;
     // Seen with the eyes of a fan: what the fan holds and where it was one picture ago, how near people are drawn, how loud the fan is.
     const Mesh *held=nullptr;QMatrix4x4 heldBefore;float peopleFrom=2.6f,fanSpirit=0;
+    bool greeting=false; // the people nearby look at the camera and wave to it, lit by its lamp
+    float joy=-1; // 0..1: how glad the people are whatever happens on the hill, as when a camera shows them; negative: they follow the jump
 };
 
 // A finished picture: either pixels, or a texture that another context of the same group can draw.

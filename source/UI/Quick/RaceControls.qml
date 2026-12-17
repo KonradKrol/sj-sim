@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Window 2.15
 import QtQuick.Layouts 1.15
 
 Flow {
@@ -30,6 +31,11 @@ Flow {
             readonly property bool jumping: !ui.context.complete && !ui.context.roundComplete && !(controls.nextControl && controls.nextControl.values.available===true)
             readonly property bool available: !!ui.context.jump3DAvailable
             property bool opened: false
+            // Chosen in the overview of the season: the 3D view opens by itself, once.
+            property bool wanted: false
+            readonly property bool due: wanted && jumping && preview3DButton.enabled && !!Window.window && controls.width>0
+            Component.onCompleted: wanted=ui.takePlayIn3D()
+            Timer { running: preview3D.due; interval: 30; onTriggered: {preview3D.wanted=false;preview3D.opened=true} }
             visible: jumping
             implicitWidth: preview3DButton.implicitWidth; implicitHeight: controls.toolHeight
             SToolButton {

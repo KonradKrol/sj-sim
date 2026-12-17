@@ -34,20 +34,36 @@ Popup {
     readonly property bool opening: canJump && opened && !scene.called && !scene.waiting
     property bool starting: false
     property bool standingsClosed: false // the final table was put away by the viewer
+    // Television: cards before the event, between the rounds and after the end.
+    readonly property bool presenting: broadcast.active
+    property bool previewed: false     // the preview has ended, the first athlete comes at once
+    property int breakShown: 0         // the last round with its break on the screen
+    property bool endingShown: false
+    readonly property bool endingAwaited: competition && !endingShown && appearance.broadcastResults
+    // Jumps that followed by themselves go on after the break, with the next round.
+    property bool automaticRound: false
+    function present(part) {return competition && (part==="before" ? appearance.broadcastPreview : appearance.broadcastResults) && broadcast.start(part,scene.programme(part,ui.broadcast(part)))}
+    function presented(part) {
+        scene.forceActiveFocus()
+        scene.stopPresenting()
+        if(part==="before"){previewed=true;followByItself()}
+        else if(part==="between"){if(automaticRound && roundPause && nextControl && nextControl.values.enabled)ui.activate(nextControl.values.id)}
+        else if(part==="ending" && canCelebrate && !celebrated)celebrate()
+    }
     // The best three on the podium, once by itself and then whenever the viewer asks for it.
     readonly property bool canCelebrate: complete && !!ui.context.ceremony && settled && scene.ready && !scene.playing
     property bool celebrated: false
     readonly property bool tableTime: roundPause || complete
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
-    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running)
+    readonly property bool blocked: competition && opened && !jumping && !starting && (panelOpen || scene.replaying || autoReplay.running || presenting || breakSoon.running)
     readonly property string nextKey: competition ? [ui.context.athlete,ui.context.round,ui.context.group,gateNode ? gateNode.values.value : 0,ui.context.windPreviewTime,ui.context.windValue,nameNode ? nameNode.values.text : "",
         beatNode ? beatNode.values.text : "",advanceNode ? advanceNode.values.text : ""].join("|") : ""
     // The lines on the snow follow the same values as the panel with the conditions.
     readonly property var beatNode: competition ? ui.find("label_toBeatDistance") : null
     readonly property var advanceNode: competition ? ui.find("label_toAdvancementDistance") : null
     readonly property var gateNode: competition ? ui.find("spinBox_actualGate") : null
-    readonly property bool canJump: competition && settled && !complete && !roundPause && !!jumpControl && jumpControl.values.enabled
+    readonly property bool canJump: competition && !presenting && settled && !complete && !roundPause && !!jumpControl && jumpControl.values.enabled
     parent: Overlay.overlay
     modal: true; focus: true
     readonly property real gap: parent && parent.width>Theme.dp(900) ? Math.round(Theme.dp(14)) : 0 // whole pixels keep the picture sharp
@@ -72,6 +88,7 @@ Popup {
         const first=Number(ui.context.athlete || 1)===1 && !(Number(ui.context.group || 1)>1)
         if(first && scene.called)ui.openJump3D(scene) // back to the view of the whole hill
         if(!first)showNext(true)
+        if(automaticRound && !complete && !roundPause)ui.setAutomaticPlayback(true)
         followByItself()
     }
     function seat() {notices.clear();if(canCelebrate)celebrated=ui.celebrateJump3D() || celebrated;else ui.awaitJump3D()}
@@ -122,17 +139,18 @@ Popup {
         if(small)panelOpen=false
     }
     onOpened: {
-        celebrated=false
+        celebrated=false;previewed=false;breakShown=0;endingShown=false;automaticRound=false
         if(competition) {
             ui.openJump3D(scene)
-            beginRound()
+            const untouched=!complete && !roundPause && Number(ui.context.round || 1)===1 && Number(ui.context.athlete || 1)===1 && !(Number(ui.context.group || 1)>1)
+            if(!(untouched && present("before")))beginRound()
         } else trial.showHill(scene)
         scene.forceActiveFocus()
     }
-    onAboutToHide: if(competition){if(role!==Jump3DView.Viewer)ui.setAutomaticPlayback(automaticBefore);ui.setJudgeSeat(-1);ui.setLiveConfigurationOpen(false);ui.closeJump3D()}
+    onAboutToHide: if(competition){broadcast.close();scene.stopPresenting();if(role!==Jump3DView.Viewer)ui.setAutomaticPlayback(automaticBefore);ui.setJudgeSeat(-1);ui.setLiveConfigurationOpen(false);ui.closeJump3D()}
     // Neither settings nor a replay may be interrupted by an automatic jump.
     onBlockedChanged: ui.setLiveConfigurationOpen(blocked)
-    onJumpingChanged: if(jumping){starting=false;notices.clear();skipped=false}
+    onJumpingChanged: if(jumping){automaticRound=!!ui.context.automaticPlayback;starting=false;notices.clear();skipped=false}
     // After a jump that was watched to its end, its television replay follows by itself, if wished.
     property bool skipped: false
     Timer { id: autoReplay; interval: 900; onTriggered: if(popup.opened && scene.hasJump && popup.settled && !scene.playing)scene.replay() }
@@ -152,14 +170,27 @@ Popup {
     // The result stays on the picture for a moment, longer when there is something to celebrate.
     Timer {
         readonly property bool automatic: !!ui.context.automaticPlayback
-        interval: popup.opening ? 3600 : (automatic ? Math.max(900,Number(ui.context.liveWaitSeconds || 5)*550) : 4500)+(notices.count>0 && !automatic ? 2000 : 0)+(scene.pairMeeting ? 2600 : 0) // a pair greets each other
+        interval: popup.opening ? (popup.previewed ? 300 : 3600) : (automatic ? Math.max(900,Number(ui.context.liveWaitSeconds || 5)*550) : 4500)+(notices.count>0 && !automatic ? 2000 : 0)+(scene.pairMeeting ? 2600 : 0) // a pair greets each other
         running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready && !autoReplay.running
         onTriggered: popup.showNext(false)
     }
     Timer {
         interval: !scene.called ? 900 : 5000+(notices.count>0 ? 2000 : 0)
-        running: popup.opened && popup.canCelebrate && !popup.celebrated && !scene.celebrating && !popup.panelOpen
+        running: popup.opened && popup.canCelebrate && !popup.celebrated && !scene.celebrating && !popup.panelOpen && !popup.presenting && !popup.endingAwaited
         onTriggered: popup.celebrate()
+    }
+    // The last result is seen first, then the cards of the break or of the end.
+    Timer {
+        id: breakSoon
+        interval: 3600+(notices.count>0 ? 1600 : 0)+(scene.pairMeeting ? 2600 : 0)
+        running: popup.competition && popup.opened && popup.roundPause && !!ui.context.roundComplete && !popup.complete && popup.breakShown!==Number(ui.context.round || 1) && appearance.broadcastResults
+            && scene.called && scene.ready && popup.settled && !scene.playing && !autoReplay.running && !popup.panelOpen && !popup.presenting
+        onTriggered: {popup.breakShown=Number(ui.context.round || 1);popup.present("between")}
+    }
+    Timer {
+        interval: !scene.called ? 900 : 4200+(notices.count>0 ? 2000 : 0)
+        running: popup.opened && popup.complete && popup.endingAwaited && popup.settled && scene.ready && !scene.playing && !scene.celebrating && !autoReplay.running && !popup.panelOpen && !popup.presenting
+        onTriggered: {popup.endingShown=true;popup.present("ending")}
     }
     SequentialAnimation {
         id: curtain
@@ -182,6 +213,7 @@ Popup {
             const digit=event.key>=Qt.Key_1 && event.key<=Qt.Key_9 ? event.key-Qt.Key_1 : event.key===Qt.Key_0 ? 9 : -1
             // Shift with a digit gives the sign printed above it.
             const inrun=shift ? (digit>=0 ? digit : [Qt.Key_Exclam,Qt.Key_At,Qt.Key_NumberSign,Qt.Key_Dollar,Qt.Key_Percent,Qt.Key_AsciiCircum,Qt.Key_Ampersand,Qt.Key_Asterisk].indexOf(event.key)) : -1
+            if(broadcast.key(event))return
             if(desk.key(event) || fan.key(event,true))return
             // The free camera takes its keys first, at any moment, also during the ceremony.
             if(scene.flying && !control && scene.flyKey(event.key,true,shift))return
@@ -280,6 +312,8 @@ Popup {
             id: hud
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Theme.dp(popup.small ? 8 : 14) }
             width: parent.width-2*anchors.margins-(popup.small ? 0 : side.width*side.openness)
+            opacity: popup.presenting ? 0 : 1; visible: opacity>0; enabled: !popup.presenting
+            Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
 
             // What is on the screen.
             Item {
@@ -716,7 +750,7 @@ Popup {
             Item {
                 id: titleCard
                 objectName: "jump3DOpening"
-                readonly property bool shown: popup.opening && scene.ready
+                readonly property bool shown: popup.opening && scene.ready && !popup.presenting && !popup.previewed
                 property real progress: shown ? 1 : 0
                 Behavior on progress { NumberAnimation { duration: Theme.motion*3; easing.type: Easing.OutCubic } }
                 anchors { left: parent.left; bottom: parent.bottom; leftMargin: Theme.dp(popup.small ? 4 : 18)-Theme.dp(24)*(1-progress); bottomMargin: popup.small ? actions.height+Theme.dp(16) : Theme.dp(18) }
@@ -882,6 +916,21 @@ Popup {
                     Jump3DButton { id: podiumButton; objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; primary: true; leftPadding: Theme.dp(24); rightPadding: leftPadding; text: qsTr("Ceremonia na podium"); hint: qsTr("Najlepsza trójka konkursu na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
                 }
             }
+        }
+
+        Jump3DBroadcast {
+            id: broadcast
+            anchors { fill: parent; margins: Theme.dp(popup.small ? 10 : 24) }
+            controlsShown: !scene.pointerResting
+            ready: scene.ready || scene.error.length>0
+            onShown: function(card) {
+                const first=!scene.presenting,kind=card.kind
+                scene.present(kind,card.shot===undefined ? -1 : card.shot)
+                if(appearance.broadcastJingle && (first || kind==="person" || kind==="odds" || kind==="settled"))scene.jingle(first && index===0)
+            }
+            onFinished: function(part,skipped){popup.presented(part)}
+            onPreviewChanged: broadcast.start("before",scene.programme("before",ui.broadcast("before")))
+            onCloseRequested: popup.close()
         }
 
         Item {

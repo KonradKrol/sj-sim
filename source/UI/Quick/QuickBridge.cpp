@@ -10,6 +10,7 @@
 #include "QuickRoster.h"
 #include "QuickRaceStats.h"
 #include "../../seasons/VirtualStandings.h"
+#include "QuickBroadcast.h"
 #include "../EditorWidgets/KOSystem/KOGroupsListView.h"
 #include "../EditorWidgets/JumpersListEditorWindow.h"
 #include "../EditorWidgets/TeamsEditing/TeamEditorWidget.h"
@@ -149,12 +150,25 @@ void QuickNode::update(const QVariantMap &values,const QVariantList &children) {
     if(m_values!=values) { m_values=values; emit valuesChanged(); }
     if(m_children!=children) { m_children=children; emit childrenChanged(); }
 }
+// A certificate of the hill, or a profile from which its shape can be made.
+static bool shownIn3D(const Hill &hill)
+{
+    const auto profile=hill.getSimulationProfile();
+    return Jump3DView::certificates().find(hill.getName(),hill.getKPoint(),hill.getHSPoint()) || (profile && (profile->geometry["mode"]=="custom" || (profile->k>=10 && profile->k<=350 && profile->hs<=400)));
+}
+
 QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     QSettings settings;
     m_windSectors=settings.value("quickUi/windSectors",true).toBool();
     m_windDiagnostics=settings.value("quickUi/windDiagnostics",false).toBool();
     m_teamResultsMode=qBound(0,settings.value("quickUi/teamResultsMode",0).toInt(),2);
     m_virtualStandings=settings.value("quickUi/virtualStandings",false).toBool();
+    m_broadcastPreview=settings.value("quickUi/broadcast/preview",true).toBool();
+    m_broadcastResults=settings.value("quickUi/broadcast/results",true).toBool();
+    m_broadcastMode=qBound(0,settings.value("quickUi/broadcast/mode",0).toInt(),2);
+    m_broadcastWhole=settings.value("quickUi/broadcast/wholeResults",false).toBool();
+    m_broadcastJingle=settings.value("quickUi/broadcast/jingle",true).toBool();
+    m_placeArrows=settings.value("quickUi/placeArrows",false).toBool();
     m_dark=settings.value("quickUi/dark",false).toBool();
     m_colorTheme=qBound(0,settings.value("quickUi/colorTheme",0).toInt(),2);
     m_compactUi=false; // The previous density preset is superseded by the continuous UI scale.
@@ -163,6 +177,12 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     m_textScale=qBound(.75,settings.value("quickUi/textScale",1.).toDouble(),2.);
 }
 void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit changed();}
+void QuickAppearance::setBroadcastPreview(bool shown){if(shown==m_broadcastPreview)return;m_broadcastPreview=shown;QSettings().setValue("quickUi/broadcast/preview",shown);emit changed();}
+void QuickAppearance::setBroadcastResults(bool shown){if(shown==m_broadcastResults)return;m_broadcastResults=shown;QSettings().setValue("quickUi/broadcast/results",shown);emit changed();}
+void QuickAppearance::setBroadcastMode(int mode){mode=qBound(0,mode,2);if(mode==m_broadcastMode)return;m_broadcastMode=mode;QSettings().setValue("quickUi/broadcast/mode",mode);emit changed();}
+void QuickAppearance::setBroadcastWhole(bool whole){if(whole==m_broadcastWhole)return;m_broadcastWhole=whole;QSettings().setValue("quickUi/broadcast/wholeResults",whole);emit changed();}
+void QuickAppearance::setBroadcastJingle(bool played){if(played==m_broadcastJingle)return;m_broadcastJingle=played;QSettings().setValue("quickUi/broadcast/jingle",played);emit changed();}
+void QuickAppearance::setPlaceArrows(bool shown){if(shown==m_placeArrows)return;m_placeArrows=shown;QSettings().setValue("quickUi/placeArrows",shown);emit changed();}
 void QuickAppearance::setTeamResultsMode(int mode){mode=qBound(0,mode,2);if(mode==m_teamResultsMode)return;m_teamResultsMode=mode;QSettings().setValue("quickUi/teamResultsMode",mode);emit changed();}
 void QuickAppearance::setColorTheme(int value) { value=qBound(0,value,2);if(value==m_colorTheme)return;m_colorTheme=value;QSettings().setValue("quickUi/colorTheme",value);emit changed(); }
 void QuickAppearance::setDark(bool value) { if(value==m_dark) return; m_dark=value; QSettings().setValue("quickUi/dark",value); emit changed(); }
@@ -723,9 +743,7 @@ void QuickBridge::refresh() {
         context["windPreviewTime"]=window->property("simulationWindPreviewTime");
         context["nextKoEditable"]=dynamic_cast<IndividualCompetitionManager *>(manager) && manager->checkRoundEnd() && !manager->checkCompetitionEnd() && manager->getActualRound()<manager->effectiveRoundsCount() && manager->getCompetitionRules()->getRoundsReference()[manager->getActualRound()].getKO();
         if(auto *hill=manager->getCompetitionInfo()->getHill()) {
-            const auto profile=hill->getSimulationProfile();
-            context["jump3DAvailable"]=Jump3DView::certificates().find(hill->getName(),hill->getKPoint(),hill->getHSPoint()) ||
-                (profile && (profile->geometry["mode"]=="custom" || (profile->k>=10 && profile->k<=350 && profile->hs<=400)));
+            context["jump3DAvailable"]=shownIn3D(*hill);
             context["hillName"]=hill->getName();context["hillSize"]=hill->getHSPoint();
             context["ceremony"]=manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Competition && manager->checkCompetitionEnd();
         }
@@ -1067,6 +1085,16 @@ void QuickBridge::activate(int id,int entry) {
         deferRefresh();
     });
 }
+void QuickBridge::playIn3D(int id) {
+    QPointer<QAbstractButton> button=qobject_cast<QAbstractButton *>(m_objects.value(id));
+    if(!button || !button->isEnabled())return;
+    QTimer::singleShot(0,this,[this,button] {
+        // The button returns after the competition, or when its settings were closed without it.
+        if(!button)return;
+        qApp->setProperty("playIn3D",true);button->click();qApp->setProperty("playIn3D",QVariant());deferRefresh();
+    });
+}
+bool QuickBridge::takePlayIn3D() {const bool wanted=qApp->property("playIn3D").toBool();if(wanted)qApp->setProperty("playIn3D",QVariant());return wanted;}
 void QuickBridge::triggerAction(int id) {
     if(m_window && m_window->property("resultHistoryPaused").toBool())return;
     QPointer<QObject> object=m_objects.value(id);
@@ -1522,7 +1550,7 @@ void QuickBridge::compose(QuickNode *base) {
                         {"date",datesEnabled && date.isValid()?date.toString("dd.MM.yyyy"):QString()},
                         {"type",event->getRules().getCompetitionType()==CompetitionRules::Team?tr("Drużynowy"):tr("Indywidualny")},
                         {"qualification",event->getSerieType()==CompetitionInfo::Qualifications},{"trainingCount",trainings.size()},{"trainingPlayed",completedTrainings},
-                        {"trial",bool(trial)},{"trialPlayed",trial && trial->getPlayed()},{"preparations",preparations},{"current",event==nextEvent}});
+                        {"in3D",hill && shownIn3D(*hill)},{"trial",bool(trial)},{"trialPlayed",trial && trial->getPlayed()},{"preparations",preparations},{"current",event==nextEvent}});
                 }
                 QVariantMap latest;
                 if(lastPlayed) {
@@ -1894,6 +1922,11 @@ bool QuickBridge::awaitJump3D()
     // For a fan and a judge the whole pause passes with the athlete on the beam, not partly during the last result.
     if(arrives && view->role()!=Jump3DView::Viewer)window->scheduleAutomaticJump();
     return true;
+}
+QVariantList QuickBridge::broadcast(const QString &part) const
+{
+    auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    return window?QuickBroadcast::cards(*window,part,m_appearance->broadcastMode()):QVariantList();
 }
 bool QuickBridge::celebrateJump3D()
 {

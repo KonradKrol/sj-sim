@@ -2,6 +2,7 @@
 #include "../../jump3d/Supporter.h"
 #include "../../jump3d/Cameras.h"
 #include "../../jump3d/Pair.h"
+#include "../../jump3d/Programme.h"
 #include "../../jump3d/CrowdSound.h"
 #include "../../jump3d/WeatherSound.h"
 #include "../../jump3d/JumperSound.h"
@@ -60,6 +61,11 @@ struct Jump3DPlayback {
     double flyFieldOfView=55;bool flyFast=false;
     // The viewer takes part in the event: as a fan on the stands or as a judge in the tower.
     int role=0,booth=2;double roleZoom=1;Jump3D::SupporterWish fan;
+    // The pictures behind the cards of a preview or of a break, in place of the jump.
+    struct Programme {
+        bool on=false;Jump3D::ProgrammeShot shot=Jump3D::ProgrammeShot::Approach;quint32 seed=1;int revision=0;qint64 started=0;
+        std::shared_ptr<const Jump3D::JumpAnimation> forerunner;double from=0; // second of the forerunner's jump when the shot began
+    } programme;
     int judgeCamera=0;Jump3D::CameraControl judgeControl; // what the judge looks through, turned with the mouse
 };
 
@@ -100,6 +106,9 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool flightGraphics READ flightGraphics WRITE setFlightGraphics NOTIFY settingsChanged) // television boxes with those figures
     // The best of a finished competition stand on the podium.
     Q_PROPERTY(bool celebrating READ celebrating NOTIFY stateChanged)
+    // Cards of a television programme are shown over calm pictures of the hill; a forerunner jumps in them now and then.
+    Q_PROPERTY(bool presenting READ presenting NOTIFY programmeChanged)
+    Q_PROPERTY(bool forerunner READ forerunner NOTIFY programmeChanged)
     // The pointer has not moved for a moment, so the controls can leave the picture.
     Q_PROPERTY(bool pointerResting READ pointerResting NOTIFY pointerRestingChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
@@ -178,6 +187,13 @@ public:
     // The ceremony on the hill that is shown now. It lasts until the next picture is chosen.
     struct Winner {int place=1;QStringList numbers;QString country;QHash<QString,QVariantMap> outfits;}; // an athlete or a team, from the best one
     void celebrate(const QVector<Winner> &winners);
+    Q_INVOKABLE QVariantList programme(const QString &part,const QVariantList &cards); // the same cards, now and then with a picture between them
+    Q_INVOKABLE void present(const QString &card,int shot=-1); // the picture for this card; shot: Jump3D::ProgrammeShot, negative: one that fits
+    Q_INVOKABLE void stopPresenting();
+    Q_INVOKABLE void jingle(bool entrance); // of the whole programme, or the short one of an important card
+    bool presenting() const {return m_playback.programme.on;}
+    bool forerunner() const {return m_playback.programme.on && m_playback.programme.forerunner;}
+    int programmeShot() const {return int(m_playback.programme.shot);}
     QStringList savedColours() const;
     QStringList recentColours() const;
     Q_INVOKABLE void rememberColour(const QString &colour,bool saved);
@@ -317,6 +333,7 @@ public:
 signals:
     void paletteChanged();
     void stateChanged();
+    void programmeChanged();
     void pointerRestingChanged();
     void settingsChanged();
     void outfitChanged();
@@ -354,6 +371,7 @@ private:
     void followPointer();
     void followScreen();
     void startPlayback(double from);
+    void chooseShot(int ordered=-1);
     void resizePicture();
     double now() const; // animation second
     void fanArrived(const QVariantList &stands,int place);
@@ -364,6 +382,7 @@ private:
     static constexpr int wholeSlot=CameraCount+InrunCameraCount,judgeSlot=wholeSlot+WholeCameraCount-1,viewCount=judgeSlot+1;
     Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump, at last the eyes of the judge
     QVariantList m_fanStands;int m_fanPlace=0;
+    QTimer m_shotTimer;QString m_shotCard;QVector<Jump3D::ProgrammeShot> m_usedShots;bool m_background=false,m_shotWhole=false; // of the programme
     bool m_inrunOnAir=false;
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;

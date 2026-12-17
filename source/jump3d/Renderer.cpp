@@ -365,7 +365,7 @@ void Renderer::selectCrowd(const Scene &scene,double seconds)
         if(count>0)m_nations=flagArray(m_audience->flags.mid(0,count));
     }
     // Joy spreads at once and fades slowly.
-    const float wanted=scene.ceremony>=0?float(.86+.14*std::sin(scene.ceremony*.7)):float(excitement(m_animation,scene.frame,scene.toBeat)),dt=float(std::clamp(seconds,0.,.1));
+    const float wanted=scene.ceremony>=0?float(.86+.14*std::sin(scene.ceremony*.7)):scene.joy>=0?scene.joy:float(excitement(m_animation,scene.frame,scene.toBeat)),dt=float(std::clamp(seconds,0.,.1));
     m_cheer=m_first || scene.view.cut?m_cheer+(wanted-m_cheer)*.5f:m_cheer+(wanted-m_cheer)*(1-std::exp(-dt*(wanted>m_cheer?3.6f:1.1f)));
     const float hands=scene.ceremony>=0 || applauds(m_animation,scene.frame)?1.f:0.f;
     m_applause=m_first || scene.view.cut?hands:m_applause+(hands-m_applause)*(1-std::exp(-dt*6));
@@ -400,7 +400,7 @@ void Renderer::drawCrowd(const Scene &scene)
     if(scene.crowd<=0 || m_people.isEmpty())return;
     for(GLuint program:{m_crowd,m_crowdFlag}) {
         if(program==m_crowdFlag && (!m_nations || m_chosenPeople[3].isEmpty()))continue;
-        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,scene.peopleFrom,scene.fanSpirit});set(program,"sight",QVector4D(scene.view.target,scene.reducedMotion?0.f:1.f));
+        use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,scene.peopleFrom,scene.fanSpirit});set(program,"sight",scene.greeting?QVector4D(scene.view.eye,2):QVector4D(scene.view.target,scene.reducedMotion?0.f:1.f));
         glUniform4fv(uniform(program,"team"),2*Audience::most,reinterpret_cast<const float *>(m_teamColours.constData()));
         if(program==m_crowdFlag) {
             glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);glBindVertexArray(m_handFlags.vao);

@@ -7,6 +7,7 @@ Symulator skoków narciarskich. Układasz sezon, wybierasz skoczków i skocznie,
 - Sezony z własnym kalendarzem, kwalifikacjami i klasyfikacjami.
 - Konkursy indywidualne, KO i drużynowe oraz pojedyncze skoki.
 - Podgląd każdego skoku w 3D: 132 skocznie z listy FIS, pory roku i dnia, pogoda, kamery i powtórki jak w telewizji, ceremonia na podium.
+- Zapowiedzi jak w telewizji: faworyt, kursy, ciekawostki, wiatr, klasyfikacje i lista startowa, a po konkursie wyniki ze zmianami miejsc.
 - Edytory skoczków, skoczni, zasad i punktacji. Paczki można importować i udostępniać.
 - Laboratorium do porównywania wyników i dostrajania symulacji.
 - Polski, angielski i czeski. Jasny i ciemny motyw.
@@ -14,6 +15,8 @@ Symulator skoków narciarskich. Układasz sezon, wybierasz skoczków i skocznie,
 ## Konkurs w 3D
 
 Skok liczy symulacja. Widok 3D pokazuje go na skoczni zbudowanej według jej certyfikatu, z tym samym wiatrem, belką i odległością.
+
+W przeglądzie sezonu wybierz „Rozegraj na żywo (3D)”. Zawody zaczyna zapowiedź, w przerwie i na końcu są wyniki z awansami. Kursy i ciekawostki powstają tylko z wyników, nie z ukrytej formy zawodników. Rodzaj zapowiedzi (telewizyjna, ze statystykami, skrót) zmienisz w widoku 3D, możesz też ją wyłączyć.
 
 ![Zawodnik na belce, nocny konkurs w Zakopanem](docs/images/readme-konkurs-belka.jpg)
 

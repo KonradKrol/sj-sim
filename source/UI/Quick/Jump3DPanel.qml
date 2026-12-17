@@ -43,6 +43,18 @@ Pane {
                 width: scroll.availableWidth; spacing: Theme.dp(8)
                 SectionTitle { visible: panel.competition; text: qsTr("Konkurs") }
                 Loader { active: panel.competition; visible: active; Layout.fillWidth: true; sourceComponent: Component { Jump3DContest { scene: panel.scene } } }
+                ColumnLayout {
+                    visible: panel.competition
+                    Layout.fillWidth: true; spacing: Theme.dp(8)
+                    Divider {}
+                    SectionTitle { text: qsTr("Zapowiedź i podsumowanie") }
+                    SCheck { objectName: "jump3DPreview"; text: qsTr("Zapowiedź przed zawodami"); checked: appearance.broadcastPreview; Layout.fillWidth: true; onClicked: appearance.broadcastPreview=checked }
+                    Label { visible: appearance.broadcastPreview; text: qsTr("Rodzaj zapowiedzi"); color: Theme.ink; font.pointSize: Theme.caption }
+                    SChoice { objectName: "jump3DPreviewMode"; visible: appearance.broadcastPreview; Layout.fillWidth: true; model: [qsTr("Telewizyjna"),qsTr("Ze statystykami"),qsTr("Skrót")]; currentIndex: appearance.broadcastMode; Accessible.name: qsTr("Rodzaj zapowiedzi"); onActivated: function(index){appearance.broadcastMode=index} }
+                    SCheck { objectName: "jump3DResultsCards"; text: qsTr("Plansze w przerwach i po zawodach"); checked: appearance.broadcastResults; Layout.fillWidth: true; onClicked: appearance.broadcastResults=checked }
+                    SCheck { objectName: "jump3DJingle"; visible: appearance.broadcastPreview || appearance.broadcastResults; text: qsTr("Dżingiel na wejściu i przy ważnych planszach"); checked: appearance.broadcastJingle; Layout.fillWidth: true; onClicked: appearance.broadcastJingle=checked }
+                    SCheck { objectName: "jump3DWhole"; text: qsTr("Całe listy naraz zamiast po 10"); checked: appearance.broadcastWhole; Layout.fillWidth: true; onClicked: appearance.broadcastWhole=checked }
+                }
                 Divider { visible: panel.competition }
                 SectionTitle { text: qsTr("Skocznia i pogoda") }
                 Jump3DSurroundings { Layout.fillWidth: true; scene: panel.scene; sceneries: panel.trial.sceneries }

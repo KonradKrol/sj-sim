@@ -1414,6 +1414,12 @@ static void seasonWorkflowRegressions(MainWindow &main) {
     check(methodChoice->isEnabled() && !classEditor->findChild<QPushButton *>("classificationAddMethod")->isEnabled(),"locked standings allow browsing methods without adding them");const auto savedScoring=draftClass->getOptions().toJson();calendarWorkspace->setProperty("section",1);QTest::qWait(100);clickControl(view,"classificationMethod-1");QTest::qWait(100);check(methodChoice->currentIndex()==1 && points->index(0,1).data(Qt::EditRole).toDouble()==99. && !classEditor->findChild<QPushButton *>("classificationRemoveMethod")->isEnabled() && !classEditor->findChild<QTableView *>("tableView_pointsForPlaces")->isEnabled() && !classEditor->findChild<QLineEdit *>("classificationMethodName")->isEnabled(),"used methods remain viewable while points, names and deletion stay locked");check(draftClass->getOptions().toJson()==savedScoring,"browsing locked scoring methods preserves stored configuration");clickControl(view,"classificationMethod-0");QTest::qWait(50);calendarWorkspace->setProperty("section",0);
     classEditor->findChild<QLineEdit *>("lineEdit_name")->setText("Renamed used standings");backend->applyClassification();check(draftClass->getName()=="Renamed used standings" && draftClass->getPointsForPlaces().value(1)==12.5,"used standings allow a safe rename without changing points");
     backend->classAction("copy");check(draft->getClassificationsReference().size()==2 && !backend->classLocked() && draft->getClassificationsReference().last()->getIDStr()!=draftClass->getIDStr(),"copy of used standings has a new identity and editable scoring");
+    {
+        // The first standings are the main ones, so their order can be changed and the change taken back.
+        const auto &order=draft->getClassificationsReference();auto *copy=order.last();backend->classAction("down");check(order.last()==copy,"the last standings cannot go lower");
+        backend->classAction("up");check(order.size()==2 && order.first()==copy && order.last()==draftClass && backend->classEntries().first().toMap()["id"]==copy->getIDStr(),"standings move up");
+        backend->classAction("down");check(order.first()==draftClass && order.last()==copy,"and down again");
+    }
     draftMains[0]->setPlayed(false);manager.refreshCalendarState();backend->activateCalendar();check(save.getActualSeason()->getActualCalendar()==draft,"explicit activation changes playback calendar");
     check(manager.findChild<ClassificationResultsTableView *>()->getClassification()==draftClass,"activation synchronizes overview standings immediately");
     const int addedCalendar=backend->calendarIndex();
@@ -2567,6 +2573,7 @@ static void interactionRegressions(MainWindow &main) {
 #include "team-weekend-regressions.h"
 #include "rule-catalog-regressions.h"
 #include "simulation-v2-manipulation-regressions.h"
+#include "broadcast-regressions.h"
 
 int main(int argc,char **argv) {
     qputenv("QT_FORCE_STDERR_LOGGING","1");
@@ -2602,10 +2609,11 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--team-weekend-only")){teamWeekendRegressions();return 0;}
     if(app.arguments().contains("--rule-catalog-models-only")){ruleCatalogModelRegressions();return 0;}
     if(app.arguments().contains("--visual-profiles-only")){visualProfileRegressions();return 0;}
-    if(app.arguments().contains("--simulation-v2-season-only")){
+    if(app.arguments().contains("--simulation-v2-season-only") || app.arguments().contains("--broadcast-only")){
         app.setProperty("sjSimDataRoot",data.path()+"/library");
         QString error;
         check(UserDataPaths::initialize(error),"isolated season library initialized: "+error);
+        if(app.arguments().contains("--broadcast-only"))app.setProperty("portablePacksRoot",UserDataPaths::path("Packs"));
     }
     MainWindow main; applicationWindow=&main; main.setParentApplication(&app); new QuickUi(&main);
     check(QApplication::font().family()=="Barlow","bundled interface font is active");
@@ -2657,8 +2665,9 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--season-presentation-only")){seasonPresentationRegressions(main);return 0;}
     if(app.arguments().contains("--season-standings-only")){seasonStandingsRegressions(main);return 0;}
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
-    if(app.arguments().contains("--jump3d-knockout-only")){jump3DKnockoutRegressions(main);return 0;}
-    if(app.arguments().contains("--jump3d-playback-only")){jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
+    if(app.arguments().contains("--jump3d-knockout-only")){const JumpsAtOnce plain;jump3DKnockoutRegressions(main);return 0;}
+    if(app.arguments().contains("--jump3d-playback-only")){const JumpsAtOnce plain;jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
+    if(app.arguments().contains("--broadcast-only")){check(GlobalDatabase::get()->loadFromJson(),"default data");broadcastAnalystRegressions();standingsOrderRegressions();broadcastSeasonRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-only")){jump3DRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-contest-weather-only")){simulationV2ContestWeatherRegressions(main);return 0;}
     if(app.arguments().contains("--simulation-v2-competition-only")){simulationV2CompetitionRegressions();simulationV2CanonicalCompetitionRegressions(main);return 0;}

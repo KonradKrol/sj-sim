@@ -52,10 +52,19 @@ Pane {
             }
         }
 
+        SButton {
+            objectName: "playUpcomingEvent3D"
+            visible: card.next && !!card.event.in3D
+            width: parent.width
+            text: qsTr("Rozegraj na żywo (3D)"); primary: true; dense: true
+            hint: qsTr("Te same zawody od razu w widoku 3D, z zapowiedzią i ceremonią. Do tabel wrócisz w każdej chwili.")
+            enabled: card.action.id!==undefined && card.action.enabled!==false
+            onClicked: ui.playIn3D(card.action.id)
+        }
         RowLayout {
             visible: card.next
             width: parent.width; height: implicitHeight; spacing: Theme.dp(10)
-            SButton { objectName: "playUpcomingEvent"; text: qsTr("Rozegraj"); primary: true; dense: true; Layout.fillWidth: true; enabled: card.action.id!==undefined && card.action.enabled!==false; onClicked: ui.activate(card.action.id) }
+            SButton { objectName: "playUpcomingEvent"; text: card.event.in3D ? qsTr("Rozegraj w tabelach") : qsTr("Rozegraj"); primary: !card.event.in3D; dense: true; Layout.fillWidth: true; enabled: card.action.id!==undefined && card.action.enabled!==false; onClicked: ui.activate(card.action.id) }
             SToolButton {
                 objectName: "quickSimulateUpcomingEvent"
                 text: ""; iconSource: "qrc:/ui/icons/tools/quick-simulate.svg"

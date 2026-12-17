@@ -595,7 +595,11 @@ But to keep you from getting too cheerful, your computer has been infected with 
         <source>Czysty</source>
         <translation>Clean</translation>
     </message>
-</context>
+    <message>
+            <source>Strzałki awansu w tabelach wyników</source>
+            <translation>Arrows of gained places in result tables</translation>
+        </message>
+    </context>
     <context>
         <name>ApperanceInClassificationWindow</name>
         <message>
@@ -1776,6 +1780,26 @@ Share the entire folder. To import the pack, select its pack.json file.</transla
             <location filename="../source/UI/Quick/CalendarClassifications.qml" line="44" />
             <source>Klasyfikacja sumuje wyniki wybranych konkursów. Dodaj ją, a następnie przypisz konkursy w sekcji Powiązania.</source>
             <translation>Standings combine results from selected competitions. Add them, then assign competitions in Links.</translation>
+        </message>
+        <message>
+            <source>Pierwsza klasyfikacja jest główna: od niej zaczyna się zapowiedź zawodów.</source>
+            <translation>The first standings are the main ones: the preview of an event begins with them.</translation>
+        </message>
+        <message>
+            <source>główna</source>
+            <translation>main</translation>
+        </message>
+        <message>
+            <source>Przesuń wyżej. Pierwsza klasyfikacja jest główna.</source>
+            <translation>Move up. The first standings are the main ones.</translation>
+        </message>
+        <message>
+            <source>Przesuń wyżej</source>
+            <translation>Move up</translation>
+        </message>
+        <message>
+            <source>Przesuń niżej</source>
+            <translation>Move down</translation>
         </message>
     </context>
     <context>
@@ -21822,6 +21846,10 @@ based on currently selected jumpers</translation>
             <source>Aktualne miejsce lucky losera</source>
             <translation>Current lucky loser position</translation>
         </message>
+        <message>
+            <source>Zmiana miejsca od poprzedniej serii: %1</source>
+            <translation>Change of place since the previous round: %1</translation>
+        </message>
     </context>
     <context>
         <name>TeamEditorWidget</name>
@@ -26657,7 +26685,19 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Szybko przesymuluj</source>
             <translation>Quick simulate</translation>
         </message>
-</context>
+    <message>
+            <source>Rozegraj na żywo (3D)</source>
+            <translation>Play live (3D)</translation>
+        </message>
+        <message>
+            <source>Te same zawody od razu w widoku 3D, z zapowiedzią i ceremonią. Do tabel wrócisz w każdej chwili.</source>
+            <translation>The same event at once in the 3D view, with a preview and a ceremony. You can return to the tables at any moment.</translation>
+        </message>
+        <message>
+            <source>Rozegraj w tabelach</source>
+            <translation>Play in tables</translation>
+        </message>
+    </context>
 <context>
     <name>RaceLiveSettings</name>
     <message>
@@ -26712,7 +26752,15 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <source>Czas całej relacji</source>
         <translation>Total presentation duration</translation>
     </message>
-</context>
+    <message>
+            <source>Strzałki awansu w tabelach wyników</source>
+            <translation>Arrows of gained places in result tables</translation>
+        </message>
+        <message>
+            <source>Od drugiej serii przy miejscu widać, o ile pozycji ktoś awansował lub spadł od poprzedniej serii.</source>
+            <translation>From the second round on, a mark beside the place shows how many places somebody has gained or lost since the previous round.</translation>
+        </message>
+    </context>
 <context><name>HomeWelcome</name><message><source>Witaj w Sj.Simie!</source><translation>Welcome to Sj.Sim!</translation></message><message><source>Korzystasz właśnie z symulatora stworzonego dla pasjonatów skoków narciarskich. Pozwoli Ci on przeprowadzać własne symulacje światów na swoich warunkach. Zacznij od aktualnego sezonu, przypomnij sobie czasy Małyszomanii albo zaprojektuj fikcyjne uniwersum!</source><translation>You are using a simulator made for ski jumping enthusiasts. Create your own worlds and run them your way. Start with the current season, revisit the Małysz era or design a fictional universe!</translation></message><message><source>Twórz własny świat</source><translation>Create your own world</translation></message><message><source>Możesz stworzyć własne zasoby lub skorzystać z istniejących. Na &lt;a href="https://discord.gg/PsumKAqDBt"&gt;serwerze Discord&lt;/a&gt; znajdują się paczki stworzone przez społeczność.</source><translation>You can create your own resources or use existing ones. The &lt;a href="https://discord.gg/PsumKAqDBt"&gt;Discord server&lt;/a&gt; offers packs made by the community.</translation></message><message><source>Śmiało eksperymentuj z atrybutami skoczków i skoczni. Niektórzy zawodnicy świetnie radzą sobie na treningach, ale „spalają się” w konkursie. Inni są urodzonymi specjalistami od skoczni mniejszych. Za to skocznie takie jak Willingen są dość „wietrzne” i zarazem sprzyjają lotnikom. Sj.Sim to wszystko wspiera!</source><translation>Experiment with athlete and hill attributes. Some athletes excel in training but struggle in competition. Others are natural small-hill specialists. Hills such as Willingen tend to be windy and favour ski flyers. Sj.Sim supports all of this!</translation></message><message><source>Kieruj konkursami</source><translation>Manage competitions</translation></message><message><source>Podczas zawodów masz wpływ niemal na wszystko, począwszy od zasad i kolejności startowej, a kończąc na warunkach wietrznych i belce. Jeśli chcesz, możesz z góry przesądzić o wyniku wybranych zawodników ;)</source><translation>During a competition you control almost everything, from rules and starting order to wind conditions and the gate. You can even decide how selected athletes will perform ;)</translation></message><message><source>Dostępne są zarówno konkursy indywidualne, jak i drużynówki czy popularny format KO. Możesz tworzyć złożone kombinacje konkursów wieloseryjnych, z wyzerowaniem not punktowych czy podziałem na grupy według różnych kryteriów.</source><translation>Individual, team and popular KO formats are available. Create multi-round competitions with point resets and groups based on different criteria.</translation></message><message><source>Rozgrywaj pełne sezony</source><translation>Play full seasons</translation></message><message><source>Układaj kalendarze, ustalaj zasady kwalifikacji i prowadź własne klasyfikacje. Łącz letnie i zimowe zawody, planuj weekendy i wybieraj zawodników na kolejne konkursy.</source><translation>Build calendars, set qualification rules and create your own standings. Combine summer and winter events, plan weekends and choose athletes for upcoming competitions.</translation></message><message><source>Śledź wyniki w archiwum i obserwuj zmiany formy w sezonach z datami zawodów. Na początek przygotowaliśmy przykładową symulację z Letnim Grand Prix 2026 i Pucharem Świata 2026/2027.</source><translation>Review results in the archive and follow changes in form in seasons with scheduled dates. To get started, we have prepared an example simulation with the 2026 Summer Grand Prix and 2026/2027 World Cup.</translation></message><message><source>Wstecz</source><translation>Back</translation></message><message><source>Dalej</source><translation>Next</translation></message><message><source>O autorze</source><translation>About the author</translation></message></context><context><name>AppSettingsWindow</name><message><source>Pokaż powitanie</source><translation>Show welcome</translation></message></context><context><name>NewSimulationSaveConfigurationWindow</name><message><source>Przykładowa symulacja</source><translation>Example simulation</translation></message><message><source>Lato</source><translation>Summer</translation></message><message><source>Zima</source><translation>Winter</translation></message></context>
 <context><name>MainWindow</name><message><source>Nie udało się przygotować przykładu. Potrzebne są kompletne paczki skoczków, skoczni i zasad oraz letni i zimowy preset kalendarza.</source><translation>Could not prepare the example. Complete athlete, hill and rules packs and both summer and winter calendar presets are required.</translation></message></context>
     <context>
@@ -28393,6 +28441,42 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Tło jest rysowane w każdym punkcie okna, więc las, trybuny i śnieg są ostrzejsze także w ruchu. Na słabszej karcie graficznej obraz będzie mniej płynny.</source>
             <translation>The background is drawn in every point of the window, so the forest, the stands and the snow are sharper in motion too. On a slower graphics card the picture will be less fluid.</translation>
+        </message>
+        <message>
+            <source>Zapowiedź i podsumowanie</source>
+            <translation>Preview and summary</translation>
+        </message>
+        <message>
+            <source>Zapowiedź przed zawodami</source>
+            <translation>Preview before the event</translation>
+        </message>
+        <message>
+            <source>Rodzaj zapowiedzi</source>
+            <translation>Kind of preview</translation>
+        </message>
+        <message>
+            <source>Telewizyjna</source>
+            <translation>Television</translation>
+        </message>
+        <message>
+            <source>Ze statystykami</source>
+            <translation>With statistics</translation>
+        </message>
+        <message>
+            <source>Skrót</source>
+            <translation>Short</translation>
+        </message>
+        <message>
+            <source>Plansze w przerwach i po zawodach</source>
+            <translation>Cards in the breaks and after the event</translation>
+        </message>
+        <message>
+            <source>Dżingiel na wejściu i przy ważnych planszach</source>
+            <translation>Jingle at the start and with important cards</translation>
+        </message>
+        <message>
+            <source>Całe listy naraz zamiast po 10</source>
+            <translation>Whole lists at once instead of 10 at a time</translation>
         </message>
     </context>
 <context>
@@ -30126,6 +30210,4573 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Punkty pojawią się po pierwszym skoku.</source>
             <translation>Points appear after the first jump.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DView</name>
+    <message>
+            <source>Przedskoczek</source>
+            <translation>Forerunner</translation>
+        </message>
+        <message>
+            <source>Skacze przed zawodami i sprawdza skocznię. Ten skok się nie liczy.</source>
+            <translation>Jumps before the event and checks the hill. This jump does not count.</translation>
+        </message>
+    </context>
+<context>
+    <name>BroadcastRow</name>
+    <message>
+            <source>w górę o %1</source>
+            <translation>up by %1</translation>
+        </message>
+        <message>
+            <source>w dół o %1</source>
+            <translation>down by %1</translation>
+        </message>
+        <message>
+            <source>nowe</source>
+            <translation>new</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>place %1</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DBroadcast</name>
+    <message>
+            <source>Zapowiedź</source>
+            <translation>Preview</translation>
+        </message>
+        <message>
+            <source>Przerwa między seriami</source>
+            <translation>Break between rounds</translation>
+        </message>
+        <message>
+            <source>Podsumowanie</source>
+            <translation>Summary</translation>
+        </message>
+        <message>
+            <source>%1–%2 z %3</source>
+            <translation>%1–%2 of %3</translation>
+        </message>
+        <message>
+            <source>próg</source>
+            <translation>take-off</translation>
+        </message>
+        <message>
+            <source>Dziś</source>
+            <translation>Today</translation>
+        </message>
+        <message>
+            <source>Za nami</source>
+            <translation>Behind us</translation>
+        </message>
+        <message>
+            <source>Przed nami</source>
+            <translation>Ahead of us</translation>
+        </message>
+        <message>
+            <source>Drużynowy</source>
+            <translation>Team</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo: %1</source>
+            <translation>Win: %1</translation>
+        </message>
+        <message>
+            <source>na starcie</source>
+            <translation>on the start list</translation>
+        </message>
+        <message>
+            <source>awansuje</source>
+            <translation>advance</translation>
+        </message>
+        <message>
+            <source>odpada</source>
+            <translation>go home</translation>
+        </message>
+        <message>
+            <source>sprawdziło się</source>
+            <translation>came true</translation>
+        </message>
+        <message>
+            <source>nie tym razem</source>
+            <translation>not this time</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 of %2</translation>
+        </message>
+        <message>
+            <source>Plansza %1</source>
+            <translation>Card %1</translation>
+        </message>
+        <message>
+            <source>Pokazuj po 10</source>
+            <translation>Show 10 at a time</translation>
+        </message>
+        <message>
+            <source>Całe listy naraz</source>
+            <translation>Whole lists at once</translation>
+        </message>
+        <message>
+            <source>Jak pokazywać długie listy wyników. Wybór jest zapamiętany.</source>
+            <translation>How long lists of results are shown. The choice is remembered.</translation>
+        </message>
+        <message>
+            <source>Poprzednia plansza (strzałka w lewo)</source>
+            <translation>Previous card (left arrow)</translation>
+        </message>
+        <message>
+            <source>Poprzednia plansza</source>
+            <translation>Previous card</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Resume</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pause</translation>
+        </message>
+        <message>
+            <source>Zatrzymaj lub wznów przewijanie plansz (spacja)</source>
+            <translation>Stop or resume the cards (space)</translation>
+        </message>
+        <message>
+            <source>Następna plansza (strzałka w prawo)</source>
+            <translation>Next card (right arrow)</translation>
+        </message>
+        <message>
+            <source>Następna plansza</source>
+            <translation>Next card</translation>
+        </message>
+        <message>
+            <source>Pomiń zapowiedź</source>
+            <translation>Skip the preview</translation>
+        </message>
+        <message>
+            <source>Pomiń przegląd</source>
+            <translation>Skip the review</translation>
+        </message>
+        <message>
+            <source>Pomiń podsumowanie</source>
+            <translation>Skip the summary</translation>
+        </message>
+        <message>
+            <source>Enter lub Esc</source>
+            <translation>Enter or Esc</translation>
+        </message>
+        <message>
+            <source>Ile mówi zapowiedź. Wybór jest zapamiętany. Wyłączysz ją w Ustawieniach.</source>
+            <translation>How much the preview says. The choice is remembered. You can switch it off in Settings.</translation>
+        </message>
+        <message>
+            <source>Telewizyjna</source>
+            <translation>Television</translation>
+        </message>
+        <message>
+            <source>Najważniejsze fakty i trochę ciekawostek, około 2 minut</source>
+            <translation>The most important facts and a few curiosities, about 2 minutes</translation>
+        </message>
+        <message>
+            <source>Ze statystykami</source>
+            <translation>With statistics</translation>
+        </message>
+        <message>
+            <source>To samo i więcej liczb: siła zawodników, serie, porównania</source>
+            <translation>The same and more numbers: strength of the athletes, streaks, comparisons</translation>
+        </message>
+        <message>
+            <source>Skrót</source>
+            <translation>Short</translation>
+        </message>
+        <message>
+            <source>Tylko pogoda, klasyfikacja, faworyt i lista startowa</source>
+            <translation>Only the weather, the standings, the favourite and the start list</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Close</translation>
+        </message>
+        <message>
+            <source>Wróć do widoku z tabelami</source>
+            <translation>Back to the view with tables</translation>
+        </message>
+        <message>
+            <source>Najbliżsi rywale i ich kurs na zwycięstwo</source>
+            <translation>Closest rivals and their odds to win</translation>
+        </message>
+    </context>
+<context>
+    <name>Broadcast::Analyst</name>
+    <message>
+            <source>%1 konkurs</source>
+            <translation>%1 contest</translation>
+        </message>
+        <message>
+            <source>%1 konkursy</source>
+            <translation>%1 contests</translation>
+        </message>
+        <message>
+            <source>%1 konkursów</source>
+            <translation>%1 contests</translation>
+        </message>
+        <message>
+            <source>%1 zwycięstwo</source>
+            <translation>%1 win</translation>
+        </message>
+        <message>
+            <source>%1 zwycięstwa</source>
+            <translation>%1 wins</translation>
+        </message>
+        <message>
+            <source>%1 zwycięstw</source>
+            <translation>%1 wins</translation>
+        </message>
+        <message>
+            <source>%1 miejsce na podium</source>
+            <translation>%1 podium place</translation>
+        </message>
+        <message>
+            <source>%1 miejsca na podium</source>
+            <translation>%1 podium places</translation>
+        </message>
+        <message>
+            <source>%1 miejsc na podium</source>
+            <translation>%1 podium places</translation>
+        </message>
+        <message>
+            <source>%1 raz</source>
+            <translation>%1 time</translation>
+        </message>
+        <message>
+            <source>%1 razy</source>
+            <translation>%1 times</translation>
+        </message>
+        <message>
+            <source>%1 miejsce</source>
+            <translation>%1 place</translation>
+        </message>
+        <message>
+            <source>%1 miejsca</source>
+            <translation>%1 places</translation>
+        </message>
+        <message>
+            <source>%1 miejsc</source>
+            <translation>%1 places</translation>
+        </message>
+        <message>
+            <source>%1 skoczek</source>
+            <translation>%1 jumper</translation>
+        </message>
+        <message>
+            <source>%1 skoczków</source>
+            <translation>%1 jumpers</translation>
+        </message>
+        <message>
+            <source>%1 osoba</source>
+            <translation>%1 person</translation>
+        </message>
+        <message>
+            <source>%1 osoby</source>
+            <translation>%1 people</translation>
+        </message>
+        <message>
+            <source>%1 osób</source>
+            <translation>%1 people</translation>
+        </message>
+        <message>
+            <source>%1 rok</source>
+            <translation>%1 year</translation>
+        </message>
+        <message>
+            <source>%1 lata</source>
+            <translation>%1 years</translation>
+        </message>
+        <message>
+            <source>%1 lat</source>
+            <translation>%1 years</translation>
+        </message>
+        <message>
+            <source>Seria zwycięstw</source>
+            <translation>Winning streak</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z rzędu. Kto to dziś przerwie?</source>
+            <translation>%1 has won %2 in a row. Who will stop the streak today?</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy należą do jednej osoby: %1, %2 z rzędu.</source>
+            <translation>The latest contests belong to one person: %1, %2 in a row.</translation>
+        </message>
+        <message>
+            <source>wygrane z rzędu</source>
+            <translation>wins in a row</translation>
+        </message>
+        <message>
+            <source>Stałe miejsce na podium</source>
+            <translation>A permanent place on the podium</translation>
+        </message>
+        <message>
+            <source>%1 nie schodzi z podium od %2 konkursów.</source>
+            <translation>%1 has not left the podium for %2 contests.</translation>
+        </message>
+        <message>
+            <source>z rzędu na podium</source>
+            <translation>in a row on the podium</translation>
+        </message>
+        <message>
+            <source>Zawsze w dziesiątce</source>
+            <translation>Always in the top ten</translation>
+        </message>
+        <message>
+            <source>%1 kończy w pierwszej dziesiątce każdy z ostatnich %2 konkursów.</source>
+            <translation>%1 has finished in the top ten in each of the last %2 contests.</translation>
+        </message>
+        <message>
+            <source>Dziesiątka bez przerwy od %2 konkursów: %1.</source>
+            <translation>In the top ten for %2 contests without a break: %1.</translation>
+        </message>
+        <message>
+            <source>dziesiątki z rzędu</source>
+            <translation>top tens in a row</translation>
+        </message>
+        <message>
+            <source>Punkty za każdym razem</source>
+            <translation>Points every time</translation>
+        </message>
+        <message>
+            <source>%1 punktuje w %2 konkursach z rzędu. Ostatni raz bez punktów: %3.</source>
+            <translation>%1 has scored in %2 contests in a row. Last time without points: %3.</translation>
+        </message>
+        <message>
+            <source>jeszcze nigdy w tych wynikach</source>
+            <translation>never yet in these results</translation>
+        </message>
+        <message>
+            <source>konkursy z punktami</source>
+            <translation>contests with points</translation>
+        </message>
+        <message>
+            <source>Czy przełamie złą passę?</source>
+            <translation>Will the bad streak end?</translation>
+        </message>
+        <message>
+            <source>%1 nie zdobywa punktów od %2 konkursów. Czy dziś to się zmieni?</source>
+            <translation>%1 has not scored for %2 contests. Will that change today?</translation>
+        </message>
+        <message>
+            <source>%2 bez punktów: %1 przyzwyczaja do czegoś innego. Dziś kolejna szansa na przełamanie.</source>
+            <translation>%2 without points: %1 has got us used to something else. Today brings another chance.</translation>
+        </message>
+        <message>
+            <source>konkursy bez punktów</source>
+            <translation>contests without points</translation>
+        </message>
+        <message>
+            <source>Dawno bez zwycięstwa</source>
+            <translation>A long time without a win</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana: %2, %3 temu. %1 ma na koncie %4.</source>
+            <translation>Last win: %2, %3 ago. %1 has %4 in total.</translation>
+        </message>
+        <message>
+            <source>konkursy od ostatniej wygranej</source>
+            <translation>contests since the last win</translation>
+        </message>
+        <message>
+            <source>Wciąż bez zwycięstwa</source>
+            <translation>Still without a win</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i ani jednej wygranej. Może dziś?</source>
+            <translation>%1 has %2 and not a single win. Maybe today?</translation>
+        </message>
+        <message>
+            <source>Podium już było, %3. Najwyższego stopnia jeszcze nie: %1 czeka na pierwszą wygraną.</source>
+            <translation>The podium has been reached, %3. The top step not yet: %1 is waiting for a first win.</translation>
+        </message>
+        <message>
+            <source>podia bez wygranej</source>
+            <translation>podiums without a win</translation>
+        </message>
+        <message>
+            <source>O krok od podium</source>
+            <translation>A step from the podium</translation>
+        </message>
+        <message>
+            <source>Najlepszy wynik to %2. miejsce. %1 jeszcze nigdy nie stoi na podium.</source>
+            <translation>The best result is place %2. %1 has never stood on the podium.</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce</source>
+            <translation>best place</translation>
+        </message>
+        <message>
+            <source>Okrągła liczba</source>
+            <translation>A round number</translation>
+        </message>
+        <message>
+            <source>%1 ma %2. Następna wygrana będzie numerem %3.</source>
+            <translation>%1 has %2. The next win will be number %3.</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w zasięgu</source>
+            <translation>win within reach</translation>
+        </message>
+        <message>
+            <source>%1 ma %2. Dziś może dojść kolejne.</source>
+            <translation>%1 has %2. Another one may come today.</translation>
+        </message>
+        <message>
+            <source>podium w zasięgu</source>
+            <translation>podium within reach</translation>
+        </message>
+        <message>
+            <source>Jubileuszowy start</source>
+            <translation>A jubilee start</translation>
+        </message>
+        <message>
+            <source>%1 startuje dziś w konkursie po raz %2.</source>
+            <translation>%1 starts in a contest for the %2th time today.</translation>
+        </message>
+        <message>
+            <source>start w konkursie</source>
+            <translation>start in a contest</translation>
+        </message>
+        <message>
+            <source>Debiut</source>
+            <translation>Debut</translation>
+        </message>
+        <message>
+            <source>%1 zaczyna dziś zbierać wyniki: to pierwszy konkurs tej osoby w tym zapisie.</source>
+            <translation>%1 starts collecting results today: it is the first contest in this save.</translation>
+        </message>
+        <message>
+            <source>konkurs</source>
+            <translation>contest</translation>
+        </message>
+        <message>
+            <source>Powrót</source>
+            <translation>Comeback</translation>
+        </message>
+        <message>
+            <source>%1 wraca do konkursu po przerwie. Ostatni start: %2.</source>
+            <translation>%1 returns to the contest after a break. Last start: %2.</translation>
+        </message>
+        <message>
+            <source>opuszczone konkursy</source>
+            <translation>missed contests</translation>
+        </message>
+        <message>
+            <source>Ulubiona skocznia</source>
+            <translation>Favourite hill</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa na tej skoczni już %2. Dziś może być następny raz.</source>
+            <translation>%1 has already won %2 on this hill. The next one may come today.</translation>
+        </message>
+        <message>
+            <source>wygrane na tej skoczni</source>
+            <translation>wins on this hill</translation>
+        </message>
+        <message>
+            <source>Tu już smakowała wygrana</source>
+            <translation>A taste of victory here</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa: ma w %2 jedno zwycięstwo i %3.</source>
+            <translation>%1 knows how to win here: one win in %2 and %3.</translation>
+        </message>
+        <message>
+            <source>miejsce na tej skoczni</source>
+            <translation>place on this hill</translation>
+        </message>
+        <message>
+            <source>Lubi tę skocznię</source>
+            <translation>Likes this hill</translation>
+        </message>
+        <message>
+            <source>%1 ma tu %2 w %3 startach.</source>
+            <translation>%1 has %2 here in %3 starts.</translation>
+        </message>
+        <message>
+            <source>podia na tej skoczni</source>
+            <translation>podiums on this hill</translation>
+        </message>
+        <message>
+            <source>Ta skocznia nie leży</source>
+            <translation>This hill does not suit</translation>
+        </message>
+        <message>
+            <source>%1 jest w czołówce sezonu, ale tu najlepszy wynik to %2. miejsce.</source>
+            <translation>%1 is among the best of the season, but the best result here is place %2.</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce tutaj</source>
+            <translation>best place here</translation>
+        </message>
+        <message>
+            <source>Coraz wyżej</source>
+            <translation>Higher and higher</translation>
+        </message>
+        <message>
+            <source>%1: trzy ostatnie konkursy to średnio %2. miejsce, trzy wcześniejsze %3.</source>
+            <translation>%1: place %2 on average in the last three contests, place %3 in the three before them.</translation>
+        </message>
+        <message>
+            <source>miejsc średnio wyżej</source>
+            <translation>places higher on average</translation>
+        </message>
+        <message>
+            <source>Coś się zacięło</source>
+            <translation>Something is stuck</translation>
+        </message>
+        <message>
+            <source>%1: jeszcze niedawno średnio %3. miejsce, w trzech ostatnich konkursach %2.</source>
+            <translation>%1: not long ago place %3 on average, in the last three contests %2.</translation>
+        </message>
+        <message>
+            <source>miejsc średnio niżej</source>
+            <translation>places lower on average</translation>
+        </message>
+        <message>
+            <source>Mistrz kwalifikacji</source>
+            <translation>Champion of qualifications</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa w sezonie %2 kwalifikacje i żadnego konkursu. Czas na ten drugi krok.</source>
+            <translation>%1 has won %2 qualifications this season and not one contest. Time for the second step.</translation>
+        </message>
+        <message>
+            <source>wygrane kwalifikacje</source>
+            <translation>won qualifications</translation>
+        </message>
+        <message>
+            <source>Mistrz treningów</source>
+            <translation>Champion of trainings</translation>
+        </message>
+        <message>
+            <source>%1 skacze w treningach średnio o %2 lepiej względem czołówki niż w konkursach.</source>
+            <translation>In trainings %1 jumps better than in contests by %2 on average, compared with the best.</translation>
+        </message>
+        <message>
+            <source>pkt na skok w treningach</source>
+            <translation>pts per jump in trainings</translation>
+        </message>
+        <message>
+            <source>Budzi się na konkurs</source>
+            <translation>Wakes up for the contest</translation>
+        </message>
+        <message>
+            <source>%1 w konkursach jest średnio o %2 na skok lepiej niż w treningach.</source>
+            <translation>In contests %1 is better than in trainings by %2 per jump on average.</translation>
+        </message>
+        <message>
+            <source>pkt na skok w konkursach</source>
+            <translation>pts per jump in contests</translation>
+        </message>
+        <message>
+            <source>Urodziny na skoczni</source>
+            <translation>Birthday at the hill</translation>
+        </message>
+        <message>
+            <source>%1 kończy dziś %2. Najlepszy prezent jest chyba jasny.</source>
+            <translation>%1 is %2 old today. The best present is probably clear.</translation>
+        </message>
+        <message>
+            <source>urodziny dokładnie dziś</source>
+            <translation>birthday exactly today</translation>
+        </message>
+        <message>
+            <source>Rekord życiowy do pobicia</source>
+            <translation>Personal best within reach</translation>
+        </message>
+        <message>
+            <source>Najdalszy skok w życiu: %2. Ta skocznia ma rozmiar %3, więc dziś można go poprawić. %1 ma na to widoki.</source>
+            <translation>The longest jump so far: %2. This hill has the size %3, so it can be improved today. %1 has a chance.</translation>
+        </message>
+        <message>
+            <source>rekord życiowy</source>
+            <translation>personal best</translation>
+        </message>
+        <message>
+            <source>Jak w zegarku</source>
+            <translation>Like clockwork</translation>
+        </message>
+        <message>
+            <source>Najrówniejsze wyniki sezonu: %1. Miejsca różnią się od średniej przeciętnie tylko o %2.</source>
+            <translation>The most even results of the season: %1. The places differ from the average by only %2.</translation>
+        </message>
+        <message>
+            <source>miejsca od średniej</source>
+            <translation>places from the average</translation>
+        </message>
+        <message>
+            <source>Wszystko albo nic</source>
+            <translation>All or nothing</translation>
+        </message>
+        <message>
+            <source>Najbardziej nieprzewidywalne wyniki sezonu: %1. Raz blisko czołówki, raz daleko.</source>
+            <translation>The most unpredictable results of the season: %1. Once near the top, once far away.</translation>
+        </message>
+        <message>
+            <source>miejsc od średniej</source>
+            <translation>places from the average</translation>
+        </message>
+        <message>
+            <source>Ekspert od drugiej serii</source>
+            <translation>Expert in the second round</translation>
+        </message>
+        <message>
+            <source>%1 zyskuje w ostatniej serii średnio %2 miejsca.</source>
+            <translation>%1 gains %2 places on average in the last round.</translation>
+        </message>
+        <message>
+            <source>miejsca w ostatniej serii</source>
+            <translation>places in the last round</translation>
+        </message>
+        <message>
+            <source>Druga seria boli</source>
+            <translation>The second round hurts</translation>
+        </message>
+        <message>
+            <source>%1 traci w ostatniej serii średnio %2 miejsca. Pierwszy skok to nie wszystko.</source>
+            <translation>%1 loses %2 places on average in the last round. The first jump is not everything.</translation>
+        </message>
+        <message>
+            <source>Za rozmiar skoczni</source>
+            <translation>Beyond the hill size</translation>
+        </message>
+        <message>
+            <source>%1 ląduje w tym sezonie poza rozmiarem skoczni %2, najczęściej ze startujących.</source>
+            <translation>%1 has landed beyond the hill size %2 this season, more often than anyone on the start list.</translation>
+        </message>
+        <message>
+            <source>skoki poza HS</source>
+            <translation>jumps beyond HS</translation>
+        </message>
+        <message>
+            <source>Najdalszy skok sezonu</source>
+            <translation>Longest jump of the season</translation>
+        </message>
+        <message>
+            <source>Najdalej w tym sezonie ląduje %1: %2.</source>
+            <translation>The longest landing this season: %1, %2.</translation>
+        </message>
+        <message>
+            <source>w konkursie</source>
+            <translation>in a contest</translation>
+        </message>
+        <message>
+            <source>Styl na miarę not</source>
+            <translation>Style worthy of the marks</translation>
+        </message>
+        <message>
+            <source>Najwyższe noty za styl ma w tym sezonie %1: średnio %2 za skok.</source>
+            <translation>The highest style marks this season: %1, %2 per jump on average.</translation>
+        </message>
+        <message>
+            <source>pkt za styl na skok</source>
+            <translation>style pts per jump</translation>
+        </message>
+        <message>
+            <source>Pod wiatr szczęściu</source>
+            <translation>Against the wind of luck</translation>
+        </message>
+        <message>
+            <source>Najgorsze warunki sezonu trafia %1: przelicznik wiatru dodaje średnio %2 za skok.</source>
+            <translation>The worst conditions of the season: %1. The wind factor adds %2 per jump on average.</translation>
+        </message>
+        <message>
+            <source>pkt za wiatr na skok</source>
+            <translation>wind pts per jump</translation>
+        </message>
+        <message>
+            <source>Wiatr zwykle sprzyja</source>
+            <translation>The wind is usually a friend</translation>
+        </message>
+        <message>
+            <source>%1 skacze w najlepszym wietrze ze wszystkich: przelicznik zabiera średnio %2 za skok.</source>
+            <translation>%1 jumps in the best wind of all: the wind factor takes away %2 per jump on average.</translation>
+        </message>
+        <message>
+            <source>Najgorsze z dobrych miejsc</source>
+            <translation>The worst of the good places</translation>
+        </message>
+        <message>
+            <source>%1 kończy w tym sezonie na czwartym miejscu już %2.</source>
+            <translation>%1 has already finished fourth %2 this season.</translation>
+        </message>
+        <message>
+            <source>miejsce, tuż za podium</source>
+            <translation>place, just behind the podium</translation>
+        </message>
+        <message>
+            <source>Stworzony do lotów</source>
+            <translation>Made for flying</translation>
+        </message>
+        <message>
+            <source>Skocznia w sam raz</source>
+            <translation>A hill of the right size</translation>
+        </message>
+        <message>
+            <source>Na skoczniach tej wielkości %1 zajmuje średnio %2. miejsce, na pozostałych o %3 gorsze.</source>
+            <translation>On hills of this size %1 takes place %2 on average, on the others %3 worse.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce na takich skoczniach</source>
+            <translation>average place on such hills</translation>
+        </message>
+        <message>
+            <source>Bezpośredni pojedynek</source>
+            <translation>Head to head</translation>
+        </message>
+        <message>
+            <source>%1 i %2 w tym sezonie: kto kończył wyżej? Stan %3:%4.</source>
+            <translation>%1 and %2 this season: who finished higher? It is %3:%4.</translation>
+        </message>
+        <message>
+            <source>w bezpośrednich starciach</source>
+            <translation>in direct meetings</translation>
+        </message>
+        <message>
+            <source>Doświadczenie i młodość</source>
+            <translation>Experience and youth</translation>
+        </message>
+        <message>
+            <source>Najstarszy uczestnik ma %1 (%2), najmłodszy %3 (%4).</source>
+            <translation>The oldest on the start list is %1 (%2), the youngest is %3 (%4).</translation>
+        </message>
+        <message>
+            <source>różnica wieku w latach</source>
+            <translation>difference of age in years</translation>
+        </message>
+        <message>
+            <source>Nowe miejsce</source>
+            <translation>A new place</translation>
+        </message>
+        <message>
+            <source>%1 gości konkurs po raz pierwszy w tym zapisie. Nikt nie ma tu przewagi doświadczenia.</source>
+            <translation>%1 hosts a contest for the first time in this save. Nobody has the advantage of experience here.</translation>
+        </message>
+        <message>
+            <source>konkurs na tej skoczni</source>
+            <translation>contest on this hill</translation>
+        </message>
+        <message>
+            <source>Poprzednio w tym miejscu</source>
+            <translation>Last time here</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs na tej skoczni wygrywa %1, przewaga nad drugim miejscem: %2.</source>
+            <translation>The last contest on this hill was won by %1, the lead over second place: %2.</translation>
+        </message>
+        <message>
+            <source>pkt przewagi</source>
+            <translation>pts of lead</translation>
+        </message>
+        <message>
+            <source>Tu wygrywa się o włos</source>
+            <translation>Here a hair decides</translation>
+        </message>
+        <message>
+            <source>Tu wygrywa się wyraźnie</source>
+            <translation>Here the winner wins clearly</translation>
+        </message>
+        <message>
+            <source>Średnia przewaga zwycięzcy na tej skoczni to %1 (%2).</source>
+            <translation>The average lead of the winner on this hill is %1 (%2).</translation>
+        </message>
+        <message>
+            <source>pkt średniej przewagi</source>
+            <translation>pts of average lead</translation>
+        </message>
+        <message>
+            <source>Czy prowadzenie wystarcza?</source>
+            <translation>Is the lead enough?</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni lider po pierwszej serii wygrywa konkurs w %1 na %2 przypadków.</source>
+            <translation>On this hill the leader after the first round has won the contest in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>prowadzeń dowiezionych do końca</source>
+            <translation>leads kept to the end</translation>
+        </message>
+        <message>
+            <source>Za każdym razem ktoś inny</source>
+            <translation>Somebody else every time</translation>
+        </message>
+        <message>
+            <source>Dotychczasowe konkursy na tej skoczni: %1. Za każdym razem wygrywał ktoś inny.</source>
+            <translation>Contests on this hill so far: %1. Every time somebody else has won.</translation>
+        </message>
+        <message>
+            <source>różni zwycięzcy</source>
+            <translation>different winners</translation>
+        </message>
+        <message>
+            <source>Rekord do pobicia</source>
+            <translation>A record to beat</translation>
+        </message>
+        <message>
+            <source>Najdalej skacze tu %1: %2. Rozmiar skoczni to %3.</source>
+            <translation>The longest jump here: %1, %2. The hill size is %3.</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni wynosi %1, czyli %2 za jej rozmiarem.</source>
+            <translation>The hill record is %1, that is %2 beyond its size.</translation>
+        </message>
+        <message>
+            <source>rekord skoczni</source>
+            <translation>hill record</translation>
+        </message>
+        <message>
+            <source>Sezon bez dominatora</source>
+            <translation>A season without a ruler</translation>
+        </message>
+        <message>
+            <source>Konkursy w tym sezonie: %1, różni zwycięzcy: %2.</source>
+            <translation>Contests this season: %1, different winners: %2.</translation>
+        </message>
+        <message>
+            <source>Sezon jednej osoby</source>
+            <translation>A season of one person</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z %3 konkursów sezonu.</source>
+            <translation>%1 has won %2 of %3 contests of the season.</translation>
+        </message>
+        <message>
+            <source>wygranych konkursów</source>
+            <translation>contests won</translation>
+        </message>
+        <message>
+            <source>Tłok na podium</source>
+            <translation>A crowd on the podium</translation>
+        </message>
+        <message>
+            <source>Tyle różnych nazwisk jest już w tym sezonie na podium: %1.</source>
+            <translation>So many different names have been on the podium this season: %1.</translation>
+        </message>
+        <message>
+            <source>nazwiska na podium</source>
+            <translation>names on the podium</translation>
+        </message>
+        <message>
+            <source>Ile zwykle wystarcza</source>
+            <translation>How much is usually enough</translation>
+        </message>
+        <message>
+            <source>Średnia przewaga zwycięzcy w tym sezonie: %1. Najmniejsza: %2 (%3).</source>
+            <translation>The average lead of the winner this season: %1. The smallest one: %2 (%3).</translation>
+        </message>
+        <message>
+            <source>Prowadzenie po pierwszej serii</source>
+            <translation>The lead after the first round</translation>
+        </message>
+        <message>
+            <source>Lider po pierwszej serii wygrywa w tym sezonie %1 z %2 konkursów.</source>
+            <translation>The leader after the first round has won %1 of %2 contests this season.</translation>
+        </message>
+        <message>
+            <source>obronionych prowadzeń</source>
+            <translation>leads defended</translation>
+        </message>
+        <message>
+            <source>Czy kwalifikacje coś mówią?</source>
+            <translation>Do qualifications tell anything?</translation>
+        </message>
+        <message>
+            <source>Zwycięzca kwalifikacji wygrywa potem konkurs w %1 na %2 przypadków.</source>
+            <translation>The winner of the qualification has then won the contest in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>W tym sezonie zwycięzca kwalifikacji jeszcze ani razu nie wygrał potem konkursu. Prób było %1.</source>
+            <translation>This season the winner of the qualification has not won the contest even once. There were %1 attempts.</translation>
+        </message>
+        <message>
+            <source>wygranych kwalifikacji i konkursu</source>
+            <translation>qualification and contest won</translation>
+        </message>
+        <message>
+            <source>Ostatnio o włos</source>
+            <translation>A hair&apos;s breadth last time</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs (%1): całe podium mieści się w %2.</source>
+            <translation>The previous contest (%1): the whole podium fits into %2.</translation>
+        </message>
+        <message>
+            <source>pkt między 1. a 3. miejscem</source>
+            <translation>pts between places 1 and 3</translation>
+        </message>
+        <message>
+            <source>Ostatnio bez dyskusji</source>
+            <translation>No discussion last time</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs (%1) wygrywa %2 z przewagą %3.</source>
+            <translation>The previous contest (%1) was won by %2 with a lead of %3.</translation>
+        </message>
+        <message>
+            <source>Wietrzniej niż zwykle</source>
+            <translation>Windier than usual</translation>
+        </message>
+        <message>
+            <source>Średni wiatr w konkursach sezonu to %1 m/s, dziś przed startem %2 m/s.</source>
+            <translation>The average wind in the contests of the season is %1 m/s, today before the start it is %2 m/s.</translation>
+        </message>
+        <message>
+            <source>m/s przed startem</source>
+            <translation>m/s before the start</translation>
+        </message>
+        <message>
+            <source>Spokojniej niż zwykle</source>
+            <translation>Calmer than usual</translation>
+        </message>
+        <message>
+            <source>Średni wiatr w konkursach sezonu to %1 m/s. Dziś prawie go nie ma, więc decydują same skoki.</source>
+            <translation>The average wind in the contests of the season is %1 m/s. Today there is almost none, so the jumps alone decide.</translation>
+        </message>
+        <message>
+            <source>Półmetek</source>
+            <translation>Halfway</translation>
+        </message>
+        <message>
+            <source>To %1. z %2 konkursów sezonu: dokładnie połowa drogi.</source>
+            <translation>This is contest %1 of %2 this season: exactly half of the way.</translation>
+        </message>
+        <message>
+            <source>konkursy sezonu</source>
+            <translation>contests of the season</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs sezonu</source>
+            <translation>The last contest of the season</translation>
+        </message>
+        <message>
+            <source>Po dzisiejszych skokach wszystkie miejsca będą już rozdane.</source>
+            <translation>After today&apos;s jumps all places will be decided.</translation>
+        </message>
+        <message>
+            <source>Skąd są dzisiejsi skoczkowie</source>
+            <translation>Where today&apos;s jumpers come from</translation>
+        </message>
+        <message>
+            <source>Kraje na liście startowej: %1. Najliczniejsza grupa: %2, %3.</source>
+            <translation>Countries on the start list: %1. The biggest group: %2, %3.</translation>
+        </message>
+        <message>
+            <source>kraje na starcie</source>
+            <translation>countries on the start list</translation>
+        </message>
+        <message>
+            <source>W pojedynkę za cały kraj</source>
+            <translation>Alone for the whole country</translation>
+        </message>
+        <message>
+            <source>%2 ma dziś na starcie tylko jedno nazwisko: %1. Za to z dorobkiem, bo na koncie jest %3.</source>
+            <translation>%2 has only one name on the start list today: %1. But one with results: %3.</translation>
+        </message>
+        <message>
+            <source>osoba z tego kraju</source>
+            <translation>person from this country</translation>
+        </message>
+        <message>
+            <source>Przed własną publicznością</source>
+            <translation>In front of the home crowd</translation>
+        </message>
+        <message>
+            <source>Gospodarze wystawiają dziś %1. Ich najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>The hosts start with %1 today. Their best result of the season: place %2 (%3).</translation>
+        </message>
+        <message>
+            <source>skoczkowie gospodarzy</source>
+            <translation>jumpers of the hosts</translation>
+        </message>
+        <message>
+            <source>Gospodarze umieją tu wygrywać</source>
+            <translation>The hosts know how to win here</translation>
+        </message>
+        <message>
+            <source>Gospodarze wciąż czekają</source>
+            <translation>The hosts are still waiting</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni kraj gospodarzy wygrywa %1 z %2 konkursów.</source>
+            <translation>On this hill the host country has won %1 of %2 contests.</translation>
+        </message>
+        <message>
+            <source>Dotychczasowe konkursy na tej skoczni: %1. Żadnego nie wygrał kraj gospodarzy.</source>
+            <translation>Contests on this hill so far: %1. The host country has not won any.</translation>
+        </message>
+        <message>
+            <source>wygranych gospodarzy</source>
+            <translation>wins of the hosts</translation>
+        </message>
+        <message>
+            <source>Najwięcej wygranych</source>
+            <translation>Most wins</translation>
+        </message>
+        <message>
+            <source>%1: %2 w sezonie, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: %2 this season, the most of all countries.</translation>
+        </message>
+        <message>
+            <source>zwycięstwa w sezonie</source>
+            <translation>wins this season</translation>
+        </message>
+        <message>
+            <source>Kto wypełnia dziesiątkę</source>
+            <translation>Who fills the top ten</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje %2% wszystkich miejsc w pierwszych dziesiątkach sezonu.</source>
+            <translation>%1 takes %2% of all top ten places of the season.</translation>
+        </message>
+        <message>
+            <source>miejsc w dziesiątkach</source>
+            <translation>of top ten places</translation>
+        </message>
+        <message>
+            <source>Kraj bez podium</source>
+            <translation>A country without a podium</translation>
+        </message>
+        <message>
+            <source>%1 czeka na podium od %2 konkursów.</source>
+            <translation>%1 has been waiting for a podium for %2 contests.</translation>
+        </message>
+        <message>
+            <source>konkursy bez podium</source>
+            <translation>contests without a podium</translation>
+        </message>
+        <message>
+            <source>Najlepiej w tych dniach</source>
+            <translation>The best of these days</translation>
+        </message>
+        <message>
+            <source>%1 ma najlepsze wyniki od przyjazdu na skocznię: średnio %2. miejsce w %3 seriach.</source>
+            <translation>%1 has the best results since the arrival at the hill: place %2 on average in %3 rounds.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce w weekend</source>
+            <translation>average place this weekend</translation>
+        </message>
+        <message>
+            <source>Komplet</source>
+            <translation>The full set</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa tu każdą dotychczasową serię.</source>
+            <translation>%1 has won every round here so far.</translation>
+        </message>
+        <message>
+            <source>wygranych serii</source>
+            <translation>rounds won</translation>
+        </message>
+        <message>
+            <source>Najdalej od początku</source>
+            <translation>The longest so far</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok tych dni: %1, %2.</source>
+            <translation>The longest jump of these days: %1, %2.</translation>
+        </message>
+        <message>
+            <source>w treningach i kwalifikacjach</source>
+            <translation>in trainings and the qualification</translation>
+        </message>
+        <message>
+            <source>Jak daleko się tu lata</source>
+            <translation>How far people fly here</translation>
+        </message>
+        <message>
+            <source>Punkt K (%1) osiąga %2% dotychczasowych skoków.</source>
+            <translation>%2% of the jumps so far have reached the K point (%1).</translation>
+        </message>
+        <message>
+            <source>skoków do punktu K lub dalej</source>
+            <translation>jumps to the K point or further</translation>
+        </message>
+        <message>
+            <source>Najlepiej w kwalifikacjach</source>
+            <translation>The best in the qualification</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa kwalifikacje z przewagą %2.</source>
+            <translation>%1 won the qualification with a lead of %2.</translation>
+        </message>
+        <message>
+            <source>pkt w kwalifikacjach</source>
+            <translation>pts in the qualification</translation>
+        </message>
+        <message>
+            <source>Niespodzianka kwalifikacji</source>
+            <translation>Surprise of the qualification</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje w nich %2. miejsce, a w konkursie najlepszy wynik to dotąd %3. miejsce.</source>
+            <translation>%1 took place %2 there, while the best contest result so far is place %3.</translation>
+        </message>
+        <message>
+            <source>miejsce w kwalifikacjach</source>
+            <translation>place in the qualification</translation>
+        </message>
+        <message>
+            <source>Kłopoty w kwalifikacjach</source>
+            <translation>Trouble in the qualification</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji, a w kwalifikacjach dopiero %3.</source>
+            <translation>%1 is in place %2 of the standings, but only %3 in the qualification.</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji i nie ma tej osoby w konkursie: w kwalifikacjach %3. miejsce.</source>
+            <translation>%1 is in place %2 of the standings and misses the contest: place %3 in the qualification.</translation>
+        </message>
+        <message>
+            <source>Na czele od dawna</source>
+            <translation>At the top for a long time</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji „%2” nieprzerwanie od %3 konkursów.</source>
+            <translation>%1 has led the standings &quot;%2&quot; without a break for %3 contests.</translation>
+        </message>
+        <message>
+            <source>konkursy na prowadzeniu</source>
+            <translation>contests in the lead</translation>
+        </message>
+        <message>
+            <source>Nowy lider</source>
+            <translation>New leader</translation>
+        </message>
+        <message>
+            <source>%1 broni prowadzenia w klasyfikacji „%2” po raz pierwszy od zmiany na czele.</source>
+            <translation>%1 defends the lead in the standings &quot;%2&quot; for the first time since the change at the top.</translation>
+        </message>
+        <message>
+            <source>miejsce, od ostatniego konkursu</source>
+            <translation>place, since the last contest</translation>
+        </message>
+        <message>
+            <source>Prowadzenie przechodzi z rąk do rąk</source>
+            <translation>The lead goes from hand to hand</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja „%1” ma w tym sezonie już %2 różnych liderów.</source>
+            <translation>The standings &quot;%1&quot; have already had %2 different leaders this season.</translation>
+        </message>
+        <message>
+            <source>liderzy w sezonie</source>
+            <translation>leaders this season</translation>
+        </message>
+        <message>
+            <source>Okrągła suma</source>
+            <translation>A round sum</translation>
+        </message>
+        <message>
+            <source>%1 ma %2. Do granicy %3 brakuje %4, czyli mniej niż za jedną wygraną.</source>
+            <translation>%1 has %2. Only %4 are missing to %3, less than one win gives.</translation>
+        </message>
+        <message>
+            <source>pkt do okrągłej sumy</source>
+            <translation>pts to the round sum</translation>
+        </message>
+        <message>
+            <source>Ile zabiera czołówka</source>
+            <translation>How much the best take</translation>
+        </message>
+        <message>
+            <source>Pierwsza trójka klasyfikacji „%1” zbiera %2% wszystkich punktów.</source>
+            <translation>The first three of the standings &quot;%1&quot; collect %2% of all points.</translation>
+        </message>
+        <message>
+            <source>punktów dla pierwszej trójki</source>
+            <translation>of the points for the first three</translation>
+        </message>
+        <message>
+            <source>Wysoko bez podium</source>
+            <translation>High without a podium</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji i ani razu nie stoi na podium. To zasługa równych wyników.</source>
+            <translation>%1 is in place %2 of the standings without a single podium. Even results do it.</translation>
+        </message>
+        <message>
+            <source>miejsce bez żadnego podium</source>
+            <translation>place without any podium</translation>
+        </message>
+        <message>
+            <source>Marsz w górę klasyfikacji</source>
+            <translation>Marching up the standings</translation>
+        </message>
+        <message>
+            <source>%1 przesuwa się w trzech konkursach o co najmniej %2, teraz jest na %3. miejscu.</source>
+            <translation>%1 has moved up by at least %2 in three contests and is now in place %3.</translation>
+        </message>
+        <message>
+            <source>miejsc w trzy konkursy</source>
+            <translation>places in three contests</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs drużynowy</source>
+            <translation>The previous team contest</translation>
+        </message>
+        <message>
+            <source>Ostatnio wygrywa %1 (%2)%3.</source>
+            <translation>The last winner is %1 (%2)%3.</translation>
+        </message>
+        <message>
+            <source>, przewaga %1</source>
+            <translation>, lead %1</translation>
+        </message>
+        <message>
+            <source>Drużyna nie do pokonania</source>
+            <translation>A team nobody can beat</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa konkursy drużynowe %2 z rzędu.</source>
+            <translation>%1 has won %2 team contests in a row.</translation>
+        </message>
+        <message>
+            <source>Drużyna bez wygranej</source>
+            <translation>A team without a win</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 w konkursach drużynowych i żadnego zwycięstwa.</source>
+            <translation>%1 has %2 in team contests and not a single win.</translation>
+        </message>
+        <message>
+            <source>Najmocniejsze ogniwo</source>
+            <translation>The strongest link</translation>
+        </message>
+        <message>
+            <source>W poprzednim konkursie drużynowym najlepsze skoki oddaje %1 (%2).</source>
+            <translation>In the previous team contest the best jumps came from %1 (%2).</translation>
+        </message>
+        <message>
+            <source>drużyna najlepszego skoczka</source>
+            <translation>team of the best jumper</translation>
+        </message>
+        <message>
+            <source>Najciaśniejszy finał</source>
+            <translation>The tightest finish</translation>
+        </message>
+        <message>
+            <source>Najmniejsza przewaga w konkursie drużynowym: %1 (%2).</source>
+            <translation>The smallest lead in a team contest: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>Najrówniejszy skład</source>
+            <translation>The most even line-up</translation>
+        </message>
+        <message>
+            <source>%1 ma najrówniejszą drużynę: średnie miejsca najlepszego i najsłabszego dzieli tylko %2.</source>
+            <translation>%1 has the most even team: the average places of the best and the weakest differ by only %2.</translation>
+        </message>
+        <message>
+            <source>miejsc różnicy w składzie</source>
+            <translation>places of difference in the team</translation>
+        </message>
+        <message>
+            <source>Skład z doświadczeniem</source>
+            <translation>A line-up with experience</translation>
+        </message>
+        <message>
+            <source>%1 wystawia w składzie %2 z podium konkursu na koncie.</source>
+            <translation>%1 starts with %2 who have stood on a contest podium.</translation>
+        </message>
+        <message>
+            <source>w składzie z podium</source>
+            <translation>in the team with a podium</translation>
+        </message>
+        <message>
+            <source>Ile drużyn walczy</source>
+            <translation>How many teams compete</translation>
+        </message>
+        <message>
+            <source>Drużyny na starcie: %1. Druga seria jest dla %2 najlepszych.</source>
+            <translation>Teams on the start list: %1. The second round is for the best %2.</translation>
+        </message>
+        <message>
+            <source>drużyny na starcie</source>
+            <translation>teams on the start list</translation>
+        </message>
+        <message>
+            <source>Wszystko jasne na szczycie</source>
+            <translation>All clear at the top</translation>
+        </message>
+        <message>
+            <source>%1 ma już pewne zwycięstwo w klasyfikacji „%2”. Przewaga wynosi %3.</source>
+            <translation>%1 is already the sure winner of the standings &quot;%2&quot;. The lead is %3.</translation>
+        </message>
+        <message>
+            <source>Dziś rozstrzyga się wszystko</source>
+            <translation>Everything is decided today</translation>
+        </message>
+        <message>
+            <source>To ostatni konkurs klasyfikacji „%1”. %2 prowadzi o %3.</source>
+            <translation>This is the last contest of the standings &quot;%1&quot;. %2 leads by %3.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. Szansę na zwycięstwo ma jeszcze %2. Przewaga lidera: %3, wygrana daje %4.</source>
+            <translation>The last contest of the standings &quot;%1&quot;. Still able to win them: %2. The leader is ahead by %3, a win gives %4.</translation>
+        </message>
+        <message>
+            <source>pkt przewagi lidera</source>
+            <translation>pts lead of the leader</translation>
+        </message>
+        <message>
+            <source>Tytuł w zasięgu ręki</source>
+            <translation>The title within reach</translation>
+        </message>
+        <message>
+            <source>%1 może już dziś zapewnić sobie zwycięstwo w klasyfikacji „%2”. Potem do końca: %3.</source>
+            <translation>%1 can secure the win in the standings &quot;%2&quot; already today. Left after that: %3.</translation>
+        </message>
+        <message>
+            <source>Walka o prowadzenie</source>
+            <translation>The fight for the lead</translation>
+        </message>
+        <message>
+            <source>%1 i %2 mają w klasyfikacji „%3” tyle samo punktów.</source>
+            <translation>%1 and %2 have the same number of points in the standings &quot;%3&quot;.</translation>
+        </message>
+        <message>
+            <source>%2 traci do prowadzenia %4. W klasyfikacji „%3” lider (%1) może się dziś zmienić.</source>
+            <translation>%2 is %4 behind the lead. In the standings &quot;%3&quot; the leader (%1) may change today.</translation>
+        </message>
+        <message>
+            <source>pkt różnicy na szczycie</source>
+            <translation>pts of difference at the top</translation>
+        </message>
+        <message>
+            <source>Miejsce %1. klasyfikacji „%2”: %3 ma %4 przewagi, za plecami jest %5.</source>
+            <translation>Place %1 of the standings &quot;%2&quot;: %3 is %4 ahead, right behind comes %5.</translation>
+        </message>
+        <message>
+            <source>Ta walka trwa już od %1 konkursów.</source>
+            <translation>This fight has lasted for %1 contests.</translation>
+        </message>
+        <message>
+            <source>Zamieniali się miejscami %1.</source>
+            <translation>They have swapped places %1.</translation>
+        </message>
+        <message>
+            <source>Walka o podium klasyfikacji</source>
+            <translation>The fight for the podium of the standings</translation>
+        </message>
+        <message>
+            <source>Walka o drugie miejsce</source>
+            <translation>The fight for second place</translation>
+        </message>
+        <message>
+            <source>Walka o pierwszą piątkę</source>
+            <translation>The fight for the top five</translation>
+        </message>
+        <message>
+            <source>Walka o pierwszą dziesiątkę</source>
+            <translation>The fight for the top ten</translation>
+        </message>
+        <message>
+            <source>pkt różnicy</source>
+            <translation>pts of difference</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy: %1</source>
+            <translation>Last contests: %1</translation>
+        </message>
+        <message>
+            <source>kwalifikacje %1.</source>
+            <translation>qualification %1.</translation>
+        </message>
+        <message>
+            <source>seria próbna %1.</source>
+            <translation>trial round %1.</translation>
+        </message>
+        <message>
+            <source>trening %1.</source>
+            <translation>training %1.</translation>
+        </message>
+        <message>
+            <source>W tych dniach: %1</source>
+            <translation>These days: %1</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni: %1</source>
+            <translation>On this hill: %1</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni najlepiej %1. miejsce</source>
+            <translation>Best on this hill: place %1</translation>
+        </message>
+        <message>
+            <source>%1: %2. miejsce, %3</source>
+            <translation>%1: place %2, %3</translation>
+        </message>
+        <message>
+            <source>W sezonie: %1, %2</source>
+            <translation>This season: %1, %2</translation>
+        </message>
+        <message>
+            <source>W sezonie: %1</source>
+            <translation>This season: %1</translation>
+        </message>
+        <message>
+            <source>%1 skacze ostatnio średnio o %2 na skok lepiej niż wcześniej w sezonie, licząc względem czołówki.</source>
+            <translation>%1 has lately jumped %2 per jump better than earlier in the season, compared with the best.</translation>
+        </message>
+        <message>
+            <source>Pojedynek: %1 wyżej niż %2</source>
+            <translation>Duel: %1 above %2</translation>
+        </message>
+        <message>
+            <source>Pierwsze i drugie miejsce dzieli mniej niż 2 pkt</source>
+            <translation>First and second place are less than 2 pts apart</translation>
+        </message>
+        <message>
+            <source>Na podium trzy różne kraje</source>
+            <translation>Three different countries on the podium</translation>
+        </message>
+        <message>
+            <source>Na podium co najmniej dwie osoby z jednego kraju</source>
+            <translation>At least two people from one country on the podium</translation>
+        </message>
+        <message>
+            <source>Wygrywa ktoś spoza pierwszej dziesiątki klasyfikacji „%1”</source>
+            <translation>The winner comes from outside the top ten of the standings &quot;%1&quot;</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji (%1) na podium</source>
+            <translation>The leader of the standings (%1) on the podium</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji (%1) poza pierwszą dziesiątką</source>
+            <translation>The leader of the standings (%1) outside the top ten</translation>
+        </message>
+        <message>
+            <source>Zwycięzca kwalifikacji (%1) wygrywa też konkurs</source>
+            <translation>The winner of the qualification (%1) wins the contest too</translation>
+        </message>
+        <message>
+            <source>Wygrywa ktoś, kto jeszcze nigdy nie wygrał konkursu</source>
+            <translation>The winner has never won a contest before</translation>
+        </message>
+        <message>
+            <source>Ktoś z gospodarzy w pierwszej dziesiątce</source>
+            <translation>Somebody from the host country in the top ten</translation>
+        </message>
+        <message>
+            <source>Co najmniej %1 osoby z kraju gospodarzy w pierwszej dziesiątce</source>
+            <translation>At least %1 people from the host country in the top ten</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo dla kraju: %1</source>
+            <translation>A win for: %1</translation>
+        </message>
+        <message>
+            <source>%1 w pierwszej piątce</source>
+            <translation>%1 in the top five</translation>
+        </message>
+        <message>
+            <source>Na szczycie ciasno</source>
+            <translation>Tight at the top</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi przed %2 tylko o %3.</source>
+            <translation>%1 leads %2 by only %3.</translation>
+        </message>
+        <message>
+            <source>Duża przewaga</source>
+            <translation>A big lead</translation>
+        </message>
+        <message>
+            <source>%1 ma już %2 przewagi. To mniej więcej %3 dalszego skoku.</source>
+            <translation>%1 is already %2 ahead. That is about %3 of a longer jump.</translation>
+        </message>
+        <message>
+            <source>Sprawa otwarta</source>
+            <translation>An open question</translation>
+        </message>
+        <message>
+            <source>Co najwyżej 10 pkt do prowadzenia traci jeszcze %1.</source>
+            <translation>At most 10 pts behind the lead: %1.</translation>
+        </message>
+        <message>
+            <source>w zasięgu lidera</source>
+            <translation>within reach of the leader</translation>
+        </message>
+        <message>
+            <source>Czy to się utrzyma?</source>
+            <translation>Will it last?</translation>
+        </message>
+        <message>
+            <source>O włos</source>
+            <translation>By a hair</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa z przewagą %2. Drugie miejsce: %3.</source>
+            <translation>%1 wins with a lead of %2. Second place: %3.</translation>
+        </message>
+        <message>
+            <source>Bez dyskusji</source>
+            <translation>No discussion</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa z przewagą %2.</source>
+            <translation>%1 wins with a lead of %2.</translation>
+        </message>
+        <message>
+            <source>Najciaśniej w sezonie</source>
+            <translation>The tightest of the season</translation>
+        </message>
+        <message>
+            <source>Żaden wcześniejszy konkurs sezonu nie kończy się tak małą różnicą: %1.</source>
+            <translation>No earlier contest of the season ended with such a small difference: %1.</translation>
+        </message>
+        <message>
+            <source>pkt, najmniej w sezonie</source>
+            <translation>pts, the least this season</translation>
+        </message>
+        <message>
+            <source>Największa przewaga sezonu</source>
+            <translation>The biggest lead of the season</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa o %2, najwyżej w tym sezonie.</source>
+            <translation>%1 wins by %2, the most this season.</translation>
+        </message>
+        <message>
+            <source>pkt, najwięcej w sezonie</source>
+            <translation>pts, the most this season</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo</source>
+            <translation>First win</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa konkurs po raz pierwszy. Wcześniej: %2.</source>
+            <translation>%1 wins a contest for the first time. Before that: %2.</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa konkurs po raz pierwszy, i to bez żadnego wcześniejszego podium.</source>
+            <translation>%1 wins a contest for the first time, and without any podium before.</translation>
+        </message>
+        <message>
+            <source>wygrana w karierze</source>
+            <translation>win of the career</translation>
+        </message>
+        <message>
+            <source>Seria trwa</source>
+            <translation>The streak goes on</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z rzędu.</source>
+            <translation>%1 wins %2 in a row.</translation>
+        </message>
+        <message>
+            <source>Powrót na szczyt</source>
+            <translation>Back at the top</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa po %2 konkursach przerwy.</source>
+            <translation>%1 wins after a break of %2 contests.</translation>
+        </message>
+        <message>
+            <source>konkursy czekania</source>
+            <translation>contests of waiting</translation>
+        </message>
+        <message>
+            <source>Kolejne zwycięstwo</source>
+            <translation>Another win</translation>
+        </message>
+        <message>
+            <source>%1 ma teraz %2, z czego %3 w tym sezonie.</source>
+            <translation>%1 now has %2, %3 of them this season.</translation>
+        </message>
+        <message>
+            <source>zwycięstwa w sumie</source>
+            <translation>wins in total</translation>
+        </message>
+        <message>
+            <source>Najdalej</source>
+            <translation>The longest</translation>
+        </message>
+        <message>
+            <source>%1 skacze najdalej ze wszystkich: %2.</source>
+            <translation>%1 jumps the furthest of all: %2.</translation>
+        </message>
+        <message>
+            <source>Najdalej skacze %1: %2. Daje to %3. miejsce.</source>
+            <translation>The longest jump: %1, %2. It gives place %3.</translation>
+        </message>
+        <message>
+            <source>najdłuższy skok</source>
+            <translation>longest jump</translation>
+        </message>
+        <message>
+            <source>Skocznia robi się krótka</source>
+            <translation>The hill is getting short</translation>
+        </message>
+        <message>
+            <source>Skoki do rozmiaru skoczni (%1) lub dalej: %2.</source>
+            <translation>Jumps to the hill size (%1) or further: %2.</translation>
+        </message>
+        <message>
+            <source>skoki do HS lub dalej</source>
+            <translation>jumps to HS or further</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni</source>
+            <translation>Hill record</translation>
+        </message>
+        <message>
+            <source>%1 poprawia rekord: %2, poprzedni wynosił %3.</source>
+            <translation>%1 improves the record: %2, the old one was %3.</translation>
+        </message>
+        <message>
+            <source>nowy rekord skoczni</source>
+            <translation>new hill record</translation>
+        </message>
+        <message>
+            <source>Najładniejszy skok serii</source>
+            <translation>The most beautiful jump of the round</translation>
+        </message>
+        <message>
+            <source>Najwyższe noty dostaje %1: %2 za styl.</source>
+            <translation>The highest marks go to %1: %2 for style.</translation>
+        </message>
+        <message>
+            <source>pkt za styl</source>
+            <translation>style pts</translation>
+        </message>
+        <message>
+            <source>W ostatniej serii dalej</source>
+            <translation>Longer in the last round</translation>
+        </message>
+        <message>
+            <source>W ostatniej serii krócej</source>
+            <translation>Shorter in the last round</translation>
+        </message>
+        <message>
+            <source>Średnia odległość: %1 w pierwszej serii, %2 w ostatniej.</source>
+            <translation>Average distance: %1 in the first round, %2 in the last one.</translation>
+        </message>
+        <message>
+            <source>różnicy średnich</source>
+            <translation>difference of the averages</translation>
+        </message>
+        <message>
+            <source>Wiatr nie był dla wszystkich taki sam</source>
+            <translation>The wind was not the same for everybody</translation>
+        </message>
+        <message>
+            <source>%1 dostaje za wiatr %2, a %3 %4. Różnica to %5.</source>
+            <translation>For the wind %1 gets %2 and %3 gets %4. The difference is %5.</translation>
+        </message>
+        <message>
+            <source>pkt różnicy za wiatr</source>
+            <translation>pts of difference for the wind</translation>
+        </message>
+        <message>
+            <source>Trudne lądowania</source>
+            <translation>Difficult landings</translation>
+        </message>
+        <message>
+            <source>Jeden upadek w tej serii: %1, %2. miejsce.</source>
+            <translation>One fall in this round: %1, place %2.</translation>
+        </message>
+        <message>
+            <source>Upadki w tej serii: %1.</source>
+            <translation>Falls in this round: %1.</translation>
+        </message>
+        <message>
+            <source>upadki</source>
+            <translation>falls</translation>
+        </message>
+        <message>
+            <source>Krócej, a wygrywa</source>
+            <translation>Shorter, yet the winner</translation>
+        </message>
+        <message>
+            <source>Krócej, a prowadzi</source>
+            <translation>Shorter, yet in the lead</translation>
+        </message>
+        <message>
+            <source>%1 skacze łącznie o %2 krócej niż %3. O wyniku decydują noty, wiatr i belka.</source>
+            <translation>%1 jumps %2 less in total than %3. The marks, the wind and the gate decide.</translation>
+        </message>
+        <message>
+            <source>łącznie krócej</source>
+            <translation>less in total</translation>
+        </message>
+        <message>
+            <source>Całe podium dla jednego kraju</source>
+            <translation>The whole podium for one country</translation>
+        </message>
+        <message>
+            <source>Dwa miejsca na podium</source>
+            <translation>Two places on the podium</translation>
+        </message>
+        <message>
+            <source>%1 ma w pierwszej trójce %2.</source>
+            <translation>%1 has %2 in the top three.</translation>
+        </message>
+        <message>
+            <source>w pierwszej trójce</source>
+            <translation>in the top three</translation>
+        </message>
+        <message>
+            <source>Siła drużyny</source>
+            <translation>Strength of the team</translation>
+        </message>
+        <message>
+            <source>%1 ma w pierwszej dziesiątce %2.</source>
+            <translation>%1 has %2 in the top ten.</translation>
+        </message>
+        <message>
+            <source>w pierwszej dziesiątce</source>
+            <translation>in the top ten</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz na podium</source>
+            <translation>First time on the podium</translation>
+        </message>
+        <message>
+            <source>%1 kończy na %2. miejscu. Wcześniej najlepszy wynik: %3.</source>
+            <translation>%1 finishes in place %2. Best result before: %3.</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>place %1</translation>
+        </message>
+        <message>
+            <source>brak</source>
+            <translation>none</translation>
+        </message>
+        <message>
+            <source>miejsce, pierwsze podium</source>
+            <translation>place, first podium</translation>
+        </message>
+        <message>
+            <source>Zła passa przełamana</source>
+            <translation>The bad streak is over</translation>
+        </message>
+        <message>
+            <source>%1 zdobywa punkty pierwszy raz od %2 konkursów: %3. miejsce.</source>
+            <translation>%1 scores for the first time in %2 contests: place %3.</translation>
+        </message>
+        <message>
+            <source>miejsce i koniec złej passy</source>
+            <translation>place and the end of the bad streak</translation>
+        </message>
+        <message>
+            <source>Przełamania nie ma</source>
+            <translation>No turn for the better</translation>
+        </message>
+        <message>
+            <source>%1 nadal bez punktów, to już %2 konkursów.</source>
+            <translation>%1 still without points, that makes %2 contests.</translation>
+        </message>
+        <message>
+            <source>Najlepszy wynik</source>
+            <translation>The best result</translation>
+        </message>
+        <message>
+            <source>%1 jeszcze nigdy nie kończy konkursu tak wysoko: %2. miejsce zamiast dotychczasowego %3.</source>
+            <translation>%1 has never finished a contest so high: place %2 instead of %3 until now.</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce w karierze</source>
+            <translation>best place of the career</translation>
+        </message>
+        <message>
+            <source>Z daleka do czołówki</source>
+            <translation>From far behind to the top</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii %2. miejsce, na końcu %3. Tak wygląda konkurs, który kończy %1.</source>
+            <translation>Place %2 after the first round, %3 at the end. That is the contest of %1.</translation>
+        </message>
+        <message>
+            <source>miejsc od pierwszej serii</source>
+            <translation>places since the first round</translation>
+        </message>
+        <message>
+            <source>Najlepszy skok na pocieszenie</source>
+            <translation>The best jump as a consolation</translation>
+        </message>
+        <message>
+            <source>Ostatnią serię wygrywa %1, ale w całym konkursie to %2. miejsce.</source>
+            <translation>%1 wins the last round, but the whole contest only gives place %2.</translation>
+        </message>
+        <message>
+            <source>pkt w ostatniej serii</source>
+            <translation>pts in the last round</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo z ataku</source>
+            <translation>A win from behind</translation>
+        </message>
+        <message>
+            <source>%1 po pierwszej serii jest na %2. miejscu. Drugi skok wystarcza do wygranej.</source>
+            <translation>%1 is in place %2 after the first round. The second jump is enough to win.</translation>
+        </message>
+        <message>
+            <source>od pierwszej serii</source>
+            <translation>since the first round</translation>
+        </message>
+        <message>
+            <source>Prowadzenie stracone</source>
+            <translation>The lead is lost</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi po pierwszej serii i kończy na %2. miejscu.</source>
+            <translation>%1 leads after the first round and finishes in place %2.</translation>
+        </message>
+        <message>
+            <source>po ostatniej serii</source>
+            <translation>after the last round</translation>
+        </message>
+        <message>
+            <source>Rzutem na taśmę</source>
+            <translation>At the last moment</translation>
+        </message>
+        <message>
+            <source>%1 ledwo wchodzi do drugiej serii (%2. miejsce), a kończy na %3.</source>
+            <translation>%1 hardly gets into the second round (place %2) and finishes in place %3.</translation>
+        </message>
+        <message>
+            <source>Najlepsze skoki dnia</source>
+            <translation>The best jumps of the day</translation>
+        </message>
+        <message>
+            <source>Gdyby liczyć osobno, wygrywa %1 (%2).</source>
+            <translation>Counted one by one, %1 would win (%2).</translation>
+        </message>
+        <message>
+            <source>Dwoje to za mało</source>
+            <translation>Two are not enough</translation>
+        </message>
+        <message>
+            <source>%1 ma co najmniej dwa z pięciu najlepszych wyników osobno, a jako drużyna jest na %2. miejscu.</source>
+            <translation>%1 has at least two of the five best individual results, but as a team takes place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce drużyny</source>
+            <translation>place of the team</translation>
+        </message>
+        <message>
+            <source>Dzień nie dla faworyta</source>
+            <translation>Not a day for the favourite</translation>
+        </message>
+        <message>
+            <source>%1 ma przed konkursem najniższy kurs, a kończy na %2. miejscu.</source>
+            <translation>%1 has the lowest odds before the contest and finishes in place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce faworyta</source>
+            <translation>place of the favourite</translation>
+        </message>
+        <message>
+            <source>Niespodzianka dnia</source>
+            <translation>Surprise of the day</translation>
+        </message>
+        <message>
+            <source>Kurs na wygraną przed konkursem: %2. Mało kto stawiał na to nazwisko: %1.</source>
+            <translation>Odds to win before the contest: %2. Hardly anybody expected this name: %1.</translation>
+        </message>
+        <message>
+            <source>kurs na zwycięstwo</source>
+            <translation>odds to win</translation>
+        </message>
+        <message>
+            <source>Wiatr jest dziś nieznany</source>
+            <translation>The wind is unknown today</translation>
+        </message>
+        <message>
+            <source>Prawie bezwietrznie</source>
+            <translation>Almost no wind</translation>
+        </message>
+        <message>
+            <source>Lekki</source>
+            <translation>A light</translation>
+        </message>
+        <message>
+            <source>Wyraźny</source>
+            <translation>A clear</translation>
+        </message>
+        <message>
+            <source>Mocny</source>
+            <translation>A strong</translation>
+        </message>
+        <message>
+            <source>Bardzo mocny</source>
+            <translation>A very strong</translation>
+        </message>
+        <message>
+            <source>Wiatr głównie z boku</source>
+            <translation>Wind mainly from the side</translation>
+        </message>
+        <message>
+            <source>%1 wiatr pod narty</source>
+            <translation>%1 headwind</translation>
+        </message>
+        <message>
+            <source>%1 wiatr w plecy</source>
+            <translation>%1 tailwind</translation>
+        </message>
+        <message>
+            <source>, bardzo zmienny</source>
+            <translation>, very changeable</translation>
+        </message>
+        <message>
+            <source>, zmienny</source>
+            <translation>, changeable</translation>
+        </message>
+        <message>
+            <source>, równy</source>
+            <translation>, steady</translation>
+        </message>
+        <message>
+            <source>Kolejne osoby mogą trafić na zupełnie inne warunki. Liczą się szczęście i przelicznik.</source>
+            <translation>The next athletes may meet quite different conditions. Luck and the wind factor count.</translation>
+        </message>
+        <message>
+            <source>Nad progiem pomaga, niżej dociska do zeskoku. Odległości będą krótsze, niż zapowiada wybicie.</source>
+            <translation>It helps above the take-off and pushes down further on. The jumps will be shorter than the take-off promises.</translation>
+        </message>
+        <message>
+            <source>Nad progiem dociska, niżej pomaga. Kto przetrwa początek lotu, odleci daleko.</source>
+            <translation>It pushes down above the take-off and helps further on. Whoever gets through the start of the flight will fly far.</translation>
+        </message>
+        <message>
+            <source>Taki wiatr niesie daleko. Jury może obniżać belkę, a przelicznik odejmie sporo punktów.</source>
+            <translation>Such wind carries far. The jury may lower the gate and the wind factor will take away many points.</translation>
+        </message>
+        <message>
+            <source>Wiatr pomaga dłużej utrzymać się w powietrzu. Przelicznik odejmuje za to punkty.</source>
+            <translation>The wind helps to stay in the air longer. In return the wind factor takes away points.</translation>
+        </message>
+        <message>
+            <source>Trudne warunki: wiatr dociska do zeskoku. Dalekie skoki będą rzadkie, przelicznik dodaje punkty.</source>
+            <translation>Difficult conditions: the wind pushes down. Long jumps will be rare, the wind factor adds points.</translation>
+        </message>
+        <message>
+            <source>Wiatr skraca skoki. Najwięcej zyskują ci, którzy mocno się wybijają.</source>
+            <translation>The wind makes the jumps shorter. Those with a strong take-off gain the most.</translation>
+        </message>
+        <message>
+            <source>Boczny wiatr utrudnia prowadzenie nart, ale przelicznik go nie widzi.</source>
+            <translation>The crosswind makes it hard to keep the skis straight, but the wind factor does not see it.</translation>
+        </message>
+        <message>
+            <source>Warunki równe dla wszystkich. Decydują same skoki.</source>
+            <translation>The same conditions for everybody. The jumps alone decide.</translation>
+        </message>
+        <message>
+            <source>%1 pkt</source>
+            <translation>%1 pts</translation>
+        </message>
+        <message>
+            <source>%1 m</source>
+            <translation>%1 m</translation>
+        </message>
+        <message>
+            <source>Co po wygranej?</source>
+            <translation>What comes after a win?</translation>
+        </message>
+        <message>
+            <source>Po zwycięstwie %1 kończy następny konkurs przeciętnie na miejscu %2.</source>
+            <translation>After a win %1 finishes the next contest in place %2 on average.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce po wygranej</source>
+            <translation>average place after a win</translation>
+        </message>
+        <message>
+            <source>Dwa razy z rzędu?</source>
+            <translation>Twice in a row?</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs na tej skoczni wygrywa %1. Dziś druga próba w tym samym miejscu.</source>
+            <translation>The previous contest on this hill was won by %1. Today brings another attempt in the same place.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak tu wygrać: poprzedni konkurs na tej skoczni był najlepszym dowodem.</source>
+            <translation>%1 knows how to win here: the previous contest on this hill was the best proof.</translation>
+        </message>
+        <message>
+            <source>miejsce w poprzednim konkursie</source>
+            <translation>place in the previous contest</translation>
+        </message>
+        <message>
+            <source>Sezon życia</source>
+            <translation>The season of a lifetime</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje w tym sezonie średnio %2. miejsce. W poprzednich było to %3.</source>
+            <translation>%1 takes place %2 on average this season. In the earlier ones it was %3.</translation>
+        </message>
+        <message>
+            <source>miejsc lepiej niż dawniej</source>
+            <translation>places better than before</translation>
+        </message>
+        <message>
+            <source>Trudniejszy sezon</source>
+            <translation>A harder season</translation>
+        </message>
+        <message>
+            <source>%1: dawniej średnio %2. miejsce, w tym sezonie %3. Wynik w dziesiątce byłby dziś dobrym znakiem.</source>
+            <translation>%1: earlier place %2 on average, this season %3. A top ten result would be a good sign today.</translation>
+        </message>
+        <message>
+            <source>miejsc gorzej niż dawniej</source>
+            <translation>places worse than before</translation>
+        </message>
+        <message>
+            <source>Ciągle drugie miejsce</source>
+            <translation>Always second</translation>
+        </message>
+        <message>
+            <source>%1 kończy w tym sezonie na drugim miejscu już %2. Wygrane: %3.</source>
+            <translation>%1 has finished second %2 this season. Wins: %3.</translation>
+        </message>
+        <message>
+            <source>drugie miejsca w sezonie</source>
+            <translation>second places this season</translation>
+        </message>
+        <message>
+            <source>Tuż za dziesiątką</source>
+            <translation>Just outside the top ten</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje 11. lub 12. miejsce w tym sezonie już %2. Do dziesiątki brakuje drobiazgu.</source>
+            <translation>%1 has taken place 11 or 12 this season %2. Only a little is missing to the top ten.</translation>
+        </message>
+        <message>
+            <source>wyniki tuż za dziesiątką</source>
+            <translation>results just outside the top ten</translation>
+        </message>
+        <message>
+            <source>O jedno miejsce za mało</source>
+            <translation>One place short</translation>
+        </message>
+        <message>
+            <source>%1 w tym sezonie już %2 odpada jako pierwszy skoczek pod kreską.</source>
+            <translation>%1 has been the first one below the line %2 this season.</translation>
+        </message>
+        <message>
+            <source>razy tuż pod kreską</source>
+            <translation>times just below the line</translation>
+        </message>
+        <message>
+            <source>Druga seria wciąż czeka</source>
+            <translation>The second round is still waiting</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie %2 i ani razu nie skacze w drugiej serii.</source>
+            <translation>%1 has %2 this season and not a single jump in the second round.</translation>
+        </message>
+        <message>
+            <source>drugie serie w sezonie</source>
+            <translation>second rounds this season</translation>
+        </message>
+        <message>
+            <source>Dziesiątka na horyzoncie</source>
+            <translation>The top ten on the horizon</translation>
+        </message>
+        <message>
+            <source>%1 nigdy nie kończy konkursu w pierwszej dziesiątce. Najbliżej było %2. miejsce.</source>
+            <translation>%1 has never finished a contest in the top ten. The closest was place %2.</translation>
+        </message>
+        <message>
+            <source>Polowanie na pierwsze punkty</source>
+            <translation>The hunt for the first points</translation>
+        </message>
+        <message>
+            <source>%1 ma za sobą %2 i wciąż czeka na pierwsze punkty.</source>
+            <translation>%1 has %2 behind and is still waiting for the first points.</translation>
+        </message>
+        <message>
+            <source>starty bez punktów</source>
+            <translation>starts without points</translation>
+        </message>
+        <message>
+            <source>Piękna seria przerwana</source>
+            <translation>The end of a fine streak</translation>
+        </message>
+        <message>
+            <source>%1 po %2 konkursach z rzędu w dziesiątce kończy ostatni na %3. miejscu. Czas zacząć od nowa.</source>
+            <translation>After %2 contests in a row in the top ten %1 finished the last one in place %3. Time to start again.</translation>
+        </message>
+        <message>
+            <source>dziesiątki z rzędu do tamtego dnia</source>
+            <translation>top tens in a row until that day</translation>
+        </message>
+        <message>
+            <source>Wypadek przy pracy?</source>
+            <translation>Just a slip?</translation>
+        </message>
+        <message>
+            <source>Ostatnie %2. miejsce to najgorszy wynik tego sezonu. %1 jest jednak w klasyfikacji na %3. pozycji.</source>
+            <translation>The latest place %2 is the worst result of this season. Yet %1 is in position %3 of the standings.</translation>
+        </message>
+        <message>
+            <source>najgorsze miejsce w sezonie</source>
+            <translation>worst place of the season</translation>
+        </message>
+        <message>
+            <source>Po wyniku życia</source>
+            <translation>After the best result ever</translation>
+        </message>
+        <message>
+            <source>%1 przyjeżdża prosto z najlepszego wyniku w karierze: to %2. miejsce w ostatnim konkursie.</source>
+            <translation>%1 comes straight from the best result of a career: place %2 in the last contest.</translation>
+        </message>
+        <message>
+            <source>Po schodach w górę</source>
+            <translation>Up the stairs</translation>
+        </message>
+        <message>
+            <source>Każdy konkurs lepszy od poprzedniego: %1, %2.</source>
+            <translation>Every contest better than the one before: %1, %2.</translation>
+        </message>
+        <message>
+            <source>poprawy z rzędu</source>
+            <translation>improvements in a row</translation>
+        </message>
+        <message>
+            <source>Po schodach w dół</source>
+            <translation>Down the stairs</translation>
+        </message>
+        <message>
+            <source>Każdy konkurs trochę gorszy od poprzedniego: %1, %2. Pora to zatrzymać.</source>
+            <translation>Every contest a little worse than the one before: %1, %2. Time to stop it.</translation>
+        </message>
+        <message>
+            <source>spadki z rzędu</source>
+            <translation>drops in a row</translation>
+        </message>
+        <message>
+            <source>Zaczarowane miejsce</source>
+            <translation>A magic place</translation>
+        </message>
+        <message>
+            <source>%1 od %2 konkursów kończy dokładnie na tym samym, %3. miejscu.</source>
+            <translation>%1 has finished in exactly the same place, %3, for %2 contests.</translation>
+        </message>
+        <message>
+            <source>to samo miejsce z rzędu</source>
+            <translation>the same place in a row</translation>
+        </message>
+        <message>
+            <source>Tu wszystko się zaczęło</source>
+            <translation>Where it all began</translation>
+        </message>
+        <message>
+            <source>%1 odnosi na tej skoczni pierwsze zwycięstwo w karierze. Dziś ma na koncie %2.</source>
+            <translation>%1 took the first win of a career on this hill. Today the total is %2.</translation>
+        </message>
+        <message>
+            <source>zwycięstwa od tamtej pory</source>
+            <translation>wins since then</translation>
+        </message>
+        <message>
+            <source>Miejsce dobrych wspomnień</source>
+            <translation>A place of good memories</translation>
+        </message>
+        <message>
+            <source>Pierwsze podium w karierze zdobywa %1 właśnie tutaj.</source>
+            <translation>It was here that %1 stood on a podium for the first time.</translation>
+        </message>
+        <message>
+            <source>Pech z protokołu</source>
+            <translation>Trouble in the result lists</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy konkurs bez ważnego skoku.</source>
+            <translation>%1 has ended a contest without a valid jump %2 this season.</translation>
+        </message>
+        <message>
+            <source>konkursy bez ważnego skoku</source>
+            <translation>contests without a valid jump</translation>
+        </message>
+        <message>
+            <source>Prowadzenie, które ucieka</source>
+            <translation>The lead that slips away</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w tym sezonie po pierwszej serii już %2, ale żadnego z tych konkursów nie wygrywa.</source>
+            <translation>%1 has led after the first round %2 this season but has not won any of those contests.</translation>
+        </message>
+        <message>
+            <source>stracone prowadzenia</source>
+            <translation>lost leads</translation>
+        </message>
+        <message>
+            <source>Wygrywa serie, nie konkursy</source>
+            <translation>Wins rounds, not contests</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie najlepszy skok serii już %2, a mimo to ani jednej wygranej.</source>
+            <translation>%1 has had the best jump of a round %2 this season and still no win.</translation>
+        </message>
+        <message>
+            <source>wygrane serie</source>
+            <translation>rounds won</translation>
+        </message>
+        <message>
+            <source>U siebie najlepiej</source>
+            <translation>Best at home</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje przed własną publicznością średnio %2. miejsce, a poza krajem %3.</source>
+            <translation>%1 takes place %2 on average in front of the home crowd and %3 abroad.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce u siebie</source>
+            <translation>average place at home</translation>
+        </message>
+        <message>
+            <source>Własne trybuny ciążą</source>
+            <translation>The home stands weigh heavily</translation>
+        </message>
+        <message>
+            <source>%1 skacze w kraju gorzej niż za granicą: średnio %2. miejsce zamiast %3.</source>
+            <translation>%1 jumps worse at home than abroad: place %2 on average instead of %3.</translation>
+        </message>
+        <message>
+            <source>Brakuje tylko wygranej u siebie</source>
+            <translation>Only a home win is missing</translation>
+        </message>
+        <message>
+            <source>%1 ma na koncie %2, ale żadnego we własnym kraju.</source>
+            <translation>%1 has %2 but none in the home country.</translation>
+        </message>
+        <message>
+            <source>wygrane we własnym kraju</source>
+            <translation>wins in the home country</translation>
+        </message>
+        <message>
+            <source>Młodość w czołówce</source>
+            <translation>Youth at the top</translation>
+        </message>
+        <message>
+            <source>%1 ma dopiero %2 i już %3. miejsce w konkursie na koncie.</source>
+            <translation>%1 is only %2 old and already has place %3 in a contest.</translation>
+        </message>
+        <message>
+            <source>wiek w latach</source>
+            <translation>age in years</translation>
+        </message>
+        <message>
+            <source>Wiek to tylko liczba</source>
+            <translation>Age is just a number</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i w tym sezonie nadal kończy konkursy w dziesiątce. Najlepiej: %3. miejsce.</source>
+            <translation>%1 is %2 old and still finishes contests of this season in the top ten. At best: place %3.</translation>
+        </message>
+        <message>
+            <source>Urodziny tuż-tuż</source>
+            <translation>A birthday around the corner</translation>
+        </message>
+        <message>
+            <source>%1 za chwilę kończy %2. Dobry wynik byłby prezentem przed czasem.</source>
+            <translation>%1 is about to turn %2. A good result would be an early present.</translation>
+        </message>
+        <message>
+            <source>dni do urodzin</source>
+            <translation>days to the birthday</translation>
+        </message>
+        <message>
+            <source>Okrągły skok</source>
+            <translation>A round number of jumps</translation>
+        </message>
+        <message>
+            <source>%1 może dziś oddać skok numer %2 w konkursach z tego zapisu.</source>
+            <translation>%1 may make contest jump number %2 of this save today.</translation>
+        </message>
+        <message>
+            <source>skoki w konkursach</source>
+            <translation>jumps in contests</translation>
+        </message>
+        <message>
+            <source>Dziesiątka to drugi dom</source>
+            <translation>At home in the top ten</translation>
+        </message>
+        <message>
+            <source>Najwięcej miejsc w pierwszej dziesiątce sezonu: %1, %2 na %3 konkursów.</source>
+            <translation>Most top ten places of the season: %1, %2 in %3 contests.</translation>
+        </message>
+        <message>
+            <source>miejsca w dziesiątce</source>
+            <translation>places in the top ten</translation>
+        </message>
+        <message>
+            <source>Stały gość na podium</source>
+            <translation>A regular on the podium</translation>
+        </message>
+        <message>
+            <source>Nikt nie stoi w tym sezonie na podium częściej: %1, już %2.</source>
+            <translation>Nobody has been on the podium more often this season: %1, %2 already.</translation>
+        </message>
+        <message>
+            <source>podia w sezonie</source>
+            <translation>podiums this season</translation>
+        </message>
+        <message>
+            <source>Najwięcej metrów w powietrzu</source>
+            <translation>Most metres in the air</translation>
+        </message>
+        <message>
+            <source>%1 ma w konkursach tego sezonu łącznie %2 m skoków. To najwięcej ze wszystkich.</source>
+            <translation>%1 has jumped %2 m in total in the contests of this season, the most of all.</translation>
+        </message>
+        <message>
+            <source>łączna długość skoków</source>
+            <translation>total length of the jumps</translation>
+        </message>
+        <message>
+            <source>Średnio najdalej</source>
+            <translation>The furthest on average</translation>
+        </message>
+        <message>
+            <source>%1 ląduje w tym sezonie średnio na %2% odległości punktu K. Nikt nie skacze równie daleko.</source>
+            <translation>%1 lands at %2% of the distance to the K point on average this season. Nobody jumps as far.</translation>
+        </message>
+        <message>
+            <source>punktu K średnio</source>
+            <translation>of the K point on average</translation>
+        </message>
+        <message>
+            <source>Lądowanie do poprawy</source>
+            <translation>The landing needs work</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie najwięcej upadków: %2.</source>
+            <translation>%1 has the most falls this season: %2.</translation>
+        </message>
+        <message>
+            <source>upadki w konkursach</source>
+            <translation>falls in contests</translation>
+        </message>
+        <message>
+            <source>Awans sezonu</source>
+            <translation>The climb of the season</translation>
+        </message>
+        <message>
+            <source>%1 ma największy skok w górę w jednej serii: z %2. na %3. miejsce (%4).</source>
+            <translation>%1 has the biggest climb in a single round: from place %2 to %3 (%4).</translation>
+        </message>
+        <message>
+            <source>miejsc w jednej serii</source>
+            <translation>places in one round</translation>
+        </message>
+        <message>
+            <source>Spadek sezonu</source>
+            <translation>The drop of the season</translation>
+        </message>
+        <message>
+            <source>Najboleśniejsza druga seria sezonu: %1, z %2. na %3. miejsce (%4).</source>
+            <translation>The most painful second round of the season: %1, from place %2 to %3 (%4).</translation>
+        </message>
+        <message>
+            <source>Najlepsze pojedyncze skoki</source>
+            <translation>The best single jumps</translation>
+        </message>
+        <message>
+            <source>%1 ma najwięcej wygranych serii w tym sezonie: %2.</source>
+            <translation>%1 has won the most rounds this season: %2.</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo bez skazy</source>
+            <translation>A flawless win</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie wygrywa konkurs z najlepszym skokiem w każdej serii.</source>
+            <translation>%1 has won a contest with the best jump of every round %2 this season.</translation>
+        </message>
+        <message>
+            <source>wygrane wszystkich serii</source>
+            <translation>wins of every round</translation>
+        </message>
+        <message>
+            <source>Wygrywa o włos</source>
+            <translation>Wins by a hair</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa w tym sezonie już %2 z przewagą mniejszą niż 2 pkt.</source>
+            <translation>%1 has won %2 this season with a lead below 2 pts.</translation>
+        </message>
+        <message>
+            <source>wygrane o włos</source>
+            <translation>wins by a hair</translation>
+        </message>
+        <message>
+            <source>Najwyraźniejsza wygrana sezonu</source>
+            <translation>The clearest win of the season</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa (%2) z przewagą %3. Większej w tym sezonie nie ma.</source>
+            <translation>%1 won (%2) with a lead of %3. There has been no bigger one this season.</translation>
+        </message>
+        <message>
+            <source>Najlepiej oceniony skok sezonu</source>
+            <translation>The best rated jump of the season</translation>
+        </message>
+        <message>
+            <source>%1 dostaje za jeden skok %2: %3, %4.</source>
+            <translation>%1 got %2 for a single jump: %3, %4.</translation>
+        </message>
+        <message>
+            <source>pkt za jeden skok</source>
+            <translation>pts for one jump</translation>
+        </message>
+        <message>
+            <source>Z niższej belki</source>
+            <translation>From a lower gate</translation>
+        </message>
+        <message>
+            <source>%1 najwięcej zyskuje na przeliczniku za belkę: średnio %2 za skok.</source>
+            <translation>%1 gains the most from the gate factor: %2 per jump on average.</translation>
+        </message>
+        <message>
+            <source>pkt za belkę na skok</source>
+            <translation>pts for the gate per jump</translation>
+        </message>
+        <message>
+            <source>Poniżej tego miejsca nie schodzi</source>
+            <translation>Never below this place</translation>
+        </message>
+        <message>
+            <source>Najsłabszy wynik w tym sezonie: %2. miejsce. Takim spokojem może się pochwalić tylko %1.</source>
+            <translation>The weakest result of this season: place %2. Only %1 can be proud of such calm.</translation>
+        </message>
+        <message>
+            <source>Druga seria jak w banku</source>
+            <translation>The second round guaranteed</translation>
+        </message>
+        <message>
+            <source>W każdym konkursie sezonu w drugiej serii: %1.</source>
+            <translation>In the second round of every contest of the season: %1.</translation>
+        </message>
+        <message>
+            <source>nazwiska bez wpadki</source>
+            <translation>names without a slip</translation>
+        </message>
+        <message>
+            <source>Najgorętsze nazwisko tygodni</source>
+            <translation>The hottest name of these weeks</translation>
+        </message>
+        <message>
+            <source>Najlepsza średnia miejsc z trzech ostatnich konkursów: %1 (%2).</source>
+            <translation>The best average place of the last three contests: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>średnie miejsce w trzech konkursach</source>
+            <translation>average place in three contests</translation>
+        </message>
+        <message>
+            <source>Zawsze obok siebie</source>
+            <translation>Always side by side</translation>
+        </message>
+        <message>
+            <source>%1 i %2 już %3 w tym sezonie sąsiadują w wynikach konkursu.</source>
+            <translation>%1 and %2 have been neighbours in the results of a contest %3 this season.</translation>
+        </message>
+        <message>
+            <source>razy obok siebie w wynikach</source>
+            <translation>times next to each other</translation>
+        </message>
+        <message>
+            <source>To samo nazwisko</source>
+            <translation>The same surname</translation>
+        </message>
+        <message>
+            <source>Na liście startowej dwa razy widnieje nazwisko %1: %2 i %3.</source>
+            <translation>The surname %1 is on the start list twice: %2 and %3.</translation>
+        </message>
+        <message>
+            <source>osoby o tym nazwisku</source>
+            <translation>people with this surname</translation>
+        </message>
+        <message>
+            <source>Wspólne urodziny</source>
+            <translation>A shared birthday</translation>
+        </message>
+        <message>
+            <source>%1 i %2 świętują urodziny tego samego dnia.</source>
+            <translation>%1 and %2 celebrate their birthdays on the same day.</translation>
+        </message>
+        <message>
+            <source>wspólny dzień urodzin</source>
+            <translation>shared birthday</translation>
+        </message>
+        <message>
+            <source>Mocny rocznik</source>
+            <translation>A strong year</translation>
+        </message>
+        <message>
+            <source>Najwięcej osób na starcie urodziło się w roku %1: %2.</source>
+            <translation>Most people on the start list were born in %1: %2.</translation>
+        </message>
+        <message>
+            <source>najliczniejszy rocznik</source>
+            <translation>the most frequent year of birth</translation>
+        </message>
+        <message>
+            <source>Ile lat ma stawka</source>
+            <translation>How old the field is</translation>
+        </message>
+        <message>
+            <source>Średni wiek na liście startowej to %1 roku.</source>
+            <translation>The average age on the start list is %1.</translation>
+        </message>
+        <message>
+            <source>średni wiek</source>
+            <translation>average age</translation>
+        </message>
+        <message>
+            <source>Komentator bierze oddech</source>
+            <translation>The commentator takes a breath</translation>
+        </message>
+        <message>
+            <source>Najdłuższe nazwisko dnia ma %1 liter: %2.</source>
+            <translation>The longest surname of the day has %1 letters: %2.</translation>
+        </message>
+        <message>
+            <source>liter w nazwisku</source>
+            <translation>letters in the surname</translation>
+        </message>
+        <message>
+            <source>Kto zaczyna</source>
+            <translation>Who goes first</translation>
+        </message>
+        <message>
+            <source>Z numerem 1 startuje %1. Potem już tylko coraz wyższe numery i zwykle coraz lepsze wyniki.</source>
+            <translation>%1 starts with number 1. After that the numbers go up, and usually so do the results.</translation>
+        </message>
+        <message>
+            <source>numer startowy</source>
+            <translation>start number</translation>
+        </message>
+        <message>
+            <source>Na końcu listy</source>
+            <translation>At the end of the list</translation>
+        </message>
+        <message>
+            <source>Listę startową zamyka %1 z numerem %2. Najdłuższe czekanie na belkę.</source>
+            <translation>The start list ends with %1, number %2. The longest wait for the gate.</translation>
+        </message>
+        <message>
+            <source>Kogo dziś brakuje</source>
+            <translation>Who is missing today</translation>
+        </message>
+        <message>
+            <source>Na liście startowej nie ma nazwiska z czołówki: %1, %2. miejsce w klasyfikacji.</source>
+            <translation>A top name is not on the start list: %1, place %2 in the standings.</translation>
+        </message>
+        <message>
+            <source>miejsce w klasyfikacji</source>
+            <translation>place in the standings</translation>
+        </message>
+        <message>
+            <source>Bez ostatniego zwycięzcy</source>
+            <translation>Without the last winner</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs na tej skoczni wygrywa %1. Tego nazwiska nie ma dziś na starcie, więc wygra ktoś inny.</source>
+            <translation>The previous contest on this hill was won by %1. This name is not on the start list today, so somebody else will win.</translation>
+        </message>
+        <message>
+            <source>tron do zajęcia</source>
+            <translation>throne to be taken</translation>
+        </message>
+        <message>
+            <source>Nikt nie odstaje</source>
+            <translation>Nobody stands out</translation>
+        </message>
+        <message>
+            <source>Nawet najniższy kurs dnia to %1. Z wyników nie da się dziś wskazać wyraźnego faworyta.</source>
+            <translation>Even the lowest odds of the day are %1. The results do not show a clear favourite today.</translation>
+        </message>
+        <message>
+            <source>najniższy kurs na wygraną</source>
+            <translation>lowest odds to win</translation>
+        </message>
+        <message>
+            <source>Wszyscy kontra jedno nazwisko</source>
+            <translation>Everybody against one name</translation>
+        </message>
+        <message>
+            <source>%1 ma według wyników większą szansę na wygraną niż cała reszta razem.</source>
+            <translation>By the results %1 has a better chance to win than all the others together.</translation>
+        </message>
+        <message>
+            <source>szansy na wygraną</source>
+            <translation>chance to win</translation>
+        </message>
+        <message>
+            <source>Trzy nazwiska i reszta</source>
+            <translation>Three names and the rest</translation>
+        </message>
+        <message>
+            <source>%1, %2 i %3 mają razem %4% szans na zwycięstwo.</source>
+            <translation>%1, %2 and %3 share %4% of the chances to win.</translation>
+        </message>
+        <message>
+            <source>szans dla trzech nazwisk</source>
+            <translation>of the chances for three names</translation>
+        </message>
+        <message>
+            <source>Lider nie jest faworytem</source>
+            <translation>The leader is not the favourite</translation>
+        </message>
+        <message>
+            <source>W klasyfikacji prowadzi %1, ale kurs na wygraną niższy ma dziś %2.</source>
+            <translation>%1 leads the standings, but today %2 has lower odds to win.</translation>
+        </message>
+        <message>
+            <source>kurs lidera na wygraną</source>
+            <translation>odds of the leader to win</translation>
+        </message>
+        <message>
+            <source>Czarny koń</source>
+            <translation>The dark horse</translation>
+        </message>
+        <message>
+            <source>W klasyfikacji dopiero %2. miejsce, ale ostatnie wyniki stawiają %1 na %3. pozycji wśród kandydatów do wygranej.</source>
+            <translation>Only place %2 in the standings, but by the latest results %1 is number %3 among those who can win.</translation>
+        </message>
+        <message>
+            <source>W klasyfikacji jeszcze bez punktów, ale ostatnie wyniki stawiają %1 na %2. pozycji wśród kandydatów do wygranej.</source>
+            <translation>Still without points in the standings, but by the latest results %1 is number %2 among those who can win.</translation>
+        </message>
+        <message>
+            <source>kurs na podium</source>
+            <translation>odds for the podium</translation>
+        </message>
+        <message>
+            <source>Tabela mówi jedno, kursy drugie</source>
+            <translation>The table says one thing, the odds another</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji na %2. miejscu, a wśród kandydatów do wygranej dopiero na %3. Ostatnie wyniki są słabsze.</source>
+            <translation>%1 is in place %2 of the standings but only number %3 among those who can win. The latest results are weaker.</translation>
+        </message>
+        <message>
+            <source>Stały adres</source>
+            <translation>A regular address</translation>
+        </message>
+        <message>
+            <source>To %1. konkurs na tej skoczni w tym zapisie. Niewiele miejsc widziało ich tyle.</source>
+            <translation>This is contest number %1 on this hill in this save. Few places have seen so many.</translation>
+        </message>
+        <message>
+            <source>konkursy na tej skoczni</source>
+            <translation>contests on this hill</translation>
+        </message>
+        <message>
+            <source>Ile trzeba skoczyć, żeby wygrać</source>
+            <translation>How far you must jump to win</translation>
+        </message>
+        <message>
+            <source>Zwycięzcy na tej skoczni lądują średnio na %1.</source>
+            <translation>The winners on this hill land at %1 on average.</translation>
+        </message>
+        <message>
+            <source>średni skok zwycięzcy</source>
+            <translation>average jump of a winner</translation>
+        </message>
+        <message>
+            <source>Jak często pada punkt K</source>
+            <translation>How often the K point falls</translation>
+        </message>
+        <message>
+            <source>Punkt K (%1) osiąga tu %2% skoków w konkursach.</source>
+            <translation>%2% of the contest jumps here reach the K point (%1).</translation>
+        </message>
+        <message>
+            <source>skoków za punkt K</source>
+            <translation>of jumps beyond the K point</translation>
+        </message>
+        <message>
+            <source>Tu lata się na całego</source>
+            <translation>Here they fly all the way</translation>
+        </message>
+        <message>
+            <source>Skoki do rozmiaru skoczni lub dalej w dotychczasowych konkursach tutaj: %1.</source>
+            <translation>Jumps to the hill size or further in the contests here so far: %1.</translation>
+        </message>
+        <message>
+            <source>Uwaga na lądowanie</source>
+            <translation>Watch the landing</translation>
+        </message>
+        <message>
+            <source>Upadki w dotychczasowych konkursach na tej skoczni: %1.</source>
+            <translation>Falls in the contests on this hill so far: %1.</translation>
+        </message>
+        <message>
+            <source>upadki w konkursach tutaj</source>
+            <translation>falls in contests here</translation>
+        </message>
+        <message>
+            <source>Skocznia znana z wiatru</source>
+            <translation>A hill known for its wind</translation>
+        </message>
+        <message>
+            <source>W konkursach wieje tu średnio %1 m/s, na innych skoczniach %2 m/s.</source>
+            <translation>The average wind in contests here is %1 m/s, on other hills %2 m/s.</translation>
+        </message>
+        <message>
+            <source>m/s średnio w konkursach</source>
+            <translation>m/s on average in contests</translation>
+        </message>
+        <message>
+            <source>Osłonięte miejsce</source>
+            <translation>A sheltered place</translation>
+        </message>
+        <message>
+            <source>W konkursach wieje tu średnio tylko %1 m/s, na innych skoczniach %2 m/s.</source>
+            <translation>The average wind in contests here is only %1 m/s, on other hills %2 m/s.</translation>
+        </message>
+        <message>
+            <source>Kto tu zbiera podia</source>
+            <translation>Who collects podiums here</translation>
+        </message>
+        <message>
+            <source>%1 ma na tej skoczni %2, najwięcej ze wszystkich krajów.</source>
+            <translation>%1 has %2 on this hill, the most of all countries.</translation>
+        </message>
+        <message>
+            <source>Podium dla wielu</source>
+            <translation>A podium for many</translation>
+        </message>
+        <message>
+            <source>Na podium stało tu już tyle różnych nazwisk: %1.</source>
+            <translation>So many different names have already stood on the podium here: %1.</translation>
+        </message>
+        <message>
+            <source>Najwyższa nota w tym miejscu</source>
+            <translation>The highest score in this place</translation>
+        </message>
+        <message>
+            <source>Rekordowy wynik konkursu na tej skoczni to %1: %2.</source>
+            <translation>The record score of a contest on this hill is %1: %2.</translation>
+        </message>
+        <message>
+            <source>pkt w jednym konkursie</source>
+            <translation>pts in one contest</translation>
+        </message>
+        <message>
+            <source>Tu da się odrobić straty</source>
+            <translation>Here you can come back</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa tu kiedyś konkurs z %2. miejsca po pierwszej serii.</source>
+            <translation>%1 once won a contest here from place %2 after the first round.</translation>
+        </message>
+        <message>
+            <source>po pierwszej serii i na końcu</source>
+            <translation>after the first round and at the end</translation>
+        </message>
+        <message>
+            <source>Rekordowy awans na tej skoczni</source>
+            <translation>The record climb on this hill</translation>
+        </message>
+        <message>
+            <source>Największy skok w górę klasyfikacji konkursu: %1, z %2. na %3. miejsce.</source>
+            <translation>The biggest climb in a contest: %1, from place %2 to %3.</translation>
+        </message>
+        <message>
+            <source>miejsc w drugiej serii</source>
+            <translation>places in the second round</translation>
+        </message>
+        <message>
+            <source>Rok temu tutaj</source>
+            <translation>A year ago here</translation>
+        </message>
+        <message>
+            <source>W poprzednim sezonie wygrywa tu %1.</source>
+            <translation>Last season %1 won here.</translation>
+        </message>
+        <message>
+            <source>Skoki: %1 i %2.</source>
+            <translation>Jumps: %1 and %2.</translation>
+        </message>
+        <message>
+            <source>miejsce rok temu</source>
+            <translation>place a year ago</translation>
+        </message>
+        <message>
+            <source>Belka niżej niż ostatnio</source>
+            <translation>A lower gate than last time</translation>
+        </message>
+        <message>
+            <source>Belka wyżej niż ostatnio</source>
+            <translation>A higher gate than last time</translation>
+        </message>
+        <message>
+            <source>W poprzednim konkursie na tej skoczni startowano średnio z belki %1, dziś jest to belka %2.</source>
+            <translation>In the previous contest on this hill the average gate was %1, today it is gate %2.</translation>
+        </message>
+        <message>
+            <source>różnica w belkach</source>
+            <translation>difference in gates</translation>
+        </message>
+        <message>
+            <source>Jak wysoki blok</source>
+            <translation>As tall as a tower block</translation>
+        </message>
+        <message>
+            <source>Od belki do końca zeskoku jest %1 różnicy wysokości. To tyle, ile ma budynek o %2 piętrach.</source>
+            <translation>From the gate to the end of the landing hill the difference in height is %1. That is a building with %2 floors.</translation>
+        </message>
+        <message>
+            <source>wysokość w piętrach</source>
+            <translation>height in floors</translation>
+        </message>
+        <message>
+            <source>Kilka sekund do progu</source>
+            <translation>A few seconds to the take-off</translation>
+        </message>
+        <message>
+            <source>Rozbieg ma %1. Przejazd trwa około %2 s, a na progu jest już %3 km/h.</source>
+            <translation>The inrun is %1 long. The ride takes about %2 s, and at the take-off the speed is already %3 km/h.</translation>
+        </message>
+        <message>
+            <source>na rozbiegu</source>
+            <translation>on the inrun</translation>
+        </message>
+        <message>
+            <source>Stromo jak mało gdzie</source>
+            <translation>As steep as few places</translation>
+        </message>
+        <message>
+            <source>Zeskok ma nachylenie %1°, czyli około %2%. Bardzo strome drogi w górach mają około 15%.</source>
+            <translation>The landing hill falls at %1°, about %2%. Very steep mountain roads have about 15%.</translation>
+        </message>
+        <message>
+            <source>nachylenia zeskoku</source>
+            <translation>slope of the landing hill</translation>
+        </message>
+        <message>
+            <source>Ile warta jest jedna belka</source>
+            <translation>What one gate is worth</translation>
+        </message>
+        <message>
+            <source>Start o belkę niżej daje %1, czyli tyle, co %2 odległości.</source>
+            <translation>Starting one gate lower gives %1, as much as %2 of distance.</translation>
+        </message>
+        <message>
+            <source>pkt za jedną belkę</source>
+            <translation>pts for one gate</translation>
+        </message>
+        <message>
+            <source>Ile wart jest wiatr</source>
+            <translation>What the wind is worth</translation>
+        </message>
+        <message>
+            <source>Metr na sekundę wiatru pod narty to %1 mniej. Żeby to odrobić, trzeba skoczyć o %2 dalej.</source>
+            <translation>One metre per second of headwind costs %1. To make up for it, you must jump %2 further.</translation>
+        </message>
+        <message>
+            <source>pkt za 1 m/s wiatru</source>
+            <translation>pts for 1 m/s of wind</translation>
+        </message>
+        <message>
+            <source>Cena telemarku</source>
+            <translation>The price of a telemark</translation>
+        </message>
+        <message>
+            <source>Gorsze lądowanie potrafi kosztować 3 pkt za styl. Na tej skoczni to tyle, co %1 odległości.</source>
+            <translation>A worse landing can cost 3 style pts. On this hill that is as much as %1 of distance.</translation>
+        </message>
+        <message>
+            <source>wart jest telemark</source>
+            <translation>is the value of a telemark</translation>
+        </message>
+        <message>
+            <source>Rekord daleko za rozmiarem</source>
+            <translation>A record far beyond the hill size</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni to %1, aż %2 dalej niż jej rozmiar.</source>
+            <translation>The hill record is %1, as much as %2 beyond the hill size.</translation>
+        </message>
+        <message>
+            <source>za rozmiarem skoczni</source>
+            <translation>beyond the hill size</translation>
+        </message>
+        <message>
+            <source>Rekordzista na starcie</source>
+            <translation>The record holder starts today</translation>
+        </message>
+        <message>
+            <source>Rekord tej skoczni (%2) należy do nazwiska z dzisiejszej listy: %1.</source>
+            <translation>The record of this hill (%2) belongs to a name on today&apos;s list: %1.</translation>
+        </message>
+        <message>
+            <source>Przesiadka na dużo większą skocznię</source>
+            <translation>A change to a much larger hill</translation>
+        </message>
+        <message>
+            <source>Przesiadka na dużo mniejszą skocznię</source>
+            <translation>A change to a much smaller hill</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs: HS%1, dziś HS%2. Dłuższy lot, inna cierpliwość po wyjściu z progu.</source>
+            <translation>The last contest: HS%1, today HS%2. A longer flight asks for more patience after the take-off.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs: HS%1, dziś HS%2. Krótki lot, więc wybicie waży więcej niż zwykle.</source>
+            <translation>The last contest: HS%1, today HS%2. The flight is short, so the take-off counts more than usual.</translation>
+        </message>
+        <message>
+            <source>różnicy rozmiaru</source>
+            <translation>difference in hill size</translation>
+        </message>
+        <message>
+            <source>Pierwsze loty sezonu</source>
+            <translation>The first ski flying of the season</translation>
+        </message>
+        <message>
+            <source>To pierwszy konkurs na skoczni mamuciej w tym sezonie. Wyniki z mniejszych skoczni mówią dziś mniej niż zwykle.</source>
+            <translation>This is the first contest of the season on a ski flying hill. Results from other hills tell less than usual today.</translation>
+        </message>
+        <message>
+            <source>skocznia do lotów</source>
+            <translation>ski flying hill</translation>
+        </message>
+        <message>
+            <source>Pierwsza normalna skocznia sezonu</source>
+            <translation>The first normal hill of the season</translation>
+        </message>
+        <message>
+            <source>Po samych większych obiektach przychodzi czas na technikę i mocne wybicie.</source>
+            <translation>After larger hills only, it is time for technique and a strong take-off.</translation>
+        </message>
+        <message>
+            <source>normalna skocznia</source>
+            <translation>normal hill</translation>
+        </message>
+        <message>
+            <source>Gospodarz na okrągło</source>
+            <translation>A host again and again</translation>
+        </message>
+        <message>
+            <source>%1 gości w tym sezonie już %2. konkurs.</source>
+            <translation>%1 hosts contest number %2 of this season.</translation>
+        </message>
+        <message>
+            <source>konkursy w tym kraju</source>
+            <translation>contests in this country</translation>
+        </message>
+        <message>
+            <source>Po przerwie</source>
+            <translation>After a break</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs był %1 dni temu. Kto dobrze wykorzystał ten czas?</source>
+            <translation>The last contest was %1 days ago. Who has used the time well?</translation>
+        </message>
+        <message>
+            <source>dni bez konkursu</source>
+            <translation>days without a contest</translation>
+        </message>
+        <message>
+            <source>Tydzień bez odpoczynku</source>
+            <translation>A week without rest</translation>
+        </message>
+        <message>
+            <source>To %1. konkurs w ciągu dziewięciu dni. Świeże nogi mogą dziś znaczyć więcej niż forma.</source>
+            <translation>This is contest number %1 within nine days. Fresh legs may mean more than shape today.</translation>
+        </message>
+        <message>
+            <source>konkursy w dziewięć dni</source>
+            <translation>contests in nine days</translation>
+        </message>
+        <message>
+            <source>Pierwszy konkurs roku</source>
+            <translation>The first contest of the year</translation>
+        </message>
+        <message>
+            <source>Nowy rok, nowe otwarcie. Ostatnia wygrana starego roku: %1.</source>
+            <translation>New year, new start. The last win of the old year: %1.</translation>
+        </message>
+        <message>
+            <source>nowy rok</source>
+            <translation>the new year</translation>
+        </message>
+        <message>
+            <source>Noworoczny konkurs</source>
+            <translation>The New Year&apos;s contest</translation>
+        </message>
+        <message>
+            <source>Pierwszy dzień roku i od razu skoki. Tego dnia patrzą nawet ci, którzy zwykle nie patrzą.</source>
+            <translation>The first day of the year and ski jumping right away. Today even those watch who usually do not.</translation>
+        </message>
+        <message>
+            <source>data konkursu</source>
+            <translation>date of the contest</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs roku</source>
+            <translation>The last contest of the year</translation>
+        </message>
+        <message>
+            <source>Następne skoki konkursowe dopiero w styczniu. Kto zamknie rok wygraną?</source>
+            <translation>The next contest comes only in January. Who will close the year with a win?</translation>
+        </message>
+        <message>
+            <source>koniec roku</source>
+            <translation>end of the year</translation>
+        </message>
+        <message>
+            <source>Druga seria wywraca wyniki</source>
+            <translation>The second round turns things around</translation>
+        </message>
+        <message>
+            <source>Druga seria niewiele zmienia</source>
+            <translation>The second round changes little</translation>
+        </message>
+        <message>
+            <source>Skoczkowie z dziesiątki przesuwają się w drugiej serii średnio o %1 miejsca.</source>
+            <translation>Athletes of the top ten move by %1 places on average in the second round.</translation>
+        </message>
+        <message>
+            <source>miejsca w drugiej serii</source>
+            <translation>places in the second round</translation>
+        </message>
+        <message>
+            <source>Ile warte jest podium na półmetku</source>
+            <translation>What a podium at half-time is worth</translation>
+        </message>
+        <message>
+            <source>Z miejsc na podium po pierwszej serii do końca utrzymuje się w tym sezonie %1%.</source>
+            <translation>Of the podium places after the first round %1% survive to the end this season.</translation>
+        </message>
+        <message>
+            <source>obronionych miejsc na podium</source>
+            <translation>of podium places kept</translation>
+        </message>
+        <message>
+            <source>Czy wygrywa najdłuższy skok?</source>
+            <translation>Does the longest jump win?</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu należy do zwycięzcy w %1 na %2 przypadków.</source>
+            <translation>The longest jump of the contest belongs to the winner in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>najdalej i na pierwszym miejscu</source>
+            <translation>longest and first</translation>
+        </message>
+        <message>
+            <source>Upadki tego sezonu</source>
+            <translation>Falls of this season</translation>
+        </message>
+        <message>
+            <source>Upadki w konkursach tego sezonu: %1. Każdy kosztuje kilkanaście punktów.</source>
+            <translation>Falls in the contests of this season: %1. Each of them costs more than ten points.</translation>
+        </message>
+        <message>
+            <source>Protokół bywa surowy</source>
+            <translation>The result list can be strict</translation>
+        </message>
+        <message>
+            <source>Starty bez ważnego skoku w konkursach tego sezonu: %1.</source>
+            <translation>Starts without a valid jump in the contests of this season: %1.</translation>
+        </message>
+        <message>
+            <source>starty bez wyniku</source>
+            <translation>starts without a result</translation>
+        </message>
+        <message>
+            <source>Najdroższy wiatr sezonu</source>
+            <translation>The most expensive wind of the season</translation>
+        </message>
+        <message>
+            <source>Największa rekompensata za wiatr: %1 za jeden skok, %2 (%3).</source>
+            <translation>The biggest wind compensation: %1 for one jump, %2 (%3).</translation>
+        </message>
+        <message>
+            <source>pkt za wiatr w jednym skoku</source>
+            <translation>pts for the wind in one jump</translation>
+        </message>
+        <message>
+            <source>Najładniejszy skok sezonu</source>
+            <translation>The most beautiful jump of the season</translation>
+        </message>
+        <message>
+            <source>Najwyższe noty za styl: %1, %2 na 60 możliwych (%3).</source>
+            <translation>The highest style marks: %1, %2 of 60 possible (%3).</translation>
+        </message>
+        <message>
+            <source>Ciasne podia</source>
+            <translation>Tight podiums</translation>
+        </message>
+        <message>
+            <source>W %1 z %2 konkursów sezonu pierwsze i trzecie miejsce dzieliło najwyżej 5 pkt.</source>
+            <translation>In %1 of %2 contests of the season first and third place were at most 5 pts apart.</translation>
+        </message>
+        <message>
+            <source>ciasne podia</source>
+            <translation>tight podiums</translation>
+        </message>
+        <message>
+            <source>Jak trudno o powtórkę</source>
+            <translation>How hard it is to repeat</translation>
+        </message>
+        <message>
+            <source>Nikt nie wygrywa dwa razy z rzędu</source>
+            <translation>Nobody wins twice in a row</translation>
+        </message>
+        <message>
+            <source>Ten sam zwycięzca w dwóch kolejnych konkursach: w tym sezonie %1.</source>
+            <translation>The same winner in two successive contests: %1 this season.</translation>
+        </message>
+        <message>
+            <source>W tym sezonie żadne zwycięstwo nie zostaje powtórzone w następnym konkursie.</source>
+            <translation>This season no win has been repeated in the next contest.</translation>
+        </message>
+        <message>
+            <source>powtórzone wygrane</source>
+            <translation>repeated wins</translation>
+        </message>
+        <message>
+            <source>Hymny tego sezonu</source>
+            <translation>The anthems of this season</translation>
+        </message>
+        <message>
+            <source>Kraje ze zwycięstwem w tym sezonie: %1. Kraje z podium: %2.</source>
+            <translation>Countries with a win this season: %1. Countries with a podium: %2.</translation>
+        </message>
+        <message>
+            <source>kraje ze zwycięstwem</source>
+            <translation>countries with a win</translation>
+        </message>
+        <message>
+            <source>Podium tylko dla jednego kraju</source>
+            <translation>A podium for one country only</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje w tym sezonie całe podium jednego konkursu: %2.</source>
+            <translation>%1 took the whole podium of one contest this season: %2.</translation>
+        </message>
+        <message>
+            <source>miejsca na podium</source>
+            <translation>places on the podium</translation>
+        </message>
+        <message>
+            <source>Kto prowadzi na półmetku?</source>
+            <translation>Who leads at half-time?</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii prowadziło w tym sezonie już %1 różnych skoczków.</source>
+            <translation>%1 different athletes have led after the first round this season.</translation>
+        </message>
+        <message>
+            <source>liderzy po pierwszej serii</source>
+            <translation>leaders after the first round</translation>
+        </message>
+        <message>
+            <source>Bilet do drugiej serii</source>
+            <translation>The ticket to the second round</translation>
+        </message>
+        <message>
+            <source>Ostatni awansujący skacze w tym sezonie średnio na %1% punktu K. Na tej skoczni to około %2.</source>
+            <translation>The last one to go through jumps %1% of the K point on average this season. On this hill that is about %2.</translation>
+        </message>
+        <message>
+            <source>tyle zwykle wystarcza</source>
+            <translation>is usually enough</translation>
+        </message>
+        <message>
+            <source>Od pierwszego do dziesiątego</source>
+            <translation>From first to tenth</translation>
+        </message>
+        <message>
+            <source>Zwycięzcę i dziesiąte miejsce dzieli w tym sezonie średnio %1.</source>
+            <translation>The winner and tenth place are %1 apart on average this season.</translation>
+        </message>
+        <message>
+            <source>pkt średniej różnicy</source>
+            <translation>pts of average difference</translation>
+        </message>
+        <message>
+            <source>Nowe nazwiska na szczycie</source>
+            <translation>New names at the top</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo w karierze odniesione w tym sezonie: %1.</source>
+            <translation>First win of a career taken this season: %1.</translation>
+        </message>
+        <message>
+            <source>pierwsze zwycięstwa w karierze</source>
+            <translation>first wins of a career</translation>
+        </message>
+        <message>
+            <source>Jak skacze się w koszulce lidera</source>
+            <translation>Jumping as the leader</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji wygrywa następny konkurs w %1 na %2 przypadków.</source>
+            <translation>The leader of the standings won the next contest in %1 of %2 cases.</translation>
+        </message>
+        <message>
+            <source>wygrane lidera</source>
+            <translation>wins of the leader</translation>
+        </message>
+        <message>
+            <source>Sezon w powietrzu</source>
+            <translation>A season in the air</translation>
+        </message>
+        <message>
+            <source>W konkursach tego sezonu oddano %1 ważnych skoków. Razem to %2 km lotu.</source>
+            <translation>The contests of this season have seen %1 valid jumps. Together that is %2 km of flight.</translation>
+        </message>
+        <message>
+            <source>w powietrzu</source>
+            <translation>in the air</translation>
+        </message>
+        <message>
+            <source>Skocznie robią się krótkie</source>
+            <translation>The hills are getting short</translation>
+        </message>
+        <message>
+            <source>Skoki do rozmiaru skoczni lub dalej w tym sezonie: %1, czyli %2% wszystkich.</source>
+            <translation>Jumps to the hill size or further this season: %1, which is %2% of all.</translation>
+        </message>
+        <message>
+            <source>Komplet punktujących</source>
+            <translation>Everybody scored</translation>
+        </message>
+        <message>
+            <source>%1: w ostatnim konkursie punktują wszyscy, %2 z %3.</source>
+            <translation>%1: everybody scored in the last contest, %2 of %3.</translation>
+        </message>
+        <message>
+            <source>z punktami w ostatnim konkursie</source>
+            <translation>with points in the last contest</translation>
+        </message>
+        <message>
+            <source>Pusty konkurs za nimi</source>
+            <translation>An empty contest behind them</translation>
+        </message>
+        <message>
+            <source>%1: w ostatnim konkursie ani jednego punktu. Dziś na starcie: %2.</source>
+            <translation>%1: not a single point in the last contest. On the start list today: %2.</translation>
+        </message>
+        <message>
+            <source>punkty w ostatnim konkursie</source>
+            <translation>points in the last contest</translation>
+        </message>
+        <message>
+            <source>Podium tak, zwycięstwo nie</source>
+            <translation>Podiums yes, a win no</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie %2, ale wciąż bez wygranej.</source>
+            <translation>%1 has %2 this season but still no win.</translation>
+        </message>
+        <message>
+            <source>Młoda kadra</source>
+            <translation>A young squad</translation>
+        </message>
+        <message>
+            <source>%1 stawia na młodość: średnia wieku to %2 roku.</source>
+            <translation>%1 trusts in youth: the average age is %2.</translation>
+        </message>
+        <message>
+            <source>średni wiek kadry</source>
+            <translation>average age of the squad</translation>
+        </message>
+        <message>
+            <source>Mała ekipa, duże nazwisko</source>
+            <translation>A small team, a big name</translation>
+        </message>
+        <message>
+            <source>%2 ma dziś na starcie: %3. Mimo to %1 jest w klasyfikacji na %4. miejscu.</source>
+            <translation>%2 on the start list today: %3. Yet %1 is in place %4 of the standings.</translation>
+        </message>
+        <message>
+            <source>Kraj w górę</source>
+            <translation>A country on the rise</translation>
+        </message>
+        <message>
+            <source>%1: najlepszy wynik kraju to w trzech ostatnich konkursach średnio %2. miejsce, o %3 wyżej niż wcześniej.</source>
+            <translation>%1: the best result of the country was place %2 on average in the last three contests, %3 higher than before.</translation>
+        </message>
+        <message>
+            <source>miejsc wyżej</source>
+            <translation>places higher</translation>
+        </message>
+        <message>
+            <source>Kraj szuka formy</source>
+            <translation>A country looking for its shape</translation>
+        </message>
+        <message>
+            <source>%1: najlepszy wynik kraju spadł w trzech ostatnich konkursach średnio na %2. miejsce.</source>
+            <translation>%1: the best result of the country fell to place %2 on average in the last three contests.</translation>
+        </message>
+        <message>
+            <source>miejsc niżej</source>
+            <translation>places lower</translation>
+        </message>
+        <message>
+            <source>Nie jedna gwiazda</source>
+            <translation>Not just one star</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie na podium już %2 różne nazwiska. Żaden kraj nie ma ich więcej.</source>
+            <translation>%1 has had %2 different names on the podium this season. No country has more.</translation>
+        </message>
+        <message>
+            <source>Hymn na okrągło</source>
+            <translation>The same anthem again and again</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z rzędu, i to nie jedną osobą.</source>
+            <translation>%1 has won %2 in a row, and not with one person only.</translation>
+        </message>
+        <message>
+            <source>wygrane kraju z rzędu</source>
+            <translation>wins of the country in a row</translation>
+        </message>
+        <message>
+            <source>Pojedynek krajów</source>
+            <translation>A duel of countries</translation>
+        </message>
+        <message>
+            <source>%1 i %2 idą łeb w łeb: zwycięstwa w sezonie %3:%4.</source>
+            <translation>%1 and %2 are neck and neck: wins this season %3:%4.</translation>
+        </message>
+        <message>
+            <source>w wygranych konkursach</source>
+            <translation>in contests won</translation>
+        </message>
+        <message>
+            <source>Jedno nazwisko, cały dorobek</source>
+            <translation>One name, all the points</translation>
+        </message>
+        <message>
+            <source>%1: %2% punktów kraju w klasyfikacji zdobywa %3.</source>
+            <translation>%1: %2% of the country&apos;s points in the standings come from %3.</translation>
+        </message>
+        <message>
+            <source>punktów kraju</source>
+            <translation>of the country&apos;s points</translation>
+        </message>
+        <message>
+            <source>Najszersza czołówka</source>
+            <translation>The widest front</translation>
+        </message>
+        <message>
+            <source>%1 ma w pierwszej trzydziestce klasyfikacji %2, najwięcej ze wszystkich.</source>
+            <translation>%1 has %2 in the top thirty of the standings, the most of all.</translation>
+        </message>
+        <message>
+            <source>w pierwszej trzydziestce</source>
+            <translation>in the top thirty</translation>
+        </message>
+        <message>
+            <source>Dziesiątka z całego świata</source>
+            <translation>A top ten from all over</translation>
+        </message>
+        <message>
+            <source>W pierwszej dziesiątce klasyfikacji są skoczkowie z %1 krajów.</source>
+            <translation>The top ten of the standings has athletes from %1 countries.</translation>
+        </message>
+        <message>
+            <source>kraje w dziesiątce</source>
+            <translation>countries in the top ten</translation>
+        </message>
+        <message>
+            <source>Najlepiej na próbie generalnej</source>
+            <translation>Best in the dress rehearsal</translation>
+        </message>
+        <message>
+            <source>Serię próbną wygrywa %1%2. Teraz te same skoki trzeba powtórzyć, gdy liczą się punkty.</source>
+            <translation>%1 won the trial round%2. Now the same jumps have to be repeated when points are at stake.</translation>
+        </message>
+        <message>
+            <source>miejsce w serii próbnej</source>
+            <translation>place in the trial round</translation>
+        </message>
+        <message>
+            <source>Lider chowa karty?</source>
+            <translation>Is the leader hiding the cards?</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji, a serię próbną kończy na %2. miejscu.</source>
+            <translation>%1 leads the standings but finished the trial round in place %2.</translation>
+        </message>
+        <message>
+            <source>Tyle kosztował awans</source>
+            <translation>The price of getting through</translation>
+        </message>
+        <message>
+            <source>Ostatnim awansującym z kwalifikacji jest %1: %2 i %3.</source>
+            <translation>The last one to get through the qualification was %1: %2 and %3.</translation>
+        </message>
+        <message>
+            <source>pkt dawało awans</source>
+            <translation>pts were enough</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje pod jedną flagą</source>
+            <translation>A qualification under one flag</translation>
+        </message>
+        <message>
+            <source>%1 ma w dziesiątce kwalifikacji %2.</source>
+            <translation>%1 has %2 in the top ten of the qualification.</translation>
+        </message>
+        <message>
+            <source>w dziesiątce kwalifikacji</source>
+            <translation>in the top ten of the qualification</translation>
+        </message>
+        <message>
+            <source>Najdalej, ale nie najwyżej</source>
+            <translation>The longest, yet not the highest</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok kwalifikacji oddaje %1: %2. Wystarcza to tylko na %3. miejsce.</source>
+            <translation>The longest jump of the qualification came from %1: %2. It was only enough for place %3.</translation>
+        </message>
+        <message>
+            <source>najdłuższy skok kwalifikacji</source>
+            <translation>longest jump of the qualification</translation>
+        </message>
+        <message>
+            <source>Ciasno już w kwalifikacjach</source>
+            <translation>Tight already in the qualification</translation>
+        </message>
+        <message>
+            <source>Pierwszą trójkę kwalifikacji dzieli tylko %1. Dziś może być podobnie.</source>
+            <translation>Only %1 separated the first three of the qualification. Today may be similar.</translation>
+        </message>
+        <message>
+            <source>Faworyt oszczędza siły?</source>
+            <translation>Is the favourite saving strength?</translation>
+        </message>
+        <message>
+            <source>%1 ma dziś najniższy kurs na wygraną, a kwalifikacje kończy na %2. miejscu.</source>
+            <translation>%1 has the lowest odds to win today but finished the qualification in place %2.</translation>
+        </message>
+        <message>
+            <source>Rekord wisi w powietrzu</source>
+            <translation>A record is in the air</translation>
+        </message>
+        <message>
+            <source>%1 skacze w treningu %2, a rekord skoczni to %3.</source>
+            <translation>%1 jumped %2 in training, and the hill record is %3.</translation>
+        </message>
+        <message>
+            <source>najdłuższy skok treningów</source>
+            <translation>longest jump in training</translation>
+        </message>
+        <message>
+            <source>Z treningu na trening lepiej</source>
+            <translation>Better from training to training</translation>
+        </message>
+        <message>
+            <source>%1 zaczyna treningi od %2. miejsca, a kończy na %3. Skocznia już nie ma tajemnic.</source>
+            <translation>%1 began the trainings in place %2 and finished in place %3. The hill has no more secrets.</translation>
+        </message>
+        <message>
+            <source>miejsc między treningami</source>
+            <translation>places between the trainings</translation>
+        </message>
+        <message>
+            <source>Zawsze w trójce</source>
+            <translation>Always in the top three</translation>
+        </message>
+        <message>
+            <source>%1 kończy w pierwszej trójce każdy trening na tej skoczni.</source>
+            <translation>%1 has finished every training on this hill in the top three.</translation>
+        </message>
+        <message>
+            <source>treningi w trójce</source>
+            <translation>trainings in the top three</translation>
+        </message>
+        <message>
+            <source>Każdy trening dla kogoś innego</source>
+            <translation>Every training to somebody else</translation>
+        </message>
+        <message>
+            <source>Treningi: %1, różni zwycięzcy: tyle samo. Trudno o wskazówkę.</source>
+            <translation>Trainings: %1, different winners: the same number. Hardly a hint.</translation>
+        </message>
+        <message>
+            <source>różne nazwiska na czele</source>
+            <translation>different names at the top</translation>
+        </message>
+        <message>
+            <source>Tempo lidera</source>
+            <translation>The pace of the leader</translation>
+        </message>
+        <message>
+            <source>%1 zdobywa średnio %2 na konkurs klasyfikacji „%3”.</source>
+            <translation>%1 collects %2 per contest of the standings &quot;%3&quot; on average.</translation>
+        </message>
+        <message>
+            <source>pkt na konkurs</source>
+            <translation>pts per contest</translation>
+        </message>
+        <message>
+            <source>Ile z pełnej puli?</source>
+            <translation>How much of the full prize?</translation>
+        </message>
+        <message>
+            <source>%1 ma %2% wszystkich punktów, które mógł dotąd zdobyć jeden skoczek.</source>
+            <translation>%1 has %2% of all points that one athlete could have collected so far.</translation>
+        </message>
+        <message>
+            <source>możliwych punktów</source>
+            <translation>of possible points</translation>
+        </message>
+        <message>
+            <source>Dokąd prowadzi to tempo</source>
+            <translation>Where this pace leads</translation>
+        </message>
+        <message>
+            <source>W takim tempie %1 skończy sezon z wynikiem około %2.</source>
+            <translation>At this pace %1 will finish the season with about %2.</translation>
+        </message>
+        <message>
+            <source>pkt na koniec przy tym tempie</source>
+            <translation>pts at the end at this pace</translation>
+        </message>
+        <message>
+            <source>Nowe nazwisko w dziesiątce</source>
+            <translation>A new name in the top ten</translation>
+        </message>
+        <message>
+            <source>Po ostatnim konkursie do pierwszej dziesiątki klasyfikacji wchodzi %1, teraz %2. miejsce.</source>
+            <translation>After the last contest %1 entered the top ten of the standings, now place %2.</translation>
+        </message>
+        <message>
+            <source>Krok w tył</source>
+            <translation>A step back</translation>
+        </message>
+        <message>
+            <source>%1 traci w ostatnim konkursie najwięcej z czołówki: %2. miejsce to już przeszłość.</source>
+            <translation>%1 lost the most of all at the top in the last contest: place %2 is history.</translation>
+        </message>
+        <message>
+            <source>miejsca po ostatnim konkursie</source>
+            <translation>places after the last contest</translation>
+        </message>
+        <message>
+            <source>Ucieczka lidera</source>
+            <translation>The leader runs away</translation>
+        </message>
+        <message>
+            <source>%1 powiększa przewagę od trzech konkursów: z %2 do %3.</source>
+            <translation>%1 has extended the lead for three contests: from %2 to %3.</translation>
+        </message>
+        <message>
+            <source>pkt w trzy konkursy</source>
+            <translation>pts in three contests</translation>
+        </message>
+        <message>
+            <source>Przewaga topnieje</source>
+            <translation>The lead is melting</translation>
+        </message>
+        <message>
+            <source>%1 nadal prowadzi, ale przewaga maleje od trzech konkursów: z %2 do %3.</source>
+            <translation>%1 still leads, but the lead has been shrinking for three contests: from %2 to %3.</translation>
+        </message>
+        <message>
+            <source>Zamknięta trójka</source>
+            <translation>A closed top three</translation>
+        </message>
+        <message>
+            <source>Na podium klasyfikacji od %1 konkursów są te same nazwiska: %2, %3 i %4.</source>
+            <translation>The same names have been on the podium of the standings for %1 contests: %2, %3 and %4.</translation>
+        </message>
+        <message>
+            <source>konkursy bez zmiany trójki</source>
+            <translation>contests with the same three</translation>
+        </message>
+        <message>
+            <source>Ilu już punktuje</source>
+            <translation>How many have scored</translation>
+        </message>
+        <message>
+            <source>W klasyfikacji „%1” punkty ma już %2.</source>
+            <translation>%2 already have points in the standings &quot;%1&quot;.</translation>
+        </message>
+        <message>
+            <source>z punktami w sezonie</source>
+            <translation>with points this season</translation>
+        </message>
+        <message>
+            <source>Klub wielkich liczb</source>
+            <translation>The club of big numbers</translation>
+        </message>
+        <message>
+            <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko %2.</source>
+            <translation>Only %2 has passed the mark of %1 pts this season so far.</translation>
+        </message>
+        <message>
+            <source>Ponad %1 pkt ma w tym sezonie na razie tylko tylu skoczków: %2.</source>
+            <translation>Only so many athletes have more than %1 pts this season: %2.</translation>
+        </message>
+        <message>
+            <source>pkt w klasyfikacji</source>
+            <translation>pts in the standings</translation>
+        </message>
+        <message>
+            <source>Ile może dać jedna wygrana</source>
+            <translation>What one win can bring</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji. Wygrana dałaby dziś awans nawet na %3.</source>
+            <translation>%1 is in place %2 of the standings. A win could bring place %3 today.</translation>
+        </message>
+        <message>
+            <source>miejsc do zyskania</source>
+            <translation>places to gain</translation>
+        </message>
+        <message>
+            <source>Wielka trójka i reszta</source>
+            <translation>The big three and the rest</translation>
+        </message>
+        <message>
+            <source>Trzecie i czwarte miejsce klasyfikacji dzieli aż %1. Czołówka odjechała.</source>
+            <translation>Third and fourth place of the standings are as much as %1 apart. The top has gone away.</translation>
+        </message>
+        <message>
+            <source>pkt za trzecim miejscem</source>
+            <translation>pts behind third place</translation>
+        </message>
+        <message>
+            <source>Najgęstsze miejsce tabeli</source>
+            <translation>The most crowded part of the table</translation>
+        </message>
+        <message>
+            <source>Od %1. miejsca w dół aż %2 mieści się w %3. Jeden dobry skok zmienia tu wszystko.</source>
+            <translation>From place %1 down as many as %2 are within %3. One good jump changes everything here.</translation>
+        </message>
+        <message>
+            <source>skoczkowie obok siebie</source>
+            <translation>athletes side by side</translation>
+        </message>
+        <message>
+            <source>Przebudowany skład</source>
+            <translation>A rebuilt line-up</translation>
+        </message>
+        <message>
+            <source>%1 zmienia od ostatniego konkursu drużynowego %2 z %3 nazwisk.</source>
+            <translation>%1 has changed %2 of %3 names since the last team contest.</translation>
+        </message>
+        <message>
+            <source>nowe nazwiska w składzie</source>
+            <translation>new names in the line-up</translation>
+        </message>
+        <message>
+            <source>Drużynówki bez jednego pana</source>
+            <translation>Team contests without one master</translation>
+        </message>
+        <message>
+            <source>Konkursy drużynowe sezonu: %1. Za każdym razem wygrywał inny kraj.</source>
+            <translation>Team contests of the season: %1. A different country has won every time.</translation>
+        </message>
+        <message>
+            <source>O ile wygrywa się drużynowo</source>
+            <translation>By how much teams win</translation>
+        </message>
+        <message>
+            <source>Średnia przewaga zwycięskiej drużyny w tym sezonie: %1.</source>
+            <translation>The average lead of the winning team this season: %1.</translation>
+        </message>
+        <message>
+            <source>Wiecznie za zwycięzcą</source>
+            <translation>Always behind the winner</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy konkurs drużynowy na drugim miejscu i ani razu na pierwszym.</source>
+            <translation>%1 has finished a team contest second %2 this season and never first.</translation>
+        </message>
+        <message>
+            <source>drugie miejsca drużyny</source>
+            <translation>second places of the team</translation>
+        </message>
+        <message>
+            <source>Młodość przeciw doświadczeniu</source>
+            <translation>Youth against experience</translation>
+        </message>
+        <message>
+            <source>Najmłodszy skład: %1, średnio %2 roku. Najstarszy: %3, średnio %4.</source>
+            <translation>The youngest line-up: %1, %2 on average. The oldest: %3, %4 on average.</translation>
+        </message>
+        <message>
+            <source>lat różnicy średniej</source>
+            <translation>years between the averages</translation>
+        </message>
+        <message>
+            <source>Najlepiej z ostatnich tygodni</source>
+            <translation>The best of the latest weeks</translation>
+        </message>
+        <message>
+            <source>Skład %1 ma najlepszą średnią miejsc z ostatnich startów indywidualnych: %2.</source>
+            <translation>The line-up of %1 has the best average place of the latest individual starts: %2.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce czwórki</source>
+            <translation>average place of the four</translation>
+        </message>
+        <message>
+            <source>Gospodarze w drużynie</source>
+            <translation>The hosts as a team</translation>
+        </message>
+        <message>
+            <source>%1 skacze dziś u siebie. Najlepszy wynik drużynowy sezonu: %2. miejsce.</source>
+            <translation>%1 jumps at home today. The best team result of the season: place %2.</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce drużyny</source>
+            <translation>best place of the team</translation>
+        </message>
+        <message>
+            <source>Wszyscy gonią jedną drużynę</source>
+            <translation>Everybody chases one team</translation>
+        </message>
+        <message>
+            <source>Według ostatnich wyników %1 wygrywa dziś w %2 przypadkach na 100.</source>
+            <translation>By the latest results %1 wins today in %2 cases of 100.</translation>
+        </message>
+        <message>
+            <source>Drużynówka bez faworyta</source>
+            <translation>A team contest without a favourite</translation>
+        </message>
+        <message>
+            <source>Kursy czołowych drużyn są dziś bardzo blisko siebie. Jeden słabszy skok może odwrócić wszystko.</source>
+            <translation>The odds of the top teams are very close today. A single weaker jump can turn everything.</translation>
+        </message>
+        <message>
+            <source>O włos od awansu</source>
+            <translation>A hair from going through</translation>
+        </message>
+        <message>
+            <source>%1 traci do ostatniego miejsca dającego awans tylko %2.</source>
+            <translation>%1 was only %2 short of the last place that goes through.</translation>
+        </message>
+        <message>
+            <source>pkt pod kreską</source>
+            <translation>pts below the line</translation>
+        </message>
+        <message>
+            <source>Ostatni z awansem</source>
+            <translation>The last one through</translation>
+        </message>
+        <message>
+            <source>Do drugiej serii wystarcza dziś %1. Ostatni bilet ma %2.</source>
+            <translation>%1 are enough for the second round today. The last ticket goes to %2.</translation>
+        </message>
+        <message>
+            <source>pkt dało awans</source>
+            <translation>pts were enough</translation>
+        </message>
+        <message>
+            <source>Czołowe nazwisko za burtą</source>
+            <translation>A top name is out</translation>
+        </message>
+        <message>
+            <source>%1, %2. miejsce w klasyfikacji, nie wchodzi do drugiej serii. Dziś tylko %3. miejsce.</source>
+            <translation>%1, place %2 in the standings, misses the second round. Only place %3 today.</translation>
+        </message>
+        <message>
+            <source>miejsce po pierwszej serii</source>
+            <translation>place after the first round</translation>
+        </message>
+        <message>
+            <source>Cała kadra poza drugą serią</source>
+            <translation>The whole squad is out</translation>
+        </message>
+        <message>
+            <source>%1: żaden skoczek nie wchodzi do drugiej serii. Na starcie było ich %2.</source>
+            <translation>%1: no athlete goes into the second round. %2 started.</translation>
+        </message>
+        <message>
+            <source>awanse kraju</source>
+            <translation>of the country go through</translation>
+        </message>
+        <message>
+            <source>Komplet w drugiej serii</source>
+            <translation>All of them go through</translation>
+        </message>
+        <message>
+            <source>%1 ma w drugiej serii wszystkich swoich skoczków: %2.</source>
+            <translation>%1 has all of its athletes in the second round: %2.</translation>
+        </message>
+        <message>
+            <source>Ile skoków za punkt K</source>
+            <translation>How many beyond the K point</translation>
+        </message>
+        <message>
+            <source>W tej serii do punktu K lub dalej ląduje %1% skoków. Średnia odległość: %2.</source>
+            <translation>In this round %1% of the jumps reach the K point or further. Average distance: %2.</translation>
+        </message>
+        <message>
+            <source>Jury pracuje bez przerwy</source>
+            <translation>The jury is busy</translation>
+        </message>
+        <message>
+            <source>Belka zmienia się w tej serii między %1 a %2. Przelicznik wyrównuje różnice.</source>
+            <translation>The gate changed between %1 and %2 in this round. The gate factor makes up for the differences.</translation>
+        </message>
+        <message>
+            <source>Seria pod wiatr</source>
+            <translation>A round into the wind</translation>
+        </message>
+        <message>
+            <source>Seria z wiatrem w plecy</source>
+            <translation>A round with tailwind</translation>
+        </message>
+        <message>
+            <source>Średni wiatr w tej serii: %1 m/s %2.</source>
+            <translation>The average wind in this round: %1 m/s %2.</translation>
+        </message>
+        <message>
+            <source>pod narty</source>
+            <translation>headwind</translation>
+        </message>
+        <message>
+            <source>w plecy</source>
+            <translation>tailwind</translation>
+        </message>
+        <message>
+            <source>m/s średnio</source>
+            <translation>m/s on average</translation>
+        </message>
+        <message>
+            <source>Ex aequo</source>
+            <translation>A dead heat</translation>
+        </message>
+        <message>
+            <source>Co do dziesiątej części punktu równo: %1 i %2 dzielą %3. miejsce.</source>
+            <translation>Equal to a tenth of a point: %1 and %2 share place %3.</translation>
+        </message>
+        <message>
+            <source>ten sam wynik</source>
+            <translation>the same score</translation>
+        </message>
+        <message>
+            <source>Dziesiątka z wielu krajów</source>
+            <translation>A top ten from many countries</translation>
+        </message>
+        <message>
+            <source>W pierwszej dziesiątce są skoczkowie z %1 krajów.</source>
+            <translation>The top ten has athletes from %1 countries.</translation>
+        </message>
+        <message>
+            <source>Najlepiej z gospodarzy</source>
+            <translation>The best of the hosts</translation>
+        </message>
+        <message>
+            <source>%1 daje miejscowym kibicom najwięcej radości: %2. miejsce.</source>
+            <translation>%1 gives the local fans the most joy: place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce najlepszego gospodarza</source>
+            <translation>place of the best host</translation>
+        </message>
+        <message>
+            <source>Z niskim numerem wysoko</source>
+            <translation>A low number, a high place</translation>
+        </message>
+        <message>
+            <source>%1 startuje z numerem %2, a jest na %3. miejscu.</source>
+            <translation>%1 started with number %2 and is in place %3.</translation>
+        </message>
+        <message>
+            <source>Faworyt w grze</source>
+            <translation>The favourite is in the game</translation>
+        </message>
+        <message>
+            <source>%1 ma przed konkursem najniższy kurs, a po pierwszej serii jest na %2. miejscu i traci %3.</source>
+            <translation>%1 had the lowest odds before the contest and is in place %2 after the first round, %3 behind.</translation>
+        </message>
+        <message>
+            <source>pkt straty do prowadzenia</source>
+            <translation>pts behind the lead</translation>
+        </message>
+        <message>
+            <source>Faworyt daleko</source>
+            <translation>The favourite far behind</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs dnia i dopiero %2. miejsce po pierwszej serii: %1.</source>
+            <translation>The lowest odds of the day and only place %2 after the first round: %1.</translation>
+        </message>
+        <message>
+            <source>Co robi lider klasyfikacji</source>
+            <translation>What the leader of the standings does</translation>
+        </message>
+        <message>
+            <source>%1 po pierwszej serii: %2. miejsce.</source>
+            <translation>%1 after the first round: place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce lidera klasyfikacji</source>
+            <translation>place of the leader</translation>
+        </message>
+        <message>
+            <source>Czy potrafi bronić prowadzenia?</source>
+            <translation>Can this lead be defended?</translation>
+        </message>
+        <message>
+            <source>%1 ma już za sobą prowadzenia po pierwszej serii. Było ich %2, a do końca wytrwało %3.</source>
+            <translation>%1 has led after the first round before. It happened %2 times and held to the end %3 times.</translation>
+        </message>
+        <message>
+            <source>obronione prowadzenia</source>
+            <translation>leads defended</translation>
+        </message>
+        <message>
+            <source>Krok od pierwszego zwycięstwa</source>
+            <translation>One step from the first win</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi, a nigdy jeszcze nie wygrywa konkursu. Został jeden skok.</source>
+            <translation>%1 leads and has never won a contest. One jump is left.</translation>
+        </message>
+        <message>
+            <source>dotychczasowe wygrane</source>
+            <translation>wins so far</translation>
+        </message>
+        <message>
+            <source>Komplet: najlepszy skok w każdej serii</source>
+            <translation>A clean sweep: the best jump of every round</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa obie serie i cały konkurs.</source>
+            <translation>%1 won both rounds and the whole contest.</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje i konkurs dla jednej osoby</source>
+            <translation>Qualification and contest for one person</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa najpierw kwalifikacje, a potem konkurs.</source>
+            <translation>%1 won the qualification first and then the contest.</translation>
+        </message>
+        <message>
+            <source>To miejsce przynosi szczęście</source>
+            <translation>This place brings luck</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa na tej skoczni już po raz %2.</source>
+            <translation>%1 has now won on this hill %2 times.</translation>
+        </message>
+        <message>
+            <source>Te same trzy nazwiska</source>
+            <translation>The same three names</translation>
+        </message>
+        <message>
+            <source>Podium składa się z tych samych osób co w poprzednim konkursie.</source>
+            <translation>The podium has the same people as in the previous contest.</translation>
+        </message>
+        <message>
+            <source>powtórzone miejsca na podium</source>
+            <translation>repeated places on the podium</translation>
+        </message>
+        <message>
+            <source>Z góry na dół w jeden konkurs</source>
+            <translation>From the top to the bottom in one contest</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa poprzedni konkurs, a ten kończy na %2. miejscu.</source>
+            <translation>%1 won the previous contest and finishes this one in place %2.</translation>
+        </message>
+        <message>
+            <source>od ostatniego konkursu</source>
+            <translation>since the last contest</translation>
+        </message>
+        <message>
+            <source>Najwyższa nota sezonu</source>
+            <translation>The highest score of the season</translation>
+        </message>
+        <message>
+            <source>%1 zdobywa %2. Tylu punktów nikt jeszcze w tym sezonie nie miał.</source>
+            <translation>%1 scores %2. Nobody has had so many points this season.</translation>
+        </message>
+        <message>
+            <source>pkt w konkursie</source>
+            <translation>pts in the contest</translation>
+        </message>
+        <message>
+            <source>Wygrana przed własną publicznością</source>
+            <translation>A win in front of the home crowd</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa u siebie. Trybuny nie mogły marzyć o lepszym końcu.</source>
+            <translation>%1 wins at home. The stands could not dream of a better end.</translation>
+        </message>
+        <message>
+            <source>miejsce gospodarzy</source>
+            <translation>place of the hosts</translation>
+        </message>
+        <message>
+            <source>Kolejny raz ten sam hymn</source>
+            <translation>The same anthem again</translation>
+        </message>
+        <message>
+            <source>%1 ma teraz w tym sezonie %2.</source>
+            <translation>%1 now has %2 this season.</translation>
+        </message>
+        <message>
+            <source>wygrane kraju w sezonie</source>
+            <translation>wins of the country this season</translation>
+        </message>
+        <message>
+            <source>Znów tak blisko</source>
+            <translation>So close again</translation>
+        </message>
+        <message>
+            <source>%1 kończy na drugim miejscu i nadal czeka na pierwszą wygraną. Podia do tej pory: %2.</source>
+            <translation>%1 finishes second and still waits for the first win. Podiums so far: %2.</translation>
+        </message>
+        <message>
+            <source>%1 przegrywa podium o %2.</source>
+            <translation>%1 misses the podium by %2.</translation>
+        </message>
+        <message>
+            <source>pkt do podium</source>
+            <translation>pts to the podium</translation>
+        </message>
+        <message>
+            <source>Pierwsze punkty</source>
+            <translation>The first points</translation>
+        </message>
+        <message>
+            <source>%1 punktuje po raz pierwszy w karierze: %2. miejsce.</source>
+            <translation>%1 scores for the first time in a career: place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce i pierwsze punkty</source>
+            <translation>place and first points</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz w dziesiątce</source>
+            <translation>For the first time in the top ten</translation>
+        </message>
+        <message>
+            <source>%1 nigdy wcześniej nie kończy konkursu w pierwszej dziesiątce. Dziś: %2. miejsce.</source>
+            <translation>%1 has never finished a contest in the top ten before. Today: place %2.</translation>
+        </message>
+        <message>
+            <source>miejsce, pierwsza dziesiątka</source>
+            <translation>place, first top ten</translation>
+        </message>
+        <message>
+            <source>Seria zwycięstw dobiega końca</source>
+            <translation>The winning streak is over</translation>
+        </message>
+        <message>
+            <source>%1 po %2 wygranych z rzędu kończy na %3. miejscu.</source>
+            <translation>After %2 wins in a row %1 finishes in place %3.</translation>
+        </message>
+        <message>
+            <source>wygrane z rzędu do dziś</source>
+            <translation>wins in a row until today</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz od dawna poza podium</source>
+            <translation>Off the podium for the first time in a while</translation>
+        </message>
+        <message>
+            <source>%1 schodzi z podium po %2 konkursach: dziś %3. miejsce.</source>
+            <translation>%1 leaves the podium after %2 contests: place %3 today.</translation>
+        </message>
+        <message>
+            <source>konkursy na podium z rzędu</source>
+            <translation>contests on the podium in a row</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz od dawna bez punktów</source>
+            <translation>Without points for the first time in a while</translation>
+        </message>
+        <message>
+            <source>%1 punktuje w %2 konkursach z rzędu. Dziś ta seria się kończy.</source>
+            <translation>%1 scored in %2 contests in a row. Today that streak ends.</translation>
+        </message>
+        <message>
+            <source>konkursy z punktami z rzędu</source>
+            <translation>contests with points in a row</translation>
+        </message>
+        <message>
+            <source>Powrót na podium</source>
+            <translation>Back on the podium</translation>
+        </message>
+        <message>
+            <source>%1 staje na podium po raz pierwszy od %2 konkursów.</source>
+            <translation>%1 is on the podium for the first time in %2 contests.</translation>
+        </message>
+        <message>
+            <source>konkursy przerwy</source>
+            <translation>contests in between</translation>
+        </message>
+        <message>
+            <source>Podium przed dwudziestką</source>
+            <translation>A podium before twenty</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i kończy na %3. miejscu.</source>
+            <translation>%1 is %2 old and finishes in place %3.</translation>
+        </message>
+        <message>
+            <source>Doświadczenie na podium</source>
+            <translation>Experience on the podium</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i nadal staje na podium: dziś %3. miejsce.</source>
+            <translation>%1 is %2 old and still gets on the podium: place %3 today.</translation>
+        </message>
+        <message>
+            <source>Druga seria nie wybacza</source>
+            <translation>The second round does not forgive</translation>
+        </message>
+        <message>
+            <source>%1 spada w ostatniej serii z %2. na %3. miejsce.</source>
+            <translation>%1 drops from place %2 to %3 in the last round.</translation>
+        </message>
+        <message>
+            <source>miejsc w ostatniej serii</source>
+            <translation>places in the last round</translation>
+        </message>
+        <message>
+            <source>Więcej, niż mówiły kursy</source>
+            <translation>More than the odds said</translation>
+        </message>
+        <message>
+            <source>%1 przed konkursem dopiero na %2. miejscu wśród kandydatów, a na mecie %3.</source>
+            <translation>%1 was only number %2 among the candidates before the contest and finishes in place %3.</translation>
+        </message>
+        <message>
+            <source>miejsc lepiej niż w kursach</source>
+            <translation>places better than the odds</translation>
+        </message>
+        <message>
+            <source>Pojedynek o szczyt klasyfikacji</source>
+            <translation>The duel at the top of the standings</translation>
+        </message>
+        <message>
+            <source>Dziś wyżej jest %1 (%2. miejsce), a %3 kończy na %4.</source>
+            <translation>Today %1 is higher (place %2), and %3 finishes in place %4.</translation>
+        </message>
+        <message>
+            <source>lider i drugie miejsce klasyfikacji</source>
+            <translation>the leader and the second in the standings</translation>
+        </message>
+        <message>
+            <source>Lider bez punktów</source>
+            <translation>The leader without points</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji, ale dziś nie zdobywa nic.</source>
+            <translation>%1 leads the standings but gets nothing today.</translation>
+        </message>
+        <message>
+            <source>pkt lidera dzisiaj</source>
+            <translation>pts of the leader today</translation>
+        </message>
+        <message>
+            <source>Gdyby zsumować konkursy na tej skoczni z ostatnich dni, wygrywa %1 z przewagą %2.</source>
+            <translation>Adding up the contests on this hill in these days, %1 wins with a lead of %2.</translation>
+        </message>
+        <message>
+            <source>pkt razem</source>
+            <translation>pts together</translation>
+        </message>
+        <message>
+            <source>Forma idzie w górę i widać to w wynikach: %1, średnio %2. miejsce zamiast %3.</source>
+            <translation>The results are climbing: %1, place %2 on average instead of %3.</translation>
+        </message>
+        <message>
+            <source>%1 ma na koncie %4, ale ostatnie z nich to już historia: %2, %3 temu.</source>
+            <translation>%1 has %4, but the last one is history: %2, %3 ago.</translation>
+        </message>
+        <message>
+            <source>Czwarte miejsce już %2 w tym sezonie: %1 zna ten smak aż za dobrze.</source>
+            <translation>Fourth place %2 this season: %1 knows that taste all too well.</translation>
+        </message>
+        <message>
+            <source>Są skocznie i są ulubione skocznie. %1 wygrywa tutaj już %2.</source>
+            <translation>There are hills and there are favourite hills. %1 has won here %2.</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii nic nie jest przesądzone: %1 przesuwa się w drugiej średnio o %2 miejsca w górę.</source>
+            <translation>Nothing is settled after the first round: %1 moves up by %2 places on average in the second.</translation>
+        </message>
+        <message>
+            <source>Prowadzenie po pierwszej serii to jeszcze nie wygrana. W tym sezonie utrzymuje się w %1 z %2 konkursów.</source>
+            <translation>Leading after the first round is not a win yet. This season it has held in %1 of %2 contests.</translation>
+        </message>
+        <message>
+            <source>Dziś na belce zobaczymy skoczków z %1 krajów. Największą grupę ma %2: %3.</source>
+            <translation>Today athletes from %1 countries sit on the gate. The biggest group: %2, %3.</translation>
+        </message>
+        <message>
+            <source>Miejscowi kibice mają komu dopingować: na starcie jest %1. Najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>The local fans have somebody to cheer for: %1. The best result of the season: place %2 (%3).</translation>
+        </message>
+    </context>
+<context>
+    <name>Broadcast::Studio</name>
+    <message>
+            <source>Trening</source>
+            <translation>Training</translation>
+        </message>
+        <message>
+            <source>Trening %1</source>
+            <translation>Training %1</translation>
+        </message>
+        <message>
+            <source>Seria próbna</source>
+            <translation>Trial round</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Qualification</translation>
+        </message>
+        <message>
+            <source>Konkurs drużynowy</source>
+            <translation>Team contest</translation>
+        </message>
+        <message>
+            <source>Konkurs w parach</source>
+            <translation>Pairs contest</translation>
+        </message>
+        <message>
+            <source>Konkurs indywidualny</source>
+            <translation>Individual contest</translation>
+        </message>
+        <message>
+            <source>%1. konkurs sezonu z %2</source>
+            <translation>Contest %1 of %2 this season</translation>
+        </message>
+        <message>
+            <source>Belka %1</source>
+            <translation>Gate %1</translation>
+        </message>
+        <message>
+            <source>Skocznia</source>
+            <translation>The hill</translation>
+        </message>
+        <message>
+            <source>Punkt K</source>
+            <translation>K point</translation>
+        </message>
+        <message>
+            <source>Rozmiar skoczni</source>
+            <translation>Hill size</translation>
+        </message>
+        <message>
+            <source>Rekord</source>
+            <translation>Record</translation>
+        </message>
+        <message>
+            <source>Dzisiejsza belka</source>
+            <translation>Today&apos;s gate</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 of %2</translation>
+        </message>
+        <message>
+            <source>Długość rozbiegu z tej belki</source>
+            <translation>Length of the inrun from this gate</translation>
+        </message>
+        <message>
+            <source>Różnica wysokości, od belki do wybiegu</source>
+            <translation>Height difference, from the gate to the outrun</translation>
+        </message>
+        <message>
+            <source>Prędkość na progu według projektu</source>
+            <translation>Design speed at the take-off</translation>
+        </message>
+        <message>
+            <source>%1 km/h</source>
+            <translation>%1 km/h</translation>
+        </message>
+        <message>
+            <source>Nachylenie rozbiegu i zeskoku</source>
+            <translation>Slope of the inrun and of the landing</translation>
+        </message>
+        <message>
+            <source>Wysokość progu</source>
+            <translation>Height of the take-off</translation>
+        </message>
+        <message>
+            <source>Metr skoku / metr na sekundę wiatru / stopień belki</source>
+            <translation>Metre of distance / metre per second of wind / gate step</translation>
+        </message>
+        <message>
+            <source>%1 / %2 / %3 pkt</source>
+            <translation>%1 / %2 / %3 pts</translation>
+        </message>
+        <message>
+            <source>To skocznia do lotów: skok trwa około ośmiu sekund, a wiatr ma tu więcej czasu, żeby namieszać.</source>
+            <translation>This is a ski flying hill: a jump lasts about eight seconds, so the wind has more time to interfere.</translation>
+        </message>
+        <message>
+            <source>Duża skocznia. Liczy się wybicie, ale najwięcej zyskuje się w drugiej połowie lotu.</source>
+            <translation>A large hill. The take-off counts, but most is gained in the second half of the flight.</translation>
+        </message>
+        <message>
+            <source>Na mniejszej skoczni lot jest krótki. Najwięcej zależy od wybicia, a różnice punktowe są małe.</source>
+            <translation>On a smaller hill the flight is short. Most depends on the take-off, and the differences in points are small.</translation>
+        </message>
+        <message>
+            <source>Wiatr i belka</source>
+            <translation>Wind and gate</translation>
+        </message>
+        <message>
+            <source>%1 m/s</source>
+            <translation>%1 m/s</translation>
+        </message>
+        <message>
+            <source>spokojnie</source>
+            <translation>calm</translation>
+        </message>
+        <message>
+            <source>%1 m/s pod narty</source>
+            <translation>%1 m/s headwind</translation>
+        </message>
+        <message>
+            <source>%1 m/s w plecy</source>
+            <translation>%1 m/s tailwind</translation>
+        </message>
+        <message>
+            <source>Przy progu</source>
+            <translation>At the take-off</translation>
+        </message>
+        <message>
+            <source>W strefie lądowania</source>
+            <translation>In the landing area</translation>
+        </message>
+        <message>
+            <source>Z boku</source>
+            <translation>From the side</translation>
+        </message>
+        <message>
+            <source>Belka startowa</source>
+            <translation>Start gate</translation>
+        </message>
+        <message>
+            <source>Przelicznik przy takim wietrze</source>
+            <translation>Wind factor in such wind</translation>
+        </message>
+        <message>
+            <source>Skąd i dokąd</source>
+            <translation>Where from and where to</translation>
+        </message>
+        <message>
+            <source>Za nami %1, przed nami jeszcze %2.</source>
+            <translation>Behind us: %1, still ahead: %2.</translation>
+        </message>
+        <message>
+            <source>Kto przejdzie dalej</source>
+            <translation>Who goes through</translation>
+        </message>
+        <message>
+            <source>Na starcie jest %1, a miejsc w konkursie %2. Wchodzą wszyscy z ważnym skokiem, walka toczy się o dobry numer startowy.</source>
+            <translation>%1 on the start list and %2 places in the contest. Everybody with a valid jump goes through, the fight is for a good start number.</translation>
+        </message>
+        <message>
+            <source>Do konkursu wchodzi %1 najlepszych. Po jednym skoku odpada dziś %2.</source>
+            <translation>The best %1 go into the contest. After one jump %2 go home today.</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja przed konkursem</source>
+            <translation>Standings before the contest</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>pts</translation>
+        </message>
+        <message>
+            <source>To ostatni konkurs tej klasyfikacji.</source>
+            <translation>This is the last contest of these standings.</translation>
+        </message>
+        <message>
+            <source>Prowadzi %1, przewaga: %2.</source>
+            <translation>Leading: %1, lead: %2.</translation>
+        </message>
+        <message>
+            <source>Faworyt</source>
+            <translation>The favourite</translation>
+        </message>
+        <message>
+            <source>kurs na zwycięstwo</source>
+            <translation>odds to win</translation>
+        </message>
+        <message>
+            <source>Najbliżej w kursach: %1.</source>
+            <translation>Closest in the odds: %1.</translation>
+        </message>
+        <message>
+            <source>Kogo warto obserwować</source>
+            <translation>Worth watching</translation>
+        </message>
+        <message>
+            <source>kurs na podium</source>
+            <translation>odds for the podium</translation>
+        </message>
+        <message>
+            <source>Kursy na dziś</source>
+            <translation>Today&apos;s odds</translation>
+        </message>
+        <message>
+            <source>Z wyników ostatnich konkursów, kwalifikacji i treningów</source>
+            <translation>From the results of the latest contests, qualifications and trainings</translation>
+        </message>
+        <message>
+            <source>wygrana</source>
+            <translation>win</translation>
+        </message>
+        <message>
+            <source>podium</source>
+            <translation>podium</translation>
+        </message>
+        <message>
+            <source>Siła w liczbach</source>
+            <translation>Strength in numbers</translation>
+        </message>
+        <message>
+            <source>Punkty na skok względem średniej dziesięciu najlepszych, ostatnie 5 konkursów</source>
+            <translation>Points per jump against the average of the best ten, last 5 contests</translation>
+        </message>
+        <message>
+            <source>pkt na skok</source>
+            <translation>pts per jump</translation>
+        </message>
+        <message>
+            <source>Składy drużyn</source>
+            <translation>The teams</translation>
+        </message>
+        <message>
+            <source>Pary pierwszej serii</source>
+            <translation>Pairs of the first round</translation>
+        </message>
+        <message>
+            <source>Szanse w parze według ostatnich wyników</source>
+            <translation>Chances in the pair from the latest results</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Start list</translation>
+        </message>
+        <message>
+            <source>Miejsce obok nazwiska: %1</source>
+            <translation>Place beside the name: %1</translation>
+        </message>
+        <message>
+            <source>Poprzednio w serii próbnej</source>
+            <translation>Earlier in the trial round</translation>
+        </message>
+        <message>
+            <source>Poprzedni trening</source>
+            <translation>The previous training</translation>
+        </message>
+        <message>
+            <source>Najlepsi w serii próbnej</source>
+            <translation>The best in the trial round</translation>
+        </message>
+        <message>
+            <source>Najlepsi na treningu</source>
+            <translation>The best in the training</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs</source>
+            <translation>The last contest</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Final results</translation>
+        </message>
+        <message>
+            <source>Wyniki</source>
+            <translation>Results</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>After round %1</translation>
+        </message>
+        <message>
+            <source>Strzałki: zmiana miejsca od poprzedniej serii.</source>
+            <translation>Arrows: change of place since the previous round.</translation>
+        </message>
+        <message>
+            <source>dziś</source>
+            <translation>today</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja końcowa</source>
+            <translation>Final standings</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja po konkursie</source>
+            <translation>Standings after the contest</translation>
+        </message>
+        <message>
+            <source>Nowy lider: %1, przewaga %2.</source>
+            <translation>New leader: %1, lead %2.</translation>
+        </message>
+        <message>
+            <source>Największy awans</source>
+            <translation>The biggest rise</translation>
+        </message>
+        <message>
+            <source>w ostatniej serii, w górę o %1</source>
+            <translation>in the last round, up by %1</translation>
+        </message>
+        <message>
+            <source>Ostatni skok: %1, %2</source>
+            <translation>Last jump: %1, %2</translation>
+        </message>
+        <message>
+            <source>%1. wynik serii</source>
+            <translation>result %1 of the round</translation>
+        </message>
+        <message>
+            <source>Co z kursami?</source>
+            <translation>What about the odds?</translation>
+        </message>
+        <message>
+            <source>Wygrywa %1</source>
+            <translation>%1 wins</translation>
+        </message>
+        <message>
+            <source>Faworyt nie zawodzi.</source>
+            <translation>The favourite does not disappoint.</translation>
+        </message>
+        <message>
+            <source>Blisko przewidywań: wygrywa ktoś z pierwszej trójki kursów.</source>
+            <translation>Close to the forecast: one of the first three in the odds wins.</translation>
+        </message>
+        <message>
+            <source>Prognoza z wyników to jedno, skoki to drugie.</source>
+            <translation>A forecast from results is one thing, the jumps are another.</translation>
+        </message>
+        <message>
+            <source>Następny przystanek</source>
+            <translation>The next stop</translation>
+        </message>
+        <message>
+            <source>pierwsza dziesiątka</source>
+            <translation>top ten</translation>
         </message>
     </context>
 </TS>
