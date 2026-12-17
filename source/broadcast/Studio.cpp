@@ -51,48 +51,55 @@ Studio::Card Studio::title() const
 
 Studio::Card Studio::hill() const
 {
-    const auto &s=m_day.shape;const auto &e=m_day.today;auto c=card("hill",tr("Skocznia"),9);QVariantList rows;
-    const auto add=[&rows](const QString &name,const QString &value,bool strong=false){rows.append(QVariantMap{{"name",name},{"value",value},{"strong",strong}});};
-    add(tr("Punkt K"),Analyst::metres(e.k),true);add(tr("Rozmiar skoczni"),Analyst::metres(e.hs),true);
-    if(m_day.record>0)add(tr("Rekord"),Analyst::metres(m_day.record),true);
-    add(tr("Dzisiejsza belka"),s.gates>0?tr("%1 z %2").arg(m_day.gate).arg(std::max(s.gates,m_day.gate)):QString::number(m_day.gate));
-    if(s.inrun>0)add(tr("Długość rozbiegu z tej belki"),Analyst::metres(std::round(s.inrun*10)/10));
-    if(s.drop>0)add(tr("Różnica wysokości, od belki do wybiegu"),Analyst::metres(std::round(s.drop)));
-    if(s.speed>0 && m_mode==Numbers)add(tr("Prędkość na progu według projektu"),tr("%1 km/h").arg(Analyst::number(s.speed)));
-    if(s.inrunAngle>0 && m_mode!=Short)add(tr("Nachylenie rozbiegu i zeskoku"),QString::fromUtf8("%1° / %2°").arg(Analyst::number(s.inrunAngle),Analyst::number(s.landingAngle)));
-    if(s.table>0 && m_mode==Numbers)add(tr("Wysokość progu"),Analyst::metres(s.table));
-    if(m_day.metrePoints>0 && m_mode==Numbers)add(tr("Metr skoku / metr na sekundę wiatru / stopień belki"),tr("%1 / %2 / %3 pkt").arg(Analyst::number(m_day.metrePoints,1),Analyst::number(m_day.windPoints,1),Analyst::number(m_day.gatePoints,1)));
-    c["rows"]=rows;c["name"]=Analyst::hill(e);c["flag"]=m_flag?m_flag(e.country):QString();
-    c["text"]=e.flying()?tr("To skocznia do lotów: skok trwa około ośmiu sekund, a wiatr ma tu więcej czasu, żeby namieszać."):e.size()==2?tr("Duża skocznia. Liczy się wybicie, ale najwięcej zyskuje się w drugiej połowie lotu."):tr("Na mniejszej skoczni lot jest krótki. Najwięcej zależy od wybicia, a różnice punktowe są małe.");
+    // Three figures and the line of the hill; those who love numbers get a few more.
+    const auto &s=m_day.shape;const auto &e=m_day.today;auto c=card("hill",Analyst::hill(e),8);QVariantList rows;
+    const auto add=[&rows](const QString &name,const QString &value,const QString &mark=QString()){rows.append(QVariantMap{{"name",name},{"value",value},{"mark",mark}});};
+    add(tr("punkt K"),Analyst::metres(e.k),"k");add(tr("rozmiar skoczni"),Analyst::metres(e.hs),"hs");
+    if(m_day.record>0)add(tr("rekord"),Analyst::metres(m_day.record),"record");
+    if(m_mode==Numbers) {
+        if(s.speed>0)add(tr("prędkość na progu"),tr("%1 km/h").arg(Analyst::number(s.speed)));
+        if(s.drop>0)add(tr("różnica wysokości"),Analyst::metres(std::round(s.drop)));
+    }
+    c["rows"]=rows;c["flag"]=m_flag?m_flag(e.country):QString();
+    if(!s.hill.isEmpty()) { // the way from the beam to the end, and where a jump of a length comes down
+        QVariantList run,line,marks;for(const auto &p:s.run)run.append(QVariant(QVariantList{p.x(),p.y()}));for(const auto &p:s.hill)line.append(QVariant(QVariantList{p.x(),p.y()}));
+        const auto mark=[&](const char *kind,double metres) {
+            double way=0;for(int i=1;i<s.hill.size();++i){const auto a=s.hill[i-1],b=s.hill[i];const double step=std::hypot(b.x()-a.x(),b.y()-a.y());if(way+step>=metres){const double t=(metres-way)/step;marks.append(QVariantMap{{"kind",kind},{"x",a.x()+(b.x()-a.x())*t},{"y",a.y()+(b.y()-a.y())*t}});return;}way+=step;}
+        };
+        mark("k",e.k);mark("hs",e.hs);if(m_day.record>0)mark("record",m_day.record);
+        c["run"]=run;c["line"]=line;c["marks"]=marks;
+    }
     return c;
 }
 
 Studio::Card Studio::weather() const
 {
-    const auto &a=m_day.air;auto c=card("weather",tr("Wiatr i belka"),8);
-    c["known"]=a.known;c["words"]=Analyst::air(a);c["text"]=Analyst::airAdvice(a);c["head"]=a.head;c["cross"]=a.cross;c["swing"]=a.swing;
-    c["value"]=tr("%1 m/s").arg(Analyst::number(std::abs(a.head),1));c["gate"]=m_day.gate;
+    const auto &a=m_day.air;auto c=card("weather",tr("Warunki"),7);c["known"]=a.known;c["head"]=a.head;c["cross"]=a.cross;c["gate"]=m_day.gate;
     QVariantList rows;const auto add=[&rows](const QString &name,const QString &value){rows.append(QVariantMap{{"name",name},{"value",value}});};
-    const auto way=[](double v){return std::abs(v)<.15?tr("spokojnie"):(v>0?tr("%1 m/s pod narty"):tr("%1 m/s w plecy")).arg(Analyst::number(std::abs(v),1));};
-    if(a.known){add(tr("Przy progu"),way(a.table));add(tr("W strefie lądowania"),way(a.landing));if(std::abs(a.cross)>=.3)add(tr("Z boku"),tr("%1 m/s").arg(Analyst::number(std::abs(a.cross),1)));}
-    add(tr("Belka startowa"),QString::number(m_day.gate));
-    if(a.known && m_day.windPoints>0 && std::abs(a.head)>=.15 && m_mode!=Short)add(tr("Przelicznik przy takim wietrze"),(a.head>0?QString::fromUtf8("−"):QString("+"))+Analyst::points(std::abs(a.head)*m_day.windPoints));
-    c["rows"]=rows;return c;
+    const auto speed=[](double v){return tr("%1 m/s").arg(Analyst::number(std::abs(v),1));};const auto way=[](double v){return std::abs(v)<.15?tr("spokojnie"):v>0?tr("pod narty"):tr("w plecy");};
+    if(a.known) {
+        const bool aside=std::abs(a.head)<.25 && std::abs(a.cross)>=.3;
+        add(aside?tr("z boku"):std::abs(a.head)<.15?tr("prawie cisza"):way(a.head),speed(aside?a.cross:a.head));
+        if(m_mode==Numbers){add(tr("przy progu, %1").arg(way(a.table)),speed(a.table));add(tr("niżej, %1").arg(way(a.landing)),speed(a.landing));}
+        if(const double worth=a.head<0?m_day.tailPoints:m_day.windPoints;worth>0 && std::abs(a.head)>=.15)add(tr("za 1 m/s"),(a.head<0?"+":QString::fromUtf8("−"))+Analyst::points(worth));
+        if(a.swing>=1.1)c["note"]=tr("Bardzo zmiennie");else if(a.swing>=.6)c["note"]=tr("Zmiennie");
+    }
+    add(tr("belka"),QString::number(m_day.gate));c["rows"]=rows;return c;
 }
 
 Studio::Card Studio::calendar() const
 {
     QVariantList rows;QVector<const Event *> past;
     for(const auto &e:m_day.past)if(e.kind==Event::Contest && e.season==m_day.today.season)past.append(&e);
-    for(int i=std::max(0,int(past.size())-3);i<past.size();++i) {
+    for(int i=std::max(0,int(past.size())-2);i<past.size();++i) {
         const auto &e=*past[i];QVariantMap r{{"hill",Analyst::hill(e)},{"flag",m_flag?m_flag(e.country):QString()},{"date",when(e)},{"when","past"},{"team",e.team}};
         if(!e.scores.isEmpty()){r["winner"]=e.scores.first().name;r["winnerFlag"]=m_flag?m_flag(e.scores.first().country):QString();}
         rows.append(r);
     }
     const auto &t=m_day.today;rows.append(QVariantMap{{"hill",Analyst::hill(t)},{"flag",m_flag?m_flag(t.country):QString()},{"date",when(t)},{"when","now"},{"team",t.team}});
-    int shown=0;for(const auto &e:m_day.ahead){if(shown++>=3)break;rows.append(QVariantMap{{"hill",Analyst::hill(e)},{"flag",m_flag?m_flag(e.country):QString()},{"date",when(e)},{"when","next"},{"team",e.team}});}
-    auto c=card("calendar",tr("Skąd i dokąd"),8);c["rows"]=rows;
-    if(m_day.number>0 && m_day.contests>0){c["progress"]=double(m_day.number-1)/m_day.contests;c["text"]=m_day.number==1?tr("Sezon dopiero się zaczyna. Do rozegrania: %1.").arg(Analyst::contests(m_day.contests)):tr("Za nami %1, przed nami jeszcze %2.").arg(Analyst::contests(m_day.number-1),Analyst::contests(m_day.contests-m_day.number+1));}
+    int shown=0;for(const auto &e:m_day.ahead){if(shown++>=2)break;rows.append(QVariantMap{{"hill",Analyst::hill(e)},{"flag",m_flag?m_flag(e.country):QString()},{"date",when(e)},{"when","next"},{"team",e.team}});}
+    auto c=card("calendar",tr("Sezon"),7);c["rows"]=rows;
+    if(m_day.number>0 && m_day.contests>0){c["progress"]=double(m_day.number-1)/m_day.contests;c["count"]=QString("%1/%2").arg(m_day.number).arg(m_day.contests);}
     return c;
 }
 
@@ -100,8 +107,6 @@ Studio::Card Studio::field() const
 {
     const int all=m_day.starters.size(),go=std::min(all,m_day.today.advance);auto c=card("field",tr("Kto przejdzie dalej"),7);
     c["starters"]=all;c["through"]=go;c["out"]=std::max(0,all-go);
-    c["text"]=go>=all?tr("Na starcie jest %1, a miejsc w konkursie %2. Wchodzą wszyscy z ważnym skokiem, walka toczy się o dobry numer startowy.").arg(Analyst::athletes(all)).arg(m_day.today.advance)
-        :tr("Do konkursu wchodzi %1 najlepszych. Bez awansu zostanie dziś: %2.").arg(go).arg(Analyst::persons(all-go));
     return c;
 }
 
@@ -117,9 +122,8 @@ Studio::Card Studio::table(const Table &t,int most) const
         if(last)for(const auto &o:*last)if(o.id==r.id)x["change"]=o.place-r.place;
         rows.append(x);
     }
-    c["rows"]=rows;c["subtitle"]=tr("Klasyfikacja przed konkursem");c["valueName"]=tr("pkt");c["pageSeconds"]=9;
-    if(t.left==1)c["text"]=tr("To ostatni konkurs tej klasyfikacji.");
-    else if(t.rows.size()>1)c["text"]=tr("Prowadzi %1, przewaga: %2.").arg(said(t.rows[0].id,t.rows[0].name,t.teams),Analyst::points(t.rows[0].points-t.rows[1].points));
+    c["rows"]=rows;c["valueName"]=tr("pkt");c["pageSeconds"]=9;
+    if(t.left==1)c["subtitle"]=tr("Ostatni konkurs tej klasyfikacji");
     return c;
 }
 
@@ -136,28 +140,28 @@ Studio::Card Studio::scores(const Event &e,const QString &title,int most) const
     return c;
 }
 
-// More than one figure: to win, for the podium and, when many start, for the first ten.
-QVariantList Studio::prices(int runner,bool win) const
+QVariantList Studio::told(const QVector<Analyst::Stat> &stats) const
 {
-    const auto &f=m_analyst.forecast();QVariantList list;
-    const auto add=[&](const QString &text,double chance){const double odds=Forecast::odds(chance);if(chance>0 && odds<200)list.append(QVariantMap{{"text",text},{"value",Forecast::written(odds)}});};
-    if(win)add(tr("wygrana"),f.win(runner));else add(tr("podium"),f.podium(runner));
-    if(win)add(tr("podium"),f.podium(runner));else add(tr("wygrana"),f.win(runner));
-    if(f.runners().size()>=15)add(tr("pierwsza dziesiątka"),f.chance([runner](const QVector<int> &order,const QVector<float> &){return order.indexOf(runner)<10;}));
+    QVariantList list;for(const auto &x:stats)list.append(QVariantMap{{"value",x.value},{"name",x.label}});return list;
+}
+
+QVariantList Studio::form(const QVector<Analyst::Start> &starts,int recent) const
+{
+    QVariantList list;
+    for(int i=0;i<starts.size();++i){const auto &e=m_day.past[starts[i].event];list.append(QVariantMap{{"place",starts[i].score->place},{"hill",e.hill},{"recent",i>=starts.size()-recent}});}
     return list;
 }
+
+// The odds are shown once: on the board, or beside the athlete when there is no board.
+bool Studio::priced() const {return m_plan.prices && !(full() && m_plan.shows("odds"));}
 
 Studio::Card Studio::favourite() const
 {
     const auto &f=m_analyst.forecast();if(f.isEmpty() || !f.runners().first().samples)return {};
-    const auto &r=f.runners().first();auto c=row(r.id,r.name,r.country);const auto base=card("person",tr("Faworyt"),9);for(auto it=base.cbegin();it!=base.cend();++it)c[it.key()]=it.value();
-    if(m_plan.prices){c["figure"]=Forecast::written(Forecast::odds(f.win(0)));c["unit"]=tr("kurs na zwycięstwo");}
-    c["rows"]=m_analyst.reasons(r.id,m_mode==Numbers?5:3);
+    const auto &r=f.runners().first();auto c=row(r.id,r.name,r.country);const auto base=card("person",tr("Faworyt"),8);for(auto it=base.cbegin();it!=base.cend();++it)c[it.key()]=it.value();
+    c["form"]=form(m_analyst.lately(r.id,5),0);c["formName"]=tr("Ostatnie konkursy");c["stats"]=told(m_analyst.stats(r.id,m_mode==Numbers?4:3));
     if(const auto *s=m_day.starter(r.id);s && s->number>0 && !m_day.today.team)c["number"]=s->number;
-    if(!m_plan.prices){c["id"]=r.id;return c;}
-    c["prices"]=prices(0,true).mid(1);
-    QVariantList rivals;for(int i=1;i<std::min(4,int(f.runners().size()));++i){const auto &o=f.runners()[i];auto x=row(o.id,o.name,o.country);x["value"]=Forecast::written(Forecast::odds(f.win(i)));rivals.append(x);}
-    c["rivals"]=rivals;
+    if(priced()){c["figure"]=Forecast::written(Forecast::odds(f.win(0)));c["unit"]=tr("kurs na wygraną");}
     c["id"]=r.id;return c;
 }
 
@@ -165,9 +169,8 @@ Studio::Card Studio::watch() const
 {
     const auto wave=m_analyst.rising();const auto *s=m_day.starter(wave.id);if(!s)return {};
     auto c=row(s->id,s->name,s->country);const auto base=card("person",tr("Kogo warto obserwować"),8);for(auto it=base.cbegin();it!=base.cend();++it)c[it.key()]=it.value();
-    QVariantList places;for(int p:wave.places)places.append(p);c["places"]=places;c["rows"]=QStringList(m_analyst.reasons(s->id,2).mid(1));c["text"]=wave.text;c["id"]=s->id;if(s->number>0)c["number"]=s->number;
-    if(const int i=m_analyst.forecast().find(s->id);m_plan.prices && i>=0 && Forecast::odds(m_analyst.forecast().podium(i))<60){c["figure"]=Forecast::written(Forecast::odds(m_analyst.forecast().podium(i)));c["unit"]=tr("kurs na podium");c["prices"]=prices(i,false).mid(1);}
-    return c;
+    c["form"]=form(wave.starts,wave.recent);c["stats"]=told({{"+"+Analyst::number(wave.step,1),tr("pkt na skok więcej niż wcześniej")}})+told(m_analyst.stats(s->id,m_mode==Numbers?3:1));
+    c["id"]=s->id;if(s->number>0)c["number"]=s->number;return c;
 }
 
 Studio::Card Studio::odds()
@@ -178,7 +181,7 @@ Studio::Card Studio::odds()
         const auto &r=f.runners()[i];auto x=row(r.id,r.name,r.country);x["lead"]=i+1;x["value"]=Forecast::written(Forecast::odds(f.win(i)));x["note"]=Forecast::written(Forecast::odds(f.podium(i)));if(!i)x["leader"]=true;rows.append(x);
     }
     QVariantList curious;const auto bets=m_analyst.bets();for(int i=0;i<std::min(2,int(bets.size()));++i)curious.append(QVariantMap{{"text",bets[i].text},{"value",Forecast::written(bets[i].odds)}});
-    c["rows"]=rows;c["curious"]=curious;c["subtitle"]=tr("Z wyników ostatnich konkursów, kwalifikacji i treningów");c["valueName"]=tr("wygrana");c["noteName"]=tr("podium");
+    c["rows"]=rows;c["curious"]=curious;c["valueName"]=tr("wygrana");c["noteName"]=tr("podium");
     return c;
 }
 
@@ -194,20 +197,24 @@ Studio::Card Studio::power() const
     std::stable_sort(all.begin(),all.end(),[](const One &a,const One &b){return a.value>b.value;});
     auto c=card("rows",tr("Siła w liczbach"),9);QVariantList rows;
     for(int i=0;i<std::min(10,int(all.size()));++i){auto x=row(all[i].s->id,all[i].s->name,all[i].s->country);x["lead"]=i+1;x["value"]=(all[i].value>=0?"+":QString::fromUtf8("−"))+Analyst::number(std::abs(all[i].value),1);x["note"]=Analyst::contests(all[i].n);rows.append(x);}
-    c["rows"]=rows;c["subtitle"]=tr("Punkty na skok względem średniej dziesięciu najlepszych, ostatnie 5 konkursów");c["valueName"]=tr("pkt na skok");return c;
+    c["rows"]=rows;c["subtitle"]=tr("Średnio na skok wobec pierwszej dziesiątki");c["valueName"]=tr("pkt na skok");return c;
 }
 
 Studio::Card Studio::battle(const Battle &b) const
 {
     auto c=fact(b.fact);c["kind"]="battle";c["seconds"]=card({},{},9)["seconds"];c["subtitle"]=b.table;QVariantList rows;
-    for(const auto &r:b.rows){auto x=row(r.id,r.name,r.country);x["lead"]=r.place;x["value"]=Analyst::number(r.points,std::abs(r.points-qRound(r.points))<.05?0:1);if(r.place==1)x["leader"]=true;rows.append(x);}
-    c["rows"]=rows;c["valueName"]=tr("pkt");return c;
+    for(const auto &r:b.rows){auto x=row(r.id,r.name,r.country);x["lead"]=r.place;x["value"]=Analyst::number(r.points,std::abs(r.points-qRound(r.points))<.05?0:1);if(r.place==1)x["leader"]=true;if(!rows.isEmpty())x["gap"]=QString::fromUtf8("−")+Analyst::points(b.rows.first().points-r.points);rows.append(x);}
+    c["rows"]=rows;c["valueName"]=tr("pkt");if(m_mode!=Numbers && !b.fact.key.startsWith("title"))c["brief"]=true;
+    return c;
 }
 
 Studio::Card Studio::fact(const Fact &f) const
 {
-    auto c=card("fact",f.title,8);c["text"]=f.text;c["figure"]=f.figure;c["unit"]=f.unit;c["key"]=f.key;
-    if(const auto *s=m_day.starter(f.person);s && !f.person.isEmpty()){const auto r=row(s->id,s->name,s->country);for(auto it=r.cbegin();it!=r.cend();++it)c[it.key()]=it.value();}
+    auto c=card("fact",f.title,7);c["text"]=f.text;c["figure"]=f.figure;c["unit"]=f.unit;c["key"]=f.key;
+    const auto *s=f.person.isEmpty()?nullptr:m_day.starter(f.person);const bool land=!s && m_day.countries.contains(f.person);
+    if(s || land){const auto r=s?row(s->id,s->name,s->country):row(f.person,m_day.country(f.person),f.person);for(auto it=r.cbegin();it!=r.cend();++it)c[it.key()]=it.value();}
+    // A name and a number say it all; the sentence stays for those who want to read more.
+    if((s || land) && !f.figure.isEmpty() && m_mode!=Numbers)c["brief"]=true;
     return c;
 }
 
@@ -216,7 +223,7 @@ Studio::Card Studio::starters() const
     if(m_day.today.team) {
         auto c=card("teams",tr("Składy drużyn"),0);QVariantList rows;
         for(const auto &t:m_day.starters){auto x=row(t.id,t.name,t.country);QStringList names;for(const auto &m:t.squad)names.append(m.name);x["squad"]=names;x["lead"]=t.number;rows.append(x);}
-        c["rows"]=rows;c["perPage"]=4;c["pageSeconds"]=m_mode==Short?3.2:m_mode==Numbers?6.:5.;return c;
+        c["rows"]=rows;c["perPage"]=6;c["pageSeconds"]=m_mode==Short?4.:m_mode==Numbers?8.:6.5;return c;
     }
     if(!m_day.pairs.isEmpty()) {
         auto c=card("pairs",tr("Pary pierwszej serii"),0);QVariantList rows;const auto &f=m_analyst.forecast();
@@ -225,11 +232,11 @@ Studio::Card Studio::starters() const
             auto x=row(a->id,a->name,a->country);const auto y=row(b->id,b->name,b->country);x["number"]=a->number;x["otherName"]=y["name"];x["otherFlag"]=y["flag"];x["otherNumber"]=b->number;
             if(const int i=f.find(a->id),j=f.find(b->id);i>=0 && j>=0) {
                 const double first=f.chance([=](const QVector<int> &order,const QVector<float> &){return order.indexOf(i)<order.indexOf(j);});
-                x["value"]=qRound(first*100);
+                x["value"]=std::clamp(qRound(first*100),1,99);
             }
             rows.append(x);
         }
-        c["rows"]=rows;c["perPage"]=8;c["pageSeconds"]=m_mode==Short?3.:m_mode==Numbers?6.:5.;c["subtitle"]=tr("Szanse w parze według ostatnich wyników");return c;
+        c["rows"]=rows;c["perPage"]=13;c["pageSeconds"]=m_mode==Short?4.:m_mode==Numbers?8.:6.5;c["subtitle"]=tr("Szanse w parze");return c;
     }
     auto c=card("starters",tr("Lista startowa"),0);QVariantList rows;const Table *main=nullptr;for(const auto &t:m_day.tables)if(!t.teams){main=&t;break;}
     for(const auto &s:m_day.starters) {
@@ -237,7 +244,8 @@ Studio::Card Studio::starters() const
         if(const auto *r=main?main->of(s.id):nullptr;r && r->place>0 && r->points>0){x["place"]=r->place;if(r->place==1)x["leader"]=true;}
         rows.append(x);
     }
-    c["rows"]=rows;c["perPage"]=page;c["pageSeconds"]=m_mode==Short?2.2:m_mode==Numbers?4.6:full()?3.6:2.6;
+    c["rows"]=rows;c["perPage"]=26;c["pageSeconds"]=m_mode==Short?4.:m_mode==Numbers?8.5:full()?6.5:5.; // two columns
+   
     c["subtitle"]=main?tr("Miejsce obok nazwiska: %1").arg(main->name):QString();return c;
 }
 
@@ -249,8 +257,44 @@ void Studio::tell(QVariantList &cards,const QVector<Fact> &facts,const char *slo
 
 QVariantList Studio::timed(QVariantList cards) const
 {
-    if(std::abs(m_plan.tempo-1)>.01)for(auto &card:cards){auto c=card.toMap();for(const char *key:{"seconds","pageSeconds"})if(c.contains(key))c[key]=c[key].toDouble()*m_plan.tempo;card=c;}
+    const double pace=.8*m_plan.tempo; // television does not linger
+    for(auto &card:cards) {
+        auto c=card.toMap();const double more=c["kind"]=="rows"?1.4:1; // places and points are read longer than one sentence
+        for(const char *key:{"seconds","pageSeconds"})if(c.contains(key))c[key]=c[key].toDouble()*pace*more;
+        card=c;
+    }
     return cards;
+}
+
+int Studio::screens(const QVariantList &cards)
+{
+    int n=0;for(const auto &card:cards){const auto c=card.toMap();const int rows=c["rows"].toList().size(),per=c["perPage"].toInt();n+=per>0 && rows>per?(rows+per-1)/per:1;}return n;
+}
+
+// A preview must not be long: what matters least is left out, and not always the same.
+void Studio::shorten(QVariantList &cards)
+{
+    // A qualification has half of it, without its long start list.
+    const bool half=!full();const int most=half?(m_mode==Short?4:m_mode==Numbers?9:6):m_mode==Short?7:m_mode==Numbers?18:12;
+    const auto worth=[this,half](const Card &c,int same) {
+        const auto slot=c["slot"].toString();const double luck=qHash(slot,m_day.seed)%200/100.;
+        if(half && slot=="starters")return 1.5;
+        if(half && slot=="hill")return 2+luck;
+        if(slot=="last")return 1+luck;
+        if(slot=="facts")return same>0?(m_plan.curious==Plan::Many?6:2)+luck-same*.5:5.;
+        if(slot=="qualification")return 2.5+luck;
+        if(slot=="calendar" || slot=="power")return 3+luck;
+        if(slot=="battles")return c["weight"].toDouble()>=9?8:3+luck-same;
+        if(slot=="watch")return 4+luck;
+        if(slot=="table" || slot=="favourite")return 6+luck;
+        return 99.; // the title, the hill, the conditions, the odds and the start list
+    };
+    while(screens(cards)>most) {
+        int least=-1;double value=90;QHash<QString,int> same;
+        for(int i=0;i<cards.size();++i){const auto c=cards[i].toMap();const double w=worth(c,same[c["slot"].toString()]++);if(w<value){value=w;least=i;}}
+        if(least<0)break;
+        const auto c=cards.takeAt(least).toMap();m_told.removeAll(c["key"].toString()+":"+c["id"].toString());
+    }
 }
 
 QVariantList Studio::before()
@@ -280,7 +324,7 @@ QVariantList Studio::before()
         if(training)put("qualification",[&]{return scores(*training,training->kind==Event::Trial?tr("Najlepsi w serii próbnej"):tr("Najlepsi na treningu"),m_mode==Short?5:8);});
         person("favourite",[&]{return favourite();});person("watch",[&]{return watch();});
         curious(m_mode==Numbers?3:1,m_mode==Numbers?2:1,m_analyst.before(),m_before);
-        put("starters",[&]{return starters();});return timed(cards);
+        put("starters",[&]{return starters();});shorten(cards);return timed(cards);
     }
     put("hill",[&]{return hill();});put("weather",[&]{return weather();});
     if(m_day.season)put("calendar",[&]{return calendar();});
@@ -293,16 +337,16 @@ QVariantList Studio::before()
             const bool now=b.fact.weight>=9 || (b.fact.weight>=7.5 && shown==0),sometimes=shown==0 && qHash(b.fact.key,m_day.seed)%100<(m_mode==Numbers?85u:40u);
             if(m_mode==Short && b.fact.weight<9)break;
             if(!(now || sometimes) || shown>=(m_mode==Short?1:m_mode==Numbers?3:2))continue;
-            auto c=battle(b);c["slot"]="battles";cards.append(c);m_told.append(b.fact.key+":"+b.fact.person);m_shown.insert(b.fact.person);++shown;
+            auto c=battle(b);c["slot"]="battles";c["weight"]=b.fact.weight;cards.append(c);m_told.append(b.fact.key+":"+b.fact.person);m_shown.insert(b.fact.person);++shown;
         }
     }
     if(qualification)put("qualification",[&]{return scores(*qualification,tr("Kwalifikacje"),m_mode==Numbers?10:m_mode==Short?3:6);});
     person("favourite",[&]{return favourite();});person("watch",[&]{return watch();});
-    const auto facts=m_analyst.before();
+    auto facts=m_analyst.before();const auto bets=[](const Fact &f){return f.family=="forecast";};if(m_plan.shows("odds"))facts.erase(std::remove_if(facts.begin(),facts.end(),bets),facts.end());
     if(m_mode==Numbers)curious(3,2,facts,m_before);else curious(m_mode==Short?1:2,1,facts,m_before);
     put("power",[&]{return power();});put("odds",[&]{return odds();});
     if(m_mode==Numbers)curious(2,2,facts,m_before+m_told);
-    put("starters",[&]{return starters();});return timed(cards);
+    put("starters",[&]{return starters();});shorten(cards);return timed(cards);
 }
 
 Studio::Card Studio::results(const Event &now,bool final) const
@@ -323,7 +367,6 @@ Studio::Card Studio::results(const Event &now,bool final) const
     }
     c["rows"]=rows;c["perPage"]=page;c["pageSeconds"]=m_mode==Short?3.5:m_mode==Numbers?7.5:6.;c["valueName"]=tr("pkt");c["results"]=true;
     c["subtitle"]=Analyst::hill(now)+QString::fromUtf8("  ·  ")+eventName();
-    if(moves && best>0)c["text"]=tr("Strzałki: zmiana miejsca od poprzedniej serii.");
     return c;
 }
 
@@ -340,11 +383,8 @@ Studio::Card Studio::moved(const Moved &t,int most) const
         rows.append(x);
     }
     c["rows"]=rows;c["perPage"]=page;c["pageSeconds"]=m_mode==Short?4.:m_mode==Numbers?8.:7.;c["valueName"]=tr("pkt");c["noteName"]=tr("dziś");
-    c["subtitle"]=m_day.number==m_day.contests && m_day.contests>0?tr("Klasyfikacja końcowa"):tr("Klasyfikacja po konkursie");
-    if(t.rows.size()>1) {
-        const auto &a=t.rows[0],&b=t.rows[1];
-        c["text"]=a.before>1?tr("Nowy lider: %1, przewaga %2.").arg(a.name,Analyst::points(a.points-b.points)):tr("Prowadzi %1, przewaga: %2.").arg(said(a.id,a.name,t.teams),Analyst::points(a.points-b.points));
-    }
+    c["subtitle"]=m_day.number==m_day.contests && m_day.contests>0?tr("Klasyfikacja końcowa"):QString();
+    if(t.rows.size()>1 && t.rows[0].before>1)c["subtitle"]=tr("Nowy lider");
     return c;
 }
 
@@ -354,9 +394,9 @@ Studio::Card Studio::rise(const Event &now) const
     if(!best)return {};
     auto c=row(best->id,best->name,best->country);const auto base=card("person",tr("Największy awans"),7);for(auto it=base.cbegin();it!=base.cend();++it)c[it.key()]=it.value();
     const int from=best->after[best->after.size()-2];c["rise"]=true;
-    c["figure"]=QString::fromUtf8("%1. → %2.").arg(from).arg(best->place);c["unit"]=tr("w ostatniej serii, w górę o %1").arg(Analyst::places(best->gained()));
-    QStringList rows;if(!now.team && !best->leaps.isEmpty() && best->leaps.last().valid){const auto &l=best->leaps.last();rows.append(tr("Ostatni skok: %1, %2").arg(Analyst::metres(l.distance),Analyst::points(l.points)));if(l.place>0)rows.append(tr("%1. wynik serii").arg(l.place));}
-    c["rows"]=rows;c["id"]=best->id;return c;
+    c["figure"]=QString::fromUtf8("%1. → %2.").arg(from).arg(best->place);c["unit"]=tr("w ostatniej serii");
+    QVector<Analyst::Stat> rows;if(!now.team && !best->leaps.isEmpty() && best->leaps.last().valid){const auto &l=best->leaps.last();rows.append({Analyst::metres(l.distance),tr("ostatni skok")});if(l.place>0)rows.append({tr("%1.").arg(l.place),tr("wynik serii")});}
+    c["stats"]=told(rows);c["id"]=best->id;return c;
 }
 
 Studio::Card Studio::settled(const Event &now) const
@@ -370,7 +410,7 @@ Studio::Card Studio::settled(const Event &now) const
     const int winner=order.first();rows.append(QVariantMap{{"text",tr("Wygrywa %1").arg(said(now.scores.first().id,now.scores.first().name,now.team))},{"value",Forecast::written(Forecast::odds(f.win(winner)))},{"hit",true}});
     if(winner!=0)rows.append(QVariantMap{{"text",tr("Wygrywa %1").arg(said(f.runners().first().id,f.runners().first().name,now.team))},{"value",Forecast::written(Forecast::odds(f.win(0)))},{"hit",false}});
     const auto bets=m_analyst.bets();for(int i=0;i<std::min(2,int(bets.size()));++i)rows.append(QVariantMap{{"text",bets[i].text},{"value",Forecast::written(bets[i].odds)},{"hit",bets[i].claim(order,points)}});
-    c["rows"]=rows;c["text"]=winner==0?tr("Faworyt nie zawodzi."):winner<=2?tr("Blisko przewidywań: wygrywa ktoś z pierwszej trójki kursów."):tr("Prognoza z wyników to jedno, skoki to drugie.");
+    c["rows"]=rows;
     return c;
 }
 
@@ -392,7 +432,7 @@ QVariantList Studio::ending(const Event &now,const QVector<Moved> &tables)
     if(m_plan.shows("end.results"))put("end.results",results(now,true));
     if(practice())return timed(cards);
     if(full() && m_plan.shows("end.rise"))put("end.rise",rise(now));
-    const auto facts=m_plan.shows("end.facts")?m_analyst.after(now,true):QVector<Fact>();
+    auto facts=m_plan.shows("end.facts")?m_analyst.after(now,true):QVector<Fact>();if(full() && m_plan.shows("end.odds"))facts.erase(std::remove_if(facts.begin(),facts.end(),[](const Fact &f){return f.family=="forecast";}),facts.end());
     const auto first=m_analyst.choose(facts,m_plan.some(m_mode==Short || !full()?1:2),1,m_before,m_shown);tell(cards,first,"end.facts");for(const auto &f:first)m_shown.insert(f.person);
     if(!full())return timed(cards);
     if(m_plan.shows("end.tables"))for(int i=0;i<tables.size();++i)if(!tables[i].rows.isEmpty())put("end.tables",moved(tables[i],i==0?(m_mode==Short?10:m_mode==Numbers?30:20):10));

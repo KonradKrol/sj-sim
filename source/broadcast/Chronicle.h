@@ -1,4 +1,5 @@
 #pragma once
+#include <QPointF>
 #include <QDate>
 #include <QHash>
 #include <QSet>
@@ -69,10 +70,10 @@ struct Day {
     bool season=false;           // belongs to a season
     Air air;
     double record=0;             // of the hill
-    double windPoints=0,gatePoints=0,metrePoints=0;
+    double windPoints=0,tailPoints=0,gatePoints=0,metrePoints=0; // for one metre per second under the skis and in the back, one gate, one metre
     int gate=0;
     // From the certificate of the hill, zero when unknown. Metres, degrees and kilometres per hour.
-    struct Shape {double inrun=0,longest=0,drop=0,table=0,inrunAngle=0,landingAngle=0,speed=0;int gates=0;} shape; // inrun: from today's gate
+    struct Shape {double inrun=0,longest=0,drop=0,table=0,inrunAngle=0,landingAngle=0,speed=0;int gates=0;QVector<QPointF> run,hill;} shape; // inrun: from today's gate; run and hill: the line of the inrun and of the landing hill
     QVector<QPair<QString,QString>> pairs; // of a knockout round, athletes by their id
     QString stage;               // the number of a training, when there are more of them
     quint32 seed=1;              // the same for the same event

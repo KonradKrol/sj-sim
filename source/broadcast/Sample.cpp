@@ -71,8 +71,10 @@ Sample SampleSeason::make(QVector<Starter> athletes,QVector<Event> hills)
     for(int i=cup.rows.size()-1;i>=0;--i)for(const auto &a:athletes)if(a.id==cup.rows[i].id)row.append(a);
     for(int i=0;i<row.size();++i)row[i].number=i+1;
     day.starters=row;
-    day.record=std::round(today.hs*1.04*2)/2;day.gate=14;day.metrePoints=1.8;day.windPoints=10.8;day.gatePoints=7.2;
+    day.record=std::round(today.hs*1.04*2)/2;day.gate=14;day.metrePoints=1.8;day.windPoints=10.8;day.tailPoints=16.2;day.gatePoints=7.2;
     day.shape.inrun=94.5;day.shape.longest=109;day.shape.drop=std::round(today.hs*.96);day.shape.table=3.1;day.shape.inrunAngle=35;day.shape.landingAngle=34.5;day.shape.speed=93.2;day.shape.gates=27;
+    for(int i=0;i<=12;++i){const double t=1-i/12.;day.shape.run.append({-81*t,3.1+49*t*(.35+.65*t)});} // only an example of the line of a hill
+    for(int i=0;i<=36;++i){const double t=i/36.;day.shape.hill.append({195*t,-82*(t<.75?t/.75*t/.75*(3-2*t/.75):1)});}
     day.air={true,-.6,.2,.8,.5,-.2,-.9};
     // And the standings with today's points.
     auto after=sums;QHash<QString,double> gained;for(int i=0;i<std::min(30,int(out.whole.scores.size()));++i){after[out.whole.scores[i].id]+=scale[i];gained[out.whole.scores[i].id]=scale[i];}

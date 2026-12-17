@@ -15,6 +15,7 @@ public:
     using Flag=std::function<QString(const QString &country)>;
     Studio(const Day &day,Flag flag,const Plan &plan,const QStringList &told={});
     QVariantList before();
+    static int screens(const QVariantList &cards); // a long list takes several
     QVariantList between(const Event &now);             // after a round that is not the last one
     QVariantList ending(const Event &now,const QVector<Moved> &tables);
     const Analyst &analyst() const {return m_analyst;}
@@ -30,7 +31,9 @@ private:
     Card field() const;                                 // of a qualification: how many go on
     Card table(const Table &table,int rows) const;
     Card scores(const Event &event,const QString &title,int rows) const;
-    QVariantList prices(int runner,bool win) const;
+    QVariantList told(const QVector<Analyst::Stat> &stats) const;
+    QVariantList form(const QVector<Analyst::Start> &starts,int recent) const;
+    bool priced() const;
     Card favourite() const;
     Card watch() const;
     Card odds();
@@ -46,7 +49,8 @@ private:
     QString eventName() const;
     static QString when(const Event &event);
     void tell(QVariantList &cards,const QVector<Fact> &facts,const char *slot);
-    QVariantList timed(QVariantList cards) const;       // in the tempo of the viewer
+    QVariantList timed(QVariantList cards) const;
+    void shorten(QVariantList &cards);       // in the tempo of the viewer
     Day m_day;Analyst m_analyst;Flag m_flag;Plan m_plan;int m_mode;QStringList m_told,m_before;
     QSet<QString> m_shown;                              // people with a card of their own
     bool full() const {return m_day.today.kind==Event::Contest;}

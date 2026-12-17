@@ -556,7 +556,8 @@ bool due(int number,int every,quint32 salt)
 QVariantList Jump3DView::programme(const QString &part,const QVariantList &cards)
 {
     // Between the cards of a longer preview now and then comes a picture without any text.
-    using S=Jump3D::ProgrammeShot;m_background=false;
+    using S=Jump3D::ProgrammeShot;
+    {const QSettings settings;m_background=part!="ending" && m_importance>.5 && !m_playback.reducedMotion && settings.value("quickUi/broadcast/shots",2).toInt()>0 && !settings.value("quickUi/broadcast/shotsOff").toStringList().contains("forerunner");}
     if(part!="before" || m_importance<=.5 || m_playback.reducedMotion || cards.size()<6)return cards;
     QVector<S> views;
     if(const auto ordered=qApp->property("jump3DShots");ordered.isValid())for(const auto &shot:ordered.toList())views.append(S(shot.toInt())); // tests do not wait for chance
@@ -566,15 +567,16 @@ QVariantList Jump3DView::programme(const QString &part,const QVariantList &cards
         const int often=qBound(0,settings.value("quickUi/broadcast/shots",2).toInt(),3);const auto off=settings.value("quickUi/broadcast/shotsOff").toStringList();
         const auto now=[&](const char *name,int every,quint32 salt){return often>0 && !off.contains(QLatin1String(name)) && due(number,often==1?every*2:often==3?std::max(1,every/2):every,salt);};
         if(m_playback.crowd>0 && now("fans",2,5))views.append(S::Fans);
-        if(now("forerunner",4,1))views.append(S::Forerunner);
-        if(now("tricks",12,3))views.append(S::Tricks);
-        if(now("eyes",10,2))views.append(S::ForerunnerEyes);
-        m_background=!views.contains(S::Forerunner) && now("forerunner",3,4);
+        if(now("forerunner",10,1))views.append(S::Forerunner);
+        if(now("tricks",12,3))views.append(S::Flight);
+        else if(now("eyes",18,2))views.append(S::ForerunnerEyes);
     }
-    auto list=cards;int at=3;
+    // A preview stays short: at most one picture without a card, and not always in the same place.
+    const bool many=QSettings().value("quickUi/broadcast/shots",2).toInt()>=3;while(views.size()>(many?2:1))views.removeAt(QRandomGenerator::global()->bounded(int(views.size())));
+    auto list=cards;int at=2+QRandomGenerator::global()->bounded(std::max(1,int(list.size())-4));
     for(const auto shot:std::as_const(views)) {
         const bool jump=shot==S::Forerunner || shot==S::ForerunnerEyes;
-        list.insert(std::min(at,int(list.size())-1),QVariantMap{{"kind","view"},{"shot",int(shot)},{"seconds",shot==S::Fans?5.5:shot==S::Tricks?12.:shot==S::Forerunner?9.:11.},{"title",jump?tr("Przedskoczek"):QString()}});at+=3;
+        list.insert(std::min(at,int(list.size())-1),QVariantMap{{"kind","view"},{"shot",int(shot)},{"seconds",shot==S::Fans?5.5:shot==S::Flight?12.:shot==S::Forerunner?9.:11.},{"title",jump?tr("Przedskoczek"):QString()}});at+=3;
     }
     return list;
 }
@@ -594,17 +596,17 @@ void Jump3DView::chooseShot(int ordered)
     using S=Jump3D::ProgrammeShot;auto &show=m_playback.programme;if(!show.on)return;
     const quint32 seed=QRandomGenerator::global()->generate();const S shot=ordered>=0 && ordered<int(S::Count)?S(ordered):Jump3D::Programme::forCard(m_shotCard,m_usedShots,seed,m_playback.crowd>0,m_playback.scenery=="night" || m_playback.scenery=="dusk");
     show.shot=shot;show.seed=seed;show.started=clockMilliseconds();++show.revision;show.forerunner.reset();show.from=0;double lasts=Jump3D::Programme::usual+3.5;
-    const bool background=m_background && m_usedShots.size()>3 && (shot==S::Down || shot==S::Approach || shot==S::Panorama);m_shotWhole=background;
+    // Forerunners test the hill all the time: quite often one jumps somewhere in the picture, and nobody speaks of it.
+    const bool background=ordered<0 && m_background && !m_usedShots.isEmpty() && shot!=S::Stands && shot!=S::Fans && QRandomGenerator::global()->bounded(100)<55;m_shotWhole=background;
     if((shot==S::Forerunner || shot==S::ForerunnerEyes || background) && m_playback.hill) {
-        if(background)m_background=false;
         // Forerunners land early: from 70 to 80 percent of the way to the K point.
         const auto &c=m_playback.hill->certificate();Jump3D::JumpScript script;auto *random=QRandomGenerator::global();
         script.k=c.k;script.hs=c.hs;script.distance=std::round(2*script.k*(.70+.10*random->generateDouble()))/2;script.deduction=1.2+random->generateDouble();script.seed=random->generate();
         if(const auto &a=m_playback.animation){script.gate=a->script().gate;script.wind=a->script().wind;script.secondsPerK=a->script().secondsPerK;}
         show.forerunner=std::make_shared<Jump3D::JumpAnimation>(script,*m_playback.hill);const auto &a=*show.forerunner;
-        show.from=std::max(0.,shot==S::ForerunnerEyes?a.takeoff()-4.2:shot==S::Forerunner?a.takeoff()-2.2:a.takeoff()-4);
+        show.from=std::max(0.,shot==S::ForerunnerEyes?a.takeoff()-4.2:shot==S::Forerunner?a.takeoff()-2.2:a.takeoff()-2.5-5*random->generateDouble());
         lasts=(shot==S::ForerunnerEyes?a.standstill():a.landing()+4.2)-show.from;
-    } else if(shot==S::Tricks)lasts=Jump3D::Programme::wild;
+    } else if(shot==S::Flight)lasts=Jump3D::Programme::wild;
     m_usedShots.append(shot);m_shotTimer.start(int(lasts*1000));publish();emit programmeChanged();
 }
 
@@ -616,7 +618,10 @@ void Jump3DView::stopPresenting()
 
 void Jump3DView::jingle(bool entrance)
 {
-    const int loudest=std::max({m_crowdVolume,m_jumperVolume,m_weatherVolume});if(m_sound && loudest>0)m_sound->jingle().play(entrance,float(loudest)/100);
+    // The first one is asked for before the sound has started: it waits for it.
+    const int loudest=std::max({m_crowdVolume,m_jumperVolume,m_weatherVolume});if(loudest<=0)return;
+    if(!m_sound || !m_sound->playing()){if(entrance || !m_jingleWaits)m_jingleWaits=entrance?1:2;return;}
+    m_jingleWaits=0;++m_jingles;m_sound->jingle().play(entrance,float(loudest)/100);
 }
 
 void Jump3DView::replay()
@@ -1059,6 +1064,7 @@ void Jump3DView::updateSound()
     m_silent.invalidate();
     if(!m_sound){m_sound=std::make_unique<Jump3DSound>();m_sound->open();}
     if(m_sound->failed()!=m_soundMissing){m_soundMissing=m_sound->failed();emit spectatorsChanged();}
+    if(m_jingleWaits && m_sound->playing()){const bool entrance=m_jingleWaits==1;m_jingleWaits=0;if(m_playback.programme.on)jingle(entrance);}
     m_sound->mixer().set(crowdMood());m_sound->weather().set(weatherMood());
     const auto jump=m_playback.celebration || m_playback.programme.on?nullptr:m_playback.animation;
     if(jump!=m_scoreOf){m_scoreOf=jump;m_score=jump?Jump3D::JumpScore::of(*jump,m_playback.environment.plastic):nullptr;}

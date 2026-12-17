@@ -26,9 +26,9 @@ Popup {
     // Name and explanation of every card, in the order of the programme.
     readonly property var cards: ({
         before: [
-            ["hill",qsTr("Skocznia"),qsTr("Punkt K, rozmiar, rekord, rozbieg i dzisiejsza belka.")],
-            ["weather",qsTr("Wiatr i belka"),qsTr("Wiatr w liczbach i słowami: komu pomaga, a komu przeszkadza.")],
-            ["calendar",qsTr("Skąd i dokąd"),qsTr("Ostatnie konkursy ze zwycięzcami i następne w kalendarzu.")],
+            ["hill",qsTr("Skocznia"),qsTr("Punkt K, rozmiar, rekord i przekrój skoczni.")],
+            ["weather",qsTr("Warunki"),qsTr("Wiatr, punkty za 1 m/s i dzisiejsza belka.")],
+            ["calendar",qsTr("Sezon"),qsTr("Ostatnie konkursy ze zwycięzcami i następne w kalendarzu.")],
             ["last",qsTr("Ostatni konkurs"),qsTr("Najlepsi z poprzedniego konkursu sezonu.")],
             ["table",qsTr("Klasyfikacja"),qsTr("Stan pierwszej klasyfikacji kalendarza z liderem.")],
             ["battles",qsTr("Walka w klasyfikacji"),qsTr("Kto walczy o które miejsce. Pokazuje się tylko wtedy, gdy jest o co walczyć.")],
@@ -228,12 +228,12 @@ Popup {
                         Layout.fillWidth: true; spacing: Theme.dp(7)
                         enabled: panel.plan.shots>0; opacity: enabled ? 1 : .5
                         Repeater {
-                            model: [["fans",qsTr("Kibice do kamery")],["forerunner",qsTr("Przedskoczek")],["eyes",qsTr("Z nart przedskoczka")],["tricks",qsTr("Triki drona")]]
+                            model: [["fans",qsTr("Kibice do kamery")],["forerunner",qsTr("Przedskoczek")],["eyes",qsTr("Z nart przedskoczka")],["tricks",qsTr("Przelot drona")]]
                             Chip { required property var modelData; objectName: "broadcastShot-"+modelData[0]; text: modelData[1]; on: !!panel.plan.shotKinds[modelData[0]]; onClicked: appearance.switchBroadcast("shotKinds",modelData[0],!on) }
                         }
                     }
                     Title { text: qsTr("Dodatki"); Layout.topMargin: Theme.dp(10) }
-                    Check { objectName: "broadcastPrices"; text: qsTr("Kursy przy faworycie i obserwowanym zawodniku"); checked: !!panel.plan.prices; onClicked: appearance.setBroadcastPlan("prices",checked) }
+                    Check { objectName: "broadcastPrices"; text: qsTr("Kurs przy faworycie, gdy nie ma tablicy kursów"); checked: !!panel.plan.prices; onClicked: appearance.setBroadcastPlan("prices",checked) }
                     Check { objectName: "broadcastJingle"; text: qsTr("Dżingiel na wejściu i przy ważnych planszach"); checked: appearance.broadcastJingle; onClicked: appearance.broadcastJingle=checked }
                     Check { objectName: "broadcastWholeLists"; text: qsTr("Całe listy naraz zamiast po 10"); checked: appearance.broadcastWhole; onClicked: appearance.broadcastWhole=checked }
                 }

@@ -162,12 +162,14 @@ Day day(const CompetitionManagerWindow &window)
     }
     // The hill.
     if(auto *hill=info->getHill()) {
-        d.record=window.originalHillRecords.value(hill,hill->getRecord());d.metrePoints=hill->getPointsForMeter();d.windPoints=hill->getPointsForFrontWind();d.gatePoints=hill->getPointsForGate();
+        d.record=window.originalHillRecords.value(hill,hill->getRecord());d.metrePoints=hill->getPointsForMeter();d.windPoints=hill->getPointsForFrontWind();d.tailPoints=hill->getPointsForBackWind();d.gatePoints=hill->getPointsForGate();
         std::optional<Jump3D::HillCertificate> c;const auto &library=Jump3DView::certificates();
         if(const auto profile=hill->getSimulationProfile())c=library.geometry(*profile);else if(const auto *found=library.find(hill->getName(),hill->getKPoint(),hill->getHSPoint()))c=*found;
         if(c) {
             const Jump3D::HillGeometry shape(*c);const double left=shape.gateLeft(std::max(1,d.gate));
             d.shape.inrun=left;d.shape.longest=c->e1;d.shape.drop=shape.inrun(left).y()-shape.yU();d.shape.table=c->s;d.shape.inrunAngle=c->gamma;d.shape.landingAngle=c->beta;d.shape.speed=c->v0*3.6;d.shape.gates=c->gates;
+            for(int i=0;i<=12;++i)d.shape.run.append(shape.inrun(left*(1-i/12.)));
+            for(int i=0;i<=36;++i){const double x=shape.xEnd()*i/36;d.shape.hill.append({x,shape.landingY(x)});}
         }
     }
     // The wind of the first minutes, at every place of the hill.

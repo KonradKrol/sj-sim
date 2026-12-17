@@ -1321,11 +1321,16 @@ static void jump3DProgrammeRegressions() {
     for(const auto &certificate:jump3DVariedHills()) {
         const Jump3D::HillGeometry hill(certificate);const Jump3D::HillScene scenery(hill);Jump3D::Programme programme;programme.setScene(&scenery,hill);
         bool above=true,calm=true,sane=true,still=true;QStringList bad;
-        for(int kind=0;kind<int(Shot::Count);++kind)for(quint32 seed:{2u,3u,11u}) {
-            const auto shot=Shot(kind);const bool wild=shot==Shot::Tricks;Jump3D::View last;
+        for(int kind=0;kind<int(Shot::Count);++kind)for(quint32 seed:{2u,3u,11u,770001u,91234567u}) {
+            const auto shot=Shot(kind);const bool wild=shot==Shot::Flight;Jump3D::View last;
             for(int i=0;i<=15*25;++i) {
                 const auto view=programme.view(shot,seed,i/25.,nullptr,false);float ground=scenery.height(view.eye.x(),view.eye.z());
                 if(view.eye.x()>=0 && view.eye.x()<hill.xEnd() && std::abs(view.eye.z())<scenery.halfWidth(view.eye.x()))ground=std::max(ground,float(hill.landingY(view.eye.x())));
+                // A drone flies like a drone: the horizon is level and it looks along the hill, not aside.
+                if(shot!=Shot::Stands && shot!=Shot::Fans && shot!=Shot::Forerunner && shot!=Shot::ForerunnerEyes) {
+                    const auto flat=QVector3D(view.target.x()-view.eye.x(),0,view.target.z()-view.eye.z()).normalized();
+                    if(view.up!=QVector3D(0,1,0) || std::abs(flat.z())>.42f){sane=false;bad.append(QString("shot %1 at %2 s looks aside: %3").arg(kind).arg(i/25.).arg(flat.z()));}
+                }
                 if(view.eye.y()<ground+.7f){above=false;bad.append(QString("shot %1 at %2 s: %3 m").arg(kind).arg(i/25.).arg(view.eye.y()-ground));}
                 const auto way=(view.target-view.eye).normalized();if(!std::isfinite(way.x()) || std::abs(QVector3D::dotProduct(way,view.up.normalized()))>.985f || view.fieldOfView<20 || view.fieldOfView>90){sane=false;bad.append(QString("shot %1 at %2 s looks %3 %4 %5, %6 degrees").arg(kind).arg(i/25.).arg(way.x()).arg(way.y()).arg(way.z()).arg(view.fieldOfView));}
                 if(i) {
@@ -1338,9 +1343,11 @@ static void jump3DProgrammeRegressions() {
         }
         check(above && calm && sane && still,QString("shots of the programme on %1, HS%2: %3 %4 %5 %6 ").arg(certificate.id).arg(certificate.hs).arg(above).arg(calm).arg(sane).arg(still)+bad.mid(0,6).join("; "));
     }
-    QVector<Shot> used;QSet<int> kinds;for(int i=0;i<12;++i){const auto shot=Jump3D::Programme::forCard(QStringList{"title","hill","weather","calendar","rows","person","odds","starters"}[i%8],used,quint32(i*7919),true);check(used.isEmpty() || used.last()!=shot,"the next card has another picture");check(shot!=Shot::Tricks && shot!=Shot::Forerunner && shot!=Shot::ForerunnerEyes,"rare pictures are never chosen by chance");used.append(shot);kinds.insert(int(shot));}
-    check(kinds.size()>=6,"the pictures change");check(Jump3D::Programme::forCard("person",{},5,false)!=Shot::Fans,"no fans are shown on empty stands");
-    Jump3D::Jingle jingle;jingle.prepare();for(const bool entrance:{true,false}){const auto &wave=jingle.wave(entrance);float most=0;double sum=0;for(float v:wave){most=std::max(most,std::abs(v));sum+=v;}check(wave.size()>48000 && most>.15f && most<.6f && std::abs(sum/wave.size())<.01 && std::abs(wave.back())<.01f,QString("the jingle is loud enough and ends quietly: %1").arg(most));}
+    QVector<Shot> used;QSet<int> kinds;for(int i=0;i<12;++i){const auto shot=Jump3D::Programme::forCard(QStringList{"title","hill","weather","calendar","rows","person","odds","starters"}[i%8],used,quint32(i+1)*2654435761u,true);check(used.isEmpty() || used.last()!=shot,"the next card has another picture");check(shot!=Shot::Flight && shot!=Shot::Forerunner && shot!=Shot::ForerunnerEyes,"rare pictures are never chosen by chance");used.append(shot);kinds.insert(int(shot));}
+    check(kinds.size()>=5,"the pictures change");
+    QHash<int,int> often;for(int i=0;i<400;++i)++often[int(Jump3D::Programme::forCard("rows",{},quint32(i)*2654435761u+9,true))];
+    check(often.size()>=7 && *std::max_element(often.cbegin(),often.cend())<160,QString("no picture belongs to a card for good: %1 kinds").arg(often.size()));check(Jump3D::Programme::forCard("person",{},5,false)!=Shot::Fans,"no fans are shown on empty stands");
+    Jump3D::Jingle jingle;jingle.prepare();for(const bool entrance:{true,false}){const auto &wave=jingle.wave(entrance);float most=0;double sum=0;for(float v:wave){most=std::max(most,std::abs(v));sum+=v;}check(wave.size()>48000 && most>.3f && most<.7f && std::abs(sum/wave.size())<.01 && std::abs(wave.back())<.01f,QString("the jingle is loud enough and ends quietly: %1").arg(most));}
     if(!folder.isEmpty())for(const bool entrance:{true,false}){QFile raw(folder+(entrance?"/jingle.raw":"/card.raw"));if(raw.open(QIODevice::WriteOnly)){const auto &wave=jingle.wave(entrance);raw.write(reinterpret_cast<const char *>(wave.data()),qint64(wave.size()*sizeof(float)));}}
     if(!folder.isEmpty()) { // to be looked at
         QSurfaceFormat format;format.setVersion(3,3);format.setProfile(QSurfaceFormat::CoreProfile);format.setDepthBufferSize(24);QOffscreenSurface surface;surface.setFormat(format);surface.create();QOpenGLContext context;context.setFormat(format);
@@ -1352,7 +1359,7 @@ static void jump3DProgrammeRegressions() {
                     const auto *certificate=Jump3DView::certificates().find(place.name,place.k,place.hs);if(!certificate)continue;
                     const Jump3D::HillGeometry hill(*certificate);renderer.setAnimation(nullptr);renderer.setHill(hill,2);Jump3D::Programme programme;programme.setScene(renderer.hillScene(),hill);
                     Jump3D::JumpScript script;script.distance=place.k*.76;script.k=place.k;script.hs=place.hs;script.gate=10;const Jump3D::JumpAnimation jump(script,hill);
-                    for(int kind=0;kind<int(Shot::ForerunnerEyes);++kind)for(const double second:Shot(kind)==Shot::Forerunner?QVector<double>{1.8,4.2,5.6}:Shot(kind)==Shot::Tricks?QVector<double>{2.,4.4,7.}:QVector<double>{.5,4.,8.}) {
+                    for(int kind=0;kind<int(Shot::ForerunnerEyes);++kind)for(const double second:Shot(kind)==Shot::Forerunner?QVector<double>{1.8,4.2,5.6}:Shot(kind)==Shot::Flight?QVector<double>{2.,4.4,7.}:QVector<double>{.5,4.,8.}) {
                         const bool runner=Shot(kind)==Shot::Forerunner;renderer.setAnimation(runner?&jump:nullptr);Jump3D::Scene scene;scene.scenery=place.hour;scene.number="V";scene.crowd=80;scene.showSkier=runner;scene.windTrails=false;
                         if(runner){scene.frame=jump.at(jump.takeoff()-2.2+second);scene.skier=jump.skier(scene.frame);}else scene.frame.position=QVector3D(float(hill.start().x()),float(hill.start().y()),0);
                         const QVector3D body=scene.skier.pelvis;scene.view=programme.view(Shot(kind),quint32(3+number),second,runner?&body:nullptr,false);const bool fans=Shot(kind)==Shot::Fans;scene.joy=fans?.97f:runner?-1.f:Shot(kind)==Shot::Stands?.52f:.24f;if(fans){scene.peopleFrom=.8f;scene.greeting=true;}

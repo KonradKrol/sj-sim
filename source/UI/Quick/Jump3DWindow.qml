@@ -935,7 +935,6 @@ Popup {
             }
             onFinished: function(part,skipped){popup.presented(part)}
             onPreviewChanged: broadcast.start("before",scene.programme("before",ui.broadcast("before")))
-            onCloseRequested: popup.close()
             onCustomizeRequested: popup.customize()
         }
         // The settings of the programme over everything; a preview waits and begins again in its new form.

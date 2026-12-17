@@ -17,7 +17,7 @@ Item {
     opacity: entry.dim ? .55 : 1
     Accessible.role: Accessible.Row
     Accessible.name: (entry.lead ? entry.lead+". " : "")+(entry.name || "")+(entry.value ? ", "+entry.value : "")+(arrows && change!==0 ? ", "+(change>0 ? qsTr("w górę o %1").arg(change) : qsTr("w dół o %1").arg(-change)) : "")
-    Rectangle { anchors { fill: parent; topMargin: 1; bottomMargin: 1 } radius: Theme.dp(4); color: line.leader ? Qt.rgba(Theme.signal.r,Theme.signal.g,Theme.signal.b,.17) : Qt.rgba(1,1,1,.055) }
+    Rectangle { anchors { fill: parent; topMargin: 1; bottomMargin: 1 } color: line.leader ? Qt.rgba(Theme.signal.r,Theme.signal.g,Theme.signal.b,.17) : Qt.rgba(1,1,1,.055) }
     Rectangle { visible: line.leader; width: Theme.dp(3); height: parent.height-2; y: 1; radius: width/2; color: Theme.signal }
     Rectangle { // the glow of the biggest rise
         visible: line.best

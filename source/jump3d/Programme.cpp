@@ -1,7 +1,6 @@
 #include "Programme.h"
 #include "HillScene.h"
 #include "Supporter.h"
-#include <QQuaternion>
 #include <algorithm>
 #include <cmath>
 
@@ -42,7 +41,7 @@ float Programme::ground(float x,float z) const
 View Programme::view(ProgrammeShot shot,quint32 seed,double seconds,const V *skier,bool calm) const
 {
     if(calm)seconds=usual*.45;
-    if(shot==ProgrammeShot::Tricks)return tricks(seed,seconds);
+    if(shot==ProgrammeShot::Flight)return flight(seed,seconds);
     const bool people=(shot==ProgrammeShot::Stands || shot==ProgrammeShot::Fans) && !m_front.isEmpty();if(!people && (shot==ProgrammeShot::Stands || shot==ProgrammeShot::Fans))shot=ProgrammeShot::Approach;
     return calmShot(shot,seed,people?(seed&1?1.f:-1.f):clearSide(shot,seed),going(std::max(0.,seconds)),skier);
 }
@@ -66,92 +65,89 @@ float Programme::clearSide(ProgrammeShot shot,quint32 seed) const
 
 View Programme::calmShot(ProgrammeShot shot,quint32 seed,float side,double p,const V *skier) const
 {
+    // A drone flies forward and looks where it flies, always along the hill. No two flights are quite the same:
+    // the height, the distance from the middle, the part of the way and the lens change with the seed.
     View view;
-    const float length=float(m_hill.xU()),end=float(m_hill.xEnd()),out=end-length,low=float(m_hill.yU()),edge=float(m_hill.landingY(0));
+    const float length=float(m_hill.xU()),end=float(m_hill.xEnd()),out=end-length,low=float(m_hill.yU()),edge=float(m_hill.landingY(0)),top=float(m_hill.start().x());
     const auto snow=[&](float x){return float(m_hill.landingY(std::clamp(double(x),0.,m_hill.xEnd())));};
-    const auto above=[&](float x,float height,float z){return V(x,snow(x)+height,z);};
-    float least=3;
+    const auto above=[&](float x,float height,float z){return V(x,(x<0?float(m_hill.inrun(m_hill.inrunLeftAt(std::max(x,top))).y()):snow(x))+height,z);};
+    const auto chance=[seed](int which){quint32 h=seed^(quint32(which)*2654435761u);h^=h>>15;h*=2246822519u;h^=h>>13;h*=3266489917u;h^=h>>16;return float(h%1000)/999.f;};
+    const auto some=[&](int which,float from,float to){return from+(to-from)*chance(which);};
+    const float lens=some(0,-4,4),high=some(1,.82f,1.25f),off=side*some(2,.25f,1);float least=3;
     switch(shot) {
     case ProgrammeShot::Down: { // glides over the landing hill towards the stadium
-        const float x=mix(length*.04,length*.74,p);view.eye=above(x,mix(15,9,p),side*mix(6,-4,p));view.target=above(std::min(end,x+46),mix(1,3,p),0);view.fieldOfView=56;break;
+        const float from=some(3,.02f,.16f),x=mix(length*from,length*(from+.62f),p);view.eye=above(x,mix(15,10,p)*high,off*mix(5,2,p));view.target=above(std::min(end,x+48),mix(1,3,p),off*mix(3,1,p));view.fieldOfView=56+lens;break;
     }
-    case ProgrammeShot::Up: {
-        const float x=mix(length+out*.42,length*.40,p);view.eye=above(x,mix(8,15,p),side*mix(-5,6,p));view.target=V(mix(0,-12,p),edge+mix(1,6,p),0);view.fieldOfView=48;break;
+    case ProgrammeShot::Up: { // from the outrun up to the table
+        const float from=some(3,.25f,.55f),x=mix(length+out*from,length*some(4,.34f,.52f),p);view.eye=above(x,mix(7,14,p)*high,off*mix(5,3,p));view.target=V(mix(0,-12,p),edge+mix(1,6,p),0);view.fieldOfView=48+lens;break;
     }
-    case ProgrammeShot::Table: { // round the edge of the table
-        const double turn=mix(27,-21,p)*.01745329252;const float reach=mix(32,22,p); // in front of the masts beside the table
-       
-        view.eye=V(2+reach*float(std::cos(turn)),edge+mix(14,7,p),side*reach*float(std::sin(turn)));view.target=V(-4,edge+1.5f,0);view.fieldOfView=44;least=6;break;
+    case ProgrammeShot::Table: { // slowly towards the edge of the table, from the front
+        const float x=mix(some(3,52,66),some(4,24,32),p);view.eye=V(x,edge+mix(13,7,p)*high,off*mix(7,4,p));view.target=V(mix(-14,-8,p),edge+mix(7,3.5,p),0);view.fieldOfView=46+lens;least=6;break;
     }
     case ProgrammeShot::Inrun: { // what waits for the athletes, from the top
-        const float top=float(m_hill.start().x()),x=mix(top*.96,top*.42,p);view.eye=V(x,float(m_hill.inrun(m_hill.inrunLeftAt(x)).y())+mix(5.5,4,p),side*1.6f);
-        view.target=V(length+out*.1f,low,0);view.target=view.eye+(view.target-view.eye).normalized()*60;view.fieldOfView=58;break;
+        const float x=mix(top*some(3,.9f,1),top*some(4,.35f,.55f),p);view.eye=above(x,mix(5.5,4,p)*high,off*1.6f);
+        view.target=V(length+out*.1f,low,0);view.target=view.eye+(view.target-view.eye).normalized()*60;view.fieldOfView=58+lens;break;
     }
-    case ProgrammeShot::Panorama: {
-        const double turn=mix(64,36,p)*.01745329252;const float reach=length*.95f+25;
-        view.eye=V(length*.42f+reach*float(std::cos(turn)),edge+mix(34,22,p),side*reach*float(std::sin(turn)));view.target=V(length*.40f,snow(length*.40f)-2,0);view.fieldOfView=50;least=30;break;
+    case ProgrammeShot::Panorama: { // the whole hill from high over the stadium
+        const float back=mix(some(3,.55f,.85f),some(4,.15f,.35f),p);view.eye=V(length+out*back,edge+mix(some(5,16,34),some(5,10,22),p),off*mix(26,18,p));
+        view.target=V(length*.30f,snow(length*.30f)+mix(0,5,p),0);view.fieldOfView=50+lens;least=24;break;
     }
     case ProgrammeShot::Stands: case ProgrammeShot::Fans: {
         const auto &g=m_front[int((seed>>3)%quint32(m_front.size()))];
         if(shot==ProgrammeShot::Fans) { // they see themselves on the screen
-            const float slide=mix(-1.6,1.6,p)*side;const V across(-g.before.z(),0,g.before.x());view.eye=g.front+g.before*6.4f+across*slide+V(0,2.1f,0);view.target=g.front+across*slide*.35f+V(0,1.45f,0);view.fieldOfView=34;least=1.2f;break;
+            const float slide=mix(-1.2,1.2,p)*side;const V across(-g.before.z(),0,g.before.x());view.eye=g.front+g.before*mix(7.2,6.0,p)+across*slide+V(0,2.1f,0);view.target=g.front+across*slide*.35f+V(0,1.45f,0);view.fieldOfView=34;least=1.2f;break;
         }
-        const float slide=mix(-1,1,p)*side*std::min(14.f,g.wide*.6f);
-        view.eye=g.middle+g.toward*(16+g.wide*.35f)+g.along*slide+V(0,5.5f,0);view.target=g.middle+g.along*slide*.45f+V(0,.5f,0);view.fieldOfView=46;break;
+        const float slide=off*std::min(8.f,g.wide*.4f);
+        view.eye=g.middle+g.toward*(mix(22,14,p)+g.wide*.35f)+g.along*slide+V(0,mix(7,5,p),0);view.target=g.middle+g.along*slide*.6f+V(0,.5f,0);view.fieldOfView=46;break;
     }
     case ProgrammeShot::Forerunner: { // from far away and without zooming in
         view.eye=V(length+out*mix(.40,.36,p),low+mix(11,9.5,p),side*mix(13,11,p));const V hill(length*.34f,snow(length*.34f)+3,0);
         view.target=skier?hill+(*skier-hill)*.72f:hill;view.fieldOfView=31;break;
     }
     default: { // Approach: from the other end of the stadium
-        const float x=length+out*mix(1.02,.46,p);view.eye=V(x,low+mix(24,12,p),side*mix(17,3,p));view.target=V(length*.30f,snow(length*.30f)+5,0);view.fieldOfView=46;least=5;break;
+        const float x=length+out*mix(some(3,.90f,1.05f),some(4,.36f,.56f),p);view.eye=V(x,low+mix(24,12,p)*high,off*mix(15,3,p));view.target=V(length*.30f,snow(length*.30f)+5,0);view.fieldOfView=46+lens;least=5;break;
     }
     }
     if(m_scene)view.eye.setY(std::max(view.eye.y(),ground(view.eye.x(),view.eye.z())+least));
     return view;
 }
 
-View Programme::tricks(quint32 seed,double seconds) const
+View Programme::flight(quint32 seed,double seconds) const
 {
-    // A racing pilot has the hill alone for a moment: down the inrun, a roll over the landing hill, a climb
-    // and a turn over the stadium, and back up to the table.
-    struct Place {double time;V at;float roll,look;}; // look: 0 where it flies, 1 at the table
-    const float length=float(m_hill.xU()),end=float(m_hill.xEnd()),out=end-length,top=float(m_hill.start().x()),side=seed&1?1.f:-1.f;
+    // One long flight: from behind the beam down the inrun, over the table and the landing hill, low over
+    // the outrun and up over the stadium. The horizon stays level, the drone looks where it flies.
+    struct Place {double time;V at;};
+    const float length=float(m_hill.xU()),end=float(m_hill.xEnd()),out=end-length,top=float(m_hill.start().x()),side=(seed&1?1.f:-1.f)*(.4f+float((seed>>4)%7)*.1f);
     const auto over=[&](float x,float height,float z){return V(x,(x<0?float(m_hill.inrun(m_hill.inrunLeftAt(std::max(x,top))).y()):float(m_hill.landingY(std::min(x,end))))+height,z);};
-    const Place way[]{{-1.2,over(top-16,34,side*10),0,0},{0,over(top-6,22,side*5),side*18,0},{1.3,over(top*.72f,5,0),0,0},{2.4,over(top*.22f,3.2f,0),0,0},{3.1,over(6,4.5f,0),0,0},
-        {3.9,over(length*.36f,9,side*-3),side*180,0},{4.7,over(length*.70f,7.5f,side*-3),side*360,0},{5.6,over(length+out*.15f,4,side*2),side*375,0},{6.6,over(length+out*.62f,12,side*8),side*395,.1f},
-        {7.6,over(length+out*.80f,31,0),side*400,.6f},{8.6,over(length+out*.50f,36,side*-13),side*360,1},{10,over(length*.72f,17,side*-7),side*350,1},{11.6,over(length*.36f,10,side*2),side*360,1},{13.4,over(length*.20f,10,side*4),side*360,1},{16,over(length*.17f,10,side*4.5f),side*360,1}};
+    const Place way[]{{-1.6,over(top-22,20,side*7)},{0,over(top-10,14,side*4)},{1.8,over(top*.68f,6.5f,side*1.5f)},{3.3,over(top*.20f,5,0)},{4.6,over(length*.14f,8,side*-1)},
+        {6.1,over(length*.46f,9,side*-2)},{7.6,over(length*.80f,7.5f,side*-1)},{9.2,over(length+out*.25f,7,side*2)},{11,over(length+out*.60f,12,side*3)},{13.5,over(length+out*.95f,21,side*4)},{16,over(length+out*1.2f,30,side*4)}};
     constexpr int last=int(sizeof(way)/sizeof(way[0]))-1;const double t=std::clamp(seconds/std::clamp(length/125.,1.,1.9),0.,way[last-1].time-.001); // a flying hill takes longer
-    const auto at=[&](double s,float &roll,float &look) {
+    const auto at=[&](double s) {
         int i=1;while(i<last-1 && way[i+1].time<=s)++i;const double span=way[i+1].time-way[i].time,u=std::clamp((s-way[i].time)/span,0.,1.);
         // Hermite curve with the speeds of the neighbours.
         const auto curve=[&](double a,double b,double c,double d){const double m=(c-a)/(way[i+1].time-way[i-1].time)*span,n=(d-b)/(way[i+2].time-way[i].time)*span,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*b+(u3-2*u2+u)*m+(-2*u3+3*u2)*c+(u3-u2)*n;};
-        V p;for(int k=0;k<3;++k)p[k]=float(curve(way[i-1].at[k],way[i].at[k],way[i+1].at[k],way[i+2].at[k]));
-        roll=float(curve(way[i-1].roll,way[i].roll,way[i+1].roll,way[i+2].roll));look=float(std::clamp(curve(way[i-1].look,way[i].look,way[i+1].look,way[i+2].look),0.,1.));return p;
+        V p;for(int k=0;k<3;++k)p[k]=float(curve(way[i-1].at[k],way[i].at[k],way[i+1].at[k],way[i+2].at[k]));return p;
     };
-    View view;float roll=0,look=0,other=0;view.eye=at(t,roll,look);const V ahead=(at(t+.12,other,other)-view.eye).normalized(),table=(V(0,float(m_hill.landingY(0))+2,0)-view.eye).normalized();
-    V direction=(ahead*(1-look)+table*look).normalized();direction.setY(std::clamp(direction.y(),-.92f,.92f));direction.normalize();view.target=view.eye+direction*20;
-    view.up=QQuaternion::fromAxisAndAngle(direction,roll).rotatedVector(V(0,1,0));view.fieldOfView=mix(74,54,look);
-    view.eye.setY(std::max(view.eye.y(),ground(view.eye.x(),view.eye.z())+2.2f));return view;
+    View view;view.eye=at(t);V direction=(at(t+1.1)-view.eye).normalized();direction.setY(std::clamp(direction.y(),-.75f,.12f));direction.normalize();view.target=view.eye+direction*20;view.fieldOfView=62;
+    view.eye.setY(std::max(view.eye.y(),ground(view.eye.x(),view.eye.z())+3));return view;
 }
 
 ProgrammeShot Programme::forCard(const QString &card,const QVector<ProgrammeShot> &used,quint32 seed,bool people,bool dark)
 {
-    using S=ProgrammeShot;QVector<S> fitting;
-    if(card=="title" || card=="next")fitting={S::Approach,S::Panorama};
-    else if(card=="hill")fitting={S::Table,S::Inrun,S::Down};
-    else if(card=="weather")fitting={S::Up,S::Panorama,S::Table};
-    else if(card=="calendar")fitting={S::Panorama,S::Approach,S::Stands};
-    else if(card=="person" || card=="fact" || card=="settled")fitting={S::Fans,S::Down,S::Stands,S::Table,S::Up};
-    else if(card=="starters" || card=="teams" || card=="pairs")fitting={S::Inrun,S::Down,S::Up,S::Stands,S::Panorama};
-    else fitting={S::Down,S::Up,S::Stands,S::Panorama,S::Approach,S::Fans,S::Inrun,S::Table};
-    if(!people)fitting.removeAll(S::Fans);
-    if(!people || dark)fitting.removeAll(S::Stands); // the far stands have no light of their own
-    // The one that was not seen for the longest time; among equal ones by chance.
-    S best=fitting.first();int score=-1000;
-    for(int i=0;i<fitting.size();++i) {
-        const int last=used.lastIndexOf(fitting[i]),age=last<0?20:std::min<int>(12,int(used.size())-last);const int own=age*10+int((seed>>(i*3))%9)-i;
-        if(own>score){score=own;best=fitting[i];}
+    // What suits the card only tips the scales: every picture may come, the ones seen lately hardly ever.
+    using S=ProgrammeShot;S best=S::Approach;double score=-1;
+    const auto tells=[&card](std::initializer_list<const char *> names){return std::any_of(names.begin(),names.end(),[&card](const char *n){return card==QLatin1String(n);});};
+    for(const S shot:{S::Approach,S::Down,S::Up,S::Table,S::Inrun,S::Panorama,S::Stands,S::Fans}) {
+        if((shot==S::Fans || shot==S::Stands) && !people)continue;
+        if(shot==S::Stands && dark)continue; // the far stands have no light of their own
+        double weight=shot==S::Fans?.5:shot==S::Stands?.6:shot==S::Table?.8:1;
+        if(tells({"title","next"}))weight*=shot==S::Approach || shot==S::Panorama?5:shot==S::Fans || shot==S::Stands?0:1;
+        else if(tells({"hill"}))weight*=shot==S::Fans || shot==S::Stands?.1:shot==S::Table || shot==S::Inrun || shot==S::Down?2:1;
+        else if(tells({"person","fact","battle"}))weight*=shot==S::Fans?1.6:1;
+        else if(tells({"starters","teams","pairs","rows","odds"}))weight*=shot==S::Fans?.4:1; // a long list needs a calm picture
+        const int last=used.lastIndexOf(shot);const int age=last<0?9:int(used.size())-last;weight*=age<=1?0:age==2?.08:age==3?.35:age==4?.7:1;
+        quint32 h=seed^(quint32(shot)+1)*2654435761u;h^=h>>15;h*=2246822519u;h^=h>>13;h*=3266489917u;h^=h>>16;
+        const double lot=weight>0?std::pow((h%100000+1)/100001.,1/weight):-1;if(lot>score){score=lot;best=shot;}
     }
     return best;
 }

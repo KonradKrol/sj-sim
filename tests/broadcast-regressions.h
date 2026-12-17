@@ -62,16 +62,22 @@ static void broadcastAnalystRegressions()
     Studio television(day,flag,Studio::Television),numbers(day,flag,Studio::Numbers),brief(day,flag,Studio::Short);
     const auto usual=television.before(),rich=numbers.before(),quick=brief.before();
     for(const auto *kind:{"title","hill","weather","calendar","rows","person","fact","odds","starters"})check(kinds(usual).contains(kind),QString("the preview has the card %1").arg(kind));
+    check(Studio::screens(usual)<=12 && Studio::screens(rich)<=18 && Studio::screens(quick)<=7 && Studio::screens(rich)>Studio::screens(usual),QString("a preview is not too long: %1, %2, %3 screens").arg(Studio::screens(usual)).arg(Studio::screens(rich)).arg(Studio::screens(quick)));
     check(kinds(usual).first()=="title" && kinds(usual).last()=="starters","from the hill to the start list");
-    check(seconds(usual)>70 && seconds(usual)<170,QString("about two minutes: %1").arg(seconds(usual)));check(seconds(rich)>seconds(usual) && seconds(quick)<45,QString("longer with statistics, much shorter in brief: %1, %2").arg(seconds(rich)).arg(seconds(quick)));
-    for(const auto &card:usual)if(const auto c=card.toMap();c["title"]=="Faworyt"){ // not only one figure, and the rivals with theirs
-        const double win=c["figure"].toString().toDouble();double least=win;const auto prices=c["prices"].toList(),rivals=c["rivals"].toList();check(prices.size()>=1 && rivals.size()==3,"several odds of the favourite");
-        for(const auto &p:prices){const double odds=p.toMap()["value"].toString().toDouble();check(odds>=1 && odds<=least,"an easier task has lower odds");least=odds;}
-        for(const auto &r:rivals)check(r.toMap()["value"].toString().toDouble()>=win,"nobody has lower odds than the favourite");
+    check(seconds(usual)>55 && seconds(usual)<125,QString("about a minute and a half: %1").arg(seconds(usual)));check(seconds(rich)>seconds(usual) && seconds(quick)<45,QString("longer with statistics, much shorter in brief: %1, %2").arg(seconds(rich)).arg(seconds(quick)));
+    // Odds have one card; beside the favourite they stand only when that card is missing.
+    const auto priced=[](const QVariantList &cards){int n=0;for(const auto &card:cards){const auto c=card.toMap();n+=c["kind"]=="odds" || (c["kind"]=="person" && c.contains("figure"));}return n;};
+    check(priced(usual)==1 && priced(rich)==1 && priced(quick)==1,QString("the odds are shown once: %1, %2, %3").arg(priced(usual)).arg(priced(rich)).arg(priced(quick)));
+    for(const auto &card:usual)if(const auto c=card.toMap();c["kind"]=="odds"){double least=0;for(const auto &r:c["rows"].toList()){const double win=r.toMap()["value"].toString().toDouble(),podium=r.toMap()["note"].toString().toDouble();check(win>=least && podium<=win && podium>=1,"lower odds for the better ones and for the easier task");least=win;}}
+    for(const auto &list:{usual,quick})for(const auto &card:list)for(const char *word:{"przelicznik","Przelicznik"})check(!card.toMap()["text"].toString().contains(word) && !QJsonDocument::fromVariant(card.toMap()["rows"]).toJson().contains(word),"plain words about the wind");
+    for(const auto &card:usual)if(const auto c=card.toMap();c["slot"]=="watch"){ // what was before and what is now
+        bool recent=false,order=true;int now=0,old=0;for(const auto &x:c["form"].toList()){const bool r=x.toMap()["recent"].toBool();order=order && !(recent && !r);recent=r;(r?now:old)++;check(!x.toMap()["hill"].toString().isEmpty(),"the hill of a result");}
+        check(order && now>0 && old>0,"recent results stand after the earlier ones");
     }
     // Trainings are modest, a qualification tells how many go on.
     auto training=day;training.today.kind=Event::Training;Studio modest(training,flag,Studio::Television);check(modest.before().size()<=3 && seconds(modest.before())<16,"a training begins almost at once");
     auto qualification=day;qualification.today.kind=Event::Qualification;qualification.today.advance=10;Studio between(qualification,flag,Studio::Television);const auto cards=between.before();check(kinds(cards).contains("field") && !kinds(cards).contains("odds"),"a qualification is about the advance");
+    check(Studio::screens(cards)<=6 && seconds(cards)<=seconds(usual)*.55,QString("a qualification has half of the preview: %1 screens, %2 s of %3 s").arg(Studio::screens(cards)).arg(seconds(cards)).arg(seconds(usual)));
     for(const auto &c:cards)if(c.toMap()["kind"]=="field")check(c.toMap()["starters"].toInt()==15 && c.toMap()["through"].toInt()==10 && c.toMap()["out"].toInt()==5,"who goes on and who goes home");
     // The very first event of a season: nothing is known, nothing breaks.
     auto first=broadcastSeason(0);first.tables.clear();Studio opening(first,flag,Studio::Numbers);check(kinds(opening.before()).contains("starters"),"the first contest of a season has its preview");
@@ -178,12 +184,12 @@ static void broadcastSeasonRegressions(MainWindow &main)
             const auto text=m["text"].toString()+m["title"].toString();check(!text.contains("%1") && !text.contains("%2") && !text.contains("nan"),"complete words: "+text);}
         out.flush();
     };
-    int seen=0;bool busy=false;QSet<CompetitionManagerWindow *> done;QTimer watcher;
+    int seen=0;bool busy=false,prepared=false;int chosenSky=-1;QElapsedTimer pressed;const int chosenEvent=qEnvironmentVariableIsSet("SJ_BROADCAST_PICTURED")?qEnvironmentVariableIntValue("SJ_BROADCAST_PICTURED"):0;QSet<CompetitionManagerWindow *> done;QTimer watcher;
     QObject::connect(&watcher,&QTimer::timeout,&main,[&]{
         if(busy)return;
         if(auto windows=season->findChildren<CompetitionManagerWindow *>();!windows.isEmpty()) {
             auto *window=windows.first();if(done.contains(window) || !window->isVisible())return;
-            busy=true;done.insert(window);auto *manager=window->getManager();const auto name=manager->getCompetitionInfo()->getHill()->getName()+" "+manager->getCompetitionInfo()->getLongSerieTypeText();
+            busy=true;prepared=false;done.insert(window);auto *manager=window->getManager();const auto name=manager->getCompetitionInfo()->getHill()->getName()+" "+manager->getCompetitionInfo()->getLongSerieTypeText();
             QElapsedTimer time;time.start();const auto day=QuickBroadcast::day(*window);const auto read=time.restart();const auto before=QuickBroadcast::cards(*window,"before",0);const auto took=time.elapsed();
             check(took<1500,QString("the preview is ready soon: %1 ms, the season %2 ms").arg(took).arg(read));check(!day.starters.isEmpty() && day.season,"the day of the season is known");
             for(const auto &t:day.tables)if(!t.rows.isEmpty() && !t.steps.isEmpty())check(std::abs(t.rows.first().points-t.steps.last().top.first().points)<.05 && t.rows.first().id==t.steps.last().top.first().id,"the history of the standings ends with the standings: "+t.name);
@@ -195,7 +201,7 @@ static void broadcastSeasonRegressions(MainWindow &main)
                 check(until([&]{show=item(content,"jump3DBroadcast");return show && show->property("active").toBool() && show->property("part").toString()==part;},12000),"the cards come by themselves: "+part);
                 const int count=show->property("slides").toList().size();check(count>=1,"there are cards: "+part);show->setProperty("held",true);
                 for(int i=0;i<count;++i) {
-                    check(until([&]{return show->property("index").toInt()==i;},2000),"cards are turned by hand");QTest::qWait(folder.isEmpty()?60:900);
+                    check(until([&]{return show->property("index").toInt()==i;},2000),"cards are turned by hand");QTest::qWait(folder.isEmpty()?60:1700);
                     if(!folder.isEmpty())quick->grab().save(folder+QString("/%1-%2-%3.png").arg(seen).arg(part).arg(i,2,10,QChar('0')));
                     // The wheel over a long list turns its pages and stays within it.
                     if(const auto slide=show->property("slide").toMap();!wheeled && slide["pages"].toInt()>1 && slide["page"].toInt()==1) {
@@ -207,12 +213,12 @@ static void broadcastSeasonRegressions(MainWindow &main)
                 }
                 if(part=="before") { // the settings over the preview: a card is switched off there and the preview begins again without it
                     auto *style=qApp->findChild<QuickAppearance *>();const auto has=[&](const QString &slot){for(const auto &s:show->property("slides").toList())if(s.toMap()["card"].toMap()["slot"]==slot)return true;return false;};
-                    QMetaObject::invokeMethod(item(content,"broadcastCustomize"),"clicked");QQuickItem *sample=nullptr;
+                    QMetaObject::invokeMethod(show,"customizeRequested");QQuickItem *sample=nullptr;
                     check(until([&]{sample=item(content,"broadcastSample");return sample && sample->property("active").toBool();},4000),"the settings show a sample");
                     check(show->property("held").toBool(),"the preview waits behind the settings");const int all=sample->property("slides").toList().size();QTest::qWait(folder.isEmpty()?100:900);
                     if(!folder.isEmpty())quick->grab().save(folder+"/settings-1.png");
                     const QString slot=has("hill")?"hill":has("weather")?"weather":"last";check(all>=3 && has(slot),"cards of the preview");
-                    QMetaObject::invokeMethod(item(content,"broadcastCard-"+slot),"clicked");check(until([&]{return sample->property("slides").toList().size()<all;},2000) && !style->programme().cards.contains(slot),"the sample follows the choice");
+                    QMetaObject::invokeMethod(item(content,"broadcastCard-"+slot),"clicked");check(until([&]{for(const auto &s:sample->property("slides").toList())if(s.toMap()["card"].toMap()["slot"]==slot)return false;return sample->property("slides").toList().size()>2;},2000) && !style->programme().cards.contains(slot),"the sample follows the choice"); // another card may take its place
                     QMetaObject::invokeMethod(item(content,"broadcastCard-power"),"clicked");check(until([&]{return sample->property("card").toMap()["slot"]=="power";},2000) || style->broadcastMode()==1,"a new card is shown at once");
                     if(!folder.isEmpty()){QTest::qWait(900);quick->grab().save(folder+"/settings-2.png");QMetaObject::invokeMethod(item(content,"broadcastPart-2"),"clicked");QTest::qWait(1200);quick->grab().save(folder+"/settings-3.png");}
                     QMetaObject::invokeMethod(item(content,"broadcastReset"),"clicked");check(until([&]{return !style->broadcastPlan()["own"].toBool();},1000),"the usual cards come back");
@@ -224,30 +230,38 @@ static void broadcastSeasonRegressions(MainWindow &main)
             };
             if(pictured) {
                 content=quick->quickWindow()->contentItem();check(item(content,"raceJump3D"),"the 3D view is offered");const auto view=[&]{return qobject_cast<Jump3DView *>(item(content,"jump3DScene"));};
-                using Shot=Jump3D::ProgrammeShot;qApp->setProperty("jump3DShots",QVariantList{int(Shot::Fans),int(Shot::Forerunner),int(Shot::Tricks),int(Shot::ForerunnerEyes)});
-                // Chosen in the overview of the season: the view opens by itself.
-                check(until([&]{return view();},8000),"the competition begins in 3D at once");until([&]{return view() && view()->ready();},60000);check(view()->presenting(),"the hill is shown behind the cards");if(const auto hour=qEnvironmentVariable("SJ_BROADCAST_HOUR");!hour.isEmpty())view()->setScenery(hour);
+                using Shot=Jump3D::ProgrammeShot;qApp->setProperty("jump3DShots",QVariantList{int(Shot::Fans),int(Shot::Forerunner),int(Shot::Flight),int(Shot::ForerunnerEyes)});
+                // Chosen on the screen before the competition: the view opens by itself, in the chosen weather.
+                check(until([&]{return view();},8000),"the competition begins in 3D at once");until([&]{return view() && view()->ready();},60000);check(view()->presenting(),"the hill is shown behind the cards");check(chosenSky<0 || view()->environment()["weather"].toInt()==chosenSky,"the weather chosen before the competition");if(const auto hour=qEnvironmentVariable("SJ_BROADCAST_HOUR");!hour.isEmpty())view()->setScenery(hour);
                 watch("before");check(!view()->presenting(),"and leaves the place to the jumps");
                 check(until([&]{return view() && view()->waiting();},8000),"then the first athlete sits on the beam");
                 // One jump is watched, the rest of the round passes quickly.
                 check(until([&]{auto *go=item(content,"jump3DPrimary");return go && go->isEnabled();},8000),"the athlete may go");QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(until([&]{return view()->hasJump();},20000),QString("the first jump: waiting %1, stage %2, the button %3 %4").arg(view()->waiting()).arg(window->getLiveStage()).arg(item(content,"jump3DPrimary")->isEnabled()).arg(item(content,"jump3DPrimary")->property("text").toString()));view()->skipToResult();until([&]{return !view()->playing() && window->getLiveStage()==0;},20000);
-                window->autoSimulateRound();
+                QObject *flow=nullptr;for(auto *o:quick->rootObject()->findChildren<QObject *>("jump3DWindow"))flow=o;check(flow,"the window of the 3D view");
+                const auto simulate=[&](const QString &part,int count){check(until([&]{return flow->property("canJump").toBool();},20000),"the jumps may be simulated: "+part);QMetaObject::invokeMethod(flow,"simulate",Q_ARG(QVariant,part),Q_ARG(QVariant,count));check(until([&]{return !flow->property("simulating").toBool();},60000),"the simulation ends: "+part);};
+                auto *teams=dynamic_cast<TeamCompetitionManager *>(manager);
+                if(!teams && static_cast<IndividualCompetitionManager *>(manager)->getActualRoundJumpersReference().size()>8) {
+                    const int at=manager->getActualStartListIndex();simulate("jumps",3);check(manager->getActualStartListIndex()==at+3,QString("three jumps are simulated in the 3D view: %1 after %2").arg(manager->getActualStartListIndex()).arg(at));
+                    check(until([&]{return view()->waiting();},20000),"and the next athlete sits on the beam");
+                }
+                const int round=manager->getActualRound();simulate("round",0);check(manager->checkRoundEnd() && manager->getActualRound()==round,"the whole round is simulated in the 3D view");
                 if(!manager->checkCompetitionEnd()) {
-                    // Automatic jumps go on after the break.
-                    const int round=manager->getActualRound();
-                    QObject *flow=nullptr;for(auto *o:quick->rootObject()->findChildren<QObject *>("jump3DWindow"))flow=o;check(flow,"the window of the 3D view");if(flow)flow->setProperty("automaticRound",true);
-                    watch("between");check(until([&]{return manager->getActualRound()==round+1 && window->automaticPlayback();},4000),"the next round starts by itself after automatic jumps");window->setAutomaticPlayback(false);if(flow)flow->setProperty("automaticRound",false);
+                    QTest::qWait(1500);check(!show->property("active").toBool(),"the break waits for its button");
+                    check(until([&]{auto *go=item(content,"jump3DPrimary");return go && go->isEnabled();},8000),"the button of the next round");QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");
+                    watch("between");check(until([&]{return manager->getActualRound()==round+1;},4000),"the next round begins after the cards");check(!window->automaticPlayback(),"and waits for the first jump");
+                    if(manager->getActualRound()==manager->effectiveRoundsCount())simulate("competition",0);
                 }
             }
-            int guard=0;
-            while(!manager->checkCompetitionEnd() && guard++<400) {
+            int guard=0;const bool step=qEnvironmentVariableIsSet("SJ_BROADCAST_STEP");if(step)GlobalAppSettings::get()->setLiveCompetition(false); // jump after jump
+            while(!manager->checkCompetitionEnd() && guard++<900) {
                 if(manager->checkRoundEnd() || (dynamic_cast<TeamCompetitionManager *>(manager) && static_cast<TeamCompetitionManager *>(manager)->checkGroupEnd())) {
                     if(manager->checkRoundEnd()) {
                         const auto now=QuickBroadcast::now(*window);int through=0;for(const auto &s:now.scores)if(!s.out && now.advance>0 && s.place<=now.advance)++through;
                         write(name+QString(" · PRZERWA, dalej %1 z %2").arg(now.advance).arg(now.scores.size()),QuickBroadcast::cards(*window,"between",0));if(now.advance>0)check(through>=std::min(now.advance,int(now.scores.size())),"the line of the advance");
                     }
                     check(QMetaObject::invokeMethod(window->findChild<QPushButton *>("pushButton_goToNext"),"click"),"next round");
-                } else window->autoSimulateRound();
+                } else if(step){QMetaObject::invokeMethod(window,"on_pushButton_jump_clicked");QTest::qWait(1);}
+                else window->autoSimulateRound();
                 QCoreApplication::processEvents();
             }
             check(manager->checkCompetitionEnd(),"the event ends: "+name);
@@ -264,6 +278,26 @@ static void broadcastSeasonRegressions(MainWindow &main)
             for(const auto &m:QuickBroadcast::moved(*window))for(const auto &r:m.rows)check(r.gained<=r.points+.01,"gained points belong to the sum");
             ++seen;busy=false;window->done(QDialog::Accepted);return;
         }
+        for(auto *config:season->findChildren<CompetitionConfigWindow *>())if(config->isVisible() && prepared){check(pressed.elapsed()<20000,"the button begins the competition");return;}
+        else if(config->isVisible() && seen==chosenEvent && !folder.contains("plain")) {
+            // One screen: how it is played and in what weather, then the button.
+            busy=true;prepared=true;auto *quick=scene(config);auto *style=qApp->findChild<QuickAppearance *>();const auto wait=[&](const std::function<bool()> &ready,int limit=4000){QElapsedTimer t;t.start();while(!ready() && t.elapsed()<limit)QTest::qWait(20);return ready();};
+            const auto part=[&](const char *name){return item(quick->quickWindow()->contentItem(),name);};const auto caption=[&]{auto *go=part("startCompetition");return go?go->property("text").toString():QString();};
+            check(wait([&]{return part("playWay3D") && part("playWayTables") && part("startCompetition") && part("startCompetition")->isEnabled();}),"the two ways of playing and the button");
+            QMetaObject::invokeMethod(part("playWayTables"),"clicked");check(wait([&]{return !style->playIn3D() && caption()=="Rozegraj" && !part("jump3DWeather");}),"in tables the sky is not asked for: "+caption());
+            if(!folder.isEmpty()){QTest::qWait(400);quick->grab().save(folder+"/start-tables.png");}
+            QMetaObject::invokeMethod(part("playWay3D"),"clicked");check(wait([&]{return style->playIn3D() && caption()=="Rozegraj w 3D" && part("jump3DWeather") && part("jump3DScenery");}),"in 3D the time of the day and the weather belong to it: "+caption());
+            if(auto *weather=config->getWeatherSetup()) {
+                check(part("startWind"),"the wind is chosen on the first screen");QMetaObject::invokeMethod(part("startWind"),"activated",Q_ARG(int,5));
+                check(wait([&]{return weather->values()["preset"].toInt()==4 && part("startWind")->property("currentIndex").toInt()==5;}),"a scenario of the wind");
+                QMetaObject::invokeMethod(part("startWindRandom"),"clicked");check(wait([&]{return weather->values()["preset"].toInt()!=4;}),"and the usual wind of the hill");
+            }
+            if(!folder.isEmpty()){QTest::qWait(600);quick->grab().save(folder+"/start-3d.png");}
+            if(folder.isEmpty()) { // the sky of this competition only
+                QMetaObject::invokeMethod(part("jump3DWeather"),"activated",Q_ARG(int,3));check(wait([&]{return part("jump3DWeather")->property("currentIndex").toInt()==3;}),"the weather of the picture");chosenSky=4;
+            }
+            check(wait([&]{return part("startCompetition")->isEnabled();}),"the button is ready");QMetaObject::invokeMethod(part("startCompetition"),"clicked");pressed.start();busy=false;return;
+        }
         for(auto *config:season->findChildren<CompetitionConfigWindow *>())if(config->isVisible()){busy=true;QMetaObject::invokeMethod(config,"on_pushButton_submit_clicked",Qt::DirectConnection);busy=false;return;}
     });watcher.start(30);
     qInfo()<<"season open after"<<clock.elapsed();clock.restart();check(season->simulateSeasonEvents(skip?skip:7)==(skip?skip:7),"a few events are played before");
@@ -278,7 +312,22 @@ static void broadcastSeasonRegressions(MainWindow &main)
         QFile out(file);check(out.open(QIODevice::WriteOnly),"season results");out.write(QJsonDocument(list).toJson(QJsonDocument::Compact));
     }
     qInfo()<<"played before in"<<clock.elapsed();
-    for(int i=0;i<watched;++i){const int before=seen;qApp->setProperty("playIn3D",i==(qEnvironmentVariableIsSet("SJ_BROADCAST_PICTURED")?qEnvironmentVariableIntValue("SJ_BROADCAST_PICTURED"):0)?QVariant(true):QVariant());QMetaObject::invokeMethod(season,"on_pushButton_competitionConfig_clicked",Qt::DirectConnection);check(seen==before+1,"one event is played in the windows");}
+    for(int i=0;i<watched;++i){const int before=seen;QMetaObject::invokeMethod(season,"on_pushButton_competitionConfig_clicked",Qt::DirectConnection);check(seen==before+1,"one event is played in the windows");}
+    { // Pairs, then four rounds that begin from zero: the groups of the first round are still there in every later break.
+        auto *save=season->getSimulationSave();const auto wanted=[&]{auto *next=save->getNextCompetition();return next && next->getSerieType()==CompetitionInfo::Competition && next->getRules().getCompetitionType()==CompetitionRules::Individual;};
+        for(int i=0;i<60 && save->getNextCompetition() && !wanted();++i)season->simulateSeasonEvents(1);
+        if(wanted() && (qEnvironmentVariableIsEmpty("SJ_BROADCAST_GRABS") || qEnvironmentVariableIsSet("SJ_BROADCAST_RESETS"))) {
+            // "50k2/1" is a round of 50 in groups of two, one goes on; "r" begins from zero.
+            const auto plan=qEnvironmentVariable("SJ_BROADCAST_RESETS","50k2/1 30r 24r 16rk2/1 12r 8r 4r").split(' ');QVector<RoundInfo> rounds;
+            for(const auto &text:plan) {
+                static const QRegularExpression form("^(\\d+)(r?)(?:k(\\d+)/(\\d+))?$");const auto m=form.match(text);RoundInfo round(m.captured(1).toInt(),true);round.setResetPoints(!m.captured(2).isEmpty());
+                if(!m.captured(3).isEmpty()){round.setKO(true);round.setCountInKOGroup(m.captured(3).toInt());round.setAdvancingFromKOGroup(m.captured(4).toInt());round.setKoGroupsSelectionType(KOGroup::Classic);}
+                rounds.append(round);
+            }
+            auto rules=save->getNextCompetition()->getRules();rules.setRounds(rounds);save->getNextCompetition()->setRules(rules);const int before=seen;qApp->setProperty("playIn3D",qEnvironmentVariableIsSet("SJ_BROADCAST_PICTURED")?QVariant(true):QVariant());
+            QMetaObject::invokeMethod(season,"on_pushButton_competitionConfig_clicked",Qt::DirectConnection);check(seen==before+1,"a contest in many rounds with the points reset before each");
+        }
+    }
     watcher.stop();out.flush();
     QSettings().clear();season->reject();QTest::qWait(80);qDeleteAll(database->getEditableGlobalSimulationSaves());database->getEditableGlobalSimulationSaves()=originalSaves;database->setLoadedSimulationSaves(loaded);QCoreApplication::setApplicationName(oldName);qApp->setProperty("exampleSeasonStorageRoot",{});
     qInfo()<<"PASS: previews, breaks and endings of a real season";

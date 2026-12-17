@@ -27,15 +27,16 @@ public:
     QStringList contenders(const Table &table) const;   // who can really win the standings in the last contest, at most three
     QVector<Battle> battles() const;                    // who fights for what in the standings
     QVector<Bet> bets() const;                          // curious ones, beside who wins
-    QStringList reasons(const QString &id,int most) const; // why somebody is the favourite
-    struct Wave {QString id;QVector<int> places;QString text;double gain=0;};
+    struct Stat {QString value,label;};
+    QVector<Stat> stats(const QString &id,int most) const; // why somebody is the favourite
+    struct Start {int event;const Score *score;};       // of an athlete in the contests of one person
+    QVector<Start> lately(const QString &id,int most) const; // the latest contests, the oldest first
+    struct Wave {QString id;QVector<Start> starts;int recent=0;double step=0,gain=0;}; // recent: so many of the last ones are better by step than those before
     Wave rising() const;                                // whose results get better and better
-    QVector<int> lastPlaces(const QString &id,int most) const; // in contests, the oldest first
     // The most interesting ones for this broadcast: different families and people, not those told lately.
     QVector<Fact> choose(QVector<Fact> facts,int count,int depth,const QStringList &told,const QSet<QString> &spared={}) const;
 
     static QString air(const Air &air);                 // the wind in words
-    static QString airAdvice(const Air &air);           // and what it means for the jumps
     static QString number(double value,int decimals=0);
     static QString contests(int n);
     static QString wins(int n);
@@ -50,7 +51,6 @@ public:
     static QString metres(double m) {return tr("%1 m").arg(number(m,std::abs(m-qRound(m))<.05?0:1));}
     static QString hill(const Event &e) {return e.hill+" HS"+QString::number(qRound(e.hs));}
 private:
-    struct Start {int event;const Score *score;};       // of an athlete in the contests of one person
     struct Career {QVector<Start> all,season;int wins=0,podiums=0,tens=0,seasonWins=0,seasonPodiums=0,best=0;};
     static int form(int n);                             // 0: one, 1: a few, 2: many
     const Career &career(const QString &id) const;

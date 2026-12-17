@@ -70,9 +70,9 @@ void Jingle::prepare()
     horn(full,.62,.62,78,1,.0f);horn(full,.62,.62,69,.62f,-.6f);horn(full,.62,.62,62,.6f,.6f);
     horn(full,1.38,1.35,81,.95f,.0f);horn(full,1.38,1.35,78,.60f,.5f);horn(full,1.38,1.35,74,.62f,-.5f);horn(full,1.38,1.45,62,.66f,.2f);horn(full,1.38,1.45,50,.62f,-.2f);
     bell(full,1.38,93,.8f,.4f);bell(full,1.56,98,.45f,-.4f);swish(full,1.38,.20,1.7,.55f,1234u);
-    m_waves[0]=finished(full,.50f);
+    m_waves[0]=finished(full,.66f);
     Sheet card(1.9);swish(card,.20,.19,.75,.8f,99u);bell(card,.20,86,.9f,-.3f);bell(card,.31,93,.7f,.35f);
-    m_waves[1]=finished(card,.22f);
+    m_waves[1]=finished(card,.36f);
 }
 
 void Jingle::play(bool entrance,float volume)

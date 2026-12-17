@@ -190,6 +190,7 @@ public:
     Q_INVOKABLE QVariantList programme(const QString &part,const QVariantList &cards); // the same cards, now and then with a picture between them
     Q_INVOKABLE void present(const QString &card,int shot=-1); // the picture for this card; shot: Jump3D::ProgrammeShot, negative: one that fits
     Q_INVOKABLE void stopPresenting();
+    int jinglesPlayed() const {return m_jingles;}
     Q_INVOKABLE void jingle(bool entrance); // of the whole programme, or the short one of an important card
     bool presenting() const {return m_playback.programme.on;}
     bool forerunner() const {return m_playback.programme.on && m_playback.programme.forerunner;}
@@ -382,7 +383,7 @@ private:
     static constexpr int wholeSlot=CameraCount+InrunCameraCount,judgeSlot=wholeSlot+WholeCameraCount-1,viewCount=judgeSlot+1;
     Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump, at last the eyes of the judge
     QVariantList m_fanStands;int m_fanPlace=0;
-    QTimer m_shotTimer;QString m_shotCard;QVector<Jump3D::ProgrammeShot> m_usedShots;bool m_background=false,m_shotWhole=false; // of the programme
+    QTimer m_shotTimer;QString m_shotCard;QVector<Jump3D::ProgrammeShot> m_usedShots;bool m_background=false,m_shotWhole=false;int m_jingleWaits=0,m_jingles=0; // of the programme
     bool m_inrunOnAir=false;
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;

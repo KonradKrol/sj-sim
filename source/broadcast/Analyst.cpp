@@ -50,13 +50,11 @@ QString Analyst::name(const QString &id) const
 }
 QString Analyst::pick(const QStringList &variants,const QString &salt) const {return variants[int(qHash(salt,m_day.seed)%uint(variants.size()))];}
 
-QVector<int> Analyst::lastPlaces(const QString &id,int most) const
+QVector<Analyst::Start> Analyst::lately(const QString &id,int most) const
 {
-    QVector<int> out;
-    if(m_day.today.team) {
-        for(const auto &e:m_day.past)if(e.team && e.kind==Event::Contest)if(const auto *s=e.of(id))out.append(s->place);
-    } else for(const auto &s:career(id).all)out.append(s.score->place);
-    return out.mid(std::max(0,int(out.size())-most));
+    auto all=career(id).all;
+    if(m_day.today.team){all.clear();for(int i=0;i<m_day.past.size();++i)if(const auto &e=m_day.past[i];e.team && e.kind==Event::Contest)if(const auto *s=e.of(id))all.append({i,s});}
+    return all.mid(std::max(0,int(all.size())-most));
 }
 
 // In lists a team is called by its country. In a sentence the country would need a verb in another number and
@@ -173,8 +171,8 @@ void Analyst::people(QVector<Fact> &out) const
     if(overHill.count>=4)add("over-hill","distance",overHill.id,5,1,tr("Za rozmiar skoczni"),tr("%1 ląduje w tym sezonie poza rozmiarem skoczni %2, najczęściej ze startujących.").arg(name(overHill.id),times(overHill.count)),QString::number(overHill.count),counted(overHill.count,tr("skok poza HS|skoki poza HS|skoków poza HS")));
     if(longest.value>0 && played>=4)add("longest","distance",longest.id,4.4,0,tr("Najdalszy skok sezonu"),tr("Najdalej w tym sezonie ląduje %1: %2.").arg(name(longest.id),metres(longest.value)),number(longest.value,1)+" m",tr("w konkursie"));
     if(!marks.id.isEmpty() && marks.value>0)add("style","profile",marks.id,4.6,2,tr("Najlepsze noty za styl"),tr("Najwyższe noty za styl ma w tym sezonie %1: średnio %2 za skok.").arg(name(marks.id),points(marks.value)),number(marks.value,1),tr("pkt za styl na skok"));
-    if(!unlucky.id.isEmpty() && unlucky.value>=1.5)add("wind-unlucky","wind",unlucky.id,4.8,2,tr("Pechowe podmuchy"),tr("Najgorsze warunki sezonu ma %1: przelicznik wiatru dodaje średnio %2 za skok.").arg(name(unlucky.id),points(unlucky.value)),"+"+number(unlucky.value,1),tr("pkt za wiatr na skok"));
-    if(!lucky.id.isEmpty() && lucky.value<=-1.5)add("wind-lucky","wind",lucky.id,4.6,2,tr("Wiatr zwykle sprzyja"),tr("%1 skacze w najlepszym wietrze ze wszystkich: przelicznik zabiera średnio %2 za skok.").arg(name(lucky.id),points(-lucky.value)),number(lucky.value,1),tr("pkt za wiatr na skok"));
+    if(!unlucky.id.isEmpty() && unlucky.value>=1.5)add("wind-unlucky","wind",unlucky.id,4.8,2,tr("Pechowe podmuchy"),tr("Najgorsze warunki sezonu ma %1: za wiatr dostaje średnio %2 na skok.").arg(name(unlucky.id),points(unlucky.value)),"+"+number(unlucky.value,1),tr("pkt za wiatr na skok"));
+    if(!lucky.id.isEmpty() && lucky.value<=-1.5)add("wind-lucky","wind",lucky.id,4.6,2,tr("Wiatr zwykle sprzyja"),tr("%1 skacze w najlepszym wietrze ze wszystkich: za wiatr traci średnio %2 na skok.").arg(name(lucky.id),points(-lucky.value)),number(lucky.value,1),tr("pkt za wiatr na skok"));
     if(fourths.count>=2)add("fourth","profile",fourths.id,5,1,tr("Najgorsze z dobrych miejsc"),pick({tr("%1 kończy w tym sezonie na czwartym miejscu już %2.").arg(name(fourths.id),times(fourths.count)),tr("Czwarte miejsce już %2 w tym sezonie: %1 zna ten smak aż za dobrze.").arg(name(fourths.id),times(fourths.count))},"3w"),"4.",tr("miejsce, tuż za podium"));
     if(!flyer.id.isEmpty())add("hill-size","hill",flyer.id,5.2,1,today.flying()?tr("Stworzony do lotów"):tr("Skocznia w sam raz"),tr("Na skoczniach tej wielkości %1 zajmuje średnio %2. miejsce, na pozostałych o %3 gorsze.").arg(name(flyer.id)).arg(flyer.count).arg(qRound(flyer.value)),QString::number(flyer.count)+".",tr("średnie miejsce na takich skoczniach"));
     // The two best of the table against each other.
@@ -422,21 +420,20 @@ QVector<Battle> Analyst::battles() const
     return out;
 }
 
-QStringList Analyst::reasons(const QString &id,int most) const
+QVector<Analyst::Stat> Analyst::stats(const QString &id,int most) const
 {
-    QStringList out;const auto &today=m_day.today;
-    const auto places=lastPlaces(id,5);
-    if(places.size()>=2) {
-        QStringList list;for(int p:places)list.append(p>0?QString::number(p)+".":QString::fromUtf8("–"));
-        out.append(tr("Ostatnie konkursy: %1").arg(list.join("  ")));
-    }
-    QStringList weekend;for(const auto &e:m_day.past)if(!today.group.isEmpty() && e.group==today.group && e.kind!=Event::Contest && e.team==today.team)if(const auto *s=e.of(id);s && s->place>0)
-        weekend.append((e.kind==Event::Qualification?tr("kwalifikacje %1."):e.kind==Event::Trial?tr("seria próbna %1."):tr("trening %1.")).arg(s->place));
-    if(!weekend.isEmpty())out.append(tr("W tych dniach: %1").arg(weekend.mid(std::max(0,int(weekend.size())-4)).join(", ")));
+    QVector<Stat> out;const auto &today=m_day.today;const Event *closest=nullptr;const Score *own=nullptr;
+    if(!m_day.tables.isEmpty())for(const auto &t:m_day.tables)if(t.teams==today.team){if(const auto *r=t.of(id);r && r->place>0 && r->points>0)out.append({QString::number(r->place)+".",t.name});break;}
+    // The last thing that everybody had to take seriously: the qualification rather than a training.
+    for(const auto &e:m_day.past)if(!today.group.isEmpty() && e.group==today.group && e.kind!=Event::Contest && e.team==today.team)if(const auto *s=e.of(id);s && s->place>0 && (!closest || closest->kind!=Event::Qualification || e.kind==Event::Qualification)){closest=&e;own=s;}
+    if(closest)out.append({QString::number(own->place)+".",closest->kind==Event::Qualification?tr("w kwalifikacjach"):closest->kind==Event::Trial?tr("w serii próbnej"):tr("na treningu")});
     int here=0,best=0,won=0;for(const auto &e:m_day.past)if(e.kind==Event::Contest && e.team==today.team && e.sameHill(today))if(const auto *s=e.of(id);s && s->place>0){++here;if(!best || s->place<best)best=s->place;if(s->place==1)++won;}
-    if(won)out.append(tr("Na tej skoczni: %1").arg(wins(won)));else if(here && best<=10)out.append(tr("Na tej skoczni najlepiej %1. miejsce").arg(best));
-    if(!m_day.tables.isEmpty())for(const auto &t:m_day.tables)if(t.teams==today.team)if(const auto *r=t.of(id);r && r->place>0 && r->points>0){out.append(tr("%1: %2. miejsce, %3").arg(t.name).arg(r->place).arg(points(r->points)));break;}
-    if(!today.team){const auto &c=career(id);if(c.seasonWins>0)out.append(tr("W sezonie: %1, %2").arg(wins(c.seasonWins),podiums(c.seasonPodiums)));else if(c.seasonPodiums>0)out.append(tr("W sezonie: %1").arg(podiums(c.seasonPodiums)));}
+    if(won)out.append({QString::number(won),counted(won,tr("wygrana tutaj|wygrane tutaj|wygranych tutaj"))});else if(here && best<=10)out.append({QString::number(best)+".",tr("najwyżej tutaj")});
+    if(!today.team) {
+        const auto &c=career(id);
+        if(c.seasonWins>0)out.append({QString::number(c.seasonWins),counted(c.seasonWins,tr("wygrana w sezonie|wygrane w sezonie|wygranych w sezonie"))});
+        if(c.seasonPodiums>c.seasonWins)out.append({QString::number(c.seasonPodiums),counted(c.seasonPodiums,tr("podium w sezonie|podia w sezonie|podiów w sezonie"))});
+    }
     return out.mid(0,most);
 }
 
@@ -446,8 +443,8 @@ Analyst::Wave Analyst::rising() const
     QSet<QString> favourites;for(int i=0;i<std::min(3,int(m_forecast.runners().size()));++i)favourites.insert(m_forecast.runners()[i].id);
     for(const auto &s:m_day.starters) {
         if(favourites.contains(s.id))continue;
-        const auto &c=career(s.id);QVector<double> values;QVector<int> places;
-        for(int i=std::max(0,int(c.all.size())-6);i<c.all.size();++i){values.append(strength(m_day.past[c.all[i].event],*c.all[i].score));places.append(c.all[i].score->place);}
+        const auto &c=career(s.id);QVector<double> values;QVector<Start> starts;
+        for(int i=std::max(0,int(c.all.size())-6);i<c.all.size();++i){values.append(strength(m_day.past[c.all[i].event],*c.all[i].score));starts.append(c.all[i]);}
         double fresh=0,n=0;for(const auto &e:m_day.past)if(!m_day.today.group.isEmpty() && e.group==m_day.today.group && e.kind!=Event::Contest && !e.team)if(const auto *x=e.of(s.id)){fresh+=strength(e,*x)*.7;n+=.7;}
         if(values.size()<3)continue;
         const int recent=std::min(2,int(values.size())-1);for(int i=0;i<recent;++i){fresh+=values[values.size()-1-i];n+=1;}
@@ -457,7 +454,7 @@ Analyst::Wave Analyst::rising() const
         // Worth watching is somebody who may really mix in, not only somebody less behind.
         const int at=m_forecast.find(s.id);if(at<0 || m_forecast.podium(at)<.02)continue;
         const double score=gain*.6+std::max(0.,level+19)*.6;
-        if(score>best.gain){best.gain=score;best.id=s.id;best.places=places;best.text=tr("%1 skacze ostatnio średnio o %2 na skok lepiej niż wcześniej w sezonie, licząc względem czołówki.").arg(s.name,points(gain));}
+        if(score>best.gain){best.gain=score;best.id=s.id;best.starts=starts;best.recent=recent;best.step=gain;}
     }
     return best;
 }
@@ -574,7 +571,7 @@ QVector<Fact> Analyst::seen(const Event &now,bool final) const
         if(m_day.record>0 && longest>m_day.record+.05 && farthest)add("now-record","distance",farthest->id,11,0,tr("Rekord skoczni"),tr("%1 poprawia rekord: %2, poprzedni wynosił %3.").arg(farthest->name,metres(longest),metres(m_day.record)),number(longest,1)+" m",tr("nowy rekord skoczni"));
         if(stylish && bestStyle>=55)add("now-style","style",stylish->id,bestStyle>=58?6.4:4,1,tr("Najładniejszy skok serii"),tr("Najwyższe noty dostaje %1: %2 za styl.").arg(stylish->name,points(bestStyle)),number(bestStyle,1),tr("pkt za styl"));
         if(countLast>=5 && countFirst>=5)if(const double step=std::abs(sumLast/countLast-sumFirst/countFirst);step>=1.5)add("now-rounds","distance",{},2.8+std::min(3.,step*.35),2,sumLast/countLast>sumFirst/countFirst?tr("W ostatniej serii dalej"):tr("W ostatniej serii krócej"),tr("Średnia odległość: %1 w pierwszej serii, %2 w ostatniej.").arg(metres(sumFirst/countFirst),metres(sumLast/countLast)),(sumLast/countLast>=sumFirst/countFirst?"+":"−")+number(std::abs(sumLast/countLast-sumFirst/countFirst),1)+" m",tr("różnicy średnich"));
-        if(poor && helped && wind-gift>=5)add("now-wind","wind",poor->id,5.8,1,tr("Wiatr nie był dla wszystkich taki sam"),tr("%1 dostaje za wiatr %2, a %3 %4. Różnica to %5.").arg(poor->name,(wind>0?"+":"")+points(wind),helped->name,(gift>0?"+":"")+points(gift),points(wind-gift)),number(wind-gift,1),tr("pkt różnicy za wiatr"));
+        if(poor && helped && wind-gift>=5)add("now-wind","wind",poor->id,5.8,1,tr("Wiatr nie był dla wszystkich taki sam"),tr("%1 dostaje za wiatr %2, a %3 %4. Różnica to %5.").arg(poor->name,(wind>0?"+":"")+points(wind),helped->name,(gift>0?"+":"")+points(gift),points(wind-gift)),number(wind-gift,1),tr("pkt więcej za wiatr niż %1").arg(helped->name));
         if(falls)add("now-fall","trouble",fell?fell->id:QString(),5.4,0,tr("Trudne lądowania"),falls==1 && fell?tr("Jeden upadek w tej serii: %1, %2. miejsce.").arg(fell->name).arg(fell->place):tr("Upadki w tej serii: %1.").arg(falls),QString::number(falls),counted(falls,tr("upadek|upadki|upadków")));
         // Somebody who jumps shorter and still wins.
         if(scores[0].leaps.size()==scores[1].leaps.size()){double a=0,b=0;for(const auto &l:scores[0].leaps)a+=l.distance;for(const auto &l:scores[1].leaps)b+=l.distance;if(b-a>=2)add("now-shorter","distance",first.id,6.2,1,final?tr("Krócej, a wygrywa"):tr("Krócej, a prowadzi"),tr("%1 skacze łącznie o %2 krócej niż %3. O wyniku decydują noty, wiatr i belka.").arg(first.name,metres(b-a),scores[1].name),"−"+number(b-a,1)+" m",tr("łącznie krócej"));}
@@ -606,7 +603,7 @@ QVector<Fact> Analyst::seen(const Event &now,bool final) const
     if(!final || !contest || m_forecast.isEmpty())return out;
     // What was expected and what happened.
     const auto &favourite=m_forecast.runners().first();const auto *own=now.of(favourite.id);const int winner=m_forecast.find(first.id);
-    if(own && own->place>0 && own->id!=first.id && own->place>5)add("end-favourite","forecast",own->id,6.8,0,tr("Dzień nie dla faworyta"),tr("Najniższy kurs przed konkursem, a na mecie %2. miejsce: %1.").arg(own->name).arg(own->place),QString::number(own->place)+".",tr("miejsce faworyta"));
+    if(own && own->place>0 && own->id!=first.id && own->place>5)add("end-favourite","forecast",own->id,6.8,0,tr("Dzień nie dla faworyta"),tr("Najniższy kurs przed konkursem, a na koniec %2. miejsce: %1.").arg(own->name).arg(own->place),QString::number(own->place)+".",tr("miejsce faworyta"));
     if(winner>7)add("end-surprise","forecast",first.id,9,0,tr("Niespodzianka dnia"),(now.team?tr("Kurs na wygraną przed konkursem: %2. Mało kto stawiał na ten kraj: %1."):tr("Kurs na wygraną przed konkursem: %2. Mało kto stawiał na to nazwisko: %1.")).arg(first.name,Forecast::written(Forecast::odds(m_forecast.win(winner)))),Forecast::written(Forecast::odds(m_forecast.win(winner))),tr("kurs na zwycięstwo"));
     return out;
 }
@@ -620,19 +617,6 @@ QString Analyst::air(const Air &air)
     QString text=strong<.25?tr("Wiatr głównie z boku"):head>0?tr("%1 wiatr pod narty").arg(size):tr("%1 wiatr w plecy").arg(size);
     if(air.swing>=1.1)text+=tr(", bardzo zmienny");else if(air.swing>=.6)text+=tr(", zmienny");else if(strong>=.25)text+=tr(", równy");
     return text;
-}
-
-QString Analyst::airAdvice(const Air &air)
-{
-    if(!air.known)return {};
-    if(air.swing>=1.1)return tr("Kolejne osoby mogą trafić na zupełnie inne warunki. Liczą się szczęście i przelicznik.");
-    if(air.table*air.landing<0 && std::abs(air.table-air.landing)>=.8)return air.table>0?tr("Nad progiem pomaga, niżej dociska do zeskoku. Odległości będą krótsze, niż zapowiada wybicie."):tr("Nad progiem dociska, niżej pomaga. Kto przetrwa początek lotu, odleci daleko.");
-    if(air.head>=1.8)return tr("Taki wiatr niesie daleko. Jury może obniżać belkę, a przelicznik odejmie sporo punktów.");
-    if(air.head>=.5)return tr("Wiatr pomaga dłużej utrzymać się w powietrzu. Przelicznik odejmuje za to punkty.");
-    if(air.head<=-1.5)return tr("Trudne warunki: wiatr dociska do zeskoku. Dalekie skoki będą rzadkie, przelicznik dodaje punkty.");
-    if(air.head<=-.4)return tr("Wiatr skraca skoki. Najwięcej zyskują ci, którzy mocno się wybijają.");
-    if(std::abs(air.cross)>=1.2)return tr("Boczny wiatr utrudnia prowadzenie nart, ale przelicznik go nie widzi.");
-    return tr("Warunki równe dla wszystkich. Decydują same skoki.");
 }
 
 }
