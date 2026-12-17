@@ -36,7 +36,7 @@ ColumnLayout {
                     }
                 }
             }
-            Label { visible: !!classes.backend.classId; text: qsTr("Zmiany zapisują się od razu w kalendarzu."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            Label { visible: !!classes.backend.classId; text: qsTr("Zmiany zapisują się od razu w kalendarzu.")+(entries.count>1?" "+qsTr("Pierwsza klasyfikacja jest główna: od niej zaczyna się zapowiedź zawodów."):""); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
             ListView {
                 id: entries
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
@@ -47,7 +47,16 @@ ColumnLayout {
                     width: ListView.view.width; height: 68
                     contentItem: Column {
                         Label { width: parent.width; text: modelData.name; color: Theme.ink; font.pointSize: Theme.body; elide: Text.ElideRight }
-                        Label { text: modelData.team?qsTr("Drużynowa"):qsTr("Indywidualna"); color: Theme.muted; font.pointSize: Theme.caption }
+                        Label { text: (modelData.team?qsTr("Drużynowa"):qsTr("Indywidualna"))+(index===0?" · "+qsTr("główna"):""); color: index===0?Theme.accent:Theme.muted; font.pointSize: Theme.caption; font.weight: index===0?Font.DemiBold:Font.Normal }
+                    }
+                    rightPadding: order.visible ? order.width+12 : 12
+                    Row {
+                        id: order
+                        visible: modelData.selected && entries.count>1
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        spacing: 4
+                        SToolButton { objectName: "calendarClassUp"; text: "↑"; enabled: index>0; hint: qsTr("Przesuń wyżej. Pierwsza klasyfikacja jest główna."); Accessible.name: qsTr("Przesuń wyżej"); onClicked: classes.backend.classAction("up") }
+                        SToolButton { objectName: "calendarClassDown"; text: "↓"; enabled: index<entries.count-1; hint: qsTr("Przesuń niżej"); Accessible.name: hint; onClicked: classes.backend.classAction("down") }
                     }
                     background: Rectangle { color: modelData.selected?Theme.selection:Theme.surface; radius: 6 }
                     onClicked: {classes.backend.selectClass(modelData.id);classes.editing=true}

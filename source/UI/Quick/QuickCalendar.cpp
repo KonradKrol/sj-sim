@@ -684,6 +684,11 @@ void QuickCalendar::classAction(const QString &action) {
         QStringList used;for(auto *event:mains())if(event->getClassificationsReference().contains(entry)||event->getAdvancementClassification()==entry)used.append(QString::number(mains().indexOf(event)+1));
         if(!used.isEmpty()){fail(tr("Najpierw usuń powiązania klasyfikacji w konkursach: %1.").arg(used.join(", ")));return;}
     }
+    if(action=="up" || action=="down") {
+        auto &list=m_calendar->getClassificationsReference();const int from=list.indexOf(entry),to=from+(action=="up"?-1:1);
+        if(from>=0 && to>=0 && to<list.size())mutate([&]{m_calendar->getClassificationsReference().move(from,to);});
+        return;
+    }
     if(action!="add" && action!="copy" && action!="remove")return;if(action=="copy"&&!entry)return;
     mutate([&]{if(action=="remove"){m_calendar->getClassificationsReference().removeAll(entry);m_retiredClasses.insert(entry);m_classId.clear();}
         else {auto *next=action=="copy"?new Classification(*entry):new Classification(tr("Nowa klasyfikacja"));next->reassign();next->setResults({});if(action=="copy")next->setName(entry->getName()+tr(" — kopia"));m_calendar->getClassificationsReference().append(next);m_classId=next->getIDStr();}});loadClass();
