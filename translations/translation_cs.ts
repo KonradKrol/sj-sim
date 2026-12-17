@@ -18810,6 +18810,10 @@ Chyba: </translation>
             <source>Zapisz i wróć później</source>
             <translation>Uložit a vrátit se později</translation>
         </message>
+        <message>
+            <source>Zakończenie w 3D</source>
+            <translation>Závěr ve 3D</translation>
+        </message>
     </context>
     <context>
         <name>RaceLastJump</name>
@@ -29591,6 +29595,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Zapisz i wróć później</source>
             <translation>Uložit a vrátit se později</translation>
+        </message>
+        <message>
+            <source>Pokaż zakończenie</source>
+            <translation>Zobrazit závěr</translation>
         </message>
     </context>
 <context>

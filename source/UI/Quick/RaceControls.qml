@@ -67,12 +67,11 @@ Flow {
                 ToolTip.text: qsTr("Podgląd 3D potrzebuje certyfikatu FIS skoczni. Tej skoczni jeszcze go brakuje.")
             }
         }
-        // After the last jump of a competition: the best three on the podium, in the 3D view.
+        // The results programme and podium share one entry point after the last jump.
         SButton {
             objectName: "racePodium3D"
-            visible: !!ui.context.complete && !!ui.context.ceremony && preview3D.available
-            text: qsTr("Ceremonia na podium")
-            hint: qsTr("Otwiera widok 3D z najlepszą trójką konkursu na podium.")
+            visible: !!ui.context.complete && (appearance.broadcastResults || !!ui.context.ceremony) && preview3D.available
+            text: appearance.broadcastResults ? qsTr("Zakończenie w 3D") : qsTr("Ceremonia na podium")
             primary: true; dense: true; font.pointSize: Theme.body
             implicitHeight: controls.toolHeight
             onClicked: preview3D.opened=true

@@ -1029,10 +1029,22 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     view()->replay();check(view()->playing() && !view()->celebrating() && jumps()==6,"the last jump can be replayed after the ceremony");view()->skipToResult();
     check(waitFor([&]{auto *podium=item(content,"jump3DPodium");return podium && podium->isVisible();},3000),"the podium can be seen again");QTest::keyClick(quick,Qt::Key_Space);
     check(waitFor([&]{return view()->celebrating();},4000),"space shows the podium");QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the 3D view closes after the ceremony");
-    { // The ordinary screen offers the ceremony once more, as a clear action.
-        auto *podium=item(content,"racePodium3D");check(waitFor([&]{return podium && podium->isVisible();},3000),"after the competition the screen offers the ceremony on the podium");
-        QMetaObject::invokeMethod(podium,"clicked");check(waitFor([&]{return view() && view()->celebrating();},12000),"the ceremony opens from the competition screen");
-        QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the 3D view closes after the second ceremony");
+    { // The ordinary results screen opens the recap first and the podium second.
+        auto *appearance=qApp->findChild<QuickAppearance *>();
+        check(appearance,"shared appearance");
+        const bool broadcastResults=appearance->broadcastResults();
+        appearance->setBroadcastResults(true);
+        auto *ending=item(content,"racePodium3D");
+        check(waitFor([&]{return ending && ending->isVisible();},3000),"after the competition the screen offers its 3D ending");
+        QMetaObject::invokeMethod(ending,"clicked");
+        QQuickItem *broadcast=nullptr;
+        check(waitFor([&]{broadcast=item(content,"jump3DBroadcast");return broadcast && broadcast->property("active").toBool() && broadcast->property("part").toString()=="ending";},12000)
+            && view() && !view()->celebrating(),"the recap opens before the podium");
+        QMetaObject::invokeMethod(broadcast,"end",Q_ARG(QVariant,QVariant(true)));
+        check(waitFor([&]{return view() && view()->celebrating();},6000),"skipping the recap goes to the podium");
+        QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");
+        check(waitFor([&]{return !view();},4000),"the 3D view closes after the second ceremony");
+        appearance->setBroadcastResults(broadcastResults);
     }
     window.hide();
     qInfo()<<"PASS: real competition jumps in the 3D preview";

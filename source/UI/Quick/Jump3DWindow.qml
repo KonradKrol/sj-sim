@@ -69,11 +69,12 @@ Popup {
         scene.stopPresenting()
         if(part==="before"){previewed=true;followByItself()}
         else if(part==="between"){if(roundPause && nextControl && nextControl.values.enabled)ui.activate(nextControl.values.id)}
-        else if(part==="ending" && canCelebrate && !celebrated)celebrate()
+        else if(part==="ending" && canCelebrate)celebrate()
     }
     // The best three on the podium, once by itself and then whenever the viewer asks for it.
     readonly property bool canCelebrate: complete && !!ui.context.ceremony && settled && scene.ready && !scene.playing
-    property bool celebrated: false
+    readonly property bool canShowEnding: complete && settled && scene.ready && !scene.playing && !scene.celebrating
+                                          && (appearance.broadcastResults || canCelebrate)
     readonly property bool tableTime: roundPause || complete
     readonly property bool standingsShown: competition && (tableTime && settled && !scene.playing ? !standingsClosed : scene.standingsShown)
     readonly property string phaseName: !competition ? "" : ui.context.qualifications && Number(ui.context.roundCount || 1)===1 ? qsTr("Kwalifikacje") : qsTr("Seria %1 z %2").arg(Math.min(ui.context.round || 1,ui.context.roundCount || 1)).arg(ui.context.roundCount || 1)
@@ -113,10 +114,16 @@ Popup {
         followByItself()
     }
     // A curtain that began before the last result must not open the ceremony: the cards of the end come first.
-    function seat() {notices.clear();if(!canCelebrate)ui.awaitJump3D();else if(!endingAwaited && !presenting)celebrated=ui.celebrateJump3D() || celebrated}
+    function seat() {notices.clear();if(!canCelebrate)ui.awaitJump3D();else if(!endingAwaited && !presenting)ui.celebrateJump3D()}
+    function showEnding() {
+        if(!canShowEnding || presenting || curtain.running)return
+        autoReplay.stop()
+        endingShown=true
+        if(appearance.broadcastResults)present("ending")
+        else celebrate()
+    }
     function celebrate() {
         if(!canCelebrate || scene.celebrating)return
-        endingShown=true // asked for before the cards: the viewer wants the podium
         if(Theme.motion===0)seat()
         else curtain.restart()
     }
@@ -162,7 +169,7 @@ Popup {
         if(small)panelOpen=false
     }
     onOpened: {
-        celebrated=false;previewed=false;breakShown=0;endingShown=false;automaticRound=false
+        previewed=false;breakShown=0;endingShown=false;automaticRound=false
         if(competition) {
             ui.openJump3D(scene)
             const untouched=!complete && !roundPause && Number(ui.context.round || 1)===1 && Number(ui.context.athlete || 1)===1 && !(Number(ui.context.group || 1)>1)
@@ -198,11 +205,6 @@ Popup {
         running: popup.opened && popup.canJump && !popup.starting && !scene.waiting && !scene.playing && scene.ready && !autoReplay.running
         onTriggered: popup.showNext(false)
     }
-    Timer {
-        interval: !scene.called ? 900 : 5000+(notices.count>0 ? 2000 : 0)
-        running: popup.opened && popup.canCelebrate && !popup.celebrated && !scene.celebrating && !popup.panelOpen && !popup.presenting && !popup.endingAwaited
-        onTriggered: popup.celebrate()
-    }
     // The last result is seen first, then the cards of the end; the break comes by itself only between automatic jumps.
     Timer {
         id: breakSoon
@@ -213,8 +215,9 @@ Popup {
     }
     Timer {
         interval: !scene.called ? 900 : 4200+(notices.count>0 ? 2000 : 0)
-        running: popup.opened && popup.complete && popup.endingAwaited && popup.settled && scene.ready && !scene.playing && !scene.celebrating && !autoReplay.running && !popup.panelOpen && !popup.presenting
-        onTriggered: {popup.endingShown=true;popup.present("ending")}
+        running: popup.opened && popup.canShowEnding && !popup.endingShown
+                 && !autoReplay.running && !popup.panelOpen && !popup.presenting
+        onTriggered: popup.showEnding()
     }
     SequentialAnimation {
         id: curtain
@@ -257,7 +260,7 @@ Popup {
             else if(!control && event.key===Qt.Key_G){if(!event.isAutoRepeat){scene.flightGraphics=!scene.flightGraphics;toast.show(scene.flightGraphics ? qsTr("Dane lotu: włączone") : qsTr("Dane lotu: wyłączone"))}}
             else if(event.key===Qt.Key_Space && scene.playing){if(!event.isAutoRepeat)scene.paused=!scene.paused}
             else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canJump){if(!event.isAutoRepeat){if(popup.atBeam)popup.nextJump();else popup.showNext(false)}}
-            else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canCelebrate){if(!event.isAutoRepeat)popup.celebrate()}
+            else if((event.key===Qt.Key_Space || event.key===Qt.Key_Return || event.key===Qt.Key_Enter) && popup.canShowEnding){if(!event.isAutoRepeat)popup.showEnding()}
             else if(event.key===Qt.Key_Plus || event.key===Qt.Key_Equal)scene.zoomBy(1)
             else if(event.key===Qt.Key_Minus)scene.zoomBy(-1)
             else if(event.key===Qt.Key_S)scene.mirrored=!scene.mirrored
@@ -957,8 +960,15 @@ Popup {
                             scene.forceActiveFocus()
                         }
                     }
-                    // The end of the competition: the main way on is the ceremony.
-                    Jump3DButton { id: podiumButton; objectName: "jump3DPodium"; visible: popup.canCelebrate && !scene.celebrating; primary: true; leftPadding: Theme.dp(24); rightPadding: leftPadding; text: qsTr("Ceremonia na podium"); hint: qsTr("Najlepsza trójka konkursu na podium (spacja)"); onClicked: {popup.celebrate();scene.forceActiveFocus()} }
+                    Jump3DButton {
+                        id: podiumButton
+                        objectName: "jump3DPodium"
+                        visible: popup.canShowEnding
+                        primary: true
+                        text: appearance.broadcastResults ? qsTr("Pokaż zakończenie") : qsTr("Ceremonia na podium")
+                        hint: qsTr("Spacja")
+                        onClicked: {popup.showEnding();scene.forceActiveFocus()}
+                    }
                 }
             }
         }

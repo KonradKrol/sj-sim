@@ -18809,6 +18809,10 @@ Error: </translation>
             <source>Zapisz i wróć później</source>
             <translation>Save and return later</translation>
         </message>
+        <message>
+            <source>Zakończenie w 3D</source>
+            <translation>3D ending</translation>
+        </message>
     </context>
     <context>
         <name>RaceLastJump</name>
@@ -29590,6 +29594,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Zapisz i wróć później</source>
             <translation>Save and return later</translation>
+        </message>
+        <message>
+            <source>Pokaż zakończenie</source>
+            <translation>Show ending</translation>
         </message>
     </context>
 <context>
