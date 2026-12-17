@@ -7,7 +7,7 @@ uniform sampler2D bloom;
 uniform vec4 settings;     // shutter, exposure, vignette, sharpening
 uniform vec4 texel;        // x: the picture is smaller than the window, z, w: its size
 uniform vec4 focus;        // x: blur of what is far behind the jumper in points, y: distance of the jumper
-uniform sampler2D meter;   // one point: the exposure that the camera has chosen
+uniform sampler2D meter;   // one point: the exposure and the white balance that the camera has chosen
 vec3 unfold(vec3 c) {return c/max(1.-max(c.r,max(c.g,c.b)),1e-3);}
 vec3 seen(vec2 at) {vec3 c=texture(scene,at).rgb;return c*c;}
 // Enlarging with a bicubic filter in five readings: edges stay clean where a linear one would blur them.
@@ -106,7 +106,7 @@ void main() {
     }
     colour=unfold(colour*(1.-front.a)+front.rgb);
     colour+=texture(bloom,at).rgb*.085;colour*=1.+shine;
-    colour*=settings.y*texelFetch(meter,ivec2(0),0).r;
+    colour*=settings.y*texelFetch(meter,ivec2(0),0).rgb;
     colour+=sunInLens(at);
     vec2 c=at-.5;c.x*=texel.z/texel.w;
     colour=shown(colour*(1.-settings.z*smoothstep(.25,1.05,length(c))));

@@ -1446,7 +1446,7 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     const QRectF around=share(m_figureArea);const QVector4D area(float(around.left()),float(around.top()),float(around.right()),float(around.bottom()));
     // The exposure settles within a second, at once after a cut.
     if(!m_measured.fbo)m_measured=target(1,1,GL_RGBA16F,GL_RGBA,GL_HALF_FLOAT);
-    glBindFramebuffer(GL_FRAMEBUFFER,m_measured.fbo);glViewport(0,0,1,1);use(m_meter);bind(4,picture.colour);glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
+    glBindFramebuffer(GL_FRAMEBUFFER,m_measured.fbo);glViewport(0,0,1,1);use(m_meter);bind(4,picture.colour);bind(5,m_worldTextures[1]);set(m_meter,"fair",{m_scenery.sunShadows?std::max(0.f,1-2*m_scenery.veil):0.f,0,0,0});glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
     const int asked=int(m_uniforms->shift[3]);set(m_meter,"pace",{m_first || scene.view.cut?1.f:float(1-std::exp(-seconds*2.6)),.15f+.7f*std::fmod(asked*.618f,1.f),.15f+.7f*std::fmod(asked*.383f,1.f),m_scenery.usual});screen();glDisable(GL_BLEND);
     STAGE("bloom");use(m_shrink);bind(7,m_figure[m_turn].colour);set(m_shrink,"area",area);GLuint source=picture.colour;float sw=float(picture.width),sh=float(picture.height);
     for(int i=0;i<m_bloom.size();++i) {

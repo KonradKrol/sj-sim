@@ -151,6 +151,7 @@ Scenery Scenery::in(const Environment &e) const
     s.zenith=mix(s.zenith,grey*.78f,veil);s.horizon=mix(s.horizon,grey,veil*.9f);s.glow*=1-.92f*veil;s.stars*=std::max(0.f,1-1.3f*veil);s.gradient=s.gradient+(.75f-s.gradient)*veil;
     const float above=s.ambientAbove.y();s.ambientAbove=mix(s.ambientAbove,QVector3D(above*.88f,above,above*1.16f)*(1+.75f*std::min(1.f,s.sunColour.y())),veil);
     s.ambientBelow*=1+.35f*veil*std::min(1.f,s.sunColour.y());s.sunColour*=1-.93f*veil;s.clouds*=1-veil;s.haze*=1+1.4f*veil;
+    if(s.sunShadows && veil>.5f)s.exposure*=1+.46f*veil*bright; // snow stays white under the clouds too: the operator opens the lens
     if(air.gloom>0) { // heavy clouds let little light through, at night it hardly matters
         const float g=air.gloom*(dark?.35f:1.f);const QVector3D lead(.955f,.99f,1.03f);
         s.zenith*=lead*(1-.72f*g);s.horizon*=lead*(1-.58f*g);s.ambientAbove*=lead*(1-.55f*g);s.ambientBelow*=1-.52f*g;s.usual*=1-.34f*g;
@@ -159,7 +160,7 @@ Scenery Scenery::in(const Environment &e) const
     if(s.sunShadows && veil<.5f) {
         // A fair day: a deep blue sky, a strong sun and clear shade. Without the bright snow the eye opens wider.
         const float fair=1-2*veil;const auto tint=[&](QVector3D &c,const QVector3D &by){c*=mix(QVector3D(1,1,1),by,fair);};
-        tint(s.zenith,{.60f,.88f,1.28f});tint(s.horizon,{.80f,.94f,1.10f});tint(s.ambientAbove,{.84f,.94f,1.05f});
+        tint(s.zenith,{.60f,.88f,1.28f});tint(s.horizon,{.80f,.94f,1.10f});tint(s.ambientAbove,{1.05f,1.f,.96f}); // the shade also gets the light of all the sunlit snow around, it is not as blue as the sky
         s.sunColour*=1+(.16f+.20f*(1-ground))*fair;s.ambientAbove*=1-.20f*(1-ground)*fair;s.exposure*=1+.42f*(1-ground)*fair;s.usual*=1+.45f*(1-ground)*fair;
     }
     if(e.weather==Environment::Dry)s.clouds*=.06f; // a clear sky: now and then a thin wisp, nothing more

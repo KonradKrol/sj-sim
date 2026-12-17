@@ -201,12 +201,8 @@ vec3 surroundings(vec3 position,vec3 d) {
 // For the passes after the picture: distance and how much of this colour came from everywhere or from the sun.
 vec4 account(vec3 position,vec3 total,vec3 around,vec3 sun) {
     float d=distance(camera.xyz,position);
-#if DETAIL>0
     float clear=1.-fogTo(position),all=max(dot(total,vec3(.3,.6,.1)),1e-4);
     return vec4(farness(d),clear*clamp(dot(around,vec3(.3,.6,.1))/all,0.,1.),clear*clamp(dot(sun,vec3(.3,.6,.1))/all,0.,1.),1.);
-#else
-    return vec4(farness(d),0.,0.,1.);
-#endif
 }
 #if DETAIL>0&&defined(CONTACTS)
 // Light from the surroundings that does not reach a point this far in front of the camera.

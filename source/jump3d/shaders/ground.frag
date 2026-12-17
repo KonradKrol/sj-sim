@@ -161,7 +161,7 @@ void main() {
     slope.y+=walls*snowy;
     normal=normalize(normal+vec3(slope.x,0.,slope.y));
 
-    vec3 albedo=vec3(.84,.87,.905)*(.90+.15*fine.r+.03*rake)*(1.-vec3(.13,.10,.06)*hollow*shownLumps);
+    vec3 albedo=vec3(.84,.87,.905)*(.90+.15*fine.r+.03*rake);
     // Old snow: dust of the forest and of the salt, ice where it was polished.
     float stained=smoothstep(.46,.74,texture(noiseMap,vPosition.xz*.083+wide.rg*.11).r*.62+fine.b*.38)*snowy*(1.-.8*distant);albedo*=1.-vec3(.10,.095,.085)*stained;
     if(!prepared)albedo*=.84+.24*wide.r;
@@ -260,7 +260,7 @@ void main() {
         slope=vec2(lee-thin)*ropes*3.;normal=normalize(normal+vec3(to.x*slope.x,0.,to.y*slope.x));
     }
 
-    float open=vOpen*bodyOcclusion(vPosition,normal)*(1.-.45*sunken-.35*grooveDepth)*(1.-.20*hollow*shownLumps);
+    float open=vOpen*bodyOcclusion(vPosition,normal)*(1.-.45*sunken-.35*grooveDepth);
     float wet=max(mats*.75,nature.w*.6*(1.-snowy));
     if(coverArea.z>0.) {
         wet=max(wet,cover.b*.95*(1.-snowy)*(1.-canopy));
@@ -284,7 +284,9 @@ void main() {
         float seen=.35+.65*hash(cell+8.8);facetShare=shine*step(.45,hash(cell))*3.4*seen;finerShare=shine*step(.72,hash(other+4.4))*4.2*seen;
     }
     Light light=floodlights(vPosition,normal,view,mix(mix(mix(.55,.34,wet),.42,pressed),.27,ice*.8),mix(vec3(.08),vec3(.15,.21,.34),snowy),true);
-    vec3 fill=ambient(vPosition,normal)*open;
+    // The hollows between the lumps show in the sun and under the lamps; in the even light of the shade snow has hardly any marks.
+    float hollows=hollow*shownLumps*mix(.22,1.,clamp(light.diffuse.g*2.5,0.,1.));albedo*=1.-vec3(.13,.10,.06)*hollows;
+    vec3 fill=ambient(vPosition,normal)*open*(1.-.20*hollows);
     vec3 colour=albedo*(light.diffuse+fill)*(1.-dust*.35)+light.specular*mix(mix(.12,.80,wet),.55,snowy)+dust*.33*(light.diffuse+fill);
     if(bare>0.)colour=mix(colour*(1.-bare*mix(vec3(.30,.25,.19),vec3(.62,.55,.44),clamp(sunDirection.w,0.,1.))),vec3(.93,.94,.96)*(light.diffuse*.86+fill*1.15),min(.92,ropes)); // polished by the wind between the ropes
     if(wet>0.){float grazing=pow(1.-max(dot(normal,view),0.),4.);colour+=surroundings(vPosition,reflect(-view,normal))*grazing*.16*wet;}
