@@ -42,7 +42,7 @@ Item {
         for(let i=0;i<cards.length;++i) {
             const card=cards[i],all=(card.rows || []).length,per=Number(card.perPage || 0)
             if(per>0 && all>per && !whole)
-                for(let from=0;from<all;from+=per)list.push({card:card,number:i,from:from,count:Math.min(per,all-from),page:from/per+1,pages:Math.ceil(all/per),seconds:Number(card.pageSeconds || 5),scrolled:false})
+                for(let from=0;from<all;from+=per)list.push({card:card,number:i,from:from,count:Math.min(per,all-from),page:from/per+1,pages:Math.ceil(all/per),seconds:Number(card.pageSeconds || 5)*(card.kind==="rows" && from>=per*3 ? .6 : 1),scrolled:false}) // the first places matter most
             else list.push({card:card,number:i,from:0,count:all,page:1,pages:1,seconds:per>0 && all>per ? Math.max(8,all*.3) : Number(card.seconds || card.pageSeconds || 6),scrolled:all>Math.max(10,per)})
         }
         return list
@@ -191,6 +191,7 @@ Item {
                     Label { id: who; anchors.centerIn: parent; text: show.card.title || ""; color: Theme.stadium; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
                 }
                 Glass {
+                    visible: why.text.length>0
                     width: Math.min(parent.width,why.implicitWidth+Theme.dp(30)); height: why.height+Theme.dp(16); radius: 0
                     Words { id: why; x: Theme.dp(15); y: Theme.dp(8); width: Math.min(implicitWidth,Theme.dp(530)); text: show.card.text || "" }
                 }

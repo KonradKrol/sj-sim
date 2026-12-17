@@ -571,7 +571,7 @@ QVariantList Jump3DView::programme(const QString &part,const QVariantList &cards
     auto list=cards;int at=3;
     for(const auto shot:std::as_const(views)) {
         const bool jump=shot==S::Forerunner || shot==S::ForerunnerEyes;
-        list.insert(std::min(at,int(list.size())-1),QVariantMap{{"kind","view"},{"shot",int(shot)},{"seconds",shot==S::Fans?5.5:shot==S::Tricks?12.:shot==S::Forerunner?9.:11.},{"title",jump?tr("Przedskoczek"):QString()},{"text",jump?tr("Skacze przed zawodami i sprawdza skocznię. Ten skok się nie liczy."):QString()}});at+=3;
+        list.insert(std::min(at,int(list.size())-1),QVariantMap{{"kind","view"},{"shot",int(shot)},{"seconds",shot==S::Fans?5.5:shot==S::Tricks?12.:shot==S::Forerunner?9.:11.},{"title",jump?tr("Przedskoczek"):QString()}});at+=3;
     }
     return list;
 }
