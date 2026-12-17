@@ -36,6 +36,7 @@ class QuickAppearance : public QObject {
     Q_PROPERTY(bool broadcastPreview READ broadcastPreview WRITE setBroadcastPreview NOTIFY changed)
     Q_PROPERTY(bool broadcastResults READ broadcastResults WRITE setBroadcastResults NOTIFY changed)
     Q_PROPERTY(int broadcastMode READ broadcastMode WRITE setBroadcastMode NOTIFY changed)
+    Q_PROPERTY(bool playIn3D READ playIn3D WRITE setPlayIn3D NOTIFY changed) // how competitions are played, chosen before each
     Q_PROPERTY(bool broadcastJingle READ broadcastJingle WRITE setBroadcastJingle NOTIFY changed)
     Q_PROPERTY(bool broadcastWhole READ broadcastWhole WRITE setBroadcastWhole NOTIFY changed)
     // Everything else that can be chosen about it: style, tempo, curious, cards, events, shots, shotKinds, prices.
@@ -66,6 +67,8 @@ public:
     void setBroadcastResults(bool shown);
     int broadcastMode() const { return m_broadcastMode; }
     void setBroadcastMode(int mode);
+    bool playIn3D() const { return m_playIn3D; }
+    void setPlayIn3D(bool chosen);
     bool broadcastJingle() const { return m_broadcastJingle; }
     void setBroadcastJingle(bool played);
     bool broadcastWhole() const { return m_broadcastWhole; }
@@ -95,7 +98,7 @@ private:
     qreal m_textScale,m_uiScale;
     int m_teamResultsMode=0;
     bool m_virtualStandings=false;
-    bool m_broadcastPreview=true,m_broadcastResults=true,m_broadcastWhole=false,m_broadcastJingle=true,m_placeArrows=false;
+    bool m_broadcastPreview=true,m_broadcastResults=true,m_broadcastWhole=false,m_broadcastJingle=true,m_playIn3D=true,m_placeArrows=false;
     int m_broadcastMode=0;
     void broadcastChanged() {m_broadcastPlan.clear();emit changed();}
     mutable QVariantMap m_broadcastPlan;                          // read from the settings when it is needed
@@ -246,7 +249,9 @@ public:
     Q_INVOKABLE void copyWindSector(int editorId,int sector);
     Q_INVOKABLE void selectWindSector(int editorId,int sector);
     Q_INVOKABLE void activate(int id, int entry = -1);
-    Q_INVOKABLE void playIn3D(int id);  // the same button, and the competition that it starts opens in the 3D view
+    // The button that begins the competition, in the 3D view or in the tables, with the weather of the picture chosen before.
+    Q_INVOKABLE void startCompetition(int id);
+    Q_INVOKABLE void prepareLook(const QString &key,const QVariant &value); // "scenery" or "weather" of the 3D view
     Q_INVOKABLE bool takePlayIn3D();    // asked once by the window of the competition
     Q_INVOKABLE void triggerAction(int id);
     Q_INVOKABLE bool shortcut(int owner, const QString &sequence);

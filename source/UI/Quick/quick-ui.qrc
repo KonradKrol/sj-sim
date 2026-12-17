@@ -256,6 +256,7 @@
         <file>RosterBoardLane.qml</file>
 <file>RosterCard.qml</file>
 <file>SeasonFooter.qml</file>
+<file>CompetitionStart.qml</file>
 <file>SetupFooter.qml</file>
 <file>TableRow.qml</file>
 <file>Theme.qml</file>

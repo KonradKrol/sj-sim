@@ -62,8 +62,8 @@ Control {
         }
         RowLayout {
             Layout.fillWidth: true
-            Label { text: qsTr("↖ Pod narty    ↘ W plecy"); color: Theme.headerMuted; font.pointSize: Theme.caption; Layout.fillWidth: true }
-            Label { text: "m/s"; color: Theme.headerMuted; font.pointSize: Theme.caption; Accessible.ignored: true }
+            Label { text: qsTr("↖ Pod narty    ↘ W plecy"); color: Theme.headerMuted; font.pointSize: Theme.caption }
+            Label { text: "  ·  m/s"; color: Theme.headerMuted; font.pointSize: Theme.caption; Accessible.ignored: true; Layout.fillWidth: true }
         }
         Loader {
             active: preview.selectedStation>=0 && !!preview.backend

@@ -20,6 +20,7 @@
 #include <QGuiApplication>
 #include <QRandomGenerator>
 #include <QSettings>
+#include <QCoreApplication>
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -344,7 +345,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
         auto &e=m_chosenEnvironment;e.season=qBound(0,stored[0].toInt(),3);e.weather=qBound(0,stored[1].toInt(),int(Jump3D::Environment::WeatherCount)-1);e.snow=float(qBound(0,stored[2].toInt(),100)/100.);e.plastic=stored[3].toInt()==1;
     }
-    m_playback.environment=m_chosenEnvironment;m_playback.environment.gale=m_gale;m_playback.environment.fog=m_fog;
+    applyPreparedLook();m_playback.environment=m_chosenEnvironment;m_playback.environment.gale=m_gale;m_playback.environment.fog=m_fog;
     m_playback.windTrails=settings.value("quickUi/jump3d/windTrails",true).toBool();
     m_crowdByContest=settings.value("quickUi/jump3d/crowdByContest",true).toBool();m_chosenCrowd=qBound(0,settings.value("quickUi/jump3d/crowdSize",60).toInt(),100);
     m_crowdVolume=qBound(0,settings.value("quickUi/jump3d/crowdVolume",60).toInt(),100);if(m_crowdVolume>0)m_volumeBefore=m_crowdVolume;
@@ -927,11 +928,17 @@ void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
     const auto &e=m_chosenEnvironment;settings.setValue("quickUi/jump3d/environment",QStringList{QString::number(e.season),QString::number(e.weather),QString::number(qRound(e.snow*100)),QString::number(int(e.plastic))});
     applyEnvironment();
 }
+void Jump3DView::applyPreparedLook()
+{
+    // Chosen on the screen before this competition; the next one begins with its own usual weather again.
+    const auto look=qApp->property("look3D");if(look.isValid())m_chosenEnvironment.weather=qBound(0,look.toInt(),int(Jump3D::Environment::WeatherCount)-1);
+}
 void Jump3DView::setDate(const QDate &date)
 {
     if(date==m_date)return;
     // Every competition starts with the usual weather of its day.
     m_date=date;if(m_byDate && date.isValid())m_chosenEnvironment.weather=Jump3D::Environment::at(date.month(),date.day()).weather;
+    applyPreparedLook();
     applyEnvironment();
 }
 void Jump3DView::setOutfit(const QVariantMap &colours)

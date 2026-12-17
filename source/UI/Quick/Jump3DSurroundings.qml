@@ -7,6 +7,8 @@ ColumnLayout {
     id: part
     property var scene
     property var sceneries: []
+    property bool brief: false       // before a competition: only the time of the day and the weather
+    signal sceneryChosen(string id)
     readonly property var now: scene.environment
     readonly property var sceneryNames: ({dawn:qsTr("Świt"),morning:qsTr("Rano"),day:qsTr("Przed południem, około 10:30"),noon:qsTr("Południe"),early:qsTr("Wczesne popołudnie, około 14:00"),afternoon:qsTr("Późne popołudnie"),golden:qsTr("Przed zachodem słońca"),dusk:qsTr("Zmierzch"),night:qsTr("Noc, reflektory")})
     spacing: Theme.dp(8)
@@ -17,7 +19,7 @@ ColumnLayout {
         model: part.sceneries.map(function(id){return part.sceneryNames[id] || id})
         currentIndex: part.sceneries.indexOf(part.scene.scenery)
         Accessible.name: qsTr("Pora dnia")
-        onActivated: function(index){part.scene.scenery=part.sceneries[index]}
+        onActivated: function(index){if(part.brief)part.sceneryChosen(part.sceneries[index]);else part.scene.scenery=part.sceneries[index]}
     }
     // From calm days to extremes. "kind" is the number kept in the settings.
     readonly property var weathers: [
@@ -37,7 +39,7 @@ ColumnLayout {
         {kind:13,name:qsTr("Upał"),says:qsTr("Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.")}
     ]
     readonly property int weatherPlace: weathers.findIndex(function(w){return w.kind===part.now.weather})
-    Caption { text: qsTr("Pogoda") }
+    Caption { text: part.brief ? qsTr("Niebo i opady") : qsTr("Pogoda") }
     SChoice {
         objectName: "jump3DWeather"; Layout.fillWidth: true
         model: part.weathers.map(function(w){return w.name})
@@ -51,32 +53,32 @@ ColumnLayout {
         color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap
     }
     // Over every weather, also the one of the calendar.
-    Caption { text: qsTr("Do każdej pogody"); font.weight: Font.DemiBold; Layout.topMargin: Theme.dp(4) }
-    Jump3DSlider { controlName: "jump3DGale"; Layout.fillWidth: true; caption: qsTr("Wichura wokół skoczni"); unit: "%"; step: 5; value: part.now.gale; lowLabel: qsTr("bez dodatku"); highLabel: qsTr("drzewa się gną, śnieg leci poziomo"); onCommitted: part.scene.setEnvironment("gale",value) }
-    Jump3DSlider { controlName: "jump3DFog"; Layout.fillWidth: true; caption: qsTr("Dodatkowa mgła"); unit: "%"; step: 5; value: part.now.fog; lowLabel: qsTr("bez dodatku"); highLabel: qsTr("ledwie widać dolinę"); onCommitted: part.scene.setEnvironment("fog",value) }
+    Caption { visible: !part.brief; text: qsTr("Do każdej pogody"); font.weight: Font.DemiBold; Layout.topMargin: Theme.dp(4) }
+    Jump3DSlider { visible: !part.brief; controlName: "jump3DGale"; Layout.fillWidth: true; caption: qsTr("Wichura wokół skoczni"); unit: "%"; step: 5; value: part.now.gale || 0; lowLabel: qsTr("bez dodatku"); highLabel: qsTr("drzewa się gną, śnieg leci poziomo"); onCommitted: part.scene.setEnvironment("gale",value) }
+    Jump3DSlider { visible: !part.brief; controlName: "jump3DFog"; Layout.fillWidth: true; caption: qsTr("Dodatkowa mgła"); unit: "%"; step: 5; value: part.now.fog || 0; lowLabel: qsTr("bez dodatku"); highLabel: qsTr("ledwie widać dolinę"); onCommitted: part.scene.setEnvironment("fog",value) }
     Label { text: qsTr("Tylko obraz i dźwięk: wiatr w konkursie i wyniki się nie zmieniają."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-    SCheck { objectName: "jump3DByDate"; visible: part.now.dated; text: qsTr("Pora roku i śnieg według daty konkursu"); checked: part.now.byDate; Layout.fillWidth: true; onClicked: part.scene.setEnvironment("byDate",checked) }
-    Caption { text: qsTr("Pora roku") }
-    SChoice {
+    SCheck { objectName: "jump3DByDate"; visible: !part.brief && part.now.dated===true; text: qsTr("Pora roku i śnieg według daty konkursu"); checked: part.now.byDate===true; Layout.fillWidth: true; onClicked: part.scene.setEnvironment("byDate",checked) }
+    Caption { visible: !part.brief; text: qsTr("Pora roku") }
+    SChoice { visible: !part.brief
         objectName: "jump3DSeason"; Layout.fillWidth: true
         model: [qsTr("Zima"),qsTr("Wiosna"),qsTr("Lato"),qsTr("Jesień")]
-        currentIndex: part.now.season
+        currentIndex: part.now.season || 0
         Accessible.name: qsTr("Pora roku")
         onActivated: function(index){part.scene.setEnvironment("season",index)}
     }
-    Caption { text: qsTr("Nawierzchnia skoczni") }
-    SChoice {
+    Caption { visible: !part.brief; text: qsTr("Nawierzchnia skoczni") }
+    SChoice { visible: !part.brief
         objectName: "jump3DSurface"; Layout.fillWidth: true
         model: [qsTr("Śnieg"),qsTr("Igelit")]
         currentIndex: part.now.plastic ? 1 : 0
         Accessible.name: qsTr("Nawierzchnia skoczni")
         onActivated: function(index){part.scene.setEnvironment("plastic",index===1)}
     }
-    Jump3DSlider { controlName: "jump3DSnow"; Layout.fillWidth: true; caption: qsTr("Śnieg dookoła skoczni"); unit: "%"; step: 5; value: part.now.snow; onCommitted: part.scene.setEnvironment("snow",value) }
-    Label { text: qsTr("Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+    Jump3DSlider { visible: !part.brief; controlName: "jump3DSnow"; Layout.fillWidth: true; caption: qsTr("Śnieg dookoła skoczni"); unit: "%"; step: 5; value: part.now.snow || 0; onCommitted: part.scene.setEnvironment("snow",value) }
+    Label { visible: !part.brief; text: qsTr("Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     // The open data of the maps asks to be named wherever it is shown.
     Label {
-        objectName: "jump3DMapCredit"; visible: part.now.mapped === true; Layout.topMargin: Theme.dp(4)
+        objectName: "jump3DMapCredit"; visible: !part.brief && part.now.mapped === true; Layout.topMargin: Theme.dp(4)
         text: qsTr("Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.")
               + (part.now.scan && part.now.photo === part.now.scan
                  ? " " + qsTr("Ukształtowanie terenu i zdjęcia lotnicze przy skoczni: %1.").arg(part.now.scan)

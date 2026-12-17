@@ -390,6 +390,7 @@ private:
     QTimer m_timer;
     Jump3D::Frame m_frame;
     void applyEnvironment();
+    void applyPreparedLook(); // the weather chosen before the competition
     Jump3D::Environment m_chosenEnvironment;
     QDate m_date;
     bool m_byDate=true;

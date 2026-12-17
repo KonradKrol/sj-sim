@@ -1,5 +1,6 @@
 #pragma once
 #include <QString>
+#include <QStringList>
 #include <QVector3D>
 #include <QVector>
 
@@ -57,6 +58,7 @@ struct Scenery {
     Environment::Air air;
     Scenery in(const Environment &environment) const; // the same hour under these clouds and above this ground
     static const QVector<Scenery> &all();
+    static QStringList ofTheDay(); // names of all of them, from dawn to night
     static const Scenery &byId(const QString &id); // the first one when unknown
 };
 

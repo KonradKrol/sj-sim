@@ -96,10 +96,7 @@ QStringList Jump3DTrial::athletes() const
 }
 QStringList Jump3DTrial::sceneries() const
 {
-    // In the order of the day.
-    QStringList ids;for(const char *id:{"dawn","morning","day","noon","early","afternoon","golden","dusk","night"})if(Jump3D::Scenery::byId(id).id==id)ids.append(id);
-    for(const auto &s:Jump3D::Scenery::all())if(!ids.contains(s.id))ids.append(s.id);
-    return ids;
+    return Jump3D::Scenery::ofTheDay();
 }
 
 const Jump3D::HillCertificate *Jump3DTrial::hill() const

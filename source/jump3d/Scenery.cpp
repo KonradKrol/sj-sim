@@ -176,6 +176,12 @@ Scenery Scenery::in(const Environment &e) const
     return s;
 }
 
+QStringList Scenery::ofTheDay()
+{
+    QStringList ids;for(const char *id:{"dawn","morning","day","noon","early","afternoon","golden","dusk","night"})if(byId(id).id==id)ids.append(id);
+    for(const auto &s:all())if(!ids.contains(s.id))ids.append(s.id);
+    return ids;
+}
 const Scenery &Scenery::byId(const QString &id)
 {
     for(const auto &scenery:all())if(scenery.id==id)return scenery;

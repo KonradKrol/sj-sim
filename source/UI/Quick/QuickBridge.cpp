@@ -11,6 +11,7 @@
 #include "QuickRaceStats.h"
 #include "../../seasons/VirtualStandings.h"
 #include "QuickBroadcast.h"
+#include "../../jump3d/Scenery.h"
 #include "../EditorWidgets/KOSystem/KOGroupsListView.h"
 #include "../EditorWidgets/JumpersListEditorWindow.h"
 #include "../EditorWidgets/TeamsEditing/TeamEditorWidget.h"
@@ -157,6 +158,16 @@ static bool shownIn3D(const Hill &hill)
     return Jump3DView::certificates().find(hill.getName(),hill.getKPoint(),hill.getHSPoint()) || (profile && (profile->geometry["mode"]=="custom" || (profile->k>=10 && profile->k<=350 && profile->hs<=400)));
 }
 
+// The hill of a competition that is being prepared, when the 3D view can show it.
+static bool preparedIn3D(CompetitionConfigWindow *configuration)
+{
+    if(!configuration)return false;
+    if(configuration->getType()==CompetitionConfigWindow::SeasonCompetition) {
+        const auto *event=configuration->getSeasonCompetition();const auto *hill=event?event->getHill():nullptr;return hill && shownIn3D(*hill);
+    }
+    const auto hill=configuration->configuredHill();return hill.getKPoint()>0 && hill.getHSPoint()>0 && shownIn3D(hill);
+}
+
 QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     QSettings settings;
     m_windSectors=settings.value("quickUi/windSectors",true).toBool();
@@ -167,6 +178,7 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     m_broadcastResults=settings.value("quickUi/broadcast/results",true).toBool();
     m_broadcastMode=qBound(0,settings.value("quickUi/broadcast/mode",0).toInt(),2);
     m_broadcastWhole=settings.value("quickUi/broadcast/wholeResults",false).toBool();
+    m_playIn3D=settings.value("quickUi/playIn3D",true).toBool();
     m_broadcastJingle=settings.value("quickUi/broadcast/jingle",true).toBool();
     m_placeArrows=settings.value("quickUi/placeArrows",false).toBool();
     m_dark=settings.value("quickUi/dark",false).toBool();
@@ -178,6 +190,7 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
 }
 void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit changed();}
 void QuickAppearance::setBroadcastPreview(bool shown){if(shown==m_broadcastPreview)return;m_broadcastPreview=shown;QSettings().setValue("quickUi/broadcast/preview",shown);emit changed();}
+void QuickAppearance::setPlayIn3D(bool chosen){if(chosen==m_playIn3D)return;m_playIn3D=chosen;QSettings().setValue("quickUi/playIn3D",chosen);emit changed();}
 void QuickAppearance::setBroadcastResults(bool shown){if(shown==m_broadcastResults)return;m_broadcastResults=shown;QSettings().setValue("quickUi/broadcast/results",shown);emit changed();}
 void QuickAppearance::setBroadcastMode(int mode){mode=qBound(0,mode,2);if(mode==m_broadcastMode)return;m_broadcastMode=mode;QSettings().setValue("quickUi/broadcast/mode",mode);broadcastChanged();}
 // The settings keep only what differs from the usual set of a style, so every style has its own choice.
@@ -752,7 +765,7 @@ void QuickBridge::refresh() {
         if(context!=m_context){m_context=context;emit changed();}
     }
     if(auto *configuration=qobject_cast<CompetitionConfigWindow *>(m_window)) {
-        QVariantMap context;context["suggestedGate"]=configuration->getWeatherSetup()?m_window->property("suggestedGate"):QVariant(configuration->suggestedGate());if(auto *gate=m_content->findChild<QSpinBox *>("spinBox_startGate"))context["startingGate"]=gate->value();
+        QVariantMap context;context["in3D"]=preparedIn3D(configuration);context["suggestedGate"]=configuration->getWeatherSetup()?m_window->property("suggestedGate"):QVariant(configuration->suggestedGate());if(auto *gate=m_content->findChild<QSpinBox *>("spinBox_startGate"))context["startingGate"]=gate->value();
         if(context!=m_context){m_context=context;emit changed();}
     }
     if(auto *season=qobject_cast<SimulationSaveManagerWindow *>(m_window)) {
@@ -1140,16 +1153,30 @@ void QuickBridge::activate(int id,int entry) {
         deferRefresh();
     });
 }
-void QuickBridge::playIn3D(int id) {
+void QuickBridge::startCompetition(int id) {
     QPointer<QAbstractButton> button=qobject_cast<QAbstractButton *>(m_objects.value(id));
     if(!button || !button->isEnabled())return;
-    QTimer::singleShot(0,this,[this,button] {
-        // The button returns after the competition, or when its settings were closed without it.
+    const bool scene=m_appearance->playIn3D() && preparedIn3D(qobject_cast<CompetitionConfigWindow *>(m_window));const QVariant look=m_window->property("look3D");
+    QPointer<QuickBridge> self(this);QPointer<QWidget> settings=m_window;
+    QTimer::singleShot(0,this,[self,settings,button,scene,look] {
         if(!button)return;
-        qApp->setProperty("playIn3D",true);button->click();qApp->setProperty("playIn3D",QVariant());deferRefresh();
+        // Both wait for the window of the competition, which opens when this one has closed.
+        qApp->setProperty("playIn3D",scene?QVariant(true):QVariant());qApp->setProperty("look3D",look);button->click();
+        // Something has to be corrected first.
+        if(settings && settings->isVisible()){qApp->setProperty("playIn3D",QVariant());qApp->setProperty("look3D",QVariant());}
+        if(self)self->deferRefresh();
     });
 }
-bool QuickBridge::takePlayIn3D() {const bool wanted=qApp->property("playIn3D").toBool();if(wanted)qApp->setProperty("playIn3D",QVariant());return wanted;}
+void QuickBridge::prepareLook(const QString &key,const QVariant &value) {
+    if(key=="scenery")QSettings().setValue("quickUi/jump3d/scenery",Jump3D::Scenery::byId(value.toString()).id);
+    else if(key=="weather")m_window->setProperty("look3D",qBound(0,value.toInt(),int(Jump3D::Environment::WeatherCount)-1));
+    deferRefresh();
+}
+bool QuickBridge::takePlayIn3D() {
+    // The chosen weather belongs to this competition only.
+    if(qobject_cast<CompetitionManagerWindow *>(m_window))connect(m_window,&QObject::destroyed,qApp,[]{qApp->setProperty("look3D",QVariant());});
+    const bool wanted=qApp->property("playIn3D").toBool();if(wanted)qApp->setProperty("playIn3D",QVariant());return wanted;
+}
 void QuickBridge::triggerAction(int id) {
     if(m_window && m_window->property("resultHistoryPaused").toBool())return;
     QPointer<QObject> object=m_objects.value(id);
@@ -1788,6 +1815,19 @@ void QuickBridge::compose(QuickNode *base) {
             }
         }
         QVariantList overview{group("overview-sections",QString(),top,"sections")};
+        // First how it is played and in what weather; the plan and the start list are usually ready.
+        {
+            auto *start=m_groups.value("competition-start");if(!start){start=new QuickNode(this);m_groups.insert("competition-start",start);}
+            const QSettings settings;auto *event=season?configuration->getSeasonCompetition():nullptr;const QDate date=event?event->getScheduledDate():QDate();
+            const auto stored=settings.value("quickUi/jump3d/environment").toStringList();
+            int look=stored.size()==4?stored[1].toInt():int(Jump3D::Environment().weather);
+            if(settings.value("quickUi/jump3d/environmentByDate",true).toBool() && date.isValid())look=Jump3D::Environment::at(date.month(),date.day()).weather;
+            if(const auto chosen=m_window->property("look3D");chosen.isValid())look=chosen.toInt();
+            int place=-1;for(const auto &name:{tr("Warunki"),tr("Wiatr")})if(place<0)place=labels.indexOf(name);
+            start->update({{"kind","competitionStart"},{"in3D",preparedIn3D(configuration)},{"weather",configuration->getWeatherSetup()?m_window->property("weatherSetup"):QVariant()},{"weatherTab",place},
+                {"sceneries",Jump3D::Scenery::ofTheDay()},{"scenery",Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id},{"look",look}});
+            overview.prepend(QVariant::fromValue(start));
+        }
         if(packs.isValid())overview.append(packs);
         detail.prepend(group("overview",QString(),overview,"column"));
         auto *tabs=sectionTabs("competition-pages",labels,detail);
