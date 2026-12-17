@@ -1,3 +1,4 @@
+#include "../../competitions/PausedCompetition.h"
 #include "../../global/AppPaths.h"
 #include "../Library/ResourceLibraryWindow.h"
 #include "../Seasons/Stats/JumperStatsWindow.h"
@@ -783,6 +784,7 @@ void QuickBridge::refresh() {
         auto *manager=window->getManager();
         QVariantMap context{{"complete",manager->checkCompetitionEnd()},{"roundComplete",manager->checkRoundEnd()},{"liveStage",window->getLiveStage()},{"round",manager->getActualRound()},{"roundCount",manager->effectiveRoundsCount()},{"qualifications",manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications},
                             {"athlete",qMin(manager->getActualStartListIndex()+1,manager->getStartListStatusesReference().size())},{"athleteCount",manager->getStartListStatusesReference().size()}};
+        context["canPutAside"]=window->canPutAside();
         if(auto *team=dynamic_cast<TeamCompetitionManager *>(manager))context["group"]=team->getActualGroup();
         context["automaticPlayback"]=window->automaticPlayback();
         context["judge"]=QVariantMap{{"seat",window->judgeSeat()},{"waiting",window->judgeAwaited()},{"marked",manager->getCompetitionRules() && manager->getCompetitionRules()->getHasJudgesPoints()}};
@@ -1632,7 +1634,7 @@ void QuickBridge::compose(QuickNode *base) {
                         {"date",datesEnabled && date.isValid()?date.toString("dd.MM.yyyy"):QString()},
                         {"type",event->getRules().getCompetitionType()==CompetitionRules::Team?tr("Drużynowy"):tr("Indywidualny")},
                         {"qualification",event->getSerieType()==CompetitionInfo::Qualifications},{"trainingCount",trainings.size()},{"trainingPlayed",completedTrainings},
-                        {"in3D",hill && shownIn3D(*hill)},{"trial",bool(trial)},{"trialPlayed",trial && trial->getPlayed()},{"preparations",preparations},{"current",event==nextEvent}});
+                        {"in3D",hill && shownIn3D(*hill)},{"trial",bool(trial)},{"trialPlayed",trial && trial->getPlayed()},{"preparations",preparations},{"current",event==nextEvent},{"paused",event==nextEvent?PausedCompetition::rounds(event->paused):0}});
                 }
                 QVariantMap latest;
                 if(lastPlayed) {
@@ -1654,7 +1656,7 @@ void QuickBridge::compose(QuickNode *base) {
                 if(seasonEnded || !upcoming.isEmpty() || !latest.isEmpty() || m_window->property("chronology").toMap().value("blocked").toBool()) {
                     auto *preview=m_groups.value("quickSeasonOverview");if(!preview){preview=new QuickNode(this);m_groups.insert("quickSeasonOverview",preview);}
                     preview->update({{"kind","seasonOverview"},{"seasonEnded",seasonEnded},{"chronologyBackend",QVariant::fromValue<QObject *>(m_window)},{"events",upcoming},{"latest",latest},{"total",total},{"played",played},{"remainingCompetitions",remainingCompetitions},
-                        {"quickAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("quickSimulateNextCompetition"),true))},{"cancelAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("pushButton_cancelNextCompetition"),true))},{"nextEvent",nextEvent?nextEvent->getLongSerieTypeText():QString()},{"action",QVariant::fromValue(node(m_content->findChild<QPushButton *>("pushButton_competitionConfig")))}});
+                        {"quickAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("quickSimulateNextCompetition"),true))},{"cancelAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("pushButton_cancelNextCompetition"),true))},{"restartAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("restartPausedCompetition"),true))},{"nextEvent",nextEvent?nextEvent->getLongSerieTypeText():QString()},{"action",QVariant::fromValue(node(m_content->findChild<QPushButton *>("pushButton_competitionConfig")))}});
                     overview={QVariant::fromValue(preview)};
                 }
             }
@@ -1825,7 +1827,9 @@ void QuickBridge::compose(QuickNode *base) {
             if(const auto chosen=m_window->property("look3D");chosen.isValid())look=chosen.toInt();
             int place=-1;for(const auto &name:{tr("Warunki"),tr("Wiatr")})if(place<0)place=labels.indexOf(name);
             start->update({{"kind","competitionStart"},{"in3D",preparedIn3D(configuration)},{"weather",configuration->getWeatherSetup()?m_window->property("weatherSetup"):QVariant()},{"weatherTab",place},
-                {"sceneries",Jump3D::Scenery::ofTheDay()},{"scenery",Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id},{"look",look}});
+                {"sceneries",Jump3D::Scenery::ofTheDay()},{"scenery",Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id},{"look",look},
+                {"saved",configuration->savedCompetition()},{"savedRounds",configuration->savedRounds()},
+                {"resume",QVariant::fromValue(node(m_window->findChild<QPushButton *>("resumeSavedCompetition"),true))},{"forget",QVariant::fromValue(node(m_window->findChild<QPushButton *>("deleteSavedCompetition"),true))}});
             overview.prepend(QVariant::fromValue(start));
         }
         if(packs.isValid())overview.append(packs);
@@ -2068,6 +2072,13 @@ void QuickBridge::setJudgeSeat(int seat) {if(auto *window=qobject_cast<Competiti
 bool QuickBridge::giveStyleMark(double mark) {auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);return window && window->giveStyleMark(mark);}
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
+void QuickBridge::putCompetitionAside(int sky)
+{
+    QPointer<CompetitionManagerWindow> window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!window || !window->canPutAside())return;
+    if(sky>=0)window->setProperty("sky3D",sky);
+    QTimer::singleShot(0,window,[window]{window->putAside();});
+}
 void QuickBridge::simulateIn3D(const QString &part,int count)
 {
     QTimer::singleShot(60,this,[this,part,count]{ // the word about it is seen first

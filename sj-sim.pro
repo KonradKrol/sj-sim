@@ -148,6 +148,7 @@ SOURCES += \
     source/UI/ThanksWindow.cpp \
     source/competitions/AbstractCompetitionManager.cpp \
     source/competitions/CompetitionInfo.cpp \
+    source/competitions/PausedCompetition.cpp \
     source/competitions/CompetitionManagers/KORoundManager.cpp \
     source/competitions/CompetitionManagers/TeamCompetitionManager.cpp \
     source/competitions/CompetitionResults.cpp \
@@ -241,6 +242,7 @@ HEADERS += \
     source/seasons/SimulationSaveListOrder.h \
     source/UI/ResultsShowing/ResultsHistoryWidget.h \
     source/competitions/CompetitionAdvancement.h \
+    source/competitions/PausedCompetition.h \
     source/competitions/PlaceMovement.h \
     source/seasons/ClassificationScoring.h \
     source/global/DataPack.h \

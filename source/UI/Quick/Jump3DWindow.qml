@@ -933,6 +933,13 @@ Popup {
                         onRequested: function(part,count){popup.simulate(part,count);scene.forceActiveFocus()}
                     }
                     Jump3DButton {
+                        objectName: "jump3DPutAside"
+                        visible: popup.competition && !!ui.context.canPutAside && !scene.playing
+                        enabled: popup.settled
+                        text: qsTr("Zapisz i wróć później"); hint: qsTr("Zapisuje konkurs po tej serii. Dokończysz go później.")
+                        onClicked: ui.putCompetitionAside(scene.environment.weather)
+                    }
+                    Jump3DButton {
                         objectName: "jump3DPrimary"
                         visible: !scene.playing && (popup.competition || !popup.panelOpen) // the panel has its own button
                         readonly property bool round: popup.roundPause && !popup.complete

@@ -1,5 +1,6 @@
 #include <functional>
 #include "../../simulation-v2/JumperPotential.h"
+#include "../../competitions/PausedCompetition.h"
 #include "../../playground/PlaygroundModel.h"
 #include "../../balance/BalanceRuntime.h"
 #include "../../balance/BalanceRuntime.h"
@@ -127,6 +128,10 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
     publishJump->setEnabled(DiscordWebhook::isValidUrl(GlobalAppSettings::get()->getDiscordWebhookUrl()));
     connect(publishJump,&QPushButton::clicked,this,[this]{publishLatestJump();});
 
+    auto *later=new QPushButton(tr("Zapisz i wróć później"),ui->pushButton_sendResultsWebhook->parentWidget());
+    later->setObjectName("pushButton_putAside");later->hide();
+    connect(later,&QPushButton::clicked,this,&CompetitionManagerWindow::putAside);
+
     auto *automaticGate=new QCheckBox(tr("Auto-belka"),this);
     automaticGate->setObjectName("checkBox_automaticRaceGate");automaticGate->hide();
     automaticGate->setChecked(QSettings().value("quickUi/raceAutomaticGate",false).toBool());
@@ -205,7 +210,7 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
     qDebug()<<this->manager->getStartListStatusesReference().count();
     startListModel->setStartListStatuses(&this->manager->getStartListStatusesReference());
     if(dynamic_cast<IndividualCompetitionManager *>(manager) != nullptr){
-        if(dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->count() > 0){
+        if(dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->count() > 0){
             startListModel->setKOGroups(dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]);
 
             KOManager = new KORoundManager(startListModel->getKOGroups(), manager->getResults(), &manager->getCompetitionRules()->getRoundsReference()[manager->getActualRound() - 1], dynamic_cast<IndividualCompetitionManager *>(manager));
@@ -1134,6 +1139,7 @@ void CompetitionManagerWindow::autoSimulateCompetition()
         teamResultsTreeModel->setLastTeam(nullptr);
     IndividualCompetitionManager * indManager = dynamic_cast<IndividualCompetitionManager *>(manager);
     TeamCompetitionManager * tmManager = dynamic_cast<TeamCompetitionManager *>(manager);
+    if(manager->checkRoundEnd() && !manager->checkCompetitionEnd())ui->pushButton_goToNext->click(); // taken up again between two rounds
     while(manager->checkCompetitionEnd() != true){
         JumpData jump = simulateCurrentJump();
         notifyTeamDisqualification(jump);
@@ -2647,14 +2653,104 @@ void CompetitionManagerWindow::closeEvent(QCloseEvent *event)
         return;
     }
 
-    QMessageBox question(QMessageBox::Question,tr("Wyjście z konkursu"),
-        tr("Wyjść bez zakończenia wydarzenia? Oddane skoki zostaną usunięte. Wydarzenie będzie można rozpocząć ponownie."),QMessageBox::NoButton,this);
+    const bool later=canPutAside();
+    const QString text=later
+        ? tr("Konkurs można zapisać i dokończyć później. Wyjście bez zapisywania usunie %1.").arg(resumedCompetition?tr("skoki oddane od ostatniego zapisu"):tr("oddane skoki"))
+        : (resumedCompetition
+            ? tr("Wyjść bez zakończenia wydarzenia? Skoki oddane od ostatniego zapisu zostaną usunięte.")
+            : tr("Wyjść bez zakończenia wydarzenia? Oddane skoki zostaną usunięte. Wydarzenie będzie można rozpocząć ponownie."))
+            +(asideAllowed && manager->getActualRound()<manager->effectiveRoundsCount() ? " "+tr("Konkurs można zapisać po zakończeniu serii.") : QString());
+    QMessageBox question(QMessageBox::Question,tr("Wyjście z konkursu"),text,QMessageBox::NoButton,this);
+    auto *keep=later?question.addButton(tr("Zapisz i wróć później"),QMessageBox::AcceptRole):nullptr;
     auto *leave=question.addButton(tr("Wyjdź bez zapisywania"),QMessageBox::DestructiveRole);
     question.addButton(tr("Wróć"),QMessageBox::RejectRole);question.exec();
+    if(keep && question.clickedButton()==keep){putAside();event->setAccepted(!aside.isEmpty());return;}
     if(question.clickedButton()!=leave){event->ignore();return;}
     restoreAbandonedRecords();
     done(QDialog::Rejected);
     event->accept();
+}
+
+void CompetitionManagerWindow::allowPuttingAside(bool resumed)
+{
+    asideAllowed=true;resumedCompetition=resumed;
+}
+
+bool CompetitionManagerWindow::canPutAside() const
+{
+    return asideAllowed && manager && !jumpInProgress && !bulkSimulationInProgress && manager->checkRoundEnd() && !manager->checkCompetitionEnd();
+}
+
+void CompetitionManagerWindow::putAside()
+{
+    if(!canPutAside())return;
+    if(const auto waiting=property("replacesSaved").toString();!waiting.isEmpty()) {
+        QMessageBox box(QMessageBox::Question,tr("Zapisany konkurs"),tr("Czeka już zapisany konkurs: %1. Można przechować tylko jeden. Zastąpić go tym konkursem?").arg(waiting),QMessageBox::NoButton,this);
+        auto *yes=box.addButton(tr("Zastąp"),QMessageBox::AcceptRole);box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+        if(box.clickedButton()!=yes)return;
+    }
+    setAutomaticPlayback(false);
+    auto state=PausedCompetition::capture(*manager);
+    QJsonObject window{{"seconds",simulationSeconds},{"quality-seed",QString::number(simulationQualitySeed)},
+        {"snow",inrunSnowGenerator.getBaseInrunSnow()},{"snow-deviation",inrunSnowGenerator.getInrunSnowDeviation()}};
+    if(property("dayFormSeed").isValid())window["day-form-seed"]=QString::number(property("dayFormSeed").toULongLong());
+    if(simulationWeatherSetup)window["weather"]=simulationWeatherSetup->saved();
+    // Records wait with the competition: until its end they are not in the books.
+    QJsonObject bests,numbers;
+    for(auto it=originalPersonalBests.cbegin();it!=originalPersonalBests.cend();++it)if(it.key()->getPersonalBest()!=it.value())bests[it.key()->getIDStr()]=it.key()->getPersonalBest();
+    for(auto it=startNumbers.cbegin();it!=startNumbers.cend();++it)numbers[it.key()->getIDStr()]=it.value();
+    window["personal-bests"]=bests;window["numbers"]=numbers;
+    if(auto *hill=manager->getCompetitionInfo()->getHill();hill && originalHillRecords.contains(hill) && originalHillRecords.value(hill)!=hill->getRecord())window["hill-record"]=hill->getRecord();
+    if(jump3DOpen){window["in3D"]=true;if(property("sky3D").isValid())window["sky"]=property("sky3D").toInt();}
+    state["window"]=window;aside=state;
+    restoreAbandonedRecords();
+    done(QDialog::Rejected);
+}
+
+void CompetitionManagerWindow::resume(const QJsonObject &saved,bool shown)
+{
+    const auto window=saved["window"].toObject();
+    auto *hill=manager->getCompetitionInfo()->getHill();
+    allowPuttingAside(true);
+    setInrunSnowGenerator(InrunSnowGenerator(window["snow"].toDouble(),window["snow-deviation"].toDouble()));
+    setProperty("dayFormSeed",window.contains("day-form-seed")?QVariant::fromValue<qulonglong>(window["day-form-seed"].toString().toULongLong()):QVariant());
+    if(window.contains("weather") && hill->getSimulationProfile()) {
+        auto *setup=new SimulationWeatherSetup(this);
+        setup->setDate(manager->getCompetitionInfo()->getScheduledDate());setup->setHill(*hill->getSimulationProfile());
+        setup->restore(window["weather"].toObject());
+        bindWeatherSetup(setup,window["quality-seed"].toString().toULongLong(),window["seconds"].toDouble());
+    }
+    const auto bests=window["personal-bests"].toObject(),numbers=window["numbers"].toObject();
+    for(const auto &status:manager->getCompetitionInfo()->getResultsReference().getResultsReference()) {
+        QVector<Jumper *> members;if(status.getJumper())members.append(status.getJumper());else if(status.getTeam())members=status.getTeam()->getJumpers();
+        for(auto *jumper:members) {
+            const auto id=jumper->getIDStr();
+            if(numbers.contains(id))startNumbers[jumper]=numbers[id].toInt();
+            if(!originalPersonalBests.contains(jumper))originalPersonalBests.insert(jumper,jumper->getPersonalBest());
+            if(bests.contains(id))jumper->setPersonalBest(qMax(jumper->getPersonalBest(),bests[id].toDouble()));
+        }
+    }
+    if(!originalHillRecords.contains(hill))originalHillRecords.insert(hill,hill->getRecord());
+    if(window.contains("hill-record"))hill->setRecord(qMax(hill->getRecord(),window["hill-record"].toDouble()));
+
+    lastJumper=manager->getActualJumper();
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
+    if(KOManager) {
+        KOManager->updateActualGroup(manager->getActualJumper());KOManager->updateJumpersSortedByResults();KOManager->updateStatuses();
+        KOGroupsResultsModel->setGroup(KOManager->getActualGroup());
+    }
+    manager->updateCompetitorsAdvanceStatuses();
+    manager->updateLastQualifiedResult();manager->updateLeaderResult();manager->updateLast10Judges();
+    if(teamResultsTreeModel) {
+        teamResultsTreeModel->setTeams(&static_cast<TeamCompetitionManager *>(manager)->getRoundsTeamsReference()[0]);teamResultsTreeModel->setupTreeItems();
+        teamResultsTreeView->setModel(nullptr);teamResultsTreeView->setModel(teamResultsTreeModel);teamResultsTreeView->expandToDepth(0);
+    }
+    startListModel->refresh();
+    emit manager->actualJumperChanged();
+    updateToBeatDistanceLabel();updateToAdvanceDistanceLabel();updatePointsToTheLeaderLabel();updateAvgWindLabel();updateActualInrunSnowLevelLabel();
+    ui->label_record->setText(tr("Rekord: ")+QString::number(hill->getRecord(),'f',1));
+    setupGoToNextButtonForNextRound();
+    if(shown && window["in3D"].toBool()){qApp->setProperty("playIn3D",true);if(window.contains("sky"))qApp->setProperty("look3D",window["sky"].toInt());}
 }
 
 void CompetitionManagerWindow::restoreAbandonedRecords()

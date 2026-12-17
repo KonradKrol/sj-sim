@@ -31,6 +31,7 @@ public:
     };
     QHash<QString,FormSnapshot> nonStarterForms;
     std::optional<QJsonObject> simulationBalance;
+    QJsonObject paused; // saved after one of its rounds, to be finished later (PausedCompetition)
     int simulationModelRevision=SimulationV2::modelRevision;
     CompetitionInfo(Hill * hill = nullptr);
     ~CompetitionInfo();
@@ -43,6 +44,7 @@ public:
     };
 
     void updateQualifyingCompetitions(SeasonCalendar * calendar);
+    void linkResults(const QJsonObject &savedResults); // after reading: results, jumps and teams of this very competition
     bool saveToJsonFile(QString dir, QString name);
     bool saveToCsvFile(QString dir, QString name);
 

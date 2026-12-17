@@ -41,6 +41,7 @@ SeasonCalendarPreset::SeasonCalendarPreset(SeasonCalendar *seasonCalendar)
         {
             CompetitionInfo * presetCompetition = new CompetitionInfo(*comp);
             presetCompetition->simulationBalance.reset();
+            presetCompetition->paused={};
             presetCompetition->reassign();
             presetCompetition->getResultsReference().reassign();
             presetCompetition->getResultsReference().setCompetition(presetCompetition);

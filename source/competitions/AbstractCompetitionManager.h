@@ -38,6 +38,7 @@ public:
     int qualificationLimit() const;
     bool qualificationIncludesTies() const;
     void setQualificationFixedLimit(bool fixed) { qualificationFixedLimit=fixed; }
+    bool qualificationLimitFixed() const { return qualificationFixedLimit; }
     CompetitionInfo *nearestQualificationTarget() const;
     int qualificationStatus(Jumper *jumper) const;
     int qualificationStatus(Team *team) const;

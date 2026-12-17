@@ -359,22 +359,7 @@ SeasonCalendar SeasonCalendar::getFromJson(QJsonObject json, IdentifiableObjects
             competitionJson.value("advancement-competition-id").toString(), nullptr));
         competition->setPendingAdvancementCompetition(competitionsById.value(competitionJson.value("pending-advancement-competition-id").toString(),nullptr));
 
-        CompetitionResults &results = competition->getResultsReference();
-        results.setCompetition(competition);
-        const auto savedResults=competitionJson.value("results").toObject().value("results").toArray();
-        int resultIndex=0;
-        for(auto &singleResult : results.getResultsReference()) {
-            const auto teamId=savedResults.at(resultIndex++).toObject().value("team-id").toString();
-            Team *ownTeam=nullptr;
-            for(auto &team:competition->getTeamsReference())if(team.getIDStr()==teamId){ownTeam=&team;break;}
-            singleResult.setTeam(ownTeam);
-            singleResult.setCompetition(competition);
-            for(auto &jump : singleResult.getJumpsReference()) {
-                jump.setCompetition(competition);
-                jump.setSingleResult(&singleResult);
-            }
-            singleResult.updateTeamJumpersResults();
-        }
+        competition->linkResults(competitionJson.value("results").toObject());
     }
     calendar.normalizeCompetitionEvents();
     calendar.fixAdvancementCompetitions();

@@ -105,6 +105,7 @@ Column {
                 width: parent.width
                 quickAction: overview.fields.quickAction ? overview.fields.quickAction.values : ({})
                 cancellation: overview.fields.cancelAction ? overview.fields.cancelAction.values : ({})
+                restart: overview.fields.restartAction ? overview.fields.restartAction.values : ({})
                 event: eventWrapper.modelData
                 next: eventWrapper.index===0
                 action: overview.fields.action ? overview.fields.action.values : ({})

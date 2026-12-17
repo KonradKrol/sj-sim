@@ -33,7 +33,7 @@ Flow {
             property bool opened: false
             // Chosen in the overview of the season: the 3D view opens by itself, once.
             property bool wanted: false
-            readonly property bool due: wanted && jumping && preview3DButton.enabled && !!Window.window && controls.width>0
+            readonly property bool due: wanted && (jumping ? preview3DButton.enabled : available && !!ui.context.canPutAside) && !!Window.window && controls.width>0
             Component.onCompleted: wanted=ui.takePlayIn3D()
             Timer { running: preview3D.due; interval: 30; onTriggered: {preview3D.wanted=false;preview3D.opened=true} }
             visible: jumping
@@ -89,6 +89,12 @@ Flow {
             checked: !!ui.context.automaticPlayback || (!!controls.liveControl && !!controls.liveControl.values.value)
             enabled: !!controls.liveControl
             onClicked: liveSettings.open()
+        }
+        SToolButton {
+            objectName: "racePutAside"; visible: !!ui.context.canPutAside
+            text: qsTr("Zapisz i wróć później")
+            hint: qsTr("Zapisuje konkurs po tej serii. Dokończysz go później.")
+            onClicked: ui.putCompetitionAside()
         }
         SToolButton { objectName: "editNextKoGroups"; visible: !!ui.context.nextKoEditable; text: qsTr("Grupy KO…"); onClicked: ui.editNextKoGroups() }
         // Final results: offered next to "finish" so they can be saved before the window closes.

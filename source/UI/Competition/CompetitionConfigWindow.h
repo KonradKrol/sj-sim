@@ -69,11 +69,19 @@ public:
     InrunSnowGeneratorSettingsEditorWidget * getInrunSnowGeneratorSettingsWidget();
 
     void setClassificationsComboBoxIndex(int index);
+    // A single competition put aside after a round; there is room for one. Empty: none. ("Zakopane HS140", rounds jumped)
+    QString savedCompetition() const { return savedName; }
+    int savedRounds() const { return savedAfter; }
 
 signals:
     void submitted();
 
 private:
+    QString savedName;int savedAfter=0;
+    void readSavedCompetition();
+    void keepCompetition(QJsonObject state,const Hill &hill,const QVector<Jumper *> &athletes);
+    void resumeSavedCompetition();
+    void deleteSavedCompetition();
     QStringList autoSquadSnapshot;
     bool squadsLocked=false;
     bool individualStartListLocked=false;

@@ -1,6 +1,7 @@
 #ifndef COMPETITIONMANAGERWINDOW_H
 #define COMPETITIONMANAGERWINDOW_H
 
+#include <QJsonObject>
 #include <QDialog>
 #include <QToolBar>
 #include <QMenu>
@@ -41,6 +42,13 @@ public:
     int windRound=1;
     double currentPotential(Jumper *jumper) const;
     double getSimulationSeconds() const {return simulationSeconds;}
+    // A competition put aside after a round and finished later. The owner of the window says whether it can keep one.
+    void allowPuttingAside(bool resumed=false);
+    bool canPutAside() const;
+    void putAside();
+    const QJsonObject &stateAside() const { return aside; } // empty: nothing to come back to
+    // Stands again at the end of the saved round; a competition that was followed in 3D opens there again.
+    void resume(const QJsonObject &saved,bool shown=true);
 
 protected:
     void changeEvent(QEvent *event) override;
@@ -84,6 +92,8 @@ public:
     void checkRecords(JumpData &jump, bool multipleRecords = false);
     void restoreAbandonedRecords();
     QHash<Jumper *,double> originalPersonalBests;
+    bool asideAllowed=false,resumedCompetition=false;
+    QJsonObject aside;
     QHash<Hill *,double> originalHillRecords;
     void checkRecordsByResults(CompetitionResults * results);
 

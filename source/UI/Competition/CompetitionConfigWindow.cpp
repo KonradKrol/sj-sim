@@ -23,6 +23,9 @@
 #include "../../competitions/CompetitionManagers/IndividualCompetitionManager.h"
 #include "../../competitions/CompetitionManagers/TeamCompetitionManager.h"
 #include "../../competitions/CompetitionResults.h"
+#include "../../competitions/PausedCompetition.h"
+#include "../../global/UserDataPaths.h"
+#include <QSaveFile>
 #include "../../utilities/functions.h"
 #include "CompetitionManagerWindow.h"
 #include "RandomWindConfigWindow.h"
@@ -74,6 +77,15 @@ CompetitionConfigWindow::CompetitionConfigWindow(short type, QWidget *parent, Si
         daily->setToolTip(tr("Jedna dyspozycja zawodnika na kwalifikacje i wszystkie serie konkursu."));
         connect(daily,&QCheckBox::toggled,this,[](bool value){QSettings().setValue("competition/dailyForm",value);});
         ui->verticalLayout->addWidget(daily);
+        auto *resume=new QPushButton(tr("Wznów konkurs"),this);resume->setObjectName("resumeSavedCompetition");resume->hide();
+        connect(resume,&QPushButton::clicked,this,&CompetitionConfigWindow::resumeSavedCompetition);
+        auto *forget=new QPushButton(tr("Usuń zapis"),this);forget->setObjectName("deleteSavedCompetition");forget->hide();
+        connect(forget,&QPushButton::clicked,this,[this]{
+            QMessageBox box(QMessageBox::Question,tr("Usuń zapisany konkurs"),tr("Usunąć zapisany konkurs %1? Nie będzie można go dokończyć.").arg(savedName),QMessageBox::NoButton,this);
+            auto *yes=box.addButton(tr("Usuń zapis"),QMessageBox::DestructiveRole);box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+            if(box.clickedButton()==yes)deleteSavedCompetition();
+        });
+        readSavedCompetition();
     }
 
     for(auto *widget:QList<QWidget *>{ui->label_jumpsImportance,ui->doubleSpinBox_jumpsImportance,ui->comboBox_jumpsImportancePreset})widget->hide();
@@ -1302,6 +1314,74 @@ bool CompetitionConfigWindow::validateSimulationInputs()
     return true;
 }
 
+namespace {
+QString singleResultsName(CompetitionInfo &info)
+{
+    const QDate date = QDate::currentDate();
+    const QTime time = QTime::currentTime();
+    return QString("%1-%2-%3 %4 (%5-%6)").arg(QString::number(date.day())).arg(QString::number(date.month())).arg(QString::number(date.year())).arg(info.getHill()->getName() + " HS" + QString::number(info.getHill()->getHSPoint())).arg(QString::number(time.hour())).arg(QString::number(time.minute()));
+}
+QString savedCompetitionFile() {return UserDataPaths::path("PausedCompetition.json");}
+}
+
+void CompetitionConfigWindow::readSavedCompetition()
+{
+    savedName.clear();savedAfter=0;
+    QFile file(savedCompetitionFile());
+    if(file.open(QIODevice::ReadOnly) && file.size()<64*1024*1024) {
+        const auto state=QJsonDocument::fromJson(file.readAll()).object();
+        if(PausedCompetition::rounds(state)>0){savedName=state["name"].toString();savedAfter=PausedCompetition::rounds(state);}
+    }
+}
+
+void CompetitionConfigWindow::keepCompetition(QJsonObject state,const Hill &hill,const QVector<Jumper *> &athletes)
+{
+    QJsonArray list;for(const auto *jumper:athletes)if(jumper)list.append(Jumper::getJsonObject(*jumper));
+    state["athletes"]=list;state["hill"]=Hill::getJsonObject(hill);state["name"]=hill.getName()+" HS"+QString::number(hill.getHSPoint());
+    const auto data=QJsonDocument(state).toJson(QJsonDocument::Compact);
+    QDir().mkpath(QFileInfo(savedCompetitionFile()).absolutePath());QSaveFile file(savedCompetitionFile());
+    if(!file.open(QIODevice::WriteOnly) || file.write(data)!=data.size() || !file.commit())
+        QMessageBox::critical(this,tr("Nie zapisano konkursu"),tr("Nie udało się zapisać pliku %1\n%2").arg(file.fileName(),file.errorString()));
+    readSavedCompetition();
+}
+
+void CompetitionConfigWindow::deleteSavedCompetition()
+{
+    QFile::remove(savedCompetitionFile());readSavedCompetition();
+}
+
+void CompetitionConfigWindow::resumeSavedCompetition()
+{
+    QFile file(savedCompetitionFile());if(!file.open(QIODevice::ReadOnly)){readSavedCompetition();return;}
+    const auto state=QJsonDocument::fromJson(file.readAll()).object();file.close();
+    // The competition brings its own athletes and hill: the lists of this window may be different by now.
+    std::vector<std::unique_ptr<Jumper>> athletes;QVector<Jumper *> field;
+    for(const auto &value:state["athletes"].toArray()){athletes.push_back(std::make_unique<Jumper>(Jumper::getFromJson(value.toObject())));field.append(athletes.back().get());}
+    Hill hill=Hill::getFromJson(state["hill"].toObject());
+    IdentifiableObjectsStorage storage;storage.add(field);storage.add(&hill);
+    CompetitionInfo info;info.setHill(&hill);info.setSerieType(CompetitionInfo::Competition);
+    QString error;const auto manager=PausedCompetition::restore(state,info,storage,error);
+    if(!manager){QMessageBox::warning(this,tr("Nie można wznowić konkursu"),error);return;}
+    {
+        CompetitionManagerWindow window(manager.get(),this,true);window.resume(state);
+        const bool finished=window.exec()==QDialog::Accepted;
+        if(!window.stateAside().isEmpty()){keepCompetition(window.stateAside(),hill,field);return;}
+        if(!finished)return;
+    }
+    info.saveToCsvFile("results/single-competitions/csv/",singleResultsName(info)+".csv");
+    if(GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords()) {
+        for(auto *jumper:field) {
+            for(auto *own:sourceJumpers)if(own->getID()==jumper->getID())own->setPersonalBest(qMax(own->getPersonalBest(),jumper->getPersonalBest()));
+            if(usesCanonicalCatalog())continue;
+            auto *global=MyFunctions::getVectorItemByID(GlobalDatabase::get()->getEditableGlobalJumpers(),jumper->getID());
+            if(global && jumper->getPersonalBest()>global->getPersonalBest())global->setPersonalBest(jumper->getPersonalBest());
+        }
+        if(usesCanonicalCatalog())persistCanonicalRecords(hill);
+        else if(auto *global=MyFunctions::getVectorItemByID(GlobalDatabase::get()->getEditableGlobalHills(),hill.getID());global && hill.getRecord()>global->getRecord())global->setRecord(hill.getRecord());
+    }
+    deleteSavedCompetition();
+}
+
 void CompetitionConfigWindow::on_pushButton_submit_clicked()
 {
     if(!validateSimulationInputs())
@@ -1501,14 +1581,20 @@ void CompetitionConfigWindow::on_pushButton_submit_clicked()
             CompetitionManagerWindow window(competitionManager, this, true);
             window.setInrunSnowGenerator(InrunSnowGenerator(inrunSnowGeneratorSettingsEditor->getBase(), inrunSnowGeneratorSettingsEditor->getDeviation()));
             if(weatherSetup)window.bindWeatherSetup(weatherSetup,qualitySeed,simulationSeconds);
-            if(window.exec() != QDialog::Accepted){restorePreparation();return;}
+            window.allowPuttingAside();window.setProperty("replacesSaved",savedName);
+            const bool finished=window.exec() == QDialog::Accepted;
+            if(!window.stateAside().isEmpty()) {
+                if(qualificationsManager)qualsInfo.saveToCsvFile("results/single-competitions/csv/",singleResultsName(qualsInfo)+" (Q).csv");
+                QVector<Jumper *> field=competitionJumpers;
+                for(const auto &team:beforeTeams)for(auto *jumper:team.getJumpers())if(jumper && !field.contains(jumper))field.append(jumper);
+                const auto state=window.stateAside();restorePreparation();keepCompetition(state,competitionHill,field);return;
+            }
+            if(!finished){restorePreparation();return;}
             this->setModal(true);
         }
         competitionTeams = Team::constructTeamsVectorByJumpersList(competitionJumpers, competitionRulesEditor->getJumpersCountInTeam());
 
-        QDate date = QDate::currentDate();
-        QTime time = QTime::currentTime();
-        QString name = QString("%1-%2-%3 %4 (%5-%6)").arg(QString::number(date.day())).arg(QString::number(date.month())).arg(QString::number(date.year())).arg(info.getHill()->getName() + " HS" + QString::number(info.getHill()->getHSPoint())).arg(QString::number(time.hour())).arg(QString::number(time.minute()));
+        const QString name = singleResultsName(info);
         info.saveToCsvFile("results/single-competitions/csv/", name + ".csv");
         if(qualificationsManager != nullptr){
             qualsInfo.saveToCsvFile("results/single-competitions/csv/", name + " (Q)"+".csv");

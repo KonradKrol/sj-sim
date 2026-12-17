@@ -350,12 +350,32 @@ CompetitionResults &CompetitionInfo::getResultsReference()
     return results;
 }
 
+void CompetitionInfo::linkResults(const QJsonObject &savedResults)
+{
+    results.setCompetition(this);
+    const auto saved=savedResults.value("results").toArray();
+    int index=0;
+    for(auto &singleResult : results.getResultsReference()) {
+        const auto teamId=saved.at(index++).toObject().value("team-id").toString();
+        Team *ownTeam=nullptr;
+        for(auto &team:teams)if(team.getIDStr()==teamId){ownTeam=&team;break;}
+        singleResult.setTeam(ownTeam);
+        singleResult.setCompetition(this);
+        for(auto &jump : singleResult.getJumpsReference()) {
+            jump.setCompetition(this);
+            jump.setSingleResult(&singleResult);
+        }
+        singleResult.updateTeamJumpersResults();
+    }
+}
+
 QJsonObject CompetitionInfo::getJsonObject(CompetitionInfo &competition)
 {
     QJsonObject object;
     object.insert("id", competition.getIDStr());
     object.insert("simulation-model-revision",competition.simulationModelRevision);
     if(competition.simulationBalance)object.insert("simulation-balance",*competition.simulationBalance);
+    if(!competition.paused.isEmpty())object.insert("paused",competition.paused);
     if(!competition.nonStarterForms.isEmpty()) {
         QJsonObject forms;
         for(auto it=competition.nonStarterForms.cbegin();it!=competition.nonStarterForms.cend();++it) {
@@ -437,6 +457,7 @@ CompetitionInfo CompetitionInfo::getFromJson(const QJsonObject &json, Identifiab
     CompetitionInfo comp;
     comp.simulationModelRevision=json.value("simulation-model-revision").toInt(0);
     if(json["simulation-balance"].isObject()){QString error;if(BalanceLab::validateProfile(json["simulation-balance"].toObject(),error))comp.simulationBalance=json["simulation-balance"].toObject();}
+    comp.paused=json.value("paused").toObject();
     const auto forms=json.value("non-starter-forms").toObject();
     for(auto it=forms.constBegin();it!=forms.constEnd();++it) {
         const auto entry=it.value().toObject();

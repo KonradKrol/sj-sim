@@ -1,3 +1,4 @@
+#include "../../competitions/PausedCompetition.h"
 #include "../../global/AppPaths.h"
 #include "../../global/UserDataPaths.h"
 #include "../../seasons/SeasonChronology.h"
@@ -101,6 +102,16 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
     auto *quickSimulate=new QPushButton(tr("Szybko przesymuluj"),this);
     quickSimulate->setObjectName("quickSimulateNextCompetition");quickSimulate->hide();
     connect(quickSimulate,&QPushButton::clicked,this,[this]{if(quickSimulation)return;QScopedValueRollback<bool> quick(quickSimulation,true);on_pushButton_competitionConfig_clicked();});
+
+    auto *again=new QPushButton(tr("Zacznij od nowa"),this);
+    again->setObjectName("restartPausedCompetition");again->hide();
+    connect(again,&QPushButton::clicked,this,[this]{
+        auto *next=simulationSave->getNextCompetition();if(!next || next->paused.isEmpty())return;
+        QMessageBox box(QMessageBox::Question,tr("Zacznij konkurs od nowa"),tr("Usunąć zapisane skoki i zacząć ten konkurs od początku?"),QMessageBox::NoButton,this);
+        auto *yes=box.addButton(tr("Zacznij od nowa"),QMessageBox::DestructiveRole);box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+        if(box.clickedButton()!=yes)return;
+        next->paused={};markSeasonChanged();fillNextCompetitionInformations();on_pushButton_competitionConfig_clicked();
+    });
 
     auto *batch=new QPushButton(tr("Przesymuluj N wydarzeń"),this);
     batch->setObjectName("developerSimulateContests");batch->hide();
@@ -1172,7 +1183,7 @@ void SimulationSaveManagerWindow::updateCompetitionConfigButton()
     }
     else if(simulationSave->getNextCompetition() != nullptr)
     {
-        ui->pushButton_competitionConfig->setText(tr("Konfiguruj konkurs"));
+        ui->pushButton_competitionConfig->setText(simulationSave->getNextCompetition()->paused.isEmpty()?tr("Konfiguruj konkurs"):tr("Wznów konkurs"));
         ui->pushButton_competitionConfig->setToolTip(QString());
         ui->pushButton_competitionConfig->setEnabled(true);
     }
@@ -1320,6 +1331,13 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
             autosaveTimer->stop();
             if(!saveSeasonChanges())return;
         }
+        if(!next->paused.isEmpty() && !batchSimulation && PausedCompetition::changedSince(next->paused,*next)) {
+            QMessageBox box(QMessageBox::Question,tr("Wznów konkurs"),tr("Po zapisaniu konkursu zmieniono jego zasady albo skocznię. Wznowiony konkurs dokończysz na zasadach z dnia zapisu."),QMessageBox::NoButton,this);
+            auto *go=box.addButton(tr("Wznów konkurs"),QMessageBox::AcceptRole);auto *again=box.addButton(tr("Zacznij od nowa"),QMessageBox::DestructiveRole);
+            box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+            if(box.clickedButton()==again)next->paused={};
+            else if(box.clickedButton()!=go)return;
+        }
         const CompetitionInfo beforeStart=*next;
         AutoForm::Checkpoint formCheckpoint(simulationSave->formEngine(),simulationSave->getJumpersReference());
         QString formError;
@@ -1327,74 +1345,92 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
             QMessageBox::warning(this,tr("Automatyczna forma"),formError);return;
         }
         if(!batchSimulation)refreshProfileDrafts();
-        auto configWindow=std::make_unique<CompetitionConfigWindow>(CompetitionConfigWindow::SeasonCompetition,this,simulationSave);
-        configWindow->setModal(true);
+        // Put aside after one of its rounds: it goes on from there, without the preparation.
+        const bool resuming=!next->paused.isEmpty();
+        std::unique_ptr<CompetitionConfigWindow> configWindow;
+        if(!resuming){configWindow=std::make_unique<CompetitionConfigWindow>(CompetitionConfigWindow::SeasonCompetition,this,simulationSave);configWindow->setModal(true);}
 
-        if(next->getRules().getCompetitionType()==CompetitionRules::Team && next->startListSortMode==0 && Classification::getSpecificTypeClassifications(simulationSave->getActualSeason()->getActualCalendar()->getClassificationsReference(), simulationSave->getNextCompetition()->getRulesPointer()->getCompetitionType()).count() > 0)
+        if(configWindow && next->getRules().getCompetitionType()==CompetitionRules::Team && next->startListSortMode==0 && Classification::getSpecificTypeClassifications(simulationSave->getActualSeason()->getActualCalendar()->getClassificationsReference(), simulationSave->getNextCompetition()->getRulesPointer()->getCompetitionType()).count() > 0)
             configWindow->setClassificationsComboBoxIndex(1);
 
-        if(quickSimulation)QMetaObject::invokeMethod(configWindow.get(),"on_pushButton_submit_clicked",Qt::DirectConnection);
-        if((quickSimulation?configWindow->result():configWindow->exec()) == QDialog::Accepted)
+        if(configWindow && quickSimulation)QMetaObject::invokeMethod(configWindow.get(),"on_pushButton_submit_clicked",Qt::DirectConnection);
+        if(resuming || (quickSimulation?configWindow->result():configWindow->exec()) == QDialog::Accepted)
         {
             CompetitionInfo * competition = simulationSave->getNextCompetition();
             int type = competition->getRulesPointer()->getCompetitionType();
 
-            for (auto & team : configWindow->getCompetitionTeamsReference())
-                Team::cutTeamJumpers(&team, competition->getRulesPointer()->getJumpersInTeamCount());
-
             std::unique_ptr<AbstractCompetitionManager> managerOwner;
+            std::unique_ptr<CompetitionManagerWindow> managerWindow;
             AbstractCompetitionManager * competitionManager = nullptr;
-            if(type == CompetitionRules::Individual)
-                competitionManager = new IndividualCompetitionManager();
-            else if(type == CompetitionRules::Team)
-                competitionManager = new TeamCompetitionManager();
-            managerOwner.reset(competitionManager);
-
-            if(competition->getQualifyingCompetitionsReference().count() > 0
-                && competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference().isEmpty() == false)
-                competitionManager->setAltQualifiersLimit(competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference()[0].getCount());
-
-            competitionManager->setCompetitionInfo(competition);
-            competitionManager->setCompetitionRules(competition->getRulesPointer());
-            competitionManager->setResults(&competition->getResultsReference());
-            competitionManager->setActualGate(configWindow->getStartingGateFromInput());
-            competitionManager->setActualRound(1);
-            if(type == CompetitionRules::Team)
-                static_cast<TeamCompetitionManager *>(competitionManager)->setActualGroup(1);
-            competitionManager->setBaseDSQProbability(configWindow->getBaseDSQProbability());
-            competitionManager->setWindGenerationSettings(configWindow->getWindGeneratorSettingsEditor()->getWindsGenerationSettingsFromInputs());
-
-            if(type == CompetitionRules::Individual){
-                if(competition->getRulesPointer()->getRoundsReference().isEmpty() == false && competition->getRulesPointer()->getRoundsReference()[0].getKO())
-                {
-                    competition->getRoundsKOGroupsReference().push_back(configWindow->getSeasonCompetitionGroups());
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(KOGroup::getJumpersFromGroups(&competition->getRoundsKOGroupsReference().first()));
+            if(resuming) {
+                const auto saved=competition->paused;QString error;
+                IdentifiableObjectsStorage storage;storage.add(simulationSave->getJumpersReference());storage.add(simulationSave->getHillsReference());
+                managerOwner=PausedCompetition::restore(saved,*competition,storage,error);
+                if(!managerOwner) {
+                    formCheckpoint.restore();refreshProfileDrafts();
+                    *competition=beforeStart;competition->getResultsReference().fixSingleResultsJumps();
+                    QMessageBox::warning(this,tr("Nie można wznowić konkursu"),error+"\n"+tr("Możesz rozpocząć ten konkurs od nowa."));
+                    return;
                 }
-                else{
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(configWindow->getSeasonCompetitionJumpers());
-                    competition->getRoundsKOGroupsReference().push_back(QVector<KOGroup>());
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
-                }
-                competition->setStartList(static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().first());
+                competitionManager=managerOwner.get();
+                managerWindow=std::make_unique<CompetitionManagerWindow>(competitionManager,this);managerWindow->resume(saved,!quickSimulation);
+                type=competition->getRulesPointer()->getCompetitionType();
+            } else {
+                for (auto & team : configWindow->getCompetitionTeamsReference())
+                    Team::cutTeamJumpers(&team, competition->getRulesPointer()->getJumpersInTeamCount());
 
-            }
-            else if(type == CompetitionRules::Team){
-                competition->setTeams(configWindow->getCompetitionTeamsReference());
-                static_cast<TeamCompetitionManager *>(competitionManager)->getRoundsTeamsReference().push_back(MyFunctions::convertToVectorOfPointers(&competition->getTeamsReference()));
-            }
+                if(type == CompetitionRules::Individual)
+                    competitionManager = new IndividualCompetitionManager();
+                else if(type == CompetitionRules::Team)
+                    competitionManager = new TeamCompetitionManager();
+                managerOwner.reset(competitionManager);
+
+                if(competition->getQualifyingCompetitionsReference().count() > 0
+                    && competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference().isEmpty() == false)
+                    competitionManager->setAltQualifiersLimit(competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference()[0].getCount());
+
+                competitionManager->setCompetitionInfo(competition);
+                competitionManager->setCompetitionRules(competition->getRulesPointer());
+                competitionManager->setResults(&competition->getResultsReference());
+                competitionManager->setActualGate(configWindow->getStartingGateFromInput());
+                competitionManager->setActualRound(1);
+                if(type == CompetitionRules::Team)
+                    static_cast<TeamCompetitionManager *>(competitionManager)->setActualGroup(1);
+                competitionManager->setBaseDSQProbability(configWindow->getBaseDSQProbability());
+                competitionManager->setWindGenerationSettings(configWindow->getWindGeneratorSettingsEditor()->getWindsGenerationSettingsFromInputs());
+
+                if(type == CompetitionRules::Individual){
+                    if(competition->getRulesPointer()->getRoundsReference().isEmpty() == false && competition->getRulesPointer()->getRoundsReference()[0].getKO())
+                    {
+                        competition->getRoundsKOGroupsReference().push_back(configWindow->getSeasonCompetitionGroups());
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(KOGroup::getJumpersFromGroups(&competition->getRoundsKOGroupsReference().first()));
+                    }
+                    else{
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(configWindow->getSeasonCompetitionJumpers());
+                        competition->getRoundsKOGroupsReference().push_back(QVector<KOGroup>());
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
+                    }
+                    competition->setStartList(static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().first());
+
+                }
+                else if(type == CompetitionRules::Team){
+                    competition->setTeams(configWindow->getCompetitionTeamsReference());
+                    static_cast<TeamCompetitionManager *>(competitionManager)->getRoundsTeamsReference().push_back(MyFunctions::convertToVectorOfPointers(&competition->getTeamsReference()));
+                }
 
                 if(type == CompetitionRules::Team)
-                dynamic_cast<TeamCompetitionManager *>(competitionManager)->setupStartListStatusesForActualRound(true);
-            else
-                competitionManager->setupStartListStatusesForActualRound();
-            competitionManager->setActualStartListIndex(0);
-            competitionManager->getRoundsStartingGatesReference().push_back(competitionManager->getActualGate());
+                    dynamic_cast<TeamCompetitionManager *>(competitionManager)->setupStartListStatusesForActualRound(true);
+                else
+                    competitionManager->setupStartListStatusesForActualRound();
+                competitionManager->setActualStartListIndex(0);
+                competitionManager->getRoundsStartingGatesReference().push_back(competitionManager->getActualGate());
 
-            auto managerWindow=std::make_unique<CompetitionManagerWindow>(competitionManager,this);
-            managerWindow->setInrunSnowGenerator(InrunSnowGenerator(configWindow->getInrunSnowGeneratorSettingsWidget()->getBase(), configWindow->getInrunSnowGeneratorSettingsWidget()->getDeviation()));
-            if(configWindow->getWeatherSetup())
-                managerWindow->bindWeatherSetup(configWindow->getWeatherSetup(),QRandomGenerator::global()->generate64());
+                managerWindow=std::make_unique<CompetitionManagerWindow>(competitionManager,this);managerWindow->allowPuttingAside();
+                managerWindow->setInrunSnowGenerator(InrunSnowGenerator(configWindow->getInrunSnowGeneratorSettingsWidget()->getBase(), configWindow->getInrunSnowGeneratorSettingsWidget()->getDeviation()));
+                if(configWindow->getWeatherSetup())
+                    managerWindow->bindWeatherSetup(configWindow->getWeatherSetup(),QRandomGenerator::global()->generate64());
+            }
             if(quickSimulation){
                 managerWindow->setProperty("quickSeasonSimulation",true);
                 managerWindow->setProperty("forceAutomaticGate",true);
@@ -1402,13 +1438,20 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
                 managerWindow->done(competitionManager->checkCompetitionEnd()?QDialog::Accepted:QDialog::Rejected);
             }
             if((quickSimulation?managerWindow->result():managerWindow->exec()) != QDialog::Accepted){
-                formCheckpoint.restore();refreshProfileDrafts();
+                // Left for good: the event is as it was. Put aside: the saved rounds wait for it, the form stays at its date.
+                const QJsonObject aside=managerWindow->stateAside();
+                if(aside.isEmpty())formCheckpoint.restore();else {formCheckpoint.commit();simulationSave->getActualSeason()->markStarted();}
+                refreshProfileDrafts();
                 managerWindow.reset();managerOwner.reset();
                 *competition=beforeStart;
                 competition->getResultsReference().fixSingleResultsJumps();
+                if(!aside.isEmpty())competition->paused=aside;
                 simulationSave->updateNextCompetitionIndex();fillNextCompetitionInformations();
-                markSeasonChanged();return;
+                markSeasonChanged();
+                if(!aside.isEmpty()){if(autosaveTimer)autosaveTimer->stop();saveSeasonChanges();}
+                return;
             }
+            competition->paused={};
             if(type==CompetitionRules::Individual && competition->getSerieType()==CompetitionInfo::Competition
                 && simulationSave->getEngineVersion()==2)
                 recordNonStarterForms(*competition,*simulationSave,managerWindow->property("dayFormSeed"));
