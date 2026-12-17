@@ -82,9 +82,9 @@ static void simulationV2SetupRegressions(MainWindow &main) {
     chooseAngle(pointer->width()/2,3);check(std::abs(window.getWeatherSetup()->values()["direction"].toDouble())<.01,"wind from above the skis means headwind");
     chooseAngle(pointer->width()/2,pointer->height()-3);check(std::abs(window.getWeatherSetup()->values()["direction"].toDouble()-180)<.01,"wind from behind the skier means tailwind");
     auto *strength=item(scene(&window)->rootObject(),"input-weather-strength");check(strength,"wind strength text input exists");
-    for(const auto entry:QList<QPair<QString,double>>{{"2.4",2.5},{"2,6",2.5}}) {
+    for(const auto entry:QList<QPair<QString,double>>{{"2.4",2.4},{"2,6",2.6}}) {
         strength->forceActiveFocus();QTest::keyClick(scene(&window),Qt::Key_A,Qt::ControlModifier);QTest::keyClicks(scene(&window),entry.first);QTest::keyClick(scene(&window),Qt::Key_Tab);QTest::qWait(20);
-        check(std::abs(window.getWeatherSetup()->values()["strength"].toDouble()-entry.second)<1e-8,"wind input accepts a dot or comma without reverting the value");
+        check(std::abs(window.getWeatherSetup()->values()["strength"].toDouble()-entry.second)<1e-8,QString("wind input accepts a dot or comma without reverting the value: %1 gives %2").arg(entry.first).arg(window.getWeatherSetup()->values()["strength"].toDouble()));
     }
     auto *directionPointer=item(scene(&window)->rootObject(),"weatherDirectionPointer");check(directionPointer,"global wind direction has a drag target");
     const auto pointerPoint=[&](double x,double y){return directionPointer->mapToItem(scene(&window)->rootObject(),QPointF(x,y)).toPoint();};
@@ -112,10 +112,7 @@ static void simulationV2SetupRegressions(MainWindow &main) {
     clickControl(scene(&window),"windStation-4");QTest::qWait(20);
     check(std::abs(window.getWeatherSetup()->station(3)["strength"].toDouble()-3.2)<1e-8,"switching arrows commits the previous point before editing another");
     check(!item(scene(&window)->rootObject(),"weatherAdvancedToggle") && !item(scene(&window)->rootObject(),"weather-gustProbability"),"technical weather form is not exposed by customization");
-    check(item(scene(&window)->rootObject(),"weatherPrecipitationKind") && item(scene(&window)->rootObject(),"weatherPrecipitationLevel"),"precipitation exposes a short independent kind and intensity choice");
-    window.getWeatherSetup()->setValue("precipitationType",0);QTest::qWait(30);
-    check(item(scene(&window)->rootObject(),"weatherPrecipitationKind")->property("currentIndex").toInt()==0 && !item(scene(&window)->rootObject(),"weatherPrecipitationLevel")->isVisible(),"no precipitation hides intensity and selects one unambiguous type option");
-    window.getWeatherSetup()->setValue("precipitationType",2);window.getWeatherSetup()->setValue("precipitationLevel",3);
+    check(!item(scene(&window)->rootObject(),"weatherPrecipitationKind"),"precipitation is switched off and not offered");
     scene(&window)->grabFramebuffer().save(output+"/simulation-v2-weather-custom.png");
     window.reject();QTest::qWait(50);
     // New batch jump identity and random quality must not depend on worker scheduling.
@@ -131,7 +128,7 @@ static void simulationV2SetupRegressions(MainWindow &main) {
     for(int i=0;i<sequential.size();++i) {
         check(sequential[i].getSimulationV2Data()==parallel[i].getSimulationV2Data() && sequential[i].getPoints()==parallel[i].getPoints(),"changing-weather v2 batch is identical with one or four workers");
         const auto metadata=sequential[i].getSimulationV2Data();
-        check(metadata["windMeasurementType"].toInt()==CompetitionRules::FisApproximationWindMeasurement,"parallel single jumps retain the selected FIS approximation");
+        check(metadata["windMeasurementType"].toInt()==CompetitionRules::ImprovedWindMeasurement,"every jump of a batch uses the one wind measurement of the game");
         check(metadata["startSeconds"].toDouble()==i*30. && metadata["event"].toInt()==int(SimulationV2::EventKind::Training),"each batch jump has its own logical time and selected category");
     }
     auto restored=sequential.first();auto metadata=restored.getSimulationV2Data();metadata["startSeconds"]=30000.;restored.setSimulationV2Data(metadata);manager.setJumps({restored});

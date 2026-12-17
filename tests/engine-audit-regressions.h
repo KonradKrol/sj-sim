@@ -3,8 +3,19 @@
 #include "../source/utilities/functions.h"
 #include <stdexcept>
 
+// A contest with several resets of points: the groups of the first rounds keep their place in memory, because
+// the manager, the start list and the table of groups point at them.
+static void koGroupAddressesRegression() {
+    CompetitionInfo info;QVector<QVector<KOGroup> *> kept;
+    for(int round=0;round<12;++round){info.getRoundsKOGroupsReference().push_back(QVector<KOGroup>(round%3));kept.append(&info.getRoundsKOGroupsReference().last());}
+    for(int round=0;round<12;++round)check(kept[round]==&info.getRoundsKOGroupsReference()[round] && kept[round]->size()==round%3,"groups of an earlier round are not moved by a later one");
+    qInfo()<<"PASS: knockout groups keep their place through many rounds";
+}
+
 static void engineAuditRegressions(int selected=0) {
-    auto jumper=GlobalDatabase::get()->getEditableGlobalJumpers().first();auto hill=GlobalDatabase::get()->getEditableGlobalHills().first();hill.setRecord(0);hill.setPointsForGate(5);
+    if(selected==0)koGroupAddressesRegression();
+    Jumper jumper("Audit","Engine","POL");Hill hill("Audit hill","POL",120,134);hill.setPointsForMeter(1.8);hill.setPointsForKPoint(60);hill.setRecord(0); // without the new profiles: the engine of older saves
+    hill.setPointsForGate(5);
     CompetitionRules rules;rules.setHasDsq(false);rules.setHasJudgesPoints(true);rules.setHasGateCompensations(true);rules.setHasWindCompensations(false);
     JumpManipulator manipulation;manipulation.setExactJudges({18,18,18,18,18});manipulation.setDistanceRange({100,100});
     JumpSimulator engine(&jumper,{},&hill);engine.setCompetitionRules(&rules);engine.setManipulator(&manipulation);engine.setGate(10);engine.setCompetitionStartGate(10);engine.setDSQBaseProbability(100);engine.setJumpsImportance(5);
@@ -24,7 +35,7 @@ static void engineAuditRegressions(int selected=0) {
         } else if(test==4) {
             auto *settings=GlobalSimulationSettings::get();const auto scale=settings->getMaxSkills();settings->setMaxSkills(100);hill.setCharacteristics({});jumper.getJumperSkillsPointer()->setCharacteristics({});jumper.getJumperSkillsPointer()->setFlightStyle(JumperSkills::ModernVStyle);jumper.getJumperSkillsPointer()->setForm(50);jumper.getJumperSkillsPointer()->setFlightTechnique(50);
             jumper.getJumperSkillsPointer()->insertCharacteristic("flight-height",Hill::calculateBestFlightHeightLevel(&hill));engine.previewDistance();const double rating=engine.getSimulationData()->getFlightRating();settings->setMaxSkills(scale);
-            check(std::abs(rating-50)<1e-8,"the hill's ideal flight height has zero mismatch penalty");
+            check(std::abs(rating-50)<1e-8,QString("the hill's ideal flight height has zero mismatch penalty: %1").arg(rating));
         } else if(test==5) {
             manipulation.setExactJudges({19.5});check(manipulation.getExactJudges().size()==5 && manipulation.getExactJudges()[1]==-1,"short judge override is padded with unspecified marks");engine.simulateJump();check(engine.getJumpData().getJudges()[0]==19.5,"a single exact judge override remains usable");manipulation.setExactJudges({25,-2,18,18,18});check(manipulation.getExactJudges()[0]==20 && manipulation.getExactJudges()[1]==-1,"invalid exact marks cannot exceed scoring bounds");
         } else if(test==6) {

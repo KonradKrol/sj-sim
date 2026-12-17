@@ -163,8 +163,8 @@ static void classificationUiRegressions(MainWindow &main)
     Season season;season.setSeasonNumber(2026);season.setCalendars({calendar});season.setActualCalendar(calendar);save.setSeasons({season});save.setActualSeason(&save.getSeasonsReference().first());save.fixJumpersFormInstabilities();save.updateNextCompetitionIndex();
     SimulationSaveManagerWindow manager(&save,&main);manager.fillNextCompetitionInformations();render(&manager,"classification-manager");
     presentation(&manager)->resize(1440,1000);QTest::qWait(120);
-    auto *bridge=manager.findChild<QuickBridge *>();auto *backend=bridge->findChild<QuickCalendar *>();check(backend,"calendar backend exists");
-    bridge->edit(bridge->root()->values().value("id").toInt(),4);QTest::qWait(120);
+    auto *bridge=manager.findChild<QuickBridge *>();
+    bridge->edit(bridge->root()->values().value("id").toInt(),4);QTest::qWait(120);auto *backend=bridge->findChild<QuickCalendar *>();check(backend,"calendar backend exists");
     auto *workspace=item(scene(&manager)->rootObject(),"calendarWorkspace");check(workspace,"calendar workspace is visible");
     workspace->setProperty("section",1);QTest::qWait(100);
     auto *classes=item(scene(&manager)->rootObject(),"calendarClassesWorkspace");check(classes,"classification workspace exists");classes->setProperty("editing",true);

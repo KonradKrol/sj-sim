@@ -159,7 +159,8 @@ Item {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
             spacing: Theme.compact ? 6 : 16
             ColumnLayout {
-                visible: !calendar.compact || !calendar.editing || calendar.panel==="planning"
+                // An empty calendar always offers to add the first competition.
+                visible: !calendar.compact || !calendar.editing || calendar.panel==="planning" || calendar.backend.events.length===0
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; Layout.minimumHeight: 0
                 Layout.preferredWidth: 320
                 spacing: calendar.tight ? 4 : 8
@@ -219,7 +220,7 @@ Item {
                 }
             }
             ColumnLayout {
-                visible: !calendar.compact || calendar.editing || calendar.backend.events.length===0
+                visible: !calendar.compact || calendar.panel==="planning" || (calendar.editing && calendar.backend.events.length>0)
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; Layout.minimumHeight: 0
                 Layout.preferredWidth: 500; spacing: Theme.dp(6)
                 CalendarInspector {

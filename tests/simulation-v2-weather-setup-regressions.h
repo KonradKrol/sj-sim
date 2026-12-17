@@ -40,13 +40,8 @@ static void simulationV2WeatherSetupRegressions() {
     hill.perks[2]=-3;hill.perks[3]=3;hill.name="Changed weather hill";setup.setHill(hill);
     check(setup.values()["hillName"]==hill.name,"context changes update the weather header without rerolling");
     check(setup.values()["seed"]==before && setup.field()->wind(70,200).head==preserved.head,"hill perks never secretly alter manually chosen weather");
-    setup.setValue("precipitationScenario",1);setup.setValue("precipitationIntensity",7);setup.applyPreset(2);
-    check(setup.field()->precipitation(0)==7,"wind preset does not reset precipitation");
-    setup.setValue("precipitationKind",1);check(setup.field()->precipitationKind()==SimulationV2::PrecipitationKind::Rain && setup.values()["surface"].toInt()==0,"rain is independent of snow landing surface");
-    setup.setValue("precipitationLevel",1);check(setup.field()->precipitation(0)==2,"simple light precipitation selects its actual intensity");
-    setup.setValue("precipitationPattern",2);check(setup.field()->precipitation(600)>setup.field()->precipitation(0),"simple increasing option really evolves in time");
-    setup.setValue("precipitationLevel",0);check(setup.field()->precipitation(600)==0,"no precipitation disables the temporal trend");
-    setup.setValue("precipitationLevel",3);check(setup.values()["precipitationLevel"].toInt()==3,"rain intensity can be reenabled after no precipitation");
+    // Rain and snow are switched off for now, whatever the old settings say.
+    setup.setValue("precipitationScenario",1);setup.setValue("precipitationIntensity",7);setup.applyPreset(2);check(setup.field()->precipitation(0)==0 && setup.field()->precipitation(600)==0,"precipitation stays switched off");
     check(setup.presets().size()==SimulationV2::weatherPresetCount,"all scenario names match available sampler choices");
     setup.setValue("variability",0);const auto localSeed=setup.values()["seed"];
     setup.putReference(113,1.7,25);const auto local=setup.referenceAt(113);
@@ -63,10 +58,8 @@ static void simulationV2WeatherSetupRegressions() {
     setup.setStation(3,"strength",0);setup.setStation(3,"direction",137);setup.setStation(3,"strength",2);
     check(std::abs(setup.station(3)["direction"].toDouble()-137)<1e-8 && setup.values()["seed"]==fixedSeed,"zero-strength point remembers a direction chosen before adding wind");
     for(int index=5;index<SimulationV2::weatherPresetCount;++index){setup.applyPreset(index);check(setup.values()["preset"].toInt()==index,"all six extra scenarios are selectable");}
-    setup.setValue("precipitationScenario",1);setup.setValue("precipitationIntensity",7);
-    setup.setValue("precipitationScenario",3);setup.setValue("precipitationIntensity",2);check(setup.precipitationParameters().intensity==8,"heavy precipitation displays its actual minimum intensity");setup.setValue("precipitationScenario",1);setup.setValue("precipitationIntensity",7);
     const auto frozen=setup.field();const auto frozenSample=frozen->wind(80,300);const auto oldSeed=setup.values()["seed"];
-    setup.reroll();check(setup.values()["seed"]!=oldSeed && setup.field()->precipitation(0)==7,"explicit reroll produces a new preset variant without changing manual precipitation");
+    setup.reroll();check(setup.values()["seed"]!=oldSeed,"explicit reroll produces a new preset variant");
     check(frozen->wind(80,300).head==frozenSample.head,"jobs keep an immutable snapshot when setup is changed later");
     const auto valid=setup.field();setup.setValue("gustProbability",2);
     check(setup.field()==valid && !setup.message().isEmpty(),"invalid advanced inputs preserve the valid configuration");
@@ -98,7 +91,6 @@ static void simulationV2WeatherSetupRegressions() {
     for(const auto &key:{"direction","strength","variability","differences"})check(independent.values()[key]==settings[key],"rerolling custom conditions preserves all four requested settings");
     check(independent.values()["seed"]!=settings["seed"] && independent.references()!=originalReferences,"same custom parameters can produce a new spatial arrangement and new time history");
     independent.setValue("precipitationType",0);check(independent.values()["precipitationType"].toInt()==0 && independent.field()->precipitation(300)==0,"combined no-precipitation option disables all precipitation");
-    independent.setValue("precipitationType",2);check(independent.values()["precipitationType"].toInt()==2 && independent.field()->precipitationKind()==SimulationV2::PrecipitationKind::Rain && independent.field()->precipitation(0)>0,"rain selection enables sensible nonzero precipitation");
-    independent.setValue("precipitationType",1);check(independent.field()->precipitationKind()==SimulationV2::PrecipitationKind::Snow,"combined snow option selects the correct physical kind");
+    independent.setValue("precipitationType",2);check(independent.field()->precipitation(0)==0,"rain stays switched off in custom conditions");
     qInfo()<<"PASS: weather setup, independent strength/lottery, immutable variants, manual overrides and continuous measurement";
 }

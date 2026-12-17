@@ -39,6 +39,7 @@ static void simulationV2ContestWeatherRegressions(MainWindow &main) {
             if(auto *box=qobject_cast<QMessageBox *>(widget);box && box->isVisible()){auto *answer=box->button(QMessageBox::Yes);if(!answer)answer=box->button(QMessageBox::Ok);if(answer)answer->click();else box->accept();}
             if(auto *input=qobject_cast<QInputDialog *>(widget);input && input->isVisible()){input->setIntValue(2);input->accept();}
         }});dialogs.start(20);
+        window.show();QTest::qWait(40); // a jump of a window that is closed ends at once
         if(mode==0) {
             auto *first=manager->getActualJumper();QMetaObject::invokeMethod(&window,"on_pushButton_jump_clicked",Qt::DirectConnection);
             auto *second=manager->getActualJumper();window.skipCurrentJump();

@@ -314,6 +314,7 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     calendar->setCompetitions({individual,team,qualification});save->getActualSeason()->setCalendars({calendar});save->getActualSeason()->setActualCalendar(calendar);save->getActualSeason()->setDatesEnabled(true);
     Season empty;empty.setSeasonNumber(2025);save->getSeasonsReference().append(empty);save->setActualSeason(&save->getSeasonsReference().first());save->updateNextCompetitionIndex();
     {
+        const auto same=[](const QVector<Jumper *> &a,const QVector<Jumper *> &b){return a.size()==b.size() && QSet<Jumper *>(a.cbegin(),a.cend())==QSet<Jumper *>(b.cbegin(),b.cend());}; // the start list has an order of its own
         SaveJumpersList firstRoster("First"),secondRoster("Calendar roster");firstRoster.setJumpers(save->getJumpersReference().mid(0,4));secondRoster.setJumpers(save->getJumpersReference().mid(4,4));save->setJumpersLists({firstRoster,secondRoster});save->setActiveJumpersListId(firstRoster.getId());calendar->setJumpersListId(secondRoster.getId());
         {
             auto *emptyClass=new Classification("Empty ranking");emptyClass->setClassificationType(Classification::Individual);calendar->getClassificationsReference().append(emptyClass);
@@ -328,12 +329,12 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
         calendar->setJumpersListId(QUuid::createUuid().toString(QUuid::WithoutBraces));
         {
             CompetitionConfigWindow stale(CompetitionConfigWindow::SeasonCompetition,&main,save.get());
-            check(stale.getSeasonCompetitionJumpers()==firstRoster.getJumpers() && calendar->jumpersListId().isEmpty(),"a missing calendar roster falls back to the current active list and clears the stale assignment");stale.reject();
+            check(same(stale.getSeasonCompetitionJumpers(),firstRoster.getJumpers()) && calendar->jumpersListId().isEmpty(),"a missing calendar roster falls back to the current active list and clears the stale assignment");stale.reject();
         }
         calendar->setJumpersListId(secondRoster.getId());
         {
             CompetitionConfigWindow setup(CompetitionConfigWindow::SeasonCompetition,&main,save.get());setup.show();QTest::qWait(100);
-            check(setup.getSeasonCompetitionJumpers()==secondRoster.getJumpers() && save->activeJumpersListId()==secondRoster.getId(),"calendar assignment activates its own exact athlete list");
+            check(same(setup.getSeasonCompetitionJumpers(),secondRoster.getJumpers()) && save->activeJumpersListId()==secondRoster.getId(),"calendar assignment activates its own exact athlete list");
             auto *bridge=setup.findChild<QuickBridge *>();auto *picker=bridge?bridge->findChild<QuickRoster *>():nullptr;check(picker,"competition roster bridge");picker->applyPreset(0,0);
             check(setup.getSeasonCompetitionJumpers().size()==8 && calendar->jumpersListId()==secondRoster.getId() && save->activeJumpersListId()==secondRoster.getId(),"manual preparation can add other athletes without changing the calendar assignment");setup.reject();
         }
@@ -416,7 +417,7 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     }
     calendar->normalizeCompetitionEvents();save->updateNextCompetitionIndex();manager.refreshCalendarState();auto *overviewBridge=manager.findChild<QuickBridge *>();overviewBridge->refresh();QTest::qWait(80);
     auto *overviewNode=qobject_cast<QuickNode *>(overviewBridge->find("quickSeasonOverview"));check(overviewNode,"season overview has a dedicated data projection");
-    const auto upcoming=overviewNode->values()["events"].toList();check(upcoming.size()==5,"overview projects five upcoming main events, not seven or separate training rows");
+    const auto upcoming=overviewNode->values()["events"].toList();check(upcoming.size()==7,"overview projects seven upcoming main events without separate training rows");
     check(upcoming[0].toMap()["trainingCount"].toInt()==1 && upcoming[0].toMap()["trial"].toBool() && !upcoming[0].toMap()["flag"].toString().isEmpty(),"training, trial and flag stay inside the parent competition preview");
     const auto preparations=upcoming[0].toMap()["preparations"].toList();check(preparations.size()==2 && preparations[0].toMap()["training"].toBool() && !preparations[0].toMap()["played"].toBool() && preparations[0].toMap()["current"].toBool() && preparations[1].toMap()["played"].toBool(),"overview identifies the current training and completed trial under its qualification");
     check(upcoming[0].toMap()["qualification"].toBool() && !preparations[0].toMap()["date"].toString().isEmpty(),"qualification preparation keeps its scheduled date and context");

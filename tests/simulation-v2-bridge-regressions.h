@@ -36,7 +36,7 @@ static void simulationV2BridgeRegressions()
     auto damaged=athletePack.toJson();auto entries=damaged["jumpers"].toArray();auto entry=entries[0].toObject();entry.remove("simulation-v2");entries[0]=entry;damaged["jumpers"]=entries;
     check(!DataPack::fromJson(damaged,decoded,error),"new catalog pack requires complete new profiles");
     auto duplicate=authors;duplicate["profiles"]=QJsonArray{athlete.toJson(),athlete.toJson()};check(!DataPack::fromJson(duplicate,decoded,error),"duplicate profile identities rejected");
-    DataPack legacy;legacy.name="Old athletes";legacy.jumpers.append(GlobalDatabase::get()->getGlobalJumpers().first());
+    DataPack legacy;legacy.name="Old athletes";{auto old=Jumper::getJsonObject(GlobalDatabase::get()->getGlobalJumpers().first());old.remove("simulation-v2");legacy.jumpers.append(Jumper::getFromJson(old));}
     const auto sourceJson=legacy.toJson();SimulationV2::PackMigration migrated;
     check(SimulationV2::approximateLegacyPack(legacy,100,migrated,error) && legacy.toJson()==sourceJson,"migration creates a separate pack and leaves the source untouched");
     const auto converted=migrated.pack.jumpers.first().getSimulationProfile();
