@@ -28082,6 +28082,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>%1. miejsce</source>
             <translation>%1. místo</translation>
         </message>
+        <message>
+            <source>Awans do konkursu</source>
+            <translation>Postup do závodu</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DPanel</name>
@@ -30726,6 +30730,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Pomiń</source>
             <translation>Přeskočit</translation>
+        </message>
+        <message>
+            <source>Plansza %1 z %2</source>
+            <translation>Obrazovka %1 z %2</translation>
+        </message>
+        <message>
+            <source>Dostosuj zapowiedź</source>
+            <translation>Přizpůsobit upoutávku</translation>
         </message>
     </context>
 <context>
@@ -35320,6 +35332,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>wynik serii</source>
             <translation>v kole</translation>
+        </message>
+        <message>
+            <source>Poprzednie kwalifikacje</source>
+            <translation>Předchozí kvalifikace</translation>
         </message>
     </context>
 <context>

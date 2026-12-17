@@ -61,6 +61,25 @@ Pane {
                 Label { objectName: "jump3DName"; text: card.summary.name || "—"; color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.WordWrap }
             }
             Rectangle {
+                objectName: "jump3DQualified"
+                visible: !card.trial && !card.out && card.summary.qualified===true
+                implicitWidth: qualifiedLabel.implicitWidth+Theme.dp(14)
+                implicitHeight: qualifiedLabel.implicitHeight+Theme.dp(6)
+                color: Theme.selection
+                radius: Theme.dp(6)
+                Accessible.role: Accessible.StaticText
+                Accessible.name: qsTr("Awans do konkursu")
+                Label {
+                    id: qualifiedLabel
+                    anchors.centerIn: parent
+                    text: "Q"
+                    font.family: Theme.mono
+                    font.weight: Font.Bold
+                    color: Theme.ink
+                    Accessible.ignored: true
+                }
+            }
+            Rectangle {
                 objectName: "jump3DRank"
                 readonly property bool known: card.shows("position") && card.summary.positionNumber>0 && card.shows("points")
                 // Until the result is known, the place after the rounds before.

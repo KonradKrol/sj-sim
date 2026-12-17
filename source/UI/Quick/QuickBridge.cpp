@@ -1097,6 +1097,13 @@ void QuickBridge::refresh() {
             const int jumps=team?qMax(1,manager->getCompetitionRules()->getJumpersInTeamCount()):1; // of one round
             auto *ranked=!team?manager->getResults()->getResultOfIndividualJumper(displayedJump->getJumper())
                 :displayedJump->getJumper()==window->latestJumper() && window->latestTeam()?manager->getResults()->getResultOfTeam(const_cast<Team *>(window->latestTeam())):nullptr;
+            if((stage==0 || stage>=5) && window->isJump3DOpen() && ranked
+                && manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications
+                && !displayedJump->getDNS() && !displayedJump->getDSQ()) {
+                const int qualification=team?manager->qualificationStatus(ranked->getTeam())
+                                            :manager->qualificationStatus(displayedJump->getJumper());
+                summary["qualified"]=qualification==StartListCompetitorStatus::SureAdvanced;
+            }
             const int round=!ranked?1:team?(int(ranked->getJumps().size())-1)/jumps+1:preview && preview->getJumperResult()?preview->selectedRound()+1:1;
             if(round>1)if(const auto standing=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,(round-1)*jumps);!standing.isEmpty()) {
                 summary["placeBefore"]=standing.value("position");summary["roundBefore"]=round-1;summary["teamBefore"]=team;

@@ -28081,6 +28081,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>%1. miejsce</source>
             <translation>place %1</translation>
         </message>
+        <message>
+            <source>Awans do konkursu</source>
+            <translation>Qualified for the competition</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DPanel</name>
@@ -30725,6 +30729,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Pomiń</source>
             <translation>Skip</translation>
+        </message>
+        <message>
+            <source>Plansza %1 z %2</source>
+            <translation>Screen %1 of %2</translation>
+        </message>
+        <message>
+            <source>Dostosuj zapowiedź</source>
+            <translation>Customize preview</translation>
         </message>
     </context>
 <context>
@@ -35319,6 +35331,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>wynik serii</source>
             <translation>of the round</translation>
+        </message>
+        <message>
+            <source>Poprzednie kwalifikacje</source>
+            <translation>Previous qualification</translation>
         </message>
     </context>
 <context>

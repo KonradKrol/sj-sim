@@ -648,6 +648,36 @@ Item {
         }
     }
 
+    Pane {
+        visible: show.active && !show.sample && show.part==="before" && show.index>=0
+        anchors { right: parent.right; top: parent.top }
+        padding: 0
+        background: Rectangle {
+            radius: Theme.controlRadius
+            color: Qt.rgba(Theme.stadium.r,Theme.stadium.g,Theme.stadium.b,.85)
+        }
+        contentItem: Row {
+            id: previewTools
+            spacing: Theme.dp(4)
+            Label {
+                objectName: "broadcastPageCounter"
+                anchors.verticalCenter: previewTools.verticalCenter
+                text: (show.index+1)+" / "+show.slides.length
+                Accessible.name: qsTr("Plansza %1 z %2").arg(show.index+1).arg(show.slides.length)
+                color: Theme.snow
+                font.family: Theme.mono
+                font.pointSize: Theme.caption
+                leftPadding: Theme.dp(9)
+                rightPadding: Theme.dp(5)
+            }
+            Jump3DButton {
+                objectName: "broadcastCustomize"
+                text: qsTr("Dostosuj zapowiedź")
+                onClicked: show.customizeRequested()
+            }
+        }
+    }
+
     // Only a hint which keys there are; it goes away by itself and comes back with the pointer.
     Row {
         id: hint

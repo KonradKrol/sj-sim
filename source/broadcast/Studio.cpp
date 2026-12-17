@@ -274,12 +274,9 @@ int Studio::screens(const QVariantList &cards)
 // A preview must not be long: what matters least is left out, and not always the same.
 void Studio::shorten(QVariantList &cards)
 {
-    // A qualification has half of it, without its long start list.
-    const bool half=!full();const int most=half?(m_mode==Short?4:m_mode==Numbers?9:6):m_mode==Short?7:m_mode==Numbers?18:12;
-    const auto worth=[this,half](const Card &c,int same) {
+    const int most=m_mode==Short?7:m_mode==Numbers?18:12;
+    const auto worth=[this](const Card &c,int same) {
         const auto slot=c["slot"].toString();const double luck=qHash(slot,m_day.seed)%200/100.;
-        if(half && slot=="starters")return 1.5;
-        if(half && slot=="hill")return 2+luck;
         if(slot=="last")return 1+luck;
         if(slot=="facts")return same>0?(m_plan.curious==Plan::Many?6:2)+luck-same*.5:5.;
         if(slot=="qualification")return 2.5+luck;
@@ -302,9 +299,11 @@ QVariantList Studio::before()
     QVariantList cards;m_told.clear();m_shown.clear();cards.append(title());
     if(m_plan.silent.contains(m_day.today.kind))return {};
     const auto put=[&cards,this](const char *slot,const std::function<Card()> &make){if(!m_plan.shows(slot))return;auto c=make();if(c.isEmpty() || (c.contains("rows") && c["rows"].toList().isEmpty() && c["rows"].toStringList().isEmpty() && c["kind"]!="person"))return;c["slot"]=slot;cards.append(c);};
-    const auto &today=m_day.today;const Event *latest=nullptr,*qualification=nullptr,*training=nullptr;
+    const auto &today=m_day.today;const Event *latest=nullptr,*qualification=nullptr,*training=nullptr,*previousQualifier=nullptr;
     for(const auto &e:m_day.past) {
         if(e.kind==Event::Contest && e.season==today.season && e.team==today.team)latest=&e;
+        if(e.kind==Event::Qualification && e.season==today.season && e.team==today.team && !e.scores.isEmpty())
+            previousQualifier=&e;
         if(!today.group.isEmpty() && e.group==today.group && e.team==today.team){if(e.kind==Event::Qualification)qualification=&e;else if(e.kind!=Event::Contest)training=&e;}
     }
     const Table *main=nullptr;for(const auto &t:m_day.tables)if(t.teams==today.team){main=&t;break;}
@@ -318,13 +317,16 @@ QVariantList Studio::before()
     }
     const auto person=[&](const char *slot,const std::function<Card()> &make){put(slot,make);if(!cards.isEmpty())if(const auto c=cards.last().toMap();c["slot"]==slot)m_shown.insert(c["id"].toString());};
     const auto curious=[&](int usual,int depth,const QVector<Fact> &facts,const QStringList &told){if(m_plan.shows("facts"))tell(cards,m_analyst.choose(facts,m_plan.some(usual),depth,told,m_shown),"facts");};
-    if(!full()) { // a qualification: the same foundations, without the side stories
-        if(today.advance>0){auto c=field();c["slot"]="field";cards.append(c);}
+    if(today.kind==Event::Qualification) {
         put("hill",[&]{return hill();});put("weather",[&]{return weather();});
-        if(training)put("qualification",[&]{return scores(*training,training->kind==Event::Trial?tr("Najlepsi w serii próbnej"):tr("Najlepsi na treningu"),m_mode==Short?5:8);});
-        person("favourite",[&]{return favourite();});person("watch",[&]{return watch();});
-        curious(m_mode==Numbers?3:1,m_mode==Numbers?2:1,m_analyst.before(),m_before);
-        put("starters",[&]{return starters();});shorten(cards);return timed(cards);
+        if(today.advance>0){auto c=field();c["slot"]="field";cards.append(c);}
+        if(main)put("table",[&]{auto c=table(*main,5);c["seconds"]=6;return c;});
+        if(previousQualifier)
+            put("qualification",[&]{return scores(*previousQualifier,tr("Poprzednie kwalifikacje"),3);});
+        else if(training)
+            put("qualification",[&]{return scores(*training,training->kind==Event::Trial?tr("Najlepsi w serii próbnej"):tr("Najlepsi na treningu"),3);});
+        put("starters",[&]{return starters();});
+        return timed(cards);
     }
     put("hill",[&]{return hill();});put("weather",[&]{return weather();});
     if(m_day.season)put("calendar",[&]{return calendar();});

@@ -74,11 +74,29 @@ static void broadcastAnalystRegressions()
         bool recent=false,order=true;int now=0,old=0;for(const auto &x:c["form"].toList()){const bool r=x.toMap()["recent"].toBool();order=order && !(recent && !r);recent=r;(r?now:old)++;check(!x.toMap()["hill"].toString().isEmpty(),"the hill of a result");}
         check(order && now>0 && old>0,"recent results stand after the earlier ones");
     }
-    // Trainings are modest, a qualification tells how many go on.
+    // Trainings are modest. Qualifications retain the standings and full start list.
     auto training=day;training.today.kind=Event::Training;Studio modest(training,flag,Studio::Television);check(modest.before().size()<=3 && seconds(modest.before())<16,"a training begins almost at once");
     auto qualification=day;qualification.today.kind=Event::Qualification;qualification.today.advance=10;Studio between(qualification,flag,Studio::Television);const auto cards=between.before();check(kinds(cards).contains("field") && !kinds(cards).contains("odds"),"a qualification is about the advance");
-    check(Studio::screens(cards)<=6 && seconds(cards)<=seconds(usual)*.55,QString("a qualification has half of the preview: %1 screens, %2 s of %3 s").arg(Studio::screens(cards)).arg(seconds(cards)).arg(seconds(usual)));
+    check(kinds(cards).last()=="starters" && seconds(cards)<seconds(usual),"a short qualification preview ends with the full start list");
     for(const auto &c:cards)if(c.toMap()["kind"]=="field")check(c.toMap()["starters"].toInt()==15 && c.toMap()["through"].toInt()==10 && c.toMap()["out"].toInt()==5,"who goes on and who goes home");
+    auto earlier=qualification.past.last();
+    earlier.kind=Event::Qualification;
+    qualification.past.append(earlier);
+    for(int i=15;i<80;++i) {
+        Starter s;
+        s.id=QString::number(i);s.name=s.id;s.number=i+1;
+        qualification.starters.append(s);
+    }
+    Studio large(qualification,flag,Studio::Television);
+    const auto programme=large.before();
+    check(programme.last().toMap()["rows"].toList().size()==80,"the start list is kept in full even with a large field");
+    int standings=0,previous=0;
+    for(const auto &card:programme) {
+        const auto c=card.toMap();
+        if(c["slot"]=="table")standings=c["rows"].toList().size();
+        if(c["slot"]=="qualification")previous=c["rows"].toList().size();
+    }
+    check(standings==5 && previous==3 && !kinds(programme).contains("person"),"five leaders and three results from the previous qualification are enough");
     // The very first event of a season: nothing is known, nothing breaks.
     auto first=broadcastSeason(0);first.tables.clear();Studio opening(first,flag,Studio::Numbers);check(kinds(opening.before()).contains("starters"),"the first contest of a season has its preview");
     Studio nothing(Day(),flag,Studio::Television);nothing.before();nothing.between(Event());nothing.ending(Event(),{});
