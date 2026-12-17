@@ -817,7 +817,7 @@ void QuickBridge::refresh() {
             if(stage>0 && stage<5){for(const auto &key:{"standings","next","startList"})if(m_context.contains(key))context[key]=m_context.value(key);}
             else {
                 const bool begun=manager->getActualStartListIndex()>0 || stage>0 || manager->checkRoundEnd() || manager->checkCompetitionEnd(); // the last jump belongs to this part of the round
-                context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,16,flagSource);
+                context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,1000,flagSource);
                 if(begun)if(const auto mark=latestJumpMark(manager);!mark.isEmpty())context["jumpMark"]=mark;
                 // Both athletes of a knockout pair have jumped: their duel for the picture.
                 if(auto *latest=const_cast<Jumper *>(window->latestJumper());begun && latest)if(auto *other=pairPartner(manager,latest)) {
@@ -852,7 +852,7 @@ void QuickBridge::refresh() {
                     for(int i=qMax(0,manager->getActualStartListIndex());i<statuses.size();++i) {
                         const auto *athlete=statuses[i].getJumper();
                         if(statuses[i].getJumpStatus()!=StartListCompetitorStatus::Unfinished || !athlete)continue;
-                        ++remaining;if(rows.size()>=15)continue;
+                        ++remaining;
                         QVariantMap row{{"number",window->startNumber(athlete)},{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())}};
                         if(round>1 && !team)if(auto *ranked=manager->getResults()->getResultOfIndividualJumper(const_cast<Jumper *>(athlete)))row["place"]=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,count).value("position");
                         rows.append(row);

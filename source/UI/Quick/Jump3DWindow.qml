@@ -244,6 +244,7 @@ Popup {
                 if(shift)scene.turnBy(across*5,up*4);else scene.moveBy(across*.05,up*.05)
             }
             else if(scene.freedom===Jump3DView.Turns && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
+            else if((event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown) && (startListBoard.visible || seasonBoard.visible || board.visible))(startListBoard.visible ? startListBoard : seasonBoard.visible ? seasonBoard : board).turn(event.key===Qt.Key_PageUp ? -1 : 1)
             else if(event.key===Qt.Key_H || event.key===Qt.Key_Question){if(!event.isAutoRepeat)popup.helpShown=!popup.helpShown}
             else if(event.key===Qt.Key_C){if(!event.isAutoRepeat)popup.savePicture()}
             else if((event.key===Qt.Key_Comma || event.key===Qt.Key_Period) && scene.paused)scene.stepBy(event.key===Qt.Key_Comma ? -1/30 : 1/30)
@@ -635,6 +636,7 @@ Popup {
                             ["K",qsTr("Klasyfikacja w konkursie")],
                             ["L",qsTr("Lista startowa w konkursie")],
                             ["V",qsTr("Wirtualna klasyfikacja sezonu w trakcie konkursu")],
+                            ["PgUp PgDn",qsTr("Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą")],
                             ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
                             ["F",qsTr("Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza")],
                             ["1–4  T",qsTr("Jako kibic: trąbka, bęben, krzyk, podskoki i następna trybuna")],

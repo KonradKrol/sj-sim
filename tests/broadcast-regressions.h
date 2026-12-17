@@ -137,7 +137,7 @@ static void broadcastSeasonRegressions(MainWindow &main)
             for(const auto &t:day.tables)if(!t.rows.isEmpty() && !t.steps.isEmpty())check(std::abs(t.rows.first().points-t.steps.last().top.first().points)<.05 && t.rows.first().id==t.steps.last().top.first().id,"the history of the standings ends with the standings: "+t.name);
             write(name+QString(" · TV (%1 ms)").arg(took),before);write(name+" · STATYSTYKI",QuickBroadcast::cards(*window,"before",1));write(name+" · SKRÓT",QuickBroadcast::cards(*window,"before",2));
             // The window itself: the cards lie on the 3D picture, one after another.
-            const bool pictured=seen==(qEnvironmentVariableIsSet("SJ_BROADCAST_PICTURED")?qEnvironmentVariableIntValue("SJ_BROADCAST_PICTURED"):0);QQuickItem *content=nullptr,*show=nullptr;auto *quick=scene(window);
+            const bool pictured=seen==(qEnvironmentVariableIsSet("SJ_BROADCAST_PICTURED")?qEnvironmentVariableIntValue("SJ_BROADCAST_PICTURED"):0);QQuickItem *content=nullptr,*show=nullptr;bool wheeled=false;auto *quick=scene(window);
             const auto until=[&](const std::function<bool()> &ready,int limit){QElapsedTimer t;t.start();while(!ready() && t.elapsed()<limit)QTest::qWait(20);return ready();};
             const auto watch=[&](const QString &part) {
                 check(until([&]{show=item(content,"jump3DBroadcast");return show && show->property("active").toBool() && show->property("part").toString()==part;},12000),"the cards come by themselves: "+part);
@@ -145,6 +145,12 @@ static void broadcastSeasonRegressions(MainWindow &main)
                 for(int i=0;i<count;++i) {
                     check(until([&]{return show->property("index").toInt()==i;},2000),"cards are turned by hand");QTest::qWait(folder.isEmpty()?60:900);
                     if(!folder.isEmpty())quick->grab().save(folder+QString("/%1-%2-%3.png").arg(seen).arg(part).arg(i,2,10,QChar('0')));
+                    // The wheel over a long list turns its pages and stays within it.
+                    if(const auto slide=show->property("slide").toMap();!wheeled && slide["pages"].toInt()>1 && slide["page"].toInt()==1) {
+                        wheeled=true;const QPointF at(quick->width()*.2,quick->height()*.72);const auto turn=[&](int delta){QWheelEvent event(at,quick->mapToGlobal(at.toPoint()),{},{0,delta},Qt::NoButton,Qt::NoModifier,Qt::NoScrollPhase,false);QCoreApplication::sendEvent(quick,&event);};
+                        turn(120);QTest::qWait(60);check(show->property("index").toInt()==i,"the wheel does not leave the list");
+                        turn(-120);check(until([&]{return show->property("index").toInt()==i+1;},1000),"the wheel turns a page of a long list");turn(120);check(until([&]{return show->property("index").toInt()==i;},1000),"and back");
+                    }
                     if(i<count-1)QMetaObject::invokeMethod(show,"next");
                 }
                 QMetaObject::invokeMethod(show,"end",Q_ARG(QVariant,false));check(!show->property("active").toBool(),"the cards leave the picture");

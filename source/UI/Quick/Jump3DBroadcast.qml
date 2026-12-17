@@ -488,11 +488,34 @@ Item {
                 const free=(show.room-headHeight)/Math.max(1,show.rows.length)
                 return scrolled ? Theme.dp(27) : tall ? Math.max(Theme.dp(44),Math.min(Theme.dp(66),free)) : Math.max(Theme.dp(21),Math.min(Theme.dp(kind==="hill" ? 34 : 38),free))
             }
-            function scroll(step) {list.touched=true;lines.contentY=Math.max(0,Math.min(Math.max(0,lines.contentHeight-lines.height),lines.contentY+step*rowHeight*3))}
+            property real turned: 0 // of the wheel, since the last page
+            // A whole list moves, a list shown by parts turns its pages; the viewer reads, so the time stops.
+            function scroll(step) {
+                if(scrolled){
+                    const most=Math.max(0,lines.contentHeight-lines.height)
+                    if(most<=0)return
+                    if(!glide.running)glide.to=lines.contentY
+                    list.touched=true;glide.to=Math.max(0,Math.min(most,glide.to+step*rowHeight*3));glide.restart()
+                    return
+                }
+                if(!show.slide || show.slide.pages<2)return
+                turned+=step;if(Math.abs(turned)<.99)return
+                const way=turned>0 ? 1 : -1,next=show.slides[show.index+way];turned=0
+                if(next && next.number===show.slide.number && show.index>=0){show.held=true;show.go(show.index+way)}
+            }
+            NumberAnimation { id: glide; target: lines; property: "contentY"; duration: Math.max(1,Theme.motion*1.3); easing.type: Easing.OutCubic }
             Glass {
                 anchors { left: parent.left; bottom: parent.bottom }
                 width: Math.min(parent.width,Theme.dp(table.kind==="pairs" ? 820 : table.kind==="hill" ? 620 : 720),Math.max(Theme.dp(430),parent.width*(show.narrow ? 1 : .62)))
                 height: Math.min(show.room,inner.implicitHeight+Theme.dp(30))
+                MouseArea {
+                    z: 1; anchors.fill: parent; acceptedButtons: Qt.NoButton
+                    onWheel: function(wheel) {
+                        wheel.accepted=true
+                        const delta=wheel.angleDelta.y!==0 ? wheel.angleDelta.y/120 : wheel.pixelDelta.y/60
+                        if(delta!==0)table.scroll(-delta)
+                    }
+                }
                 Column {
                     id: inner
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.dp(16) }

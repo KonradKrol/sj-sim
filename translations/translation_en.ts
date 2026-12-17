@@ -29325,6 +29325,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Te same kamery, które ma zwykły widz. Wybierasz je obok.</source>
             <translation>The same cameras as for an ordinary viewer. Choose them beside.</translation>
         </message>
+        <message>
+            <source>Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą</source>
+            <translation>Further places on the start list and in the standings, also with the mouse wheel over the list</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29790,6 +29794,10 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Dalej jeszcze %1</source>
             <translation>%1 more to come</translation>
+        </message>
+        <message>
+            <source>Koniec listy</source>
+            <translation>End of the list</translation>
         </message>
     </context>
 <context>
@@ -34809,6 +34817,13 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <message>
             <source>Sezon dopiero się zaczyna. Do rozegrania: %1.</source>
             <translation>The season is only beginning. To be played: %1.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DReader</name>
+    <message>
+            <source>%1–%2 z %3</source>
+            <translation>%1–%2 of %3</translation>
         </message>
     </context>
 </TS>

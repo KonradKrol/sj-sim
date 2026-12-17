@@ -77,6 +77,25 @@ static void seasonStandingsRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(item(content,"jump3DSeasonButton"),"clicked");check(waitFor([&]{return shown("jump3DSeason");},4000),"they appear over the picture");QTest::qWait(1500);
     if(!folder.isEmpty())quick->grab().save(folder+"/season-3d.png");
     QMetaObject::invokeMethod(item(content,"jump3DSeasonButton"),"clicked");check(waitFor([&]{return !shown("jump3DSeason");},4000),"and go away");
+    // The lists on the picture can be read further than the first places, the camera does not move then.
+    auto *scene=item(content,"jump3DScene");const auto wheel=[&](QQuickItem *over,int delta) {
+        const QPointF at=over->mapToScene({over->width()/2,over->height()/2});QWheelEvent event(at,quick->mapToGlobal(at.toPoint()),{},{0,delta},Qt::NoButton,Qt::NoModifier,Qt::NoScrollPhase,false);QCoreApplication::sendEvent(quick,&event);};
+    const auto readable=[&](const char *name,const char *reading,const char *button) {
+        auto *board=item(content,name),*reader=item(content,reading);check(board && reader,"the list has a reader");
+        if(!board->isVisible())QMetaObject::invokeMethod(item(content,button),"clicked");
+        check(waitFor([&]{return board->isVisible() && board->opacity()>.9;},4000),QString("the list is shown: ")+name);
+        board->setProperty("longest",4);QTest::qWait(300);const int all=board->property("rows").toList().size();check(all>4 && reader->property("longer").toBool(),QString("there is more to read: %1 %2").arg(name).arg(all));
+        const double zoom=scene->property("zoom").toDouble();check(reader->property("first").toInt()==0,"it begins with the first place");
+        wheel(board,-120);check(waitFor([&]{return reader->property("first").toInt()==std::min(3,all-4);},2000),QString("the wheel moves the list: %1 %2").arg(name).arg(reader->property("first").toInt()));
+        if(!folder.isEmpty())quick->grab().save(folder+"/scroll-"+name+".png");
+        bridge->refresh();QTest::qWait(150);check(reader->property("first").toInt()==std::min(3,all-4),"new data do not take the reader away");
+        for(int i=0;i<20;++i)wheel(board,-120);check(waitFor([&]{return reader->property("first").toInt()==all-4;},2000),QString("to the last place: %1 %2 of %3").arg(name).arg(reader->property("first").toInt()).arg(all));
+        check(qFuzzyCompare(scene->property("zoom").toDouble(),zoom),"the camera stays where it is");
+        wheel(board,120*20);check(waitFor([&]{return reader->property("first").toInt()==0;},2000),"and back to the first one");
+        wheel(board,-120);check(waitFor([&]{return reader->property("first").toInt()==0 && !reader->property("reading").toBool();},9000),"a list that nobody reads goes back by itself");
+        board->setProperty("longest",12);
+    };
+    readable("jump3DStandings","jump3DStandingsReader","jump3DTable");readable("jump3DStartList","jump3DStartListReader","jump3DStartListButton");readable("jump3DSeason","jump3DSeasonReader","jump3DSeasonButton");
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");waitFor([&]{return !shown("jump3DSeasonButton");},4000);
     info.setClassifications({});
     qInfo()<<"PASS: virtual standings of the season";

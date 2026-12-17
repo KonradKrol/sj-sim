@@ -19,27 +19,32 @@ Item {
     readonly property bool begun: rows.some(function(row){return row.done}) // somebody has jumped in this round
     readonly property int cut: Number(standings.cut || 0)
     readonly property real fixedHeight: header.height+Theme.dp(22)+(duelPart.visible ? duelPart.height+Theme.dp(8) : 0)+(foot.visible ? foot.height+Theme.dp(6) : 0)
+    readonly property int latestAt: rows.findIndex(function(row){return !!row.latest})
     readonly property int capacity: Math.max(3,Math.min(longest,Math.floor((room-fixedHeight)/rowHeight)-1))
-    readonly property bool latestBelow: !ceremony && !!latest && rows.slice(0,capacity).every(function(row){return !row.latest})
+    readonly property bool latestBelow: !ceremony && !!latest && (latestAt<0 || latestAt>=capacity)
+    property string known: ""
     readonly property bool empty: rows.length===0 && duel.length===0
     implicitHeight: content.implicitHeight+Theme.dp(18)
     Accessible.role: Accessible.Table
     Accessible.name: title
     // The rows keep their athletes, so a change of places is seen as movement.
     function follow() {
-        const shown=rows.slice(0,capacity)
+        const shown=rows,now=JSON.stringify(shown)
+        if(now===known)return
+        const from=list.contentY-list.originY
+        known=now
         for(let i=0;i<shown.length;++i) {
-            const now=shown[i]
+            const one=shown[i]
             let at=-1
-            for(let k=i;k<places.count;++k)if(places.get(k).name===now.name){at=k;break}
-            const entry={place:now.place || 0,name:now.name,flag:now.flag || "",points:now.points,latest:!!now.latest,out:!!now.out,done:now.done!==false}
+            for(let k=i;k<places.count;++k)if(places.get(k).name===one.name){at=k;break}
+            const entry={place:one.place || 0,name:one.name,flag:one.flag || "",points:one.points,latest:!!one.latest,out:!!one.out,done:one.done!==false}
             if(at<0)places.insert(i,entry)
             else {if(at!==i)places.move(at,i,1);places.set(i,entry)}
         }
         if(places.count>shown.length)places.remove(shown.length,places.count-shown.length)
+        list.forceLayout();reader.settle(from)
     }
     onRowsChanged: follow()
-    onCapacityChanged: follow()
     Component.onCompleted: follow()
     ListModel { id: places }
     function number(value) {return Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)}
@@ -74,6 +79,7 @@ Item {
             id: header
             width: parent.width; height: Theme.bodyMetrics.height+Theme.dp(4)
             Label { x: Theme.dp(4); anchors.verticalCenter: parent.verticalCenter; text: board.title; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section*.95; font.weight: Theme.displayWeight }
+            Label { anchors { right: parent.right; rightMargin: Theme.dp(6); verticalCenter: parent.verticalCenter } text: reader.range; color: Theme.headerMuted; font.family: Theme.mono; font.pointSize: Theme.caption-1 }
         }
         // The pair of the moment in a knock-out round.
         Column {
@@ -89,7 +95,8 @@ Item {
         }
         ListView {
             id: list
-            width: parent.width; height: contentHeight; interactive: false
+            width: parent.width; height: Math.min(count,board.capacity)*board.rowHeight
+            interactive: reader.longer; clip: reader.longer; boundsBehavior: Flickable.StopAtBounds
             model: places
             delegate: Item {
                 id: entry
@@ -116,10 +123,14 @@ Item {
         }
         Column {
             visible: board.latestBelow
+            opacity: board.latestAt>=reader.first && board.latestAt<reader.first+board.capacity ? 0 : 1 // already seen in the list
             width: parent.width
             Line { width: parent.width; place: board.latest ? String(board.latest.place) : ""; name: board.latest ? board.latest.name : ""; flag: board.latest ? board.latest.flag || "" : ""; score: !board.latest ? "" : board.latest.out ? "DSQ" : board.number(board.latest.points); strong: true }
         }
         Label { visible: board.empty; width: parent.width; leftPadding: Theme.dp(4); wrapMode: Text.WordWrap; text: qsTr("Pierwsze wyniki pojawią się po pierwszym skoku."); color: Theme.headerMuted; font.pointSize: Theme.caption }
         Label { id: foot; visible: board.cut>0 && !board.medals && !board.empty; leftPadding: Theme.dp(4); text: qsTr("Awans: %1 miejsc").arg(board.cut); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
     }
+    function turn(way) {reader.scroll(way*Math.max(1,capacity-1))} // almost a whole page
+    HoverHandler { id: pointer }
+    Jump3DReader { id: reader; hovered: pointer.hovered; objectName: "jump3DStandingsReader"; anchors.fill: parent; list: list; row: board.rowHeight }
 }

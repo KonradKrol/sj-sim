@@ -29326,6 +29326,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Te same kamery, które ma zwykły widz. Wybierasz je obok.</source>
             <translation>Stejné kamery jako pro běžného diváka. Vybereš je vedle.</translation>
         </message>
+        <message>
+            <source>Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą</source>
+            <translation>Další místa ve startovní listině a v pořadí, také kolečkem myši nad seznamem</translation>
+        </message>
     </context>
 <context>
     <name>Jump3DTrial</name>
@@ -29791,6 +29795,10 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Dalej jeszcze %1</source>
             <translation>Dále ještě %1</translation>
+        </message>
+        <message>
+            <source>Koniec listy</source>
+            <translation>Konec seznamu</translation>
         </message>
     </context>
 <context>
@@ -34810,6 +34818,13 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <message>
             <source>Sezon dopiero się zaczyna. Do rozegrania: %1.</source>
             <translation>Sezona teprve začíná. Na programu: %1.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DReader</name>
+    <message>
+            <source>%1–%2 z %3</source>
+            <translation>%1–%2 z %3</translation>
         </message>
     </context>
 </TS>

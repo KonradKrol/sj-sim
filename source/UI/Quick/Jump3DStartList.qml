@@ -11,13 +11,15 @@ Item {
     readonly property var rows: list.rows || []
     readonly property int remaining: Number(list.remaining || 0)
     readonly property real rowHeight: Theme.captionMetrics.height+Theme.dp(8)
-    readonly property real fixedHeight: header.height+Theme.dp(22)+(foot.visible ? foot.height+Theme.dp(6) : 0)
+    readonly property real fixedHeight: header.height+Theme.dp(22)+(remaining>3 ? foot.height+Theme.dp(6) : 0)
     readonly property int capacity: Math.max(3,Math.min(longest,Math.floor((room-fixedHeight)/rowHeight)))
     readonly property bool ranked: rows.some(function(row){return !!row.place}) // after the first round the place counts
-    readonly property int shown: Math.min(rows.length,capacity)
+    readonly property int below: Math.max(0,remaining-reader.first-capacity) // still under the visible ones
     implicitHeight: content.implicitHeight+Theme.dp(18)
     Accessible.role: Accessible.Table
     Accessible.name: qsTr("Lista startowa")
+    onRowsChanged: reader.show(rows)
+    Component.onCompleted: reader.show(rows)
     Rectangle {
         anchors.fill: parent; radius: Theme.controlRadius+Theme.dp(2)
         color: Qt.rgba(Theme.stadium.r*.5,Theme.stadium.g*.5,Theme.stadium.b*.5,.66)
@@ -31,16 +33,18 @@ Item {
             id: header
             width: parent.width; height: Theme.bodyMetrics.height+Theme.dp(4)
             Label { x: Theme.dp(4); anchors.verticalCenter: parent.verticalCenter; text: qsTr("Lista startowa"); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section*.95; font.weight: Theme.displayWeight }
-            Label { visible: board.ranked; anchors { right: parent.right; rightMargin: Theme.dp(6); verticalCenter: parent.verticalCenter } text: qsTr("miejsce"); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
+            Label { visible: board.ranked || text.length>0; anchors { right: parent.right; rightMargin: Theme.dp(6); verticalCenter: parent.verticalCenter } text: reader.range.length ? reader.range : board.ranked ? qsTr("miejsce") : ""; color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
         }
-        Repeater {
-            model: board.rows.slice(0,board.shown)
-            Item {
+        ListView {
+            id: lines
+            width: parent.width; height: Math.min(count,board.capacity)*board.rowHeight
+            interactive: reader.longer; clip: reader.longer; boundsBehavior: Flickable.StopAtBounds
+            delegate: Item {
                 id: line
                 required property var modelData
                 required property int index
                 readonly property bool beam: index===0 // the athlete on the beam
-                width: content.width; height: board.rowHeight
+                width: lines.width; height: board.rowHeight
                 Accessible.role: Accessible.Row
                 Accessible.name: qsTr("Numer %1").arg(modelData.number)+", "+modelData.name+(modelData.place ? ", "+qsTr("%1. miejsce").arg(modelData.place) : "")
                 Rectangle { anchors.fill: parent; radius: Theme.dp(4); color: Theme.signal; visible: line.beam }
@@ -51,6 +55,9 @@ Item {
             }
         }
         Label { visible: board.rows.length===0; width: parent.width; leftPadding: Theme.dp(4); wrapMode: Text.WordWrap; text: qsTr("W tej serii wszyscy już skoczyli."); color: Theme.headerMuted; font.pointSize: Theme.caption }
-        Label { id: foot; visible: board.remaining>board.shown; leftPadding: Theme.dp(4); text: qsTr("Dalej jeszcze %1").arg(board.remaining-board.shown); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
+        Label { id: foot; visible: board.remaining>board.capacity; leftPadding: Theme.dp(4); text: board.below>0 ? qsTr("Dalej jeszcze %1").arg(board.below) : qsTr("Koniec listy"); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
     }
+    function turn(way) {reader.scroll(way*Math.max(1,capacity-1))} // almost a whole page
+    HoverHandler { id: pointer }
+    Jump3DReader { id: reader; hovered: pointer.hovered; objectName: "jump3DStartListReader"; anchors.fill: parent; list: lines; row: board.rowHeight }
 }
