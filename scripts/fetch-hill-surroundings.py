@@ -22,7 +22,7 @@ cover, the canopy height map of Meta and WRI for the trees, OpenStreetMap throug
 Usage: fetch-hill-surroundings.py profiles.json [site-or-hill ...]
   profiles.json: the landing profiles of the hills, written by tools/hill-profiles (see there)
 """
-import fcntl, hashlib, io, json, math, os, struct, sys, time, urllib.parse, urllib.request, zlib
+import fcntl, hashlib, io, json, math, os, struct, sys, time, urllib.parse, urllib.request, zipfile, zlib
 import numpy as np
 from PIL import Image
 
@@ -42,11 +42,11 @@ MAP_RADIUS = 1100.0                     # buildings, forests, roads and water th
 SITE = 420.0                            # hills closer to each other than this share one site
 
 
-def fetch(url, data=None, tries=7):
+def fetch(url, data=None, tries=7, kind=None):
     wait = 4.0
     for attempt in range(tries):
         try:
-            request = urllib.request.Request(url, data=data, headers={'User-Agent': AGENT})
+            request = urllib.request.Request(url, data=data, headers={'User-Agent': AGENT, **({'Content-Type': kind} if kind else {})})
             with urllib.request.urlopen(request, timeout=180) as response:
                 return response.read()
         except Exception as error:  # busy servers answer 429, 502 or 504: try again later
@@ -205,10 +205,25 @@ def tiff(path):
     return np.asarray(image, dtype=np.float64)
 
 
+def unpacked(raw, deep=0):
+    """The texts of all grids in a zip file, also of those packed once more inside it."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        for entry in archive.infolist():
+            if entry.file_size > 400e6:
+                raise RuntimeError(f'{entry.filename}: too big')
+            if entry.filename.lower().endswith('.zip') and deep < 2:
+                yield from unpacked(archive.read(entry), deep + 1)
+            elif entry.filename.lower().endswith('.asc'):
+                yield archive.read(entry).decode('ascii', 'replace').replace('\r', '')
+
+
 def ascii_grid(path):
-    """An ESRI ASCII grid: the heights with north at the top, its north-west corner and its step."""
-    with open(path) as f:
-        lines = f.read().split('\n')
+    """An ESRI ASCII grid, a file or its text: the heights with north at the top, its north-west corner and its step."""
+    if '\n' in path:
+        lines = path.split('\n')
+    else:
+        with open(path) as f:
+            lines = f.read().split('\n')
     head, k = {}, 0
     while k < len(lines) and lines[k].split() and lines[k].split()[0].lower() in (
             'ncols', 'nrows', 'xllcorner', 'yllcorner', 'xllcenter', 'yllcenter', 'cellsize', 'nodata_value'):
@@ -468,16 +483,23 @@ def europe(lat, lon):  # EPSG:3035, Lambert azimuthal equal area
     return 4321000 + B * d * np.cos(b) * np.sin(dl), 3210000 + B / d * (math.cos(b0) * np.sin(b) - math.sin(b0) * np.cos(b) * np.cos(dl))
 
 
-def france(lat, lon):  # EPSG:2154, Lambert 93
+def conic(p1, p2, p0, l0, east, north):
+    """Lambert conformal conic with two parallels."""
     a, e2, e = ellipsoid()
     def m(p): return math.cos(p) / math.sqrt(1 - e2 * math.sin(p) ** 2)
     def t(p): return np.tan(math.pi / 4 - p / 2) / ((1 - e * np.sin(p)) / (1 + e * np.sin(p))) ** (e / 2)
-    p1, p2, p0, l0 = (math.radians(v) for v in (44, 49, 46.5, 3))
+    p1, p2, p0, l0 = (math.radians(v) for v in (p1, p2, p0, l0))
     n = (math.log(m(p1)) - math.log(m(p2))) / (math.log(t(p1)) - math.log(t(p2)))
     F = m(p1) / (n * t(p1) ** n)
-    r, r0 = a * F * t(np.radians(lat)) ** n, a * F * t(p0) ** n
-    g = n * (np.radians(lon) - l0)
-    return 700000 + r * np.sin(g), 6600000 + r0 - r * np.cos(g)
+    def project(lat, lon):
+        r, r0 = a * F * t(np.radians(lat)) ** n, a * F * t(p0) ** n
+        g = n * (np.radians(lon) - l0)
+        return east + r * np.sin(g), north + r0 - r * np.cos(g)
+    return project
+
+
+france = conic(44, 49, 46.5, 3, 700000, 6600000)                             # EPSG:2154, Lambert 93
+estonia = conic(58, 59 + 1 / 3, 57.51755393055556, 24, 500000, 6375000)      # EPSG:3301
 
 
 # ---- National laser scans. Each gives a grid with north at the top, its north-west corner and its step.
@@ -529,6 +551,12 @@ def wcs_grid(kind, surface, west, south, east, north):
     elif kind == 'bw':
         url = ('https://owsproxy.lgl-bw.de/owsproxy/wcs/WCS_INSP_BW_Hoehe_Coverage_DGM1?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage'
                f'&COVERAGEID=EL.ElevationGridCoverage&FORMAT=image/tiff&SUBSET=E({west:.0f},{east:.0f})&SUBSET=N({south:.0f},{north:.0f})')
+    elif kind == 'ee':
+        url = ('https://teenus.maaamet.ee/ows/wcs-dtm?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dtm-1&FORMAT=image/tiff'
+               f'&SUBSET=x({west:.0f},{east:.0f})&SUBSET=y({south:.0f},{north:.0f})')
+    elif kind == 'sk':
+        url = ('https://inspirews.skgeodesy.sk/geoserver/el/ows?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=el__EL.GridCoverage'
+               f'&FORMAT=image/tiff&SUBSET=E({west:.0f},{east:.0f})&SUBSET=N({south:.0f},{north:.0f})')
     picture = image(f'{kind}-{"surface-" if surface else ""}{box}.tif', url)
     if picture.mode.startswith('I;16'):  # whole metres: smoothed over nine metres
         grid = np.frombuffer(picture.tobytes(), dtype='>i2' if picture.mode.endswith('B') else '<i2').reshape(picture.size[::-1]).astype(np.float64)
@@ -585,6 +613,32 @@ def tiled_grid(kind, surface, west, south, east, north, degrees):
                 if none is not None:
                     piece[piece == none] = np.nan
                 put(piece.reshape(500, 2, 500, 2).mean(axis=(1, 3)), e * 1000, n * 1000 + 1000)
+    elif kind == 'tn':
+        # Tiles of half a kilometre: the service lists those of a square and packs the chosen ones together.
+        layer, page = 'inqlid2014_dsmf_asc' if surface else 'inqlid2014_dtm_asc', 'https://siat.provincia.tn.it/stem/services/'
+        listed = json.loads(fetch('https://siat.provincia.tn.it/geoserver/stem/wfs?service=WFS&version=1.1.0&request=GetFeature&outputFormat=application/json'
+                                  f'&typeName=stem:{layer}&srsName=EPSG:25832&bbox={west:.0f},{south:.0f},{east:.0f},{north:.0f},EPSG:25832'))
+        for item in listed['features']:
+            place = item['properties']['location']
+            path = os.path.join(CACHE, 'scans', 'tn-' + os.path.basename(place))
+            if not os.path.exists(path):
+                time.sleep(3)  # the service asks for slow work (HTTP 429)
+                order = json.loads(fetch(page + 'merge', json.dumps({'files': [place]}).encode(), kind='application/json'))
+                ticket = f'id={order["id"]}&token={order["token"]}'
+                for _ in range(60):
+                    state = json.loads(fetch(page + 'file/info?' + ticket))['state']
+                    if state:
+                        break
+                    time.sleep(3)
+                raw = fetch(page + 'file?' + ticket)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, 'wb') as f:
+                    f.write(raw)
+            for text in unpacked(open(path, 'rb').read()):
+                tile, x, y, step = ascii_grid(text)
+                k = int(round(SCAN_STEP / step))
+                tile = tile[:tile.shape[0] // k * k, :tile.shape[1] // k * k].reshape(tile.shape[0] // k, k, tile.shape[1] // k, k)
+                put(tile.max(axis=(1, 3)) if surface else tile.mean(axis=(1, 3)), x, y)
     elif kind == 'ch':
         # Tiles of one square kilometre, named after their south-west corner in kilometres; the newest of each.
         tiles = {}
@@ -610,11 +664,12 @@ def tiled_grid(kind, surface, west, south, east, north, degrees):
 
 
 PROJECTIONS = {'pl': poland, 'no': utm(33), 'ch': swiss, 'at': europe, 'by': utm(32), 'he': utm(32), 'bw': utm(32), 'cz': utm(33),
-               'fr': france, 'fi': finland, **{f'us{z}': utm(z) for z in range(10, 20)}}
-WITH_SURFACE = ('pl', 'no', 'ch', 'at', 'cz', 'fr')  # also a scan of the tops of the trees and the roofs
+               'fr': france, 'fi': finland, 'ee': estonia, 'sk': utm(34), 'tn': utm(32), **{f'us{z}': utm(z) for z in range(10, 20)}}
+WITH_SURFACE = ('pl', 'no', 'ch', 'at', 'cz', 'fr', 'tn')  # also a scan of the tops of the trees and the roofs
 CREDITS = {
     'pl': 'GUGiK', 'no': '© Kartverket', 'ch': 'swisstopo', 'at': 'BEV', 'by': 'Bayerische Vermessungsverwaltung', 'he': 'HVBG',
-    'bw': 'LGL, www.lgl-bw.de', 'cz': 'ČÚZK', 'fr': 'IGN', 'fi': 'Maanmittauslaitos', 'jp': 'GSI Japan', 'us': 'USGS',
+    'bw': 'LGL, www.lgl-bw.de', 'cz': 'ČÚZK', 'fr': 'IGN', 'fi': 'Maanmittauslaitos', 'jp': 'GSI Japan', 'us': 'USGS', 'ee': 'Maa- ja Ruumiamet', 'sk': 'ÚGKK SR',
+    'tn': 'Provincia autonoma di Trento',
     'sn': 'GeoSN', 'th': 'GDI-Th', 'at-photo': 'basemap.at'}
 
 
@@ -666,7 +721,7 @@ def scanned(frame, size, step, kind, surface=False):
     e, n = PROJECTIONS[kind](lat, lon)
     west, south = math.floor((e.min() - 20) / 100) * 100, math.floor((n.min() - 20) / 100) * 100
     east, north = math.ceil((e.max() + 20) / 100) * 100, math.ceil((n.max() + 20) / 100) * 100
-    if kind in ('at', 'by', 'ch'):
+    if kind in ('at', 'by', 'ch', 'tn'):
         degrees = (lon.min() - .001, lat.min() - .001, lon.max() + .001, lat.max() + .001)
         grid, west, north, cell = tiled_grid(kind, surface, west, south, east, north, degrees)
     else:
@@ -885,10 +940,12 @@ def sources(hill):
     country, name = hill['country'], hill['name'].replace(' (OLD)', '')
     if country == 'GER':
         return GERMANY.get(name), GERMANY.get(name) or GERMAN_PHOTOS.get(name)
+    if name == 'Predazzo':
+        return 'tn', None
     if country == 'USA':
         kind = f'us{int((hill["where"]["longitude"] + 180) // 6) + 1}'
         return kind, kind
-    scan = {'POL': 'pl', 'NOR': 'no', 'SUI': 'ch', 'AUT': 'at', 'CZE': 'cz', 'FRA': 'fr', 'FIN': 'fi', 'JPN': 'jp'}.get(country)
+    scan = {'POL': 'pl', 'NOR': 'no', 'SUI': 'ch', 'AUT': 'at', 'CZE': 'cz', 'FRA': 'fr', 'FIN': 'fi', 'JPN': 'jp', 'EST': 'ee', 'SVK': 'sk'}.get(country)
     return scan, scan if scan in PHOTOS or scan in TILES else None
 
 

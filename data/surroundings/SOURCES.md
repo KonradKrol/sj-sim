@@ -18,6 +18,11 @@ which map belongs to which hill: hills that stand beside each other share one. T
   - Finland: Maanmittauslaitos, National Land Survey of Finland, CC BY 4.0.
   - Japan: Geospatial Information Authority of Japan (GSI tiles, https://maps.gsi.go.jp/development/ichiran.html).
   - United States: U.S. Geological Survey, 3D Elevation Program, public domain.
+  - Estonia: elevation data, Maa- ja Ruumiamet (Republic of Estonia Land and Spatial Development Board), taken 2026-12-17,
+    Open Data Licence of the board (https://geoportaal.maaamet.ee/opendata-licence).
+  - Slovakia: ÚGKK SR, products of airborne laser scanning (https://www.geoportal.sk), CC BY 4.0.
+  - Trentino: Provincia autonoma di Trento, LiDAR PAT 2014 with the flights of 2018 (https://siat.provincia.tn.it/stem),
+    Creative Commons Attribution.
 - `<place>-photo.jpg`: aerial photographs of the land near the hill: GUGiK, swisstopo (SWISSIMAGE), basemap.at
   (CC BY 4.0), Bayerische Vermessungsverwaltung, HVBG, LGL, GeoSN (dl-de/by-2-0), GDI-Th (dl-de/by-2-0), ČÚZK, IGN,
   GSI and USGS/USDA (NAIP). Countries whose photographs may not be passed on have none.
