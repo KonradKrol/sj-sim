@@ -838,7 +838,9 @@ void QuickBridge::refresh() {
             for(auto *choice:choices){names.append(choice->getName());ids.append(choice->getIDStr());if(choice->getIDStr()==chosen)shown=choice;}
             QVariantMap season{{"names",names},{"ids",ids},{"selected",ids.indexOf(shown->getIDStr())}};
             const int stage=window->getLiveStage();const auto known=m_context.value("seasonStandings").toMap();
-            if(stage>0 && stage<5){season=known.value("selected")==season.value("selected")?known:season;} // not before the result is shown
+            if(stage>0 && stage<5) { // not before the result is shown
+                if(known.value("selected")==season.value("selected") && known.contains("rows"))season=known;else season["note"]=tr("Pojawi się po tym skoku.");
+            }
             else if(m_appearance->virtualStandings()) {
                 const auto latest=window->latestJumper();const auto *latestTeam=window->latestTeam();QVariantList rows;
                 const bool teams=shown->getClassificationType()==Classification::Team;
@@ -847,6 +849,17 @@ void QuickBridge::refresh() {
                     if(row.points<=0 && row.gained<=0)continue;
                     rows.append(QVariantMap{{"place",row.place},{"change",row.before?row.before-row.place:0},{"name",teams?CountryCodes::toFis(row.country):row.jumper?row.jumper->getNameAndSurname():QString()},{"flag",flagSource(row.country)},
                         {"points",classificationPointsText(row.points)},{"gained",row.gained>0?classificationPointsText(row.gained):QString()},{"waiting",row.waiting},{"latest",teams?row.country==latestCountry:row.jumper && row.jumper==latest}});
+                }
+                if(rows.isEmpty()) { // early in the first competition nobody's points are certain: the order so far
+                    for(const auto *result:QuickRaceStandings::ranking(*manager)) {
+                        const auto *jumper=result->getJumper();const auto *team=result->getTeam();
+                        if(result->getPosition()<1 || (teams?!team:!jumper || team))continue;
+                        const QString country=team?team->getCountryCode():jumper->getCountryCode();
+                        rows.append(QVariantMap{{"place",result->getPosition()},{"change",0},{"name",teams?CountryCodes::toFis(country):jumper->getNameAndSurname()},{"flag",flagSource(country)},
+                            {"points",classificationPointsText(0)},{"gained",QString()},{"waiting",false},{"latest",teams?country==latestCountry:jumper==latest}});
+                    }
+                    if(!rows.isEmpty())season["note"]=tr("Na razie kolejność w zawodach. Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.");
+                    else if(manager->getActualStartListIndex()>0)season["note"]=tr("Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.");
                 }
                 season["rows"]=rows;
             }

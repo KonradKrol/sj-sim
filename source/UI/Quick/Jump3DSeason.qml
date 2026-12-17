@@ -11,7 +11,7 @@ Item {
     readonly property var rows: season.rows || []
     readonly property var names: season.names || []
     readonly property real rowHeight: Theme.captionMetrics.height+Theme.dp(8)
-    readonly property real fixedHeight: header.height+Theme.dp(24)+(chooser.visible ? chooser.height+Theme.dp(4) : 0)
+    readonly property real fixedHeight: header.height+Theme.dp(24)+(season.note ? Theme.captionMetrics.height*3 : 0)+(chooser.visible ? chooser.height+Theme.dp(4) : 0)
     readonly property int capacity: Math.max(3,Math.min(longest,Math.floor((room-fixedHeight)/rowHeight)-1))
     readonly property int latestAt: rows.findIndex(function(row){return !!row.latest})
     readonly property var latest: latestAt>=0 ? rows[latestAt] : null
@@ -67,7 +67,7 @@ Item {
             delegate: Line { required property var modelData; width: list.width; entry: modelData }
         }
         Line { visible: board.latestAt>=board.capacity; opacity: board.latestAt<reader.first+board.capacity && board.latestAt>=reader.first ? 0 : 1; width: parent.width; entry: board.latest || ({}) }
-        Label { visible: board.rows.length===0; width: parent.width; leftPadding: Theme.dp(4); wrapMode: Text.WordWrap; text: qsTr("Punkty pojawią się po pierwszym skoku."); color: Theme.headerMuted; font.pointSize: Theme.caption }
+        Label { visible: board.rows.length===0 || !!board.season.note; width: parent.width; leftPadding: Theme.dp(4); wrapMode: Text.WordWrap; text: board.season.note || qsTr("Punkty pojawią się po pierwszym skoku."); color: Theme.headerMuted; font.pointSize: Theme.caption }
     }
     function turn(way) {reader.scroll(way*Math.max(1,capacity-1))} // almost a whole page
     HoverHandler { id: pointer }

@@ -65,6 +65,6 @@ ColumnLayout {
         }
         move: Transition { NumberAnimation { properties: "y"; duration: Theme.motion*3; easing.type: Easing.OutCubic } }
         displaced: Transition { NumberAnimation { properties: "y"; duration: Theme.motion*3; easing.type: Easing.OutCubic } }
-        Label { anchors.centerIn: parent; width: parent.width-Theme.dp(24); visible: places.count===0; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: qsTr("Punkty pojawią się po pierwszym skoku."); color: Theme.muted; font.pointSize: Theme.body }
+        Label { anchors.centerIn: parent; width: parent.width-Theme.dp(24); visible: places.count===0; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: (ui.context.seasonStandings || {}).note || qsTr("Punkty pojawią się po pierwszym skoku."); color: Theme.muted; font.pointSize: Theme.body }
     }
 }
