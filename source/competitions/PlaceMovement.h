@@ -18,6 +18,7 @@ inline int sincePreviousRound(const CompetitionResults &results,const Competitio
     const auto score=[](const CompetitionSingleResult &r,int jumps){return qRound64(r.pointsForJumps(jumps)*10);};
     const auto ownBefore=score(own,before),ownNow=score(own,most);int placeBefore=1,placeNow=1;
     for(const auto &r:all)if(r.getJumps().size()>=most && !r.isTeamDisqualified()){if(score(r,before)>ownBefore)++placeBefore;if(score(r,most)>ownNow)++placeNow;}
-    return placeBefore-placeNow;
+    // The place in the table counts everybody: without points for the last jump even those who did not go on are ahead.
+    return placeBefore-(own.getPosition()>0?own.getPosition():placeNow);
 }
 }
