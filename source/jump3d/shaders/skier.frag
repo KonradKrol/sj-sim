@@ -54,7 +54,7 @@ void main() {
     float rough=.6,coat=0.,sheen=0.,open=1.;
     vec3 navy=vec3(.014,.034,.095),white=vec3(.80,.84,.90),lime=accent;
     if(part==0) {
-        rough=.55;sheen=.6;
+        rough=.66;sheen=.5;
         float side=abs(p.z),arm=above(vRegion.x,.5),leg=vRegion.y;
         // Cut the fabric in the rest pose so the seams stay on the suit as the athlete moves.
         float panelFront=above(p.x,0.);
@@ -92,17 +92,25 @@ void main() {
         slope.x+=cloak*creases(p.y-.835,.040,.060,wild)*back*.22*(1.-vBent.y);
         slope.x+=arm*creases(along-.290,.060,.046,wild)*mix(.35,1.,front)*(.08+.92*vBent.z);
         slope.x+=arm*creases(along-.480,.035,.038,wild)*.24;
+        // The suit is cut wide: slanted folds hang from the shoulder to the elbow, from the hip to the knee and over the calf,
+        // sharper at one edge than at the other, as thick foam cloth falls.
+        vec4 hang=texture(noiseMap,vec2(turned*.21+down*.34+(p.z<0.?.37:0.)+arm*.19,down*.62-turned*.10));
+        float loose=(arm*smoothstep(.05,.14,along)*(1.-smoothstep(.40,.50,along))+cloak*leg*(1.-.6*smoothstep(.10,.02,abs(knee)))+cloak*(1.-leg)*.55*(1.-vBent.y));
+        float ply=smoothstep(.50,.60,hang.r)-smoothstep(.60,.80,hang.r);slope+=((hang.bg-.5)*vec2(1.25,1.75)+vec2(0.,(ply-.4)*.24))*loose;
         // Over a bent knee and a bent back the suit is stretched smooth.
         float tight=cloak*(smoothstep(.12,.02,abs(knee))*front*vBent.x+smoothstep(.16,.04,abs(p.y-.93))*back*vBent.y);
         slope*=1.-.75*tight;
         slope=clamp(slope,-.95,.95);
         normal=normalize(normal+t1*slope.x+t2*slope.y);
-        open=(.80+.40*a.r)*(1.-.30*min(1.,abs(slope.x)));
+        open=(.80+.40*a.r)*(1.-.30*min(1.,abs(slope.x)))*(1.-loose*.58*smoothstep(.58,.36,hang.r));
+        // From very close: the weave of the cloth and the stitches along the seams.
+        float knitted=smoothstep(.0011,.0004,span(down));
+        if(knitted>0.){vec2 k=vec2(turned*(arm>.5?.058:.085),down)*620.;open*=1.-.20*knitted*(1.-abs(sin(k.x+.5*step(.5,fract(k.y*.1592))*3.14)*sin(k.y)));}
         // Panels are sewn together: a groove along the inner side of the legs and under the arms.
         float groove=leg*cloak*band(abs(abs(seam)-2.20-.35*smoothstep(.75,.95,p.y)),-.02,.022);
         groove=max(groove,arm*band(abs(abs(around)-2.35),-.02,.03));
         float close=smoothstep(.0022,.0007,span(down));
-        base*=1.-.5*groove;
+        base*=1.-.5*groove;base*=1.-.35*knitted*groove*step(.5,fract(down*210.));
         // Zip from the collar to the belt, visible below and above the number.
         float zip=cloak*step(.0,p.x)*step(.93,p.y)*step(p.y,1.07),teeth=step(.5,fract(p.y*260.));
         base=mix(base,mix(vec3(.02),vec3(.45,.47,.50),teeth*close),zip*band(abs(p.z),-.01,.0032));
@@ -157,8 +165,15 @@ void main() {
         base=vec3(.56,.335,.235);
         // Frost on the cheeks and the nose, lips.
         base=mix(base,vec3(.60,.235,.17),.55*smoothstep(.030,.008,distance(p,vec3(.086,1.616,p.z<0.?-.040:.040)))+.5*smoothstep(.024,.006,distance(p,vec3(.140,1.612,0.))));
-        base=mix(base,vec3(.40,.15,.13),.8*smoothstep(1.1,.8,length(vec2((p.y-1.5805)/.0135,z/.025)))*step(.085,p.x));
+        base=mix(base,vec3(.43,.185,.155),.66*smoothstep(1.12,.80,length(vec2((p.y-1.5805)/.0118,z/.0235)))*step(.085,p.x));
         base*=1.-.6*smoothstep(.0016,.0004,abs(p.y-1.5805+.10*z*z/.025))*step(z,.022)*step(.095,p.x);
+        // Pores, a shadow of stubble, the groove over the lip, the hollow under it and the nostrils.
+        vec4 pores=texture(noiseMap,p.zy*19.+p.x*7.);base*=.90+.20*pores.r;
+        float stubble=smoothstep(1.603,1.590,p.y+.18*max(0.,z-.030))*step(.02,p.x)*(1.-smoothstep(1.15,.95,length(vec2((p.y-1.5805)/.0125,z/.0245))));
+        base=mix(base,base*vec3(.62,.60,.62),stubble*(.16+.40*texture(noiseMap,p.zy*47.).r));
+        open*=1.-.30*smoothstep(.0055,.0020,length(vec2((p.y-1.5660)*.8,z*.28)));open*=1.-.16*smoothstep(.0040,.0010,z)*band(p.y,1.5905,1.6020);
+        open*=1.-.60*smoothstep(.0046,.0022,length(vec2(p.y-1.6035,z-.0085)))*step(.09,p.x);
+        vec3 grain=normalize(cross(normal,vec3(.31,.83,.46)));normal=normalize(normal+(grain*(pores.g-.5)+cross(normal,grain)*(pores.b-.5))*.16);
         // Dark balaclava below the jaw and the strap that holds the helmet.
         float jaw=p.y-1.5415+.17*(p.x-.02);
         base=mix(base,vec3(.014,.018,.030),max(above(.018,p.x),above(-jaw,0.)));
@@ -213,9 +228,11 @@ void main() {
         base=mix(base,vec3(.60,.64,.69),cover*.86);rough=mix(rough,.85,cover);coat*=1.-cover;sheen*=1.-cover;open*=1.-.12*cover*(1.-dots.r);
     }
 
+    if(part==5)sheen=.10;
     Light light=floodlights(vPosition,normal,view,max(rough,.07),vec3(part==0||part==2||part==8?.16:.06),false);
     float nv=max(dot(normal,view),0.);
     vec3 fill=ambient(vPosition,normal)*open;
+    if(sunDirection.w>.5)fill*=1.+.30*dot(normal,normalize(vec3(sunDirection.x,.3,sunDirection.z))); // also in the shade the sky is brighter on the side of the sun
     vec3 colour=base*(light.diffuse+fill);
     colour+=light.specular*(part==4?2.2:1.);
     colour+=sheen*pow(1.-nv,3.)*(light.diffuse*.16+fill*.45);

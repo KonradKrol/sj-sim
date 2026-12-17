@@ -45,6 +45,9 @@ void main() {
         float filled=q*slack*(.0100*behind-.0030*smoothstep(.2,.9,-facing));
         float here=waves(down,around,flutter.y);
         p+=normal*(filled+size*here);
+        // Thick cloth cut wide stands in slanted folds on the arms and the legs; the wind pulls most of them flat. The same as in skier.frag.
+        float limb=max(arm*smoothstep(.05,.14,along)*(1.-smoothstep(.40,.50,along)),(1.-arm)*smoothstep(.90,.80,position.y)*smoothstep(.17,.27,position.y));
+        if(limb>0.&&!vest)p+=normal*(textureLod(noiseMap,vec2(around*.21+down*.34+(position.z<0.?.37:0.)+arm*.19,down*.62-around*.10),1.5).r-.47)*.034*limb*(1.-.45*min(1.,q));
         // Bent hips pull the seat of the trousers flat, from the waist straight to the thighs.
         float hips=side<0.?pose.z:pose.w,low=(position.y-.925)/.085;
         p-=normal*hips*.030*exp(-low*low)*smoothstep(.0,-.055,position.x)*(1.-arm);
