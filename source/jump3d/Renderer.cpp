@@ -61,8 +61,8 @@ Renderer::Renderer():m_uniforms(std::make_unique<Uniforms>()) {std::memset(m_uni
 Renderer::~Renderer()
 {
     if(!m_initialized)return;
-    for(auto *buffer:{&m_heldThings,&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_trees[2],&m_trees[3],&m_trees[4],&m_trees[5],&m_visibleTrees[0],&m_visibleTrees[1],&m_visibleTrees[2],&m_visibleTrees[3],&m_visibleTrees[4],&m_visibleTrees[5],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_handFlags,&m_podium,&m_banners})release(*buffer);
-    for(GLuint p:{m_ground,m_object,m_heldObject,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_treePlaces,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
+    for(auto *buffer:{&m_heldThings,&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_trees[2],&m_trees[3],&m_trees[4],&m_trees[5],&m_visibleTrees[0],&m_visibleTrees[1],&m_visibleTrees[2],&m_visibleTrees[3],&m_visibleTrees[4],&m_visibleTrees[5],&m_flags,&m_skierMesh,&m_distantSkier,&m_flakes,&m_trails,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_spectators[3],&m_spectators[4],&m_spectators[5],&m_handFlags,&m_podium,&m_banners})release(*buffer);
+    for(GLuint p:{m_ground,m_object,m_heldObject,m_tree,m_flag,m_skier,m_sky,m_particle,m_ribbon,m_depth,m_treeDepth,m_treePlaces,m_skierDepth,m_scatter,m_settle,m_cover,m_spread,m_shrink,m_grow,m_final,m_meter,m_crowd,m_crowdFlag,m_crowdFaces,m_banner,m_bounceProgram,m_distance,m_occlusion,m_soften,m_resolve,m_gather,m_join,m_skierSmall})if(p)glDeleteProgram(p);
     const GLuint textures[]{m_partnerBib,m_noise,m_atlas,m_needles,m_bib,m_panorama,m_lightShadow,m_sunShadow,m_skierShadow,m_nations,m_places,m_hoisted,m_tracks,m_land,m_photo,m_valley,m_panoramaSun,m_worldTextures[0],m_worldTextures[1],m_worldTextures[2],m_worldTextures[3]};
     glDeleteTextures(GLsizei(sizeof(textures)/sizeof(textures[0])),textures);
     const GLuint fbos[]{m_world,m_shadowFbo};glDeleteFramebuffers(2,fbos);
@@ -221,7 +221,7 @@ bool Renderer::compile(int detail,QString &error)
     const QByteArray level="#define DETAIL "+QByteArray::number(detail)+"\n",cloth=level+"#define FLAG\n";
     struct Wanted {GLuint *to;const char *vertex,*fragment;QByteArray defines;};
     const Wanted all[]{{&m_ground,"ground.vert","ground.frag",level+"#define SNOW\n"},{&m_object,"object.vert","object.frag",level},{&m_heldObject,"object.vert","object.frag",level+"#define HELD\n"},{&m_tree,"tree.vert","tree.frag",level},{&m_treePlaces,"tree.vert","tree.frag",level+"#define PLACES\n"},{&m_flag,"flag.vert","flag.frag",level},
-        {&m_crowd,"crowd.vert","crowd.frag",level},{&m_crowdFlag,"crowd.vert","crowd.frag",cloth},{&m_banner,"banner.vert","crowd.frag",cloth},{&m_skier,"skier.vert","skier.frag",level+"#define CONTACTS\n"},{&m_skierSmall,"skier.vert","skier.frag",level+"#define SMALL\n"},
+        {&m_crowd,"crowd.vert","crowd.frag",level},{&m_crowdFlag,"crowd.vert","crowd.frag",cloth},{&m_crowdFaces,"crowd.vert","crowd.frag",level+"#define FACES\n"},{&m_banner,"banner.vert","crowd.frag",cloth},{&m_skier,"skier.vert","skier.frag",level+"#define CONTACTS\n"},{&m_skierSmall,"skier.vert","skier.frag",level+"#define SMALL\n"},
         {&m_scatter,"screen.vert","scatter.frag",level},{&m_resolve,"screen.vert","resolve.frag",level+"#define CONTACTS\n"},{&m_occlusion,"screen.vert","occlusion.frag",level}};
     QVector<GLuint> made;for(const auto &w:all)made.append(program(w.vertex,w.fragment,w.defines,error));
     if(made.contains(0)){for(const GLuint p:made)if(p)glDeleteProgram(p);return false;}
@@ -384,12 +384,13 @@ void Renderer::selectCrowd(const Scene &scene,double seconds)
             const float dx=x-eye.x(),dz=z-eye.z(),off=std::hypot(dx,dz);
             if(off<1.9f && p.y+1.62f>eye.y()-.22f && dx*hillX+dz*hillZ>.72f*off*hillFar)continue;
         }
-        // Beside the viewer among the fans stand people with faces.
-        m_chosenPeople[among && farOff<7.5f?4:farOff<13?0:farOff<48?1:2].append(p);
+        // Whoever is seen from close has a face, hands and clothes of their own.
+        m_chosenPeople[farOff<.75f?4:farOff<(among?1.7f:1.4f)?5:farOff<(among?9.f:6.f)?6:farOff<15?0:farOff<48?1:2].append(p);
         if(p.carries>.5f && p.team>=0)m_chosenPeople[3].append(p);
     }
-    Buffer *buffers[]{&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags,&m_spectators[3]};
-    for(int i=0;i<5;++i) {
+    for(int i=4;i<7;++i)std::sort(m_chosenPeople[i].begin(),m_chosenPeople[i].end(),[&](const Spectator &a,const Spectator &b){return (QVector3D(a.x,a.y,a.z)-eye).lengthSquared()<(QVector3D(b.x,b.y,b.z)-eye).lengthSquared();});
+    Buffer *buffers[]{&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_handFlags,&m_spectators[3],&m_spectators[4],&m_spectators[5]};
+    for(int i=0;i<7;++i) {
         buffers[i]->instanceCount=int(m_chosenPeople[i].size());if(m_chosenPeople[i].isEmpty())continue;
         glBindBuffer(GL_ARRAY_BUFFER,buffers[i]->instances);glBufferData(GL_ARRAY_BUFFER,GLsizeiptr(m_chosenPeople[i].size())*GLsizeiptr(sizeof(Spectator)),m_chosenPeople[i].constData(),GL_STREAM_DRAW);
     }
@@ -398,15 +399,16 @@ void Renderer::selectCrowd(const Scene &scene,double seconds)
 void Renderer::drawCrowd(const Scene &scene)
 {
     if(scene.crowd<=0 || m_people.isEmpty())return;
-    for(GLuint program:{m_crowd,m_crowdFlag}) {
+    for(GLuint program:{m_crowdFaces,m_crowd,m_crowdFlag}) { // the closest first: they hide the others
+        if(program==m_crowdFaces && m_chosenPeople[4].isEmpty() && m_chosenPeople[5].isEmpty() && m_chosenPeople[6].isEmpty())continue;
         if(program==m_crowdFlag && (!m_nations || m_chosenPeople[3].isEmpty()))continue;
         use(program);set(program,"mood",{m_cheer,scene.reducedMotion?.12f:1.f,float(scene.favourite),float(m_cheerClock)});set(program,"applause",{m_applause,m_cheerStep,scene.peopleFrom,scene.fanSpirit});set(program,"sight",scene.greeting?QVector4D(scene.view.eye,2):QVector4D(scene.view.target,scene.reducedMotion?0.f:1.f));
         glUniform4fv(uniform(program,"team"),2*Audience::most,reinterpret_cast<const float *>(m_teamColours.constData()));
         if(program==m_crowdFlag) {
             glActiveTexture(GL_TEXTURE4);glBindTexture(GL_TEXTURE_2D_ARRAY,m_nations);glBindVertexArray(m_handFlags.vao);
             glDrawElementsInstanced(GL_TRIANGLES,m_handFlags.count,GL_UNSIGNED_INT,nullptr,m_handFlags.instanceCount);
-        } else for(const int i:{4,0,1,2})if(!m_chosenPeople[i].isEmpty()) {
-            const Buffer &figure=m_spectators[i==4?3:i];glBindVertexArray(figure.vao);glDrawElementsInstanced(GL_TRIANGLES,figure.count,GL_UNSIGNED_INT,nullptr,figure.instanceCount);
+        } else for(int i=program==m_crowdFaces?3:0;i<(program==m_crowdFaces?6:3);++i)if(!m_chosenPeople[i<3?i:i+1].isEmpty()) {
+            const Buffer &figure=m_spectators[i];glBindVertexArray(figure.vao);glDrawElementsInstanced(GL_TRIANGLES,figure.count,GL_UNSIGNED_INT,nullptr,figure.instanceCount);
         }
     }
 }
@@ -438,7 +440,7 @@ void Renderer::release(Buffer &b)
 
 void Renderer::setHill(const HillGeometry &hill,int stands)
 {
-    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_trees[2],&m_trees[3],&m_trees[4],&m_trees[5],&m_visibleTrees[0],&m_visibleTrees[1],&m_visibleTrees[2],&m_visibleTrees[3],&m_visibleTrees[4],&m_visibleTrees[5],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_spectators[3],&m_handFlags,&m_banners})release(*b);
+    for(auto *b:{&m_terrain,&m_landing,&m_structures,&m_trees[0],&m_trees[1],&m_trees[2],&m_trees[3],&m_trees[4],&m_trees[5],&m_visibleTrees[0],&m_visibleTrees[1],&m_visibleTrees[2],&m_visibleTrees[3],&m_visibleTrees[4],&m_visibleTrees[5],&m_flags,&m_beam,&m_spectators[0],&m_spectators[1],&m_spectators[2],&m_spectators[3],&m_spectators[4],&m_spectators[5],&m_handFlags,&m_banners})release(*b);
     m_beamGate=0;
     const bool same=m_hill && m_geometry.certificate().id==hill.certificate().id; // only the stands change
     if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_photo,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
@@ -463,7 +465,7 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
             glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,m_flags.indices);glBindVertexArray(0);attachInstances(b,nullptr,0);
         }
         attachInstances(m_flags,m_hill->flags.constData(),int(m_hill->flags.size()));
-        for(int i=0;i<4;++i){const Buffer figure=upload(i==3?buildNeighbour():buildSpectator(i));m_spectators[i]=figure;attachInstances(m_spectators[i],nullptr,0);}
+        for(int i=0;i<6;++i){const Buffer figure=upload(i>=3?buildNeighbour(i-3):buildSpectator(i));m_spectators[i]=figure;attachInstances(m_spectators[i],nullptr,0);}
         m_seated=false;
     }
     if(!same) {

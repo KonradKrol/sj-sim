@@ -537,7 +537,7 @@ contains(CONFIG, competition_quick_smoke) {
         source/jump3d/SkierModel.cpp \
         source/jump3d/HillScene.cpp source/jump3d/Surroundings.cpp source/jump3d/Supporter.cpp \
         source/jump3d/Scenery.cpp \
-        source/jump3d/Crowd.cpp \
+        source/jump3d/Crowd.cpp source/jump3d/Fan.cpp \
         source/jump3d/CrowdSound.cpp \
         source/jump3d/JumperSound.cpp source/jump3d/Struggle.cpp source/jump3d/WeatherSound.cpp \
         source/jump3d/SoundDevice.cpp \

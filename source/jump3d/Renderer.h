@@ -176,11 +176,11 @@ private:
     GLuint m_banner=0,m_places=0,m_hoisted=0;
     Buffer m_podium,m_banners;
     QVector<std::pair<QString,GLuint>> m_bibs;
-    // The audience: everybody, then those in the picture near the camera, further away, far away and with flags.
-    GLuint m_crowd=0,m_crowdFlag=0,m_nations=0;
+    // The audience: everybody, then those in the picture near the camera, further away, far away, with flags, and those whose faces are seen: from close and from very close.
+    GLuint m_crowd=0,m_crowdFlag=0,m_crowdFaces=0,m_nations=0;
     std::shared_ptr<const Audience> m_audience;
-    QVector<Spectator> m_people,m_chosenPeople[5];int m_present=0;
-    Buffer m_spectators[4],m_handFlags;
+    QVector<Spectator> m_people,m_chosenPeople[7];int m_present=0;
+    Buffer m_spectators[6],m_handFlags;
     QVector<QVector4D> m_teamColours;
     float m_cheer=.12f,m_applause=0;double m_cheerClock=0;float m_cheerStep=0;bool m_seated=false;
     void placeBeam(int gate);

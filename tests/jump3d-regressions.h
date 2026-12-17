@@ -679,6 +679,16 @@ static void jump3DCrowdRegressions() {
     check(people.size()==scenery.seats.size() && teams[0]>2*teams[1] && teams[1]>0 && flags>people.size()/20,QString("shares of the audience: %1 %2, flags %3").arg(teams[0]).arg(teams[1]).arg(flags));
     const auto colours=Jump3D::mainColours(audience.flags[0]);check(colours.first.x()>.9f && colours.first.y()<.1f && colours.second.y()>.9f,"scarves in the colours of the flag");
     check(Jump3D::seatAudience(scenery.seats,nullptr).size()==scenery.seats.size(),"spectators without known countries");
+    int before=1<<30;
+    for(int detail=0;detail<3;++detail) { // people seen from close: a whole body in every detail, fewer points further away
+        const auto person=Jump3D::buildNeighbour(detail);bool fine=!person.indices.isEmpty() && int(person.vertices.size())<before;before=int(person.vertices.size());QSet<int> parts;
+        for(const auto &v:person.vertices) {
+            const double length=std::sqrt(double(v.normal[0])*v.normal[0]+double(v.normal[1])*v.normal[1]+double(v.normal[2])*v.normal[2]);const int part=int(std::lround(v.uv[0]));parts.insert(part);
+            fine=fine && length>.98 && length<1.02 && v.uv[1]==1 && (part==15 || part==8 || (v.position[1]>-.08f && v.position[1]<1.9f && std::abs(v.position[2])<.36f));
+        }
+        for(const quint32 i:person.indices)fine=fine && int(i)<person.vertices.size();
+        check(fine && parts.size()==25,QString("a person on the stands from close, detail %1: %2 points, %3 parts").arg(detail).arg(person.vertices.size()).arg(parts.size()));
+    }
     // The noise: quiet before the jump, loud after a long one, silence after a fall.
     const auto certificate=hill.certificate();const auto noise=[&](double distance,Jump3D::Landing landing,double after,double toBeat){
         Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=distance;script.landing=landing;script.wind=[](double,double){return Jump3D::WindSample{};};

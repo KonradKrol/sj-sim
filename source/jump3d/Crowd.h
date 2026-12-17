@@ -30,7 +30,7 @@ struct Spectator {float x=0,y=0,z=0,size=1,turn=0,seed=0,team=-1,carries=0;};
 QVector<Spectator> seatAudience(const QVector<Seat> &seats,const Audience *audience);
 // Two colours of a flag for hats and scarves.
 std::pair<QVector3D,QVector3D> mainColours(const QImage &flag);
-Mesh buildNeighbour();           // the same person beside the viewer: a face, a padded jacket, a knitted hat; further parts of uv.x: scarf 9, white of the eyes 10, dark of the eyes 11, lips 12, eyebrows 13
+Mesh buildNeighbour(int detail); // the same person close to the camera, 0: very close, 2: across a stand, see Fan.cpp: further parts of uv.x are scarf 9, eye 10, lashes 11, lips 12, mouth 14, a scarf held up 15, pompom 16, short hair 17, boots 18, frame of the glasses 19, long hair 20, collar 21, peak of a cap 22, hood 23, lenses 24, phone 25
 Mesh buildSpectator(int detail); // 0: from near, 2: a few triangles for the great mass; uv.x: jacket 0, trousers 1, head 2, hat 3, left arm 4, right arm 5, hands 6 and 7, pole 8
 
 // How loud it is on the stands at this moment, 0..1. It never tells more than the picture does.

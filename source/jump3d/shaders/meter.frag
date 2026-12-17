@@ -13,7 +13,9 @@ void main() {
         vec2 at=(vec2(x,y)+pace.yz)/vec2(12.,7.),c=at-.5;float weight=1.-.9*dot(c,c)*2.; // the middle counts most
         vec3 s=texture(source,at).rgb;s*=s;s/=max(1.-max(s.r,max(s.g,s.b)),1e-2);
         sum+=log(dot(s,vec3(.2126,.7152,.0722))+.004)*weight;all+=weight;
-        vec2 from=texture(infos,at).gb;if(from.x+from.y>.5){shade+=weight*from.x/(from.x+from.y);known+=weight;} // people and trees do not tell
+        vec4 from=texture(infos,at);
+        if(from.a>.6&&from.a<.97){known+=weight;if(from.a<.82)shade+=weight;} // people tell whether they stand in the sun
+        else if(from.g+from.b>.5){shade+=weight*from.g/(from.g+from.b);known+=weight;} // trees do not tell
     }
     float open=fair.x*smoothstep(.62,.94,shade/max(known,.01))*smoothstep(.06,.24,known/all);
     result=vec4(clamp(pow(pace.w/exp(sum/all),.28),.82,mix(1.20,1.36,fair.x))*mix(vec3(1.),vec3(2.85,2.64,2.36),open),pace.x);
