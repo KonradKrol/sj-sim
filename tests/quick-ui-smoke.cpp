@@ -2552,7 +2552,7 @@ int main(int argc,char **argv) {
     for(const auto &argument:app.arguments())if(argument.endsWith("-only")){check(GlobalDatabase::get()->loadFromJson(),"default data");break;}
     MainWindow main; applicationWindow=&main; main.setParentApplication(&app); new QuickUi(&main);
     check(QApplication::font().family()=="Barlow","bundled interface font is active");
-    check(main.findChild<QuickBridge *>()->version()=="2.5.0","one release version is shared with the interface");
+    check(main.findChild<QuickBridge *>()->version()=="2.6.0","one release version is shared with the interface");
     if(app.arguments().contains("--visual-editor-only")){visualEditorRegressions(main);return 0;}
     if(app.arguments().contains("--readme-screenshots")) {
         scene(&main)->rootContext()->contextProperty("appearance").value<QuickAppearance *>()->setReducedMotion(true);
