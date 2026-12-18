@@ -103,11 +103,13 @@ View Supporter::update(const SupporterWish &wish,const V &jumper,bool jumping,do
     step*=wish.hurry?2.7f:1.45f;m_speed+=(step-m_speed)*float(1-std::exp(-seconds/.12));
     if(!m_stands.isEmpty()) {
         const V before=m_at;float y=m_floor;
-        for(const V &way:{m_speed*dt,V(m_speed.x()*dt,0,0),V(0,0,m_speed.z()*dt)}) {
-            float there=0;int seat=-1;if(!floor(m_at.x()+way.x(),m_at.z()+way.z(),there,&seat) || std::abs(there-m_floor)>.8f)continue;
+        // Straight on if possible; at an edge or a high step the fan slides along it instead of stopping.
+        const V full=m_speed*dt;const auto turnedBy=[&](float angle,float share){const float c=std::cos(angle),s=std::sin(angle);return V(full.x()*c-full.z()*s,0,full.x()*s+full.z()*c)*share;};
+        for(const V &way:{full,full*.5f,turnedBy(.6f,.85f),turnedBy(-.6f,.85f),turnedBy(1.1f,.6f),turnedBy(-1.1f,.6f),turnedBy(1.45f,.4f),turnedBy(-1.45f,.4f)}) {
+            float there=0;int seat=-1;if(!floor(m_at.x()+way.x(),m_at.z()+way.z(),there,&seat) || std::abs(there-m_floor)>1.15f)continue;
             m_at+=way;y=there;if(m_standOf[seat]>=0)m_here=m_standOf[seat];break;
         }
-        m_floor=y;const float gone=(m_at-before).length();m_stride+=gone;if(gone<dt*.05f)m_speed*=.5f;
+        m_floor=y;const float gone=(m_at-before).length();m_stride+=gone;if(gone<dt*.05f)m_speed*=.8f;
         m_at.setY(toward(m_at.y(),m_floor,10,seconds));
     }
     // Hopping: pushes off again while the key is held, the knees give way a little on landing.
