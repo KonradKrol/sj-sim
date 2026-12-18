@@ -35146,6 +35146,14 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Nejlepší ve zkušebním kole</translation>
         </message>
         <message>
+            <source>Najlepsi na %1. treningu</source>
+            <translation>Nejlepší v %1. tréninku</translation>
+        </message>
+        <message>
+            <source>Poprzednio na %1. treningu</source>
+            <translation>Předtím v %1. tréninku</translation>
+        </message>
+        <message>
             <source>Najlepsi na treningu</source>
             <translation>Nejlepší v tréninku</translation>
         </message>

@@ -299,18 +299,18 @@ QVariantList Studio::before()
     QVariantList cards;m_told.clear();m_shown.clear();cards.append(title());
     if(m_plan.silent.contains(m_day.today.kind))return {};
     const auto put=[&cards,this](const char *slot,const std::function<Card()> &make){if(!m_plan.shows(slot))return;auto c=make();if(c.isEmpty() || (c.contains("rows") && c["rows"].toList().isEmpty() && c["rows"].toStringList().isEmpty() && c["kind"]!="person"))return;c["slot"]=slot;cards.append(c);};
-    const auto &today=m_day.today;const Event *latest=nullptr,*qualification=nullptr,*training=nullptr,*previousQualifier=nullptr;
+    const auto &today=m_day.today;const Event *latest=nullptr,*qualification=nullptr,*training=nullptr,*previousQualifier=nullptr;int trainings=0;
     for(const auto &e:m_day.past) {
         if(e.kind==Event::Contest && e.season==today.season && e.team==today.team)latest=&e;
         if(e.kind==Event::Qualification && e.season==today.season && e.team==today.team && !e.scores.isEmpty())
             previousQualifier=&e;
-        if(!today.group.isEmpty() && e.group==today.group && e.team==today.team){if(e.kind==Event::Qualification)qualification=&e;else if(e.kind!=Event::Contest)training=&e;}
+        if(!today.group.isEmpty() && e.group==today.group && e.team==today.team){if(e.kind==Event::Qualification)qualification=&e;else if(e.kind!=Event::Contest){training=&e;if(e.kind==Event::Training)++trainings;}}
     }
     const Table *main=nullptr;for(const auto &t:m_day.tables)if(t.teams==today.team){main=&t;break;}
     if(!main && !m_day.tables.isEmpty())main=&m_day.tables.first();
     if(practice()) { // quick and modest: the best of the jumps before, then the first athlete
         if(m_mode!=Short) {
-            if(training)put("qualification",[&]{auto c=scores(*training,training->kind==Event::Trial?tr("Poprzednio w serii próbnej"):tr("Poprzedni trening"),5);c["seconds"]=5;return c;});
+            if(training)put("qualification",[&]{auto c=scores(*training,training->kind==Event::Trial?tr("Poprzednio w serii próbnej"):trainings>1?tr("Poprzednio na %1. treningu").arg(trainings):tr("Poprzedni trening"),5);c["seconds"]=5;return c;});
             else if(!m_day.starters.isEmpty())put("weather",[&]{auto c=weather();c["seconds"]=5;return c;});
         }
         return timed(cards);
@@ -324,7 +324,8 @@ QVariantList Studio::before()
         if(previousQualifier)
             put("qualification",[&]{return scores(*previousQualifier,tr("Poprzednie kwalifikacje"),3);});
         else if(training)
-            put("qualification",[&]{return scores(*training,training->kind==Event::Trial?tr("Najlepsi w serii próbnej"):tr("Najlepsi na treningu"),3);});
+            // After several trainings it is clear which one: the last of them.
+            put("qualification",[&]{return scores(*training,training->kind==Event::Trial?tr("Najlepsi w serii próbnej"):trainings>1?tr("Najlepsi na %1. treningu").arg(trainings):tr("Najlepsi na treningu"),3);});
         put("starters",[&]{return starters();});
         return timed(cards);
     }

@@ -35145,6 +35145,14 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The best in the trial round</translation>
         </message>
         <message>
+            <source>Najlepsi na %1. treningu</source>
+            <translation>The best in training %1</translation>
+        </message>
+        <message>
+            <source>Poprzednio na %1. treningu</source>
+            <translation>Before: training %1</translation>
+        </message>
+        <message>
             <source>Najlepsi na treningu</source>
             <translation>The best in the training</translation>
         </message>
