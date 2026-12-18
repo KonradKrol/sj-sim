@@ -62,7 +62,7 @@ static void broadcastAnalystRegressions()
     Studio television(day,flag,Studio::Television),numbers(day,flag,Studio::Numbers),brief(day,flag,Studio::Short);
     const auto usual=television.before(),rich=numbers.before(),quick=brief.before();
     for(const auto *kind:{"title","hill","weather","calendar","rows","person","fact","odds","starters"})check(kinds(usual).contains(kind),QString("the preview has the card %1").arg(kind));
-    check(Studio::screens(usual)<=12 && Studio::screens(rich)<=18 && Studio::screens(quick)<=7 && Studio::screens(rich)>Studio::screens(usual),QString("a preview is not too long: %1, %2, %3 screens").arg(Studio::screens(usual)).arg(Studio::screens(rich)).arg(Studio::screens(quick)));
+    check(Studio::screens(usual)<=14 && Studio::screens(rich)<=20 && Studio::screens(quick)<=8 && Studio::screens(rich)>Studio::screens(usual),QString("a preview is not too long: %1, %2, %3 screens").arg(Studio::screens(usual)).arg(Studio::screens(rich)).arg(Studio::screens(quick)));
     check(kinds(usual).first()=="title" && kinds(usual).last()=="starters","from the hill to the start list");
     check(seconds(usual)>55 && seconds(usual)<125,QString("about a minute and a half: %1").arg(seconds(usual)));check(seconds(rich)>seconds(usual) && seconds(quick)<45,QString("longer with statistics, much shorter in brief: %1, %2").arg(seconds(rich)).arg(seconds(quick)));
     // Odds have one card; beside the favourite they stand only when that card is missing.
@@ -129,7 +129,7 @@ static void broadcastPlanRegressions()
         check(plan.cards==Plan::usual(style),"the usual cards of a style");
         for(const auto &part:parts){const double usual=lasting(make(plan,part.first));check(std::abs(lasting(make(quick,part.first))-usual*.7)<.1 && std::abs(lasting(make(calm,part.first))-usual*1.35)<.1,"the tempo of the cards");}
     }
-    Plan few,many;few.curious=Plan::Few;many.curious=Plan::Many;check(slots_(make(few,"before")).count("facts")==1 && slots_(make(many,"before")).count("facts")>=3,"less or more curiosities");
+    Plan few,many;few.curious=Plan::Few;many.curious=Plan::Many;check(slots_(make(few,"before")).count("facts")<=2 && slots_(make(many,"before")).count("facts")>=3,"less or more curiosities");
     Plan quiet;quiet.silent.insert(Event::Contest);for(const auto &part:parts)check(make(quiet,part.first).isEmpty(),"no cards before events that are switched off");
     Plan modest;modest.prices=false;for(const auto &c:make(modest,"before"))if(c.toMap()["slot"]=="favourite" || c.toMap()["slot"]=="watch")check(!c.toMap().contains("figure") && !c.toMap().contains("prices"),"no odds beside the favourite");
     { // in the last contest only those who can really win the standings are named

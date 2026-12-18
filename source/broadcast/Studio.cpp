@@ -274,7 +274,7 @@ int Studio::screens(const QVariantList &cards)
 // A preview must not be long: what matters least is left out, and not always the same.
 void Studio::shorten(QVariantList &cards)
 {
-    const int most=m_mode==Short?7:m_mode==Numbers?18:12;
+    const int most=m_mode==Short?8:m_mode==Numbers?20:14;
     const auto worth=[this](const Card &c,int same) {
         const auto slot=c["slot"].toString();const double luck=qHash(slot,m_day.seed)%200/100.;
         if(slot=="last")return 1+luck;
@@ -343,9 +343,12 @@ QVariantList Studio::before()
         }
     }
     if(qualification)put("qualification",[&]{return scores(*qualification,tr("Kwalifikacje"),m_mode==Numbers?10:m_mode==Short?3:6);});
+    // The trial round now and then, not every time.
+    if(training && training->kind==Event::Trial && m_mode!=Short && qHash(QStringLiteral("trial"),m_day.seed)%100<45)
+        put("qualification",[&]{return scores(*training,tr("Najlepsi w serii próbnej"),3);});
     person("favourite",[&]{return favourite();});person("watch",[&]{return watch();});
     auto facts=m_analyst.before();const auto bets=[](const Fact &f){return f.family=="forecast";};if(m_plan.shows("odds"))facts.erase(std::remove_if(facts.begin(),facts.end(),bets),facts.end());
-    if(m_mode==Numbers)curious(3,2,facts,m_before);else curious(m_mode==Short?1:2,1,facts,m_before);
+    if(m_mode==Numbers)curious(3,2,facts,m_before);else curious(m_mode==Short?1:3,1,facts,m_before);
     put("power",[&]{return power();});put("odds",[&]{return odds();});
     if(m_mode==Numbers)curious(2,2,facts,m_before+m_told);
     put("starters",[&]{return starters();});shorten(cards);return timed(cards);
@@ -423,7 +426,7 @@ QVariantList Studio::between(const Event &now)
     if(m_plan.shows("break.results"))put("break.results",results(now,false));
     if(practice())return timed(cards);
     if(m_plan.shows("break.rise"))put("break.rise",rise(now));
-    if(m_plan.shows("break.facts"))tell(cards,m_analyst.choose(m_analyst.after(now,false),m_plan.some(m_mode==Short?1:m_mode==Numbers?4:2),m_mode==Numbers?2:1,m_before,m_shown),"break.facts");
+    if(m_plan.shows("break.facts"))tell(cards,m_analyst.choose(m_analyst.after(now,false),m_plan.some(m_mode==Short?2:m_mode==Numbers?5:3),m_mode==Numbers?2:1,m_before,m_shown),"break.facts");
     return timed(cards);
 }
 
