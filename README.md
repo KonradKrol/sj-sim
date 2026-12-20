@@ -1,51 +1,44 @@
 # Sj.Sim
 
-Symulator skoków narciarskich. Układasz sezon, wybierasz skoczków i skocznie, rozgrywasz konkursy. Wyniki zależą od umiejętności, formy, perków, wiatru, belki i lądowania.
+Sj.Sim to symulator skoków narciarskich. Rozgrywaj szybkie konkursy albo prowadź cały sezon z własnym kalendarzem, kwalifikacjami i klasyfikacjami.
 
-![Nocny lot w Planicy](docs/images/readme-planica-noc.jpg)
+[**Pobierz Sj.Sim**](https://github.com/KonradKrol/sj-sim/releases/latest) · [Co nowego w 2.6.0](docs/releases/2.6.0.md) · [Discord](https://discord.gg/PsumKAqDBt)
 
-- Sezony z własnym kalendarzem, kwalifikacjami i klasyfikacjami.
-- Konkursy indywidualne, KO i drużynowe oraz pojedyncze skoki.
-- Podgląd każdego skoku w 3D: 132 skocznie z listy FIS, pory roku i dnia, pogoda, kamery i powtórki jak w telewizji, ceremonia na podium.
-- Zapowiedzi jak w telewizji: faworyt, kursy, ciekawostki, wiatr, klasyfikacje i lista startowa, a po konkursie wyniki ze zmianami miejsc.
-- Edytory skoczków, skoczni, zasad i punktacji. Paczki można importować i udostępniać.
-- Laboratorium do porównywania wyników i dostrajania symulacji.
-- Polski, angielski i czeski. Jasny i ciemny motyw.
+![Skok w Lillehammer w widoku 3D](docs/images/readme-flight.jpg)
 
 ## Konkurs w 3D
 
-Skok liczy symulacja. Widok 3D pokazuje go na skoczni zbudowanej według jej certyfikatu, z tym samym wiatrem, belką i odległością.
+Przed startem wybierz „W 3D” albo „W tabelach”. W obu trybach ten sam silnik liczy odległości i punkty na podstawie umiejętności, formy, wiatru, belki i lądowania. W 3D możesz śledzić skoki z różnych kamer, oglądać powtórki, wejść na trybuny jako kibic albo oceniać skoki z kabiny sędziowskiej.
 
-W przeglądzie sezonu wybierz „Rozegraj na żywo (3D)”. Zawody zaczyna zapowiedź, w przerwie i na końcu są wyniki z awansami. Kursy i ciekawostki powstają tylko z wyników, nie z ukrytej formy zawodników. Styl, tempo, plansze i ujęcia wybierzesz w „Dostosuj” w widoku 3D, z podglądem. Zapowiedź możesz też wyłączyć.
+Zapowiedź pokazuje warunki, klasyfikację i listę startową. Między seriami obejrzysz wyniki i największe awanse. Po ostatnim skoku najpierw zobaczysz podsumowanie, a potem ceremonię na podium. Tempo i pokazywane plansze zmienisz przyciskiem „Dostosuj” w każdej części relacji.
 
-![Zawodnik na belce, nocny konkurs w Zakopanem](docs/images/readme-konkurs-belka.jpg)
+![Zapowiedź telewizyjna przed konkursem](docs/images/readme-tv.jpg)
 
-![Lądowanie z wynikiem i prędkościami lotu](docs/images/readme-konkurs-lot.jpg)
+![Ceremonia na podium w Zakopanem](docs/images/readme-podium.jpg)
 
-![Vikersund o zachodzie słońca](docs/images/readme-vikersund.jpg)
+## Sezony i własne zasoby
 
-![Zbliżenie nocą w Zakopanem](docs/images/readme-zakopane-noc.jpg)
+- Rozgrywaj konkursy indywidualne, drużynowe i KO. Ustalaj kolejność startową, zasady serii oraz sposób naliczania punktów.
+- Ułóż kalendarz z treningami, seriami próbnymi i kwalifikacjami. Przy włączonych datach możesz korzystać z automatycznej formy skoczków. Konkurs można zapisać po serii i dokończyć później.
+- Edytuj skoczków, skocznie, zasady i punktacje. Ustaw styl lotu i strój skoczka z podglądem 3D. Zasoby możesz spakować do pliku `.sjsim-pack` i udostępnić innym graczom.
+- Zacznij od przykładowego sezonu lub stwórz własny. Interfejs jest dostępny po polsku, angielsku i czesku, w jasnym i ciemnym wariancie.
 
-## Program
+![Przegląd sezonu z kolejnymi zawodami i klasyfikacją](docs/images/readme-season.png)
 
-![Menu główne](docs/images/menu.png)
+![Edycja stylu lotu i stroju zawodnika z podglądem 3D](docs/images/readme-athlete.png)
 
-![Wyniki konkursu](docs/images/readme-wyniki.png)
+## Instalacja
 
-![Edytor bazy danych](docs/images/baza-danych.png)
+| System | Pakiet |
+| --- | --- |
+| Windows 10/11, 64-bit | Instalator `Setup.exe` lub przenośne archiwum ZIP |
+| Linux, x86-64 | AppImage. Nadaj plikowi prawo uruchamiania. |
+| macOS 12 lub nowszy | Eksperymentalny pakiet DMG dla Apple Silicon i Intela |
 
-![Wygląd i styl lotu zawodnika](docs/images/readme-wyglad.png)
+Paczki i zapisy są domyślnie w folderze **Dokumenty/SjSimData**. [Instalacja i aktualizacje](docs/DISTRIBUTION.md) · [Import, eksport i foldery danych](docs/RESOURCE_LIBRARY.md).
 
-## Uruchomienie
+## Rozwój
 
-Windows: pobierz i uruchom instalator `SjSim-…-Setup.exe`. Linux: pobierz jeden plik `SjSim-….AppImage`, nadaj mu prawo uruchamiania i otwórz. Paczki i zapisy pozostają w `Dokumenty/SjSimData`. [Instalacja, aktualizacje i budowanie wydań](docs/DISTRIBUTION.md).
+Projekt korzysta z C++17, Qt 6 i QML. Do budowania używa qmake. Parametry i wyniki symulacji można badać w laboratorium oraz w CLI. [Konfiguracja na Windowsie](docs/WINDOWS_SETUP.MD) · [Laboratorium balansu](docs/BALANCE_LAB.md) · [Playground i CLI](docs/PLAYGROUND_V2.md) · [Weryfikacja pakietów](docs/development/DEPLOY.md).
 
-## Development
-
-C++17, Qt 6 i QML; build przez qmake. [Przygotowanie Windows](docs/WINDOWS_SETUP.MD), [laboratorium](docs/BALANCE_LAB.md), [playground i CLI](docs/PLAYGROUND_V2.md).
-
-GitHub Actions buduje instalator Windows i AppImage dla Linuksa po pushu. Są dostępne w artefaktach workflow; tag `v…` dodatkowo tworzy wydanie. [Lokalna weryfikacja deployu](docs/development/DEPLOY.md).
-
-Paczkę ze zdjęciami i zależnościami udostępnisz jako jeden plik `.sjsim-pack`. [Foldery danych, import i tryb przenośny](docs/RESOURCE_LIBRARY.md).
-
-Teren, lasy, drogi i budynki wokół skoczni 3D pochodzą z map: © współtwórcy [OpenStreetMap](https://www.openstreetmap.org/copyright) (licencja ODbL), [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) na AWS Open Data oraz otwarte skany laserowe i zdjęcia lotnicze urzędów geodezyjnych. Pełna lista źródeł i licencji: [data/surroundings/SOURCES.md](data/surroundings/SOURCES.md). Mapy pobiera `scripts/fetch-hill-surroundings.py`; gra nie łączy się z siecią.
+Teren, lasy, drogi i budynki wokół skoczni 3D korzystają z danych OpenStreetMap (© OpenStreetMap contributors, ODbL), Terrain Tiles na AWS Open Data oraz otwartych skanów laserowych i zdjęć lotniczych. Zasoby pobiera skrypt `scripts/fetch-hill-surroundings.py`. Gra odczytuje gotowe dane lokalnie. [Źródła i licencje](data/surroundings/SOURCES.md).
