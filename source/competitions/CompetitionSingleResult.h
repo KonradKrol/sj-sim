@@ -10,7 +10,6 @@
 #include <QJsonValue>
 #include <QJsonArray>
 #include <QSet>
-#include <dpp/dpp.h>
 
 class CompetitionInfo;
 class Classification;
@@ -44,8 +43,6 @@ public:
     QString getIndividualJumpsSummaryText();
     QString getTeamJumpsSummaryText();
 
-    dpp::embed getEmbedForIndividualSingleCompResult();
-    dpp::embed getEmbedForTeamSingleCompResult();
 
 protected:
     CompetitionInfo * competition;
@@ -63,6 +60,7 @@ public:
     void updatePointsSum(int round = -1);
     int getScoringRound() const;
     bool isTeamDisqualified() const;
+    bool latestJumpWasInvalid() const;
     int getRankingRound() const;
     qint64 getRankingPoints() const;
     bool hasSameRankAs(const CompetitionSingleResult &other) const;
@@ -95,6 +93,7 @@ inline bool operator>(const CompetitionSingleResult & l, const CompetitionSingle
     if(l.getRankingRound()!=r.getRankingRound())return l.getRankingRound()>r.getRankingRound();
     if(l.getRankingPoints() == r.getRankingPoints())
     {
+        if(l.latestJumpWasInvalid()!=r.latestJumpWasInvalid())return !l.latestJumpWasInvalid();
         return l.getID().str() > r.getID().str();
     }
     else return l.getRankingPoints() > r.getRankingPoints();
@@ -105,6 +104,7 @@ inline bool operator<(const CompetitionSingleResult & l, const CompetitionSingle
     if(l.getRankingRound()!=r.getRankingRound())return l.getRankingRound()<r.getRankingRound();
     if(l.getRankingPoints() == r.getRankingPoints())
     {
+        if(l.latestJumpWasInvalid()!=r.latestJumpWasInvalid())return l.latestJumpWasInvalid();
         return l.getID() < r.getID();
     }
     else return l.getRankingPoints() < r.getRankingPoints();

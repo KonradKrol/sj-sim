@@ -77,6 +77,7 @@ Popup {
             }
         }
         SCheck { text: qsTr("Ciemny motyw"); checked: appearance && appearance.dark; onClicked: appearance.dark = checked; Layout.fillWidth: true }
+        SCheck { objectName: "appearancePlaceArrows"; text: qsTr("Strzałki awansu w tabelach wyników"); checked: appearance && appearance.placeArrows; onClicked: appearance.placeArrows = checked; Layout.fillWidth: true }
         SCheck { text: qsTr("Ogranicz animacje"); checked: appearance && appearance.reducedMotion; onClicked: appearance.reducedMotion = checked; Layout.fillWidth: true }
         Label { text: qsTr("Skala interfejsu (%)"); color: Theme.muted; font.pointSize: Theme.caption }
         SpinBox {

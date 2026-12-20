@@ -162,6 +162,7 @@ QVector<RoundInfo> CompetitionRulesEditorWidget::getRoundsFromInput()
         round.setKoGroupsSelectionType(dynamic_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i))->getKOGroupsSelectionTypeFromInputs());
         auto *editor=static_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i));
         round.setResetPoints(editor->getResetPointsFromInput());
+        round.setKoWaitTogether(round.getKO() && round.getCountInKOGroup()==2 && editor->getKoWaitTogetherFromInput());
         round.setPreviousRoundsWeights(editor->getPreviousRoundsWeightsFromInput());
         rounds.push_back(round);
     }

@@ -66,6 +66,16 @@ Popup {
                 Accessible.name: qsTr("Przerwa przed następnym skokiem")
                 onActivated: ui.setLivePreference("waitSeconds",popup.waits[index])
             }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
+            CheckHelp {
+                Layout.fillWidth: true; controlName: "racePlaceArrows"
+                text: qsTr("Strzałki awansu w tabelach wyników")
+                checked: appearance.placeArrows
+                explanation: qsTr("Od drugiej serii przy miejscu widać, o ile pozycji ktoś awansował lub spadł od poprzedniej serii.")
+                onClicked: appearance.placeArrows=value
+            }
+            SButton { objectName: "raceProgramme"; text: qsTr("Zapowiedzi i wyniki TV w widoku 3D…"); hint: qsTr("Styl, tempo, plansze, ujęcia i dźwięk, z podglądem"); Layout.fillWidth: true; onClicked: programme.active=true }
+            Loader { id: programme; active: false; visible: false; onLoaded: item.open(); sourceComponent: Component { BroadcastSettings { onClosed: programme.active=false } } }
             SButton { text: qsTr("Gotowe"); Layout.fillWidth: true; onClicked: popup.close() }
         }
     }

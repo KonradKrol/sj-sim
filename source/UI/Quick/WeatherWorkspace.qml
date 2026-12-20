@@ -14,7 +14,12 @@ Flickable {
     readonly property string scenarioName: values.modified ? qsTr("Własne warunki") : values.preset>=0 ? backend.presets[values.preset] : qsTr("Wiatr na zeskoku")
     readonly property string variabilityText: values.staticWind ? qsTr("Wiatr nie zmienia się w czasie.") : values.variability<20 ? qsTr("Niewielkie wahania; kierunek zwykle pozostaje podobny.") : values.variability<60 ? qsTr("Warunki wyraźnie się zmieniają, czasem przez kilka kolejnych skoków.") : qsTr("Duże, szybkie zmiany; możliwe silne podmuchy i odwrócenia kierunku.")
     contentWidth: width
-    contentHeight: values.ready ? weatherContent.implicitHeight+2*editor.padding : height
+    // Taken over after the layout has settled: bound, it would be evaluated again inside itself.
+    readonly property bool ready: !!values.ready
+    onReadyChanged: fit()
+    onHeightChanged: fit()
+    function fit() {contentHeight=ready ? weatherContent.implicitHeight+2*editor.padding : height}
+    Component.onCompleted: fit()
     boundsBehavior: Flickable.StopAtBounds
     flickableDirection: Flickable.VerticalFlick
     interactive: contentHeight>height
@@ -29,6 +34,7 @@ Flickable {
         property real padding: Theme.dp(10)
         ColumnLayout {
             id: weatherContent
+            onImplicitHeightChanged: Qt.callLater(workspace.fit)
             x: editor.padding; y: editor.padding
             width: Math.max(0,editor.width-2*editor.padding)
             height: implicitHeight

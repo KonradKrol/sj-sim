@@ -1,5 +1,9 @@
+#include "../../competitions/PausedCompetition.h"
+#include "../../global/AppPaths.h"
 #include "../../global/UserDataPaths.h"
 #include "../../seasons/SeasonChronology.h"
+#include "../../form-engine/DailyForm.h"
+#include <algorithm>
 #include <stdexcept>
 #include <QCryptographicHash>
 #include "../../seasons/CalendarDateValidation.h"
@@ -41,6 +45,9 @@
 #include <memory>
 #include <QTimer>
 #include <QProgressDialog>
+#include <QElapsedTimer>
+#include "../ResultsImage/ResultsImage.h"
+#include <limits>
 #include <QRandomGenerator>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -53,8 +60,37 @@
 #include <QLabel>
 #include <QResizeEvent>
 #include <QSplitter>
+#include <QApplication>
 #include <QTabWidget>
 #include <memory>
+
+namespace {
+void recordNonStarterForms(CompetitionInfo &event,SimulationSave &save,const QVariant &daySeed)
+{
+    QSet<Jumper *> jumpersWithForm;
+    for(auto &result:event.getResultsReference().getResultsReference()){
+        const auto &jumps=result.getJumpsReference();
+        if(std::any_of(jumps.cbegin(),jumps.cend(),[](const JumpData &jump){
+            return !jump.getDNS() && jump.getJumperForm()>=1 && jump.getJumperForm()<=100;
+        }))jumpersWithForm.insert(result.getJumper());
+    }
+    const auto &session=save.formEngine();
+    event.nonStarterForms.clear();
+    for(auto *athlete:save.getJumpersReference()){
+        if(!athlete || jumpersWithForm.contains(athlete))continue;
+        const auto profile=athlete->getSimulationProfile();
+        if(!profile)continue;
+        const auto id=athlete->getIDStr();
+        CompetitionInfo::FormSnapshot snapshot{profile->form,-1,{}};
+        if(session.enabled && daySeed.isValid()){
+            const auto state=session.states.constFind(id);
+            if(state!=session.states.cend())snapshot.regime=state->regime;
+        }
+        if(daySeed.isValid())snapshot.bonus=AutoForm::dailyForm(snapshot.form,daySeed.toULongLong(),id)-snapshot.form;
+        event.nonStarterForms.insert(id,snapshot);
+    }
+}
+}
 
 SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, QWidget *parent) :
     QDialog(parent),
@@ -62,37 +98,37 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
     simulationSave(save)
 {
     ui->setupUi(this);
+    qApp->setProperty("seasonFormHidden",!simulationSave->getShowForm());
     auto *quickSimulate=new QPushButton(tr("Szybko przesymuluj"),this);
     quickSimulate->setObjectName("quickSimulateNextCompetition");quickSimulate->hide();
     connect(quickSimulate,&QPushButton::clicked,this,[this]{if(quickSimulation)return;QScopedValueRollback<bool> quick(quickSimulation,true);on_pushButton_competitionConfig_clicked();});
 
-    auto *batch=new QPushButton(tr("Przesymuluj N konkursów"),this);
+    auto *again=new QPushButton(tr("Zacznij od nowa"),this);
+    again->setObjectName("restartPausedCompetition");again->hide();
+    connect(again,&QPushButton::clicked,this,[this]{
+        auto *next=simulationSave->getNextCompetition();if(!next || next->paused.isEmpty())return;
+        QMessageBox box(QMessageBox::Question,tr("Zacznij konkurs od nowa"),tr("Usunąć zapisane skoki i zacząć ten konkurs od początku?"),QMessageBox::NoButton,this);
+        auto *yes=box.addButton(tr("Zacznij od nowa"),QMessageBox::DestructiveRole);box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+        if(box.clickedButton()!=yes)return;
+        next->paused={};markSeasonChanged();fillNextCompetitionInformations();on_pushButton_competitionConfig_clicked();
+    });
+
+    auto *batch=new QPushButton(tr("Przesymuluj N wydarzeń"),this);
     batch->setObjectName("developerSimulateContests");batch->hide();
     connect(batch,&QPushButton::clicked,this,[this]{
         if(quickSimulation)return;
-        auto *season=simulationSave->getActualSeason();int remaining=0;
-        for(auto *calendar:season->getCalendars())for(auto *event:calendar->getCompetitions())
-            if(SeasonChronology::pending(event) && event->getSerieType()==CompetitionInfo::Competition)++remaining;
-        if(!remaining){QMessageBox::information(this,tr("Szybka symulacja"),tr("Nie ma już konkursów do rozegrania w tym sezonie."));return;}
-        bool accepted=false;const int requested=QInputDialog::getInt(this,tr("Szybka symulacja"),tr("Liczba konkursów:"),1,1,2147483647,1,&accepted);
+        const int remaining=pendingSeasonEventsCount();
+        if(!remaining){QMessageBox::information(this,tr("Szybka symulacja"),tr("Nie ma już wydarzeń do rozegrania w tym sezonie."));return;}
+        bool accepted=false;
+        const int requested=QInputDialog::getInt(this,tr("Szybka symulacja"),
+            tr("Ile wydarzeń przesymulować? Liczy się każde wydarzenie: trening, seria próbna, kwalifikacje i konkurs.\nPozostało w sezonie: %1. Większa liczba rozegra sezon do końca.").arg(remaining),
+            std::min(10,remaining),1,std::numeric_limits<int>::max(),1,&accepted);
         if(!accepted)return;
-        const int count=std::min(requested,remaining);QScopedValueRollback<bool> quick(quickSimulation,true);
-        QProgressDialog progress(tr("Symulowanie konkursów…"),tr("Przerwij"),0,count,this);
+        const int count=std::min(requested,remaining);
+        QProgressDialog progress(tr("Symulowanie wydarzeń…"),tr("Przerwij"),0,count,this);
         progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(0);progress.setValue(0);progress.show();
-        int done=0;
-        while(done<count && !progress.wasCanceled()) {
-            CompetitionInfo *next=nullptr;SeasonCalendar *owner=nullptr;
-            for(auto *calendar:season->getCalendars())for(auto *event:calendar->getCompetitions())if(SeasonChronology::pending(event)) {
-                if(!next || (season->getDatesEnabled() && event->getScheduledDate()<next->getScheduledDate())){next=event;owner=calendar;}break;
-            }
-            if(!next)break;
-            season->setActualCalendar(owner);simulationSave->updateNextCompetitionIndex();emit actualCalendarChanged();
-            QApplication::processEvents();if(progress.wasCanceled())break;
-            on_pushButton_competitionConfig_clicked();
-            if(!next->getPlayed() && !next->getCancelled())break;
-            if(next->getSerieType()==CompetitionInfo::Competition)progress.setValue(++done);
-        }
-        progress.close();fillNextCompetitionInformations();
+        simulateSeasonEvents(count,&progress);
+        progress.close();
     });
 
     auto *cancelNext=new QPushButton(tr("Odwołaj najbliższe wydarzenie"),this);
@@ -221,6 +257,7 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
     jumperEditor->hide();
     ui->verticalLayout_jumperEditor->addWidget(jumperEditor);
     athleteDraft=new SimulationProfileDraft(DataPack::Jumpers,this);
+    athleteDraft->setAppearanceSources(&simulationSave->getJumpersReference());
     athleteDraft->setObjectName("seasonAthleteDraft");
     athleteProfileEditor=createSimulationProfileEditor(athleteDraft,false,this);
     athleteProfileEditor->setProperty("simulationDraft",QVariant::fromValue<QObject *>(athleteDraft));
@@ -236,7 +273,18 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
             auto profile=*configured.getSimulationProfile();profile.form=editedAthlete->getSimulationProfile()->form;QString error;if(!configured.setSimulationProfile(profile,error))return;
         }
         *editedAthlete=configured;
-        auto diagnostic=simulationSave->formEngine().diagnostic(*editedAthlete);diagnostic["automatic"]=simulationSave->formEngine().enabled && simulationSave->getActualSeason()->getDatesEnabled();athleteDraft->setFormDiagnostic(diagnostic);
+        auto diagnostic=simulationSave->formEngine().diagnostic(*editedAthlete);diagnostic["automatic"]=simulationSave->formEngine().enabled && simulationSave->getActualSeason()->getDatesEnabled();diagnostic["hidden"]=!simulationSave->getShowForm();athleteDraft->setFormDiagnostic(diagnostic);
+        emit jumpersListView->getListModel()->dataChanged(jumpersListView->getListModel()->index(row),jumpersListView->getListModel()->index(row));
+    });
+    connect(athleteDraft,&SimulationProfileDraft::formSteerRequested,this,[this](int action,int value){
+        const int row=simulationSave->getJumpersReference().indexOf(editedAthlete);
+        if(row<0)return;
+        QString error;
+        const auto *next=simulationSave->getNextCompetition();
+        const QDate nextDate=next ? next->getScheduledDate() : QDate();
+        if(!simulationSave->formEngine().steer(*editedAthlete,action,value,error,nextDate)){QMessageBox::warning(this,tr("Zmiana formy"),error);return;}
+        markSeasonChanged();
+        refreshProfileDrafts();
         emit jumpersListView->getListModel()->dataChanged(jumpersListView->getListModel()->index(row),jumpersListView->getListModel()->index(row));
     });
     connect(jumpersListView, &DatabaseItemsListView::listViewDoubleClicked, this, [this](const QModelIndex & index){
@@ -696,6 +744,17 @@ void SimulationSaveManagerWindow::dismissAutoFormNotice(bool disable)
 
 bool SimulationSaveManagerWindow::autosaveEnabled() const { return simulationSave->getAutosaveEnabled(); }
 
+// The save's long-standing "show-form" flag: hides the form on the season athlete card and the
+// form of the day next to jumps. The competition screen reads it from the application property.
+bool SimulationSaveManagerWindow::formHidden() const { return !simulationSave->getShowForm(); }
+
+void SimulationSaveManagerWindow::setFormHidden(bool hidden)
+{
+    if(hidden==formHidden())return;
+    simulationSave->setShowForm(!hidden);qApp->setProperty("seasonFormHidden",hidden);
+    saveSimulationSettings();refreshProfileDrafts();emit formHiddenChanged();
+}
+
 void SimulationSaveManagerWindow::setAutosaveEnabled(bool enabled)
 {
     if(enabled==simulationSave->getAutosaveEnabled())return;
@@ -854,6 +913,9 @@ void SimulationSaveManagerWindow::resizeEvent(QResizeEvent *event)
 
 void SimulationSaveManagerWindow::showClassificationApperanceWindowAfterListClick(const QModelIndex &index, Classification * classification)
 {
+    // A team row already opens the contribution breakdown in ClassificationResultsTableView;
+    // opening this window as well showed a second dialog after the first one was closed.
+    if(!classification || classification->getClassificationType()==Classification::Team)return;
     if(index.column() == 1)
     {
          ApperanceInClassificationWindow * window = new ApperanceInClassificationWindow(this);
@@ -916,6 +978,7 @@ void SimulationSaveManagerWindow::setCalendarsListView(DatabaseItemsListView *ne
 
 SimulationSaveManagerWindow::~SimulationSaveManagerWindow()
 {
+    qApp->setProperty("seasonFormHidden",false);
     if(autosaveTimer && hasUnsavedSeasonChanges() && simulationSave->getAutosaveEnabled()){
         autosaveTimer->stop();
         saveSeasonChanges();
@@ -1047,11 +1110,28 @@ void SimulationSaveManagerWindow::fillNextCompetitionInformations()
     }
 }
 
+SeasonCalendar *SimulationSaveManagerWindow::overviewStandingsCalendar() const
+{
+    const auto *season=simulationSave->getActualSeason();
+    if(!season)return nullptr;
+    auto *active=season->getActualCalendar();
+    if(active && !active->getClassificationsReference().isEmpty())return active;
+    if(simulationSave->getNextCompetition() || !checkSeasonEnd())return active;
+
+    for(auto *calendar:season->getCalendars()) {
+        if(!calendar)continue;
+        for(const auto *ranking:calendar->getClassificationsReference()) {
+            if(ranking && !ranking->getRankedResults().isEmpty())return calendar;
+        }
+    }
+    return active;
+}
+
 void SimulationSaveManagerWindow::setupClassificationsComboBox()
 {
     if(simulationSave && simulationSave->getActualSeason())simulationSave->getActualSeason()->synchronizeClassificationYears();
     auto *previous=classificationResultsTableView?classificationResultsTableView->getClassification():nullptr;
-    disconnectComboBox();ui->comboBox_classifications->clear();auto *active=simulationSave->getActualSeason()->getActualCalendar();
+    disconnectComboBox();ui->comboBox_classifications->clear();auto *active=overviewStandingsCalendar();
     if(active){for(auto *entry:active->getClassificationsReference())ui->comboBox_classifications->addItem(entry->getName());const int row=active->getClassificationsReference().indexOf(previous);ui->comboBox_classifications->setCurrentIndex(row>=0?row:ui->comboBox_classifications->count()>0?0:-1);}
     connectComboBox();if(classificationResultsTableView)whenClassificationsComboBoxIndexChanged(ui->comboBox_classifications->currentIndex());
 }
@@ -1103,7 +1183,7 @@ void SimulationSaveManagerWindow::updateCompetitionConfigButton()
     }
     else if(simulationSave->getNextCompetition() != nullptr)
     {
-        ui->pushButton_competitionConfig->setText(tr("Konfiguruj konkurs"));
+        ui->pushButton_competitionConfig->setText(simulationSave->getNextCompetition()->paused.isEmpty()?tr("Konfiguruj konkurs"):tr("Wznów konkurs"));
         ui->pushButton_competitionConfig->setToolTip(QString());
         ui->pushButton_competitionConfig->setEnabled(true);
     }
@@ -1179,27 +1259,19 @@ void SimulationSaveManagerWindow::configNextSeason()
     if(simulationSave->getAutosaveEnabled())saveSeasonChanges();
 }
 
-bool SimulationSaveManagerWindow::checkSeasonEnd()
+bool SimulationSaveManagerWindow::checkSeasonEnd() const
 {
-    SeasonCalendar * startCalendar = simulationSave->getActualSeason()->getActualCalendar();
-    for(auto & cal : simulationSave->getActualSeason()->getCalendarsReference())
-    {
-        simulationSave->getActualSeason()->setActualCalendar(cal);
-        simulationSave->updateNextCompetitionIndex();
-        if(simulationSave->getNextCompetition() != nullptr){
-            simulationSave->getActualSeason()->setActualCalendar(startCalendar);
-            simulationSave->updateNextCompetitionIndex();
-            return false;
-        }
+    for(const auto *calendar:simulationSave->getActualSeason()->getCalendars()) {
+        if(!calendar)continue;
+        for(const auto *event:calendar->getCompetitions())
+            if(SeasonChronology::pending(event))return false;
     }
-    simulationSave->getActualSeason()->setActualCalendar(startCalendar);
-    simulationSave->updateNextCompetitionIndex();
     return true;
 }
 
 void SimulationSaveManagerWindow::whenClassificationsComboBoxIndexChanged(int index)
 {
-    if(!classificationResultsTableView)return;auto *active=simulationSave->getActualSeason()->getActualCalendar();
+    if(!classificationResultsTableView)return;auto *active=overviewStandingsCalendar();
     Classification *entry=active && index>=0 && index<active->getClassificationsReference().size()?active->getClassificationsReference()[index]:nullptr;
     classificationResultsTableView->setClassification(entry);classificationResultsTableView->fillTable();
 }
@@ -1253,9 +1325,18 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
             QMessageBox::warning(this,tr("Sprawdź kwalifikacje"),tr("Kwalifikacje i konkurs główny muszą mieć ten sam rodzaj oraz zgodną liczbę zawodników w drużynie."));focusCalendarTab(false,true);return;
         }
         // Do not serialize a partially running competition from an idle timer.
-        if(autosaveTimer && hasUnsavedSeasonChanges() && simulationSave->getAutosaveEnabled()){
+        // A batch saves once after its last event instead of before and after every event.
+        if(autosaveTimer && batchSimulation)autosaveTimer->stop();
+        else if(autosaveTimer && hasUnsavedSeasonChanges() && simulationSave->getAutosaveEnabled()){
             autosaveTimer->stop();
             if(!saveSeasonChanges())return;
+        }
+        if(!next->paused.isEmpty() && !batchSimulation && PausedCompetition::changedSince(next->paused,*next)) {
+            QMessageBox box(QMessageBox::Question,tr("Wznów konkurs"),tr("Po zapisaniu konkursu zmieniono jego zasady albo skocznię. Wznowiony konkurs dokończysz na zasadach z dnia zapisu."),QMessageBox::NoButton,this);
+            auto *go=box.addButton(tr("Wznów konkurs"),QMessageBox::AcceptRole);auto *again=box.addButton(tr("Zacznij od nowa"),QMessageBox::DestructiveRole);
+            box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+            if(box.clickedButton()==again)next->paused={};
+            else if(box.clickedButton()!=go)return;
         }
         const CompetitionInfo beforeStart=*next;
         AutoForm::Checkpoint formCheckpoint(simulationSave->formEngine(),simulationSave->getJumpersReference());
@@ -1263,75 +1344,93 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
         if(!simulationSave->formEngine().update(next->getScheduledDate(),simulationSave->getJumpersReference(),simulationSave->getActualSeason()->getDatesEnabled(),formError)){
             QMessageBox::warning(this,tr("Automatyczna forma"),formError);return;
         }
-        refreshProfileDrafts();
-        auto configWindow=std::make_unique<CompetitionConfigWindow>(CompetitionConfigWindow::SeasonCompetition,this,simulationSave);
-        configWindow->setModal(true);
+        if(!batchSimulation)refreshProfileDrafts();
+        // Put aside after one of its rounds: it goes on from there, without the preparation.
+        const bool resuming=!next->paused.isEmpty();
+        std::unique_ptr<CompetitionConfigWindow> configWindow;
+        if(!resuming){configWindow=std::make_unique<CompetitionConfigWindow>(CompetitionConfigWindow::SeasonCompetition,this,simulationSave);configWindow->setModal(true);}
 
-        if(next->getRules().getCompetitionType()==CompetitionRules::Team && next->startListSortMode==0 && Classification::getSpecificTypeClassifications(simulationSave->getActualSeason()->getActualCalendar()->getClassificationsReference(), simulationSave->getNextCompetition()->getRulesPointer()->getCompetitionType()).count() > 0)
+        if(configWindow && next->getRules().getCompetitionType()==CompetitionRules::Team && next->startListSortMode==0 && Classification::getSpecificTypeClassifications(simulationSave->getActualSeason()->getActualCalendar()->getClassificationsReference(), simulationSave->getNextCompetition()->getRulesPointer()->getCompetitionType()).count() > 0)
             configWindow->setClassificationsComboBoxIndex(1);
 
-        if(quickSimulation)QMetaObject::invokeMethod(configWindow.get(),"on_pushButton_submit_clicked",Qt::DirectConnection);
-        if((quickSimulation?configWindow->result():configWindow->exec()) == QDialog::Accepted)
+        if(configWindow && quickSimulation)QMetaObject::invokeMethod(configWindow.get(),"on_pushButton_submit_clicked",Qt::DirectConnection);
+        if(resuming || (quickSimulation?configWindow->result():configWindow->exec()) == QDialog::Accepted)
         {
             CompetitionInfo * competition = simulationSave->getNextCompetition();
             int type = competition->getRulesPointer()->getCompetitionType();
 
-            for (auto & team : configWindow->getCompetitionTeamsReference())
-                Team::cutTeamJumpers(&team, competition->getRulesPointer()->getJumpersInTeamCount());
-
             std::unique_ptr<AbstractCompetitionManager> managerOwner;
+            std::unique_ptr<CompetitionManagerWindow> managerWindow;
             AbstractCompetitionManager * competitionManager = nullptr;
-            if(type == CompetitionRules::Individual)
-                competitionManager = new IndividualCompetitionManager();
-            else if(type == CompetitionRules::Team)
-                competitionManager = new TeamCompetitionManager();
-            managerOwner.reset(competitionManager);
-
-            if(competition->getQualifyingCompetitionsReference().count() > 0
-                && competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference().isEmpty() == false)
-                competitionManager->setAltQualifiersLimit(competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference()[0].getCount());
-
-            competitionManager->setCompetitionInfo(competition);
-            competitionManager->setCompetitionRules(competition->getRulesPointer());
-            competitionManager->setResults(&competition->getResultsReference());
-            competitionManager->setActualGate(configWindow->getStartingGateFromInput());
-            competitionManager->setActualRound(1);
-            if(type == CompetitionRules::Team)
-                static_cast<TeamCompetitionManager *>(competitionManager)->setActualGroup(1);
-            competitionManager->setBaseDSQProbability(configWindow->getBaseDSQProbability());
-            competitionManager->setWindGenerationSettings(configWindow->getWindGeneratorSettingsEditor()->getWindsGenerationSettingsFromInputs());
-
-            if(type == CompetitionRules::Individual){
-                if(competition->getRulesPointer()->getRoundsReference().isEmpty() == false && competition->getRulesPointer()->getRoundsReference()[0].getKO())
-                {
-                    competition->getRoundsKOGroupsReference().push_back(configWindow->getSeasonCompetitionGroups());
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(KOGroup::getJumpersFromGroups(&competition->getRoundsKOGroupsReference().first()));
+            if(resuming) {
+                const auto saved=competition->paused;QString error;
+                IdentifiableObjectsStorage storage;storage.add(simulationSave->getJumpersReference());storage.add(simulationSave->getHillsReference());
+                managerOwner=PausedCompetition::restore(saved,*competition,storage,error);
+                if(!managerOwner) {
+                    formCheckpoint.restore();refreshProfileDrafts();
+                    *competition=beforeStart;competition->getResultsReference().fixSingleResultsJumps();
+                    QMessageBox::warning(this,tr("Nie można wznowić konkursu"),error+"\n"+tr("Możesz rozpocząć ten konkurs od nowa."));
+                    return;
                 }
-                else{
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(configWindow->getSeasonCompetitionJumpers());
-                    competition->getRoundsKOGroupsReference().push_back(QVector<KOGroup>());
-                    static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
-                }
-                competition->setStartList(static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().first());
+                competitionManager=managerOwner.get();
+                managerWindow=std::make_unique<CompetitionManagerWindow>(competitionManager,this);managerWindow->resume(saved,!quickSimulation);
+                type=competition->getRulesPointer()->getCompetitionType();
+            } else {
+                for (auto & team : configWindow->getCompetitionTeamsReference())
+                    Team::cutTeamJumpers(&team, competition->getRulesPointer()->getJumpersInTeamCount());
 
-            }
-            else if(type == CompetitionRules::Team){
-                competition->setTeams(configWindow->getCompetitionTeamsReference());
-                static_cast<TeamCompetitionManager *>(competitionManager)->getRoundsTeamsReference().push_back(MyFunctions::convertToVectorOfPointers(&competition->getTeamsReference()));
-            }
+                if(type == CompetitionRules::Individual)
+                    competitionManager = new IndividualCompetitionManager();
+                else if(type == CompetitionRules::Team)
+                    competitionManager = new TeamCompetitionManager();
+                managerOwner.reset(competitionManager);
+
+                if(competition->getQualifyingCompetitionsReference().count() > 0
+                    && competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference().isEmpty() == false)
+                    competitionManager->setAltQualifiersLimit(competition->getQualifyingCompetitionsReference()[0]->getRulesPointer()->getRoundsReference()[0].getCount());
+
+                competitionManager->setCompetitionInfo(competition);
+                competitionManager->setCompetitionRules(competition->getRulesPointer());
+                competitionManager->setResults(&competition->getResultsReference());
+                competitionManager->setActualGate(configWindow->getStartingGateFromInput());
+                competitionManager->setActualRound(1);
+                if(type == CompetitionRules::Team)
+                    static_cast<TeamCompetitionManager *>(competitionManager)->setActualGroup(1);
+                competitionManager->setBaseDSQProbability(configWindow->getBaseDSQProbability());
+                competitionManager->setWindGenerationSettings(configWindow->getWindGeneratorSettingsEditor()->getWindsGenerationSettingsFromInputs());
+
+                if(type == CompetitionRules::Individual){
+                    if(competition->getRulesPointer()->getRoundsReference().isEmpty() == false && competition->getRulesPointer()->getRoundsReference()[0].getKO())
+                    {
+                        competition->getRoundsKOGroupsReference().push_back(configWindow->getSeasonCompetitionGroups());
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(KOGroup::getJumpersFromGroups(&competition->getRoundsKOGroupsReference().first()));
+                    }
+                    else{
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().push_back(configWindow->getSeasonCompetitionJumpers());
+                        competition->getRoundsKOGroupsReference().push_back(QVector<KOGroup>());
+                        static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsKOGroupsReference().push_back(&competition->getRoundsKOGroupsReference().last());
+                    }
+                    competition->setStartList(static_cast<IndividualCompetitionManager *>(competitionManager)->getRoundsJumpersReference().first());
+
+                }
+                else if(type == CompetitionRules::Team){
+                    competition->setTeams(configWindow->getCompetitionTeamsReference());
+                    static_cast<TeamCompetitionManager *>(competitionManager)->getRoundsTeamsReference().push_back(MyFunctions::convertToVectorOfPointers(&competition->getTeamsReference()));
+                }
 
                 if(type == CompetitionRules::Team)
-                dynamic_cast<TeamCompetitionManager *>(competitionManager)->setupStartListStatusesForActualRound(true);
-            else
-                competitionManager->setupStartListStatusesForActualRound();
-            competitionManager->setActualStartListIndex(0);
-            competitionManager->getRoundsStartingGatesReference().push_back(competitionManager->getActualGate());
+                    dynamic_cast<TeamCompetitionManager *>(competitionManager)->setupStartListStatusesForActualRound(true);
+                else
+                    competitionManager->setupStartListStatusesForActualRound();
+                competitionManager->setActualStartListIndex(0);
+                competitionManager->getRoundsStartingGatesReference().push_back(competitionManager->getActualGate());
 
-            auto managerWindow=std::make_unique<CompetitionManagerWindow>(competitionManager,this);
-            managerWindow->setInrunSnowGenerator(InrunSnowGenerator(configWindow->getInrunSnowGeneratorSettingsWidget()->getBase(), configWindow->getInrunSnowGeneratorSettingsWidget()->getDeviation()));
-            if(configWindow->getWeatherSetup())
-                managerWindow->bindWeatherSetup(configWindow->getWeatherSetup(),QRandomGenerator::global()->generate64());
+                managerWindow=std::make_unique<CompetitionManagerWindow>(competitionManager,this);managerWindow->allowPuttingAside();
+                managerWindow->setInrunSnowGenerator(InrunSnowGenerator(configWindow->getInrunSnowGeneratorSettingsWidget()->getBase(), configWindow->getInrunSnowGeneratorSettingsWidget()->getDeviation()));
+                if(configWindow->getWeatherSetup())
+                    managerWindow->bindWeatherSetup(configWindow->getWeatherSetup(),QRandomGenerator::global()->generate64());
+            }
             if(quickSimulation){
                 managerWindow->setProperty("quickSeasonSimulation",true);
                 managerWindow->setProperty("forceAutomaticGate",true);
@@ -1339,15 +1438,25 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
                 managerWindow->done(competitionManager->checkCompetitionEnd()?QDialog::Accepted:QDialog::Rejected);
             }
             if((quickSimulation?managerWindow->result():managerWindow->exec()) != QDialog::Accepted){
-                formCheckpoint.restore();refreshProfileDrafts();
+                // Left for good: the event is as it was. Put aside: the saved rounds wait for it, the form stays at its date.
+                const QJsonObject aside=managerWindow->stateAside();
+                if(aside.isEmpty())formCheckpoint.restore();else {formCheckpoint.commit();simulationSave->getActualSeason()->markStarted();}
+                refreshProfileDrafts();
                 managerWindow.reset();managerOwner.reset();
                 *competition=beforeStart;
                 competition->getResultsReference().fixSingleResultsJumps();
+                if(!aside.isEmpty())competition->paused=aside;
                 simulationSave->updateNextCompetitionIndex();fillNextCompetitionInformations();
-                markSeasonChanged();return;
+                markSeasonChanged();
+                if(!aside.isEmpty()){if(autosaveTimer)autosaveTimer->stop();saveSeasonChanges();}
+                return;
             }
+            competition->paused={};
+            if(type==CompetitionRules::Individual && competition->getSerieType()==CompetitionInfo::Competition
+                && simulationSave->getEngineVersion()==2)
+                recordNonStarterForms(*competition,*simulationSave,managerWindow->property("dayFormSeed"));
             simulationSave->getActualSeason()->markStarted();
-            formCheckpoint.commit();refreshProfileDrafts();
+            formCheckpoint.commit();if(!batchSimulation)refreshProfileDrafts();
             {
                 competition->setPlayed(true);
                 for(auto & classification : competition->getClassificationsReference())
@@ -1401,30 +1510,31 @@ void SimulationSaveManagerWindow::on_pushButton_competitionConfig_clicked()
                     classification->updatePointsSums();
                     classification->sortInDescendingOrder();
                 }
-                if(ui->comboBox_classifications->count() > 0)
-                {
-                    emit ui->comboBox_classifications->currentIndexChanged(ui->comboBox_classifications->currentIndex());
-                }
-
-                for(auto & season : simulationSave->getSeasonsReference())
-                    for(auto *calendar:season.getCalendarsReference())if(calendar)
-                        for(auto *comp:calendar->getCompetitionsReference())if(comp)
-                            comp->getResultsReference().fixSingleResultsJumps();
-
-                simulationSave->updateNextCompetitionIndex();
-                refreshProfileDrafts();
-                fillNextCompetitionInformations();
-                updateArchive();
-                markSeasonChanged();
-                if(simulationSave->getAutosaveEnabled()){
+                if(batchSimulation){
+                    // Views, profile drafts and the save file are refreshed once by finishSeasonEventsBatch().
+                    competition->getResultsReference().fixSingleResultsJumps();
+                    simulationSave->updateNextCompetitionIndex();
+                    markSeasonChanged();
                     if(autosaveTimer)autosaveTimer->stop();
-                    saveSeasonChanges();
+                } else {
+                    if(ui->comboBox_classifications->count() > 0)
+                        emit ui->comboBox_classifications->currentIndexChanged(ui->comboBox_classifications->currentIndex());
+                    fixAllSingleResultsJumps();
+                    simulationSave->updateNextCompetitionIndex();
+                    refreshProfileDrafts();
+                    fillNextCompetitionInformations();
+                    updateArchive();
+                    markSeasonChanged();
+                    if(simulationSave->getAutosaveEnabled()){
+                        if(autosaveTimer)autosaveTimer->stop();
+                        saveSeasonChanges();
+                    }
                 }
 
-                competition->saveToCsvFile("results/season-competitions/csv/", simulationSave->getName() + QString(" (%1)" ).arg(simulationSave->getActualSeason()->getActualCalendar()->getName()) + QString::number(simulationSave->getActualSeason()->getSeasonNumber()) + "-" + QString::number(simulationSave->getActualSeason()->getActualCalendar()->getCompetitionsReference().indexOf(competition)) + " " + competition->getHill()->getHillText() + " (" + competition->getShortSerieTypeText() + ")" + ".csv");
 
                 if(checkSeasonEnd())
                 {
+                    if(!batchSimulation)setupClassificationsComboBox();
                     if(!quickSimulation)QMessageBox::information(this, tr("Koniec sezonu"), tr("Sezon dobiegł końca! Aby skonfigurować kolejny sezon, wciśnij odpowiedni przycisk w oknie."), QMessageBox::Ok);
                     setupNextSeasonConfigButton();
                 }
@@ -1553,6 +1663,66 @@ void SimulationSaveManagerWindow::on_comboBox_archiveCalendar_currentIndexChange
     updateArchive();
 }
 
+int SimulationSaveManagerWindow::pendingSeasonEventsCount() const
+{
+    auto *season=simulationSave->getActualSeason();if(!season)return 0;
+    int remaining=0;
+    for(auto *calendar:season->getCalendars())for(auto *event:calendar->getCompetitions())
+        if(SeasonChronology::pending(event))++remaining;
+    return remaining;
+}
+
+int SimulationSaveManagerWindow::simulateSeasonEvents(int count,QProgressDialog *progress)
+{
+    auto *season=simulationSave->getActualSeason();
+    if(quickSimulation || count<=0 || !season)return 0;
+    int done=0;
+    {
+        QScopedValueRollback<bool> quick(quickSimulation,true);
+        QScopedValueRollback<bool> batch(batchSimulation,true);
+        QElapsedTimer sinceRefresh;sinceRefresh.start();
+        while(done<count && !(progress && progress->wasCanceled())) {
+            CompetitionInfo *next=nullptr;SeasonCalendar *owner=nullptr;
+            for(auto *calendar:season->getCalendars())for(auto *event:calendar->getCompetitions())if(SeasonChronology::pending(event)) {
+                if(!next || (season->getDatesEnabled() && event->getScheduledDate()<next->getScheduledDate())){next=event;owner=calendar;}break;
+            }
+            if(!next)break;
+            if(season->getActualCalendar()!=owner)season->setActualCalendar(owner);
+            simulationSave->updateNextCompetitionIndex();
+            on_pushButton_competitionConfig_clicked();
+            if(!next->getPlayed() && !next->getCancelled())break;
+            ++done;
+            // Keep the progress dialog and its cancel button responsive without repainting
+            // the whole season view after every event.
+            if(progress && sinceRefresh.elapsed()>=100){progress->setValue(done);QApplication::processEvents();sinceRefresh.restart();}
+        }
+    }
+    finishSeasonEventsBatch();
+    if(progress)progress->setValue(done);
+    return done;
+}
+
+void SimulationSaveManagerWindow::fixAllSingleResultsJumps()
+{
+    for(auto &season:simulationSave->getSeasonsReference())
+        for(auto *calendar:season.getCalendarsReference())if(calendar)
+            for(auto *comp:calendar->getCompetitionsReference())if(comp)
+                comp->getResultsReference().fixSingleResultsJumps();
+}
+
+void SimulationSaveManagerWindow::finishSeasonEventsBatch()
+{
+    fixAllSingleResultsJumps();
+    refreshProfileDrafts();
+    fillNextCompetitionInformations();
+    updateArchive();
+    emit actualCalendarChanged();
+    if(simulationSave->getAutosaveEnabled() && hasUnsavedSeasonChanges()){
+        if(autosaveTimer)autosaveTimer->stop();
+        saveSeasonChanges();
+    }
+}
+
 void SimulationSaveManagerWindow::updateArchive()
 {
     if(!competitionsArchiveModel || !classificationsArchiveModel || ui->comboBox_archiveSeason->currentIndex()<0 || ui->comboBox_archiveSeason->currentIndex()>=simulationSave->getSeasonsReference().size())return;
@@ -1583,6 +1753,10 @@ void SimulationSaveManagerWindow::on_listView_competitionsArchive_doubleClicked(
     auto *competition=competitionsArchiveModel->competitionAt(index.row());if(!index.isValid() || !competition)return;
     auto *dialog=new QDialog(this);dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setObjectName("competitionResultsArchive");dialog->setWindowTitle(tr("Wyniki konkursu"));
     auto *layout=new QVBoxLayout(dialog);layout->addWidget(new ResultsHistoryWidget(competition,false,dialog));
+    // Shown next to the round choice of the Quick archive page.
+    auto *exportImage=new QPushButton(tr("Zapisz wyniki jako obraz…"),dialog);exportImage->setObjectName("archiveExportResultsImage");
+    connect(exportImage,&QPushButton::clicked,dialog,[dialog,competition]{ResultsImage::exportCompetition(dialog,competition);});
+    layout->addWidget(exportImage,0,Qt::AlignLeft);
     ResponsiveWindowUtils::fitToAvailableScreen(dialog,QSize(1200,720));dialog->show();
 }
 
@@ -1720,7 +1894,7 @@ void SimulationSaveManagerWindow::refreshProfileDrafts()
         athleteDraft->load(*editedAthlete,editedAthlete->getSimulationAssetDirectory());
         auto diagnostic=simulationSave->formEngine().diagnostic(*editedAthlete);
         diagnostic["automatic"]=simulationSave->formEngine().enabled && simulationSave->getActualSeason()->getDatesEnabled();
-        athleteDraft->setFormDiagnostic(diagnostic);
+        diagnostic["hidden"]=!simulationSave->getShowForm();athleteDraft->setFormDiagnostic(diagnostic);
     }
     if(simulationSave->getHillsReference().contains(editedHill) && editedHill->getSimulationProfile())
         hillDraft->load(*editedHill);
@@ -1768,7 +1942,7 @@ QVariantMap SimulationSaveManagerWindow::rosterBoard() const
 {
     QVariantList athletes;
     for (auto *athlete : simulationSave->getJumpers()) if (athlete)
-        athletes.append(QVariantMap{{"athleteId", athlete->getIDStr()}, {"athleteName", athlete->getNameAndSurname()}, {"countryCode", athlete->getCountryCode()}, {"flagSource", QUrl::fromLocalFile(QDir::current().absoluteFilePath("flags/"+CountryCodes::toIso(athlete->getCountryCode())+".svg")).toString()}});
+        athletes.append(QVariantMap{{"athleteId", athlete->getIDStr()}, {"athleteName", athlete->getNameAndSurname()}, {"countryCode", athlete->getCountryCode()}, {"flagSource", AppPaths::flagUrl(athlete->getCountryCode())}});
     return {{"athletes", athletes}, {"members", boardDraft}};
 }
 

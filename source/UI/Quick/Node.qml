@@ -41,7 +41,7 @@ FocusScope {
     Loader {
         id: body
         width: parent.width
-        sourceComponent: control.kind === "resourceLibrary" ? resourceLibraryBody : control.kind === "simulationPreferences" ? simulationPreferencesBody : control.kind === "pointsPresetEditor" ? pointsPresetBody : control.kind === "seasonRosters" ? seasonRostersBody : control.kind === "seasonRosterChoice" ? seasonRosterChoiceBody : control.kind === "seasonAutosave" ? seasonAutosaveBody : control.kind === "seasonOverview" ? seasonOverviewBody : control.kind === "classificationEditor" ? classificationBody : control.kind === "empty" ? emptyBody : control.kind === "roster" ? rosterBody : control.kind === "athleteStats" ? athleteStats : control.kind === "rosterTools" ? rosterTools : control.kind === "rosterSummary" ? rosterSummary : control.kind === "calendar" ? calendarBody : control.kind === "wind" ? windBody : control.kind === "label" ? labelBody : control.kind === "button" ? buttonBody : control.kind === "check" ? checkBody : control.kind === "number" ? numberBody : control.kind === "text" || control.kind === "date" ? textBody : control.kind === "choice" ? choiceBody : control.kind === "slider" ? sliderBody : control.kind === "richtext" ? richBody : control.kind === "multiline" ? multilineBody : control.kind === "table" ? tableBody : control.kind === "chart" ? chartBody : control.kind === "progress" ? progressBody : groupBody
+        sourceComponent: control.kind === "resourceLibrary" ? resourceLibraryBody : control.kind === "competitionStart" ? competitionStart : control.kind === "simulationPreferences" ? simulationPreferencesBody : control.kind === "pointsPresetEditor" ? pointsPresetBody : control.kind === "seasonRosters" ? seasonRostersBody : control.kind === "seasonRosterChoice" ? seasonRosterChoiceBody : control.kind === "seasonAutosave" ? seasonAutosaveBody : control.kind === "seasonOverview" ? seasonOverviewBody : control.kind === "classificationEditor" ? classificationBody : control.kind === "empty" ? emptyBody : control.kind === "roster" ? rosterBody : control.kind === "athleteStats" ? athleteStats : control.kind === "rosterTools" ? rosterTools : control.kind === "rosterSummary" ? rosterSummary : control.kind === "calendar" ? calendarBody : control.kind === "wind" ? windBody : control.kind === "label" ? labelBody : control.kind === "button" ? buttonBody : control.kind === "check" ? checkBody : control.kind === "number" ? numberBody : control.kind === "text" || control.kind === "date" ? textBody : control.kind === "choice" ? choiceBody : control.kind === "slider" ? sliderBody : control.kind === "richtext" ? richBody : control.kind === "multiline" ? multilineBody : control.kind === "table" ? tableBody : control.kind === "chart" ? chartBody : control.kind === "progress" ? progressBody : groupBody
     }
     }
     Component { id: resourceLibraryBody; ResourceLibrary { node: control.node } }
@@ -56,6 +56,7 @@ FocusScope {
     Component { id: rosterBody; RosterWorkspace { node: control.node } }
     Component { id: athleteStats; AthleteStatistics { node: control.node } }
     Component { id: rosterTools; RosterTools { backend: control.fields.backend; width: control.width } }
+    Component { id: competitionStart; CompetitionStart { node: control.node } }
     Component { id: rosterSummary; RosterSummary { node: control.node } }
     Component { id: windBody; WindEditor { node: control.node } }
     Component { id: calendarBody; CalendarWorkspace { node: control.node } }
@@ -132,7 +133,15 @@ FocusScope {
             readonly property bool dsq: control.fields.name === "spinBox_dsqProbability"
             readonly property var levels: [0,400,190,130,60]
             readonly property var names: [qsTr("Wyłączone"),qsTr("Bardzo rzadkie"),qsTr("Rzadkie"),qsTr("Częste"),qsTr("Bardzo częste")]
-            readonly property int current: Number(control.fields.value) <= 0 ? 0 : levels.indexOf(Number(control.fields.value))
+            // Stored values that are not one of the presets are shown as the nearest preset.
+            readonly property int current: {
+                var value = Number(control.fields.value)
+                if (value <= 0) return 0
+                var best = 1
+                for (var i = 2; i < levels.length; ++i)
+                    if (Math.abs(levels[i]-value) < Math.abs(levels[best]-value)) best = i
+                return best
+            }
             NumberField { visible: !parent.dsq; width: parent.width; fields: control.fields }
             SChoice {
                 id: dsqChoice
@@ -140,8 +149,8 @@ FocusScope {
                 visible: dsqControl.dsq; width: parent.width
                 implicitHeight: Math.max(Theme.dp(50),Theme.bodyMetrics.height+Theme.dp(18))
                 leftPadding: Theme.dp(8); rightPadding: Theme.dp(32)
-                model: dsqControl.current<0 ? dsqControl.names.concat([qsTr("Własna częstość")]) : dsqControl.names
-                currentIndex: dsqControl.current<0 ? 5 : dsqControl.current
+                model: dsqControl.names
+                currentIndex: dsqControl.current
                 Accessible.name: qsTr("Częstość dyskwalifikacji")
                 onActivated: function(index) { if(index<dsqControl.levels.length)ui.edit(control.fields.id,dsqControl.levels[index]) }
                 contentItem: RowLayout {

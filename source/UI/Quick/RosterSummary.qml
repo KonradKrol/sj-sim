@@ -12,6 +12,6 @@ Pane {
         spacing: Theme.gap
         Label { text: qsTr("Lista startowa"); color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.section }
         Label { text: qsTr("Zawodnicy: %1").arg(summary.backend.count); color: Theme.ink; font.family: Theme.mono; font.pointSize: Theme.body }
-        SButton { objectName: "editStartList"; text: qsTr("Edytuj listę"); primary: true; Layout.fillWidth: true; onClicked: ui.edit(ui.root.values.id,1) }
+        SButton { objectName: "editStartList"; text: qsTr("Edytuj listę"); Layout.fillWidth: true; onClicked: ui.edit(ui.root.values.id,1) }
     }
 }

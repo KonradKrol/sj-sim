@@ -10,7 +10,12 @@ ColumnLayout {
     readonly property var fields: node ? node.values : ({})
     property real savedY: 0
     spacing: Theme.dp(12)
-    function generate(index) { savedY=0;ui.edit(fields.methodId,index+1) }
+    function generate(index) {
+        var choices = fields.methodChoices || []
+        if (fields.locked || index < 0 || index >= choices.length) return
+        savedY = 0
+        ui.edit(fields.methodId, choices[index])
+    }
     RowLayout {
         Layout.fillWidth: true
         Label { id: arrivalHeading; text: qsTr("Grupy KO"); color: Theme.ink; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.bold: true; Layout.fillWidth: true }
@@ -18,10 +23,10 @@ ColumnLayout {
     }
     RowLayout {
         Layout.fillWidth: true
-        SChoice { id: method; objectName: "koGroupingMethod"; enabled: (workspace.fields.athletes || []).length>0; model: workspace.fields.methods || []; currentIndex: Math.max(0,(workspace.fields.methodIndex || 0)-1); Layout.fillWidth: true; Layout.maximumWidth: 400; Accessible.name: qsTr("Sposób doboru grup"); onActivated: function(selectedIndex) {workspace.generate(selectedIndex)} }
-        SButton { objectName: "koRegenerate"; visible: (workspace.fields.methodIndex || 0)>=3 && (workspace.fields.groups || []).length>0; text: (workspace.fields.groups || []).length ? qsTr("Losuj ponownie") : qsTr("Dobierz grupy"); onClicked: workspace.generate(method.currentIndex) }
+        SChoice { id: method; objectName: "koGroupingMethod"; enabled: !workspace.fields.locked && (workspace.fields.athletes || []).length>0; model: workspace.fields.methods || []; currentIndex: Math.max(0,workspace.fields.methodIndex === undefined ? -1 : workspace.fields.methodIndex); Layout.fillWidth: true; Layout.maximumWidth: 400; Accessible.name: qsTr("Sposób doboru grup"); onActivated: function(selectedIndex) {workspace.generate(selectedIndex)} }
+        SButton { objectName: "koRegenerate"; visible: !workspace.fields.locked && workspace.fields.methodIndex>=2 && (workspace.fields.groups || []).length>0; text: (workspace.fields.groups || []).length ? qsTr("Losuj ponownie") : qsTr("Dobierz grupy"); onClicked: workspace.generate(method.currentIndex) }
     }
-    Label { visible: (workspace.fields.groups || []).length>0; text: qsTr("Wybierz zawodnika lub przeciągnij uchwyt, aby zamienić miejsca."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+    Label { visible: (workspace.fields.groups || []).length>0; text: workspace.fields.locked ? qsTr("Obowiązuje lista startowa z serii próbnej.") : qsTr("Wybierz zawodnika lub przeciągnij uchwyt, aby zamienić miejsca."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     GridView {
         id: groups
         objectName: "koGroupsGrid"
@@ -55,6 +60,7 @@ ColumnLayout {
                     id: members
                     KoMemberSlot {
                         id: slotItem
+                        enabled: !workspace.fields.locked
                         groupId: card.group.id; slot: index
                         objectName: "koMember-"+groupId+"-"+slot
                         athleteId: modelData.id
@@ -71,7 +77,7 @@ ColumnLayout {
         }
         KoDragArea {
             id: dragger
-            parent: groups; z: 5
+            parent: groups; z: 5; enabled: !workspace.fields.locked
             anchors.fill: parent
             viewport: groups
             onSwapRequested: function(groupId,slot,athleteId) {workspace.savedY=groups.contentY;ui.assignKoMember(workspace.fields.id,groupId,slot,athleteId)}

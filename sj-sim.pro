@@ -60,7 +60,7 @@ SOURCES += \
     source/global/DataPack.cpp \
     source/global/CountryCodes.cpp \
     source/UI/AuthorWindow.cpp \
-    source/UI/AppSettings/CountriesEditorTableModel.cpp \
+    source/UI/AppSettings/CountriesController.cpp \
     source/UI/AppSettings/CountriesEditorWindow.cpp \
     source/UI/AppSettings/JumpDataInfoChoiceDialog.cpp \
     source/UI/AppSettings/NewJumpsImportancePresetDialog.cpp \
@@ -148,6 +148,7 @@ SOURCES += \
     source/UI/ThanksWindow.cpp \
     source/competitions/AbstractCompetitionManager.cpp \
     source/competitions/CompetitionInfo.cpp \
+    source/competitions/PausedCompetition.cpp \
     source/competitions/CompetitionManagers/KORoundManager.cpp \
     source/competitions/CompetitionManagers/TeamCompetitionManager.cpp \
     source/competitions/CompetitionResults.cpp \
@@ -241,12 +242,14 @@ HEADERS += \
     source/seasons/SimulationSaveListOrder.h \
     source/UI/ResultsShowing/ResultsHistoryWidget.h \
     source/competitions/CompetitionAdvancement.h \
+    source/competitions/PausedCompetition.h \
+    source/competitions/PlaceMovement.h \
     source/seasons/ClassificationScoring.h \
     source/global/DataPack.h \
     source/global/CountryCodes.h \
     source/UI/AuthorWindow.h \
     source/UI/ResponsiveWindowUtils.h \
-    source/UI/AppSettings/CountriesEditorTableModel.h \
+    source/UI/AppSettings/CountriesController.h \
     source/UI/AppSettings/CountriesEditorWindow.h \
     source/UI/AppSettings/JumpDataInfoChoiceDialog.h \
     source/UI/AppSettings/NewJumpsImportancePresetDialog.h \
@@ -456,6 +459,19 @@ TRANSLATIONS += \
 
 win32:RC_ICONS = sj-sim.ico
 
+# macOS: one universal bundle for Apple Silicon and Intel. Qt 6.8 requires macOS 12.
+# scripts/package-macos.sh adds the icon, Resources and bundle metadata after the build.
+macx {
+    QMAKE_APPLE_DEVICE_ARCHS = x86_64 arm64
+    QMAKE_MACOSX_DEPLOYMENT_TARGET = 12.0
+    QMAKE_TARGET_BUNDLE_PREFIX = io.github.konradkrol
+    # Qt 6.8.3 qyieldcpu.h calls __yield without a declaration; recent Apple clang makes
+    # that an error. Keep it a warning until the Qt version is raised.
+    QMAKE_CXXFLAGS += -Wno-error=implicit-function-declaration
+    # Qt 6.8.3 still links the AGL framework, which recent macOS SDKs no longer contain.
+    QMAKE_LIBS_OPENGL = -framework OpenGL
+}
+
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
@@ -475,11 +491,6 @@ DISTFILES += \
 RESOURCES += \
     source/UI/Quick/QuickCalendarDates.cpp \
 assets.qrc
-
-# DPP previously depended on a Windows-only binary bundle. Use the small
-# compatibility implementation on every platform so the application builds
-# reproducibly; webhook calls are no-ops in this configuration.
-INCLUDEPATH += $$PWD/source/3rdparty/linux-dpp-stub
 
 # Qt 5 defined QT_CHARTS_USE_NAMESPACE and friends in qchartglobal.h; Qt 6 removed them.
 greaterThan(QT_MAJOR_VERSION, 5): DEFINES += QT_CHARTS_BEGIN_NAMESPACE= QT_CHARTS_END_NAMESPACE= QT_CHARTS_USE_NAMESPACE=
@@ -515,8 +526,35 @@ contains(CONFIG, competition_quick_smoke) {
         source/UI/Quick/QuickSurface.cpp \
         source/UI/Quick/QuickCalendar.cpp \
         source/UI/Quick/QuickCalendarDates.cpp \
-        source/UI/Quick/QuickRoster.cpp
-    HEADERS += source/UI/Quick/QuickWindProfile.h source/UI/Quick/QuickView.h source/UI/Quick/QuickRaceStats.h source/UI/Quick/QuickUi.h source/UI/Quick/QuickPlot.h source/UI/Quick/QuickSurface.h source/UI/Quick/QuickCalendar.h source/UI/Quick/QuickRoster.h
+        source/UI/Quick/QuickRoster.cpp \
+        source/UI/Quick/Jump3DView.cpp \
+        source/UI/Quick/Jump3DSound.cpp \
+        source/UI/Quick/Jump3DTrial.cpp \
+        source/jump3d/HillCertificate.cpp \
+        source/jump3d/HillGeometry.cpp \
+        source/jump3d/SkierPose.cpp \
+        source/jump3d/Tumble.cpp \
+        source/jump3d/JumpAnimation.cpp \
+        source/jump3d/Mesh.cpp \
+        source/jump3d/SkierModel.cpp \
+        source/jump3d/HillScene.cpp source/jump3d/Surroundings.cpp source/jump3d/Supporter.cpp \
+        source/jump3d/Scenery.cpp \
+        source/jump3d/Crowd.cpp source/jump3d/Fan.cpp \
+        source/jump3d/CrowdSound.cpp \
+        source/jump3d/JumperSound.cpp source/jump3d/Struggle.cpp source/jump3d/WeatherSound.cpp \
+        source/jump3d/SoundDevice.cpp \
+        source/jump3d/Ceremony.cpp \
+        source/jump3d/Renderer.cpp \
+        source/jump3d/Cameras.cpp \
+        source/jump3d/Pair.cpp source/jump3d/Programme.cpp source/jump3d/Jingle.cpp \
+        source/broadcast/Forecast.cpp source/broadcast/Lands.cpp source/broadcast/Sample.cpp source/broadcast/Analyst.cpp source/broadcast/Patterns.cpp source/broadcast/Studio.cpp source/UI/Quick/QuickBroadcast.cpp
+    HEADERS += source/UI/Quick/Jump3DView.h source/UI/Quick/Jump3DSound.h source/UI/Quick/Jump3DTrial.h source/UI/Quick/Jump3DScript.h \
+        source/jump3d/HillCertificate.h source/jump3d/HillGeometry.h source/jump3d/SkierPose.h source/jump3d/Tumble.h source/jump3d/JumpAnimation.h source/jump3d/Mesh.h \
+        source/jump3d/HillScene.h source/jump3d/Surroundings.h source/jump3d/Supporter.h source/jump3d/Crowd.h source/jump3d/CrowdSound.h source/jump3d/JumperSound.h source/jump3d/Struggle.h source/jump3d/SoundParts.h source/jump3d/WeatherSound.h source/jump3d/SoundDevice.h source/jump3d/Ceremony.h source/jump3d/Scenery.h source/jump3d/Renderer.h source/jump3d/Cameras.h source/jump3d/Pair.h source/jump3d/Programme.h source/jump3d/Jingle.h
+    HEADERS += source/broadcast/Chronicle.h source/broadcast/Lands.h source/broadcast/Plan.h source/broadcast/Sample.h source/broadcast/Analyst.h source/broadcast/Studio.h source/UI/Quick/QuickBroadcast.h
+    RESOURCES += source/jump3d/jump3d.qrc
+    unix:!macx: LIBS += -ldl -lpthread
+    HEADERS += source/UI/Quick/QuickWindProfile.h source/UI/Quick/QuickView.h source/UI/Quick/QuickRaceStats.h source/UI/Quick/QuickRaceStandings.h source/UI/Quick/QuickUi.h source/UI/Quick/QuickPlot.h source/UI/Quick/QuickSurface.h source/UI/Quick/QuickCalendar.h source/UI/Quick/QuickRoster.h
     RESOURCES += source/UI/Quick/quick-ui.qrc
 }
 
@@ -530,10 +568,20 @@ contains(CONFIG, quick_ui_smoke) {
 }
 
 SOURCES += source/global/UserDataPaths.cpp
-HEADERS += source/global/UserDataPaths.h
+HEADERS += source/global/UserDataPaths.h source/global/AppPaths.h
 
 SOURCES += source/global/ResourceBundle.cpp
 HEADERS += source/global/ResourceBundle.h
 
 SOURCES += source/UI/Library/ResourceLibraryWindow.cpp
 HEADERS += source/UI/Library/ResourceLibraryWindow.h
+
+SOURCES += source/UI/ResultsImage/ResultsImage.cpp
+HEADERS += source/UI/ResultsImage/ResultsImage.h
+SOURCES += source/UI/Notice.cpp
+HEADERS += source/UI/Notice.h
+
+# Discord publishing uses Qt Network only (no bundled Discord library).
+QT += network
+SOURCES += source/global/DiscordWebhook.cpp
+HEADERS += source/global/DiscordWebhook.h

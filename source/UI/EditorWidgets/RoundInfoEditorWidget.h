@@ -30,6 +30,7 @@ public:
     int getKOGroupsSelectionTypeFromInputs();
     void setRoundIndex(int index);
     bool getResetPointsFromInput() const;
+    bool getKoWaitTogetherFromInput() const;
     QVector<double> getPreviousRoundsWeightsFromInput() const;
 
     void hideGroupsInfo();
@@ -45,6 +46,7 @@ private:
 
     RoundInfo * roundInfo;
     QCheckBox *resetPoints;
+    QCheckBox *koWaitTogether;
     QCheckBox *customWeights;
     QWidget *weightsPanel;
     QFormLayout *weightsLayout;

@@ -1,3 +1,4 @@
+#include "../../global/AppPaths.h"
 #include "ResultsHistoryWidget.h"
 #include "../Competition/JumperCompetitionResultsWidget.h"
 #include "../../competitions/CompetitionInfo.h"
@@ -41,9 +42,9 @@ CompetitionResults ResultsHistoryWidget::afterRound(const CompetitionResults &so
     }
     if(individual) {
         for(auto &result:out.getResultsReference()){double sum=0;for(const auto &jump:result.getJumpsReference())sum+=jump.getPoints();result.setPointsSum(sum);}
-        std::stable_sort(out.getResultsReference().begin(),out.getResultsReference().end(),[](const CompetitionSingleResult &a,const CompetitionSingleResult &b){return qRound64(a.getPointsSum()*10)>qRound64(b.getPointsSum()*10);});
-        int place=0; qint64 previous=0;
-        for(int i=0;i<out.getResultsReference().size();++i){auto &result=out.getResultsReference()[i];const auto points=qRound64(result.getPointsSum()*10);if(i==0 || points!=previous)place=i+1;result.setPosition(place);previous=points;}
+        std::stable_sort(out.getResultsReference().begin(),out.getResultsReference().end(),[](const CompetitionSingleResult &a,const CompetitionSingleResult &b){return a.getRankingPoints()!=b.getRankingPoints()?a.getRankingPoints()>b.getRankingPoints():a.latestJumpWasInvalid()<b.latestJumpWasInvalid();});
+        int place=0; const CompetitionSingleResult *previous=nullptr;
+        for(int i=0;i<out.getResultsReference().size();++i){auto &result=out.getResultsReference()[i];if(!previous || result.getRankingPoints()!=previous->getRankingPoints() || result.latestJumpWasInvalid()!=previous->latestJumpWasInvalid())place=i+1;result.setPosition(place);previous=&result;}
     }else out.sortInDescendingOrder();
     for(auto &result:out.getResultsReference()){
         for(auto &jump:result.getJumpsReference()){jump.setCompetition(competition);jump.setSingleResult(&result);}
@@ -114,7 +115,7 @@ void ResultsHistoryWidget::rebuild() {
         QStringList values=team?QStringList{child?QString():result.isTeamDisqualified()?QStringLiteral("DSQ"):QString::number(result.getPosition()),child?QString():result.getTeam()->getCountryCode(),child?result.getJumper()->getNameAndSurname():QString(),result.isTeamDisqualified()?QString::fromUtf8("—"):QString::number(result.getPointsSum(),'f',1),QString()}:QStringList{QString::number(result.getPosition()),result.getJumper()->getNameAndSurname(),QString::number(result.getPointsSum(),'f',1)};
         const int perRound=team&&!child?teamSize:1;
         const auto &jumps=result.getJumpsReference();for(int r=0;r<n;++r){double points=0;bool has=false;for(int i=r*perRound;i<qMin((r+1)*perRound,int(jumps.size()));++i){points+=jumps[i].getPoints();has=true;}if(!team)values.append(has?(jumps[r].getDNS()?QStringLiteral("DNS"):jumps[r].getDSQ()?QStringLiteral("DSQ"):QString::number(jumps[r].getDistance(),'f',1)):QString());values.append(has?(team && child && jumps[r].getDNS()?QStringLiteral("DNS"):team && child && jumps[r].getDSQ()?QStringLiteral("DSQ"):QString::number(points,'f',1)):QString());}
-        QList<QStandardItem *> items;for(const auto &value:values){auto *item=new QStandardItem(value);item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);items.append(item);}items[0]->setData(resultIndex,Qt::UserRole);items[0]->setData(snapshot.containsLatestJump(result),CompetitionAdvancement::LatestJumpRole);const int column=team&&child?2:1;const auto country=team&&!child?result.getTeam()->getCountryCode():result.getJumper()->getCountryCode();items[column]->setIcon(QIcon(QDir::current().absoluteFilePath("flags/"+CountryCodes::toIso(country)+".svg")));return items;
+        QList<QStandardItem *> items;for(const auto &value:values){auto *item=new QStandardItem(value);item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);items.append(item);}items[0]->setData(resultIndex,Qt::UserRole);items[0]->setData(snapshot.containsLatestJump(result),CompetitionAdvancement::LatestJumpRole);const int column=team&&child?2:1;const auto country=team&&!child?result.getTeam()->getCountryCode():result.getJumper()->getCountryCode();items[column]->setIcon(QIcon(AppPaths::flagFile(country)));return items;
     };
     for(int i=0;i<snapshot.getResultsReference().size();++i){auto &result=snapshot.getResultsReference()[i];auto items=row(result,i,false);nextModel->appendRow(items);if(team)for(auto &member:result.getTeamJumpersResultsReference())items[0]->appendRow(row(member,i,true));}
     // Expose only the finished model; row-by-row signals used to reset Quick hundreds of times.

@@ -490,7 +490,17 @@ int CompetitionResults::getPositionAfterJumps(const CompetitionSingleResult &res
 {
     if(jumpCount<=0 || result.getJumps().size()<jumpCount)return 0;
     const auto sum=[jumpCount](const CompetitionSingleResult &entry){return qRound64(entry.pointsForJumps(jumpCount)*10);};
-    const auto points=sum(result);int position=1;
-    for(const auto &entry:results)if(entry.getJumps().size()>=jumpCount && sum(entry)>points)++position;
+    const auto points=sum(result);
+    const auto ownJumps=result.getJumps();
+    const auto &ownJump=ownJumps.at(jumpCount-1);
+    const bool ownInvalid=ownJump.getDNS() || ownJump.getDSQ();
+    int position=1;
+    for(const auto &entry:results) {
+        const auto jumps=entry.getJumps();
+        if(jumps.size()<jumpCount)continue;
+        const auto otherPoints=sum(entry);
+        const auto &otherJump=jumps.at(jumpCount-1);
+        if(otherPoints>points || (otherPoints==points && ownInvalid && !otherJump.getDNS() && !otherJump.getDSQ()))++position;
+    }
     return position;
 }

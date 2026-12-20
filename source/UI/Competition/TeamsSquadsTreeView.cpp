@@ -35,28 +35,22 @@ TeamsSquadsTreeView::~TeamsSquadsTreeView()
 
 void TeamsSquadsTreeView::onRemoveActionTriggered()
 {
-    if(ui->treeView->selectionModel()->selectedRows().count() > 0){
-        QModelIndex index = ui->treeView->selectionModel()->selectedRows().at(0);
-        TreeItem * item = static_cast<TreeItem*>(ui->treeView->selectionModel()->selectedRows().at(0).internalPointer());
-        if(item->getParentItem() == model->getRootItem()){
-            int rowToRemove = item->row();
-            model->getTeams()->remove(rowToRemove, 1);
-            emit needToUpdateModel();
+    if(!isEnabled() || !model || !ui->treeView->selectionModel())return;
+    const auto rows=ui->treeView->selectionModel()->selectedRows();
+    if(rows.isEmpty() || rows.first().parent().isValid())return;
+    const int row=rows.first().row();
+    auto *teams=model->getTeams();
+    if(!teams || row<0 || row>=teams->size())return;
+    teams->removeAt(row);
+    emit needToUpdateModel();
 
-            if(item->row() < model->rowCount() - 1){
-                QItemSelectionModel * selectionModel = ui->treeView->selectionModel();
-                selectionModel->clearSelection();
-                selectionModel->select(model->index(index.row(), index.column(), index.parent()), QItemSelectionModel::Select);
-                selectionModel->select(model->index(index.row(), index.column() + 1, index.parent()), QItemSelectionModel::Select);
-                selectionModel->select(model->index(index.row(), index.column() + 2, index.parent()), QItemSelectionModel::Select);
-                ui->treeView->setSelectionModel(selectionModel);
-            }
-        }
-    }
+    if(model && model->rowCount()>0)
+        ui->treeView->setCurrentIndex(model->index(qMin(row,model->rowCount()-1),0));
 }
 
 void TeamsSquadsTreeView::onUpActionTriggered()
 {
+    if(!isEnabled() || !model || !ui->treeView->selectionModel())return;
     const auto rows=ui->treeView->selectionModel()->selectedRows();
     if(rows.isEmpty() || rows.first().parent().isValid())return;
     model->moveTeam(rows.first().row(),rows.first().row()-1);
@@ -64,6 +58,7 @@ void TeamsSquadsTreeView::onUpActionTriggered()
 
 void TeamsSquadsTreeView::onDownActionTriggered()
 {
+    if(!isEnabled() || !model || !ui->treeView->selectionModel())return;
     const auto rows=ui->treeView->selectionModel()->selectedRows();
     if(rows.isEmpty() || rows.first().parent().isValid())return;
     model->moveTeam(rows.first().row(),rows.first().row()+1);

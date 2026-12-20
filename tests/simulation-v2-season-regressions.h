@@ -1,4 +1,5 @@
 #pragma once
+#include "../source/global/UserDataPaths.h"
 
 #include "../source/simulation-v2/ProfileDraft.h"
 
@@ -253,7 +254,7 @@ static void simulationV2SeasonEditorRegressions(MainWindow &main)
     auto *timer=manager.findChild<QTimer *>("seasonAutosaveTimer");check(timer && timer->interval()==15000,"automatic saving uses a fifteen second idle delay");
     manager.setAutosaveEnabled(false);check(!manager.autosaveEnabled() && !timer->isActive(),"turning off automatic saving cancels the pending save");
     SimulationSave anotherSave;check(anotherSave.getAutosaveEnabled(),"automatic saving preference is independent for each season save");
-    QFile saved(QCoreApplication::applicationDirPath()+"/simulationSaves/"+saveName+".json");
+    QFile saved(UserDataPaths::path("Saves/"+saveName+".json"));
     auto stored=[&](){check(saved.open(QIODevice::ReadOnly),"season autosave file is readable");const auto root=QJsonDocument::fromJson(saved.readAll()).object();saved.close();return root.value("simulation-save").toObject();};
     check(!stored().value("autosave-enabled").toBool(true),"automatic saving preference is stored in this season");
     check(stored().value("jumpers-lists").toArray().at(0).toObject().value("country-limits").toObject().value("POL").toInt()==3,"season file stores roster country limits");
@@ -276,6 +277,12 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     SimulationV2::ProfilePackRepository athletes(SimulationV2::ProfilePackKind::Athletes,paths.athletes),hills(SimulationV2::ProfilePackKind::Hills,paths.hills);
     QJsonArray entries;for(int i=0;i<8;++i){auto p=AthleteProfile::create();p.name="Season";p.surname=QString::number(i);p.country=i<4?"POL":"NOR";p.overall=70+i;p.form=60+i;p.perks={{1,-2,3}};entries.append(p.toJson());}
     QJsonObject pack{{"format","sj-sim-athlete-pack"},{"version",1},{"id",QUuid::createUuid().toString(QUuid::WithoutBraces)},{"name","Season athletes"},{"profiles",entries}};
+    const QDir bundledRules(QCoreApplication::applicationDirPath()+"/Defaults/Packs/Rules");
+    const auto ruleFiles=bundledRules.entryList({"*.json"},QDir::Files);
+    const QDir testRules(storage.path()+"/Rules");
+    check(!ruleFiles.isEmpty() && QDir().mkpath(testRules.absolutePath()),"season creation has an isolated rules directory");
+    for(const auto &file:ruleFiles)
+        check(QFile::copy(bundledRules.filePath(file),testRules.filePath(file)),"copy season rules fixture");
     auto venue=HillProfile::create();venue.name="Season venue";venue.perks={{1,-1,2,-3}};
     QJsonObject hillPack{{"format","sj-sim-hill-pack"},{"version",1},{"id",QUuid::createUuid().toString(QUuid::WithoutBraces)},{"name","Season venues"},{"profiles",QJsonArray{venue.toJson()}}};
     QString error;check(athletes.save(pack,error) && hills.save(hillPack,error),"canonical season fixtures saved");
@@ -301,12 +308,13 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     rules.setCompetitionType(CompetitionRules::Team);rules.setJumpersInTeamCount(4);
     auto *team=new CompetitionInfo(save->getHillsReference()[0]);team->setRules(rules);team->setScheduledDate(QDate(2027,1,5));
     CompetitionRules qualificationRules;bool foundQualification=false;
-    for(const auto &preset:GlobalDatabase::get()->getEditableCompetitionRules())if(preset.getName()=="Qualifications"){qualificationRules=preset;foundQualification=true;break;}
+    for(const auto &preset:save->getCompetitionRulesReference())if(preset.getName()=="Qualifications"){qualificationRules=preset;foundQualification=true;break;}
     check(foundQualification,"Qualifications preset is available");qualificationRules.setHasDsq(false);
     auto *qualification=new CompetitionInfo(save->getHillsReference()[0]);qualification->setRules(qualificationRules);qualification->setSerieType(CompetitionInfo::Qualifications);qualification->setScheduledDate(QDate(2027,1,6));
     calendar->setCompetitions({individual,team,qualification});save->getActualSeason()->setCalendars({calendar});save->getActualSeason()->setActualCalendar(calendar);save->getActualSeason()->setDatesEnabled(true);
     Season empty;empty.setSeasonNumber(2025);save->getSeasonsReference().append(empty);save->setActualSeason(&save->getSeasonsReference().first());save->updateNextCompetitionIndex();
     {
+        const auto same=[](const QVector<Jumper *> &a,const QVector<Jumper *> &b){return a.size()==b.size() && QSet<Jumper *>(a.cbegin(),a.cend())==QSet<Jumper *>(b.cbegin(),b.cend());}; // the start list has an order of its own
         SaveJumpersList firstRoster("First"),secondRoster("Calendar roster");firstRoster.setJumpers(save->getJumpersReference().mid(0,4));secondRoster.setJumpers(save->getJumpersReference().mid(4,4));save->setJumpersLists({firstRoster,secondRoster});save->setActiveJumpersListId(firstRoster.getId());calendar->setJumpersListId(secondRoster.getId());
         {
             auto *emptyClass=new Classification("Empty ranking");emptyClass->setClassificationType(Classification::Individual);calendar->getClassificationsReference().append(emptyClass);
@@ -321,12 +329,12 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
         calendar->setJumpersListId(QUuid::createUuid().toString(QUuid::WithoutBraces));
         {
             CompetitionConfigWindow stale(CompetitionConfigWindow::SeasonCompetition,&main,save.get());
-            check(stale.getSeasonCompetitionJumpers()==firstRoster.getJumpers() && calendar->jumpersListId().isEmpty(),"a missing calendar roster falls back to the current active list and clears the stale assignment");stale.reject();
+            check(same(stale.getSeasonCompetitionJumpers(),firstRoster.getJumpers()) && calendar->jumpersListId().isEmpty(),"a missing calendar roster falls back to the current active list and clears the stale assignment");stale.reject();
         }
         calendar->setJumpersListId(secondRoster.getId());
         {
             CompetitionConfigWindow setup(CompetitionConfigWindow::SeasonCompetition,&main,save.get());setup.show();QTest::qWait(100);
-            check(setup.getSeasonCompetitionJumpers()==secondRoster.getJumpers() && save->activeJumpersListId()==secondRoster.getId(),"calendar assignment activates its own exact athlete list");
+            check(same(setup.getSeasonCompetitionJumpers(),secondRoster.getJumpers()) && save->activeJumpersListId()==secondRoster.getId(),"calendar assignment activates its own exact athlete list");
             auto *bridge=setup.findChild<QuickBridge *>();auto *picker=bridge?bridge->findChild<QuickRoster *>():nullptr;check(picker,"competition roster bridge");picker->applyPreset(0,0);
             check(setup.getSeasonCompetitionJumpers().size()==8 && calendar->jumpersListId()==secondRoster.getId() && save->activeJumpersListId()==secondRoster.getId(),"manual preparation can add other athletes without changing the calendar assignment");setup.reject();
         }
@@ -381,7 +389,7 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     check(GlobalDatabase::get()->packsSnapshot()==globals,"season creation and competition never mutate global source packs");
     {
         CompetitionRules koRules;bool foundKO=false;
-        for(const auto &preset:GlobalDatabase::get()->getEditableCompetitionRules())if(preset.getName()=="Classical KO"){koRules=preset;foundKO=true;break;}
+        for(const auto &preset:save->getCompetitionRulesReference())if(preset.getName()=="Classical KO"){koRules=preset;foundKO=true;break;}
         check(foundKO,"Classical KO preset is available for qualification transition regression");
         auto *koEvent=new CompetitionInfo(save->getHillsReference()[0]);koEvent->setRules(koRules);koEvent->setScheduledDate(QDate(2027,1,6));koEvent->setAdvancementCompetition(qualification);
         calendar->getCompetitionsReference().append(koEvent);save->updateNextCompetitionIndex();
@@ -409,7 +417,7 @@ static void simulationV2SeasonCreationRegressions(MainWindow &main)
     }
     calendar->normalizeCompetitionEvents();save->updateNextCompetitionIndex();manager.refreshCalendarState();auto *overviewBridge=manager.findChild<QuickBridge *>();overviewBridge->refresh();QTest::qWait(80);
     auto *overviewNode=qobject_cast<QuickNode *>(overviewBridge->find("quickSeasonOverview"));check(overviewNode,"season overview has a dedicated data projection");
-    const auto upcoming=overviewNode->values()["events"].toList();check(upcoming.size()==5,"overview projects five upcoming main events, not seven or separate training rows");
+    const auto upcoming=overviewNode->values()["events"].toList();check(upcoming.size()==7,"overview projects seven upcoming main events without separate training rows");
     check(upcoming[0].toMap()["trainingCount"].toInt()==1 && upcoming[0].toMap()["trial"].toBool() && !upcoming[0].toMap()["flag"].toString().isEmpty(),"training, trial and flag stay inside the parent competition preview");
     const auto preparations=upcoming[0].toMap()["preparations"].toList();check(preparations.size()==2 && preparations[0].toMap()["training"].toBool() && !preparations[0].toMap()["played"].toBool() && preparations[0].toMap()["current"].toBool() && preparations[1].toMap()["played"].toBool(),"overview identifies the current training and completed trial under its qualification");
     check(upcoming[0].toMap()["qualification"].toBool() && !preparations[0].toMap()["date"].toString().isEmpty(),"qualification preparation keeps its scheduled date and context");

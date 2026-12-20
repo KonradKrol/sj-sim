@@ -5,6 +5,7 @@
 static void simulationV2ManipulationRegressions(MainWindow &main)
 {
     qApp->setProperty("athleteTestStage","manipulation backend");
+    const auto fall=[](double intensity){return SimulationV2::precipitationEnabled?intensity:0.;}; // rain and snow are switched off in the engine
     const auto venue=HillProfile::create();QVector<::Wind> winds(6);for(auto &wind:winds){wind.setDirection(0);wind.setStrength(1);}
     JumpManipulator previous;previous.setDistanceBonus(2);previous.setDistanceRange({100,120});previous.setExactJudges({18,-1,19,-1,18.5});previous.setExactDSQProbability(500);
     SimulationJumpDraft draft;draft.load(previous,venue,winds,true);
@@ -57,8 +58,8 @@ static void simulationV2ManipulationRegressions(MainWindow &main)
     check(simulate().getDistance()>baseline.getDistance(),"quality adjustment changes the actual new-model flight");
     changes.quality.bonus=0;changes.precipitation.range=SimulationV2::ValueRange{6,6};changes.measuredWind.range=SimulationV2::ValueRange{-1.3,-1.3};changes.judges[0]=19.5;changes.landing=SimulationV2::LandingKind::Telemark;manipulation.setSimulationInput(changes);manipulation.setExactSimulationWind(overridden.getExactSimulationWind());
     const auto manipulated=simulate();
-    check(manipulated.getAveragedWind()==-1.3 && manipulated.getJudges()[0]==19.5 && manipulated.getSimulationV2Data()["precipitation"].toDouble()==6 && manipulated.getSimulationV2Data()["precipitationKind"].toInt()==1,"physical wind overrides preserve rain while independent measurement, judges and intensity overrides apply");
-    check(globalWeather->wind(70,0).head==0 && globalWeather->precipitation(0)==2,"one-jump overrides never modify the shared competition weather");
+    check(manipulated.getAveragedWind()==-1.3 && manipulated.getJudges()[0]==19.5 && manipulated.getSimulationV2Data()["precipitation"].toDouble()==fall(6) && manipulated.getSimulationV2Data()["precipitationKind"].toInt()==1,"physical wind overrides preserve rain while independent measurement, judges and intensity overrides apply");
+    check(globalWeather->wind(70,0).head==0 && globalWeather->precipitation(0)==fall(2),"one-jump overrides never modify the shared competition weather");
     changes.dsqProbability=1;manipulation.setSimulationInput(changes);check(simulate().getDSQ(),"direct 100 percent DSQ is effective when enabled in rules");rules.setHasDsq(false);check(!simulate().getDSQ(),"disabled DSQ wins over an explicit override");
     qApp->setProperty("athleteTestStage","manipulation contest workflow");
     const bool wasLive=GlobalAppSettings::get()->getLiveCompetition();GlobalAppSettings::get()->setLiveCompetition(false);
@@ -95,8 +96,8 @@ static void simulationV2ManipulationRegressions(MainWindow &main)
     const auto firstJump=info.getResultsReference().getResultOfIndividualJumper(firstJumper)->getJumps().last();
     auto *nextJumper=manager.getActualJumper();QMetaObject::invokeMethod(&contest,"on_pushButton_jump_clicked",Qt::DirectConnection);
     const auto nextJump=info.getResultsReference().getResultOfIndividualJumper(nextJumper)->getJumps().last();
-    check(firstJump.getSimulationV2Data()["quality"].toObject()["manipulation"].toDouble()==8 && firstJump.getSimulationV2Data()["precipitation"].toDouble()==6,"only the accepted correction reaches the next real competition jump");
-    check(nextJump.getSimulationV2Data()["quality"].toObject()["manipulation"].toDouble()==0 && nextJump.getSimulationV2Data()["precipitation"].toDouble()==2 && nextJump.getAveragedWind()==0,"the following jumper restores normal quality, rain and shared wind");
+    check(firstJump.getSimulationV2Data()["quality"].toObject()["manipulation"].toDouble()==8 && firstJump.getSimulationV2Data()["precipitation"].toDouble()==fall(6),"only the accepted correction reaches the next real competition jump");
+    check(nextJump.getSimulationV2Data()["quality"].toObject()["manipulation"].toDouble()==0 && nextJump.getSimulationV2Data()["precipitation"].toDouble()==fall(2) && nextJump.getAveragedWind()==0,"the following jumper restores normal quality, rain and shared wind");
     check(contestWeather.field()==originalField && contest.getSimulationSeconds()==60,"local edits and cancellation leave the shared weather unchanged while jumps advance the clock");
     manager.updateToBeatLineDistance();manager.updateToAdvanceLineDistance();
     const double beforeLeader=manager.getToBeatLineDistance(),beforeAdvance=manager.getToAdvanceLineDistance();
@@ -115,7 +116,7 @@ static void simulationV2ManipulationRegressions(MainWindow &main)
     check(updatedLeader>=0 && updatedAdvance>=0 && updatedLeader!=beforeLeader && updatedAdvance!=beforeAdvance,"accepting changed wind immediately refreshes both target lines");
     manager.updateToBeatLineDistance();manager.updateToAdvanceLineDistance();
     check(updatedLeader==manager.getToBeatLineDistance() && updatedAdvance==manager.getToAdvanceLineDistance(),"displayed targets match fresh calculations after adjustment");
-    contest.reject();GlobalAppSettings::get()->setLiveCompetition(wasLive);
+    contest.accept();GlobalAppSettings::get()->setLiveCompetition(wasLive);
     const auto widgetMode=qgetenv("SJ_WIDGETS_UI");qputenv("SJ_WIDGETS_UI","1");
     {
         JumpManipulatorConfigWindow nativeEditor(&main);nativeEditor.setProperty("sjQuickUtility",true);nativeEditor.configureSimulationV2(overridden,venue,winds,true);

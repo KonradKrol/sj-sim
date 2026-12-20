@@ -10,6 +10,8 @@ Pane {
     property var action: ({})
     property var quickAction: ({})
     property var cancellation: ({})
+    property var restart: ({})
+    readonly property int paused: next ? Number(event.paused || 0) : 0 // rounds jumped before it was put aside
     implicitHeight: contentItem.implicitHeight+topPadding+bottomPadding
     padding: Theme.dp(next ? 12 : 8)
     background: Surface { visible: card.next; fillColor: Theme.surface; edgeColor: Theme.accent; strokeWidth: 1.5; sweep: 22 }
@@ -53,9 +55,16 @@ Pane {
         }
 
         RowLayout {
+            objectName: "pausedEvent"
+            visible: card.paused>0
+            width: parent.width; height: implicitHeight; spacing: Theme.dp(8)
+            Label { text: qsTr("Zapisany po %1. serii").arg(card.paused); color: Theme.ink; font.pointSize: Theme.body; Layout.fillWidth: true; elide: Text.ElideRight }
+            SButton { objectName: "restartPausedEvent"; text: qsTr("Zacznij od nowa"); quiet: true; dense: true; enabled: card.restart.id!==undefined; onClicked: ui.activate(card.restart.id) }
+        }
+        RowLayout {
             visible: card.next
             width: parent.width; height: implicitHeight; spacing: Theme.dp(10)
-            SButton { objectName: "playUpcomingEvent"; text: qsTr("Rozegraj"); primary: true; dense: true; Layout.fillWidth: true; enabled: card.action.id!==undefined && card.action.enabled!==false; onClicked: ui.activate(card.action.id) }
+            SButton { objectName: "playUpcomingEvent"; text: card.paused>0 ? qsTr("Wznów konkurs") : qsTr("Rozegraj"); primary: true; dense: true; Layout.fillWidth: true; enabled: card.action.id!==undefined && card.action.enabled!==false; onClicked: ui.activate(card.action.id) }
             SToolButton {
                 objectName: "quickSimulateUpcomingEvent"
                 text: ""; iconSource: "qrc:/ui/icons/tools/quick-simulate.svg"

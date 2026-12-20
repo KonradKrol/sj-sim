@@ -1,6 +1,7 @@
 #pragma once
 #include "../source/hills/HillStudioController.h"
 #include "../source/simulation-v2/ProfileBridge.h"
+#include "../source/global/AppPaths.h"
 
 static void hillStudioRegressions(MainWindow &main){
     QTemporaryDir storage;check(storage.isValid(),"isolated hill library");
@@ -16,10 +17,33 @@ static void hillStudioRegressions(MainWindow &main){
     {Hill value;check(value.setSimulationProfile(hill,error),"hill draft fixture");SimulationProfileDraft draft(DataPack::Hills);draft.load(value);draft.setValue("headwindPoints",13);check(draft.profile()["tailwindPoints"].toDouble()==19.5,"season hill draft derives tailwind points");draft.setValue("tailwindPoints",1);check(draft.profile()["tailwindPoints"].toDouble()==19.5,"season hill draft rejects direct tailwind edits");}
     for(int pair=0;pair<4;++pair)for(int value=-4;value<=4;++value){hill.perks[pair]=value;check(HillProfile::fromJson(hill.toJson(),decoded,error) && decoded.perks[pair]==value,"all hill perk sides and strengths round trip");hill.perks[pair]=0;}
     auto threePairs=hill.toJson();threePairs["perks"]=QJsonArray{2,-1,3};check(HillProfile::fromJson(threePairs,decoded,error) && decoded.id==hill.id && decoded.perks[0]==2 && decoded.perks[1]==-1 && decoded.perks[2]==3 && decoded.perks[3]==0,"old three-pair profile preserves identity and perks with neutral direction");
-    check(decoded.toJson()["perks"].toArray().size()==4,"new saves include fourth hill perk");
+    check(decoded.toJson()["perks"].toArray().size()==5 && decoded.perks[4]==0,"new saves include all five hill perk pairs");
     hill.perks[3]=4;check(qAbs(hill.headwindProbability()-.94)<1e-9,"headwind preference tier IV");hill.perks[3]=-4;check(qAbs(hill.headwindProbability()-.06)<1e-9,"tailwind preference tier IV");hill.perks[3]=0;
     hill.hs=225;hill.perks[1]=4;check(qAbs(hill.realHs()-247.5)<.01,"forgiving flying hill extends landing threshold independently of HS");hill.hs=140;hill.perks[1]=-1;check(qAbs(hill.realHs()-138.425)<.01,"demanding hill can become difficult before HS");
     hill.perks[0]=4;check(hill.takeoffBias()>.5,"fourth-tier takeoff preference is pronounced");hill.perks[0]=-4;check(hill.takeoffBias()<-.5,"opposite hill preference rewards flight");hill.perks[2]=4;check(hill.windVariability()>2,"lottery extreme tier IV has a pronounced domain effect");hill.perks[2]=-4;check(hill.windVariability()<.5,"stability extreme tier IV suppresses variation");
+    {
+        auto placed=hill.toJson();placed["location"]=QJsonObject{{"latitude",49.27935},{"longitude",19.96383},{"direction",7.5},{"altitude",972},{"judges","right"},{"stray",1}};
+        check(HillProfile::fromJson(placed,decoded,error) && decoded.location["latitude"].toDouble()==49.27935 && decoded.location["judges"]=="right" && !decoded.location.contains("stray"),"hill place round trips without stray keys");
+        check(decoded.toJson()["location"].toObject()["direction"].toDouble()==7.5,"hill place is saved with the profile");
+        placed["location"]=QJsonObject{{"latitude",95},{"longitude",19}};check(!HillProfile::fromJson(placed,decoded,error),"latitude beyond the pole rejected");
+        placed["location"]=QJsonObject{{"longitude",19}};check(!HillProfile::fromJson(placed,decoded,error),"hill place needs both coordinates");
+        placed["location"]=QJsonObject{{"latitude",49},{"longitude",19},{"direction",400}};check(!HillProfile::fromJson(placed,decoded,error),"jump direction stays within a full turn");
+        placed["location"]=QJsonObject{{"latitude",49},{"longitude",19},{"judges","middle"}};check(!HillProfile::fromJson(placed,decoded,error),"judges' tower stands left or right");
+        placed["location"]=QJsonObject{};check(HillProfile::fromJson(placed,decoded,error) && decoded.location.isEmpty(),"cleared hill place is valid");
+        HillStudioController placing(nullptr,storage.path()+"/placing");placing.add();
+        placing.setLocation(QVariantMap{{"latitude",46.4775},{"longitude",13.7215},{"direction",315.},{"judges","left"}});
+        HillStudioController placedAgain(nullptr,storage.path()+"/placing");check(placedAgain.profile()["location"].toMap()["longitude"].toDouble()==13.7215,"hill place persists");
+        placing.setLocation({});HillStudioController cleared(nullptr,storage.path()+"/placing");
+        check(cleared.profile().contains("location") && cleared.profile()["location"].toMap().isEmpty(),"a cleared hill place stays cleared and is not filled again");
+        // A copy of a built-in hill saved before places were known gets the place of the built-in hill.
+        QFile defaults(AppPaths::resources()+"/Defaults/Packs/Hills/d1759190-45e8-415f-9b48-053256fee702.json");check(defaults.open(QIODevice::ReadOnly),"built-in hill pack");
+        auto pack=QJsonDocument::fromJson(defaults.readAll()).object();auto profiles=pack["profiles"].toArray();auto first=profiles[0].toObject();
+        check(first["location"].toObject().contains("latitude"),"built-in hills know their places");
+        const QJsonValue place=first.value("location");first.remove("location");profiles[0]=first;pack["profiles"]=profiles;
+        QDir().mkpath(storage.path()+"/older");QFile older(storage.path()+"/older/"+pack["id"].toString()+".json");check(older.open(QIODevice::WriteOnly),"older pack fixture");older.write(QJsonDocument(pack).toJson());older.close();
+        HillStudioController upgraded(nullptr,storage.path()+"/older");
+        check(QJsonValue::fromVariant(upgraded.profiles()[0].toMap()["location"])==place,"older copies of built-in hills get their places when read");
+    }
     auto invalid=HillProfile::create().toJson();invalid["hs"]=10;check(!HillProfile::fromJson(invalid,decoded,error),"HS below K rejected");invalid=HillProfile::create().toJson();invalid["perks"]=QJsonArray{0,0,5,0};check(!HillProfile::fromJson(invalid,decoded,error),"hill tier V rejected");
     {
         HillStudioController order(nullptr,storage.path()+"/order");order.add();order.setValue("name","First");order.add();order.setValue("name","Second");order.add();order.setValue("name","Third");order.select(1);
@@ -27,6 +51,12 @@ static void hillStudioRegressions(MainWindow &main){
         check(order.profile()["id"]==selected && order.selectedIndex()==0 && order.profiles()[2].toMap()["label"]=="First","hill reorder preserves edited identity");
         HillStudioController restored(nullptr,storage.path()+"/order");check(restored.profiles()[2].toMap()["label"]=="First","hill reordered positions persist");
         order.undo();check(order.selectedIndex()==1 && order.profiles()[0].toMap()["label"]=="First","hill reorder can be undone");order.redo();check(order.profiles()[2].toMap()["label"]=="First","hill reorder can be redone");
+        QCoreApplication::processEvents();
+        QSignalSpy listRefresh(&order,&HillStudioController::profilesChanged);
+        order.select(2);QCoreApplication::processEvents();
+        check(listRefresh.isEmpty() && order.profile()["label"]=="First","selecting a hill updates the editor without refreshing the list");
+        order.setValue("name","Renamed");QCoreApplication::processEvents();
+        check(listRefresh.count()==1 && order.profiles()[2].toMap()["label"]=="Renamed","changing a hill name refreshes the list");
     }
     HillStudioController backend(nullptr,storage.path()+"/library");const auto legacy=GlobalDatabase::get()->packsSnapshot();
     backend.add();QSignalSpy broadHillUpdates(&backend,&HillStudioController::changed),hillPerkUpdates(&backend,&HillStudioController::perksChanged);
@@ -95,6 +125,17 @@ SChoice { property int selected: 0; currentIndex: selected; width: 300; searchab
         QMouseEvent move(QEvent::MouseMove,QPointF(to),QPointF(view->mapToGlobal(to)),Qt::NoButton,Qt::LeftButton,Qt::NoModifier);QApplication::sendEvent(view,&move);
         QTest::mouseRelease(view,Qt::LeftButton,Qt::NoModifier,to);QTest::qWait(80);
         check(uiBackend->profiles()[1].toMap()["id"]==movedId,"hill drag handle moves the intended hill with real pointer input");
+    }
+    {
+        auto *place=item(view->rootObject(),"hillLocation");check(place,"hill editor shows where the hill stands");
+        uiBackend->setLocation({});QTest::qWait(10);
+        QMetaObject::invokeMethod(place,"commitCoordinates",Q_ARG(QVariant,QVariant(QString("49,62852 18,91550"))));QTest::qWait(10);
+        check(uiBackend->profile()["location"].toMap()["latitude"].toDouble()==49.62852 && uiBackend->profile()["location"].toMap()["longitude"].toDouble()==18.9155,"coordinates with decimal commas are read");
+        QMetaObject::invokeMethod(place,"commitCoordinates",Q_ARG(QVariant,QVariant(QString("not a place"))));QTest::qWait(10);
+        check(place->property("invalid").toBool() && uiBackend->profile()["location"].toMap()["latitude"].toDouble()==49.62852,"unreadable coordinates are refused without losing the place");
+        QMetaObject::invokeMethod(place,"update",Q_ARG(QVariant,QVariant(QString("judges"))),Q_ARG(QVariant,QVariant(QString("left"))));QTest::qWait(10);
+        check(item(view->rootObject(),"hillJudgesSide")->property("currentIndex").toInt()==1 && uiBackend->profile()["location"].toMap()["latitude"].toDouble()==49.62852,"judges' side is chosen without touching the coordinates");
+        check(item(view->rootObject(),"hillShowOnMap")->property("enabled").toBool(),"a placed hill can be shown on the map");
     }
     uiBackend->setPerk(0,1,1,false);uiBackend->setPerk(1,1,2,false);uiBackend->setPerk(2,1,3,false);
     main.resize(1366,768);render(&window,"hill-studio-1366",true);main.resize(360,480);render(&window,"hill-studio-small",true);check(item(scene(&window)->rootObject(),"hillEditorScroll"),"small hill editor remains scrollable");window.hide();

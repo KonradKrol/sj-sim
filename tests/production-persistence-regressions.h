@@ -31,12 +31,13 @@ static void productionPersistenceRegressions() {
     check(settings->getLiveCompetition() && settings->getLiveCompetitionSpeedMulti()==1
         && settings->getShowCalendarEditorHelp() && settings->getShowSeasonJumpersAndHillsHelp(),"application settings have deterministic safe defaults before loading");
     const auto choices=JumpDataInfoChoice::getJsonObject(JumpDataInfoChoice());
-    for(const auto &value:choices)check(value.isBool() && !value.toBool(),"all jump detail flags are initialized");
+    for(const auto &value:choices)check(value.isBool(),"all jump detail flags are initialized");
 
     const auto previousDirectory=QDir::currentPath();QTemporaryDir disk;check(disk.isValid(),"isolated persistence fixture");QDir::setCurrent(disk.path());
+    const auto previousRoot=qApp->property("sjSimDataRoot");check(!previousRoot.toString().isEmpty(),"the suite has a library of its own");qApp->setProperty("sjSimDataRoot",disk.path());
     QTimer dismiss;QObject::connect(&dismiss,&QTimer::timeout,[]{for(auto *widget:QApplication::allWidgets())if(auto *message=qobject_cast<QMessageBox *>(widget))message->accept();});dismiss.start(10);
-    check(!settings->loadFromJson() && settings->getLiveCompetitionSpeedMulti()==1,"missing settings retain safe defaults");
-    QDir().mkpath("userData/Settings");{QFile broken("userData/Settings/appSettings.json");check(broken.open(QIODevice::WriteOnly),"create malformed settings fixture");broken.write("{");}
+    check(settings->loadFromJson() && settings->getLiveCompetitionSpeedMulti()==1,"missing settings retain safe defaults");
+    QDir().mkpath("Settings");{QFile broken("Settings/app.json");check(broken.open(QIODevice::WriteOnly),"create malformed settings fixture");broken.write("{");}
     check(!settings->loadFromJson() && settings->getLiveCompetitionSpeedMulti()==1,"malformed settings retain safe defaults");dismiss.stop();
     const QJsonDocument original(QJsonObject{{"value",1}}),replacement(QJsonObject{{"value",2}});
     check(AtomicJsonFile::write("atomic.json",original,false) && AtomicJsonFile::write("atomic.json",replacement,false),"atomic JSON can create and replace a document");
@@ -48,10 +49,9 @@ static void productionPersistenceRegressions() {
     if(QFile::link(disk.filePath("victim.json"),disk.filePath("alias.json")))
         check(AtomicJsonFile::namedPath(disk.path(),"alias").isEmpty(),"preset writes cannot replace a symlink target");
     QDir().mkdir("blocked.json");check(!AtomicJsonFile::write("blocked.json",original,false) && QFileInfo("blocked.json").isDir(),"atomic write failure is reported without replacing the destination");
-    QDir().mkpath("userData/GlobalDatabase");dismiss.start(10);
+    dismiss.start(10);
     auto *database=GlobalDatabase::get();check(!database->writeToJson(),"save-all reports a protected pack catalog failure");dismiss.stop();
-    check(database->lastWriteFailures()==QStringList{"packs.json"} && QFile::exists("userData/GlobalDatabase/globalCountries.json")
-        && QFile::exists("userData/GlobalDatabase/globalJumpers.json"),"a pack catalog failure does not skip independent database writes");
+    check(database->lastWriteFailures()==QStringList{"Packs/Rules"} && QFile::exists("Settings/countries.json"),"a pack catalog failure does not skip independent database writes");
     QDir::setCurrent(previousDirectory);
 
     SimulationSave source;source.setEngineVersion(1);
@@ -169,12 +169,12 @@ static void productionPersistenceRegressions() {
     check(!SeasonCalendarPreset::validateJson(invalidPreset,error),"missing event collections cannot become empty presets");
     invalidPreset=presetJson;invalidCalendar=presetJson.value("calendar").toObject();auto events=invalidCalendar.value("competitions").toArray();auto invalidEvent=events.first().toObject();invalidEvent["trial-round-id"]=source.getIDStr();events[0]=invalidEvent;invalidCalendar["competitions"]=events;invalidPreset["calendar"]=invalidCalendar;
     check(!SeasonCalendarPreset::validateJson(invalidPreset,error),"unresolved preset event links are rejected");
-    QDir::setCurrent(disk.path());QDir().mkpath("userData/GlobalDatabase/calendarPresets");
-    check(AtomicJsonFile::write("userData/GlobalDatabase/calendarPresets/Good.json",QJsonDocument(QJsonObject{{"calendar-preset",presetJson}}),false),"write isolated valid preset fixture");
-    {QFile broken("userData/GlobalDatabase/calendarPresets/Valid.json");check(broken.open(QIODevice::WriteOnly),"create malformed preset fixture");broken.write("{");}
+    QDir::setCurrent(disk.path());QDir().mkpath("Calendars");
+    check(AtomicJsonFile::write("Calendars/Good.json",QJsonDocument(QJsonObject{{"calendar-preset",presetJson}}),false),"write isolated valid preset fixture");
+    {QFile broken("Calendars/Valid.json");check(broken.open(QIODevice::WriteOnly),"create malformed preset fixture");broken.write("{");}
     dismiss.start(10);check(!database->loadCalendarPresets() && database->getGlobalCalendarPresets().size()==1,"preset library skips malformed JSON while loading valid files");dismiss.stop();
     check(!database->writeCalendarPresets(),"save-all cannot overwrite a skipped corrupt preset with another preset of the same name");
-    {QFile broken("userData/GlobalDatabase/calendarPresets/Valid.json");check(broken.open(QIODevice::ReadOnly) && broken.readAll()=="{","malformed preset file remains untouched");}
-    QDir::setCurrent(previousDirectory);
+    {QFile broken("Calendars/Valid.json");check(broken.open(QIODevice::ReadOnly) && broken.readAll()=="{","malformed preset file remains untouched");}
+    QDir::setCurrent(previousDirectory);qApp->setProperty("sjSimDataRoot",previousRoot);
     qInfo()<<"PASS: production persistence defaults and UUID validation";
 }

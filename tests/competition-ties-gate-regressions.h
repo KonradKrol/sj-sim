@@ -33,6 +33,18 @@ static void competitionTieRegressions(const std::function<void(bool,const QStrin
     standings.sortInAscendingOrder();standings.sortInDescendingOrder();
     verify(standings.getResultOfIndividualJumper(&b)->getPosition()==1,"start-list ordering cannot split a tie when results are restored");
 
+    standings.getResultsReference().clear();
+    add(&a,0);
+    JumpData dns(&b);dns.setPoints(0);dns.setDNS(true);standings.addJump(&b,dns);
+    JumpData dsq(&c);dsq.setPoints(0);dsq.setDSQ(true);standings.addJump(&c,dsq);
+    standings.sortInDescendingOrder();
+    verify(standings.getResultOfIndividualJumper(&a)->getPosition()==1
+        && standings.getResultOfIndividualJumper(&b)->getPosition()==2
+        && standings.getResultOfIndividualJumper(&c)->getPosition()==2,"a valid jump wins a tie against DNS and DSQ");
+    const auto zeroPointSnapshot=standings.getHashWithJumpersPositions(&athletes,1);
+    verify(zeroPointSnapshot.value(&a)==1 && zeroPointSnapshot.value(&b)==2 && zeroPointSnapshot.value(&c)==2,
+        "round snapshots preserve the DNS and DSQ tiebreak");
+
     rules.getRoundsReference()[1].setResetPoints(true);source.setRules(rules);standings.getResultsReference().clear();
     add(&a,100);add(&b,90);add(&c,.3);add(&a,.1+.2);add(&b,.3);
     standings.sortInDescendingOrder();

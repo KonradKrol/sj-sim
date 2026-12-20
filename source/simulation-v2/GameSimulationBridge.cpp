@@ -80,7 +80,7 @@ QJsonObject metadata(const SimulationV2::JumpResult &result,SimulationV2::Seed s
         {"rawDistance",result.flight.distance},{"reserve",result.flight.reserve},{"precipitation",result.flight.precipitation},{"precipitationKind",int(result.flight.precipitationKind)},
         {"windResponse",QJsonObject{{"variation",result.flight.windResponse.variation},{"adverseQuantile",result.flight.windResponse.adverseQuantile},{"severity",result.flight.windResponse.severity}}},
         {"experiencedWind",vector(result.flight.experiencedWind)},{"meanAbsoluteCrosswind",result.flight.meanAbsoluteCrosswind},
-        {"exposures",exposure},{"manipulated",result.manipulated},{"distanceLimitedByGeometry",result.distanceLimitedByGeometry}};
+        {"exposures",exposure},{"manipulated",result.manipulated},{"distanceLimitedByGeometry",result.distanceLimitedByGeometry},{"gaveUp",result.gaveUp}};
 }
 }
 

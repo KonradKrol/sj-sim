@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QVector>
 class Jumper;
+struct AthleteProfile;
 
 namespace AutoForm {
 struct Session {
@@ -16,6 +17,10 @@ struct Session {
     bool setEnabled(bool enabled,bool datesEnabled,QString &);
     bool update(QDate,const QVector<Jumper *> &,bool datesEnabled,QString &);
     QVariantMap diagnostic(const Jumper &) const;
+    // 0/1 gradual rise/fall, 2/3 crisis/peak, 4 exact (1–100), 5/6 immediate rise/fall.
+    bool steer(Jumper &,int action,int value,QString &error,QDate upcomingDate={});
+private:
+    State initialState(const QString &id,const AthleteProfile &,QDate) const;
 };
 class Checkpoint {
     Session &live;

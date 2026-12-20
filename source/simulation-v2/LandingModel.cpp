@@ -50,21 +50,59 @@ LandingProbabilities LandingModel::probabilities(double distance,double realHs,d
     return {{{std::max(0.0,1-fall-support-twoFeet),twoFeet,support,fall}}};
 }
 
+LandingProbabilities LandingModel::inPractice(LandingProbabilities p)
+{
+    auto &telemark=p.values[std::size_t(LandingKind::Telemark)],&twoFeet=p.values[std::size_t(LandingKind::TwoFeet)];
+    const double ordinary=telemark+twoFeet;
+    twoFeet=std::max(twoFeet,ordinary*practiceTwoFeet); // very long jumps end on two feet more often anyway
+    telemark=ordinary-twoFeet;
+    return p;
+}
+
+double LandingModel::givingUp(double distance,double usual,double k)
+{
+    const auto rising=[](double x){x=std::clamp(x,0.0,1.0);return x*x*(3-2*x);};
+    return mostGiveUp*rising(((usual-distance)/k-.065)/.125)*rising((1-distance/k)/.06);
+}
+
 LandingKind LandingModel::sample(double distance,double realHs,double crosswind,RandomSource &rng) const
 {
-    const auto p=probabilities(distance,realHs,crosswind);
+    return sample(probabilities(distance,realHs,crosswind),rng);
+}
+
+LandingKind LandingModel::sample(const LandingProbabilities &p,RandomSource &rng)
+{
     const double draw=rng.unit();double cumulative=0;
     for(std::size_t i=0;i<p.values.size();++i) {cumulative+=p.values[i];if(draw<cumulative)return static_cast<LandingKind>(i);}
     return LandingKind::Fall;
+}
+
+double LandingModel::difficulty(double distance,double realHs) const
+{
+    return logistic((distance/realHs-config.twoFeetCentre)/config.twoFeetWidth);
+}
+
+double LandingModel::distanceEffect(double distance,double k,double realHs,double nominalHs) const
+{
+    const double relative=(std::min(distance,1.02*(nominalHs>0?nominalHs:realHs))-k)/k;
+    return config.distanceStyleOffset+relative*(relative<0?config.distanceStyleBelowK:config.distanceStyleAboveK);
+}
+
+double LandingModel::cleanMark(LandingKind landing,double distance,double k,double realHs,double nominalHs) const
+{
+    validateDistance(distance,realHs);bound(k,1,400,"Hill K out of range");
+    if(int(landing)<0 || int(landing)>3)throw std::invalid_argument("Unknown landing kind");
+    double value=config.styleMean.back()+distanceEffect(distance,k,realHs,nominalHs)-config.landingPenalty[std::size_t(landing)]
+        -config.difficultLandingStylePenalty*difficulty(distance,realHs);
+    if(value>19.25)value=19.25+(value-19.25)*config.highMarkCompression;
+    return std::clamp(value,0.0,20.0);
 }
 
 std::array<double,5> LandingModel::judges(int landingClass,LandingKind landing,double distance,double k,double realHs,RandomSource &rng,double nominalHs) const
 {
     validateDistance(distance,realHs);bound(k,1,400,"Hill K out of range");
     if(landingClass<0 || landingClass>4 || int(landing)<0 || int(landing)>3)throw std::invalid_argument("Unknown landing class/kind");
-    const double difficult=logistic((distance/realHs-config.twoFeetCentre)/config.twoFeetWidth);
-    const double relative=(std::min(distance,1.02*(nominalHs>0?nominalHs:realHs))-k)/k;
-    const double distanceEffect=config.distanceStyleOffset+relative*(relative<0?config.distanceStyleBelowK:config.distanceStyleAboveK);
+    const double difficult=difficulty(distance,realHs),lengthEffect=distanceEffect(distance,k,realHs,nominalHs);
     const double imperfect=rng.event(std::clamp(config.imperfectStyleBase+config.imperfectStyleIncrease*difficult,0.0,1.0)) ? config.imperfectStylePenalty : 0;
     double penalty=config.landingPenalty[std::size_t(landing)];
     if(landing==LandingKind::TwoFeet) {
@@ -76,7 +114,7 @@ std::array<double,5> LandingModel::judges(int landingClass,LandingKind landing,d
         const double reference=landing==LandingKind::Support?5.6:8.0;
         penalty*=1+width/reference*(rng.unit()+rng.unit()-1);
     }
-    const double mean=config.styleMean[std::size_t(landingClass)]+distanceEffect-imperfect-penalty
+    const double mean=config.styleMean[std::size_t(landingClass)]+lengthEffect-imperfect-penalty
         -config.difficultLandingStylePenalty*difficult+rng.normal(0,config.sharedStyleDeviation);
     std::array<double,5> marks;
     const double disagreement[]{1,1.3,1.65,1.5};

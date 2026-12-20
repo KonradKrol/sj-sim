@@ -22,6 +22,8 @@ Rectangle {
     readonly property bool eliminated: advanceState===1 || qualificationState===1
     property string statusText: ""
     property string tint: ""
+    readonly property int placeChange: tableView.placeArrows && !teamMember && rowCells && rowCells[0] ? Number(rowCells[0].change || 0) : 0
+    readonly property string changeText: placeChange ? qsTr("Zmiana miejsca od poprzedniej serii: %1").arg((placeChange>0 ? "+" : "−")+Math.abs(placeChange)) : ""
     function editCell(column) {
         var cell = row.rowCells[column]
         if (!cell || !cell.editable) return false
@@ -41,7 +43,7 @@ Rectangle {
         return Qt.rgba(.09+(r-low)/(high-low)*.08,.14+(g-low)/(high-low)*.08,.17+(b-low)/(high-low)*.08,1)
     }
     Accessible.role: Accessible.ListItem
-    Accessible.name: (rowCells || []).map(function(cell) { return cell.text }).join(", ") + (statusText ? ", " + statusText : "") + (latestJump ? ", " + qsTr("Ostatnio oddany skok") : "")
+    Accessible.name: (rowCells || []).map(function(cell) { return cell.text }).join(", ") + (statusText ? ", " + statusText : "") + (changeText ? ", " + changeText : "") + (latestJump ? ", " + qsTr("Ostatnio oddany skok") : "")
     Accessible.selected: rowSelected
     height: tableView.teamSetup ? Math.max(Math.ceil(Math.max(24,Theme.bodyMetrics.height+8)*1.2),Theme.captionMetrics.height*Math.max(2,Math.ceil(((rowCells[1] || {}).members || []).length/2))+8) : Theme.compact ? Math.max(24,Theme.bodyMetrics.height+4) : Math.max(tableView.compact ? 32 : 40, Theme.body * (tableView.compact ? 2.3 : 2.7))
     color: eliminated ? Theme.raised : sureAdvanced ? Theme.advancementSurface : rowSelected ? Theme.selection : mouse.containsMouse ? Theme.raised : teamHeader ? Theme.raised : teamMember ? Theme.surface : tintColor()
@@ -61,6 +63,7 @@ Rectangle {
                 readonly property bool qualificationBadge: (row.qualificationState===0 || row.luckyLoser) && cell.columnIndex===1 && (!row.tableView.teamResults || row.rowDepth===0)
                 width: row.tableView.columnWidth(index)
                 height: row.height
+                PlaceChange { objectName: "placeChange-"+row.rowIndex; visible: change!==0; change: cell.columnIndex===0 ? row.placeChange : 0; opacity: .8; anchors { right: parent.right; verticalCenter: parent.verticalCenter } }
                 Row {
                     anchors.fill: parent
                     anchors.leftMargin: (Theme.compact ? 6 : 12) + (cell.columnIndex === 0 ? (row.rowBranch && !row.tableView.teamResults ? 24 : 0) : row.teamMember && cell.columnIndex===1 ? 20 : 0)
@@ -112,7 +115,7 @@ Rectangle {
         ToolTip.text: {
             var column = row.tableView.columnAt(mouseX)
             var data = row.rowCells && row.rowCells[column]
-            return (data ? data.tip || data.text || "" : "") + (row.statusText ? " · " + row.statusText : "") + (row.latestJump ? " · " + qsTr("Ostatnio oddany skok") : "")
+            return (data ? data.tip || data.text || "" : "") + (row.statusText ? " · " + row.statusText : "") + (column===0 && row.changeText ? " · " + row.changeText : "") + (row.latestJump ? " · " + qsTr("Ostatnio oddany skok") : "")
         }
         onDoubleClicked: {
             var column = row.tableView.columnAt(mouse.x)

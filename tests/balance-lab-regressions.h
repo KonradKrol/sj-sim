@@ -11,6 +11,13 @@ static QJsonObject smallBalanceConfig(){auto c=BalanceLab::initialConfig();c["co
 static void balanceProfileCompatibilityRegressions(){
     QString error;
     check(BalanceLab::validateProfile(BalanceRuntime::defaults(),error),qPrintable(error));
+    const auto metres=[](double k){return BalanceRuntime::gameCapture(k)["flight.qualityMetresAtK120"].toDouble();};
+    const double normal=metres(95);
+    check(std::abs(metres(120)-normal*1.22)<1e-9,"large hills widen differences in distance");
+    check(metres(105)>normal && metres(105)<metres(120),"the extra spread fades in between normal and large hills");
+    check(metres(160)>normal && metres(160)<metres(120),"the extra spread fades out before flying hills");
+    check(metres(200)==normal,"normal and flying hills stay outside the extra spread");
+    check(BalanceLab::validateProfile(BalanceRuntime::gameCapture(120),error),qPrintable(error));
     check(BalanceLab::validateProfile({{"generator.global.spatialScale",.95}},error),qPrintable(error));
     for(int i=0;i<5;++i)check(BalanceLab::validateProfile({{QString("quality.competitionPenalty.%1").arg(i),2.5}},error),"retired perk coefficients remain readable");
     for(const auto &bad:QVector<QJsonObject>{{{"generator.global.spatialScale",-.01}},{{"generator.global.spatialScale",3.01}},{{"quality.competitionPenalty.0",-1}},{{"quality.competitionPenalty.5",1}},{{"quality.unknown",1}}})
@@ -70,17 +77,18 @@ static void balanceLabBackendRegressions(){
     check(BalanceLab::validateProfile(BalanceRuntime::defaults(),error),"every bundled default balance parameter is registered and valid");
     for(double invalid:{-.01,3.01})check(!BalanceLab::validateProfile({{"generator.global.spatialScale",invalid}},error),"invalid spatial scale is rejected");
     const auto ranges=SimulationV2::weatherGeneratorRanges();check(!ranges.empty(),"generator ranges are discoverable");const auto key=QString::fromStdString(ranges.front().key);check(!BalanceLab::validateProfile({{key+".min",50},{key+".max",1}},error),"reversed preset intervals rejected");
-    JumpSimulator oldSimulator;check(BalanceRuntime::activate({{"quality.overallWeight",.25}},"test",error),qPrintable(error));JumpSimulator newSimulator;check(oldSimulator.simulationBalanceProfile()==BalanceRuntime::defaults() && newSimulator.simulationBalanceProfile()["quality.overallWeight"].toDouble()==.25,"applying balance affects new sessions while preserving existing snapshots");
+    const auto usual=BalanceRuntime::gameCapture();JumpSimulator oldSimulator;check(BalanceRuntime::activate({{"quality.overallWeight",.25}},"test",error),qPrintable(error));JumpSimulator newSimulator;check(oldSimulator.simulationBalanceProfile()==usual && newSimulator.simulationBalanceProfile()["quality.overallWeight"].toDouble()==.25,"applying balance affects new sessions while preserving existing snapshots");
     CompetitionInfo competition;competition.simulationBalance=BalanceRuntime::capture();check(CompetitionInfo::getJsonObject(competition)["simulation-balance"].toObject()["quality.overallWeight"].toDouble()==.25,"contest snapshot is persisted in save data");
     check(BalanceRuntime::reset(error),"restore standard settings in isolated test context");
     {
         BalanceLabController controller;check(controller.configure(smallBalanceConfig().toVariantMap()),"controller accepts canonical experiment");
+        const auto present=[](QJsonObject values){for(const auto &key:values.keys())if(key.startsWith("quality.competitionPenalty."))values.remove(key);return values;}; // without the retired coefficients
         {
             auto stale=smallBalanceConfig();auto defaults=stale["defaults"].toObject();defaults["quality.overallWeight"]=.11;stale["defaults"]=defaults;
             auto variants=stale["variants"].toArray();auto base=variants[0].toObject();base["changes"]=QJsonObject{{"quality.overallWeight",.2}};variants[0]=base;auto own=variants[2].toObject();own["changes"]=QJsonObject{{"quality.overallWeight",.42}};variants[2]=own;stale["variants"]=variants;
             check(controller.configure(stale.toVariantMap()),"restored lab configuration accepted");
-            auto current=QJsonObject::fromVariantMap(controller.config());check(BalanceLab::engineValues(Playground::valuesFor(current,0))==BalanceRuntime::capture(),"game baseline ignores stale saved experiment engine values");check(controller.values()["quality.overallWeight"].toDouble()==.42,"synchronizing game baseline preserves user variant");
-            controller.standardProfile();current=QJsonObject::fromVariantMap(controller.config());check(BalanceLab::engineValues(Playground::valuesFor(current,0))==BalanceRuntime::defaults(),"standard profile does not inherit stale workspace defaults");check(controller.values()["quality.overallWeight"].toDouble()==.42,"resetting game profile does not discard user calibration");controller.resetCurrent();check(controller.values()["quality.overallWeight"]==BalanceRuntime::defaults()["quality.overallWeight"].toVariant(),"copy game balance aligns user variant with actual game");
+            auto current=QJsonObject::fromVariantMap(controller.config());check(present(BalanceLab::engineValues(Playground::valuesFor(current,0)))==present(BalanceRuntime::capture()),"game baseline ignores stale saved experiment engine values");check(controller.values()["quality.overallWeight"].toDouble()==.42,"synchronizing game baseline preserves user variant");
+            controller.standardProfile();current=QJsonObject::fromVariantMap(controller.config());check(present(BalanceLab::engineValues(Playground::valuesFor(current,0)))==present(BalanceRuntime::defaults()),"standard profile does not inherit stale workspace defaults");check(controller.values()["quality.overallWeight"].toDouble()==.42,"resetting game profile does not discard user calibration");controller.resetCurrent();check(controller.values()["quality.overallWeight"]==BalanceRuntime::defaults()["quality.overallWeight"].toVariant(),"copy game balance aligns user variant with actual game");
             check(controller.configure(smallBalanceConfig().toVariantMap()),"restore ordinary controller fixture");
         }
 controller.chooseQuestion(8);controller.editAthletes({0,1},"form",20,true);check(controller.values()["athlete.form"].toInt()==90,"group delta is visible in focused profile");controller.resetParameter("athlete.form");check(controller.values()["athlete.form"].toInt()==70,"parameter reset supersedes a group edit");controller.setParameter("athlete.form",60);check(controller.values()["athlete.form"].toInt()==60,"direct focus edit supersedes earlier group patch");controller.freeze();check(controller.config()["variants"].toList()[1].toMap()["changes"].toMap()["athlete.form"].toInt()==60,"frozen reference is a snapshot");controller.setParameter("athlete.form",80);controller.undo();check(controller.values()["athlete.form"].toInt()==60,"undo restores full experiment state");

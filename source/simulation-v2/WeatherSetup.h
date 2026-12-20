@@ -4,6 +4,7 @@
 #include "../hills/HillProfile.h"
 #include <QObject>
 #include <QVariantMap>
+#include <QJsonObject>
 #include <QVariantList>
 #include <QDate>
 #include <memory>
@@ -35,6 +36,8 @@ public:
     void setPreviewOrigin(double);
     QString message() const {return error;}
     std::shared_ptr<const SimulationV2::WeatherField> field() const {return weather;}
+    QJsonObject saved() const; // the same field again after restore()
+    bool restore(const QJsonObject &);
     const SimulationV2::WindParameters &windParameters() const {return wind;}
     const SimulationV2::PrecipitationParameters &precipitationParameters() const {return precipitation;}
     Q_INVOKABLE void applyPreset(int preset);

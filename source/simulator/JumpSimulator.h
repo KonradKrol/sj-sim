@@ -91,6 +91,10 @@ private:
     void generateJudges();
     void calculateCompensations();
     void calculatePoints();
+public:
+    // The points of a jump out of its distance, compensations and style marks; also after one of the marks has changed.
+    static void score(JumpData &jump,const Hill &hill,const CompetitionRules &rules);
+private:
 
     ///symulacja
     JumpData jumpData;

@@ -29,6 +29,7 @@ mkdir -p "${appdir}/usr/bin/translations" "${appdir}/usr/share/mime/packages" "$
 cp "${executable}" "${appdir}/usr/bin/sj-sim"
 cp -R "${repo_root}/flags" "${appdir}/usr/bin/flags"
 cp -R "${repo_root}/data/defaults" "${appdir}/usr/bin/Defaults"
+cp -R "${repo_root}/data/surroundings" "${appdir}/usr/bin/Surroundings"
 cp "${repo_root}/LICENSE" "${appdir}/usr/share/doc/sj-sim/LICENSE"
 cp "${repo_root}/packaging/linux/sjsim-pack.xml" "${appdir}/usr/share/mime/packages/"
 printf 'Sj.Sim %s\nPackaging source commit: %s\n' "${version}" "$(git -C "${repo_root}" rev-parse HEAD)" > "${appdir}/usr/share/doc/sj-sim/BUILD.txt"

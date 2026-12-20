@@ -161,7 +161,7 @@ template<class F> void visitMeasurement(SimulationV2::FieldWindMeasurementParame
     f("measurement.weightStrength",QObject::tr("Siła ważenia pomiaru"),"measurement",m.weightStrength,0,10,0.1,"1");
 }
 QString effectDescription(const QString &key,const QString &group) {
-    if(key=="quality.overallSpread")return QObject::tr("Wzmacnia różnice OVR względem 70, bez zwiększania losowości. 1 zachowuje zwykły wpływ; 1,5 zwiększa różnice o połowę.");
+    if(key=="quality.overallSpread")return QObject::tr("Wzmacnia różnice OVR względem 70, bez zwiększania losowości. Np. 1 zachowuje zwykły wpływ, a 1,5 zwiększa różnice o połowę.");
     if(key=="quality.formDiminishingStrength")return QObject::tr("Zmniejsza tylko premię za formę powyżej 50. Działa płynnie od OVR 75 do 100. Np. 0,35 przy OVR 100 zmniejsza premię o 35%; kary za niską formę pozostają pełne.");
     if(key=="quality.overallWeight")return QObject::tr("Określa wpływ odchylenia formy od 50 na K odniesienia: wpływ formy = 1 minus ten parametr. Np. 0,70 oznacza 0,30 pkt jakości za punkt formy, przed osłabieniem premii przy wysokim OVR.");
     if(key=="quality.formReferenceK")return QObject::tr("Rozmiar skoczni, na którym obowiązuje ustawiony udział OVR i formy. Np. przy K odniesienia 110 forma waży więcej na K140, a mniej na K80.");
@@ -212,7 +212,7 @@ QString effectDescription(const QString &key,const QString &group) {
     if(key=="flight.exposureSections")return QObject::tr("Liczba odcinków w zapisie wiatru napotkanego podczas skoku. Np. 8 daje bardziej szczegółowy podgląd niż 4; nie jest to krok obliczania lotu.");
     if(key=="landing.sharedStyleDeviation")return QObject::tr("Losowe przesunięcie wszystkich not w tym samym skoku. Np. dodatnie losowanie podniesie wspólnie oceny pięciu sędziów, zanim pojawią się różnice między nimi.");
     if(key=="landing.judgeOutlierChance")return QObject::tr("Szansa dodatkowego odchylenia jednej noty o -3 do +2 pkt. Np. 0,002 oznacza około jedną na 500 not.");
-    if(key=="landing.highMarkCompression")return QObject::tr("Spłaszcza oceny powyżej 19,25 przed zaokrągleniem. Niższa wartość utrudnia otrzymanie 20; 1 wyłącza ograniczenie.");
+    if(key=="landing.highMarkCompression")return QObject::tr("Spłaszcza oceny powyżej 19,25 przed zaokrągleniem. Np. niższa wartość utrudnia otrzymanie 20, a 1 wyłącza ograniczenie.");
     if(key=="landing.judgeDeviation")return QObject::tr("Rozrzut oceny pojedynczego sędziego wokół wspólnej oceny skoku. Np. większa wartość częściej daje zestawy takie jak 17,5 / 18,0 / 18,5 zamiast pięciu równych not.");
     if(key=="landing.difficultLandingStylePenalty")return QObject::tr("Maksymalna dodatkowa kara w nocie każdego sędziego za trudne, dalekie lądowanie. Np. zwiększenie z 1 do 2 może mocniej obniżyć noty za skoki przy wypłaszczeniu.");
     if(key=="wind.mean")return QObject::tr("Bazowy wiatr wzdłuż skoczni, do którego dodają się podmuchy i lokalne różnice. Np. +1 oznacza 1 m/s pod narty, a −1 oznacza 1 m/s w plecy.");
@@ -249,7 +249,7 @@ QString effectDescription(const QString &key,const QString &group) {
     if(group=="landing" && key.endsWith("Increase"))return QObject::tr("Maksymalny dodatkowy wzrost ryzyka błędu wraz z odległością. Np. 0,20 może dodać do 20 punktów procentowych przed uwzględnieniem kolejności błędów.");
     if(group=="landing" && key.startsWith("landing.crosswind"))return QObject::tr("Dodatkowe ryzyko tego błędu za 1 m/s wiatru bocznego. Np. 0,01 przy 2 m/s dodaje 2 punkty procentowe przed uwzględnieniem kolejności błędów.");
     if(key.startsWith("landing.styleMean."))return QObject::tr("Początkowa nota jednego sędziego dla tej klasy stylu. Np. 18,5 ustawia bazę 18,5 pkt, od której odejmuje się kary i do której dodaje się losowe wahania.");
-    if(key.startsWith("landing.landingPenalty."))return QObject::tr("Średnia kara w nocie sędziego za rodzaj lądowania. Konkretna kara jest losowa; większa wartość pogarsza noty, bez zmiany ryzyka błędu.");
+    if(key.startsWith("landing.landingPenalty."))return QObject::tr("Średnia kara w nocie sędziego za rodzaj lądowania. Konkretna kara jest losowa. Np. zwiększenie z 1 do 2 pogarsza noty średnio o punkt, bez zmiany ryzyka błędu.");
     if(key.startsWith("flight.wind") && key.endsWith("AdverseChance"))return QObject::tr("Maksymalne ryzyko utraty podtrzymania lotu przy bardzo silnym wietrze. Np. 0,20 oznacza limit 20%; przy słabszym wietrze ryzyko jest mniejsze.");
     if(key.startsWith("flight.wind") && key.endsWith("AdverseLoss"))return QObject::tr("Siła straty po wylosowaniu utraty podtrzymania lotu. Np. większa wartość mocniej skróci pechowy skok, ale nie zwiększy częstości takich zdarzeń.");
     if(key=="flight.precipitationLossPerLevel")return QObject::tr("Część początkowego zapasu lotu tracona za poziom śniegu. Np. 0,008 przy natężeniu 10 odbiera 8% zapasu, niekoniecznie 8% końcowej odległości.");
@@ -259,7 +259,7 @@ QString effectDescription(const QString &key,const QString &group) {
     if(key=="flight.rainHeavyLossAtMaximum")return QObject::tr("Dodatkowa strata zapasu lotu przy deszczu o natężeniu 10. Np. 0,15 odbiera 15% zapasu, oprócz zwykłej straty od deszczu.");
     if(key=="flight.rainHeavyExponent")return QObject::tr("Określa, jak szybko narasta strata między progiem ulewy a natężeniem 10. Np. wykładnik 2 daje w połowie tego zakresu 25% maksymalnej straty, a wykładnik 1 daje 50%.");
     if(key=="wind.gustTravelMetresPerSecond")return QObject::tr("Prędkość przesuwania się podmuchu wzdłuż zeskoku. Np. 5 m/s przesuwa jego środek o 10 m w dwie sekundy; 0 zatrzymuje go w miejscu.");
-    if(key=="precipitation.scenario")return QObject::tr("Wybiera zachowanie opadów w czasie. Zmienne wahają się wokół ustawionego natężenia.");
+    if(key=="precipitation.scenario")return QObject::tr("Wybiera zachowanie opadów w czasie. Np. zmienne wahają się wokół ustawionego natężenia, a narastające zaczynają się słabo.");
     if(key=="precipitation.kind")return QObject::tr("Wybiera wzór wpływu opadów na skok. Np. śnieg odbiera zapas od pierwszego poziomu, a deszcz może nie powodować straty aż do ustawionego progu.");
     if(key=="precipitation.intensity")return QObject::tr("Początkowe natężenie opadów w skali 0–10; większe mocniej skraca skoki. Np. w trybie Stałe wartość 4 utrzymuje natężenie 4, a w trybie Silne baza wynosi co najmniej 8.");
     if(key=="precipitation.variation")return QObject::tr("Siła losowych zmian natężenia opadów. Np. zwiększenie wartości daje większe różnice między spokojną chwilą a silnym opadem; w trybie Stałe parametr nie działa.");
@@ -276,6 +276,7 @@ QString effectDescription(const QString &key,const QString &group) {
     if(key=="hill.perk.0")return QObject::tr("Charakter skoczni: dodatnie poziomy premiują wybicie, ujemne lot. Np. +2 wzmacnia specjalistów małych skoczni względem lotników; ręczna preferencja skoczni ma pierwszeństwo.");
     if(key=="hill.perk.1")return QObject::tr("Łatwość dalekiego lądowania: dodatnie poziomy odsuwają wypłaszczenie, ujemne je przybliżają. Np. −3 wcześniej utrudnia dalekie skoki; ręczny początek wypłaszczenia ma pierwszeństwo.");
     if(key=="hill.perk.2")return QObject::tr("Wpływ skoczni na automatycznie losowaną zmienność pogody. Np. +4 częściej daje loterię, a −4 spokojne warunki; ręczne warunki i wybrany preset pozostają bez zmian.");
+    if(key=="hill.perk.4")return QObject::tr("Wpływ skoczni na różnice odległości między skoczkami. Np. +3 rozciąga różnice między lepszymi i słabszymi skokami, a −3 je zmniejsza.");
     if(key=="hill.perk.3")return QObject::tr("Wpływ skoczni na automatycznie losowany kierunek wiatru. Np. +3 sprzyja wiatrowi pod narty, a −3 w plecy; ręczne warunki i wybrany preset pozostają bez zmian.");
     if(key=="hill.hs")return QObject::tr("Oficjalny rozmiar skoczni, używany m.in. przy rekompensacie za belkę trenera. Np. HS140 oznacza wymagane 133 m dla reguły 95% HS; wypłaszczenie ustawia się osobno.");
     if(key=="hill.takeoffBias")return QObject::tr("Dodatkowa preferencja wybicia lub lotu przy działaniu specjalizacji. Np. +0,5 przesuwa charakter w stronę wybicia, a −0,5 w stronę lotu; skoczek bez specjalizacji nie zyskuje bonusu.");
@@ -307,10 +308,10 @@ QString effectDescription(const QString &key,const QString &group) {
     if(key=="curve.extension")return QObject::tr("Zachowanie udziału wybicia poza najmniejszym i największym ustawionym K. Np. Stały udział zachowuje proporcję ze skrajnej kotwicy, a Liniowe przedłużenie kontynuuje zmianę, do granic 0–1.");
     if(key.startsWith("quality.eventDeviation."))return QObject::tr("Rozrzut losowej jakości dla wskazanego rodzaju wydarzenia, w punktach jakości. Np. 0 usuwa bazowe wahania jakości, a większa wartość daje większe bonusy i straty.");
     if(key.startsWith("quality.specialistBias."))return QObject::tr("Siła specjalizacji na wskazanym poziomie perka. Np. przy 70% lotu współczynnik 10 daje Lotnikowi +4 punkty jakości, a specjaliście małych skoczni −4.");
-    if(key.startsWith("quality.trainingBonus."))return QObject::tr("Średni losowy bonus jakości w treningu i próbie. W kwalifikacjach wynosi 40%, a w konkursie nie działa.");
-    if(key.startsWith("quality.conservedEffortPenalty."))return QObject::tr("Średnia kara jakości za Oszczędza siły w treningu i próbie. Kara jest losowa: małe straty są częstsze niż duże. W kwalifikacjach wpływ wynosi 20%, w konkursie nie działa.");
+    if(key.startsWith("quality.trainingBonus."))return QObject::tr("Średni losowy bonus jakości w treningu i próbie. Np. 2 daje średnio 2 punkty jakości w treningu i 0,8 w kwalifikacjach; w konkursie nie działa.");
+    if(key.startsWith("quality.conservedEffortPenalty."))return QObject::tr("Średnia kara jakości za Oszczędza siły w treningu i próbie. Małe straty są częstsze niż duże. Np. 5 odejmuje średnio 5 punktów jakości w treningu i 1 w kwalifikacjach; w konkursie nie działa.");
     if(key.startsWith("quality.conservedEffortDeviation."))return QObject::tr("Mnożnik rozrzutu jakości w treningu i próbie za Oszczędza siły. Np. 1,5 zwiększa rozrzut o połowę, a 1 pozostawia go bez zmian.");
-    if(key.startsWith("quality.regularNegativePower.") || key.startsWith("quality.unpredictableNegativePower."))return QObject::tr("Kształt ujemnych losowań: 1 zachowuje rozkład. Powyżej 1 mocniej oddziela drobne straty od dużych wpadek. Dodatnich losowań nie zmienia.");
+    if(key.startsWith("quality.regularNegativePower.") || key.startsWith("quality.unpredictableNegativePower."))return QObject::tr("Kształt ujemnych losowań, dodatnich nie zmienia. Np. 1 zachowuje rozkład, a większa wartość mocniej oddziela drobne straty od dużych wpadek.");
     if(key.startsWith("quality.regularNegative."))return QObject::tr("Mnożnik wielkości losowych strat za Regularny na wskazanym poziomie. Np. 0,5 zmienia stratę −10 w −5, bez zmiany dodatnich losowań.");
     if(key.startsWith("quality.regularPositive."))return QObject::tr("Mnożnik wielkości losowych bonusów za Regularny na wskazanym poziomie. Np. 0,5 zmienia bonus +10 w +5, bez zmiany ujemnych losowań.");
     if(key.startsWith("quality.unpredictableNegative."))return QObject::tr("Mnożnik wielkości losowych strat za Nieprzewidywalny na wskazanym poziomie. Np. 1,5 zmienia stratę −10 w −15, bez zwiększania szansy ujemnego losowania.");

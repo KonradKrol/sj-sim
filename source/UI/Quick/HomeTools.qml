@@ -4,9 +4,11 @@ import QtQuick.Layouts 1.15
 GridLayout {
     id: tools
     property bool compact: false
-    readonly property real cardHeight: Math.max(databaseCard.implicitHeight,settingsCard.implicitHeight)
+    readonly property real cardHeight: Math.max(databaseCard.implicitHeight,settingsCard.implicitHeight,trialCard.implicitHeight)
     readonly property real cardWidth: Math.max(1,((width>0 ? width : Theme.dp(640))-(columns-1)*columnSpacing)/columns)
-    columns: compact || width < Theme.dp(660) ? 1 : 2
+    property bool trialOpen: false
+    columns: compact || width < Theme.dp(660) ? 1 : width < Theme.dp(960) ? 2 : 3
+    Loader { active: tools.trialOpen; visible: false; onLoaded: item.open(); sourceComponent: Component { Jump3DWindow { competition: false; onClosed: tools.trialOpen=false } } }
     columnSpacing: Theme.gap
     rowSpacing: Theme.gap
     HomeTool {
@@ -39,5 +41,22 @@ GridLayout {
         Layout.preferredHeight: tools.cardHeight
         Layout.maximumHeight: tools.cardHeight
         onClicked: ui.launch("settings")
+    }
+    HomeTool {
+        id: trialCard
+        objectName: "homeJump3D"
+        measurementWidth: tools.columns===2 ? tools.width : tools.cardWidth
+        entranceDelay: 325
+        title: qsTr("Skocznia 3D")
+        description: qsTr("Eksperyment: skok próbny wybranego zawodnika o różnych porach dnia.")
+        actionText: qsTr("Otwórz podgląd 3D")
+        Layout.columnSpan: tools.columns===2 ? 2 : 1
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.preferredWidth: 1
+        Layout.minimumHeight: tools.cardHeight
+        Layout.preferredHeight: tools.cardHeight
+        Layout.maximumHeight: tools.cardHeight
+        onClicked: tools.trialOpen=true
     }
 }

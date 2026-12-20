@@ -22,27 +22,29 @@ Column {
         objectName: "autoFormNotice"
         width: parent.width
         visible: overview.chronologyBackend && overview.chronologyBackend.autoFormNoticeVisible
+        implicitHeight: contentItem.implicitHeight+topPadding+bottomPadding
         padding: Theme.dp(12)
         background: Rectangle { color: Theme.surface; radius: Theme.controlRadius; border.color: Theme.accent }
-        contentItem: ColumnLayout {
+        contentItem: Column {
             spacing: Theme.dp(4)
             RowLayout {
-                Layout.fillWidth: true
+                width: parent.width; height: implicitHeight
                 Label { text: qsTr("Autoforma jest włączona"); color: Theme.ink; font.bold: true; font.pointSize: Theme.body; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 SButton { text: "×"; quiet: true; Accessible.name: qsTr("Zamknij informację"); onClicked: overview.chronologyBackend.dismissAutoFormNotice(false) }
             }
-            Label { text: qsTr("Forma zmienia się w sezonie, przynosząc zwroty akcji i realistyczne przetasowania. Możesz ją wyłączyć przełącznikiem Autoforma."); color: Theme.muted; font.pointSize: Theme.caption; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            Label { text: qsTr("Forma zmienia się w sezonie, przynosząc zwroty akcji i realistyczne przetasowania. Możesz ją wyłączyć przełącznikiem Autoforma."); color: Theme.muted; font.pointSize: Theme.caption; wrapMode: Text.WordWrap; width: parent.width }
             SButton { text: qsTr("Wyłącz autoformę"); quiet: true; onClicked: overview.chronologyBackend.dismissAutoFormNotice(true) }
         }
     }
     Pane {
         width: parent.width; visible: overview.chronology.blocked===true
+        implicitHeight: contentItem.implicitHeight+topPadding+bottomPadding
         padding: Theme.dp(12)
         background: Rectangle { color: Theme.surface; border.color: Theme.danger; border.width: 2; radius: Theme.controlRadius }
-        contentItem: ColumnLayout {
+        contentItem: Column {
             spacing: Theme.dp(8)
-            Label { text: qsTr("Zablokowane — kolejność wydarzeń"); color: Theme.danger; font.bold: true; font.pointSize: Theme.body; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-            Label { text: overview.chronology.message || ""; color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            Label { text: qsTr("Zablokowane — kolejność wydarzeń"); color: Theme.danger; font.bold: true; font.pointSize: Theme.body; width: parent.width; wrapMode: Text.WordWrap }
+            Label { text: overview.chronology.message || ""; color: Theme.ink; font.pointSize: Theme.caption; width: parent.width; wrapMode: Text.WordWrap }
             SButton { text: qsTr("Przejdź do wydarzenia"); primary: true; onClicked: overview.chronologyBackend.goToChronologyBlocker() }
         }
     }
@@ -103,6 +105,7 @@ Column {
                 width: parent.width
                 quickAction: overview.fields.quickAction ? overview.fields.quickAction.values : ({})
                 cancellation: overview.fields.cancelAction ? overview.fields.cancelAction.values : ({})
+                restart: overview.fields.restartAction ? overview.fields.restartAction.values : ({})
                 event: eventWrapper.modelData
                 next: eventWrapper.index===0
                 action: overview.fields.action ? overview.fields.action.values : ({})

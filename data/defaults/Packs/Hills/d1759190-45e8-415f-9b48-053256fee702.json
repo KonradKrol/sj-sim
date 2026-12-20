@@ -10,6 +10,13 @@
             "hs": 134,
             "id": "180f6b10-8b82-4d1c-bfbf-91a5d6da3cf4",
             "k": 120,
+            "location": {
+                "altitude": 563,
+                "direction": 349.6,
+                "judges": "left",
+                "latitude": 49.628485,
+                "longitude": 18.915499
+            },
             "name": "Wisła",
             "perkLevels": 4,
             "perks": [
@@ -32,6 +39,12 @@
             "hs": 75,
             "id": "77b3c60d-ed4c-4729-a5c0-137c069b8479",
             "k": 70,
+            "location": {
+                "altitude": 542,
+                "direction": 342.8,
+                "latitude": 49.715601,
+                "longitude": 19.036911
+            },
             "name": "Szczyrk",
             "perkLevels": 4,
             "perks": [
@@ -53,6 +66,12 @@
             "hs": 104,
             "id": "1730e5f3-8156-4c75-aa5a-e43d11db14cb",
             "k": 95,
+            "location": {
+                "altitude": 560,
+                "direction": 342.4,
+                "latitude": 49.715336,
+                "longitude": 19.037316
+            },
             "name": "Szczyrk",
             "perkLevels": 4,
             "perks": [
@@ -74,6 +93,12 @@
             "hs": 70,
             "id": "e47a4e50-c179-45a9-9fed-e3db3092f75c",
             "k": 64,
+            "location": {
+                "altitude": 942,
+                "direction": 346.2,
+                "latitude": 49.279071,
+                "longitude": 19.968194
+            },
             "name": "Zakopane",
             "perkLevels": 4,
             "perks": [
@@ -95,6 +120,13 @@
             "hs": 140,
             "id": "8b6373a6-4cd0-44d8-92b6-c09817372317",
             "k": 125,
+            "location": {
+                "altitude": 971,
+                "direction": 7.5,
+                "judges": "right",
+                "latitude": 49.278241,
+                "longitude": 19.963717
+            },
             "name": "Zakopane",
             "perkLevels": 4,
             "perks": [
@@ -116,6 +148,12 @@
             "hs": 105,
             "id": "fefd9fd7-2a24-43d8-a0d1-e0725cbf29c9",
             "k": 95,
+            "location": {
+                "altitude": 968,
+                "direction": 349.4,
+                "latitude": 49.278328,
+                "longitude": 19.968624
+            },
             "name": "Zakopane",
             "perkLevels": 4,
             "perks": [
@@ -137,6 +175,10 @@
             "hs": 94,
             "id": "6defe146-9534-4a9a-bd5f-ad7f6d601bc4",
             "k": 85,
+            "location": {
+                "latitude": 50.76817,
+                "longitude": 15.74308
+            },
             "name": "Karpacz",
             "perkLevels": 4,
             "perks": [
@@ -158,6 +200,10 @@
             "hs": 71,
             "id": "b07faa7e-6c1c-4c05-9b4d-597f84a879b6",
             "k": 64,
+            "location": {
+                "latitude": 50.0486,
+                "longitude": 11.8108
+            },
             "name": "Bischofsgrun",
             "perkLevels": 4,
             "perks": [
@@ -179,6 +225,12 @@
             "hs": 98,
             "id": "ef792c60-edcd-4ef7-9baf-f43eba18d479",
             "k": 90,
+            "location": {
+                "altitude": 781,
+                "direction": 299.9,
+                "latitude": 47.635293,
+                "longitude": 12.991866
+            },
             "name": "Berchtesgaden",
             "perkLevels": 4,
             "perks": [
@@ -221,6 +273,10 @@
             "hs": 90,
             "id": "5feb34e6-0639-4ba8-8fdd-880cda7f490d",
             "k": 85,
+            "location": {
+                "latitude": 48.557,
+                "longitude": 8.22038
+            },
             "name": "Baiersbronn",
             "perkLevels": 4,
             "perks": [
@@ -242,6 +298,10 @@
             "hs": 117,
             "id": "9d323df0-b52a-4da7-b9c8-d863da0436ae",
             "k": 105,
+            "location": {
+                "latitude": 50.81678,
+                "longitude": 10.44528
+            },
             "name": "Brotterode",
             "perkLevels": 4,
             "perks": [
@@ -263,6 +323,12 @@
             "hs": 83,
             "id": "4e4f82d2-1c53-47e9-a1a1-b93becde000d",
             "k": 75,
+            "location": {
+                "altitude": 663,
+                "direction": 18.8,
+                "latitude": 48.72237,
+                "longitude": 9.867003
+            },
             "name": "Degenfeld",
             "perkLevels": 4,
             "perks": [
@@ -284,6 +350,12 @@
             "hs": 89,
             "id": "6cde5941-92cd-42fa-80f2-1c57c2b8bef8",
             "k": 80,
+            "location": {
+                "altitude": 788,
+                "direction": 321.9,
+                "latitude": 47.480159,
+                "longitude": 11.119437
+            },
             "name": "Garmisch-Partenkirchen",
             "perkLevels": 4,
             "perks": [
@@ -305,6 +377,12 @@
             "hs": 47,
             "id": "62c5abc9-72d2-491a-8a90-ceb7aaf29211",
             "k": 43,
+            "location": {
+                "altitude": 764,
+                "direction": 320.7,
+                "latitude": 47.480725,
+                "longitude": 11.119256
+            },
             "name": "Garmisch-Partenkirchen",
             "perkLevels": 4,
             "perks": [
@@ -326,6 +404,12 @@
             "hs": 142,
             "id": "8c7bee0b-f295-4df8-8f7e-684d6a563d21",
             "k": 125,
+            "location": {
+                "altitude": 820,
+                "direction": 319.2,
+                "latitude": 47.479552,
+                "longitude": 11.119737
+            },
             "name": "Garmisch-Partenkirchen",
             "perkLevels": 4,
             "perks": [
@@ -348,6 +432,12 @@
             "hs": 106,
             "id": "383ca5f3-afda-4141-9b56-062056b1b2ac",
             "k": 95,
+            "location": {
+                "altitude": 926,
+                "direction": 314.6,
+                "latitude": 47.404727,
+                "longitude": 10.294131
+            },
             "name": "Oberstdorf",
             "perkLevels": 4,
             "perks": [
@@ -369,6 +459,12 @@
             "hs": 137,
             "id": "e2b717c3-7fd4-436d-9f27-ad2f5bf65e28",
             "k": 120,
+            "location": {
+                "altitude": 949,
+                "direction": 309.9,
+                "latitude": 47.404626,
+                "longitude": 10.294856
+            },
             "name": "Oberstdorf",
             "perkLevels": 4,
             "perks": [
@@ -391,6 +487,12 @@
             "hs": 235,
             "id": "4feb118a-b2bd-4a12-84ba-0c6d0b5a8478",
             "k": 200,
+            "location": {
+                "altitude": 988,
+                "direction": 132.9,
+                "latitude": 47.376196,
+                "longitude": 10.268315
+            },
             "name": "Oberstdorf",
             "perkLevels": 4,
             "perks": [
@@ -412,6 +514,10 @@
             "hs": 142,
             "id": "567313dd-5b1c-4712-a0a8-1ce3a28e9fad",
             "k": 125,
+            "location": {
+                "latitude": 47.90417,
+                "longitude": 8.21917
+            },
             "name": "Titisee-Neustadt",
             "perkLevels": 4,
             "perks": [
@@ -434,6 +540,12 @@
             "hs": 85,
             "id": "5cbb5384-c578-43b6-91bb-5e682dcd903b",
             "k": 77,
+            "location": {
+                "altitude": 859,
+                "direction": 65.8,
+                "latitude": 50.41477,
+                "longitude": 12.473295
+            },
             "name": "Klingenthal",
             "perkLevels": 4,
             "perks": [
@@ -455,6 +567,12 @@
             "hs": 140,
             "id": "62bb8f25-d2bd-4539-9936-545f215333d9",
             "k": 125,
+            "location": {
+                "altitude": 708,
+                "direction": 11.1,
+                "latitude": 50.383358,
+                "longitude": 12.449509
+            },
             "name": "Klingenthal",
             "perkLevels": 4,
             "perks": [
@@ -476,6 +594,12 @@
             "hs": 147,
             "id": "962f0ca0-5037-4916-86f1-5e26c071c796",
             "k": 130,
+            "location": {
+                "altitude": 723,
+                "direction": 114.6,
+                "latitude": 51.275368,
+                "longitude": 8.613555
+            },
             "name": "Willingen",
             "perkLevels": 4,
             "perks": [
@@ -498,6 +622,12 @@
             "hs": 111,
             "id": "d09f2390-1d08-4c2e-b84b-e7b0d91e5121",
             "k": 97,
+            "location": {
+                "altitude": 974,
+                "direction": 359.3,
+                "latitude": 47.898407,
+                "longitude": 8.110813
+            },
             "name": "Hinterzarten",
             "perkLevels": 4,
             "perks": [
@@ -519,6 +649,12 @@
             "hs": 102,
             "id": "c55ca96e-8aa2-4503-b40c-c28ce8cb55a7",
             "k": 92,
+            "location": {
+                "altitude": 737,
+                "direction": 27.9,
+                "latitude": 50.476407,
+                "longitude": 11.167041
+            },
             "name": "Lauscha",
             "perkLevels": 4,
             "perks": [
@@ -540,6 +676,12 @@
             "hs": 100,
             "id": "4376b0e6-79c9-48a9-8283-841f374f96f4",
             "k": 90,
+            "location": {
+                "altitude": 798,
+                "direction": 243.5,
+                "latitude": 50.709887,
+                "longitude": 10.720321
+            },
             "name": "Oberhof",
             "perkLevels": 4,
             "perks": [
@@ -561,6 +703,12 @@
             "hs": 140,
             "id": "6aacece5-f01e-49b8-9411-3356e26a7677",
             "k": 120,
+            "location": {
+                "altitude": 821,
+                "direction": 346.4,
+                "latitude": 50.695892,
+                "longitude": 10.680692
+            },
             "name": "Oberhof",
             "perkLevels": 4,
             "perks": [
@@ -582,6 +730,10 @@
             "hs": 105,
             "id": "67470379-38c5-4be1-8ee1-c82ce837ad6c",
             "k": 95,
+            "location": {
+                "latitude": 50.42305,
+                "longitude": 12.9601
+            },
             "name": "Oberwiesenthal",
             "perkLevels": 4,
             "perks": [
@@ -603,6 +755,12 @@
             "hs": 128,
             "id": "94fd449a-c730-409b-93d2-7bb8abd7b205",
             "k": 120,
+            "location": {
+                "altitude": 736,
+                "direction": 354.1,
+                "latitude": 47.247391,
+                "longitude": 11.399732
+            },
             "name": "Innsbruck",
             "perkLevels": 4,
             "perks": [
@@ -625,6 +783,10 @@
             "hs": 90,
             "id": "a0a47c3d-5b46-4128-8868-45f396f7f3b6",
             "k": 85,
+            "location": {
+                "latitude": 48.3244,
+                "longitude": 13.9942
+            },
             "name": "Hinzenbach",
             "perkLevels": 4,
             "perks": [
@@ -646,6 +808,10 @@
             "hs": 70,
             "id": "5cb5c759-3152-45f6-9174-e709f95307db",
             "k": 64,
+            "location": {
+                "latitude": 47.51312,
+                "longitude": 14.83526
+            },
             "name": "Eisenerz-Ramsau",
             "perkLevels": 4,
             "perks": [
@@ -667,6 +833,10 @@
             "hs": 109,
             "id": "34583513-be9e-4d64-b94d-580809b834bb",
             "k": 98,
+            "location": {
+                "latitude": 47.51312,
+                "longitude": 14.83526
+            },
             "name": "Eisenerz-Ramsau",
             "perkLevels": 4,
             "perks": [
@@ -688,6 +858,12 @@
             "hs": 42,
             "id": "00926a75-255d-438c-a5bd-749f915e6b35",
             "k": 38,
+            "location": {
+                "altitude": 880,
+                "direction": 24.0,
+                "latitude": 47.438502,
+                "longitude": 12.384535
+            },
             "name": "Kitzbuhel",
             "perkLevels": 4,
             "perks": [
@@ -709,6 +885,12 @@
             "hs": 78,
             "id": "5147cb1f-6635-496d-8030-407967db62c9",
             "k": 65,
+            "location": {
+                "altitude": 655,
+                "direction": 82.9,
+                "latitude": 47.415303,
+                "longitude": 13.206351
+            },
             "name": "Bischofshofen",
             "perkLevels": 4,
             "perks": [
@@ -730,6 +912,12 @@
             "hs": 142,
             "id": "d103507e-3be9-4b38-9b75-75ed16d41e00",
             "k": 125,
+            "location": {
+                "altitude": 676,
+                "direction": 101.1,
+                "latitude": 47.415101,
+                "longitude": 13.205811
+            },
             "name": "Bischofshofen",
             "perkLevels": 4,
             "perks": [
@@ -752,6 +940,12 @@
             "hs": 235,
             "id": "fe5e35b4-f8d0-4e1a-a669-c43b1cf0b204",
             "k": 200,
+            "location": {
+                "altitude": 963,
+                "direction": 337.3,
+                "latitude": 47.545629,
+                "longitude": 13.99467
+            },
             "name": "Kulm",
             "perkLevels": 4,
             "perks": [
@@ -774,6 +968,10 @@
             "hs": 98,
             "id": "5c1b2f10-64d7-417d-bb45-a75f0abcfed0",
             "k": 90,
+            "location": {
+                "latitude": 47.41618,
+                "longitude": 13.65521
+            },
             "name": "Ramsau",
             "perkLevels": 4,
             "perks": [
@@ -795,6 +993,12 @@
             "hs": 109,
             "id": "d3341345-bef7-41c3-b19e-1a9c6d7a6fee",
             "k": 99,
+            "location": {
+                "altitude": 1269,
+                "direction": 333.4,
+                "latitude": 47.320902,
+                "longitude": 11.177401
+            },
             "name": "Seefeld",
             "perkLevels": 4,
             "perks": [
@@ -816,6 +1020,12 @@
             "hs": 115,
             "id": "7f48c420-e323-4c76-86c7-cfbbf7f2ea85",
             "k": 105,
+            "location": {
+                "altitude": 744,
+                "direction": 325.7,
+                "latitude": 47.274231,
+                "longitude": 10.990935
+            },
             "name": "Stams",
             "perkLevels": 4,
             "perks": [
@@ -837,6 +1047,12 @@
             "hs": 108,
             "id": "92683259-c20b-4997-9bdb-b6c4818a0a0f",
             "k": 97,
+            "location": {
+                "altitude": 747,
+                "direction": 42.8,
+                "latitude": 47.065941,
+                "longitude": 9.913065
+            },
             "name": "Tschagguns",
             "perkLevels": 4,
             "perks": [
@@ -858,6 +1074,10 @@
             "hs": 98,
             "id": "025cb0ff-a348-4024-aa85-54a5cc98a08d",
             "k": 90,
+            "location": {
+                "latitude": 46.60463,
+                "longitude": 13.8091
+            },
             "name": "Villach",
             "perkLevels": 4,
             "perks": [
@@ -879,6 +1099,12 @@
             "hs": 106,
             "id": "a3291157-8c75-4269-8913-c7ef33bb45bb",
             "k": 95,
+            "location": {
+                "altitude": 322,
+                "direction": 105.4,
+                "latitude": 59.966534,
+                "longitude": 10.676791
+            },
             "name": "Oslo",
             "perkLevels": 4,
             "perks": [
@@ -900,6 +1126,12 @@
             "hs": 134,
             "id": "5d767439-614c-4a49-812a-7c5f16d0d920",
             "k": 120,
+            "location": {
+                "altitude": 393,
+                "direction": 120.0,
+                "latitude": 59.964659,
+                "longitude": 10.665499
+            },
             "name": "Oslo",
             "perkLevels": 4,
             "perks": [
@@ -922,6 +1154,12 @@
             "hs": 98,
             "id": "de93e885-7ba9-48c0-bfb2-6b73653cd160",
             "k": 90,
+            "location": {
+                "altitude": 411,
+                "direction": 241.2,
+                "latitude": 61.125779,
+                "longitude": 10.489642
+            },
             "name": "Lillehammer",
             "perkLevels": 4,
             "perks": [
@@ -943,6 +1181,13 @@
             "hs": 140,
             "id": "232e3d0e-7998-4470-90ad-911188f0d660",
             "k": 123,
+            "location": {
+                "altitude": 430,
+                "direction": 241.4,
+                "judges": "left",
+                "latitude": 61.126086,
+                "longitude": 10.489896
+            },
             "name": "Lillehammer",
             "perkLevels": 4,
             "perks": [
@@ -964,6 +1209,12 @@
             "hs": 138,
             "id": "6f35fcf0-dbbc-4675-a821-aab5776809db",
             "k": 124,
+            "location": {
+                "altitude": 248,
+                "direction": 44.9,
+                "latitude": 63.376212,
+                "longitude": 10.306457
+            },
             "name": "Trondheim",
             "perkLevels": 4,
             "perks": [
@@ -985,6 +1236,12 @@
             "hs": 105,
             "id": "9b87c96f-a1c0-4dba-a2d3-1451aea0eed5",
             "k": 93,
+            "location": {
+                "altitude": 231,
+                "direction": 45.2,
+                "latitude": 63.376544,
+                "longitude": 10.306481
+            },
             "name": "Trondheim",
             "perkLevels": 4,
             "perks": [
@@ -1006,6 +1263,12 @@
             "hs": 240,
             "id": "fc0f02b2-d686-490a-ae2e-47bf83274c35",
             "k": 200,
+            "location": {
+                "altitude": 272,
+                "direction": 280.3,
+                "latitude": 59.937937,
+                "longitude": 10.008021
+            },
             "name": "Vikersund",
             "perkLevels": 4,
             "perks": [
@@ -1028,6 +1291,12 @@
             "hs": 225,
             "id": "300e42c9-b54d-4ed4-b703-af02c47ab412",
             "k": 200,
+            "location": {
+                "altitude": 264,
+                "direction": 280.3,
+                "latitude": 59.937954,
+                "longitude": 10.00784
+            },
             "name": "Vikersund (F)",
             "perkLevels": 4,
             "perks": [
@@ -1050,6 +1319,12 @@
             "hs": 117,
             "id": "6386b65f-3809-421a-9586-1370726c2417",
             "k": 105,
+            "location": {
+                "altitude": 225,
+                "direction": 280.8,
+                "latitude": 59.93693,
+                "longitude": 10.005844
+            },
             "name": "Vikersund",
             "perkLevels": 4,
             "perks": [
@@ -1071,6 +1346,12 @@
             "hs": 139,
             "id": "04c55f79-2035-443f-8793-b0648bc3a7a3",
             "k": 124,
+            "location": {
+                "altitude": 309,
+                "direction": 272.9,
+                "latitude": 61.138111,
+                "longitude": 11.399404
+            },
             "name": "Rena",
             "perkLevels": 4,
             "perks": [
@@ -1092,6 +1373,12 @@
             "hs": 98,
             "id": "bed149e6-ccad-4196-9653-f4261dc6871b",
             "k": 90,
+            "location": {
+                "altitude": 208,
+                "direction": 66.9,
+                "latitude": 59.547676,
+                "longitude": 9.198704
+            },
             "name": "Nottoden",
             "perkLevels": 4,
             "perks": [
@@ -1113,6 +1400,12 @@
             "hs": 94,
             "id": "52b674fb-ca57-4663-8c42-5f1ba3010ead",
             "k": 85,
+            "location": {
+                "altitude": 793,
+                "direction": 117.8,
+                "latitude": 59.532159,
+                "longitude": 8.150843
+            },
             "name": "Hoydalsmo",
             "perkLevels": 4,
             "perks": [
@@ -1134,6 +1427,12 @@
             "hs": 80,
             "id": "4402ae87-63ff-4d34-b68e-4cb7f9dec9d2",
             "k": 72,
+            "location": {
+                "altitude": 986,
+                "direction": 86.6,
+                "latitude": 46.477581,
+                "longitude": 13.72107
+            },
             "name": "Planica",
             "perkLevels": 4,
             "perks": [
@@ -1155,6 +1454,12 @@
             "hs": 102,
             "id": "f5b360f5-6174-49f4-9749-762dc2329a7a",
             "k": 95,
+            "location": {
+                "altitude": 1004,
+                "direction": 75.0,
+                "latitude": 46.478158,
+                "longitude": 13.720235
+            },
             "name": "Planica",
             "perkLevels": 4,
             "perks": [
@@ -1176,6 +1481,12 @@
             "hs": 138,
             "id": "f712912a-c232-4d36-879b-94c42d5a18d3",
             "k": 125,
+            "location": {
+                "altitude": 1024,
+                "direction": 73.3,
+                "latitude": 46.47824,
+                "longitude": 13.719671
+            },
             "name": "Planica",
             "perkLevels": 4,
             "perks": [
@@ -1197,6 +1508,13 @@
             "hs": 240,
             "id": "d7c0688d-bd99-4468-9d34-e05685603653",
             "k": 200,
+            "location": {
+                "altitude": 1091,
+                "direction": 104.8,
+                "judges": "left",
+                "latitude": 46.476698,
+                "longitude": 13.718472
+            },
             "name": "Planica",
             "perkLevels": 4,
             "perks": [
@@ -1219,6 +1537,12 @@
             "hs": 109,
             "id": "77f87202-4312-4edb-b03a-67e4ca2061fd",
             "k": 100,
+            "location": {
+                "altitude": 455,
+                "direction": 46.2,
+                "latitude": 46.243515,
+                "longitude": 14.340823
+            },
             "name": "Kranj",
             "perkLevels": 4,
             "perks": [
@@ -1240,6 +1564,12 @@
             "hs": 94,
             "id": "4e59f667-542a-4925-a957-0613ede5f5d5",
             "k": 85,
+            "location": {
+                "altitude": 479,
+                "direction": 34.0,
+                "latitude": 46.339408,
+                "longitude": 14.827086
+            },
             "name": "Ljubno",
             "perkLevels": 4,
             "perks": [
@@ -1261,6 +1591,10 @@
             "hs": 65,
             "id": "738fe287-f40b-4e64-a61f-036c731e5e5b",
             "k": 60,
+            "location": {
+                "latitude": 46.04259,
+                "longitude": 14.12517
+            },
             "name": "Ziri",
             "perkLevels": 4,
             "perks": [
@@ -1282,6 +1616,12 @@
             "hs": 130,
             "id": "5c8942bd-32e6-443e-b86a-fcdcfd412320",
             "k": 116,
+            "location": {
+                "altitude": 174,
+                "direction": 114.0,
+                "latitude": 60.98396,
+                "longitude": 25.627978
+            },
             "name": "Lahti",
             "perkLevels": 4,
             "perks": [
@@ -1304,6 +1644,12 @@
             "hs": 100,
             "id": "b7ea0f86-0e99-4e9a-8287-35c1cfc59656",
             "k": 90,
+            "location": {
+                "altitude": 162,
+                "direction": 114.0,
+                "latitude": 60.984075,
+                "longitude": 25.628489
+            },
             "name": "Lahti",
             "perkLevels": 4,
             "perks": [
@@ -1325,6 +1671,12 @@
             "hs": 100,
             "id": "67856fdd-838a-4853-ab6d-b567dbf25b5d",
             "k": 92,
+            "location": {
+                "altitude": 220,
+                "direction": 251.1,
+                "latitude": 62.908766,
+                "longitude": 27.651903
+            },
             "name": "Kuopio",
             "perkLevels": 4,
             "perks": [
@@ -1346,6 +1698,12 @@
             "hs": 127,
             "id": "09b12f46-d1c9-4fbc-b6a6-ff755bb036fe",
             "k": 120,
+            "location": {
+                "altitude": 233,
+                "direction": 254.2,
+                "latitude": 62.909097,
+                "longitude": 27.651974
+            },
             "name": "Kuopio",
             "perkLevels": 4,
             "perks": [
@@ -1363,11 +1721,17 @@
         },
         {
             "country": "FIN",
-            "gatePoints": 9.54,
+            "gatePoints": 5.43,
             "headwindPoints": 11.7,
             "hs": 142,
             "id": "919c55c6-01d1-4124-9002-3a0125bebae2",
             "k": 120,
+            "location": {
+                "altitude": 420,
+                "direction": 294.2,
+                "latitude": 66.170447,
+                "longitude": 29.146615
+            },
             "name": "Kuusamo",
             "perkLevels": 4,
             "perks": [
@@ -1375,7 +1739,7 @@
                 0,
                 3,
                 1,
-                1
+                2
             ],
             "pointsAtK": 60,
             "pointsPerMetre": 1.8,
@@ -1390,6 +1754,12 @@
             "hs": 97,
             "id": "6b121630-5036-4b3e-a6e8-a522ceb334b7",
             "k": 90,
+            "location": {
+                "altitude": 177,
+                "direction": 12.8,
+                "latitude": 66.50567,
+                "longitude": 25.781331
+            },
             "name": "Rovaniemi",
             "perkLevels": 4,
             "perks": [
@@ -1411,6 +1781,10 @@
             "hs": 132,
             "id": "9830caf6-731a-4c93-9ebf-f474518d0390",
             "k": 120,
+            "location": {
+                "latitude": 60.62076,
+                "longitude": 15.65518
+            },
             "name": "Falun",
             "perkLevels": 4,
             "perks": [
@@ -1433,6 +1807,10 @@
             "hs": 95,
             "id": "812b0f7d-1939-4723-98ee-f8f194ec8c87",
             "k": 90,
+            "location": {
+                "latitude": 60.62076,
+                "longitude": 15.65518
+            },
             "name": "Falun",
             "perkLevels": 4,
             "perks": [
@@ -1455,6 +1833,12 @@
             "hs": 66,
             "id": "9596e82f-e5e5-494f-926a-09556e4332ae",
             "k": 60,
+            "location": {
+                "altitude": 797,
+                "direction": 268.7,
+                "latitude": 47.312257,
+                "longitude": 8.919137
+            },
             "name": "Gibswil",
             "perkLevels": 4,
             "perks": [
@@ -1476,6 +1860,12 @@
             "hs": 106,
             "id": "cac40bfc-b0ce-44dd-82f6-103a815a0814",
             "k": 95,
+            "location": {
+                "altitude": 1263,
+                "direction": 280.9,
+                "latitude": 46.506251,
+                "longitude": 7.683333
+            },
             "name": "Kandersteg",
             "perkLevels": 4,
             "perks": [
@@ -1497,6 +1887,10 @@
             "hs": 117,
             "id": "1bdd36fa-4f93-4948-9a4f-d8959d76c53a",
             "k": 105,
+            "location": {
+                "latitude": 47.13666,
+                "longitude": 8.73745
+            },
             "name": "Einsiedeln",
             "perkLevels": 4,
             "perks": [
@@ -1518,6 +1912,13 @@
             "hs": 140,
             "id": "06f65afb-e392-4287-8dd9-bdc3e908415a",
             "k": 125,
+            "location": {
+                "altitude": 1096,
+                "direction": 358.9,
+                "judges": "right",
+                "latitude": 46.814236,
+                "longitude": 8.404065
+            },
             "name": "Engelberg",
             "perkLevels": 4,
             "perks": [
@@ -1539,6 +1940,12 @@
             "hs": 107,
             "id": "f31731ec-ad6e-4b69-a267-3a9e8b7651e7",
             "k": 98,
+            "location": {
+                "altitude": 1114,
+                "direction": 252.2,
+                "latitude": 46.330049,
+                "longitude": 11.605052
+            },
             "name": "Predazzo",
             "perkLevels": 4,
             "perks": [
@@ -1560,6 +1967,10 @@
             "hs": 141,
             "id": "e391524f-cf0d-4c8a-b81c-52c699fd3326",
             "k": 128,
+            "location": {
+                "latitude": 46.330049,
+                "longitude": 11.605052
+            },
             "name": "Predazzo",
             "perkLevels": 4,
             "perks": [
@@ -1581,6 +1992,12 @@
             "hs": 104,
             "id": "1163f365-2a54-4eee-8ea0-6cd361bec58a",
             "k": 95,
+            "location": {
+                "altitude": 1114,
+                "direction": 252.2,
+                "latitude": 46.330049,
+                "longitude": 11.605052
+            },
             "name": "Predazzo (OLD)",
             "perkLevels": 4,
             "perks": [
@@ -1602,6 +2019,10 @@
             "hs": 135,
             "id": "7b4d4294-f7c4-4b19-b648-aecbc0a36a9e",
             "k": 120,
+            "location": {
+                "latitude": 46.330049,
+                "longitude": 11.605052
+            },
             "name": "Predazzo (OLD)",
             "perkLevels": 4,
             "perks": [
@@ -1623,6 +2044,10 @@
             "hs": 64,
             "id": "80cf33ea-0f1b-4776-bda5-1b04426cbaa1",
             "k": 57,
+            "location": {
+                "latitude": 45.17161,
+                "longitude": 5.54664
+            },
             "name": "Autrans",
             "perkLevels": 4,
             "perks": [
@@ -1644,6 +2069,12 @@
             "hs": 72,
             "id": "ae2fb417-de90-493f-b308-d83443468313",
             "k": 65,
+            "location": {
+                "altitude": 966,
+                "direction": 351.9,
+                "latitude": 48.050053,
+                "longitude": 6.946472
+            },
             "name": "Gerardmer",
             "perkLevels": 4,
             "perks": [
@@ -1665,6 +2096,12 @@
             "hs": 90,
             "id": "b1e1a41b-ee31-462e-aa6a-cc29876e88b2",
             "k": 81,
+            "location": {
+                "altitude": 1228,
+                "direction": 45.5,
+                "latitude": 46.449518,
+                "longitude": 6.067975
+            },
             "name": "Premanon",
             "perkLevels": 4,
             "perks": [
@@ -1686,6 +2123,12 @@
             "hs": 118,
             "id": "26e5dc2f-ad50-465f-94e7-4eaab8960c38",
             "k": 106,
+            "location": {
+                "altitude": 1089,
+                "direction": 324.4,
+                "latitude": 46.670212,
+                "longitude": 6.137506
+            },
             "name": "Chaux-Neuve",
             "perkLevels": 4,
             "perks": [
@@ -1707,6 +2150,12 @@
             "hs": 96,
             "id": "03e18b1e-d91d-4976-8e27-9fdc4c9cd245",
             "k": 90,
+            "location": {
+                "altitude": 1340,
+                "direction": 47.5,
+                "latitude": 45.430855,
+                "longitude": 6.615324
+            },
             "name": "Courchevel",
             "perkLevels": 4,
             "perks": [
@@ -1728,6 +2177,12 @@
             "hs": 132,
             "id": "126a6824-97ec-4a0c-a30d-55385d3e874b",
             "k": 125,
+            "location": {
+                "altitude": 1353,
+                "direction": 55.1,
+                "latitude": 45.430934,
+                "longitude": 6.614911
+            },
             "name": "Courchevel",
             "perkLevels": 4,
             "perks": [
@@ -1749,6 +2204,12 @@
             "hs": 134,
             "id": "d6bcb6c1-35a4-438a-b671-b025d0b0bd96",
             "k": 120,
+            "location": {
+                "altitude": 362,
+                "direction": 104.3,
+                "latitude": 57.892638,
+                "longitude": 59.867264
+            },
             "name": "Niżny Tagił",
             "perkLevels": 4,
             "perks": [
@@ -1771,6 +2232,12 @@
             "hs": 97,
             "id": "447a3e4a-45cd-46a8-9df9-262713032b4e",
             "k": 90,
+            "location": {
+                "altitude": 338,
+                "direction": 102.9,
+                "latitude": 57.892198,
+                "longitude": 59.867929
+            },
             "name": "Niżny Tagił",
             "perkLevels": 4,
             "perks": [
@@ -1792,6 +2259,12 @@
             "hs": 140,
             "id": "18ed9847-c96a-4e9f-b04e-acff2fbb09f0",
             "k": 125,
+            "location": {
+                "altitude": 215,
+                "direction": 48.7,
+                "latitude": 56.738267,
+                "longitude": 54.045728
+            },
             "name": "Chaikovsky",
             "perkLevels": 4,
             "perks": [
@@ -1813,6 +2286,12 @@
             "hs": 102,
             "id": "cab88e30-423d-411e-a829-87a9240b7d1a",
             "k": 95,
+            "location": {
+                "altitude": 197,
+                "direction": 51.0,
+                "latitude": 56.738272,
+                "longitude": 54.046405
+            },
             "name": "Chaikovky",
             "perkLevels": 4,
             "perks": [
@@ -1834,6 +2313,12 @@
             "hs": 72,
             "id": "700e1f0a-8a29-4611-967f-a9adf172ae85",
             "k": 65,
+            "location": {
+                "altitude": 173,
+                "direction": 92.5,
+                "latitude": 56.740316,
+                "longitude": 54.045982
+            },
             "name": "Chaikovsky",
             "perkLevels": 4,
             "perks": [
@@ -1855,6 +2340,10 @@
             "hs": 140,
             "id": "cf1200ce-c7dc-4b64-880e-ef776373cf17",
             "k": 125,
+            "location": {
+                "latitude": 43.675405,
+                "longitude": 40.240608
+            },
             "name": "Sochi",
             "perkLevels": 4,
             "perks": [
@@ -1876,6 +2365,12 @@
             "hs": 106,
             "id": "4b836f0b-8195-486c-83a1-2175ee67b893",
             "k": 95,
+            "location": {
+                "altitude": 721,
+                "direction": 43.0,
+                "latitude": 43.675405,
+                "longitude": 40.240608
+            },
             "name": "Sochi",
             "perkLevels": 4,
             "perks": [
@@ -1897,6 +2392,10 @@
             "hs": 138,
             "id": "3af5f185-1844-4212-86c8-b75643264354",
             "k": 125,
+            "location": {
+                "latitude": 43.211781,
+                "longitude": 76.93375
+            },
             "name": "Almaty",
             "perkLevels": 4,
             "perks": [
@@ -1918,6 +2417,12 @@
             "hs": 100,
             "id": "dc70a30c-40c0-428b-b39e-0a7a748d9ac8",
             "k": 95,
+            "location": {
+                "altitude": 985,
+                "direction": 14.5,
+                "latitude": 43.211781,
+                "longitude": 76.93375
+            },
             "name": "Almaty",
             "perkLevels": 4,
             "perks": [
@@ -1939,6 +2444,12 @@
             "hs": 64,
             "id": "5baab84d-7d0f-480a-a5c0-600147d9dc31",
             "k": 60,
+            "location": {
+                "altitude": 964,
+                "direction": 6.9,
+                "latitude": 43.212267,
+                "longitude": 76.93245
+            },
             "name": "Almaty",
             "perkLevels": 4,
             "perks": [
@@ -1960,6 +2471,10 @@
             "hs": 140,
             "id": "15cf4dcd-f7ac-407a-9e4e-f7131e79b4d3",
             "k": 125,
+            "location": {
+                "latitude": 52.944158,
+                "longitude": 70.236349
+            },
             "name": "Shuchinsk",
             "perkLevels": 4,
             "perks": [
@@ -1981,6 +2496,12 @@
             "hs": 99,
             "id": "41d250e1-c74b-4f17-a072-81127f4093b9",
             "k": 90,
+            "location": {
+                "altitude": 518,
+                "direction": 205.5,
+                "latitude": 52.944158,
+                "longitude": 70.236349
+            },
             "name": "Shuchinsk",
             "perkLevels": 4,
             "perks": [
@@ -2002,6 +2523,12 @@
             "hs": 97,
             "id": "33cb6810-d7c4-4b81-b146-400f8a425e0a",
             "k": 90,
+            "location": {
+                "altitude": 745,
+                "direction": 3.3,
+                "latitude": 45.569656,
+                "longitude": 25.470507
+            },
             "name": "Rasnov",
             "perkLevels": 4,
             "perks": [
@@ -2023,6 +2550,10 @@
             "hs": 109,
             "id": "dc87f363-d727-4c90-9fc8-f48c2c59f0c5",
             "k": 95,
+            "location": {
+                "latitude": 39.892058,
+                "longitude": 41.253552
+            },
             "name": "Erzurum",
             "perkLevels": 4,
             "perks": [
@@ -2044,6 +2575,10 @@
             "hs": 140,
             "id": "7f960e53-c57d-46f2-ada3-2a58baa2afe7",
             "k": 125,
+            "location": {
+                "latitude": 39.892058,
+                "longitude": 41.253552
+            },
             "name": "Erzurum",
             "perkLevels": 4,
             "perks": [
@@ -2065,6 +2600,12 @@
             "hs": 100,
             "id": "416f522b-3bdb-4525-a073-6faa93db4b6c",
             "k": 90,
+            "location": {
+                "altitude": 172,
+                "direction": 36.5,
+                "latitude": 63.288567,
+                "longitude": 18.694205
+            },
             "name": "Ornskoldsvik",
             "perkLevels": 4,
             "perks": [
@@ -2086,6 +2627,12 @@
             "hs": 97,
             "id": "3c9c0e5e-815e-4fb3-bd2c-498279607bfa",
             "k": 90,
+            "location": {
+                "altitude": 193,
+                "direction": 78.0,
+                "latitude": 58.049068,
+                "longitude": 26.517215
+            },
             "name": "Otepaeae",
             "perkLevels": 4,
             "perks": [
@@ -2107,6 +2654,12 @@
             "hs": 100,
             "id": "1c13978a-6277-4dcc-9e1b-083f6bd0b283",
             "k": 90,
+            "location": {
+                "altitude": 1439,
+                "direction": 92.5,
+                "latitude": 49.128554,
+                "longitude": 20.056391
+            },
             "name": "Strbske Pleso",
             "perkLevels": 4,
             "perks": [
@@ -2128,6 +2681,12 @@
             "hs": 106,
             "id": "42dccfe2-f6b2-43d0-9ac4-1aa4418e3b97",
             "k": 95,
+            "location": {
+                "altitude": 453,
+                "direction": 69.6,
+                "latitude": 49.539775,
+                "longitude": 18.198622
+            },
             "name": "Frenstat",
             "perkLevels": 4,
             "perks": [
@@ -2149,6 +2708,12 @@
             "hs": 100,
             "id": "780cd8b0-0b25-4e1b-8411-14dd16efd826",
             "k": 90,
+            "location": {
+                "altitude": 755,
+                "direction": 11.1,
+                "latitude": 50.767835,
+                "longitude": 15.431773
+            },
             "name": "Harrachov",
             "perkLevels": 4,
             "perks": [
@@ -2170,6 +2735,12 @@
             "hs": 210,
             "id": "7cdd2c10-afd6-47ce-9fa6-472526aeb83d",
             "k": 185,
+            "location": {
+                "altitude": 855,
+                "direction": 350.3,
+                "latitude": 50.765878,
+                "longitude": 15.428422
+            },
             "name": "Harrachov (OLD)",
             "perkLevels": 4,
             "perks": [
@@ -2192,6 +2763,10 @@
             "hs": 142,
             "id": "a548e3ca-20b2-4708-9e24-cc5ea0a4ca6a",
             "k": 125,
+            "location": {
+                "latitude": 50.7675,
+                "longitude": 15.4254
+            },
             "name": "Harrachov (OLD)",
             "perkLevels": 4,
             "perks": [
@@ -2214,6 +2789,12 @@
             "hs": 136,
             "id": "1b200067-83fd-4612-9de8-6e4197bfb4cd",
             "k": 120,
+            "location": {
+                "altitude": 758,
+                "direction": 23.6,
+                "latitude": 50.731872,
+                "longitude": 14.99525
+            },
             "name": "Liberec",
             "perkLevels": 4,
             "perks": [
@@ -2235,6 +2816,12 @@
             "hs": 100,
             "id": "57f21c35-aa94-4ebf-ae38-98f6ba00060b",
             "k": 90,
+            "location": {
+                "altitude": 741,
+                "direction": 26.3,
+                "latitude": 50.732098,
+                "longitude": 14.995118
+            },
             "name": "Liberec",
             "perkLevels": 4,
             "perks": [
@@ -2256,6 +2843,12 @@
             "hs": 98,
             "id": "42fb362b-7c52-4d0b-81e6-b0b70fac931a",
             "k": 90,
+            "location": {
+                "altitude": 840,
+                "direction": 92.8,
+                "latitude": 36.694986,
+                "longitude": 137.834389
+            },
             "name": "Hakuba",
             "perkLevels": 4,
             "perks": [
@@ -2277,6 +2870,12 @@
             "hs": 131,
             "id": "d056f73b-2e91-496f-b194-c0a32f03b5fa",
             "k": 120,
+            "location": {
+                "altitude": 860,
+                "direction": 91.9,
+                "latitude": 36.69541,
+                "longitude": 137.833984
+            },
             "name": "Hakuba",
             "perkLevels": 4,
             "perks": [
@@ -2299,6 +2898,12 @@
             "hs": 100,
             "id": "54b1086c-68f3-41a6-99cf-1a965cf4fdb3",
             "k": 90,
+            "location": {
+                "altitude": 259,
+                "direction": 324.9,
+                "latitude": 43.038312,
+                "longitude": 141.296205
+            },
             "name": "Sapporo",
             "perkLevels": 4,
             "perks": [
@@ -2320,6 +2925,12 @@
             "hs": 137,
             "id": "61101014-fbca-4631-85bd-4736646bda18",
             "k": 123,
+            "location": {
+                "altitude": 245,
+                "direction": 79.4,
+                "latitude": 43.050922,
+                "longitude": 141.287107
+            },
             "name": "Sapporo",
             "perkLevels": 4,
             "perks": [
@@ -2342,6 +2953,12 @@
             "hs": 102,
             "id": "0964d2d7-1bf4-4a67-a77d-8fc0ee49a541",
             "k": 95,
+            "location": {
+                "altitude": 1004,
+                "direction": 246.4,
+                "latitude": 38.174967,
+                "longitude": 140.401248
+            },
             "name": "Zao",
             "perkLevels": 4,
             "perks": [
@@ -2363,6 +2980,12 @@
             "hs": 142,
             "id": "0b966a00-5f42-49f4-97c0-c66cd4adff89",
             "k": 125,
+            "location": {
+                "altitude": 939,
+                "direction": 271.3,
+                "latitude": 50.137235,
+                "longitude": -123.110408
+            },
             "name": "Whistler",
             "perkLevels": 4,
             "perks": [
@@ -2385,6 +3008,12 @@
             "hs": 104,
             "id": "31901930-768a-424e-9759-aca476539f94",
             "k": 95,
+            "location": {
+                "altitude": 917,
+                "direction": 226.4,
+                "latitude": 50.136632,
+                "longitude": -123.111039
+            },
             "name": "Whistler",
             "perkLevels": 4,
             "perks": [
@@ -2406,6 +3035,12 @@
             "hs": 98,
             "id": "e7da23f8-2d9c-45a3-bf02-52d1e5047368",
             "k": 88,
+            "location": {
+                "altitude": 171,
+                "direction": 88.7,
+                "latitude": 42.859957,
+                "longitude": -72.571869
+            },
             "name": "Brattleboro",
             "perkLevels": 4,
             "perks": [
@@ -2427,6 +3062,12 @@
             "hs": 133,
             "id": "272065b6-0ecb-439d-b3c7-da18128c1302",
             "k": 119,
+            "location": {
+                "altitude": 441,
+                "direction": 328.8,
+                "latitude": 45.835841,
+                "longitude": -88.089043
+            },
             "name": "Iron Mountain",
             "perkLevels": 4,
             "perks": [
@@ -2448,6 +3089,12 @@
             "hs": 128,
             "id": "edd1e45b-1f02-47d0-8b83-d140f225c883",
             "k": 115,
+            "location": {
+                "altitude": 597,
+                "direction": 58.7,
+                "latitude": 44.255355,
+                "longitude": -73.965945
+            },
             "name": "Lake Placid",
             "perkLevels": 4,
             "perks": [
@@ -2469,6 +3116,12 @@
             "hs": 100,
             "id": "fae42d79-ed6f-43b9-896a-16ddaa8d38f9",
             "k": 90,
+            "location": {
+                "altitude": 582,
+                "direction": 56.9,
+                "latitude": 44.255222,
+                "longitude": -73.965568
+            },
             "name": "Lake Placid",
             "perkLevels": 4,
             "perks": [
@@ -2490,6 +3143,12 @@
             "hs": 95,
             "id": "9a3ffe11-01b5-49e2-b137-03fcb87b847a",
             "k": 85,
+            "location": {
+                "altitude": 290,
+                "direction": 101.0,
+                "latitude": 44.7739,
+                "longitude": -91.586609
+            },
             "name": "Eau Claire",
             "perkLevels": 4,
             "perks": [
@@ -2511,6 +3170,12 @@
             "hs": 180,
             "id": "c03ebc90-cdae-459e-8351-a07aeb5aed51",
             "k": 161,
+            "location": {
+                "altitude": 470,
+                "direction": 131.8,
+                "latitude": 46.600836,
+                "longitude": -90.089431
+            },
             "name": "Ironwood",
             "perkLevels": 4,
             "perks": [
@@ -2532,6 +3197,12 @@
             "hs": 75,
             "id": "79c62d99-543a-477f-8fad-38f9b3fc2301",
             "k": 68,
+            "location": {
+                "altitude": 2093,
+                "direction": 41.0,
+                "latitude": 40.482646,
+                "longitude": -106.840132
+            },
             "name": "Steamboat Springs",
             "perkLevels": 4,
             "perks": [
@@ -2553,6 +3224,12 @@
             "hs": 134,
             "id": "0ea08f08-0e80-429d-aeb9-81236cc352ab",
             "k": 120,
+            "location": {
+                "altitude": 2161,
+                "direction": 20.2,
+                "latitude": 40.710319,
+                "longitude": -111.558992
+            },
             "name": "Park City",
             "perkLevels": 4,
             "perks": [
@@ -2574,6 +3251,12 @@
             "hs": 100,
             "id": "319e28d3-8fce-451b-8a53-dbf979134b51",
             "k": 90,
+            "location": {
+                "altitude": 2134,
+                "direction": 19.9,
+                "latitude": 40.7107,
+                "longitude": -111.558496
+            },
             "name": "Park City",
             "perkLevels": 4,
             "perks": [
@@ -2595,6 +3278,12 @@
             "hs": 142,
             "id": "76c0a711-8bd9-46b3-bd93-b06ae3a1ba6d",
             "k": 125,
+            "location": {
+                "altitude": 881,
+                "direction": 46.4,
+                "latitude": 37.66121,
+                "longitude": 128.678814
+            },
             "name": "Pyeongchang",
             "perkLevels": 4,
             "perks": [
@@ -2616,6 +3305,12 @@
             "hs": 109,
             "id": "5d794cc7-82c0-48f6-b08a-dbc61940a618",
             "k": 98,
+            "location": {
+                "altitude": 861,
+                "direction": 46.6,
+                "latitude": 37.661254,
+                "longitude": 128.679295
+            },
             "name": "Pyeongchang",
             "perkLevels": 4,
             "perks": [
@@ -2637,6 +3332,12 @@
             "hs": 106,
             "id": "733fc256-fa7e-442d-9712-571a68c032e9",
             "k": 95,
+            "location": {
+                "altitude": 1707,
+                "direction": 105.6,
+                "latitude": 40.908653,
+                "longitude": 115.464334
+            },
             "name": "Zhangjiakou",
             "perkLevels": 4,
             "perks": [
@@ -2658,6 +3359,12 @@
             "hs": 140,
             "id": "ed1969ca-127c-4c4e-b460-fb695d416bed",
             "k": 125,
+            "location": {
+                "altitude": 1731,
+                "direction": 106.9,
+                "latitude": 40.908997,
+                "longitude": 115.463884
+            },
             "name": "Zhangjiakou",
             "perkLevels": 4,
             "perks": [
@@ -2680,6 +3387,12 @@
             "hs": 270,
             "id": "cd502509-2225-46f4-b1fd-b0a9900df1ae",
             "k": 120,
+            "location": {
+                "altitude": 1018,
+                "direction": 104.8,
+                "latitude": 46.476378,
+                "longitude": 13.720222
+            },
             "name": "Planica (F)",
             "perkLevels": 4,
             "perks": [
@@ -2701,6 +3414,10 @@
             "hs": 300,
             "id": "f5052c64-ea68-4149-ae9e-d6fdb0a5119a",
             "k": 253.5,
+            "location": {
+                "latitude": 65.664509,
+                "longitude": -18.255964
+            },
             "name": "Akureyri",
             "perkLevels": 4,
             "perks": [

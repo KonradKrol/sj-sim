@@ -262,6 +262,7 @@ QTableView *CalendarEditorWidget::getTableView()
         CompetitionInfo * selectedCompetition = SeasonCalendar::getMainCompetitionByIndex(calendar->getCompetitionsReference(), insertIndex);
         CompetitionInfo * competition = new CompetitionInfo(*selectedCompetition);
         competition->simulationBalance.reset();
+        competition->paused={};
         competition->generateID();
         competition->getResultsReference().generateID();
         competition->getClassificationsReference().detach();
@@ -1456,6 +1457,7 @@ return;
         {
             CompetitionInfo * calendarCompetition = new CompetitionInfo(*presetCompetition);
             calendarCompetition->simulationBalance.reset();
+            calendarCompetition->paused={};
             calendarCompetition->reassign();
             calendarCompetition->getResultsReference().reassign();
             calendarCompetition->getResultsReference().setCompetition(calendarCompetition);

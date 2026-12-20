@@ -1,23 +1,106 @@
 #include "ProfilePackRepository.h"
 
 #include <QDir>
+#include <QCache>
+#include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include "../global/JsonImportError.h"
+#include "../global/AppPaths.h"
+#include <QHash>
 #include <QLockFile>
+#include <QMutex>
 #include <QSaveFile>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QUuid>
+#include <QtConcurrentRun>
 #include <cmath>
 #include <utility>
 
 namespace SimulationV2 {
 namespace {
 constexpr qint64 maximumBytes=20*1024*1024;
+
+// The real places of the hills in the packs shipped with the game, by hill id.
+const QHash<QString,QJsonObject> &builtInLocations()
+{
+    static const QHash<QString,QJsonObject> places=[] {
+        QHash<QString,QJsonObject> result;
+        QString defaults=AppPaths::resources()+QStringLiteral("/Defaults");
+        if(auto *app=QCoreApplication::instance();app && !app->property("sjSimDefaultsRoot").toString().isEmpty())
+            defaults=app->property("sjSimDefaultsRoot").toString();
+        for(const auto &entry:QDir(defaults+QStringLiteral("/Packs/Hills")).entryInfoList({QStringLiteral("*.json")},QDir::Files)) {
+            QFile file(entry.absoluteFilePath());
+            if(!file.open(QIODevice::ReadOnly) || file.size()>maximumBytes)continue;
+            for(const auto &value:QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("profiles")).toArray()) {
+                const auto profile=value.toObject();
+                if(profile.value(QStringLiteral("location")).isObject())
+                    result.insert(profile.value(QStringLiteral("id")).toString(),profile.value(QStringLiteral("location")).toObject());
+            }
+        }
+        return result;
+    }();
+    return places;
+}
+
+// Copies of the built-in hills made before their places were known get them when they are read.
+// A hill whose place the player cleared keeps an empty "location" and is left alone.
+void addBuiltInLocations(QJsonObject &pack)
+{
+    const auto &places=builtInLocations();
+    if(places.isEmpty())return;
+    auto profiles=pack.value(QStringLiteral("profiles")).toArray();
+    bool changed=false;
+    for(int i=0;i<profiles.size();++i) {
+        auto profile=profiles[i].toObject();
+        if(profile.contains(QStringLiteral("location")))continue;
+        const auto found=places.constFind(profile.value(QStringLiteral("id")).toString());
+        if(found==places.cend())continue;
+        profile.insert(QStringLiteral("location"),found.value());profiles[i]=profile;changed=true;
+    }
+    if(changed)pack.insert(QStringLiteral("profiles"),profiles);
+}
+struct ManifestVersion {
+    qint64 size;
+    QDateTime modified,changed,created;
+    bool operator==(const ManifestVersion &other) const {
+        return size==other.size && modified==other.modified && changed==other.changed && created==other.created;
+    }
+};
+ManifestVersion fileVersion(const QString &path)
+{
+    const QFileInfo file(path);
+    if(!file.isFile())return {-1,{},{},{}};
+    return {file.size(),file.lastModified(),file.metadataChangeTime(),file.birthTime()};
+}
+struct CachedManifest {
+    ManifestVersion version;
+    QByteArray bytes;
+    QJsonObject pack;
+};
+// Folder enumeration still runs on every load. Keep the parsed contents and
+// original bytes only for manifests whose on-disk metadata is unchanged.
+QCache<QString,CachedManifest> recentManifests(32*1024);
+QMutex recentManifestsMutex;
+
+bool writeManifest(const QString &path,const QByteArray &bytes,QString &error)
+{
+    if(!QDir().mkpath(QFileInfo(path).absolutePath())) {error=QObject::tr("Nie można utworzyć folderu paczki.");return false;}
+    QSaveFile file(path);
+    if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()){
+        error=QObject::tr("Nie udało się bezpiecznie zapisać paczki.");return false;
+    }
+    const QMutexLocker lock(&recentManifestsMutex);
+    recentManifests.remove(path);
+    error.clear();
+    return true;
+}
+
 bool inside(const QString &path,const QString &directory)
 {
     const QString base=QFileInfo(directory).canonicalFilePath();
@@ -53,7 +136,20 @@ bool ProfilePackRepository::validateEnvelope(const QJsonObject &pack,QString &er
 bool ProfilePackRepository::validate(const QJsonObject &pack,QString &error) const
 {
     if(!validateEnvelope(pack,error))return false;
-    DataPack parsed;return DataPack::fromJson(pack,parsed,error);
+    if(kind==ProfilePackKind::Hills){
+        DataPack parsed;
+        return DataPack::fromJson(pack,parsed,error);
+    }
+    QSet<QString> ids;
+    for(const auto &entry:pack["profiles"].toArray()){
+        if(!entry.isObject()){error=QObject::tr("Nieprawidłowy profil w paczce.");return false;}
+        AthleteProfile profile;
+        if(!AthleteProfile::fromJson(entry.toObject(),profile,error))return false;
+        if(ids.contains(profile.id)){error=QObject::tr("Powtórzony identyfikator profilu w paczce.");return false;}
+        ids.insert(profile.id);
+    }
+    error.clear();
+    return true;
 }
 
 QString ProfilePackRepository::packDirectory(const QJsonObject &pack) const
@@ -101,8 +197,14 @@ bool ProfilePackRepository::convertPerkLevels(QJsonObject &pack,bool &changed,QS
 
 bool ProfilePackRepository::read(const QString &path,QJsonObject &result,QString &error) const
 {
+    QByteArray bytes;
+    return readManifest(path,result,error,bytes);
+}
+
+bool ProfilePackRepository::readManifest(const QString &path,QJsonObject &result,QString &error,QByteArray &original) const
+{
     error.clear();
-    QByteArray original;
+    original.clear();
     QJsonObject pack;
     bool converted=false;
     const auto readFile=[&] {
@@ -114,12 +216,18 @@ bool ProfilePackRepository::read(const QString &path,QJsonObject &result,QString
             error=JsonImportError::file(path,QObject::tr("Paczka przekracza dopuszczalny rozmiar 20 MB."));return false;
         }
         original=file.readAll();
+        if(file.error()!=QFile::NoError){
+            error=JsonImportError::file(path,file.errorString());return false;
+        }
         QJsonParseError parse;const auto document=QJsonDocument::fromJson(original,&parse);
         if(parse.error!=QJsonParseError::NoError || !document.isObject()) {
             error=JsonImportError::file(path,parse.error!=QJsonParseError::NoError?JsonImportError::syntax(original,parse)
                 :QObject::tr("Plik paczki musi zawierać obiekt JSON."));return false;
         }
-        pack=document.object();return convertPerkLevels(pack,converted,error);
+        pack=document.object();
+        if(!convertPerkLevels(pack,converted,error))return false;
+        if(kind==ProfilePackKind::Hills)addBuiltInLocations(pack);
+        return true;
     };
     if(!readFile()) {
         if(!error.contains(QFileInfo(path).fileName()))error=JsonImportError::file(path,error);
@@ -148,12 +256,13 @@ bool ProfilePackRepository::read(const QString &path,QJsonObject &result,QString
             if(bytes.size()>maximumBytes || !file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
                 error=QObject::tr("Nie udało się zapisać paczki. Zmiana nie została zastosowana.");return false;
             }
+            original=bytes;
         }
     }
     result=pack;error.clear();return true;
 }
 
-ProfilePackListing ProfilePackRepository::load() const
+ProfilePackListing ProfilePackRepository::load(bool includeManifests) const
 {
     ProfilePackListing result;QDir directory(root);
     const auto files=kind==ProfilePackKind::Athletes
@@ -161,17 +270,34 @@ ProfilePackListing ProfilePackRepository::load() const
         :directory.entryInfoList({"*.json"},QDir::Files,QDir::Name);
     for(const auto &file:files) {
         const QString path=kind==ProfilePackKind::Athletes?QDir(file.absoluteFilePath()).filePath("pack.json"):file.absoluteFilePath();
-        QJsonObject pack;QString error;
-        if(!read(path,pack,error)) {
+        const auto version=fileVersion(path);
+        QJsonObject pack;
+        QByteArray bytes;
+        {
+            const QMutexLocker lock(&recentManifestsMutex);
+            if(auto *cached=recentManifests.object(path);cached && version==cached->version){
+                pack=cached->pack;
+                bytes=cached->bytes;
+            }
+        }
+        QString error;
+        const bool cacheHit=!pack.isEmpty();
+        if(!cacheHit && !readManifest(path,pack,error,bytes)) {
             result.issues.append(file.fileName()+": "+error);
-            QFile original(path);if(original.open(QIODevice::ReadOnly) && original.size()<=maximumBytes) {
-                const auto profiles=QJsonDocument::fromJson(original.readAll()).object()["profiles"].toArray();
+            if(!bytes.isEmpty()){
+                const auto profiles=QJsonDocument::fromJson(bytes).object()["profiles"].toArray();
                 for(auto profile:profiles)if(profile.toObject().contains("perks") && profile.toObject()["perkLevels"].toDouble()!=4)result.needsPerkConversion=true;
             }
             continue;
         }
         const QString expected=kind==ProfilePackKind::Athletes?file.fileName():file.completeBaseName();
         if(expected!=pack["id"].toString()) {result.issues.append(QObject::tr("Niezgodny identyfikator paczki: %1").arg(file.fileName()));continue;}
+        if(!cacheHit && version.modified.isValid() && version==fileVersion(path)){
+            const QMutexLocker lock(&recentManifestsMutex);
+            const int cost=1+int(bytes.size()/256);
+            recentManifests.insert(path,new CachedManifest{version,bytes,pack},cost);
+        }
+        if(includeManifests)result.manifests.insert(path,bytes);
         result.packs.append(pack);
     }
     return result;
@@ -179,15 +305,103 @@ ProfilePackListing ProfilePackRepository::load() const
 
 bool ProfilePackRepository::save(const QJsonObject &pack,QString &error,bool validateProfiles) const
 {
-    if(!validateEnvelope(pack,error) || (validateProfiles && !validate(pack,error)))return false;
+    const auto bytes=prepareWrite(pack,error,validateProfiles);
+    return !bytes.isEmpty() && writeManifest(filePath(pack),bytes,error);
+}
+
+QByteArray ProfilePackRepository::prepareWrite(const QJsonObject &pack,QString &error,bool validateProfiles) const
+{
+    if(!(validateProfiles?validate(pack,error):validateEnvelope(pack,error)))return {};
     const QByteArray bytes=QJsonDocument(pack).toJson(QJsonDocument::Indented);
-    if(bytes.size()>maximumBytes) {error=QObject::tr("Paczka przekracza limit 20 MB.");return false;}
-    if(!QDir().mkpath(packDirectory(pack))) {error=QObject::tr("Nie można utworzyć folderu paczki.");return false;}
-    QSaveFile file(filePath(pack));
-    if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit()) {
-        error=QObject::tr("Nie udało się zapisać paczki. Zmiana nie została zastosowana.");return false;
+    if(bytes.size()>maximumBytes) {error=QObject::tr("Paczka przekracza limit 20 MB.");return {};}
+    error.clear();
+    return bytes;
+}
+
+ProfilePackWriteQueue::ProfilePackWriteQueue(QObject *parent):QObject(parent)
+{
+    statusDelay.setSingleShot(true);
+    statusDelay.setInterval(350);
+    connect(&statusDelay,&QTimer::timeout,this,[this]{showStatus=true;emit statusChanged();});
+    connect(&watcher,&QFutureWatcherBase::finished,this,[this]{
+        const auto write=std::move(*inFlight);
+        const auto error=watcher.result();
+        inFlight.reset();
+        if(!error.isEmpty() && !waiting.contains(write.path)){
+            failures.insert(write.path,{write,tr("Paczka „%1” · %2").arg(write.name,error)});
+            emit statusChanged();
+        }
+        startNext();
+    });
+}
+
+ProfilePackWriteQueue::~ProfilePackWriteQueue()
+{
+    if(inFlight)watcher.waitForFinished();
+    for(const auto &write:waiting){
+        QString error;
+        writeManifest(write.path,write.bytes,error);
     }
-    error.clear();return true;
+}
+
+bool ProfilePackWriteQueue::enqueue(const ProfilePackRepository &repository,const QJsonObject &pack,QString &error,bool validateProfiles)
+{
+    auto bytes=repository.prepareWrite(pack,error,validateProfiles);
+    if(bytes.isEmpty())return false;
+    const auto path=repository.filePath(pack);
+    waiting.insert(path,{repository.kind,path,pack["name"].toString(),std::move(bytes)});
+    if(failures.remove(path) || showStatus)emit statusChanged();
+    startNext();
+    return true;
+}
+
+void ProfilePackWriteQueue::startNext()
+{
+    if(inFlight)return;
+    if(waiting.isEmpty()){
+        statusDelay.stop();
+        if(std::exchange(showStatus,false))emit statusChanged();
+        emit idle();
+        return;
+    }
+    auto next=waiting.begin();
+    inFlight=std::move(next.value());
+    waiting.erase(next);
+    watcher.setFuture(QtConcurrent::run([write=*inFlight]{
+        QString error;
+        writeManifest(write.path,write.bytes,error);
+        return error;
+    }));
+    if(showStatus)emit statusChanged();
+    else if(!statusDelay.isActive())statusDelay.start();
+}
+
+QString ProfilePackWriteQueue::error() const
+{
+    return failures.isEmpty()?QString():failures.first().error;
+}
+
+QString ProfilePackWriteQueue::error(ProfilePackKind kind) const
+{
+    for(const auto &failure:failures)if(failure.write.kind==kind)return failure.error;
+    return {};
+}
+
+bool ProfilePackWriteQueue::saving(ProfilePackKind kind) const
+{
+    if(!showStatus)return false;
+    if(inFlight && inFlight->kind==kind)return true;
+    for(const auto &write:waiting)if(write.kind==kind)return true;
+    return false;
+}
+
+void ProfilePackWriteQueue::retryFailed()
+{
+    if(failures.isEmpty())return;
+    for(auto it=failures.cbegin();it!=failures.cend();++it)waiting.insert(it.key(),it.value().write);
+    failures.clear();
+    emit statusChanged();
+    startNext();
 }
 
 bool ProfilePackRepository::migrate(const DataPack &source,double maximumSkills,const QString &photoRoot,

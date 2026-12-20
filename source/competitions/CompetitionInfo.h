@@ -24,7 +24,14 @@ class Classification;
 class CompetitionInfo : public Identifiable
 {
 public:
+    struct FormSnapshot {
+        int form=0;
+        int regime=-1;
+        std::optional<int> bonus;
+    };
+    QHash<QString,FormSnapshot> nonStarterForms;
     std::optional<QJsonObject> simulationBalance;
+    QJsonObject paused; // saved after one of its rounds, to be finished later (PausedCompetition)
     int simulationModelRevision=SimulationV2::modelRevision;
     CompetitionInfo(Hill * hill = nullptr);
     ~CompetitionInfo();
@@ -37,6 +44,7 @@ public:
     };
 
     void updateQualifyingCompetitions(SeasonCalendar * calendar);
+    void linkResults(const QJsonObject &savedResults); // after reading: results, jumps and teams of this very competition
     bool saveToJsonFile(QString dir, QString name);
     bool saveToCsvFile(QString dir, QString name);
 
@@ -49,9 +57,6 @@ public:
     QString getShortSerieTypeText();
     QString getLongSerieTypeText();
 
-    QString getSingleResultsTextForWebhook(AbstractCompetitionManager *manager);
-    dpp::message getResultsWebhookMessage(AbstractCompetitionManager *manager);
-    void sendResultsWebhook(AbstractCompetitionManager *manager);
 
 private:
     QHash<QString, ClassificationCompetitionSettings> classificationScoring;

@@ -1,3 +1,4 @@
+#include "../../../global/AppPaths.h"
 #include <QBuffer>
 #include <QSaveFile>
 #include <QFileDialog>
@@ -15,6 +16,53 @@
 #include <QGridLayout>
 #include <QScrollArea>
 #include <QUrl>
+
+namespace {
+using FormSnapshot=CompetitionInfo::FormSnapshot;
+
+FormSnapshot jumpForm(CompetitionSingleResult *result)
+{
+    if(result)for(const auto &jump:result->getJumpsReference()){
+        if(jump.getDNS())continue;
+        const auto &metadata=jump.getSimulationV2Data();
+        const auto bonus=metadata.value("dailyFormBonus");
+        const double form=jump.getJumperForm()-bonus.toDouble();
+        if(!qIsFinite(form) || form<1 || form>100)continue;
+        const int regime=metadata.value("formRegime").toInt(-1);
+        return {qRound(form),regime>=0 && regime<AutoForm::regimeCount ? regime : -1,
+                bonus.isDouble() ? std::optional<int>(qRound(bonus.toDouble())) : std::nullopt};
+    }
+    return {};
+}
+
+FormSnapshot eventForm(CompetitionInfo &event,Jumper *jumper)
+{
+    auto &results=event.getResultsReference();
+    if(event.getRulesPointer()->getCompetitionType()==CompetitionRules::Team){
+        for(auto &team:results.getResultsReference())
+            if(auto *entry=team.getTeamJumperResult(jumper))return jumpForm(entry);
+    }else{
+        const auto form=jumpForm(results.getResultOfIndividualJumper(jumper));
+        if(form.form>0)return form;
+    }
+    return event.nonStarterForms.value(jumper->getIDStr());
+}
+
+struct FormOnDay {
+    FormSnapshot snapshot;
+    bool consistent=true;
+
+    void include(const FormSnapshot &sample)
+    {
+        if(snapshot.form==0){snapshot=sample;return;}
+        if(snapshot.form!=sample.form
+            || (snapshot.regime>=0 && sample.regime>=0 && snapshot.regime!=sample.regime)
+            || (snapshot.bonus && sample.bonus && snapshot.bonus!=sample.bonus))consistent=false;
+        if(snapshot.regime<0)snapshot.regime=sample.regime;
+        if(!snapshot.bonus)snapshot.bonus=sample.bonus;
+    }
+};
+}
 
 JumperStatsWindow::JumperStatsWindow(QWidget *parent) :
     QDialog(parent),
@@ -780,7 +828,7 @@ QVariantMap JumperStatsWindow::report() const {
     if(jumper && save) {
         const auto flag=[](const QString &country) {
             if(country.isEmpty())return QString();
-            return QUrl::fromLocalFile(QDir("flags").absoluteFilePath(CountryCodes::toIso(country)+".svg")).toString();
+            return AppPaths::flagUrl(country);
         };
         const auto numberText=[](double value) {
             return QLocale().toString(value,'f',value==qRound64(value) ? 0 : 1);
@@ -789,6 +837,17 @@ QVariantMap JumperStatsWindow::report() const {
         auto &seasons=save->getSeasonsReference();
         for(int seasonIndex=seasons.size()-1;seasonIndex>=0;--seasonIndex) {
             auto &season=seasons[seasonIndex];
+            QHash<const CompetitionInfo *,FormSnapshot> recordedForms;
+            QHash<QDate,FormOnDay> formsByDate;
+            for(auto *calendar:season.getCalendarsReference())if(calendar)
+                for(auto *event:calendar->getCompetitionsReference()){
+                    if(!event || event->getCancelled())continue;
+                    const auto snapshot=eventForm(*event,jumper);
+                    if(snapshot.form==0)continue;
+                    recordedForms.insert(event,snapshot);
+                    const auto date=event->getScheduledDate();
+                    if(event->getPlayed() && date.isValid())formsByDate[date].include(snapshot);
+                }
             const int seasonNumber=season.getSeasonNumber();
             const QString seasonText=seasonNumber>=1000
                 ? tr("Sezon %1/%2").arg(seasonNumber).arg(seasonNumber+1)
@@ -802,7 +861,7 @@ QVariantMap JumperStatsWindow::report() const {
                         break;
                     }
                 QVariantList competitions;
-                bool hasJumperResult=false;
+                bool hasJumperResult=false, hasForm=false;
                 for(auto *competition:calendar->getCompetitionsReference()) {
                     if(!competition || competition->getSerieType()!=CompetitionInfo::Competition || competition->getCancelled())continue;
                     if(competition->getRulesPointer()->getCompetitionType()==CompetitionRules::Team)continue;
@@ -811,8 +870,8 @@ QVariantMap JumperStatsWindow::report() const {
                     CompetitionSingleResult *result=competition->getResultsReference().getResultOfIndividualJumper(jumper);
                     bool disqualified=false, didNotStart=false;
                     if(result) for(const auto &jump:result->getJumpsReference()) {
-                        if(jump.getDSQ()){disqualified=true;break;}
-                        if(jump.getDNS())didNotStart=true;
+                        disqualified|=jump.getDSQ();
+                        didNotStart|=jump.getDNS();
                     }
                     const bool hasResult=result && result->getPosition()>0 && !disqualified && !didNotStart;
                     if(hasResult || disqualified)hasJumperResult=true;
@@ -842,12 +901,27 @@ QVariantMap JumperStatsWindow::report() const {
                     }
                     auto *hill=competition->getHill();
                     const QDate date=competition->getScheduledDate();
+                    auto snapshot=recordedForms.value(competition);
+                    bool formFromOtherEvent=false;
+                    if(snapshot.form==0 && date.isValid()){
+                        const auto sameDay=formsByDate.constFind(date);
+                        if(sameDay!=formsByDate.cend() && sameDay->consistent){
+                            snapshot=sameDay->snapshot;
+                            formFromOtherEvent=true;
+                        }
+                    }
+                    hasForm|=snapshot.form>0;
                     competitions.append(QVariantMap{
                         {"number",competitions.size()+1},
                         {"position",hasResult && status.isEmpty() ? result->getPosition() : 0},
                         {"positionText",positionText},
                         {"background",background},
                         {"status",status},
+                        {"form",snapshot.form>0 ? QVariant(snapshot.form) : QVariant()},
+                        {"formRegime",snapshot.regime>=0 ? QVariant(snapshot.regime) : QVariant()},
+                        {"formRegimeName",snapshot.regime>=0 ? AutoForm::regimeName(snapshot.regime) : QString()},
+                        {"formBonus",snapshot.bonus ? QVariant(*snapshot.bonus) : QVariant()},
+                        {"formFromOtherEvent",formFromOtherEvent},
                         {"points",points},
                         {"pointsText",points>0 ? numberText(points) : QString()},
                         {"hill",hill ? hill->getName() : QString()},
@@ -858,7 +932,7 @@ QVariantMap JumperStatsWindow::report() const {
                         {"weekday",date.isValid() ? polish.toString(date,"dddd") : QString()},
                     });
                 }
-                if(!hasJumperResult || competitions.isEmpty())continue;
+                if(!hasJumperResult && !hasForm)continue;
                 const QString calendarName=calendar->getName();
                 const auto *classificationResult=pointsClassification ? pointsClassification->getResultOfIndividualJumper(jumper) : nullptr;
                 const double totalPoints=classificationResult ? classificationResult->getPointsSum() : 0;
@@ -867,6 +941,7 @@ QVariantMap JumperStatsWindow::report() const {
                     {"label",calendarName.isEmpty() ? seasonText : seasonText+" · "+calendarName},
                     {"season",seasonText},
                     {"calendar",calendarName},
+                    {"hasJumperResult",hasJumperResult},
                     {"classification",pointsClassification ? pointsClassification->getName() : QString()},
                     {"totalPoints",totalPoints},
                     {"totalText",pointsClassification ? numberText(totalPoints) : QString()},

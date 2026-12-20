@@ -11,6 +11,7 @@ Control {
     property bool compact: false
     readonly property int stationCount: Math.max(1,samples.length)
     property int selectedStation: -1
+    property real marker: -1 // distance of a jumper in flight, negative: none
     padding: Theme.dp(compact ? 6 : 14)
     implicitHeight: contentItem.implicitHeight+topPadding+bottomPadding
     background: Surface { fillColor: Theme.stadium; sweep: Theme.dp(24) }
@@ -19,7 +20,14 @@ Control {
         Label { visible: !!preview.heading; text: preview.heading; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.heading; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
         Item {
             id: slope
-            Layout.fillWidth: true; Layout.preferredHeight: Math.max(Theme.dp(preview.compact ? 96 : 140),Theme.bodyMetrics.height*3+Theme.dp(preview.compact ? 12 : 30))
+            Layout.fillWidth: true; Layout.preferredHeight: Math.max(Theme.dp(preview.compact ? (preview.width<Theme.dp(360) ? 112 : 96) : 140),Theme.bodyMetrics.height*3+Theme.dp(preview.compact ? 12 : 30))
+            Rectangle {
+                readonly property real range: preview.samples.length ? Number(preview.samples[preview.samples.length-1].end || 0) : 0
+                visible: preview.marker>=0 && range>0; z: 2
+                width: Theme.dp(2); height: parent.height; radius: 1; color: Theme.signal
+                x: Math.min(1,preview.marker/Math.max(1,range))*parent.width-width/2
+                Accessible.ignored: true
+            }
             Image { anchors.fill: parent; source: "qrc:/ui/icons/weather/slope.svg"; sourceSize.width: 1600; sourceSize.height: 320; fillMode: Image.Stretch; Accessible.ignored: true }
             Repeater {
                 model: preview.samples
@@ -54,8 +62,8 @@ Control {
         }
         RowLayout {
             Layout.fillWidth: true
-            Label { text: qsTr("↖ Pod narty    ↘ W plecy"); color: Theme.headerMuted; font.pointSize: Theme.caption; Layout.fillWidth: true }
-            Label { text: "m/s"; color: Theme.headerMuted; font.pointSize: Theme.caption; Accessible.ignored: true }
+            Label { text: qsTr("↖ Pod narty    ↘ W plecy"); color: Theme.headerMuted; font.pointSize: Theme.caption }
+            Label { text: "  ·  m/s"; color: Theme.headerMuted; font.pointSize: Theme.caption; Accessible.ignored: true; Layout.fillWidth: true }
         }
         Loader {
             active: preview.selectedStation>=0 && !!preview.backend

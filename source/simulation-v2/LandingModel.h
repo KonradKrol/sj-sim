@@ -34,10 +34,25 @@ class LandingModel {
 public:
     explicit LandingModel(LandingParameters = {});
     LandingProbabilities probabilities(double distance, double realHs, double crosswind) const;
+    // Trainings and trial rounds: nobody needs marks there, so most ordinary landings are on two feet.
+    // Supports and falls stay as likely as in a contest.
+    static constexpr double practiceTwoFeet=.70;
+    static LandingProbabilities inPractice(LandingProbabilities);
+    // A contest jump far shorter than what the same athlete usually reaches from the same gate:
+    // some let it go and land on both feet, at worst every second one. A short jump from a low
+    // gate is no failure, and a long one is never let go.
+    static constexpr double mostGiveUp=.50;
+    static double givingUp(double distance,double usual,double k); // share of them, 0..mostGiveUp
     LandingKind sample(double distance, double realHs, double crosswind, RandomSource &) const;
+    static LandingKind sample(const LandingProbabilities &, RandomSource &);
+    // Mark of a faultless athlete for this length and kind of landing, without any randomness.
+    // What a real jump has less was lost for its style.
+    double cleanMark(LandingKind, double distance, double k, double realHs, double nominalHs=0) const;
     std::array<double,5> judges(int landingClass, LandingKind, double distance, double k, double realHs, RandomSource &, double nominalHs=0) const;
     const LandingParameters &parameters() const { return config; }
 private:
+    double distanceEffect(double distance,double k,double realHs,double nominalHs) const;
+    double difficulty(double distance,double realHs) const;
     LandingParameters config;
 };
 

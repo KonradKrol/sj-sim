@@ -1,3 +1,5 @@
+#include "../../competitions/PausedCompetition.h"
+#include "../../global/AppPaths.h"
 #include "../Library/ResourceLibraryWindow.h"
 #include "../Seasons/Stats/JumperStatsWindow.h"
 #include "../../balance/BalanceLabController.h"
@@ -8,6 +10,9 @@
 #include "QuickCalendar.h"
 #include "QuickRoster.h"
 #include "QuickRaceStats.h"
+#include "../../seasons/VirtualStandings.h"
+#include "QuickBroadcast.h"
+#include "../../jump3d/Scenery.h"
 #include "../EditorWidgets/KOSystem/KOGroupsListView.h"
 #include "../EditorWidgets/JumpersListEditorWindow.h"
 #include "../EditorWidgets/TeamsEditing/TeamEditorWidget.h"
@@ -43,6 +48,9 @@
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
 #include <QComboBox>
+#include <QFileDialog>
+#include <QSaveFile>
+#include <QJsonDocument>
 #include <QDialog>
 #include <QDoubleSpinBox>
 #include <QSpinBox>
@@ -83,6 +91,9 @@
 #include <functional>
 #include <algorithm>
 QT_CHARTS_USE_NAMESPACE
+#include "Jump3DScript.h"
+#include "Jump3DView.h"
+#include "QuickRaceStandings.h"
 
 QString quickPicture(const QPixmap &pixmap);
 QString quickDecoration(const QVariant &value);
@@ -94,8 +105,15 @@ bool webhookControl(const QObject *object) {
     if(auto *action=qobject_cast<const QAction *>(object))return action->text().contains("webhook",Qt::CaseInsensitive);
     return false;
 }
+// The classifications of the season that this competition counts for.
+QVector<Classification *> seasonClassifications(CompetitionManagerWindow &window) {
+    QVector<Classification *> choices;auto *event=window.getManager()->getCompetitionInfo();
+    if(window.getSingleCompetition() || !event || event->getSerieType()!=CompetitionInfo::Competition)return choices;
+    for(auto *classification:event->getClassificationsReference())if(classification)choices.append(classification);
+    return choices;
+}
 QString flagSource(const QString &country) {
-    const auto path=QDir::current().absoluteFilePath("flags/"+CountryCodes::toIso(country)+".svg");
+    const auto path=AppPaths::flagFile(country);
     static QHash<QString,QString> cache;
     if(!cache.contains(path))cache.insert(path,QFile::exists(path)?QUrl::fromLocalFile(path).toString():QString());
     return cache.value(path);
@@ -134,11 +152,36 @@ void QuickNode::update(const QVariantMap &values,const QVariantList &children) {
     if(m_values!=values) { m_values=values; emit valuesChanged(); }
     if(m_children!=children) { m_children=children; emit childrenChanged(); }
 }
+// A certificate of the hill, or a profile from which its shape can be made.
+static bool shownIn3D(const Hill &hill)
+{
+    const auto profile=hill.getSimulationProfile();
+    return Jump3DView::certificates().find(hill.getName(),hill.getKPoint(),hill.getHSPoint()) || (profile && (profile->geometry["mode"]=="custom" || (profile->k>=10 && profile->k<=350 && profile->hs<=400)));
+}
+
+// The hill of a competition that is being prepared, when the 3D view can show it.
+static bool preparedIn3D(CompetitionConfigWindow *configuration)
+{
+    if(!configuration)return false;
+    if(configuration->getType()==CompetitionConfigWindow::SeasonCompetition) {
+        const auto *event=configuration->getSeasonCompetition();const auto *hill=event?event->getHill():nullptr;return hill && shownIn3D(*hill);
+    }
+    const auto hill=configuration->configuredHill();return hill.getKPoint()>0 && hill.getHSPoint()>0 && shownIn3D(hill);
+}
+
 QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     QSettings settings;
     m_windSectors=settings.value("quickUi/windSectors",true).toBool();
     m_windDiagnostics=settings.value("quickUi/windDiagnostics",false).toBool();
     m_teamResultsMode=qBound(0,settings.value("quickUi/teamResultsMode",0).toInt(),2);
+    m_virtualStandings=settings.value("quickUi/virtualStandings",false).toBool();
+    m_broadcastPreview=settings.value("quickUi/broadcast/preview",true).toBool();
+    m_broadcastResults=settings.value("quickUi/broadcast/results",true).toBool();
+    m_broadcastMode=qBound(0,settings.value("quickUi/broadcast/mode",0).toInt(),2);
+    m_broadcastWhole=settings.value("quickUi/broadcast/wholeResults",false).toBool();
+    m_playIn3D=settings.value("quickUi/playIn3D",true).toBool();
+    m_broadcastJingle=settings.value("quickUi/broadcast/jingle",true).toBool();
+    m_placeArrows=settings.value("quickUi/placeArrows",false).toBool();
     m_dark=settings.value("quickUi/dark",false).toBool();
     m_colorTheme=qBound(0,settings.value("quickUi/colorTheme",0).toInt(),2);
     m_compactUi=false; // The previous density preset is superseded by the continuous UI scale.
@@ -146,6 +189,56 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     m_reducedMotion=settings.value("quickUi/reducedMotion",false).toBool();
     m_textScale=qBound(.75,settings.value("quickUi/textScale",1.).toDouble(),2.);
 }
+void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit changed();}
+void QuickAppearance::setBroadcastPreview(bool shown){if(shown==m_broadcastPreview)return;m_broadcastPreview=shown;QSettings().setValue("quickUi/broadcast/preview",shown);emit changed();}
+void QuickAppearance::setPlayIn3D(bool chosen){if(chosen==m_playIn3D)return;m_playIn3D=chosen;QSettings().setValue("quickUi/playIn3D",chosen);emit changed();}
+void QuickAppearance::setBroadcastResults(bool shown){if(shown==m_broadcastResults)return;m_broadcastResults=shown;QSettings().setValue("quickUi/broadcast/results",shown);emit changed();}
+void QuickAppearance::setBroadcastMode(int mode){mode=qBound(0,mode,2);if(mode==m_broadcastMode)return;m_broadcastMode=mode;QSettings().setValue("quickUi/broadcast/mode",mode);broadcastChanged();}
+// The settings keep only what differs from the usual set of a style, so every style has its own choice.
+static QString broadcastChangesKey(int style){return "quickUi/broadcast/cards"+QString::number(style);}
+static const QStringList broadcastEvents{"contest","qualification","trial","training"},broadcastShots{"fans","forerunner","eyes","tricks"}; // the events in the order of Broadcast::Event::Kind
+Broadcast::Plan QuickAppearance::programme() const
+{
+    QSettings settings;Broadcast::Plan plan(m_broadcastMode);
+    for(const auto &key:settings.value(broadcastChangesKey(m_broadcastMode)).toStringList())if(!plan.cards.remove(key))plan.cards.insert(key);
+    plan.tempo=QVector<double>{1.35,1.,.7}[qBound(0,settings.value("quickUi/broadcast/tempo",1).toInt(),2)];
+    plan.curious=qBound(0,settings.value("quickUi/broadcast/curious",int(Broadcast::Plan::Usual)).toInt(),2);
+    plan.prices=settings.value("quickUi/broadcast/prices",true).toBool();
+    for(const auto &event:settings.value("quickUi/broadcast/silent").toStringList())if(const int kind=broadcastEvents.indexOf(event);kind>=0)plan.silent.insert(kind);
+    return plan;
+}
+QVariantMap QuickAppearance::broadcastPlan() const
+{
+    if(!m_broadcastPlan.isEmpty())return m_broadcastPlan;
+    QSettings settings;const auto plan=programme();const auto quiet=settings.value("quickUi/broadcast/shotsOff").toStringList();QVariantMap cards,events,shots;
+    for(const auto &key:Broadcast::Plan::before()+Broadcast::Plan::between()+Broadcast::Plan::ending())cards[key]=plan.cards.contains(key);
+    for(int i=0;i<broadcastEvents.size();++i)events[broadcastEvents[i]]=!plan.silent.contains(i);
+    for(const auto &shot:broadcastShots)shots[shot]=!quiet.contains(shot);
+    const int tempo=qBound(0,settings.value("quickUi/broadcast/tempo",1).toInt(),2),often=qBound(0,settings.value("quickUi/broadcast/shots",2).toInt(),3);
+    m_broadcastPlan={{"cards",cards},{"events",events},{"shotKinds",shots},{"tempo",tempo},{"curious",plan.curious},{"prices",plan.prices},{"shots",often},
+        {"own",plan.cards!=Broadcast::Plan::usual(m_broadcastMode) || tempo!=1 || plan.curious!=Broadcast::Plan::Usual || !plan.prices || often!=2 || !plan.silent.isEmpty() || !quiet.isEmpty()}};
+    return m_broadcastPlan;
+}
+void QuickAppearance::setBroadcastPlan(const QString &key,const QVariant &value)
+{
+    if(!QStringList{"tempo","curious","prices","shots"}.contains(key) || broadcastPlan().value(key)==value)return;
+    QSettings().setValue("quickUi/broadcast/"+key,value);broadcastChanged();
+}
+void QuickAppearance::switchBroadcast(const QString &list,const QString &key,bool shown)
+{
+    const auto known=broadcastPlan().value(list).toMap();if(!known.contains(key) || known.value(key).toBool()==shown)return;
+    const QString name=list=="cards"?broadcastChangesKey(m_broadcastMode):list=="events"?QString("quickUi/broadcast/silent"):QString("quickUi/broadcast/shotsOff");
+    QSettings settings;auto changes=settings.value(name).toStringList();if(!changes.removeAll(key))changes.append(key);
+    settings.setValue(name,changes);broadcastChanged();
+}
+void QuickAppearance::resetBroadcast()
+{
+    QSettings settings;for(const auto &key:{broadcastChangesKey(m_broadcastMode),QString("quickUi/broadcast/silent"),QString("quickUi/broadcast/shotsOff"),QString("quickUi/broadcast/tempo"),QString("quickUi/broadcast/curious"),QString("quickUi/broadcast/prices"),QString("quickUi/broadcast/shots")})settings.remove(key);
+    broadcastChanged();
+}
+void QuickAppearance::setBroadcastWhole(bool whole){if(whole==m_broadcastWhole)return;m_broadcastWhole=whole;QSettings().setValue("quickUi/broadcast/wholeResults",whole);emit changed();}
+void QuickAppearance::setBroadcastJingle(bool played){if(played==m_broadcastJingle)return;m_broadcastJingle=played;QSettings().setValue("quickUi/broadcast/jingle",played);emit changed();}
+void QuickAppearance::setPlaceArrows(bool shown){if(shown==m_placeArrows)return;m_placeArrows=shown;QSettings().setValue("quickUi/placeArrows",shown);emit changed();}
 void QuickAppearance::setTeamResultsMode(int mode){mode=qBound(0,mode,2);if(mode==m_teamResultsMode)return;m_teamResultsMode=mode;QSettings().setValue("quickUi/teamResultsMode",mode);emit changed();}
 void QuickAppearance::setColorTheme(int value) { value=qBound(0,value,2);if(value==m_colorTheme)return;m_colorTheme=value;QSettings().setValue("quickUi/colorTheme",value);emit changed(); }
 void QuickAppearance::setDark(bool value) { if(value==m_dark) return; m_dark=value; QSettings().setValue("quickUi/dark",value); emit changed(); }
@@ -306,7 +399,7 @@ QVariantList QuickBridge::widgetChildren(QWidget *widget) {
         if(auto *entry=node(child)) children.append(QVariant::fromValue(entry));
     return children;
 }
-QuickNode *QuickBridge::node(QWidget *widget,bool force) {
+QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
     if(webhookControl(widget))return nullptr;
     if(!widget || (widget->isHidden() && !force) || qobject_cast<QQuickWidget *>(widget)) return nullptr;
     if(!force && widget->property("quickMenuOnly").toBool()) return nullptr;
@@ -357,6 +450,7 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force) {
             if(name == "checkBox_95HsRule") return tr("Po obniżeniu belki przez trenera przyznaj punkty za tę zmianę tylko za skok na co najmniej 95% HS.");
             if(name == "checkBox_dsq") return tr("Dopuszczaj losowe dyskwalifikacje. Częstość ustawisz przed konkursem.");
             if(name == "checkBox_hillRecordBreaking") return tr("Pozwól aktualizować rekord skoczni skokami z tego wydarzenia.");
+            if(name == "checkBox_koWaitTogether") return tr("Dotyczy tej serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.");
             if(name == "spinBox_jumpersInTeamCount") return tr("Tyle osób skacze w jednym zespole. Na przykład 2 oznacza duety, a 4 — czteroosobowe drużyny.");
             if(name == "spinBox_roundsCount") return tr("Liczba serii w konkursie. Uczestników i sposób awansu ustawisz osobno dla każdej serii.");
             if(name == "doubleSpinBox_formVariability") return tr("Większa zmienność pozwala wylosować większe zmiany formy. Nie zmienia OVR zawodników.");
@@ -431,7 +525,7 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force) {
         QStringList options; QVariantList enabled;
         for(int i=0;i<tabs->count();++i) { options<<tabs->tabText(i).remove('&'); enabled<<tabs->isTabEnabled(i); }
         data["kind"]="tabs"; data["options"]=options; data["optionEnabled"]=enabled; data["value"]=tabs->currentIndex();
-        if(auto *child=node(tabs->currentWidget(),true)) children.append(QVariant::fromValue(child));
+        if(includeTabPage)if(auto *child=node(tabs->currentWidget(),true)) children.append(QVariant::fromValue(child));
     } else if(auto *box=qobject_cast<QToolBox *>(widget)) {
         QStringList options; QVariantList enabled;
         for(int i=0;i<box->count();++i) { options<<box->itemText(i).remove('&'); enabled<<box->isItemEnabled(i); }
@@ -487,7 +581,15 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force) {
     } else if(auto *spin=qobject_cast<QDoubleSpinBox *>(widget)) {
         data["kind"]="number"; data["value"]=spin->value(); data["minimum"]=spin->minimum(); data["maximum"]=spin->maximum(); data["step"]=spin->singleStep(); data["decimals"]=spin->decimals(); data["suffix"]=spin->suffix(); data["prefix"]=spin->prefix(); data["enabled"]=spin->isEnabled()&&!spin->isReadOnly();
     } else if(auto *combo=qobject_cast<QComboBox *>(widget)) {
-        QStringList options,images;QVariantList enabled; for(int i=0;i<combo->count();++i) { options<<combo->itemText(i);images<<quickDecoration(QVariant::fromValue(combo->itemIcon(i)));enabled.append(bool(combo->model()->flags(combo->model()->index(i,combo->modelColumn(),combo->rootModelIndex()))&Qt::ItemIsEnabled)); }
+        QStringList options,images=combo->property("quickOptionImageSources").toStringList();
+        const bool resolveIcons=images.size()!=combo->count();
+        if(resolveIcons)images.clear();
+        QVariantList enabled;
+        for(int i=0;i<combo->count();++i){
+            options.append(combo->itemText(i));
+            if(resolveIcons)images.append(quickDecoration(QVariant::fromValue(combo->itemIcon(i))));
+            enabled.append(bool(combo->model()->flags(combo->model()->index(i,combo->modelColumn(),combo->rootModelIndex()))&Qt::ItemIsEnabled));
+        }
         data["optionEnabled"]=enabled;
         data["optionImages"]=images;
         const bool athleteOrHill = QStringList{"comboBox_existingHill","comboBox_existingJumper","comboBox_hill","comboBox_hillFilter"}.contains(widget->objectName());
@@ -569,6 +671,60 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force) {
     if(data.value("kind")=="column" && children.isEmpty() && shortcuts.isEmpty()) return nullptr;
     entry->update(data,children); return entry;
 }
+namespace {
+// The other athlete of the knockout pair of a jumper, when the rules let the athletes of a pair wait for each other.
+Jumper *pairPartner(AbstractCompetitionManager *manager,const Jumper *jumper)
+{
+    auto *individual=dynamic_cast<IndividualCompetitionManager *>(manager);if(!individual || !jumper)return nullptr;
+    const auto *rules=manager->getCompetitionRules();const int round=manager->getActualRound();
+    if(!rules)return nullptr;
+    const auto rounds=rules->getRounds();if(round<1 || round>rounds.size() || !rounds[round-1].getKO() || rounds[round-1].getCountInKOGroup()!=2 || !rounds[round-1].getKoWaitTogether())return nullptr;
+    auto *ko=individual->getKOManager();if(!ko || !ko->getGroups())return nullptr;
+    for(const auto &group:*ko->getGroups()) {
+        const auto jumpers=group.getJumpers();
+        if(jumpers.size()==2 && (jumpers[0]==jumper || jumpers[1]==jumper))return jumpers[0]==jumper?jumpers[1]:jumpers[0];
+    }
+    return nullptr;
+}
+// What makes the latest jump stand out, as television marks it: the longest of the competition so far.
+QVariantMap latestJumpMark(AbstractCompetitionManager *manager)
+{
+    QVector<JumpData> jumps;
+    for(const auto &result:manager->getResults()->getResultsReference()) {
+        jumps+=result.getJumps();for(const auto &member:result.getTeamJumpersResults())jumps+=member.getJumps();
+    }
+    int latest=-1;double latestTime=-1;
+    for(int i=0;i<jumps.size();++i){const double time=jumps[i].getSimulationV2Data().value("startSeconds").toDouble(-1);if(time>latestTime){latestTime=time;latest=i;}}
+    if(latest<0 || !jumps[latest].getJumper())return {};
+    double before=0;for(int i=0;i<jumps.size();++i)if(i!=latest)before=std::max(before,jumps[i].getDistance());
+    const double distance=jumps[latest].getDistance();
+    QVariantMap mark{{"name",jumps[latest].getJumper()->getNameAndSurname()}};
+    if(jumps.size()>=4 && distance>before)mark["longest"]=true;
+    return mark.size()>1?mark:QVariantMap();
+}
+
+const JumpData *roundJump(AbstractCompetitionManager *manager,Jumper *jumper)
+{
+    auto *result=jumper?manager->getResults()->getResultOfIndividualJumper(jumper):nullptr;const int round=manager->getActualRound();
+    if(!result || round<1)return nullptr;
+    // Read only: a write access would detach shared jumps and leave the jump on the screen pointing to freed memory.
+    const QVector<JumpData> &jumps=result->getJumpsReference();
+    return jumps.size()>=round?&jumps[round-1]:nullptr;
+}
+
+std::optional<Jump3DView::PairPartner> completedPairPartner(CompetitionManagerWindow &window, const Jumper *jumper,
+                                                           const Hill &hill, const Jump3D::HillCertificate &certificate)
+{
+    auto *manager=window.getManager();
+    auto *partner=pairPartner(manager,jumper);
+    const auto *jump=roundJump(manager,partner);
+    if(!jump || jump->getDNS() || jump->getDSQ() || jump->getDistance()<=0)return std::nullopt;
+    auto script=Jump3DScript::from(*jump,hill.getKPoint(),hill.getHSPoint(),window.jump3DWeather(),window.jump3DModel());
+    if(std::abs(certificate.k-script.k)>.04*certificate.k)script.k=certificate.k;
+    return Jump3DView::PairPartner{std::move(script),QString::number(window.startNumber(partner))};
+}
+}
+
 void QuickBridge::refresh() {
     if(!m_window || !m_content || m_refreshing) return;
     m_refreshing=true;
@@ -582,14 +738,14 @@ void QuickBridge::refresh() {
         const QVariantMap context{{"exampleBusy",m_window->property("exampleSeasonPreparing").toBool()},{"showWelcome",!QSettings().value("onboarding/welcomeDismissed",false).toBool()}};
         if(context!=m_context){m_context=context;emit changed();}
     }
-    if(!m_home) {
-        auto *root=qobject_cast<SimulationSaveManagerWindow *>(m_window.data())?nullptr:layoutNode(m_content->layout());
+    if(auto *stats=qobject_cast<JumperStatsWindow *>(m_window.data())) {
+        m_root->update({{"kind","athleteStats"},{"backend",QVariant::fromValue<QObject *>(stats)}});
+    } else if(!m_home) {
+        const bool customTabs=qobject_cast<SimulationSaveManagerWindow *>(m_window.data()) ||
+            qobject_cast<CompetitionConfigWindow *>(m_window.data()) ||
+            profile()=="DatabaseEditorWindow";
+        auto *root=customTabs?nullptr:layoutNode(m_content->layout());
         compose(root);
-        if(auto *stats=qobject_cast<JumperStatsWindow *>(m_window.data())) {
-            for(auto *chart:m_content->findChildren<QChartView *>())chart->setProperty("quickMenuOnly",true);
-            m_root->update({{"kind","athleteStats"},{"backend",QVariant::fromValue<QObject *>(stats)}});
-        }
-
     }
     for(auto named=m_named.cbegin();named!=m_named.cend();++named) if(named.value()) node(named.value(),true);
     QVariantList actions;
@@ -610,7 +766,7 @@ void QuickBridge::refresh() {
         if(context!=m_context){m_context=context;emit changed();}
     }
     if(auto *configuration=qobject_cast<CompetitionConfigWindow *>(m_window)) {
-        QVariantMap context;context["suggestedGate"]=configuration->getWeatherSetup()?m_window->property("suggestedGate"):QVariant(configuration->suggestedGate());if(auto *gate=m_content->findChild<QSpinBox *>("spinBox_startGate"))context["startingGate"]=gate->value();
+        QVariantMap context;context["in3D"]=preparedIn3D(configuration);context["suggestedGate"]=configuration->getWeatherSetup()?m_window->property("suggestedGate"):QVariant(configuration->suggestedGate());if(auto *gate=m_content->findChild<QSpinBox *>("spinBox_startGate"))context["startingGate"]=gate->value();
         if(context!=m_context){m_context=context;emit changed();}
     }
     if(auto *season=qobject_cast<SimulationSaveManagerWindow *>(m_window)) {
@@ -628,8 +784,11 @@ void QuickBridge::refresh() {
         auto *manager=window->getManager();
         QVariantMap context{{"complete",manager->checkCompetitionEnd()},{"roundComplete",manager->checkRoundEnd()},{"liveStage",window->getLiveStage()},{"round",manager->getActualRound()},{"roundCount",manager->effectiveRoundsCount()},{"qualifications",manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications},
                             {"athlete",qMin(manager->getActualStartListIndex()+1,manager->getStartListStatusesReference().size())},{"athleteCount",manager->getStartListStatusesReference().size()}};
+        context["canPutAside"]=window->canPutAside();
         if(auto *team=dynamic_cast<TeamCompetitionManager *>(manager))context["group"]=team->getActualGroup();
         context["automaticPlayback"]=window->automaticPlayback();
+        context["judge"]=QVariantMap{{"seat",window->judgeSeat()},{"waiting",window->judgeAwaited()},{"marked",manager->getCompetitionRules() && manager->getCompetitionRules()->getHasJudgesPoints()}};
+        if(const auto last=window->lastReplay().jump;last && last->getJumper() && window->getLiveStage()==0)context["replayable"]=last->getJumper()->getNameAndSurname();
         context["liveWaitSeconds"]=QSettings().value("quickUi/liveWaitSeconds",5);
         context["liveFlightSeconds"]=QSettings().value("quickUi/liveFlightSeconds",7);
         context["manipulationPending"]=window->property("jumpManipulationPending");
@@ -640,6 +799,11 @@ void QuickBridge::refresh() {
         context["windPreview"]=window->property("simulationWindPreview");
         context["windPreviewTime"]=window->property("simulationWindPreviewTime");
         context["nextKoEditable"]=dynamic_cast<IndividualCompetitionManager *>(manager) && manager->checkRoundEnd() && !manager->checkCompetitionEnd() && manager->getActualRound()<manager->effectiveRoundsCount() && manager->getCompetitionRules()->getRoundsReference()[manager->getActualRound()].getKO();
+        if(auto *hill=manager->getCompetitionInfo()->getHill()) {
+            context["jump3DAvailable"]=shownIn3D(*hill);
+            context["hillName"]=hill->getName();context["hillSize"]=hill->getHSPoint();
+            context["ceremony"]=manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Competition && manager->checkCompetitionEnd();
+        }
         if(auto *hill=manager->getCompetitionInfo()->getHill())context["hillFlag"]=quickPicture(CountryFlagsManager::getFlagPixmap(hill->getCountryCode().toLower()));
         double wind=0;if(auto *label=m_content->findChild<QLabel *>("label_actualAvgWind")){auto value=label->text();value.remove(QRegularExpression("[^0-9.,+−-]"));value.replace(',', '.');value.replace(QChar(0x2212),'-');wind=value.toDouble();}context["windValue"]=wind;
         if(window->getLiveStage()>0 && window->getLiveStage()<5) {
@@ -683,6 +847,90 @@ void QuickBridge::refresh() {
         }
         if(window->getLiveStage()>0 && window->getLiveStage()<5)
             for(const auto &key:{"currentGap","currentGapGroup"}) {if(m_context.contains(key))context[key]=m_context.value(key);else context.remove(key);}
+        // The standings of the season with this competition in them, only for a competition of a season.
+        if(const auto choices=seasonClassifications(*window);!choices.isEmpty()) {
+            const auto chosen=m_content->property("virtualStandings").toString();auto *shown=choices.first();QStringList names;QVariantList ids;
+            for(auto *choice:choices){names.append(choice->getName());ids.append(choice->getIDStr());if(choice->getIDStr()==chosen)shown=choice;}
+            QVariantMap season{{"names",names},{"ids",ids},{"selected",ids.indexOf(shown->getIDStr())}};
+            const int stage=window->getLiveStage();const auto known=m_context.value("seasonStandings").toMap();
+            if(stage>0 && stage<5) { // not before the result is shown
+                if(known.value("selected")==season.value("selected") && known.contains("rows"))season=known;else season["note"]=tr("Pojawi się po tym skoku.");
+            }
+            else if(m_appearance->virtualStandings()) {
+                const auto latest=window->latestJumper();const auto *latestTeam=window->latestTeam();QVariantList rows;
+                const bool teams=shown->getClassificationType()==Classification::Team;
+                const QString latestCountry=latestTeam?latestTeam->getCountryCode():latest?latest->getCountryCode():QString();
+                for(const auto &row:VirtualStandings::rows(*shown,*manager)) {
+                    if(row.points<=0 && row.gained<=0)continue;
+                    rows.append(QVariantMap{{"place",row.place},{"change",row.before?row.before-row.place:0},{"name",teams?CountryCodes::toFis(row.country):row.jumper?row.jumper->getNameAndSurname():QString()},{"flag",flagSource(row.country)},
+                        {"points",classificationPointsText(row.points)},{"gained",row.gained>0?classificationPointsText(row.gained):QString()},{"waiting",row.waiting},{"latest",teams?row.country==latestCountry:row.jumper && row.jumper==latest}});
+                }
+                if(rows.isEmpty()) { // early in the first competition nobody's points are certain: the order so far
+                    for(const auto *result:QuickRaceStandings::ranking(*manager)) {
+                        const auto *jumper=result->getJumper();const auto *team=result->getTeam();
+                        if(result->getPosition()<1 || (teams?!team:!jumper || team))continue;
+                        const QString country=team?team->getCountryCode():jumper->getCountryCode();
+                        rows.append(QVariantMap{{"place",result->getPosition()},{"change",0},{"name",teams?CountryCodes::toFis(country):jumper->getNameAndSurname()},{"flag",flagSource(country)},
+                            {"points",classificationPointsText(0)},{"gained",QString()},{"waiting",false},{"latest",teams?country==latestCountry:jumper==latest}});
+                    }
+                    if(!rows.isEmpty())season["note"]=tr("Na razie kolejność w zawodach. Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.");
+                    else if(manager->getActualStartListIndex()>0)season["note"]=tr("Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.");
+                }
+                season["rows"]=rows;
+            }
+            context["seasonStandings"]=season;
+        }
+        if(window->isJump3DOpen()) {
+            context["automaticSeconds"]=window->automaticSeconds();
+            const int stage=window->getLiveStage();
+            // The table must not know the result before the picture does.
+            if(stage>0 && stage<5){for(const auto &key:{"standings","next","startList"})if(m_context.contains(key))context[key]=m_context.value(key);}
+            else {
+                const bool begun=manager->getActualStartListIndex()>0 || stage>0 || manager->checkRoundEnd() || manager->checkCompetitionEnd(); // the last jump belongs to this part of the round
+                context["standings"]=QuickRaceStandings::current(*manager,begun?window->latestJumper():nullptr,begun?window->latestTeam():nullptr,1000,flagSource);
+                if(begun)if(const auto mark=latestJumpMark(manager);!mark.isEmpty())context["jumpMark"]=mark;
+                // Both athletes of a knockout pair have jumped: their duel for the picture.
+                if(auto *latest=const_cast<Jumper *>(window->latestJumper());begun && latest)if(auto *other=pairPartner(manager,latest)) {
+                    const auto *mine=roundJump(manager,latest),*theirs=roundJump(manager,other);auto *ko=dynamic_cast<IndividualCompetitionManager *>(manager)->getKOManager();
+                    if(mine && theirs) {
+                        QVariantList pair;
+                        for(auto *athlete:{other,latest}) {
+                            auto *result=manager->getResults()->getResultOfIndividualJumper(athlete);const auto *jump=athlete==latest?mine:theirs;
+                            pair.append(QVariantMap{{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())},{"distance",jump->getDistance()},
+                                {"points",result?qRound64(result->getPointsSum()*10)/10.:0.},{"winner",ko && ko->getStatuses().value(athlete,KORoundManager::Waiting)==KORoundManager::Winner}});
+                        }
+                        context["koPair"]=pair;
+                    }
+                }
+                if(const auto next=window->jump3DNext();next.athlete) {
+                    auto *team=dynamic_cast<TeamCompetitionManager *>(manager);
+                    QVariantMap shown{{"name",next.athlete->getNameAndSurname()},{"flag",flagSource(next.athlete->getCountryCode())},{"number",next.number},{"gate",next.gate}};
+                    auto *result=team?manager->getResults()->getResultOfTeam(team->getActualTeam()):manager->getResults()->getResultOfIndividualJumper(next.athlete);
+                    if(result && !result->getJumps().isEmpty()) {
+                        shown["points"]=qRound64(result->getPointsSum()*10)/10.;
+                        if(!team)shown["distance"]=result->getJumps().last().getDistance();
+                        if(context.contains("previousPosition"))shown["place"]=context.value("previousPosition");
+                    }
+                    if(team)shown["team"]=team->getActualTeam()->getCountryCode();
+                    context["next"]=shown;
+                }
+                // The rest of the start list from the athlete on the beam on, with the places after the round before.
+                {
+                    auto *team=dynamic_cast<TeamCompetitionManager *>(manager);const int round=manager->getActualRound();
+                    const int count=(round-1)*(team?manager->getCompetitionRules()->getJumpersInTeamCount():1);
+                    const auto &statuses=manager->getStartListStatusesReference();QVariantList rows;int remaining=0;
+                    for(int i=qMax(0,manager->getActualStartListIndex());i<statuses.size();++i) {
+                        const auto *athlete=statuses[i].getJumper();
+                        if(statuses[i].getJumpStatus()!=StartListCompetitorStatus::Unfinished || !athlete)continue;
+                        ++remaining;
+                        QVariantMap row{{"number",window->startNumber(athlete)},{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())}};
+                        if(round>1 && !team)if(auto *ranked=manager->getResults()->getResultOfIndividualJumper(const_cast<Jumper *>(athlete)))row["place"]=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,count).value("position");
+                        rows.append(row);
+                    }
+                    context["startList"]=QVariantMap{{"rows",rows},{"remaining",remaining}};
+                }
+            }
+        }
         if(context!=m_context) { m_context=context;emit changed(); }
     }
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window || m_content->findChild<ResultsHistoryWidget *>()) {
@@ -711,7 +959,7 @@ void QuickBridge::refresh() {
                 summary["weightedTotal"]=result->pointsForJumps(round,round);
                 summary["totalPoints"]=QString::number(result->pointsForJumps(round,round),'f',1)+tr(" pkt");
                 const auto weights=result->getCompetition()->getRulesPointer()->getRoundPointWeights(round);QVariantList terms;bool weighted=false;
-                for(int r=0;r<round && r<result->getJumpsReference().size();++r){const double weight=weights.value(r,1.),points=result->getJumpsReference()[r].getPoints();weighted=weighted || std::abs(weight-1.)>1e-9;terms.append(QVariantMap{{"round",r+1},{"points",points},{"weight",weight},{"contribution",points*weight}});}
+                for(int r=0;r<round && r<result->getJumpsReference().size();++r){const double weight=weights.value(r,1.),points=std::as_const(result->getJumpsReference())[r].getPoints();weighted=weighted || std::abs(weight-1.)>1e-9;terms.append(QVariantMap{{"round",r+1},{"points",points},{"weight",weight},{"contribution",points*weight}});}
                 const auto &rounds=result->getCompetition()->getRulesPointer()->getRoundsReference();
                 const bool reset=round>1 && round<=rounds.size() && rounds[round-1].getResetPoints();
                 summary["resetPoints"]=reset;summary["weighted"]=weighted && !reset;summary["weightTerms"]=terms;
@@ -721,7 +969,7 @@ void QuickBridge::refresh() {
                     summary["position"]=QString::number(position);summary["positionNumber"]=position;
                     const bool teamCompetition=result->getCompetition()->getRules().getCompetitionType()==CompetitionRules::Team;
                     summary["competitionPosition"]=QString::number(teamCompetition?history->snapshot.individualPosition(result->getJumper()):position);
-                    if(history->individualRanking()){double sum=0;for(int i=0;i<round && i<result->getJumpsReference().size();++i)sum+=result->getJumpsReference()[i].getPoints();summary["totalPoints"]=QString::number(sum,'f',1)+tr(" pkt");summary["weighted"]=false;summary["resetPoints"]=false;}
+                    if(history->individualRanking()){double sum=0;for(int i=0;i<round && i<result->getJumpsReference().size();++i)sum+=std::as_const(result->getJumpsReference())[i].getPoints();summary["totalPoints"]=QString::number(sum,'f',1)+tr(" pkt");summary["weighted"]=false;summary["resetPoints"]=false;}
                 }
             }
             const auto rank=selected->property("quickRankSummary").toMap();
@@ -778,6 +1026,7 @@ void QuickBridge::refresh() {
             for(const auto *key:{"totalPoints","leaderGap","weights","quality","precipitation","dailyFormBonus"})
                 visibility[key]=settings.value(QString("quickUi/jumpDetails/%1").arg(key),QString(key)!="quality" && QString(key)!="precipitation" && QString(key)!="dailyFormBonus").toBool();
             visibility["leaderGap"]=visibility.value("leaderGap").toBool() && choice.getPositionAfterJump();
+            if(qApp->property("seasonFormHidden").toBool())visibility["dailyFormBonus"]=false;
             const auto format=[](double value,int decimals){return QLocale().toString(value,'f',decimals);};
             const bool final=stage==0 || stage>=5;
             if(stage==0 || stage>=2)summary["distance"]=displayedJump->getDNS()?QString("DNS"):displayedJump->getDSQ()?QString("DSQ"):format(displayedJump->getDistance(),1)+" m";
@@ -840,7 +1089,25 @@ void QuickBridge::refresh() {
                     summary["precipitation"]=(metadata.value("precipitationKind").toInt()==1?tr("Deszcz"):tr("Śnieg"))+" "+QLocale().toString(metadata.value("precipitation").toDouble(),'f',1)+" / 10";
             }
             for(const auto *key:{"takeoff","flight","random","snow"})summary.remove(key);
-            if(rules && !rules->getHas95HSRule())summary.remove("hs95");
+            if((rules && !rules->getHas95HSRule()) || !(stage==0 || stage>=2))summary.remove("hs95");
+        }
+        // The place after the rounds before stays beside the athlete during the whole jump.
+        if(auto *manager=window?window->getManager():nullptr;manager && displayedJump && displayedJump->getJumper() && !(history && history->active())) {
+            const bool team=dynamic_cast<TeamCompetitionManager *>(manager);auto *preview=qobject_cast<JumperCompetitionResultsWidget *>(selected);
+            const int jumps=team?qMax(1,manager->getCompetitionRules()->getJumpersInTeamCount()):1; // of one round
+            auto *ranked=!team?manager->getResults()->getResultOfIndividualJumper(displayedJump->getJumper())
+                :displayedJump->getJumper()==window->latestJumper() && window->latestTeam()?manager->getResults()->getResultOfTeam(const_cast<Team *>(window->latestTeam())):nullptr;
+            if((stage==0 || stage>=5) && window->isJump3DOpen() && ranked
+                && manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications
+                && !displayedJump->getDNS() && !displayedJump->getDSQ()) {
+                const int qualification=team?manager->qualificationStatus(ranked->getTeam())
+                                            :manager->qualificationStatus(displayedJump->getJumper());
+                summary["qualified"]=qualification==StartListCompetitorStatus::SureAdvanced;
+            }
+            const int round=!ranked?1:team?(int(ranked->getJumps().size())-1)/jumps+1:preview && preview->getJumperResult()?preview->selectedRound()+1:1;
+            if(round>1)if(const auto standing=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,(round-1)*jumps);!standing.isEmpty()) {
+                summary["placeBefore"]=standing.value("position");summary["roundBefore"]=round-1;summary["teamBefore"]=team;
+            }
         }
         if(summary!=m_jumpSummary) { m_jumpSummary=summary;emit changed(); }
     }
@@ -895,6 +1162,30 @@ void QuickBridge::activate(int id,int entry) {
         deferRefresh();
     });
 }
+void QuickBridge::startCompetition(int id) {
+    QPointer<QAbstractButton> button=qobject_cast<QAbstractButton *>(m_objects.value(id));
+    if(!button || !button->isEnabled())return;
+    const bool scene=m_appearance->playIn3D() && preparedIn3D(qobject_cast<CompetitionConfigWindow *>(m_window));const QVariant look=m_window->property("look3D");
+    QPointer<QuickBridge> self(this);QPointer<QWidget> settings=m_window;
+    QTimer::singleShot(0,this,[self,settings,button,scene,look] {
+        if(!button)return;
+        // Both wait for the window of the competition, which opens when this one has closed.
+        qApp->setProperty("playIn3D",scene?QVariant(true):QVariant());qApp->setProperty("look3D",look);button->click();
+        // Something has to be corrected first.
+        if(settings && settings->isVisible()){qApp->setProperty("playIn3D",QVariant());qApp->setProperty("look3D",QVariant());}
+        if(self)self->deferRefresh();
+    });
+}
+void QuickBridge::prepareLook(const QString &key,const QVariant &value) {
+    if(key=="scenery")QSettings().setValue("quickUi/jump3d/scenery",Jump3D::Scenery::byId(value.toString()).id);
+    else if(key=="weather")m_window->setProperty("look3D",qBound(0,value.toInt(),int(Jump3D::Environment::WeatherCount)-1));
+    deferRefresh();
+}
+bool QuickBridge::takePlayIn3D() {
+    // The chosen weather belongs to this competition only.
+    if(qobject_cast<CompetitionManagerWindow *>(m_window))connect(m_window,&QObject::destroyed,qApp,[]{qApp->setProperty("look3D",QVariant());});
+    const bool wanted=qApp->property("playIn3D").toBool();if(wanted)qApp->setProperty("playIn3D",QVariant());return wanted;
+}
 void QuickBridge::triggerAction(int id) {
     if(m_window && m_window->property("resultHistoryPaused").toBool())return;
     QPointer<QObject> object=m_objects.value(id);
@@ -945,7 +1236,7 @@ void QuickBridge::close() { QTimer::singleShot(0,this,[this] { if(m_window) m_wi
 QObject *QuickBridge::find(const QString &name) {
     if(m_groups.contains(name))return m_groups.value(name);
     QWidget *widget=nullptr;
-    if((name=="automaticFormEnabled" || name=="checkBox_automaticRaceGate" || name=="developerAdvanceForm" || name=="developerSimulateContests") && m_window)widget=m_window->findChild<QWidget *>(name);
+    if((name=="automaticFormEnabled" || name=="checkBox_automaticRaceGate" || name=="developerAdvanceForm" || name=="developerSimulateContests" || name=="pushButton_exportResultsImage" || name=="pushButton_publishResultsDiscord" || name=="pushButton_publishJumpDiscord") && m_window)widget=m_window->findChild<QWidget *>(name);
     if(name=="quickSelectedName" && m_content) {
         for(auto *child:m_content->findChildren<QWidget *>())if(child->inherits("JumperCompetitionResultsWidget")) {
             widget=child->findChild<QWidget *>("label_nameAndSurname");break;
@@ -1022,8 +1313,15 @@ QuickNode *QuickBridge::koGroupsNode(KOGroupsListView *koList) {
         largest=qMax(largest,int(members.size()));groups.append(QVariantMap{{"id",group.getIDStr()},{"number",group.getNumber()},{"members",members}});
     }
     auto *choice=m_content->findChild<QComboBox *>("comboBox_groupsSelectionType");QStringList methods;
-    if(choice)methods=QStringList{tr("Klasycznie"),tr("Klasycznie · większe grupy"),tr("Losowo z koszyków"),tr("Losowo")};
-    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",choice?choice->currentIndex():0}});
+    QVariantList methodChoices;
+    int methodIndex=-1;
+    if(choice)for(int index=1;index<choice->count();++index){
+        if(index-1==CompetitionRules::Manual)continue;
+        if(index==choice->currentIndex())methodIndex=methods.size();
+        methods.append(choice->itemText(index));
+        methodChoices.append(index);
+    }
+    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"locked",!koList->isEnabled()},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",methodIndex},{"methodChoices",methodChoices}});
     return ko;
 }
 
@@ -1068,16 +1366,42 @@ void QuickBridge::compose(QuickNode *base) {
         for(auto *button:page->findChildren<QPushButton *>())if(button->isVisibleTo(page)&&!container->isAncestorOf(button)&&(!nativeEditor||!nativeEditor->isAncestorOf(button)))actions.append(QVariant::fromValue(node(button,true)));
         auto *season=qobject_cast<SimulationSaveManagerWindow *>(m_window);
         const QVariant rosterBackend=SimulationSave::activeRosterFeatureEnabled() && season && container->getType()==DatabaseItemsListView::JumpersListsItems ? QVariant::fromValue(static_cast<QObject *>(season)) : QVariant();
-        QVariantList seasonProfiles;
+        SeasonProfileRows seasonProfiles;
         const bool seasonLibrary=season && (container->getType()==DatabaseItemsListView::SeasonJumpersItems || container->getType()==DatabaseItemsListView::SeasonHillsItems);
-        if(seasonLibrary) {
-            auto flag=[](const QString &country){return QUrl::fromLocalFile(QDir("flags").absoluteFilePath(CountryCodes::toIso(country)+".svg")).toString();};
-            auto *save=season->getSimulationSave();
-            if(container->getType()==DatabaseItemsListView::SeasonJumpersItems){int index=0;for(auto *actor:save->getJumpersReference()){
-                const auto profile=actor->getSimulationProfile();seasonProfiles.append(QVariantMap{{"id",actor->getIDStr()},{"index",index++},{"label",actor->getNameAndSurname()},{"country",actor->getCountryCode()},{"flag",flag(actor->getCountryCode())},{"overall",profile?profile->overall:0}});
-            }}else if(container->getType()==DatabaseItemsListView::SeasonHillsItems){int index=0;for(auto *hill:save->getHillsReference())seasonProfiles.append(QVariantMap{{"id",hill->getIDStr()},{"index",index++},{"label",hill->getName()},{"country",hill->getCountryCode()},{"flag",flag(hill->getCountryCode())},{"hs",hill->getHSPoint()}});}
+        if(auto *model=view->model();seasonLibrary && model) {
+            if(!m_seasonProfileRows.contains(model)){
+                const auto invalidate=[this,model]{m_seasonProfileRows[model].revision=0;};
+                connect(model,&QAbstractItemModel::dataChanged,this,invalidate);
+                connect(model,&QAbstractItemModel::modelReset,this,invalidate);
+                connect(model,&QAbstractItemModel::layoutChanged,this,invalidate);
+                connect(model,&QAbstractItemModel::rowsInserted,this,invalidate);
+                connect(model,&QAbstractItemModel::rowsRemoved,this,invalidate);
+                connect(model,&QAbstractItemModel::rowsMoved,this,invalidate);
+                connect(model,&QObject::destroyed,this,[this,model]{m_seasonProfileRows.remove(model);});
+            }
+            auto &cached=m_seasonProfileRows[model];
+            if(!cached.revision){
+                cached.rows.clear();
+                QHash<QString,QString> flags;
+                const auto flag=[&flags](const QString &country) {
+                    if(!flags.contains(country))flags.insert(country,AppPaths::flagUrl(country));
+                    return flags.value(country);
+                };
+                auto *save=season->getSimulationSave();
+                int index=0;
+                if(container->getType()==DatabaseItemsListView::SeasonJumpersItems){
+                    for(auto *actor:save->getJumpersReference()){
+                        const auto profile=actor->getSimulationProfile();
+                        cached.rows.append(QVariantMap{{"id",actor->getIDStr()},{"index",index++},{"label",actor->getNameAndSurname()},{"country",actor->getCountryCode()},{"flag",flag(actor->getCountryCode())},{"overall",profile?profile->overall:0}});
+                    }
+                }else{
+                    for(auto *hill:save->getHillsReference())cached.rows.append(QVariantMap{{"id",hill->getIDStr()},{"index",index++},{"label",hill->getName()},{"country",hill->getCountryCode()},{"flag",flag(hill->getCountryCode())},{"hs",hill->getHSPoint()}});
+                }
+                cached.revision=++m_seasonProfileRevision;
+            }
+            seasonProfiles=cached;
         }
-        entry->update({{"kind","catalog"},{"seasonLibrary",seasonLibrary},{"seasonHill",container->getType()==DatabaseItemsListView::SeasonHillsItems},{"seasonBackend",QVariant::fromValue<QObject *>(season)},{"seasonSelectedId",seasonLibrary?season->selectedSeasonProfileId(container->getType()==DatabaseItemsListView::SeasonHillsItems):QString()},{"seasonProfiles",seasonProfiles},{"rosterBackend",rosterBackend},{"athleteStudio",profile()=="DatabaseEditorWindow" && page->objectName()=="tab_jumpers"?m_window->property("athleteStudio"):QVariant()},{"hillStudio",profile()=="DatabaseEditorWindow" && page->objectName()=="tab_hills"?m_window->property("hillStudio"):QVariant()},{"singleClickEdit",view->property("quickSingleClickEdit").toBool() || (profile()=="DatabaseEditorWindow" && view->model() && QList<QByteArray>{"JumpersListModel","CompetitionRulesListModel","PointsForPlacesPresetsListModel"}.contains(view->model()->metaObject()->className()))},{"actionsRow",actions},{"list",QVariant::fromValue(node(view,true))},{"editor",QVariant::fromValue(editor)},{"toolbar",toolbar},{"editRequest",entry->property("editRequest").toInt()}});
+        entry->update({{"kind","catalog"},{"seasonLibrary",seasonLibrary},{"seasonHill",container->getType()==DatabaseItemsListView::SeasonHillsItems},{"seasonBackend",QVariant::fromValue<QObject *>(season)},{"seasonSelectedId",seasonLibrary?season->selectedSeasonProfileId(container->getType()==DatabaseItemsListView::SeasonHillsItems):QString()},{"seasonProfiles",seasonProfiles.rows},{"seasonProfileRevision",seasonProfiles.revision},{"rosterBackend",rosterBackend},{"singleClickEdit",view->property("quickSingleClickEdit").toBool() || (profile()=="DatabaseEditorWindow" && view->model() && QList<QByteArray>{"JumpersListModel","CompetitionRulesListModel","PointsForPlacesPresetsListModel"}.contains(view->model()->metaObject()->className()))},{"actionsRow",actions},{"list",seasonLibrary?QVariant():QVariant::fromValue(node(view,true))},{"editor",QVariant::fromValue(editor)},{"toolbar",toolbar},{"editRequest",entry->property("editRequest").toInt()}});
         return entry;
     };
     if(m_window->property("jumpDraft").isValid()) {
@@ -1086,15 +1410,19 @@ void QuickBridge::compose(QuickNode *base) {
             {"submitId",idFor(m_content->findChild<QPushButton *>("pushButton_submit_2"))}});return;
     }
     if(m_window->property("formLabController").isValid()){m_root->update({{"kind","formLab"},{"backend",m_window->property("formLabController")}});return;}
+    if(m_window->property("countriesController").isValid()){m_root->update({{"kind","countriesEditor"},{"backend",m_window->property("countriesController")}});return;}
     if(m_window->property("balanceLabController").isValid()){m_root->update({{"kind","balanceLab"},{"backend",m_window->property("balanceLabController")}});return;}
     if(m_window->property("playgroundController").isValid()){m_root->update({{"kind","playground"},{"backend",m_window->property("playgroundController")}});return;}
     if(m_window->objectName()=="classificationContributionDetails"){
         auto *table=m_content->findChild<QTableView *>("classificationContributionTable");
-        m_root->update({{"kind","classificationContributions"},{"country",m_window->property("contributionCountry")},{"name",m_window->property("contributionName")},{"total",classificationPointsText(m_window->property("contributionTotal").toDouble())},{"flag",QUrl::fromLocalFile(QDir("flags").absoluteFilePath(CountryCodes::toIso(m_window->property("contributionCountry").toString())+".svg")).toString()},{"tableField",QVariant::fromValue(node(table,true))}});return;
+        m_root->update({{"kind","classificationContributions"},{"country",m_window->property("contributionCountry")},{"name",m_window->property("contributionName")},{"total",classificationPointsText(m_window->property("contributionTotal").toDouble())},{"flag",AppPaths::flagUrl(m_window->property("contributionCountry").toString())},{"tableField",QVariant::fromValue(node(table,true))},
+            {"historyField",[&]{auto *history=m_content->findChild<QTableView *>("classificationPlaceHistoryTable");return history?QVariant::fromValue(node(history,true)):QVariant();}()}});return;
     }
     if(auto *library=qobject_cast<ResourceLibraryWindow *>(m_window.data())){m_root->update({{"kind","resourceLibrary"},{"backend",QVariant::fromValue<QObject *>(library)}});return;}
     if(m_window->objectName()=="competitionResultsArchive")if(auto *history=m_content->findChild<ResultsHistoryWidget *>()) {
-        auto *entry=node(history,true);m_root->update(entry->values());return;
+        auto *entry=node(history,true);auto values=entry->values();
+        if(auto *exportImage=m_window->findChild<QPushButton *>("archiveExportResultsImage"))values["actionsField"]=QVariant::fromValue(node(exportImage,true));
+        m_root->update(values);return;
     }
     if(m_window->objectName()=="manualKoGroupsDialog") {
         if(auto *list=m_content->findChild<KOGroupsListView *>()) {
@@ -1115,8 +1443,23 @@ void QuickBridge::compose(QuickNode *base) {
     }
     if(profile()=="DatabaseEditorWindow") {
         auto *source=m_content->findChild<QTabWidget *>("tabWidget_main");
-        if(source)if(auto *content=catalog(source->currentWidget(),source->currentIndex()<2 ? field("pushButton_sortByCountries") : QVariant())){
-            auto *tabs=node(source,true);m_root->update(tabs->values(),{QVariant::fromValue(content)});return;
+        if(source && source->currentWidget()){
+            const auto page=source->currentWidget()->objectName();
+            const auto studioKey=page=="tab_jumpers"?"athleteStudio":page=="tab_hills"?"hillStudio":nullptr;
+            const auto studio=studioKey?m_window->property(studioKey):QVariant();
+            QuickNode *content=nullptr;
+            if(studio.value<QObject *>()){
+                // The Quick studios supply their own list and editor. The hidden
+                // widget counterparts do not need to be traversed or adapted.
+                content=identity(source->currentWidget());
+                content->update({{"kind","catalog"},{studioKey,studio}});
+            }else{
+                content=catalog(source->currentWidget(),source->currentIndex()<2?field("pushButton_sortByCountries"):QVariant());
+            }
+            if(content){
+                auto *tabs=node(source,true,false);
+                m_root->update(tabs->values(),{QVariant::fromValue(content)});return;
+            }
         }
     }
     if(qobject_cast<QInputDialog *>(m_window) || qobject_cast<QProgressDialog *>(m_window)) {
@@ -1211,12 +1554,38 @@ void QuickBridge::compose(QuickNode *base) {
         sections.append(group("tools",tr("Baza danych i narzędzia"),{group("database-settings-fields",QString(),fields({
             {"openResourceLibrary",""},{"showWelcomeAgain",""},{"pushButton_countriesEditor",""},
             {"pushButton_defaultSettings",""}}),"form")}));
-        auto *tabs=sectionTabs("settings-pages",{tr("Symulacja"),tr("Baza danych i narzędzia")},sections);
+        sections.append(group("discord",tr("Publikowanie na Discordzie"),{group("discord-settings-fields",QString(),fields({
+            {"discordPublishHelp",""},{"discordPublishAddress",tr("Adres webhooka")},{"discordPublishStatus",""},{"discordPublishTest",""}}),"form")}));
+        auto *tabs=sectionTabs("settings-pages",{tr("Symulacja"),tr("Baza danych i narzędzia"),tr("Discord")},sections);
         m_root->update(tabs->values(),tabs->children());return;
     }
     if(profile()=="SimulationSaveManagerWindow") {
         auto *source=m_content->findChild<QTabWidget *>("toolBox");
         if(source) {
+            QStringList labels{tr("Przegląd")};
+            QVariantList sourceIndexes{-1},pages{QVariant()};
+            for(int i=0;i<source->count();++i) {
+                if(i==4 && source->widget(i)->findChild<ClassificationEditorWidget *>())continue;
+                sourceIndexes.append(i);
+                labels.append(source->tabText(i).remove('&'));
+                pages.append(QVariant());
+            }
+            auto *existing=m_groups.value("season-pages");
+            const int index=existing?qBound(0,existing->property("quickTabIndex").toInt(),int(pages.size())-1):0;
+            if(index>0) {
+                auto *page=source->widget(sourceIndexes[index].toInt());
+                page->setProperty("quickExposePage",true);
+                auto *calendar=sourceIndexes[index].toInt()==3?page->findChild<CalendarEditorWidget *>():nullptr;
+                if(calendar){
+                    if(m_root->values().value("value").toInt()!=index)
+                        if(auto *backend=m_calendars.value(calendar))backend->invalidateHillChoices();
+                    pages[index]=QVariant::fromValue(node(calendar,true));
+                }
+                else if(auto *content=catalog(page))pages[index]=QVariant::fromValue(content);
+                else pages[index]=QVariant::fromValue(node(page,true));
+                auto *tabs=sectionTabs("season-pages",labels,pages);tabs->setProperty("quickSourceIndexes",sourceIndexes);
+                m_root->update(tabs->values(),tabs->children());return;
+            }
             QVariantList tools;
             for(const auto &name:{"pushButton","pushButton_saveAsCopy","pushButton_repairDatabase","pushButton_cancelNextCompetition"})
                 if(auto *button=m_content->findChild<QPushButton *>(name))
@@ -1249,7 +1618,10 @@ void QuickBridge::compose(QuickNode *base) {
             else if(season->getSimulationSave()->getActualSeason()->getActualCalendar()->getCompetitionsReference().isEmpty())
                 overview={empty("season-empty-calendar",tr("Dodaj pierwszy konkurs"),tr("Kalendarz jest gotowy. Dodaj konkursy lub wczytaj preset, aby rozpocząć sezon."),m_content->findChild<QPushButton *>("pushButton_competitionConfig"))};
             auto *activeCalendar=season->getSimulationSave()->getActualSeason()->getActualCalendar();
-            if(standings.isEmpty() || !activeCalendar || activeCalendar->getClassificationsReference().isEmpty())standings={empty("season-no-standings",tr("Brak wyników klasyfikacji"),tr("Dodaj klasyfikację w kalendarzu i przypisz do niej konkursy. Wyniki pojawią się po ich rozegraniu."))};
+            auto *standingsCalendar=season->overviewStandingsCalendar();
+            if(standings.isEmpty() || !standingsCalendar || standingsCalendar->getClassificationsReference().isEmpty())standings={empty("season-no-standings",tr("Brak wyników klasyfikacji"),tr("Dodaj klasyfikację w kalendarzu i przypisz do niej konkursy. Wyniki pojawią się po ich rozegraniu."))};
+            const QString standingsTitle=standingsCalendar && standingsCalendar!=activeCalendar
+                ? tr("Klasyfikacja · %1").arg(standingsCalendar->getName()) : tr("Klasyfikacja");
             if(activeCalendar) {
                 QVariantList upcoming;int total=0,played=0,remainingCompetitions=0;CompetitionInfo *lastPlayed=nullptr;const bool datesEnabled=season->getSimulationSave()->getActualSeason()->getDatesEnabled();
                 for(auto *event:activeCalendar->getCompetitionsReference()) {
@@ -1265,11 +1637,11 @@ void QuickBridge::compose(QuickNode *base) {
                     for(auto *training:trainings)if(training){++trainingNumber;const auto when=training->getScheduledDate();preparations.append(QVariantMap{{"training",true},{"number",trainingNumber},{"total",trainings.size()},{"played",training->getPlayed()},{"cancelled",training->getCancelled()},{"current",training==nextEvent},{"date",datesEnabled && when.isValid()?when.toString("dd.MM.yyyy"):QString()}});}
                     if(trial){const auto when=trial->getScheduledDate();preparations.append(QVariantMap{{"training",false},{"played",trial->getPlayed()},{"cancelled",trial->getCancelled()},{"current",trial==nextEvent},{"date",datesEnabled && when.isValid()?when.toString("dd.MM.yyyy"):QString()}});}
                     upcoming.append(QVariantMap{{"hill",hill?hill->getName():tr("Wybierz skocznię")},{"hs",hill?QString::number(hill->getHSPoint(),'f',0):QString()},
-                        {"country",hill?hill->getCountryCode():QString()},{"flag",hill?QUrl::fromLocalFile(QDir("flags").absoluteFilePath(CountryCodes::toIso(hill->getCountryCode())+".svg")).toString():QString()},
+                        {"country",hill?hill->getCountryCode():QString()},{"flag",hill?AppPaths::flagUrl(hill->getCountryCode()):QString()},
                         {"date",datesEnabled && date.isValid()?date.toString("dd.MM.yyyy"):QString()},
                         {"type",event->getRules().getCompetitionType()==CompetitionRules::Team?tr("Drużynowy"):tr("Indywidualny")},
                         {"qualification",event->getSerieType()==CompetitionInfo::Qualifications},{"trainingCount",trainings.size()},{"trainingPlayed",completedTrainings},
-                        {"trial",bool(trial)},{"trialPlayed",trial && trial->getPlayed()},{"preparations",preparations},{"current",event==nextEvent}});
+                        {"in3D",hill && shownIn3D(*hill)},{"trial",bool(trial)},{"trialPlayed",trial && trial->getPlayed()},{"preparations",preparations},{"current",event==nextEvent},{"paused",event==nextEvent?PausedCompetition::rounds(event->paused):0}});
                 }
                 QVariantMap latest;
                 if(lastPlayed) {
@@ -1280,7 +1652,7 @@ void QuickBridge::compose(QuickNode *base) {
                         const auto *jumper=result.getJumper();const auto *team=result.getTeam();if(!jumper && !team)continue;
                         const auto country=jumper?jumper->getCountryCode():team->getCountryCode();
                         const auto photo=jumper?jumper->getImageFilePath():QString();
-                        podium.append(QVariantMap{{"position",position},{"name",jumper?jumper->getNameAndSurname():country},{"country",country},{"flag",QUrl::fromLocalFile(QDir("flags").absoluteFilePath(CountryCodes::toIso(country)+".svg")).toString()},{"photo",!photo.isEmpty() && QFileInfo::exists(photo)?QUrl::fromLocalFile(QFileInfo(photo).absoluteFilePath()).toString():QString()},{"points",QLocale().toString(result.getPointsSum(),'f',1)}});
+                        podium.append(QVariantMap{{"position",position},{"name",jumper?jumper->getNameAndSurname():country},{"country",country},{"flag",AppPaths::flagUrl(country)},{"photo",!photo.isEmpty() && QFileInfo::exists(photo)?QUrl::fromLocalFile(QFileInfo(photo).absoluteFilePath()).toString():QString()},{"points",QLocale().toString(result.getPointsSum(),'f',1)}});
                     }
                     std::stable_sort(podium.begin(),podium.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("position").toInt()<b.toMap().value("position").toInt();});
                     latest={{"hill",hill?hill->getName():QString()},{"hs",hill?QString::number(hill->getHSPoint(),'f',0):QString()},{"type",lastPlayed->getLongSerieTypeText()},{"cancelled",lastPlayed->getCancelled()},{"date",datesEnabled && lastPlayed->getScheduledDate().isValid()?lastPlayed->getScheduledDate().toString("dd.MM.yyyy"):QString()},{"results",podium}};
@@ -1291,7 +1663,7 @@ void QuickBridge::compose(QuickNode *base) {
                 if(seasonEnded || !upcoming.isEmpty() || !latest.isEmpty() || m_window->property("chronology").toMap().value("blocked").toBool()) {
                     auto *preview=m_groups.value("quickSeasonOverview");if(!preview){preview=new QuickNode(this);m_groups.insert("quickSeasonOverview",preview);}
                     preview->update({{"kind","seasonOverview"},{"seasonEnded",seasonEnded},{"chronologyBackend",QVariant::fromValue<QObject *>(m_window)},{"events",upcoming},{"latest",latest},{"total",total},{"played",played},{"remainingCompetitions",remainingCompetitions},
-                        {"quickAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("quickSimulateNextCompetition"),true))},{"cancelAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("pushButton_cancelNextCompetition"),true))},{"nextEvent",nextEvent?nextEvent->getLongSerieTypeText():QString()},{"action",QVariant::fromValue(node(m_content->findChild<QPushButton *>("pushButton_competitionConfig")))}});
+                        {"quickAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("quickSimulateNextCompetition"),true))},{"cancelAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("pushButton_cancelNextCompetition"),true))},{"restartAction",QVariant::fromValue(node(m_window->findChild<QPushButton *>("restartPausedCompetition"),true))},{"nextEvent",nextEvent?nextEvent->getLongSerieTypeText():QString()},{"action",QVariant::fromValue(node(m_content->findChild<QPushButton *>("pushButton_competitionConfig")))}});
                     overview={QVariant::fromValue(preview)};
                 }
             }
@@ -1301,29 +1673,23 @@ void QuickBridge::compose(QuickNode *base) {
             rosterChoice->update({{"kind","seasonRosterChoice"},{"backend",QVariant::fromValue(static_cast<QObject *>(season))},{"navigateOnSelection",true}});
             if(SimulationSave::activeRosterFeatureEnabled())overview.prepend(QVariant::fromValue(rosterChoice));
             overview.append(QVariant::fromValue(autosave));
-            QVariantList pages{group("season-overview",QString(),{
-                group("season-next",QString(),overview),group("season-standings",tr("Klasyfikacja"),standings)},"sections")};
-            QStringList labels{tr("Przegląd")};
-            QVariantList sourceIndexes{-1};
-            for(int i=0;i<source->count();++i) {
-                auto *page=source->widget(i);page->setProperty("quickExposePage",true);
-                if(i==4 && page->findChild<ClassificationEditorWidget *>())continue;sourceIndexes.append(i);
-                if(i==3 && page->findChild<CalendarEditorWidget *>())pages.append(QVariant::fromValue(node(page->findChild<CalendarEditorWidget *>(),true)));
-                else if(auto *content=catalog(page))pages.append(QVariant::fromValue(content));
-                else pages.append(QVariant::fromValue(node(page,true)));
-                labels.append(source->tabText(i).remove('&'));
-            }
+            pages[0]=group("season-overview",QString(),{
+                group("season-next",QString(),overview),group("season-standings",standingsTitle,standings)},"sections");
             auto *tabs=sectionTabs("season-pages",labels,pages);tabs->setProperty("quickSourceIndexes",sourceIndexes);
             if(!source->property("quickSeasonConnected").toBool()) {
                 source->setProperty("quickSeasonConnected",true);
                 connect(season,&SimulationSaveManagerWindow::rosterWorkspaceRequested,this,[this,tabs](int index){tabs->setProperty("quickTabIndex",tabs->property("quickSourceIndexes").toList().indexOf(index));deferRefresh();});
-                connect(qobject_cast<SimulationSaveManagerWindow *>(m_window),&SimulationSaveManagerWindow::calendarRequested,this,[this,tabs](bool create,bool addCompetition){
+                connect(season,&SimulationSaveManagerWindow::calendarRequested,this,[this,tabs,source](bool create,bool addCompetition){
                     tabs->setProperty("quickTabIndex",tabs->property("quickSourceIndexes").toList().indexOf(3));
-                    if(create)for(auto *backend:m_calendars) {backend->catalogAction("add");break;}
-                    if(addCompetition)for(auto it=m_calendars.cbegin();it!=m_calendars.cend();++it) {
-                        const int before=it.value()->events().size();it.value()->add();
-                        if(it.value()->events().size()>before)it.key()->setProperty("quickEditRequest",it.key()->property("quickEditRequest").toInt()+1);
-                        break;
+                    if(create || addCompetition)if(auto *page=source->widget(3))if(auto *calendar=page->findChild<CalendarEditorWidget *>()){
+                        node(calendar,true);
+                        if(auto *backend=m_calendars.value(calendar)){
+                            if(create)backend->catalogAction("add");
+                            if(addCompetition){
+                                const int before=backend->events().size();backend->add();
+                                if(backend->events().size()>before)calendar->setProperty("quickEditRequest",calendar->property("quickEditRequest").toInt()+1);
+                            }
+                        }
                     }
                     deferRefresh();
                 });
@@ -1367,6 +1733,7 @@ void QuickBridge::compose(QuickNode *base) {
         plan.append(group("competition-parameters",QString(),parameters,"form"));
         QVariantList top{group("plan",tr("Plan symulacji"),plan)};
         QVariant teamCard;
+        QuickNode *preparationRoster=nullptr;
         if(auto *list=m_content->findChild<QWidget *>("scrollArea_startList")) {
             for(auto *combo:list->findChildren<QComboBox *>())combo->setProperty("quickMenuOnly",true);
             for(auto *label:list->findChildren<QLabel *>())if(label->objectName()=="label_3" || label->objectName().contains("classification",Qt::CaseInsensitive))label->hide();
@@ -1398,28 +1765,27 @@ void QuickBridge::compose(QuickNode *base) {
             }
             auto *tools=m_groups.value("start-list-actions");
             if(!tools){tools=new QuickNode(this);m_groups.insert("start-list-actions",tools);}
-            auto *toolsRoster=rosterNode(configuration);
-            tools->update({{"kind","rosterTools"},{"backend",toolsRoster->values().value("backend")}});
+            preparationRoster=rosterNode(configuration);
+            tools->update({{"kind","rosterTools"},{"backend",preparationRoster->values().value("backend")}});
             if(m_rosters.value(configuration)->teams())toolbar.append(QVariant::fromValue(tools));
             if(!toolbar.isEmpty())content.append(group("start-list-toolbar",QString(),toolbar,"row"));
             if(auto *note=m_content->findChild<QLabel *>("teamSquadPolicy");note && !note->isHidden())content.prepend(QVariant::fromValue(node(note,true)));
-            auto *roster=rosterNode(configuration);
             if(!m_rosters.value(configuration)->active()){content.append(QVariant::fromValue(node(list,true)));teamCard=group("start-list",tr("Lista startowa"),content);top.append(teamCard);}
             else {
                 auto *summary=m_groups.value("roster-summary");if(!summary){summary=new QuickNode(this);m_groups.insert("roster-summary",summary);}
-                summary->update({{"kind","rosterSummary"},{"backend",roster->values().value("backend")}});
+                summary->update({{"kind","rosterSummary"},{"backend",preparationRoster->values().value("backend")}});
                 top.append(QVariant::fromValue(summary));
             }
         }
         QVariantList detail;
         QStringList labels{tr("Przygotowanie")};
-        if(m_rosters.value(configuration) && m_rosters.value(configuration)->teams() && teamCard.isValid()) {
+        if(preparationRoster && m_rosters.value(configuration)->teams() && teamCard.isValid()) {
             auto *page=m_groups.value("team-roster-workspace");if(!page){page=new QuickNode(this);m_groups.insert("team-roster-workspace",page);}
-            page->update({{"kind","teamRoster"},{"backend",rosterNode(configuration)->values().value("backend")},{"card",teamCard},{"locked",configuration->teamSquadsLocked()}});
+            page->update({{"kind","teamRoster"},{"backend",preparationRoster->values().value("backend")},{"card",teamCard},{"locked",configuration->teamSquadsLocked()}});
             detail.append(QVariant::fromValue(page));labels.append(tr("Składy"));
         }
-        if(m_rosters.value(configuration) && m_rosters.value(configuration)->active()) {
-            detail.append(QVariant::fromValue(rosterNode(configuration)));labels.append(tr("Lista startowa"));
+        if(preparationRoster && m_rosters.value(configuration)->active()) {
+            detail.append(QVariant::fromValue(preparationRoster));labels.append(tr("Lista startowa"));
             QVariantList advanced;
             if(auto *list=m_content->findChild<QWidget *>("scrollArea_startList")) {
                 for(const auto &name:{"pushButton_loadJumpers","pushButton_byOtherComp","pushButton_defaultStartListOrder","pushButton_sortStartListByCountries","pushButton_orderByJumpersList"})if(auto *button=list->findChild<QPushButton *>(name);button&&!button->isHidden())advanced.append(QVariant::fromValue(node(button,true)));
@@ -1458,6 +1824,21 @@ void QuickBridge::compose(QuickNode *base) {
             }
         }
         QVariantList overview{group("overview-sections",QString(),top,"sections")};
+        // First how it is played and in what weather; the plan and the start list are usually ready.
+        {
+            auto *start=m_groups.value("competition-start");if(!start){start=new QuickNode(this);m_groups.insert("competition-start",start);}
+            const QSettings settings;auto *event=season?configuration->getSeasonCompetition():nullptr;const QDate date=event?event->getScheduledDate():QDate();
+            const auto stored=settings.value("quickUi/jump3d/environment").toStringList();
+            int look=stored.size()==4?stored[1].toInt():int(Jump3D::Environment().weather);
+            if(settings.value("quickUi/jump3d/environmentByDate",true).toBool() && date.isValid())look=Jump3D::Environment::at(date.month(),date.day()).weather;
+            if(const auto chosen=m_window->property("look3D");chosen.isValid())look=chosen.toInt();
+            int place=-1;for(const auto &name:{tr("Warunki"),tr("Wiatr")})if(place<0)place=labels.indexOf(name);
+            start->update({{"kind","competitionStart"},{"in3D",preparedIn3D(configuration)},{"weather",configuration->getWeatherSetup()?m_window->property("weatherSetup"):QVariant()},{"weatherTab",place},
+                {"sceneries",Jump3D::Scenery::ofTheDay()},{"scenery",Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id},{"look",look},
+                {"saved",configuration->savedCompetition()},{"savedRounds",configuration->savedRounds()},
+                {"resume",QVariant::fromValue(node(m_window->findChild<QPushButton *>("resumeSavedCompetition"),true))},{"forget",QVariant::fromValue(node(m_window->findChild<QPushButton *>("deleteSavedCompetition"),true))}});
+            overview.prepend(QVariant::fromValue(start));
+        }
         if(packs.isValid())overview.append(packs);
         detail.prepend(group("overview",QString(),overview,"column"));
         auto *tabs=sectionTabs("competition-pages",labels,detail);
@@ -1510,6 +1891,207 @@ void writeWind(QWidget *page,const QVariantMap &values) {
         input->setValue(values.value(field.first).toDouble());QMetaObject::invokeMethod(input,"editingFinished");
     }
 }
+}
+namespace {
+QStringList startingCountries(AbstractCompetitionManager *manager) // of everybody who started in the competition
+{
+    QStringList codes;
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager)) {
+        if(!teams->getRoundsTeamsReference().isEmpty())for(auto *team:teams->getRoundsTeamsReference().first())if(team)codes.append(team->getCountryCode());
+    } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager)) {
+        if(!single->getRoundsJumpersReference().isEmpty())for(auto *jumper:single->getRoundsJumpersReference().first())if(jumper)codes.append(jumper->getCountryCode());
+    }
+    return codes;
+}
+}
+namespace {
+std::optional<Jump3D::HillCertificate> raceHillShape(const Hill *hill)
+{
+    if(!hill)return std::nullopt;
+    const auto &library=Jump3DView::certificates();
+    if(const auto profile=hill->getSimulationProfile())return library.geometry(*profile);
+    if(const auto *certificate=library.find(hill->getName(),hill->getKPoint(),hill->getHSPoint()))return *certificate;
+    return std::nullopt;
+}
+}
+
+QVariantMap QuickBridge::hillShape(const QVariantMap &values) const
+{
+    HillProfile profile;
+    QString error;
+    if(!HillProfile::fromJson(QJsonObject::fromVariantMap(values),profile,error))return {{"error",error}};
+    const auto &library=Jump3DView::certificates();
+    const auto *reference=library.find(profile.name,profile.k,profile.hs);
+    const auto certificate=library.geometry(profile);
+    if(!certificate)return {{"error",tr("Podgląd 3D jest dostępny dla skoczni od K10 do K350 i do HS400.")}};
+    auto baseline=certificate;
+    if(reference)baseline=*reference;
+    else if(!profile.geometry.isEmpty()){
+        auto neutral=profile;neutral.geometry={};
+        baseline=library.geometry(neutral);
+    }
+    const Jump3D::HillGeometry geometry(*certificate);
+    const auto point=[](double x,double y){return QVariantMap{{"x",x},{"y",y}};};
+    QVariantList inrun,landing;
+    for(int i=0;i<=80;++i){
+        const auto at=geometry.inrun(certificate->e1*(1-i/80.));
+        inrun.append(point(at.x(),at.y()));
+    }
+    for(int i=0;i<=160;++i){
+        const double x=geometry.xEnd()*i/160.;
+        landing.append(point(x,geometry.landingY(x)));
+    }
+    const double kX=geometry.xAt(certificate->k),hsX=geometry.xAt(certificate->hs);
+    const auto certified=[](const Jump3D::HillCertificate *value){
+        return value && (!value->number.isEmpty() || !value->document.isEmpty());
+    };
+    return {{"inrun",inrun},{"landing",landing},{"k",point(kX,geometry.landingY(kX))},
+        {"hs",point(hsX,geometry.landingY(hsX))},{"end",geometry.xU()},
+        {"certificate",certificate->toJson().toVariantMap()},
+        {"baseline",baseline?baseline->toJson().toVariantMap():QVariantMap{}},
+        {"reference",reference!=nullptr},{"certifiedReference",certified(reference)},
+        {"certified",profile.geometry.isEmpty() && certified(reference)},
+        {"angleAtK",geometry.landingAngle(kX)*57.29577951308232}};
+}
+
+QVariantMap QuickBridge::importHillShape() const
+{
+    const auto path=QFileDialog::getOpenFileName(m_window,tr("Wczytaj profil skoczni 3D"),{},tr("Profile JSON (*.json)"));
+    if(path.isEmpty())return {};
+    QFile file(path);
+    if(!file.open(QIODevice::ReadOnly) || file.size()>128*1024)return {{"error",tr("Nie można wczytać pliku profilu.")}};
+    const auto document=QJsonDocument::fromJson(file.readAll());
+    Jump3D::HillCertificate certificate;
+    QString error;
+    if(!Jump3D::HillCertificate::fromJson(document.object(),certificate,error))
+        return {{"error",tr("Nieprawidłowy plik profilu. %1").arg(error)}};
+    return {{"certificate",certificate.toJson().toVariantMap()}};
+}
+
+bool QuickBridge::exportHillShape(const QVariantMap &values) const
+{
+    const auto path=QFileDialog::getSaveFileName(m_window,tr("Zapisz profil skoczni 3D"),"profil-skoczni.json",tr("Profile JSON (*.json)"));
+    if(path.isEmpty())return true;
+    const QByteArray bytes=QJsonDocument(QJsonObject::fromVariantMap(values)).toJson();
+    QSaveFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(bytes)==bytes.size() && file.commit();
+}
+
+// The last jump of the competition as an animation, exactly as it was simulated.
+static bool playJump3D(CompetitionManagerWindow &window,Jump3DView &view)
+{
+    const auto &last=window.lastReplay();auto *info=window.getManager()?window.getManager()->getCompetitionInfo():nullptr;auto *hill=info?info->getHill():nullptr;
+    const auto c=raceHillShape(hill);if(!last.jump || !hill || !c)return false;
+    view.setAudience(startingCountries(window.getManager()),hill->getCountryCode());
+    if(last.jump->getJumper())view.setFavourite(last.jump->getJumper()->getCountryCode());
+    auto script=Jump3DScript::from(*last.jump,hill->getKPoint(),hill->getHSPoint(),last.field,window.jump3DModel());
+    const auto series=info->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
+    if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
+    view.play(script,*c,QString::number(last.number),last.toBeat,last.toAdvance,last.wind,last.forecast,completedPairPartner(window,last.jump->getJumper(),*hill,*c));
+    return true;
+}
+
+void QuickBridge::openJump3D(QObject *object)
+{
+    auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!view || !window || !window->getManager())return;
+    disconnect(window,&CompetitionManagerWindow::jump3DStarted,view,nullptr);disconnect(window,&CompetitionManagerWindow::jump3DNotice,this,nullptr);disconnect(view,nullptr,window,nullptr);
+    m_jump3DView=view;view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());
+    const int event=window->getManager()->getCompetitionInfo()->getSerieType(); // trainings are watched by few
+    view->setImportance(event==CompetitionInfo::Competition?1:event==CompetitionInfo::Qualifications?.72:event==CompetitionInfo::TrialRound?.62:.36);
+    connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
+    const auto certificate=[window]{return raceHillShape(window->getManager()->getCompetitionInfo()->getHill());};
+    connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view]{if(!playJump3D(*window,*view))window->setJump3DOpen(false);});
+    connect(window,&CompetitionManagerWindow::judgeChanged,this,&QuickBridge::deferRefresh,Qt::UniqueConnection);
+    connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
+    connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
+    if(auto *hill=window->getManager()->getCompetitionInfo()->getHill())view->setAudience(startingCountries(window->getManager()),hill->getCountryCode());
+    if(const auto c=certificate())view->showHill(*c);
+    window->setJump3DOpen(true);refresh();
+}
+bool QuickBridge::awaitJump3D()
+{
+    auto *view=qobject_cast<Jump3DView *>(m_jump3DView.data());auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!view || !window || !window->getManager() || view->playing())return false;
+    const auto next=window->jump3DNext();auto *hill=window->getManager()->getCompetitionInfo()->getHill();
+    const auto certificate=raceHillShape(hill);
+    if(!next.athlete || !certificate)return false;
+    const bool arrives=!view->waiting();
+    Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
+    Jump3DScript::applyAppearance(script,next.athlete);
+    const auto field=window->raceWeather();const double seconds=window->raceSeconds();
+    if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
+    const auto forecast=window->getManager()->property("predictedMeasuredWind");
+    view->setFavourite(next.athlete->getCountryCode());
+    view->await(script,*certificate,QString::number(next.number),next.toBeat,next.toAdvance,window->property("simulationWindPreview").toList(),forecast.toDouble(),
+                completedPairPartner(*window,next.athlete,*hill,*certificate));
+    // For a fan and a judge the whole pause passes with the athlete on the beam, not partly during the last result.
+    if(arrives && view->role()!=Jump3DView::Viewer)window->scheduleAutomaticJump();
+    return true;
+}
+QVariantList QuickBridge::broadcast(const QString &part) const
+{
+    auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    return window?QuickBroadcast::cards(*window,part,m_appearance->programme()):QVariantList();
+}
+QVariantList QuickBridge::broadcastSample(const QString &part) const {return QuickBroadcast::sample(part,m_appearance->programme());}
+bool QuickBridge::celebrateJump3D()
+{
+    auto *view=qobject_cast<Jump3DView *>(m_jump3DView.data());auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    auto *manager=window?window->getManager():nullptr;
+    if(!view || !manager || view->playing() || !manager->checkCompetitionEnd() || manager->getCompetitionInfo()->getSerieType()!=CompetitionInfo::Competition)return false;
+    const auto order=QuickRaceStandings::ranking(*manager);QVector<Jump3DView::Winner> winners;
+    for(int i=0;i<order.size();++i) {
+        const auto &result=*order[i];const int place=result.getPosition()>0?result.getPosition():i+1;
+        if(place>3 || result.isTeamDisqualified())break;
+        Jump3DView::Winner winner;winner.place=place;
+        const auto addAthlete=[&](const Jumper *jumper) {
+            const QString bib=QString::number(window->startNumber(jumper));
+            winner.numbers.append(bib);
+            Jump3D::JumpScript script;Jump3DScript::applyAppearance(script,jumper);
+            winner.outfits.insert(bib,script.outfit);
+        };
+        if(result.getType()==CompetitionSingleResult::TeamResult) {
+            if(!result.getTeam())continue;
+            winner.country=result.getTeam()->getCountryCode();QVector<const Jumper *> members;
+            for(const auto &jump:result.getJumps())if(const auto *jumper=jump.getJumper();jumper && !members.contains(jumper))members.append(jumper);
+            for(const auto *jumper:std::as_const(members))addAthlete(jumper);
+        } else if(const auto *jumper=result.getJumper()) {
+            winner.country=jumper->getCountryCode();addAthlete(jumper);
+        }
+        if(!winner.numbers.isEmpty())winners.append(winner);
+    }
+    if(winners.isEmpty())return false;
+    view->celebrate(winners);return true;
+}
+void QuickBridge::publishJump3D(const QVariant &picture)
+{
+    if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->publishLatestJump(picture.value<QImage>());
+}
+bool QuickBridge::replayJump3D(QObject *object)
+{
+    auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!view || !window || !window->getManager() || window->getLiveStage()>0)return false;
+    view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());view->setImportance(1);
+    return playJump3D(*window,*view);
+}
+void QuickBridge::setJudgeSeat(int seat) {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window)){window->setJudgeSeat(seat);deferRefresh();}}
+bool QuickBridge::giveStyleMark(double mark) {auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);return window && window->giveStyleMark(mark);}
+void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
+void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
+void QuickBridge::putCompetitionAside(int sky)
+{
+    QPointer<CompetitionManagerWindow> window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!window || !window->canPutAside())return;
+    if(sky>=0)window->setProperty("sky3D",sky);
+    QTimer::singleShot(0,window,[window]{window->putAside();});
+}
+void QuickBridge::simulateIn3D(const QString &part,int count)
+{
+    QTimer::singleShot(60,this,[this,part,count]{ // the word about it is seen first
+        if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->simulateIn3D(part,count);
+        refresh();emit simulatedIn3D();
+    });
 }
 void QuickBridge::skipCurrentJump() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->skipCurrentJump();});}
 
@@ -1580,6 +2162,12 @@ void QuickBridge::selectWindSector(int editorId,int sector) {
 
 void QuickAppearance::setWindSectors(bool value){if(value==m_windSectors)return;m_windSectors=value;QSettings().setValue("quickUi/windSectors",value);emit changed();}
 void QuickAppearance::setWindDiagnostics(bool value){if(value==m_windDiagnostics)return;m_windDiagnostics=value;QSettings().setValue("quickUi/windDiagnostics",value);emit changed();}
+void QuickAppearance::setFormDiagnostics(bool value)
+{
+    if(value==m_formDiagnostics)return;
+    m_formDiagnostics=value;
+    emit formDiagnosticsChanged();
+}
 
 void QuickBridge::suggestRaceGate(bool undo){if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window.data())){try{window->suggestCurrentGate(undo);}catch(const std::exception &error){QMessageBox::warning(m_window,tr("Belka"),tr("Nie udało się dobrać belki: %1").arg(QString::fromUtf8(error.what())));}refresh();}}
 
@@ -1592,6 +2180,7 @@ void QuickBridge::setLivePreference(const QString &name,int value) {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->scheduleAutomaticJump();
     deferRefresh();
 }
+void QuickBridge::chooseVirtualStandings(const QString &classification) {m_content->setProperty("virtualStandings",classification);deferRefresh();}
 void QuickBridge::setAutomaticPlayback(bool enabled) {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setAutomaticPlayback(enabled);
     deferRefresh();

@@ -78,7 +78,7 @@ void Classification::updatePointsSums()
     }
 }
 
-QVector<Classification::Contribution> Classification::contributions(CompetitionInfo *competition) const
+QVector<Classification::Contribution> Classification::contributions(CompetitionInfo *competition,const QHash<const CompetitionSingleResult *,int> &places) const
 {
     QVector<Contribution> out;
     if(!competition || competition->getCancelled()) return out;
@@ -109,23 +109,24 @@ QVector<Classification::Contribution> Classification::contributions(CompetitionI
         if(pointsLimit>0 && place>pointsLimit)return 0.;
         return (type==CompetitionPoints?r->getPointsSum():table.value(place))*multiplier;
     };
+    const auto placeOf=[&](const CompetitionSingleResult &r){return places.value(&r,r.getPosition());};
     for(auto &result:competition->getResultsReference().getResultsReference()) {
         if(result.isTeamDisqualified())continue;
         if(!teamEvent) {
             auto *j=result.getJumper(); if(!ageAllowed(j))continue;
-            out.append({j,j->getCountryCode(),points(&result,result.getPosition()),&result});
+            out.append({j,j->getCountryCode(),points(&result,placeOf(result)),&result});
         } else if(classificationType==Individual) {
             if(!result.getTeam())continue;
             for(auto *j:result.getTeam()->getJumpersReference()) {
                 if(!ageAllowed(j))continue;
                 auto *member=type==CompetitionPoints?result.getTeamJumperResult(j):&result;
-                if(member) out.append({j,result.getTeam()->getCountryCode(),points(member,result.getPosition()),member});
+                if(member) out.append({j,result.getTeam()->getCountryCode(),points(member,placeOf(result)),member});
             }
         } else {
             if(!result.getTeam())continue;
             const auto members=result.getTeam()->getJumpers();
             if(options.ageFilter && (members.isEmpty() || !std::all_of(members.cbegin(),members.cend(),ageAllowed)))continue;
-            out.append({nullptr,result.getTeam()->getCountryCode(),points(&result,result.getPosition()),&result});
+            out.append({nullptr,result.getTeam()->getCountryCode(),points(&result,placeOf(result)),&result});
         }
     }
     if(classificationType==Team && !teamEvent && options.countrySelection!=0) {
@@ -290,103 +291,6 @@ QHash<QString,QHash<CompetitionInfo *,int>> Classification::constructTeamsArchiv
         for(const auto &country:countries){++row;if(row==1 || totals[country]!=previous)place=row;archive[country].insert(event,place);previous=totals[country];}
     }
     return archive;
-}
-
-QString Classification::getSingleResultsTextForWebhook()
-{
-    QString s;
-    if(classificationType == Individual)
-    {
-        for(auto *res : getRankedResults())
-        {
-            if(res->getPointsSum() != 0)
-            s += QString::number(res->getPosition()) + ". " + res->getJumper()->getTextForDiscord() + " -> " + QString::number(res->getPointsSum(), 'f', 1) + QObject::tr("pkt") + "\n";
-        }
-    }
-    else
-    {
-        for(auto *res : getRankedResults())
-        {
-            if(res->getPointsSum() != 0)
-            {
-                Country *country = GlobalDatabase::get()->getCountryByAlpha3(res->getTeamCode());
-                const QString countryName = country != nullptr ? country->getName() : res->getTeamCode();
-                const QString flagCode = country != nullptr ? country->getAlpha2().toLower() : QString();
-                s += QString::number(res->getPosition()) + ". " + countryName + QString(" :flag_%1:").arg(flagCode) + " -> " + QString::number(res->getPointsSum(), 'f', 1) + QObject::tr("pkt") + "\n";
-            }
-        }
-    }
-
-    return s;
-}
-
-dpp::message Classification::getMessageForResultsWebhook(SimulationSave * save)
-{
-    dpp::message msg;
-
-    SeasonCalendar * cal = nullptr;
-    if(save != nullptr)
-    for(auto & season : save->getSeasonsReference())
-        for(auto & c : season.getCalendarsReference())
-            if(c != nullptr && c->getClassificationsReference().contains(this))
-            {
-                cal = c;
-                break;
-            }
-    int howMany = 0;
-    int played = 0;
-    if(cal != nullptr)
-    for(auto & comp : cal->getCompetitionsReference())
-    {
-
-        if(comp != nullptr && comp->getClassificationsReference().contains(this))
-        {
-            howMany++;
-            if(comp->getPlayed() == true)
-                played++;
-        }
-    }
-
-    QString typeText;
-    if(classificationType == Individual)
-        typeText += QObject::tr("(indywidualna)");
-    else
-        typeText += QObject::tr("(drużynowa)");
-    msg.content = "**" + name.toStdString() + " " + typeText.toStdString() + "**\n";
-    msg.content += QObject::tr("*Po %1 z %2 konkursów*").arg(QString::number(played)).arg(QString::number(howMany)).toStdString() + "\n";
-    msg.content += QObject::tr("__Wyniki:__\n").toStdString();
-    msg.content += getSingleResultsTextForWebhook().toStdString();
-    msg.content += QObject::tr("\n\n*Wiadomość wysłana z poziomu Sj.Sim").toStdString() + appVersion.toStdString() + "*";
-
-    return msg;
-}
-
-void Classification::sendResultsWebhook(SimulationSave * save)
-{
-    const QString webhookUrl = GlobalAppSettings::get()->getClassificationResultsWebhook().trimmed();
-    if(webhookUrl.isEmpty())
-        return;
-    try
-    {
-        dpp::message message = getMessageForResultsWebhook(save);
-        std::string content = message.content;
-        while (!content.empty())
-        {
-            dpp::cluster bot("");
-            dpp::webhook wh(webhookUrl.toStdString());
-            std::string newContent = content.substr(0, std::min(2000, int(content.length())));
-            content.replace(0, newContent.length(), "");
-            bot.execute_webhook(wh, dpp::message(newContent));
-        }
-    }
-    catch(const std::exception &error)
-    {
-        qWarning() << "Classification webhook failed:" << error.what();
-    }
-    catch(...)
-    {
-        qWarning() << "Classification webhook failed with an unknown error";
-    }
 }
 
 QHash<Jumper *,QHash<CompetitionInfo *,int>> Classification::constructJumpersArchiveResults(Season *,SeasonCalendar *calendar)

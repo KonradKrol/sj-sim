@@ -18,15 +18,16 @@ Column {
             onClicked: {for(var i=0;i<preferences.node.children.length;++i)ui.edit(preferences.node.children[i].values.id,2)}
         }
     }
-    Pane {
+    Rectangle {
         id: preferencesPanel
+        readonly property real inset: Theme.dp(12)
         width: parent.width
-        height: implicitHeight
-        padding: Theme.dp(12)
-        Binding { target: preferencesPanel; property: "implicitHeight"; value: rows.implicitHeight+preferencesPanel.topPadding+preferencesPanel.bottomPadding; delayed: true }
-        background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.outline }
-        contentItem: ColumnLayout {
+        color: Theme.surface; radius: Theme.radius; border.color: Theme.outline
+        ColumnLayout {
             id: rows
+            // Set when the rows have settled; a binding would be evaluated again inside itself.
+            onImplicitHeightChanged: preferencesPanel.height=implicitHeight+2*preferencesPanel.inset
+            x: preferencesPanel.inset; y: preferencesPanel.inset; width: preferencesPanel.width-2*preferencesPanel.inset
             spacing: Theme.dp(12)
             Repeater {
                 model: preferences.node.children

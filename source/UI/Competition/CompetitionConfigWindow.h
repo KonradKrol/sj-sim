@@ -27,6 +27,7 @@ class HillEditorWidget;
 class WindsGeneratorSettingsEditorWidget;
 class CompetitionRulesEditorWidget;
 class CompetitionStartListDisplayWidget;
+class QTimer;
 
 namespace Ui {
 class SingleCompetitionConfigWindow;
@@ -49,8 +50,9 @@ public:
     SimulationWeatherSetup *getWeatherSetup() const {return weatherSetup;}
     SimulationProfileDraft *getHillDraft() const {return hillDraft;}
     Hill configuredHill() const;
-    double currentPotential(Jumper *jumper);
+    double currentPotential(Jumper *jumper,bool scored=false);
     QVector<Jumper *> availableJumpers() const;
+    bool startListLocked() const { return squadsLocked || individualStartListLocked; }
     bool teamSquadsLocked() const {return squadsLocked;}
     QVector<Jumper *> teamEligibilityPool() const;
     void setTeamEligibility(const QVector<Jumper *> &selected);
@@ -67,13 +69,22 @@ public:
     InrunSnowGeneratorSettingsEditorWidget * getInrunSnowGeneratorSettingsWidget();
 
     void setClassificationsComboBoxIndex(int index);
+    // A single competition put aside after a round; there is room for one. Empty: none. ("Zakopane HS140", rounds jumped)
+    QString savedCompetition() const { return savedName; }
+    int savedRounds() const { return savedAfter; }
 
 signals:
     void submitted();
 
 private:
+    QString savedName;int savedAfter=0;
+    void readSavedCompetition();
+    void keepCompetition(QJsonObject state,const Hill &hill,const QVector<Jumper *> &athletes);
+    void resumeSavedCompetition();
+    void deleteSavedCompetition();
     QStringList autoSquadSnapshot;
     bool squadsLocked=false;
+    bool individualStartListLocked=false;
     mutable bool eligibilityCountriesReady=false;
     mutable QSet<QString> eligibilityCountries;
     QStringList lockedSquadSnapshot;
@@ -83,7 +94,7 @@ private:
     bool automaticGateEnabled() const { return !simulationSave || simulationSave->getAutoGateEnabled(); }
     Ui::SingleCompetitionConfigWindow *ui;
     int type;
-    HillEditorWidget * hillEditor;
+    HillEditorWidget * hillEditor=nullptr;
     WindsGeneratorSettingsEditorWidget * windsGeneratorSettingsEditor;
     InrunSnowGeneratorSettingsEditorWidget * inrunSnowGeneratorSettingsEditor;
 
@@ -105,6 +116,7 @@ private:
     KOGroupsListView * KOGroupsList;
 
     QCheckBox * checkBox_singleCompetitionQualifications = nullptr;
+    QCheckBox * checkBox_singleCompetitionSortByQualifications = nullptr;
 
     QVector<Team> competitionTeams;
     QVector<Jumper *> competitionJumpers;
@@ -127,9 +139,9 @@ private:
     SimulationV2::CatalogSnapshot snapshot;
     SimulationProfileDraft *hillDraft=nullptr;
     SimulationWeatherSetup *weatherSetup=nullptr;
+    QTimer *gateSuggestionTimer=nullptr;
     QComboBox *athletePack=nullptr,*hillPack=nullptr,*rulesPack=nullptr;
     QLabel *catalogStatus=nullptr;
-    Hill widgetHill;
     bool ready=false,filling=false;
     QVector<Jumper *> sourceJumpers,importedJumpers;
     QString importNotice;
@@ -141,7 +153,7 @@ private:
     void selectCanonicalHill(int);
     void selectCanonicalRules(int);
     void updateCanonicalReadiness();
-    void updateCanonicalGateSuggestion();
+    void updateCanonicalGateSuggestion(bool apply=false);
     void refreshCanonicalRoster();
     void persistCanonicalRecords(const Hill &);
 

@@ -111,11 +111,14 @@ QVector<KOGroup> KOGroup::constructKOGroups(RoundInfo *roundInfo, QVector<Jumper
         groups.resize(count);QVector<double> sum(count),squares(count);QVector<int> capacity(count,jumpers->size()/count);
         for(int i=0;i<jumpers->size()%count;++i)++capacity[i];
         QHash<Jumper *,double> values;
-        const auto parameters=Playground::engineParameters(competition && competition->simulationBalance?*competition->simulationBalance:BalanceRuntime::gameCapture());
+        const auto *hill=competition?competition->getHill():nullptr;
+        const auto snapshot=competition && competition->simulationBalance
+            ? *competition->simulationBalance : BalanceRuntime::gameCapture(hill?hill->getKPoint():0);
+        const auto parameters=Playground::engineParameters(snapshot);
         for(auto *j:*jumpers) {
             double value=0;
             if(potential)value=potential(j);
-            else if(competition && competition->getHill())value=SimulationV2::jumperPotential(*j,*competition->getHill(),parameters,nullptr,0,SimulationV2::EventKind::Competition);
+            else if(hill)value=SimulationV2::jumperPotential(*j,*hill,parameters,nullptr,0,SimulationV2::EventKind::Competition);
             else if(auto profile=j->getSimulationProfile())value=profile->overall+(profile->form-50)*.3;
             values[j]=std::isfinite(value)?value:0;
         }

@@ -66,7 +66,7 @@ NewSeasonConfiguratorWindow::NewSeasonConfiguratorWindow(bool nextSeason, QWidge
     jumperEditor = new JumperEditorWidget();
     jumperEditor->setParent(this);
     ui->verticalLayout_jumperEditor->addWidget(jumperEditor);
-    athleteDraft=new SimulationProfileDraft(DataPack::Jumpers,this);athleteDraft->setObjectName("nextSeasonAthleteDraft");
+    athleteDraft=new SimulationProfileDraft(DataPack::Jumpers,this);athleteDraft->setAppearanceSources(&jumpers);athleteDraft->setObjectName("nextSeasonAthleteDraft");
     athleteProfileEditor=createSimulationProfileEditor(athleteDraft,false,this);athleteProfileEditor->setProperty("simulationDraft",QVariant::fromValue<QObject *>(athleteDraft));athleteProfileEditor->setProperty("simulationDraftSeason",true);ui->verticalLayout_jumperEditor->addWidget(athleteProfileEditor);
     connect(athleteDraft,&SimulationProfileDraft::changed,this,[this]{int row=jumpers.indexOf(editedAthlete);if(row<0 || !athleteDraft->valid() || !athleteDraft->message().isEmpty())return;*editedAthlete=athleteDraft->configuredJumper();emit jumpersListView->getListModel()->dataChanged(jumpersListView->getListModel()->index(row),jumpersListView->getListModel()->index(row));});
     showAthlete(jumpers.isEmpty()?-1:0);

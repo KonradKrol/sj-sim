@@ -36,7 +36,8 @@ struct JumpResult {
     FlightResult flight;
     double measuredDistance=0;
     LandingKind landing=LandingKind::Telemark;
-    LandingProbabilities landingProbabilities;
+    LandingProbabilities landingProbabilities; // of those who fight for the landing
+    bool gaveUp=false; // far below the own level: both feet, without any fight for the marks
     std::array<double,5> judges{};
     Score score;
     bool manipulated=false;
@@ -49,6 +50,8 @@ public:
     JumpResult simulate(const JumpRequest &, RandomSource &, const WeatherField &, const WindMeasurement &) const;
     // No randomness consumed: same quality/weather model as the full jump.
     double previewDistance(const JumpRequest &, const WeatherField &) const;
+    // What the athlete usually reaches from this gate, in the average wind of the minutes around the jump.
+    double usualDistance(const JumpRequest &, const WeatherField &) const;
     const QualityModel &quality() const { return qualityModel; }
     const FlightModel &flight() const { return flightModel; }
     const LandingModel &landing() const { return landingModel; }

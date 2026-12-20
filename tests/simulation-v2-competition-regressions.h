@@ -71,7 +71,7 @@ static void simulationV2CanonicalCompetitionRegressions(MainWindow &main) {
         if(contest->isVisible())contest->findChild<QPushButton *>("pushButton_goToNext")->click();running=false;break;
     }});
     dialogs.start(20);runner.start(30);check(QMetaObject::invokeMethod(&window,"on_pushButton_submit_clicked",Qt::DirectConnection),"canonical submission uses the normal launch path");runner.stop();dialogs.stop();
-    check(phases==2 && times.size()>=12 && times.contains(0) && *std::max_element(times.begin(),times.end())==(times.size()-1)*30,"qualifications and two-round competition share one continuous weather clock");
+    check(phases==2 && times.size()>=12 && times.contains(0) && *std::max_element(times.begin(),times.end())==(times.size()-1)*30+900, /* a quarter of an hour between the rounds */"qualifications and two-round competition share one continuous weather clock");
     check(window.getWeatherSetup()->values()["seed"]==seed,"launching never rerolls the accepted weather variant");
     QJsonObject saved;check(athletes.read(athletes.filePath(pack),saved,error) && saved["profiles"].toArray()[0].toObject()["surname"]=="Changed on disk","record persistence preserves newer authoring edits");
     check(saved["profiles"].toArray()[0].toObject()["personalBest"].toDouble()>0,"new records persist in canonical athlete pack");

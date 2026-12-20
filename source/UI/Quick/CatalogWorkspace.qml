@@ -29,7 +29,10 @@ ColumnLayout {
         id: seasonLibrary
         readonly property bool available: !!catalog.fields.seasonLibrary
         readonly property bool hill: !!catalog.fields.seasonHill
-        readonly property var profiles: catalog.fields.seasonProfiles || []
+        readonly property var profileRevision: catalog.fields.seasonProfileRevision || 0
+        property var profiles: []
+        onProfileRevisionChanged: profiles = catalog.fields.seasonProfiles || []
+        Component.onCompleted: profiles = catalog.fields.seasonProfiles || []
         readonly property int selectedIndex: {
             var selected=catalog.fields.seasonSelectedId || ""
             for(var i=0;i<profiles.length;++i)if(profiles[i].id===selected)return profiles[i].index
@@ -50,18 +53,21 @@ ColumnLayout {
         function remove() {}
         function move(from,to) {}
         function sortByCountry() {}
-        onProfilesChanged: Qt.callLater(function(){seasonLibrary.uiChanged()})
         onSelectedIndexChanged: Qt.callLater(function(){seasonLibrary.uiChanged()})
     }
     spacing: Theme.compact ? 4 : 8
     Loader {
-        visible: active
-        active: catalog.studioActive
+        visible: catalog.studioActive && !catalog.hasHillStudio
+        active: !!catalog.athleteBackend
         Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; Layout.minimumWidth: 0
-        sourceComponent: catalog.hasHillStudio ? hillStudio : athleteStudio
+        sourceComponent: Component { AthleteStudio { backend: catalog.athleteBackend } }
     }
-    Component { id: hillStudio; HillStudio { backend: catalog.hillBackend } }
-    Component { id: athleteStudio; AthleteStudio { backend: catalog.athleteBackend } }
+    Loader {
+        visible: catalog.hasHillStudio
+        active: !!catalog.hillBackend
+        Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; Layout.minimumWidth: 0
+        sourceComponent: Component { HillStudio { backend: catalog.hillBackend } }
+    }
     SeasonRosterChoice { visible: !!catalog.fields.rosterBackend; backend: catalog.fields.rosterBackend || null; controlName: "seasonActiveRosterCatalog"; Layout.fillWidth: true; Layout.maximumWidth: Theme.dp(560) }
     Loader {
         visible: active

@@ -6,6 +6,7 @@
 #include "../../athletes/AthleteStudioController.h"
 #include "../../hills/HillStudioController.h"
 #include "../../simulation-v2/SimulationCatalog.h"
+#include "../../simulation-v2/ProfilePackRepository.h"
 #include "ui_DatabaseEditorWindow.h"
 
 #include "../../global/GlobalDatabase.h"
@@ -38,16 +39,104 @@
 #include <QSignalBlocker>
 #include <QFormLayout>
 #include <QStandardPaths>
-#include <QDirIterator>
+#include <QEventLoop>
+#include <QFutureWatcher>
+#include <QProgressDialog>
+#include <QtConcurrentRun>
+#include <type_traits>
 
 namespace
 {
 // Keep detail inputs comfortable to scan on ultrawide displays. The surrounding
 // scroll area still shrinks normally on smaller windows.
 constexpr int editorMaximumWidth = 900;
+
+struct PackPaths {
+    SimulationV2::CatalogPaths catalog=SimulationV2::CatalogPaths::defaults();
+    QString rules=UserDataPaths::path("Packs/Rules");
+    QString points=UserDataPaths::path("Packs/Points");
+};
+
+QStringList packFiles(const PackPaths &locations)
+{
+    QStringList paths;
+    const QDir athletes(locations.catalog.athletes);
+    for(const auto &folder:athletes.entryList(QDir::Dirs|QDir::NoDotAndDotDot|QDir::NoSymLinks)){
+        const QFileInfo file(athletes.filePath(folder+"/pack.json"));
+        if(file.isFile() && !file.isSymLink())paths.append(file.absoluteFilePath());
+    }
+    for(const auto &folder:{locations.catalog.hills,locations.rules,locations.points}){
+        const QDir directory(folder);
+        for(const auto &file:directory.entryList({"*.json"},QDir::Files|QDir::NoSymLinks))
+            paths.append(directory.absoluteFilePath(file));
+    }
+    if(QFileInfo::exists(locations.catalog.selection))paths.append(locations.catalog.selection);
+    return paths;
+}
+
+template<typename Operation>
+auto waitForFiles(QWidget *owner,const QString &description,Operation operation)
+{
+    QFutureWatcher<std::invoke_result_t<Operation>> watcher;
+    QEventLoop wait;
+    QProgressDialog progress(description,QString(),0,0,owner);
+    progress.setCancelButton(nullptr);
+    progress.setWindowFlag(Qt::WindowCloseButtonHint,false);
+    progress.setWindowModality(Qt::WindowModal);
+    QObject::connect(&watcher,&QFutureWatcherBase::finished,&wait,&QEventLoop::quit);
+    QTimer::singleShot(200,&progress,[&]{if(!watcher.isFinished())progress.show();});
+    watcher.setFuture(QtConcurrent::run(std::move(operation)));
+    if(!watcher.isFinished())wait.exec(QEventLoop::ExcludeUserInputEvents);
+    return watcher.result();
+}
+}
+
+struct DatabaseEditorWindow::Preparation {
+    QString athleteRoot,hillRoot;
+    SimulationV2::ProfilePackListing athletes,hills;
+    QMap<QString,QByteArray> files;
+    bool captured=false;
+    static Preparation read(const PackPaths &paths={});
+};
+
+DatabaseEditorWindow::Preparation DatabaseEditorWindow::Preparation::read(const PackPaths &paths)
+{
+    using namespace SimulationV2;
+    Preparation result;
+    result.athleteRoot=paths.catalog.athletes;
+    result.hillRoot=paths.catalog.hills;
+    result.athletes=ProfilePackRepository(ProfilePackKind::Athletes,result.athleteRoot).load(true);
+    result.hills=ProfilePackRepository(ProfilePackKind::Hills,result.hillRoot).load(true);
+    for(const auto &path:packFiles(paths)){
+        const auto athlete=result.athletes.manifests.constFind(path);
+        if(athlete!=result.athletes.manifests.cend()){result.files.insert(path,athlete.value());continue;}
+        const auto hill=result.hills.manifests.constFind(path);
+        if(hill!=result.hills.manifests.cend()){result.files.insert(path,hill.value());continue;}
+        QFile file(path);
+        if(!file.open(QIODevice::ReadOnly))return result;
+        const auto data=file.readAll();
+        if(file.error()!=QFile::NoError)return result;
+        result.files.insert(path,data);
+    }
+    result.captured=true;
+    return result;
+}
+
+void DatabaseEditorWindow::openModal(QWidget *owner)
+{
+    const PackPaths paths;
+    const auto preparation=waitForFiles(owner,tr("Wczytywanie paczek…"),[paths]{
+        return Preparation::read(paths);
+    });
+    DatabaseEditorWindow editor(preparation,nullptr,true);
+    editor.exec();
 }
 
 DatabaseEditorWindow::DatabaseEditorWindow(QWidget *parent) :
+    DatabaseEditorWindow(Preparation::read(),parent)
+{}
+
+DatabaseEditorWindow::DatabaseEditorWindow(const Preparation &preparation,QWidget *parent,bool backgroundWrites) :
     QDialog(parent),
     ui(new Ui::DatabaseEditorWindow),
     packChoice(nullptr),
@@ -62,10 +151,18 @@ DatabaseEditorWindow::DatabaseEditorWindow(QWidget *parent) :
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->tabWidget_main->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(new AthleteStudioController(this))));
-    setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(new HillStudioController(this))));
-    originalPacks = GlobalDatabase::get()->packsSnapshot();
-    packFilesCaptured=capturePackFiles();
+    auto *athletes=new AthleteStudioController(this,preparation.athleteRoot,preparation.athletes);
+    auto *hills=new HillStudioController(this,preparation.hillRoot,preparation.hills);
+    if(backgroundWrites){
+        profileWrites=new SimulationV2::ProfilePackWriteQueue(this);
+        athletes->setWriteQueue(profileWrites);
+        hills->setWriteQueue(profileWrites);
+    }
+    setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(athletes)));
+    setProperty("hillStudio",QVariant::fromValue(static_cast<QObject *>(hills)));
+    originalPacks = GlobalDatabase::get()->packState();
+    originalPackFiles=preparation.files;
+    packFilesCaptured=preparation.captured;
     tempGlobalJumpers = GlobalDatabase::get()->getGlobalJumpers();
     tempGlobalHills = GlobalDatabase::get()->getGlobalHills();
     tempGlobalCompetitionRules = GlobalDatabase::get()->getGlobalCompetitionsRules();
@@ -247,15 +344,20 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
     button = message.question(this, tr("Wyjście z edytora bazy danych"), tr("Czy zapisać zmiany w bazie danych?"), QMessageBox::StandardButton::No | QMessageBox::StandardButton::Cancel | QMessageBox::StandardButton::Yes, QMessageBox::StandardButton::Yes);
     if(button == QMessageBox::Yes)
     {
-        if (!saveOpenEditors()) { event->ignore(); return; }
+        if (!saveOpenEditors() || !savePendingProfileEdits()) { event->ignore(); return; }
         if (!GlobalDatabase::get()->writePacks()) {
             QMessageBox::critical(this, tr("Paczki"), tr("Nie udało się zapisać paczek. Zmiany pozostają w edytorze."));
             event->ignore(); return;
         }
-        GlobalDatabase::get()->writeJumpers();
-        GlobalDatabase::get()->writeHills();
-        GlobalDatabase::get()->writeCompetitionsRules();
-        GlobalDatabase::get()->writePointsForPlacesPresets();
+        const auto points=GlobalDatabase::get()->getGlobalPointsForPlacesPresets();
+        const bool samePoints=std::equal(points.cbegin(),points.cend(),
+            tempGlobalPointsForPlacesPresets.cbegin(),tempGlobalPointsForPlacesPresets.cend(),
+            [](const PointsForPlacesPreset &left,const PointsForPlacesPreset &right){
+                return left.getName()==right.getName() && left.getPointsForPlaces()==right.getPointsForPlaces();
+            });
+        if(!samePoints && !GlobalDatabase::get()->writePointsForPlacesPresets()) {
+            event->ignore();return;
+        }
         event->accept();
     }
     else if(button == QMessageBox::Cancel)
@@ -264,17 +366,13 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
     }
     else if(button == QMessageBox::No)
     {
-        if(!packFilesCaptured || !restorePackFiles()) {
+        if(!packFilesCaptured || !finishProfileWrites(false) || !restorePackFiles()) {
             QMessageBox::critical(this,tr("Paczki"),tr("Nie udało się przywrócić plików paczek. Edytor pozostanie otwarty."));
             event->ignore();return;
         }
         setProperty("loadingPackEditor",true);
         resetPackEditors();
-        QString error;
-        if(!GlobalDatabase::get()->restorePacks(originalPacks, error)) {
-            setProperty("loadingPackEditor",false);
-            QMessageBox::critical(this,tr("Paczki"),error);event->ignore();return;
-        }
+        GlobalDatabase::get()->restorePackState(originalPacks);
         GlobalDatabase::get()->setGlobalJumpers(tempGlobalJumpers);
         GlobalDatabase::get()->setGlobalHills(tempGlobalHills);
         GlobalDatabase::get()->setGlobalCompetitionsRules(tempGlobalCompetitionRules);
@@ -287,38 +385,50 @@ void DatabaseEditorWindow::closeEvent(QCloseEvent *event)
 
 void DatabaseEditorWindow::reject(){close();}
 
-QStringList DatabaseEditorWindow::packFiles() const
+bool DatabaseEditorWindow::savePendingProfileEdits()
 {
-    QStringList paths;
-    const auto pathsForPacks=SimulationV2::CatalogPaths::defaults();
-    for(const auto &folder:{pathsForPacks.athletes,pathsForPacks.hills,UserDataPaths::path("Packs/Rules"),QDir(UserDataPaths::path("Packs/Points")).absolutePath()}) {
-        QDirIterator files(folder,{"*.json"},QDir::Files|QDir::NoSymLinks,QDirIterator::Subdirectories);
-        while(files.hasNext())paths.append(files.next());
-    }
-    if(QFileInfo::exists(pathsForPacks.selection))paths.append(pathsForPacks.selection);
-
-    return paths;
+    return finishProfileWrites(true);
 }
 
-bool DatabaseEditorWindow::capturePackFiles()
+bool DatabaseEditorWindow::finishProfileWrites(bool save)
 {
-    for(const auto &path:packFiles()) {
-        QFile file(path);if(!file.open(QIODevice::ReadOnly))return false;
-        const auto data=file.readAll();if(file.error()!=QFile::NoError)return false;
-        originalPackFiles.insert(path,data);
+    if(!profileWrites)return true;
+    if(save)profileWrites->retryFailed();
+    if(profileWrites->busy()){
+        QEventLoop wait;
+        QProgressDialog progress(tr("Zapisywanie paczek…"),QString(),0,0,this);
+        progress.setCancelButton(nullptr);
+        progress.setWindowFlag(Qt::WindowCloseButtonHint,false);
+        progress.setWindowModality(Qt::WindowModal);
+        connect(profileWrites,&SimulationV2::ProfilePackWriteQueue::idle,&wait,&QEventLoop::quit);
+        QTimer::singleShot(200,&progress,[&]{if(profileWrites->busy())progress.show();});
+        wait.exec(QEventLoop::ExcludeUserInputEvents);
+        if(profileWrites->busy())return false;
     }
-    return true;
+    const auto error=profileWrites->error();
+    if(!save || error.isEmpty())return true;
+    QMessageBox::warning(this,tr("Zapis paczek"),error);
+    return false;
 }
 
 bool DatabaseEditorWindow::restorePackFiles()
 {
-    for(auto it=originalPackFiles.cbegin();it!=originalPackFiles.cend();++it) {
-        if(!QDir().mkpath(QFileInfo(it.key()).absolutePath()))return false;
-        QSaveFile file(it.key());
-        if(!file.open(QIODevice::WriteOnly) || file.write(it.value())!=it.value().size() || !file.commit())return false;
-    }
-    for(const auto &path:packFiles())if(!originalPackFiles.contains(path) && !QFile::remove(path))return false;
-    return true;
+    const PackPaths paths;
+    return waitForFiles(this,tr("Przywracanie paczek…"),[paths,originals=originalPackFiles]{
+        for(auto it=originals.cbegin();it!=originals.cend();++it) {
+            QFile existing(it.key());
+            if(existing.open(QIODevice::ReadOnly) && existing.size()==it.value().size()){
+                const auto bytes=existing.readAll();
+                if(existing.error()==QFile::NoError && bytes==it.value())continue;
+            }
+            existing.close();
+            if(!QDir().mkpath(QFileInfo(it.key()).absolutePath()))return false;
+            QSaveFile file(it.key());
+            if(!file.open(QIODevice::WriteOnly) || file.write(it.value())!=it.value().size() || !file.commit())return false;
+        }
+        for(const auto &path:packFiles(paths))if(!originals.contains(path) && !QFile::remove(path))return false;
+        return true;
+    });
 }
 
 void DatabaseEditorWindow::onJumpersListViewDoubleClicked(const QModelIndex &index)
@@ -632,7 +742,7 @@ bool DatabaseEditorWindow::saveOpenEditors()
     return true;
 }
 
-bool DatabaseEditorWindow::prepareResourceImport(){if(!saveOpenEditors())return false;resetPackEditors();return GlobalDatabase::get()->writePacks()&&GlobalDatabase::get()->writePointsForPlacesPresets();}
+bool DatabaseEditorWindow::prepareResourceImport(){if(!saveOpenEditors() || !savePendingProfileEdits())return false;resetPackEditors();return GlobalDatabase::get()->writePacks()&&GlobalDatabase::get()->writePointsForPlacesPresets();}
 void DatabaseEditorWindow::finishResourceRemoval(const QStringList &removed){
     QSet<QString> deletedIds,deletedPoints;
     for(const auto &key:removed){
@@ -645,23 +755,24 @@ void DatabaseEditorWindow::finishResourceRemoval(const QStringList &removed){
             if(it.key()==full || (kind=="Athletes" && it.key().startsWith(full+"/")))it=originalPackFiles.erase(it);else ++it;
         }
     }
-    QJsonArray retained;for(const auto &entry:originalPacks["packs"].toArray())if(!deletedIds.contains(entry.toObject()["id"].toString()))retained.append(entry);
-    auto active=originalPacks["active"].toArray();
-    for(int kind=0;kind<3;++kind)if(deletedIds.contains(active[kind].toString())){
+    auto &retained=originalPacks.packs;
+    retained.erase(std::remove_if(retained.begin(),retained.end(),[&](const DataPack &pack){return deletedIds.contains(pack.id);}),retained.end());
+    auto &active=originalPacks.active;
+    for(int kind=0;kind<3;++kind)if(deletedIds.contains(active[kind])){
         DataPack replacement;replacement.kind=DataPack::Kind(kind);replacement.id.clear();
-        for(const auto &entry:retained){DataPack candidate;QString error;if(DataPack::fromJson(entry.toObject(),candidate,error) && int(candidate.kind)==kind){replacement=candidate;break;}}
+        for(const auto &candidate:retained)if(int(candidate.kind)==kind){replacement=candidate;break;}
         active[kind]=replacement.id;
         if(kind==0)tempGlobalJumpers=replacement.jumpers;
         else if(kind==1)tempGlobalHills=replacement.hills;
         else tempGlobalCompetitionRules=replacement.rules;
     }
-    originalPacks["packs"]=retained;originalPacks["active"]=active;
     tempGlobalPointsForPlacesPresets.erase(std::remove_if(tempGlobalPointsForPlacesPresets.begin(),tempGlobalPointsForPlacesPresets.end(),[&](const PointsForPlacesPreset &preset){return deletedPoints.contains(preset.getName());}),tempGlobalPointsForPlacesPresets.end());
     const auto selection=SimulationV2::CatalogPaths::defaults().selection;
     if(originalPackFiles.contains(selection)){
         auto catalog=QJsonDocument::fromJson(originalPackFiles.value(selection)).object();QJsonArray order;
         for(const auto &entry:catalog["order"].toArray())if(!deletedIds.contains(entry.toString().section('/',1)))order.append(entry);
-        catalog["order"]=order;catalog["active"]=active;originalPackFiles[selection]=QJsonDocument(catalog).toJson();
+        QJsonArray activeIds;for(const auto &id:active)activeIds.append(id);
+        catalog["order"]=order;catalog["active"]=activeIds;originalPackFiles[selection]=QJsonDocument(catalog).toJson();
     }
     finishResourceImport({});
 }
@@ -680,17 +791,15 @@ void DatabaseEditorWindow::finishResourceImport(const QStringList &installed){
         for(const auto &path:paths)if(!originalPackFiles.contains(path)){QFile input(path);if(input.open(QIODevice::ReadOnly))originalPackFiles.insert(path,input.readAll());}
         if(kind=="Points")for(const auto &preset:db->getGlobalPointsForPlacesPresets())if(preset.getName()==QFileInfo(file).completeBaseName())tempGlobalPointsForPlacesPresets.append(preset);
     }
-    auto originals=originalPacks["packs"].toArray();auto active=originalPacks["active"].toArray();
     for(const auto &pack:db->getPacks())if(newIds.contains(pack.id)){
-        originals.append(pack.toJson());
-        if(active[int(pack.kind)].toString().isEmpty()){
-            active[int(pack.kind)]=pack.id;
+        originalPacks.packs.append(pack);
+        if(originalPacks.active[int(pack.kind)].isEmpty()){
+            originalPacks.active[int(pack.kind)]=pack.id;
             if(pack.kind==DataPack::Jumpers)tempGlobalJumpers=pack.jumpers;
             else if(pack.kind==DataPack::Hills)tempGlobalHills=pack.hills;
             else tempGlobalCompetitionRules=pack.rules;
         }
     }
-    originalPacks["packs"]=originals;originalPacks["active"]=active;
     for(auto *list:{jumpersListView,hillsListView,competitionRulesListView,pointsForPlacesPresetsListView})list->setupListModel();refreshPackControls();
     for(const auto *name:{"athleteStudio","hillStudio"})if(auto *studio=property(name).value<QObject *>())QMetaObject::invokeMethod(studio,"reloadPacks");
 }

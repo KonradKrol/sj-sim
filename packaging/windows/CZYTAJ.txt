@@ -1,0 +1,11 @@
+﻿Sj.Sim – wersja bez instalacji
+
+1. Rozpakuj cały folder, np. na pulpit. Nie uruchamiaj programu z wnętrza archiwum ZIP.
+2. Otwórz plik sj-sim.exe.
+
+Windows może ostrzec, że nie zna wydawcy programu, ponieważ plik nie ma jeszcze
+podpisu cyfrowego. Program pobieraj tylko ze strony projektu na GitHubie. Obok
+archiwum jest tam suma kontrolna SHA-256, którą możesz porównać.
+
+Zapisy i ustawienia są w folderze Dokumenty\SjSimData, tak jak w wersji z instalatorem.
+Chcesz trzymać je razem z programem? Utwórz obok sj-sim.exe pusty plik portable.txt.

@@ -1,5 +1,7 @@
 #include "UI/Library/ResourceLibraryWindow.h"
 #include "global/UserDataPaths.h"
+#include "global/AppPaths.h"
+#include "global/SettingsMigrations.h"
 #include <QTemporaryDir>
 #include <memory>
 #include "UI/mainwindow.h"
@@ -61,7 +63,8 @@ int main(int argc, char *argv[])
     // resources live in the chosen library, independently of the working directory.
     QString packageToOpen;
     for(const auto &argument:a.arguments().mid(1))if(argument.endsWith(".sjsim-pack",Qt::CaseInsensitive)){packageToOpen=QFileInfo(argument).absoluteFilePath();break;}
-    QDir::setCurrent(QCoreApplication::applicationDirPath());
+    // Relative asset paths such as "flags/..." resolve against the shipped resources folder.
+    QDir::setCurrent(AppPaths::resources());
 
     std::unique_ptr<QTemporaryDir> smokeData;
     if(deploymentSmoke){smokeData=std::make_unique<QTemporaryDir>();a.setProperty("sjSimDataRoot",smokeData->path());}
@@ -79,6 +82,7 @@ int main(int argc, char *argv[])
 
     if(!GlobalAppSettings::get()->loadFromJson())
         qWarning() << "Application settings could not be loaded; keeping safe defaults.";
+    QSettings settings;SettingsMigrations::apply210(settings);
     deploymentTrace("Settings loaded");
 
     if (!GlobalTranslators::get()->setLanguage(&a, GlobalAppSettings::get()->getLanguageID())) {

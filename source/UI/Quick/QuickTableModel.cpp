@@ -91,6 +91,7 @@ QVariant QuickTableModel::data(const QModelIndex &index, int role) const {
                     ? QStringLiteral("−")+QLocale().toString(gap,'f',1) : QString();
             }
             if(teamSetup && c==1)cellData["members"]=members;
+            if(c==0 && (m_source->inherits("ResultsTableModel") || m_source->inherits("TeamResultsTreeModel")))if(const int change=item.data(CompetitionAdvancement::PlaceChangeRole).toInt())cellData["change"]=change;
             cells.append(cellData);
         }
         return cells;

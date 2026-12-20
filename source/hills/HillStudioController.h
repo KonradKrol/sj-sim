@@ -4,11 +4,14 @@
 #include <QVariantList>
 #include <QVariantMap>
 #include <QVector>
+#include <optional>
+
+namespace SimulationV2 { struct ProfilePackListing; class ProfilePackWriteQueue; }
 
 class HillStudioController : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList packs READ packs NOTIFY uiChanged)
-    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY uiChanged)
+    Q_PROPERTY(QVariantList profiles READ profiles NOTIFY profilesChanged)
     Q_PROPERTY(QVariantMap profile READ profile NOTIFY uiChanged)
     Q_PROPERTY(QVariantList selectedPerks READ selectedPerks NOTIFY perksChanged)
     Q_PROPERTY(double realHs READ realHs NOTIFY perksChanged)
@@ -22,17 +25,22 @@ class HillStudioController : public QObject {
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY historyChanged)
     QString m_root,m_message;
     mutable QVariantList m_countryOptions;
+    mutable std::optional<QVariantList> m_listView;
+    mutable std::optional<QVariantMap> m_profileView;
     QVector<QJsonObject> m_packs,m_undo,m_redo;
     int m_pack=0,m_selected=-1;
     bool m_changePending=false;
-    void notifyChanged();
+    bool m_rowsChanged=false;
+    SimulationV2::ProfilePackWriteQueue *m_writeQueue=nullptr;
+    void notifyChanged(bool rowsChanged=true);
     QJsonObject currentPack()const;
-    bool persist(const QJsonObject &pack,QString &error,bool validate=true)const;
+    bool persist(const QJsonObject &pack,QString &error,bool validate=true,bool immediate=false)const;
     bool commit(const QJsonObject &pack,int selection,const QString &message={},bool perksOnly=false);
     bool validatePack(const QJsonObject &pack,QString &error)const;
     void status(const QString &message);
 public:
     explicit HillStudioController(QObject *parent=nullptr,const QString &root={});
+    HillStudioController(QObject *parent,const QString &root,const SimulationV2::ProfilePackListing &loaded);
     QVariantList packs()const;
     QVariantList profiles()const;
     QVariantMap profile()const;
@@ -43,7 +51,8 @@ public:
     int packIndex()const{return m_pack;}
     int selectedIndex()const{return m_selected;}
     QString packName()const;
-    QString message()const{return m_message;}
+    QString message()const;
+    void setWriteQueue(SimulationV2::ProfilePackWriteQueue *queue);
     bool canUndo()const{return !m_undo.isEmpty();}
     bool canRedo()const{return !m_redo.isEmpty();}
     Q_INVOKABLE void selectPack(int index);
@@ -57,6 +66,8 @@ public:
     Q_INVOKABLE void remove();
     Q_INVOKABLE void move(int from,int to);
     Q_INVOKABLE void setValue(const QString &key,const QVariant &value);
+    Q_INVOKABLE void setGeometry(const QVariantMap &geometry) {setValue("geometry",geometry);}
+    Q_INVOKABLE void setLocation(const QVariantMap &location) {setValue("location",location);}
     Q_INVOKABLE void setPerk(int pair,int side,int level,bool toggle=true);
     Q_INVOKABLE void copyLegacy(int index);
     Q_INVOKABLE void undo();
@@ -67,6 +78,7 @@ public:
     bool exportTo(const QString &file);
     bool importFrom(const QString &file);
 signals:
+    void profilesChanged();
     void changed();
     void uiChanged();
     void perksChanged();

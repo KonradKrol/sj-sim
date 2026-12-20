@@ -5,6 +5,7 @@
 
 TeamCompetitionManager::TeamCompetitionManager() : AbstractCompetitionManager(CompetitionRules::Team)
 {
+    roundsTeams.reserve(64); // references to the rounds stay valid
     actualGroup = 0;
     actualTeam = nullptr;
     connect(this, &TeamCompetitionManager::actualStartListIndexChanged, this, [this](){

@@ -1,5 +1,6 @@
 #include "../balance/BalanceLabModel.h"
 #include "CompetitionInfo.h"
+#include "../form-engine/FormEngine.h"
 
 #include "../simulator/Hill.h"
 #include "../global/IdentifiableObjectsStorage.h"
@@ -27,6 +28,7 @@
 #include <QMessageBox>
 #include <QByteArray>
 #include <exception>
+#include "../global/AppPaths.h"
 extern IdentifiableObjectsStorage seasonObjectsManager;
 extern const QString appVersion;
 
@@ -93,7 +95,7 @@ bool CompetitionInfo::saveToJsonFile(QString dir, QString name)
 
 bool CompetitionInfo::saveToCsvFile(QString dir, QString name)
 {
-    QDir d(dir);
+    QDir d(AppPaths::output(dir));
     if(!d.exists())
         d.mkpath(".");
     const QFileInfo requested(d.filePath(name));
@@ -230,175 +232,6 @@ QString CompetitionInfo::getLongSerieTypeText()
     }
 }
 
-QString CompetitionInfo::getSingleResultsTextForWebhook(AbstractCompetitionManager * manager)
-{
-    CompetitionInfo * comp = this;
-    CompetitionResults * res = &comp->getResultsReference();
-
-    QString fullstring;
-    if(comp->getRulesPointer() == nullptr)
-        return QObject::tr("Brak zasad konkursu\n");
-    if(comp->getRulesPointer()->getCompetitionType() == CompetitionRules::Individual)
-    {
-        for(auto & sr : res->getResultsReference())
-        {
-            QString s;
-            QString koEmoji;
-            if(comp->getRulesPointer()->getCompetitionType() == CompetitionRules::Individual)
-            {
-                IndividualCompetitionManager * im = static_cast<IndividualCompetitionManager*>(manager);
-                if(manager != nullptr){
-                    KORoundManager * km = im->getKOManager();
-                    if(km != nullptr)
-                    {
-                        if(km->getStatusesReference().count() > 0)
-                        {
-                            if(km->getLuckyLoserReference().contains(sr.getJumper()) == true)
-                                koEmoji = "**(LL)** :yellow_circle:";
-                            else if(km->getStatusesReference().value(sr.getJumper()) == KORoundManager::Winner)
-                                koEmoji = ":green_circle:";
-                            else if(km->getStatusesReference().value(sr.getJumper()) == KORoundManager::Loser)
-                                koEmoji = ":red_circle:";
-                            else
-                                koEmoji = ":yellow_circle:";
-                            koEmoji += " ";
-                        }
-                    }
-                }
-            }
-            if(sr.getJumper() == nullptr)
-                continue;
-            s += koEmoji + QString::number(sr.getPosition()) + ". " + sr.getJumper()->getTextForDiscord() + ": ";
-            int i=0;
-            for(auto & jump : sr.getJumpsReference()){
-                s += "*" + QString::number(jump.getDistance(), 'f', 1) + "m" + "*";
-                i++;
-                if(i < sr.getJumpsReference().count())
-                    s += " | ";
-            }
-            s += " --> **" + QString::number(sr.getPointsSum(), 'f', 1) + QObject::tr("pkt") + "**\n";
-            fullstring += s;
-        }
-    }
-    else
-    {
-        for(auto & sr : res->getResultsReference())
-        {
-            if(sr.getTeam() == nullptr)
-                continue;
-            Country *country = GlobalDatabase::get()->getCountryByAlpha3(sr.getTeam()->getCountryCode());
-            const QString countryName = country != nullptr ? country->getName() : sr.getTeam()->getCountryCode();
-            const QString flagCode = country != nullptr ? country->getAlpha2().toLower() : QString();
-            QString ss = "__" + countryName + QString(" :flag_%1:").arg(flagCode) + QString("__** --> %1**\n").arg(QString::number(sr.getPointsSum(), 'f', 1) + QObject::tr("pkt"));
-            fullstring += ss;
-            for(auto & tjr : sr.getTeamJumpersResultsReference())
-            {
-                QString s;
-                if(tjr.getJumper() == nullptr)
-                    continue;
-                s = tjr.getJumper()->getNameAndSurname() + ": ";
-                int i=0;
-                for(auto & jump : tjr.getJumpsReference())
-                {
-                    s += "*" + QString::number(jump.getDistance(), 'f', 1) + "m*";
-                    i++;
-                    if(i < tjr.getJumpsReference().count())
-                        s += " | ";
-                }
-                fullstring += s + "\n";
-            }
-        }
-    }
-    return fullstring;
-}
-
-dpp::message CompetitionInfo::getResultsWebhookMessage(AbstractCompetitionManager * manager)
-{
-    dpp::message message;
-
-    if(getRulesPointer() == nullptr)
-    {
-        message.content = QObject::tr("Nie można wysłać wyników: brak zasad konkursu.").toStdString();
-        return message;
-    }
-
-    QString typeText;
-    QString koRoundText;
-    if(getRulesPointer()->getCompetitionType() == CompetitionRules::Individual)
-        typeText = QObject::tr("(indywidualny)");
-    else
-        typeText = QObject::tr("(drużynowy)");
-
-    if(manager != nullptr && rules.getCompetitionType() == CompetitionRules::Individual)
-    {
-        IndividualCompetitionManager * im = static_cast<IndividualCompetitionManager*>(manager);
-        KORoundManager * km = im->getKOManager();
-        if(km != nullptr)
-        {
-            koRoundText = QObject::tr("(runda KO)");
-        }
-    }
-
-    const QString hillText = getHill() != nullptr ? getHill()->getHillTextForDiscord() : QObject::tr("Brak skoczni");
-    QString title = "**" + hillText + " - " + getLongSerieTypeText() + " " + typeText + " " + koRoundText + "**";
-    QString description;
-
-    if(manager != nullptr)
-    {
-        int index = manager->getActualStartListIndex();
-        if(manager->isAllJumpsAreFinished())
-            index++;
-        if(getRulesPointer()->getCompetitionType() == CompetitionRules::Team)
-        {
-            description = QObject::tr("*Po %1 z %2 skoków grupy %3 (runda %4)*").arg(index).arg(static_cast<TeamCompetitionManager *>(manager)->getActualRoundTeamsReference().count()).arg(static_cast<TeamCompetitionManager *>(manager)->getActualGroup()).arg(manager->getActualRound());
-        }
-        else
-        {
-            description = QObject::tr("*Po %1 z %2 skoków rundy %3*").arg(index).arg(static_cast<IndividualCompetitionManager *>(manager)->getActualRoundJumpersReference().count()).arg(manager->getActualRound());
-        }
-    }
-    else
-    {
-        description = QObject::tr("*Po wszystkich skokach konkursu*");
-    }
-
-    message.content = title.toStdString() + "\n";
-    message.content += description.toStdString() + "\n";
-    message.content += QObject::tr("### Wyniki:").toStdString() + "\n" + getSingleResultsTextForWebhook(manager).toStdString() + "\n";
-    message.content += QObject::tr("\n*Wiadomość wysłana z poziomu Sj.Sim").toStdString() + appVersion.toStdString() + "*";
-
-    return message;
-}
-
-void CompetitionInfo::sendResultsWebhook(AbstractCompetitionManager * manager)
-{
-    const QString webhookUrl = GlobalAppSettings::get()->getCompetitionResultsWebhook().trimmed();
-    if(webhookUrl.isEmpty())
-        return;
-    try
-    {
-        dpp::message msg = getResultsWebhookMessage(manager);
-        std::string content = msg.content;
-        while (!content.empty())
-        {
-            dpp::cluster bot("");
-            dpp::webhook wh(webhookUrl.toStdString());
-            std::string newContent = content.substr(0, std::min(2000, int(content.length())));
-            content.replace(0, newContent.length(), "");
-            bot.execute_webhook(wh, dpp::message(newContent));
-        }
-    }
-    catch(const std::exception &error)
-    {
-        qWarning() << "Competition webhook failed:" << error.what();
-    }
-    catch(...)
-    {
-        qWarning() << "Competition webhook failed with an unknown error";
-    }
-
-}
-
 QVector<Jumper *> CompetitionInfo::getStartList() const
 {
     return startList;
@@ -451,6 +284,8 @@ void CompetitionInfo::setTeams(const QVector<Team> &newTeams)
 
 QVector<QVector<KOGroup> > &CompetitionInfo::getRoundsKOGroupsReference()
 {
+    // The managers and tables keep the addresses of these groups: a later round must not move the earlier ones.
+    if(roundsKOGroups.isEmpty() && roundsKOGroups.capacity()<64)roundsKOGroups.reserve(64);
     return roundsKOGroups;
 }
 
@@ -515,12 +350,42 @@ CompetitionResults &CompetitionInfo::getResultsReference()
     return results;
 }
 
+void CompetitionInfo::linkResults(const QJsonObject &savedResults)
+{
+    results.setCompetition(this);
+    const auto saved=savedResults.value("results").toArray();
+    int index=0;
+    for(auto &singleResult : results.getResultsReference()) {
+        const auto teamId=saved.at(index++).toObject().value("team-id").toString();
+        Team *ownTeam=nullptr;
+        for(auto &team:teams)if(team.getIDStr()==teamId){ownTeam=&team;break;}
+        singleResult.setTeam(ownTeam);
+        singleResult.setCompetition(this);
+        for(auto &jump : singleResult.getJumpsReference()) {
+            jump.setCompetition(this);
+            jump.setSingleResult(&singleResult);
+        }
+        singleResult.updateTeamJumpersResults();
+    }
+}
+
 QJsonObject CompetitionInfo::getJsonObject(CompetitionInfo &competition)
 {
     QJsonObject object;
     object.insert("id", competition.getIDStr());
     object.insert("simulation-model-revision",competition.simulationModelRevision);
     if(competition.simulationBalance)object.insert("simulation-balance",*competition.simulationBalance);
+    if(!competition.paused.isEmpty())object.insert("paused",competition.paused);
+    if(!competition.nonStarterForms.isEmpty()) {
+        QJsonObject forms;
+        for(auto it=competition.nonStarterForms.cbegin();it!=competition.nonStarterForms.cend();++it) {
+            QJsonObject entry{{"form",it->form}};
+            if(it->regime>=0)entry["regime"]=it->regime;
+            if(it->bonus)entry["bonus"]=*it->bonus;
+            forms.insert(it.key(),entry);
+        }
+        object.insert("non-starter-forms",forms);
+    }
     if(competition.getHill() != nullptr)
         object.insert("hill-id", competition.getHill()->getIDStr());
     object.insert("results", CompetitionResults::getJsonObject(competition.getResultsReference()));
@@ -592,6 +457,18 @@ CompetitionInfo CompetitionInfo::getFromJson(const QJsonObject &json, Identifiab
     CompetitionInfo comp;
     comp.simulationModelRevision=json.value("simulation-model-revision").toInt(0);
     if(json["simulation-balance"].isObject()){QString error;if(BalanceLab::validateProfile(json["simulation-balance"].toObject(),error))comp.simulationBalance=json["simulation-balance"].toObject();}
+    comp.paused=json.value("paused").toObject();
+    const auto forms=json.value("non-starter-forms").toObject();
+    for(auto it=forms.constBegin();it!=forms.constEnd();++it) {
+        const auto entry=it.value().toObject();
+        const int form=entry.value("form").toInt();
+        if(form<1 || form>100)continue;
+        const int regime=entry.value("regime").toInt(-1);
+        CompetitionInfo::FormSnapshot snapshot{form,regime>=0 && regime<AutoForm::regimeCount ? regime : -1,{}};
+        const int bonus=entry.value("bonus").toInt(100);
+        if(bonus>=1-form && bonus<=100-form)snapshot.bonus=bonus;
+        comp.nonStarterForms.insert(it.key(),snapshot);
+    }
     QJsonArray teamsArray = json.value("teams").toArray();
     for(auto val : teamsArray)
     {

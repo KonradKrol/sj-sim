@@ -8,6 +8,7 @@ RowLayout {
     property string label: qsTr("Kierunek wyjściowy")
     property string recordKey: ""
     property bool compact: false
+    property bool narrow: false // in a side panel the dial leaves room for the description
     readonly property real head: Math.cos(degrees*Math.PI/180)
     readonly property real cross: Math.sin(degrees*Math.PI/180)
     readonly property string description: head>.35 ? (Math.abs(cross)>.35?qsTr("Pod narty + boczny"):qsTr("Pod narty")) : head<-.35 ? (Math.abs(cross)>.35?qsTr("W plecy + boczny"):qsTr("W plecy")) : cross>0 ? qsTr("Boczny z lewej") : qsTr("Boczny z prawej")
@@ -17,7 +18,7 @@ RowLayout {
     Control {
         id: dial
         objectName: direction.compact ? "weatherStationDirection" : "weatherDirection"
-        Layout.preferredWidth: Math.max(direction.compact?120:144,Theme.dp(direction.compact?150:180)); Layout.preferredHeight: Layout.preferredWidth
+        Layout.preferredWidth: direction.narrow ? Theme.dp(124) : Math.max(direction.compact?120:144,Theme.dp(direction.compact?150:180)); Layout.preferredHeight: Layout.preferredWidth
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.Slider
         Accessible.name: direction.label+": "+Math.round(direction.degrees)+"°, "+direction.description

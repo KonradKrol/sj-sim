@@ -17,6 +17,7 @@
 #include "../../seasons/SimulationSave.h"
 
 class QLabel;
+class QProgressDialog;
 class SimulationProfileDraft;
 class QTimer;
 class QuickRoster;
@@ -38,6 +39,7 @@ class SimulationSaveManagerWindow : public QDialog
     Q_PROPERTY(QObject *rosterEditor READ rosterEditor CONSTANT)
     Q_PROPERTY(bool canRestoreRoster READ canRestoreRoster NOTIFY rosterChoicesChanged)
     Q_PROPERTY(bool autosaveEnabled READ autosaveEnabled WRITE setAutosaveEnabled NOTIFY autosaveEnabledChanged)
+    Q_PROPERTY(bool formHidden READ formHidden WRITE setFormHidden NOTIFY formHiddenChanged)
     Q_PROPERTY(bool autoFormNoticeVisible READ autoFormNoticeVisible NOTIFY autoFormNoticeChanged)
     Q_PROPERTY(QVariantList rosterChoices READ rosterChoices NOTIFY rosterChoicesChanged)
     Q_PROPERTY(QString rosterNotice READ rosterNotice NOTIFY rosterChoicesChanged)
@@ -63,6 +65,8 @@ public:
     Q_INVOKABLE void dismissAutoFormNotice(bool disable=false);
     bool autosaveEnabled() const;
     Q_INVOKABLE void setAutosaveEnabled(bool enabled);
+    bool formHidden() const;
+    Q_INVOKABLE void setFormHidden(bool hidden);
     void markSeasonChanged();
     bool hasUnsavedSeasonChanges() const { return seasonRevision != savedSeasonRevision; }
     bool saveSeasonChanges();
@@ -94,18 +98,28 @@ public:
     Q_INVOKABLE bool selectActiveRoster(const QString &id);
 
     void setupClassificationsComboBox();
+    SeasonCalendar *overviewStandingsCalendar() const;
     void connectComboBox();
     void disconnectComboBox();
 
     void setupNextSeasonConfigButton();
     void updateCompetitionConfigButton();
     void configNextSeason();
-    bool checkSeasonEnd();
+    bool checkSeasonEnd() const;
 
     void showClassificationApperanceWindowAfterListClick(const QModelIndex & index, Classification *classification);
 
     void updateArchive();
     void syncArchiveCalendars();
+
+    int pendingSeasonEventsCount() const;
+    // Plays up to count pending events of the current season (every training, trial round,
+    // qualification and main competition counts as one). Returns the number played or cancelled.
+    int simulateSeasonEvents(int count, QProgressDialog *progress=nullptr);
+private:
+    void finishSeasonEventsBatch();
+    void fixAllSingleResultsJumps();
+public:
 
 signals:
     void seasonProfileSelectionChanged();
@@ -115,6 +129,7 @@ signals:
     void calendarRequested(bool create,bool addCompetition);
     void rosterWorkspaceRequested(int nativeIndex);
     void autosaveEnabledChanged();
+    void formHiddenChanged();
     void autoFormNoticeChanged();
     void rosterChoicesChanged();
     void rosterBoardChanged();
@@ -123,6 +138,9 @@ signals:
 private:
     bool nextSeasonTransitionRunning=false;
     bool quickSimulation=false;
+    // Set while several events are simulated in a row: per-event UI refreshes and saving are
+    // deferred to one pass after the batch.
+    bool batchSimulation=false;
     bool boardIsOpen=false;
     QVariantMap boardDraft, boardBaseline;
     QuickRoster *seasonRosterEditor=nullptr;

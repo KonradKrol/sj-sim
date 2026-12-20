@@ -1,4 +1,6 @@
+#include <functional>
 #include "../../simulation-v2/JumperPotential.h"
+#include "../../competitions/PausedCompetition.h"
 #include "../../playground/PlaygroundModel.h"
 #include "../../balance/BalanceRuntime.h"
 #include "../../balance/BalanceRuntime.h"
@@ -51,6 +53,9 @@
 #include "ui_JumperCompetitionResultsWidget.h"
 #include "ui_JumpDataDetailedInfoWindow.h"
 #include "../ResultsShowing/JumpDataDetailedInfoWindow.h"
+#include "../ResultsImage/ResultsImage.h"
+#include <QtConcurrent/QtConcurrentMap>
+#include "../../global/DiscordWebhook.h"
 
 extern const QString appVersion;
 
@@ -109,6 +114,24 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
             setProperty("dayFormSeed",QVariant::fromValue<qulonglong>(SimulationV2::deriveSeed(save->formEngine().seed,quint64(date.toJulianDay()))));
     }else if(parent && parent->property("dayFormSeed").isValid())setProperty("dayFormSeed",parent->property("dayFormSeed"));
 
+    // Reached from the "Opcje konkursu" menu of the Quick race screen.
+    auto *exportImage=new QPushButton(tr("Zapisz wyniki jako obraz…"),ui->pushButton_sendResultsWebhook->parentWidget());
+    exportImage->setObjectName("pushButton_exportResultsImage");exportImage->hide();
+    connect(exportImage,&QPushButton::clicked,this,[this]{if(this->manager)ResultsImage::exportCompetition(this,this->manager->getCompetitionInfo());});
+    auto *publish=new QPushButton(tr("Opublikuj wyniki na Discordzie…"),ui->pushButton_sendResultsWebhook->parentWidget());
+    publish->setObjectName("pushButton_publishResultsDiscord");publish->hide();
+    // Offered only when a Discord webhook is set in the settings.
+    publish->setEnabled(DiscordWebhook::isValidUrl(GlobalAppSettings::get()->getDiscordWebhookUrl()));
+    connect(publish,&QPushButton::clicked,this,[this]{if(this->manager)ResultsImage::publishCompetition(this,this->manager->getCompetitionInfo());});
+    auto *publishJump=new QPushButton(tr("Opublikuj ostatni skok na Discordzie…"),ui->pushButton_sendResultsWebhook->parentWidget());
+    publishJump->setObjectName("pushButton_publishJumpDiscord");publishJump->hide();
+    publishJump->setEnabled(DiscordWebhook::isValidUrl(GlobalAppSettings::get()->getDiscordWebhookUrl()));
+    connect(publishJump,&QPushButton::clicked,this,[this]{publishLatestJump();});
+
+    auto *later=new QPushButton(tr("Zapisz i wróć później"),ui->pushButton_sendResultsWebhook->parentWidget());
+    later->setObjectName("pushButton_putAside");later->hide();
+    connect(later,&QPushButton::clicked,this,&CompetitionManagerWindow::putAside);
+
     auto *automaticGate=new QCheckBox(tr("Auto-belka"),this);
     automaticGate->setObjectName("checkBox_automaticRaceGate");automaticGate->hide();
     automaticGate->setChecked(QSettings().value("quickUi/raceAutomaticGate",false).toBool());
@@ -123,7 +146,16 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
         if(!ui->pushButton_jump->isEnabled()){setAutomaticPlayback(false);return;}
         on_pushButton_jump_clicked();
     });
-    if(manager && manager->getCompetitionInfo()){auto *info=manager->getCompetitionInfo();if(info->getResultsReference().getResultsReference().isEmpty())info->simulationModelRevision=SimulationV2::modelRevision;if(!info->simulationBalance)info->simulationBalance=BalanceRuntime::gameCapture();simulator.setSimulationBalanceProfile(*info->simulationBalance);}
+    if(manager && manager->getCompetitionInfo()) {
+        auto *info=manager->getCompetitionInfo();
+        if(info->getResultsReference().getResultsReference().isEmpty())
+            info->simulationModelRevision=SimulationV2::modelRevision;
+        if(!info->simulationBalance) {
+            const auto *hill=info->getHill();
+            info->simulationBalance=BalanceRuntime::gameCapture(hill?hill->getKPoint():0);
+        }
+        simulator.setSimulationBalanceProfile(*info->simulationBalance);
+    }
     if(manager && manager->getCompetitionInfo() && manager->getCompetitionInfo()->getHill() && manager->getCompetitionInfo()->getHill()->getSimulationProfile())
         ui->spinBox_actualGate->setRange(0,200);
 
@@ -178,7 +210,7 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
     qDebug()<<this->manager->getStartListStatusesReference().count();
     startListModel->setStartListStatuses(&this->manager->getStartListStatusesReference());
     if(dynamic_cast<IndividualCompetitionManager *>(manager) != nullptr){
-        if(dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->count() > 0){
+        if(dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->count() > 0){
             startListModel->setKOGroups(dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]);
 
             KOManager = new KORoundManager(startListModel->getKOGroups(), manager->getResults(), &manager->getCompetitionRules()->getRoundsReference()[manager->getActualRound() - 1], dynamic_cast<IndividualCompetitionManager *>(manager));
@@ -190,7 +222,7 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
             dynamic_cast<IndividualCompetitionManager *>(manager)->setKOManager(KOManager);
             KOManager->updateActualGroup(manager->getActualJumper());
             KOManager->setIndManager(dynamic_cast<IndividualCompetitionManager *>(manager));
-            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->first(), this);
+            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->first(), this);
             ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
             ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
         }
@@ -469,6 +501,16 @@ void CompetitionManagerWindow::updateToAdvanceDistanceLabel()
     else ui->label_toAdvancementDistance->setText(QString::number(manager->getToAdvanceLineDistance(), 'f', 1) + " m");
 }
 
+void CompetitionManagerWindow::refreshNextAthlete()
+{
+    manager->updateLastQualifiedResult();
+    manager->updateLeaderResult();
+    manager->updateLast10Judges();
+    updateToBeatDistanceLabel();
+    updateToAdvanceDistanceLabel();
+    updatePointsToTheLeaderLabel();
+}
+
 void CompetitionManagerWindow::updatePointsToTheLeaderLabel()
 {
     manager->updateActualCompetitorPointsToTheLeader();
@@ -627,6 +669,8 @@ void CompetitionManagerWindow::setupGoToNextButtonForNextGroup()
             tmManager->setupNextGroup();
             currentInputJumpManipulator = JumpManipulator();
             updateManipulationIndicator(false);
+            if(jump3DOpen)applyAutomaticGate(this);
+            refreshNextAthlete();
             enableCompetitionManagementButtons();
             ui->pushButton_goToNext->hide();
             focusCurrentJumper();
@@ -811,6 +855,7 @@ void CompetitionManagerWindow::setupGoToNextButtonForNextRound()
             teamResultsTreeModel->setTeams(&dynamic_cast<TeamCompetitionManager *>(manager)->getRoundsTeamsReference()[0]);
         currentInputJumpManipulator = JumpManipulator();
         updateManipulationIndicator(false);
+        refreshNextAthlete();
         enableCompetitionManagementButtons();
         ui->pushButton_goToNext->hide();
         focusCurrentJumper();
@@ -950,13 +995,13 @@ void CompetitionManagerWindow::autoSimulateRound()
     if(property("resultHistoryPaused").toBool())return;
     if(manager->checkCompetitionEnd())
         return;
-    if(QMessageBox::question(this, tr("Automatyczna symulacja serii"),
+    if(!quietSimulation && QMessageBox::question(this, tr("Automatyczna symulacja serii"),
                              tr("Rozegrać automatycznie wszystkie pozostałe skoki w aktualnej serii?"),
                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
         return;
 
     setAutomaticPlayback(false);
-    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);
+    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);gateQualityCache.clear();
     jumperResultsWidget->hide();
     Jumper *lastSimulatedJumper = nullptr;
     if(getType() == CompetitionRules::Individual)
@@ -1078,14 +1123,14 @@ void CompetitionManagerWindow::autoSimulateCompetition()
     if(property("resultHistoryPaused").toBool())return;
     if(manager->checkCompetitionEnd())
         return;
-    if(!property("quickSeasonSimulation").toBool() && QMessageBox::question(this, tr("Automatyczna symulacja konkursu"),
+    if(!quietSimulation && !property("quickSeasonSimulation").toBool() && QMessageBox::question(this, tr("Automatyczna symulacja konkursu"),
                              tr("Rozegrać automatycznie cały pozostały konkurs? Tej operacji nie można cofnąć."),
                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
         return;
 
     setAutomaticPlayback(false);
     QScopedValueRollback<bool> quietRecords(personalBestNotificationsSuppressed,personalBestNotificationsSuppressed || property("quickSeasonSimulation").toBool());
-    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);
+    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);gateQualityCache.clear();
     jumperResultsWidget->hide();
     Jumper *lastSimulatedJumper = nullptr;
     if(getType() == CompetitionRules::Individual)
@@ -1094,6 +1139,7 @@ void CompetitionManagerWindow::autoSimulateCompetition()
         teamResultsTreeModel->setLastTeam(nullptr);
     IndividualCompetitionManager * indManager = dynamic_cast<IndividualCompetitionManager *>(manager);
     TeamCompetitionManager * tmManager = dynamic_cast<TeamCompetitionManager *>(manager);
+    if(manager->checkRoundEnd() && !manager->checkCompetitionEnd())ui->pushButton_goToNext->click(); // taken up again between two rounds
     while(manager->checkCompetitionEnd() != true){
         JumpData jump = simulateCurrentJump();
         notifyTeamDisqualification(jump);
@@ -1173,7 +1219,7 @@ void CompetitionManagerWindow::autoSimulateCompetition()
                         KOManager->updateActualGroup(manager->getActualJumper());
                         KOManager->setIndManager(dynamic_cast<IndividualCompetitionManager *>(manager));
                         indManager->setKOManager(KOManager);
-                        KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->first(), this);
+                        KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->first(), this);
                         ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
                         ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
                         ui->tableView_KOGroupResults->show();
@@ -1197,12 +1243,19 @@ void CompetitionManagerWindow::autoSimulateCompetition()
     bulkSimulationInProgress = false;
     manager->updateLeaderResult();
     manager->updateLastQualifiedResult();
-    refreshWindSnapshot();
-    emit manager->actualJumperChanged();
+    // A quick season simulation never shows this window: it keeps the results state but
+    // skips rebuilding tables, labels and the virtual classification preview.
+    const bool headless=property("quickSeasonSimulation").toBool();
+    if(!headless){
+        refreshWindSnapshot();
+        emit manager->actualJumperChanged();
+    }
     if(getType() == CompetitionRules::Individual){
-        ui->tableView_results->setModel(nullptr);
-        ui->tableView_results->setModel(resultsTableModel);
-        ResponsiveWindowUtils::configureTableColumns(ui->tableView_results);
+        if(!headless){
+            ui->tableView_results->setModel(nullptr);
+            ui->tableView_results->setModel(resultsTableModel);
+            ResponsiveWindowUtils::configureTableColumns(ui->tableView_results);
+        }
         if(KOManager != nullptr)
         {
             KOManager->updateActualGroup(manager->getActualJumper());
@@ -1210,13 +1263,15 @@ void CompetitionManagerWindow::autoSimulateCompetition()
             KOManager->updateStatuses();
             KOGroupsResultsModel->setGroup(KOManager->getActualGroup());
             manager->updateLastQualifiedResult();
-            updateToAdvanceDistanceLabel();
-            ui->tableView_KOGroupResults->setModel(nullptr);
-            ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
-            ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
+            if(!headless){
+                updateToAdvanceDistanceLabel();
+                ui->tableView_KOGroupResults->setModel(nullptr);
+                ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
+                ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
+            }
         }
     }
-    else if(getType() == CompetitionRules::Team){
+    else if(getType() == CompetitionRules::Team && !headless){
         teamResultsTreeModel->setupTreeItems();
         teamResultsTreeView->setModel(nullptr);
         teamResultsTreeView->setModel(teamResultsTreeModel);
@@ -1225,12 +1280,14 @@ void CompetitionManagerWindow::autoSimulateCompetition()
     }//teams sie psuje kiedy jest ostatnia seria
 
     manager->updateLast10Judges();
-    updateToBeatDistanceLabel();
-    updateToAdvanceDistanceLabel();
-    updatePointsToTheLeaderLabel();
-    updateAvgWindLabel();
-    updateActualInrunSnowLevelLabel();
-    emit ui->comboBox_virtualClassification->currentIndexChanged(ui->comboBox_virtualClassification->currentIndex());
+    if(!headless){
+        updateToBeatDistanceLabel();
+        updateToAdvanceDistanceLabel();
+        updatePointsToTheLeaderLabel();
+        updateAvgWindLabel();
+        updateActualInrunSnowLevelLabel();
+        emit ui->comboBox_virtualClassification->currentIndexChanged(ui->comboBox_virtualClassification->currentIndex());
+    }
 
     manager->updateCompetitorsAdvanceStatuses();
     checkRecordsByResults(manager->getResults());
@@ -1239,7 +1296,7 @@ void CompetitionManagerWindow::autoSimulateCompetition()
         setupGoToNextButtonForCompetitionEnd();
         showMessageBoxForCompetitionEnd();
     }
-    refreshAutomaticJumpPreview(jumperResultsWidget,manager->getResults(),lastSimulatedJumper);
+    if(!headless)refreshAutomaticJumpPreview(jumperResultsWidget,manager->getResults(),lastSimulatedJumper);
 }
 
 void CompetitionManagerWindow::autoSimulateGroup()
@@ -1248,13 +1305,13 @@ void CompetitionManagerWindow::autoSimulateGroup()
     if(property("resultHistoryPaused").toBool())return;
     if(manager->checkCompetitionEnd())
         return;
-    if(QMessageBox::question(this, tr("Automatyczna symulacja grupy"),
+    if(!quietSimulation && QMessageBox::question(this, tr("Automatyczna symulacja grupy"),
                              tr("Rozegrać automatycznie wszystkie pozostałe skoki w aktualnej grupie?"),
                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
         return;
 
     setAutomaticPlayback(false);
-    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);
+    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);gateQualityCache.clear();
     jumperResultsWidget->hide();
     Jumper *lastSimulatedJumper = nullptr;
     teamResultsTreeModel->setLastTeam(nullptr);
@@ -1341,13 +1398,13 @@ void CompetitionManagerWindow::autoSimulateJumps()
     if(manager->checkCompetitionEnd())
         return;
 
-    bool ok;
-    const int jumpsCount = QInputDialog::getInt(this, tr("Symulacja kilku skoków"),
+    bool ok = true;
+    const int jumpsCount = quietSimulation ? quietCount : QInputDialog::getInt(this, tr("Symulacja kilku skoków"),
                                                 tr("Liczba kolejnych skoków (maksymalnie 10 000)"),
                                                 5, 1, 10000, 1, &ok);
     if(ok == true){
         setAutomaticPlayback(false);
-    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);
+    QScopedValueRollback<bool> bulk(bulkSimulationInProgress, true);gateQualityCache.clear();
         jumperResultsWidget->hide();
         Jumper *lastSimulatedJumper = nullptr;
         for(int i = 0; i < jumpsCount; i++){
@@ -1409,6 +1466,8 @@ void CompetitionManagerWindow::autoSimulateJumps()
 
             if(manager->checkCompetitionEnd() == true)
                 break;
+            if(quietSimulation && manager->checkRoundEnd()) // the 3D view shows the break before the next round
+                break;
             if(manager->checkRoundEnd() && (manager->getActualRound() != manager->getCompetitionRules()->getRounds().count() && manager->getActualRound() != manager->getCompetitionInfo()->getExceptionalRoundsCount()) && i+1 < jumpsCount){
                 if(type == CompetitionRules::Individual)
                 {
@@ -1438,7 +1497,7 @@ void CompetitionManagerWindow::autoSimulateJumps()
                             KOManager->updateActualGroup(manager->getActualJumper());
                             KOManager->setIndManager(dynamic_cast<IndividualCompetitionManager *>(manager));
                             indManager->setKOManager(KOManager);
-                            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[0]->first(), this);
+                            KOGroupsResultsModel = new KOGroupResultsTableModel(KOManager, &dynamic_cast<IndividualCompetitionManager *>(manager)->getRoundsKOGroupsReference()[manager->getActualRound() - 1]->first(), this);
                             ui->tableView_KOGroupResults->setModel(KOGroupsResultsModel);
                             ResponsiveWindowUtils::configureTableColumns(ui->tableView_KOGroupResults);
                             ui->tableView_KOGroupResults->show();
@@ -1505,6 +1564,7 @@ void CompetitionManagerWindow::autoSimulateJumps()
             setupGoToNextButtonForCompetitionEnd();
             showMessageBoxForCompetitionEnd();
         }
+        else if(quietSimulation && manager->checkRoundEnd())setupGoToNextButtonForNextRound();
         refreshAutomaticJumpPreview(jumperResultsWidget,manager->getResults(),lastSimulatedJumper);
     }
 }
@@ -1523,16 +1583,21 @@ void CompetitionManagerWindow::showPersonalBestNotification(const QString &title
 void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords)
 {
     if(jump.getDNS())return;
+    // Many jumps simulated in the 3D view: only a new record of the hill is told.
+    const bool announce=!property("quickSeasonSimulation").toBool() && !quietSimulation,in3D=jump3DOpen && !multipleRecords && !quietSimulation;
+    const auto metres=[](double distance){return QLocale().toString(distance,'f',1)+" m";};
     if(jump.getJumper() && !originalPersonalBests.contains(jump.getJumper()))originalPersonalBests.insert(jump.getJumper(),jump.getJumper()->getPersonalBest());
     if(jump.getHill() && !originalHillRecords.contains(jump.getHill()))originalHillRecords.insert(jump.getHill(),jump.getHill()->getRecord());
     if(jump.getCompetition()->getRulesPointer()->getHillRecordBreaking() == true && (jump.getLanding().getType() == Landing::TelemarkLanding || jump.getLanding().getType() == Landing::BothLegsLanding) && (singleCompetition == false || GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords() == true)){
         if(roundDoubleToHalf(jump.getDistance()) == roundDoubleToHalf(jump.getHill()->getRecord()) && multipleRecords == false)
         {
-            if(!property("quickSeasonSimulation").toBool())QMessageBox::information(this, QObject::tr("Wyrównanie rekordu skoczni"), tr("%1 wyrównał rekord skoczni %2, wynoszący %3m").arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
+            if(in3D)emit jump3DNotice(tr("Wyrównany rekord skoczni"),metres(jump.getDistance()));
+            else if(announce)QMessageBox::information(this, QObject::tr("Wyrównanie rekordu skoczni"), tr("%1 wyrównał rekord skoczni %2, wynoszący %3m").arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
         }
         else if(roundDoubleToHalf(jump.getDistance()) > roundDoubleToHalf(jump.getHill()->getRecord()))
         {
-            if(!property("quickSeasonSimulation").toBool())QMessageBox::information(this, QObject::tr("Nowy rekord skoczni"), tr("Po skoku na odległość %1m, %2 ustanowił nowy rekord skoczni %3 (wcześniej %4m).").arg(QString::number(jump.getDistance(), 'f', 1)).arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
+            if(in3D || (quietSimulation && jump3DOpen))emit jump3DNotice(tr("Rekord skoczni"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getHill()->getRecord())));
+            else if(announce)QMessageBox::information(this, QObject::tr("Nowy rekord skoczni"), tr("Po skoku na odległość %1m, %2 ustanowił nowy rekord skoczni %3 (wcześniej %4m).").arg(QString::number(jump.getDistance(), 'f', 1)).arg(jump.getJumper()->getTextInfo()).arg(jump.getHill()->getHillText()).arg(QString::number(jump.getHill()->getRecord(), 'f', 1)), QMessageBox::Ok);
 
             if(singleCompetition){
                 if(GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords() == true)
@@ -1548,11 +1613,13 @@ void CompetitionManagerWindow::checkRecords(JumpData &jump, bool multipleRecords
     if(jump.getHill()->getHillType() == Hill::Flying && (jump.getLanding().getType() == Landing::TelemarkLanding || jump.getLanding().getType() == Landing::BothLegsLanding)  && (singleCompetition == false || GlobalSimulationSettings::get()->getUpdateGlobalDatabaseRecords() == true)){
     if(roundDoubleToHalf(jump.getDistance()) == roundDoubleToHalf(jump.getJumper()->getPersonalBest()) && multipleRecords == false && personalBestNotificationsSuppressed == false)
     {
-        QMessageBox::information(this, QObject::tr("Wyrównanie rekordu życiowego"), tr("%1 wyrównał swój własny rekord życiowy, skacząc %2m").arg(jump.getJumper()->getTextInfo()).arg(QString::number(jump.getDistance(), 'f', 1)), QMessageBox::Ok);
+        if(in3D)emit jump3DNotice(tr("Wyrównany rekord życiowy"),metres(jump.getDistance()));
+        else if(!quietSimulation)QMessageBox::information(this, QObject::tr("Wyrównanie rekordu życiowego"), tr("%1 wyrównał swój własny rekord życiowy, skacząc %2m").arg(jump.getJumper()->getTextInfo()).arg(QString::number(jump.getDistance(), 'f', 1)), QMessageBox::Ok);
     }
     else if(roundDoubleToHalf(jump.getDistance()) > roundDoubleToHalf(jump.getJumper()->getPersonalBest()))
     {
-        if(personalBestNotificationsSuppressed == false)
+        if(in3D)emit jump3DNotice(tr("Rekord życiowy"),tr("%1 (poprzedni %2)").arg(metres(jump.getDistance()),metres(jump.getJumper()->getPersonalBest())));
+        else if(personalBestNotificationsSuppressed == false && !quietSimulation)
             showPersonalBestNotification(
                 tr("Pobicie rekordu życiowego"),
                 tr("%1 pobił swój własny rekord życiowy, skacząc %2m (poprzedni rekord: %3m)")
@@ -1596,11 +1663,143 @@ void CompetitionManagerWindow::setLiveStage(int stage)
     liveStage=stage;emit liveStageChanged(stage);
 }
 
+double CompetitionManagerWindow::jump3DLine(double distance) const
+{
+    const double k=manager->getCompetitionInfo()->getHill()->getKPoint();
+    return distance<k*.7 || distance>k*1.3?-1.:distance; // the same limits as on the labels
+}
+
+int CompetitionManagerWindow::actualStartNumber()
+{
+    if(manager->getActualRound()==1) {
+        const auto &order=manager->getStartListStatusesReference();
+        for(int i=0;i<order.size();++i)startNumbers[order[i].getJumper()]=i+1;
+    }
+    return startNumbers.value(manager->getActualJumper(),manager->getActualStartListIndex()+1);
+}
+
+int CompetitionManagerWindow::startNumber(const Jumper *jumper) const
+{
+    if(const int known=startNumbers.value(jumper,0))return known;
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager);teams && !teams->getRoundsTeamsReference().isEmpty()) {
+        const auto &order=teams->getRoundsTeamsReference().first();
+        for(int i=0;i<order.size();++i)for(const auto *member:order[i]->getJumpersReference())if(member==jumper)return i+1;
+    } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager);single && !single->getRoundsJumpersReference().isEmpty()) {
+        const auto &order=single->getRoundsJumpersReference().first();
+        for(int i=0;i<order.size();++i)if(order[i]==jumper)return i+1;
+    }
+    return 1;
+}
+
+void CompetitionManagerWindow::publishLatestJump(const QImage &picture)
+{
+    // The latest jump is the one with the latest simulated start time; it is read from the
+    // current results so no pointer kept from an earlier preview can be stale.
+    JumpData *latest=nullptr;double latestTime=-1;
+    const auto visit=[&](CompetitionSingleResult &result){
+        for(auto &jump:result.getJumpsReference()){const double time=jump.getSimulationV2Data().value("startSeconds").toDouble(-1);if(time>latestTime){latestTime=time;latest=&jump;}}
+    };
+    if(manager && manager->getResults())for(auto &result:manager->getResults()->getResultsReference()){
+        visit(result);for(auto &member:result.getTeamJumpersResultsReference())visit(member);
+    }
+    ResultsImage::publishJump(this,latest,picture);
+}
+
+CompetitionManagerWindow::Jump3DNext CompetitionManagerWindow::jump3DNext()
+{
+    if(!manager || jumpInProgress || !manager->getActualJumper() || !ui->pushButton_jump->isEnabled() || manager->isAllJumpsAreFinished())return {};
+    Jump3DNext next;next.athlete=manager->getActualJumper();next.number=actualStartNumber();
+    next.gate=manager->getCoachGateForNextJumper()?manager->getActualCoachGate():manager->getActualGate();
+    next.toBeat=jump3DLine(manager->getToBeatLineDistance());next.toAdvance=jump3DLine(manager->getToAdvanceLineDistance());
+    return next;
+}
+
+void CompetitionManagerWindow::setJump3DOpen(bool open)
+{
+    if(open==jump3DOpen)return;
+    jump3DOpen=open;emit jump3DChanged();
+}
+
+void CompetitionManagerWindow::simulateIn3D(const QString &part,int count)
+{
+    if(!jump3DOpen || !manager || manager->checkCompetitionEnd() || manager->checkRoundEnd())return;
+    QScopedValueRollback<bool> quiet(quietSimulation,true);quietCount=std::clamp(count,1,10000);
+    if(part=="jumps")autoSimulateJumps();
+    else if(part=="group" && getType()==CompetitionRules::Team)autoSimulateGroup();
+    else if(part=="round")autoSimulateRound();
+    else if(part=="competition")autoSimulateCompetition();
+    if(!manager->checkCompetitionEnd() && !manager->checkRoundEnd()){applyAutomaticGate(this);refreshNextAthlete();}
+}
+
+void CompetitionManagerWindow::setJudgeSeat(int seat)
+{
+    seat=seat>=0 && seat<5?seat:-1;if(seat==judging)return;
+    judging=seat;emit judgeChanged();
+}
+
+bool CompetitionManagerWindow::giveStyleMark(double mark)
+{
+    if(!judgeWaits || !std::isfinite(mark) || mark<1 || mark>20)return false;
+    judgeMark=std::round(mark*2)/2;emit judgeChanged();return true;
+}
+
+// The result of whoever has just jumped; in a team event the one of the athlete, not of the team.
+CompetitionSingleResult *CompetitionManagerWindow::latestResult()
+{
+    if(type==CompetitionRules::Individual)return manager->getResults()->getResultOfIndividualJumper(manager->getActualJumper());
+    auto *team=manager->getResults()->getResultOfTeam(static_cast<TeamCompetitionManager *>(manager)->getActualTeam());
+    return team?team->getTeamJumperResult(manager->getActualJumper()):nullptr;
+}
+
+// A mark of the viewer takes the place of the simulated one; points, places and advancement follow it.
+void CompetitionManagerWindow::reviseStyleMark(int seat,double mark)
+{
+    auto *result=type==CompetitionRules::Individual?manager->getResults()->getResultOfIndividualJumper(manager->getActualJumper())
+        :manager->getResults()->getResultOfTeam(static_cast<TeamCompetitionManager *>(manager)->getActualTeam());
+    if(!result || result->getJumpsReference().isEmpty())return;
+    auto &jump=result->getJumpsReference().last();auto marks=jump.getJudges();
+    if(jump.getJumper()!=manager->getActualJumper() || seat<0 || seat>=marks.size() || !jump.getHill())return;
+    marks[seat]=mark;jump.setJudges(marks);JumpSimulator::score(jump,*jump.getHill(),*manager->getCompetitionRules());
+    result->updatePointsSum();if(type==CompetitionRules::Team)result->updateTeamJumpersResults();
+    standingsAfterJump();
+    if(auto *shown=latestResult()){jumperResultsWidget->setJumperResult(shown);jumperResultsWidget->fillWidget();}
+}
+
+void CompetitionManagerWindow::standingsAfterJump()
+{
+    manager->updateLastQualifiedResult();
+    manager->updateLeaderResult();
+    manager->updateLast10Judges();
+    if(KOManager != nullptr)
+    {
+        KOManager->updateActualGroup(manager->getActualJumper());
+        KOManager->updateJumpersSortedByResults();
+        KOManager->updateStatuses();
+    }
+    manager->updateCompetitorsAdvanceStatuses();
+}
+
+void CompetitionManagerWindow::setJump3DCue(int cue)
+{
+    if(cue<=jump3DCue)return;
+    jump3DCue=cue;emit jump3DChanged();
+}
+
+SimulationV2::EngineParameters CompetitionManagerWindow::jump3DModel() const
+{
+    return Playground::engineParameters(simulator.simulationBalanceProfile());
+}
+
 void CompetitionManagerWindow::setAutomaticPlayback(bool enabled)
 {
     autoPlayback=enabled;
     if(enabled)scheduleAutomaticJump();
     else automaticJumpTimer->stop();
+}
+
+int CompetitionManagerWindow::automaticSeconds() const
+{
+    return autoPlayback && automaticJumpTimer->isActive() && !property("liveConfigurationOpen").toBool()?(automaticJumpTimer->remainingTime()+999)/1000:0;
 }
 
 void CompetitionManagerWindow::scheduleAutomaticJump()
@@ -1623,16 +1822,34 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
     auto *c=&GlobalAppSettings::get()->getJumpDataInfoChoiceReference();
     const auto *rules=manager->getCompetitionRules();
     const bool judges=rules->getHasJudgesPoints() && !info->getJumpData()->getDSQ() && !info->getJumpData()->getDNS();
-    const auto wait=[this](int milliseconds){
+    const bool in3D=jump3DOpen;
+    const auto wait=[this,in3D](int milliseconds){
+        if(in3D && !jump3DOpen)return isVisible(); // the preview was closed: show the result at once
         QEventLoop loop;QTimer timer;timer.setSingleShot(true);
         connect(&timer,&QTimer::timeout,&loop,&QEventLoop::quit);
         connect(this,&QDialog::finished,&loop,&QEventLoop::quit);
+        if(in3D)connect(this,&CompetitionManagerWindow::jump3DChanged,&loop,[this,&loop]{if(!jump3DOpen)loop.quit();});
         timer.start(milliseconds);loop.exec();return isVisible();
     };
+    // Waits for a moment of the 3D animation, or for a fixed time in the ordinary coverage.
+    const auto until=[this,in3D,&wait](int cue,int milliseconds){
+        if(!in3D)return wait(milliseconds);
+        if(jump3DOpen && jump3DCue<cue) {
+            QEventLoop loop;QTimer timeout;timeout.setSingleShot(true);
+            connect(&timeout,&QTimer::timeout,&loop,&QEventLoop::quit);
+            connect(this,&QDialog::finished,&loop,&QEventLoop::quit);
+            connect(this,&CompetitionManagerWindow::jump3DChanged,&loop,[this,cue,&loop]{if(!jump3DOpen || jump3DCue>=cue)loop.quit();});
+            timeout.start(60000);loop.exec();
+        }
+        return isVisible();
+    };
+    const auto conceal=[this](QWidget *info){
     jumperResultsWidget->getUi()->label_actualPosition->hide();
     jumperResultsWidget->getUi()->label_pointsSum->hide();
     for(const auto *name:{"label_distance","label_judges","label_judgesPoints","label_points","label_landingType","label_averageWind","label_windPoints","label_gatePoints","label_totalCompensation","label_takeoffRating","label_flightRating","label_random","label_snowRain","label_positionInRound","label_positionInGroup","label_positionInCompetition"})
         if(auto *label=info->findChild<QLabel *>(name))label->hide();
+    };
+    conceal(info);
     setProperty("liveJudgeCount",0);
     setProperty("liveJudgeMask",0);
     setProperty("liveWindVisible",false);
@@ -1665,9 +1882,9 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
     const int scalableMs=durationMs-1000;
     const int firstWindMs=qRound(scalableMs*2.5/9.);
     const int landingMs=qRound(scalableMs*5./9.);
-    if(!wait(firstWindMs))return;
+    if(!until(1,firstWindMs))return;
     setProperty("liveWindVisible",true);emit liveStageChanged(1);
-    if(!wait(landingMs-firstWindMs))return;
+    if(!until(2,landingMs-firstWindMs))return;
     info->getUi()->label_distance->setVisible(c->getDistance());
     info->getUi()->label_landingType->setVisible(c->getLandingType());
     setLiveStage(2);
@@ -1675,15 +1892,39 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
         info->getUi()->label_judges->setVisible(c->getJudges());
         setLiveStage(4);
         const int count=qMin(5,jump->getJudges().size());
+        // The viewer who is one of the judges gives a mark any time after the landing, the others do not wait for it.
+        judgeMark=0;judgeWaits=in3D && jump3DOpen && judging>=0 && judging<count;const int own=judgeWaits?judging:-1;emit judgeChanged();
+        const auto given=qScopeGuard([this]{if(judgeWaits){judgeWaits=false;emit judgeChanged();}});
         QVector<double> intervals;double sum=0;
         for(int i=0;i<count;++i){const double value=.35+QRandomGenerator::global()->generateDouble()*1.3;intervals.append(value);sum+=value;}
-        const int windowMs=scalableMs-landingMs;
-        const auto updateMarks=[info,count](int mask){QStringList texts;for(int i=0;i<count;++i)texts.append(mask & (1<<i)?QString::number(info->getJumpData()->getJudges()[i],'f',1):QString::fromUtf8("—"));info->getUi()->label_judges->setText(texts.join(" | "));};
+        const int windowMs=in3D?(jump3DCue>=3?600:3600):scalableMs-landingMs; // short when the animation was skipped
+        const auto updateMarks=[&info,count](int mask){QStringList texts;for(int i=0;i<count;++i)texts.append(mask & (1<<i)?QString::number(info->getJumpData()->getJudges()[i],'f',1):QString::fromUtf8("—"));info->getUi()->label_judges->setText(texts.join(" | "));};
         updateMarks(0);
         QVector<int> order;for(int i=0;i<count;++i)order.append(i);
         for(int i=count-1;i>0;--i)order.swapItemsAt(i,QRandomGenerator::global()->bounded(i+1));
+        if(own>=0){order.removeOne(own);order.append(own);}
         int elapsed=0,mask=0;
         for(int i=0;i<count;++i) {
+            if(order[i]==own) {
+                while(isVisible() && jump3DOpen && judging==own && judgeMark<=0) {
+                    QEventLoop loop;
+                    connect(this,&QDialog::finished,&loop,&QEventLoop::quit);
+                    connect(this,&CompetitionManagerWindow::judgeChanged,&loop,&QEventLoop::quit);
+                    connect(this,&CompetitionManagerWindow::jump3DChanged,&loop,&QEventLoop::quit);
+                    loop.exec();
+                }
+                if(!isVisible())return;
+                judgeWaits=false;
+                if(judgeMark>0) {
+                    reviseStyleMark(own,judgeMark);
+                    info=tabs->count()?qobject_cast<JumpDataDetailedInfoWindow *>(tabs->widget(tabs->count()-1)):nullptr;
+                    if(!info || !info->getJumpData())return;
+                    jump=info->getJumpData();info->show();conceal(info);
+                    info->getUi()->label_distance->setVisible(c->getDistance());info->getUi()->label_landingType->setVisible(c->getLandingType());info->getUi()->label_judges->setVisible(c->getJudges());
+                }
+                mask|=1<<own;setProperty("liveJudgeMask",mask);updateMarks(mask);setProperty("liveJudgeCount",i+1);emit judgeChanged();emit liveStageChanged(4);
+                continue;
+            }
             const int delay=i==count-1?windowMs-elapsed:qRound(windowMs*intervals[i]/sum);
             if(!wait(qMax(1,delay)))return;
             elapsed+=delay;mask|=(1<<order[i]);setProperty("liveJudgeMask",mask);updateMarks(mask);setProperty("liveJudgeCount",i+1);emit liveStageChanged(4);
@@ -1705,6 +1946,7 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
     ui->tableView_results->setUpdatesEnabled(true);
     if(KOManager)ui->tableView_KOGroupResults->setUpdatesEnabled(true);
     if(teamResultsTreeView)teamResultsTreeView->setUpdatesEnabled(true);
+    if(in3D)until(3,0); // the jumper reaches the outrun before the next one is called
 }
 
 void CompetitionManagerWindow::checkForEasterEggs()
@@ -1934,7 +2176,20 @@ JumpData CompetitionManagerWindow::simulateCurrentJump(bool skip)
     }
     setupSimulator();simulator.setSimulationSkip(skip);simulator.simulateJump();simulator.setSimulationSkip(false);
     if(simulationWeather)simulationSeconds+=30;
-    return simulator.getJumpData();
+    auto jump=simulator.getJumpData();
+    auto *seasonWindow=qobject_cast<SimulationSaveManagerWindow *>(parentWidget());
+    auto *save=seasonWindow ? seasonWindow->getSimulationSave() : nullptr;
+    if(save && save->getActualSeason() && save->getActualSeason()->getDatesEnabled()
+        && save->formEngine().enabled && !jump.getDNS() && jump.getJumper() && !jump.getSimulationV2Data().isEmpty()) {
+        const auto &states=save->formEngine().states;
+        const auto state=states.constFind(jump.getJumper()->getIDStr());
+        if(state!=states.cend()) {
+            auto data=jump.getSimulationV2Data();
+            data["formRegime"]=state->regime;
+            jump.setSimulationV2Data(data);
+        }
+    }
+    return jump;
 }
 
 void CompetitionManagerWindow::setupSimulator()
@@ -1983,7 +2238,12 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
 
     jumpInProgress = true;
     automaticJumpTimer->stop();
-    const bool progressive=GlobalAppSettings::get()->getLiveCompetition();
+    const bool in3D=jump3DOpen && !skipRequested;
+    const bool progressive=GlobalAppSettings::get()->getLiveCompetition() || in3D;
+    jump3DCue=0;
+    const int startNumber=actualStartNumber();
+    lastJumper=manager->getActualJumper();
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
     setProperty("liveJudgeCount",0);
     setProperty("liveJudgeMask",0);
     setProperty("liveWindVisible",false);
@@ -2006,6 +2266,8 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     TeamCompetitionManager * tmManager = dynamic_cast<TeamCompetitionManager *>(manager);
     const bool skip=skipRequested;skipRequested=false;
     JumpData jump=simulateCurrentJump(skip);
+    // The automatic gate may have moved just now, so the lines of this jump are read only here.
+    const double toBeat=jump3DLine(manager->getToBeatLineDistance()),toAdvance=jump3DLine(manager->getToAdvanceLineDistance());
         notifyTeamDisqualification(jump);
     jump.setCompetition(manager->getCompetitionInfo());
     if(type == CompetitionRules::Individual){
@@ -2029,28 +2291,9 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     if(jump.getLanding().getType() == Landing::Fall && jump.getDistance() >= 0.95 * jump.getHill()->getHSPoint() && manager->getCompetitionRules()->getHas95HSRule())
         ok = true;
     StartListCompetitorStatus::getStatusOfJumper(manager->getActualJumper(), manager->getStartListStatusesReference())->setQualifiedBy95HSRule(ok);
-    manager->updateLastQualifiedResult();
-    manager->updateLeaderResult();
-    manager->updateLast10Judges();
-    /*updateToAdvanceDistanceLabel();
-    updateToBeatDistanceLabel();*/
-    if(KOManager != nullptr)
-    {
-        KOManager->updateActualGroup(manager->getActualJumper());
-        KOManager->updateJumpersSortedByResults();
-        KOManager->updateStatuses();
-    }
-    manager->updateCompetitorsAdvanceStatuses();
+    standingsAfterJump();
 
-    CompetitionSingleResult *displayedResult = nullptr;
-    if(type == CompetitionRules::Individual){
-        displayedResult = manager->getResults()->getResultOfIndividualJumper(manager->getActualJumper());
-    }
-    else if(type == CompetitionRules::Team){
-        CompetitionSingleResult *teamResult = manager->getResults()->getResultOfTeam(tmManager->getActualTeam());
-        if(teamResult != nullptr)
-            displayedResult = teamResult->getTeamJumperResult(manager->getActualJumper());
-    }
+    CompetitionSingleResult *displayedResult = latestResult();
     if(displayedResult != nullptr)
     {
         if(jumperResultsWidget->isHidden())
@@ -2060,6 +2303,18 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     }
     else
         jumperResultsWidget->hide();
+    {
+        const auto manipulated=currentInputJumpManipulator.getExactSimulationWind();
+        jump3DField=manipulated?manipulated:currentInputJumpManipulator.getExactWinds().isEmpty()?simulationWeather:nullptr;
+        replayed=ReplayedJump();
+        if(!jump.getDSQ() && !jump.getDNS()) {
+            const auto forecast=manager->property("predictedMeasuredWind");
+            replayed.jump=std::make_shared<JumpData>(jump);replayed.toBeat=toBeat;replayed.toAdvance=toAdvance;replayed.number=startNumber;
+            replayed.forecast=forecast.isValid()?forecast.toDouble():ui->label_actualAvgWind->text().section(' ',0,0).toDouble(); // of this jump, still unchanged
+            replayed.wind=property("simulationWindPreview").toList();replayed.field=jump3DField;
+        }
+        if(in3D)emit jump3DStarted(jump,toBeat,toAdvance,startNumber);
+    }
     if(progressive && !jump.getDSQ() && !jump.getDNS())
         executeLiveCompetitionEffects();
     else if(progressive) {
@@ -2123,6 +2378,7 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     updateToBeatDistanceLabel();
     updateToAdvanceDistanceLabel();
     updatePointsToTheLeaderLabel();
+    if(jump3DOpen)applyAutomaticGate(this); // the next athlete is shown on the gate of the jump
 
     if(isVisible())checkRecords(jump);
     emit ui->comboBox_virtualClassification->currentIndexChanged(ui->comboBox_virtualClassification->currentIndex());
@@ -2200,6 +2456,7 @@ void CompetitionManagerWindow::on_pushButton_generateNewWinds_clicked()
         updateToAdvanceDistanceLabel();
     }
     updateAvgWindLabel();
+    if(jump3DOpen)applyAutomaticGate(this);
 }
 
 
@@ -2367,11 +2624,6 @@ void CompetitionManagerWindow::on_comboBox_virtualClassification_currentIndexCha
 }
 
 
-void CompetitionManagerWindow::on_pushButton_sendResultsWebhook_clicked()
-{
-    manager->getCompetitionInfo()->sendResultsWebhook(manager);
-}
-
 void CompetitionManagerWindow::on_checkBox_liveCompetition_stateChanged(int arg1)
 {
     GlobalAppSettings::get()->setLiveCompetition(arg1);
@@ -2401,14 +2653,104 @@ void CompetitionManagerWindow::closeEvent(QCloseEvent *event)
         return;
     }
 
-    QMessageBox question(QMessageBox::Question,tr("Wyjście z konkursu"),
-        tr("Wyjść bez zakończenia wydarzenia? Oddane skoki zostaną usunięte. Wydarzenie będzie można rozpocząć ponownie."),QMessageBox::NoButton,this);
+    const bool later=canPutAside();
+    const QString text=later
+        ? tr("Konkurs można zapisać i dokończyć później. Wyjście bez zapisywania usunie %1.").arg(resumedCompetition?tr("skoki oddane od ostatniego zapisu"):tr("oddane skoki"))
+        : (resumedCompetition
+            ? tr("Wyjść bez zakończenia wydarzenia? Skoki oddane od ostatniego zapisu zostaną usunięte.")
+            : tr("Wyjść bez zakończenia wydarzenia? Oddane skoki zostaną usunięte. Wydarzenie będzie można rozpocząć ponownie."))
+            +(asideAllowed && manager->getActualRound()<manager->effectiveRoundsCount() ? " "+tr("Konkurs można zapisać po zakończeniu serii.") : QString());
+    QMessageBox question(QMessageBox::Question,tr("Wyjście z konkursu"),text,QMessageBox::NoButton,this);
+    auto *keep=later?question.addButton(tr("Zapisz i wróć później"),QMessageBox::AcceptRole):nullptr;
     auto *leave=question.addButton(tr("Wyjdź bez zapisywania"),QMessageBox::DestructiveRole);
     question.addButton(tr("Wróć"),QMessageBox::RejectRole);question.exec();
+    if(keep && question.clickedButton()==keep){putAside();event->setAccepted(!aside.isEmpty());return;}
     if(question.clickedButton()!=leave){event->ignore();return;}
     restoreAbandonedRecords();
     done(QDialog::Rejected);
     event->accept();
+}
+
+void CompetitionManagerWindow::allowPuttingAside(bool resumed)
+{
+    asideAllowed=true;resumedCompetition=resumed;
+}
+
+bool CompetitionManagerWindow::canPutAside() const
+{
+    return asideAllowed && manager && !jumpInProgress && !bulkSimulationInProgress && manager->checkRoundEnd() && !manager->checkCompetitionEnd();
+}
+
+void CompetitionManagerWindow::putAside()
+{
+    if(!canPutAside())return;
+    if(const auto waiting=property("replacesSaved").toString();!waiting.isEmpty()) {
+        QMessageBox box(QMessageBox::Question,tr("Zapisany konkurs"),tr("Czeka już zapisany konkurs: %1. Można przechować tylko jeden. Zastąpić go tym konkursem?").arg(waiting),QMessageBox::NoButton,this);
+        auto *yes=box.addButton(tr("Zastąp"),QMessageBox::AcceptRole);box.addButton(tr("Wróć"),QMessageBox::RejectRole);box.exec();
+        if(box.clickedButton()!=yes)return;
+    }
+    setAutomaticPlayback(false);
+    auto state=PausedCompetition::capture(*manager);
+    QJsonObject window{{"seconds",simulationSeconds},{"quality-seed",QString::number(simulationQualitySeed)},
+        {"snow",inrunSnowGenerator.getBaseInrunSnow()},{"snow-deviation",inrunSnowGenerator.getInrunSnowDeviation()}};
+    if(property("dayFormSeed").isValid())window["day-form-seed"]=QString::number(property("dayFormSeed").toULongLong());
+    if(simulationWeatherSetup)window["weather"]=simulationWeatherSetup->saved();
+    // Records wait with the competition: until its end they are not in the books.
+    QJsonObject bests,numbers;
+    for(auto it=originalPersonalBests.cbegin();it!=originalPersonalBests.cend();++it)if(it.key()->getPersonalBest()!=it.value())bests[it.key()->getIDStr()]=it.key()->getPersonalBest();
+    for(auto it=startNumbers.cbegin();it!=startNumbers.cend();++it)numbers[it.key()->getIDStr()]=it.value();
+    window["personal-bests"]=bests;window["numbers"]=numbers;
+    if(auto *hill=manager->getCompetitionInfo()->getHill();hill && originalHillRecords.contains(hill) && originalHillRecords.value(hill)!=hill->getRecord())window["hill-record"]=hill->getRecord();
+    if(jump3DOpen){window["in3D"]=true;if(property("sky3D").isValid())window["sky"]=property("sky3D").toInt();}
+    state["window"]=window;aside=state;
+    restoreAbandonedRecords();
+    done(QDialog::Rejected);
+}
+
+void CompetitionManagerWindow::resume(const QJsonObject &saved,bool shown)
+{
+    const auto window=saved["window"].toObject();
+    auto *hill=manager->getCompetitionInfo()->getHill();
+    allowPuttingAside(true);
+    setInrunSnowGenerator(InrunSnowGenerator(window["snow"].toDouble(),window["snow-deviation"].toDouble()));
+    setProperty("dayFormSeed",window.contains("day-form-seed")?QVariant::fromValue<qulonglong>(window["day-form-seed"].toString().toULongLong()):QVariant());
+    if(window.contains("weather") && hill->getSimulationProfile()) {
+        auto *setup=new SimulationWeatherSetup(this);
+        setup->setDate(manager->getCompetitionInfo()->getScheduledDate());setup->setHill(*hill->getSimulationProfile());
+        setup->restore(window["weather"].toObject());
+        bindWeatherSetup(setup,window["quality-seed"].toString().toULongLong(),window["seconds"].toDouble());
+    }
+    const auto bests=window["personal-bests"].toObject(),numbers=window["numbers"].toObject();
+    for(const auto &status:manager->getCompetitionInfo()->getResultsReference().getResultsReference()) {
+        QVector<Jumper *> members;if(status.getJumper())members.append(status.getJumper());else if(status.getTeam())members=status.getTeam()->getJumpers();
+        for(auto *jumper:members) {
+            const auto id=jumper->getIDStr();
+            if(numbers.contains(id))startNumbers[jumper]=numbers[id].toInt();
+            if(!originalPersonalBests.contains(jumper))originalPersonalBests.insert(jumper,jumper->getPersonalBest());
+            if(bests.contains(id))jumper->setPersonalBest(qMax(jumper->getPersonalBest(),bests[id].toDouble()));
+        }
+    }
+    if(!originalHillRecords.contains(hill))originalHillRecords.insert(hill,hill->getRecord());
+    if(window.contains("hill-record"))hill->setRecord(qMax(hill->getRecord(),window["hill-record"].toDouble()));
+
+    lastJumper=manager->getActualJumper();
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
+    if(KOManager) {
+        KOManager->updateActualGroup(manager->getActualJumper());KOManager->updateJumpersSortedByResults();KOManager->updateStatuses();
+        KOGroupsResultsModel->setGroup(KOManager->getActualGroup());
+    }
+    manager->updateCompetitorsAdvanceStatuses();
+    manager->updateLastQualifiedResult();manager->updateLeaderResult();manager->updateLast10Judges();
+    if(teamResultsTreeModel) {
+        teamResultsTreeModel->setTeams(&static_cast<TeamCompetitionManager *>(manager)->getRoundsTeamsReference()[0]);teamResultsTreeModel->setupTreeItems();
+        teamResultsTreeView->setModel(nullptr);teamResultsTreeView->setModel(teamResultsTreeModel);teamResultsTreeView->expandToDepth(0);
+    }
+    startListModel->refresh();
+    emit manager->actualJumperChanged();
+    updateToBeatDistanceLabel();updateToAdvanceDistanceLabel();updatePointsToTheLeaderLabel();updateAvgWindLabel();updateActualInrunSnowLevelLabel();
+    ui->label_record->setText(tr("Rekord: ")+QString::number(hill->getRecord(),'f',1));
+    setupGoToNextButtonForNextRound();
+    if(shown && window["in3D"].toBool()){qApp->setProperty("playIn3D",true);if(window.contains("sky"))qApp->setProperty("look3D",window["sky"].toInt());}
 }
 
 void CompetitionManagerWindow::restoreAbandonedRecords()
@@ -2470,20 +2812,36 @@ void CompetitionManagerWindow::suggestCurrentGate(bool undo)
         QMap<int,QPair<Jumper *,double>> strongest;
         for(auto *jumper:candidates) {
             if(!jumper || !jumper->getSimulationProfile())continue;
-            preview.setJumper(jumper);const double quality=preview.previewQuality();
+            double quality;
+            if(bulkSimulationInProgress && gateQualityCache.contains(jumper))quality=gateQualityCache.value(jumper);
+            else {
+                preview.setJumper(jumper);quality=preview.previewQuality();
+                if(bulkSimulationInProgress)gateQualityCache.insert(jumper,quality);
+            }
             const int specialist=jumper->getSimulationProfile()->perks[1];
             if(!strongest.contains(specialist) || quality>strongest[specialist].second)strongest[specialist]={jumper,quality};
         }
         // For the same specialization the flight is monotone in starting quality.
         // Only its strongest athlete can determine the safe gate.
-        for(const auto &candidate:strongest) {
-            preview.setJumper(candidate.first);const double distance=preview.previewDistance();
-            if(distance>longest){longest=distance;best=candidate.first;}
-        }
+        // The previews are independent pure calculations, so they run in parallel on separate
+        // copies of the simulator. The longest is chosen in the same order as before.
+        QVector<Jumper *> leaders;for(const auto &candidate:strongest)leaders.append(candidate.first);
+        const std::function<double(Jumper *)> previewLeader=[&preview](Jumper *jumper){
+            JumpSimulator local(preview);local.setJumper(jumper);return local.previewDistance();
+        };
+        const QVector<double> distances=QtConcurrent::blockingMapped<QVector<double>>(leaders,previewLeader);
+        for(int i=0;i<leaders.size();++i)if(distances[i]>longest){longest=distances[i];best=leaders[i];}
         if(!best)return;
         preview.setJumper(best);
         int low=ui->spinBox_actualGate->minimum(),high=ui->spinBox_actualGate->maximum();
-        while(low<high){const int middle=(low+high+1)/2;preview.setGate(middle);if(preview.previewDistance()<=hill->getSimulationProfile()->realHs())low=middle;else high=middle-1;}
+        const double realHs=hill->getSimulationProfile()->realHs();
+        const auto safeAt=[&](int gate){preview.setGate(gate);return preview.previewDistance()<=realHs;};
+        // The automatic gate only moves by more than one step. Distance grows with the gate, so
+        // at most one more preview decides whether the full search below could find such a move:
+        // a safe current gate means a lower one is safe too, an unsafe one means a higher is unsafe.
+        const bool safeNow=longest<=realHs;
+        if(automatic && (previous-1<=low || safeNow || safeAt(previous-1)) && (previous+2>high || !safeNow || !safeAt(previous+2)))return;
+        while(low<high){const int middle=(low+high+1)/2;if(safeAt(middle))low=middle;else high=middle-1;}
         target=low;
         if(automatic && std::abs(target-previous)<=1)return;
         setProperty("gatePreviousValue",previous);
@@ -2534,7 +2892,7 @@ double CompetitionManagerWindow::currentPotential(Jumper *jumper) const {
     if(property("dayFormSeed").isValid())day=property("dayFormSeed").toULongLong();
     try {
         return SimulationV2::jumperPotential(*jumper,*event->getHill(),
-            Playground::engineParameters(event->simulationBalance?*event->simulationBalance:BalanceRuntime::gameCapture()),
+            Playground::engineParameters(event->simulationBalance?*event->simulationBalance:BalanceRuntime::gameCapture(event->getHill()->getKPoint())),
             simulationWeather.get(),manager->getActualGate(),SimulationV2::EventKind::Competition,day,simulationSeconds);
     } catch(const std::exception &) {const auto profile=jumper->getSimulationProfile();return profile?profile->overall+(profile->form-50)*.3:0;}
 }

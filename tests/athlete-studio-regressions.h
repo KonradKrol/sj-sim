@@ -1,5 +1,6 @@
 #pragma once
 #include "../source/athletes/AthleteStudioController.h"
+#include "../source/simulation-v2/ProfilePackRepository.h"
 #include "../source/athletes/AthleteProfile.h"
 #include "../source/hills/HillStudioController.h"
 #include "../source/simulation-v2/ProfileDraft.h"
@@ -31,6 +32,21 @@ static void athleteLibraryRegressions(QQuickWidget *view,AthleteStudioController
     auto *search=item(view->rootObject(),"athleteListSearch");search->forceActiveFocus();QTest::keyClicks(view,"Test35");QTest::qWait(40);check(rows->property("count").toInt()==1,"athlete list filters names");clickControl(view,"athleteListRow-35");check(backend->selectedIndex()==35,"filtered row selects original profile index");
     library->setProperty("query","NOR");QTest::qWait(30);check(rows->property("count").toInt()==1,"athlete list filters countries");clickControl(view,"athleteListRow-40");check(backend->selectedIndex()==40,"country result selects the correct athlete");library->setProperty("query","");QTest::qWait(50);
     rows->setProperty("contentY",350);QTest::qWait(30);const auto scroll=rows->property("contentY").toReal();backend->setValue("overall",88);QTest::qWait(50);check(qAbs(rows->property("contentY").toReal()-scroll)<1,"editing a profile preserves list scroll");
+    library->setProperty("query","Test");QTest::qWait(30);
+    rows->setProperty("contentY",350);QTest::qWait(30);
+    const auto tabScroll=rows->property("contentY").toReal();
+    const QPointer<QQuickItem> savedRows(rows);
+    auto *context=qmlContext(view->rootObject());
+    auto *bridge=context?context->contextProperty("ui").value<QuickBridge *>():nullptr;
+    check(bridge,"database tabs have a view bridge");
+    const int tabs=bridge->root()->values().value("id").toInt();
+    bridge->edit(tabs,1);QTest::qWait(80);
+    auto *hillStudio=item(view->rootObject(),"hillStudio");
+    check(hillStudio && hillStudio->isVisible() && savedRows && !savedRows->isVisible(),"switching to hills hides the athlete list without rebuilding it");
+    bridge->edit(tabs,0);QTest::qWait(80);
+    check(savedRows && savedRows->isVisible() && library->property("query")=="Test" && qAbs(savedRows->property("contentY").toReal()-tabScroll)<1,
+          "returning to athletes preserves list identity, search and scroll position");
+    library->setProperty("query","");QTest::qWait(30);
     clickControl(view,"athleteRemove");QTest::qWait(30);check(rows->property("count").toInt()==40 && backend->selectedIndex()==39,"deleting selected athlete synchronizes list selection");clickControl(view,"athleteUndo");QTest::qWait(30);check(rows->property("count").toInt()==41 && backend->selectedIndex()==40,"undo restores removed athlete and selection");rows->forceActiveFocus();QTest::keyClick(view,Qt::Key_Delete);QTest::qWait(30);check(rows->property("count").toInt()==40,"Delete removes the selected athlete directly from the library");backend->undo();QTest::qWait(30);
     rows->forceActiveFocus();QTest::keyClick(view,Qt::Key_Home);QTest::qWait(30);check(backend->selectedIndex()==0,"Home selects first athlete");QTest::keyClick(view,Qt::Key_Down);QTest::qWait(30);check(backend->selectedIndex()==1,"arrow keys select neighboring athletes");
     for(int n=40;n>0;--n){backend->select(n);backend->remove();}backend->select(0);
@@ -76,10 +92,10 @@ static void athleteStudioRegressions(MainWindow &main,bool patchesOnly=false){
 
     reopened.duplicate();check(reopened.profiles().size()==2,"duplicate creates independent profile");reopened.remove();reopened.undo();check(reopened.profiles().size()==2,"delete can be undone");
     DataPack legacy;legacy.name="Studio legacy fixture";legacy.kind=DataPack::Jumpers;Jumper old("Jan","Kopia","POL");auto skills=old.getJumperSkills();skills.setTakeoffTechnique(80);skills.setFlightTechnique(60);skills.setForm(65);skills.setLandingStyle(15);old.setJumperSkills(skills);old.setPersonalBest(201.5);old.setBirthYear(2000);legacy.jumpers.append(old);const auto id=database->addPack(legacy);
-    const auto before=database->packsSnapshot();int source=-1;for(int i=0;i<controller.legacyPacks().size();++i)if(controller.legacyPacks()[i].toMap()["id"].toString()==id)source=i;check(source>=0,"legacy source available for optional copy");controller.copyLegacy(source,0);const auto copy=controller.profile();check(copy["name"]=="Jan" && copy["birthYear"].toInt()==2000 && copy["landing"].toInt()==3 && copy["perks"].toList()==QVariantList({0,0,0}),"copy keeps identity and approximate landing but starts perks from zero");check(database->packsSnapshot()==before,"studio does not change legacy database");QString restoreError;check(database->restorePacks(original,restoreError),"legacy fixture restored");
+    const auto before=database->packsSnapshot();int source=-1;for(int i=0;i<controller.legacyPacks().size();++i)if(controller.legacyPacks()[i].toMap()["id"].toString()==id)source=i;check(source>=0,"legacy source available for optional copy");controller.copyLegacy(source,0);const auto copy=controller.profile();check(copy["name"]=="Jan" && copy["birthYear"].toInt()==2000 && copy["landing"].toInt()==3 && copy["perks"].toList()==QVariantList({0,0,0,0}),"copy keeps identity and approximate landing but starts perks from zero");check(database->packsSnapshot()==before,"studio does not change legacy database");QString restoreError;check(database->restorePacks(original,restoreError),"legacy fixture restored");
     QFile blocked(data.path()+"/blocked");check(blocked.open(QIODevice::WriteOnly),"blocked storage fixture");blocked.close();AthleteStudioController denied(nullptr,blocked.fileName());denied.add();check(denied.profiles().isEmpty() && !denied.message().isEmpty(),"failed write preserves current model and reports failure");
     const QString previousApp=QCoreApplication::applicationName();QCoreApplication::setApplicationName("SjSimAthleteTest-"+QUuid::createUuid().toString(QUuid::WithoutBraces));const auto isolatedStorage=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    main.show();main.resize(1440,1000);DatabaseEditorWindow window(&main);auto *backend=new AthleteStudioController(&window,data.path()+"/ui");window.setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(backend)));window.show();QTest::qWait(200);check(backend,"database provides isolated athlete controller");QTest::qWait(80);check(item(scene(&window)->rootObject(),"athleteStudio"),"athlete editor opens directly in the database section");check(!item(scene(&window)->rootObject(),"athleteNewMode") && !item(scene(&window)->rootObject(),"athleteClassicMode"),"database has no old/new editor switch");clickControl(scene(&window),"manageStudioPack");auto *packName=item(scene(&window)->quickWindow()->contentItem(),"studioPackName");check(packName,"athlete pack settings show the name");packName->setProperty("text","Athlete pack renamed");clickControl(scene(&window),"saveStudioPackName");check(backend->packName()=="Athlete pack renamed","athlete pack settings save the selected pack name");clickControl(scene(&window),"closeStudioPack");QTest::qWait(200);clickControl(scene(&window),"athleteAdd");backend->setValue("name","Aleksander");backend->setValue("surname","Nowak");backend->setValue("overall",87);backend->setValue("form",76);backend->setValue("personalBest",218.5);backend->setPerk(1,1,2,false);backend->setPerk(2,-1,1,false);QTest::qWait(80);
+    main.show();main.resize(1440,1000);DatabaseEditorWindow window(&main);auto *backend=new AthleteStudioController(&window,data.path()+"/ui",SimulationV2::ProfilePackListing{});window.setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(backend)));window.show();QTest::qWait(200);check(backend,"database provides isolated athlete controller");QTest::qWait(80);check(item(scene(&window)->rootObject(),"athleteStudio"),"athlete editor opens directly in the database section");check(!item(scene(&window)->rootObject(),"athleteNewMode") && !item(scene(&window)->rootObject(),"athleteClassicMode"),"database has no old/new editor switch");clickControl(scene(&window),"manageStudioPack");auto *packName=item(scene(&window)->quickWindow()->contentItem(),"studioPackName");check(packName,"athlete pack settings show the name");packName->setProperty("text","Athlete pack renamed");clickControl(scene(&window),"saveStudioPackName");check(backend->packName()=="Athlete pack renamed","athlete pack settings save the selected pack name");clickControl(scene(&window),"closeStudioPack");QTest::qWait(200);clickControl(scene(&window),"athleteAdd");backend->setValue("name","Aleksander");backend->setValue("surname","Nowak");backend->setValue("overall",87);backend->setValue("form",76);backend->setValue("personalBest",218.5);backend->setPerk(1,1,2,false);backend->setPerk(2,-1,1,false);QTest::qWait(80);
     if(!patchesOnly)athleteLibraryRegressions(scene(&window),backend);
     for(int view=0;view<5;++view){
         if(patchesOnly && view!=1)continue;
@@ -159,11 +175,23 @@ static void athleteStudioRegressions(MainWindow &main,bool patchesOnly=false){
 
 static void athleteFieldCommitRegressions(MainWindow &main) {
     QTemporaryDir storage;check(storage.isValid(),"private athlete input persistence fixture");
-    QJsonArray initial;for(int i=0;i<200;++i){auto p=AthleteProfile::create();p.name="Fixture";p.surname=QString::number(i);initial.append(p.toJson());}
+    QJsonArray initial;for(int i=0;i<500;++i){auto p=AthleteProfile::create();p.name="Fixture";p.surname=QString::number(i);initial.append(p.toJson());}
     const QString packId=QUuid::createUuid().toString(QUuid::WithoutBraces);const QString folder=storage.path()+"/athletes/"+packId;check(QDir().mkpath(folder),"large private pack folder");QFile seed(folder+"/pack.json");check(seed.open(QIODevice::WriteOnly),"large private pack fixture");seed.write(QJsonDocument(QJsonObject{{"format","sj-sim-athlete-pack"},{"version",1},{"id",packId},{"name","Input regression"},{"profiles",initial}}).toJson());seed.close();
     main.findChild<QuickUi *>()->setLanguage(0);main.show();main.resize(1200,900);QTest::qWait(50);
     DatabaseEditorWindow window(&main);auto *backend=new AthleteStudioController(&window,storage.path()+"/athletes");window.setProperty("athleteStudio",QVariant::fromValue(static_cast<QObject *>(backend)));window.show();QTest::qWait(120);
     auto *quick=scene(&window);
+    check(window.findChild<QuickTableModel *>()==nullptr,"the athlete studio does not instantiate a second list model");
+    QSignalSpy listRefreshes(backend,&AthleteStudioController::profilesChanged);
+    QSignalSpy packRefreshes(backend,&AthleteStudioController::packsChanged);
+    backend->select(499);
+    QTest::qWait(30);
+    check(backend->selectedIndex()==499 && listRefreshes.isEmpty() && packRefreshes.isEmpty(),"selection refreshes only the current athlete");
+    backend->setValue("form",64);
+    QTest::qWait(30);
+    check(backend->profile()["form"].toInt()==64 && listRefreshes.isEmpty() && packRefreshes.isEmpty(),"changing form leaves the roster and pack selector alone");
+    backend->setValue("overall",78);
+    QTest::qWait(30);
+    check(listRefreshes.count()==1 && packRefreshes.isEmpty(),"changing the displayed OVR refreshes the roster only");
     auto enter=[&](const QString &field,const QString &value) {clickControl(quick,field);QTest::keyClick(quick,Qt::Key_A,Qt::ControlModifier);if(value.isEmpty())QTest::keyClick(quick,Qt::Key_Backspace);else QTest::keyClicks(quick,value);QTest::keyClick(quick->window()->windowHandle(),Qt::Key_Return);QTest::qWait(50);};
     for(int attempt=0;attempt<6;++attempt) {
         clickControl(quick,"athleteAdd");const auto athleteId=backend->profile()["id"].toString();

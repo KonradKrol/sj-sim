@@ -10,7 +10,14 @@ Pane {
     readonly property var beatNode: ui.find("label_toBeatDistance")
     readonly property var advanceNode: ui.find("label_toAdvancementDistance")
     implicitWidth: 0
-    implicitHeight: details.implicitHeight+topPadding+bottomPadding
+    // Taken over when the column has settled, not bound: wrapped lines change the height of the column while
+    // it is being laid out (in a knockout round "Traci … do lidera grupy"), which a binding reports as a loop.
+    implicitHeight: settledHeight
+    property real settledHeight: 0
+    function settle() {settledHeight=details.implicitHeight+topPadding+bottomPadding}
+    onTopPaddingChanged: settle()
+    onBottomPaddingChanged: settle()
+    Component.onCompleted: settle()
     readonly property bool activeAthlete: !ui.context.complete && !ui.context.roundComplete
     property bool dense: false
     signal windRequested()
@@ -20,6 +27,7 @@ Pane {
     contentItem: Item {
     ColumnLayout {
         id: details
+        onImplicitHeightChanged: athlete.settle()
         anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right
         spacing: 4
         RowLayout {

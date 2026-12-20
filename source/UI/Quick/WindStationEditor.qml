@@ -18,7 +18,7 @@ ColumnLayout {
     }
     GridLayout {
         Layout.fillWidth: true; columns: editor.availableWidth>Theme.fontSize(540)?2:1; columnSpacing: Theme.dp(14); rowSpacing: Theme.dp(7)
-        WindDirectionDial { compact: true; degrees: Number(editor.point.direction || 0); label: qsTr("Skąd wieje"); recordKey: editor.stationIndex+":"+editor.backend.values.seed; Layout.fillWidth: true; Layout.minimumWidth: 0; onEdited: function(value){editor.backend.setStation(editor.stationIndex,"direction",value)} }
+        WindDirectionDial { compact: true; narrow: editor.availableWidth<Theme.dp(300); degrees: Number(editor.point.direction || 0); label: qsTr("Skąd wieje"); recordKey: editor.stationIndex+":"+editor.backend.values.seed; Layout.fillWidth: true; Layout.minimumWidth: 0; onEdited: function(value){editor.backend.setStation(editor.stationIndex,"direction",value)} }
         ColumnLayout {
             Layout.fillWidth: true; Layout.minimumWidth: 0
             Label { text: qsTr("Siła wyjściowa · m/s"); color: Theme.ink; font.pointSize: Theme.caption; font.bold: true }

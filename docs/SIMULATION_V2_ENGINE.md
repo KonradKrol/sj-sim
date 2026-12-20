@@ -172,6 +172,15 @@ potem dwie nogi; reszta to telemark. Parametry środka, szerokości, minimum
 i wzrostu każdego ryzyka są niezależne. Klasa lądowania zawodnika nie zmienia
 tych prawdopodobieństw ani lotu; wpływa wyłącznie na noty.
 
+W treningach i seriach próbnych około 70 % zwykłych lądowań jest na dwie nogi.
+W konkursach i kwalifikacjach część zawodników odpuszcza lądowanie po skoku
+wyraźnie poniżej własnego poziomu. `Engine::usualDistance` liczy, ile ten sam
+zawodnik skacze zwykle z tej samej belki w przeciętnym wietrze ostatnich minut.
+Gdy skok jest krótszy o ponad 6,5 % punktu K, coraz więcej telemarków zamienia
+się w lądowanie na dwie nogi, najwyżej co drugi (od 19 %). Krótki skok z bardzo
+niskiej belki nie jest porażką, a skoku za punkt K nikt nie odpuszcza. Podpórki
+i upadki zostają bez zmian.
+
 Początkowe średnie klas to 16,5 / 17,25 / 18 / 18,75 / 19,5. Wspólne
 odchylenie stylu ma σ=0,35, odchylenie pojedynczego sędziego σ=0,25.
 Dodatkowe kary: dwie nogi 2,5, podpórka 5, upadek 7,5. Płynna kara trudności

@@ -456,6 +456,86 @@ Aby ses ale neradoval příliš, tvůj počítač byl infikován škodlivým sof
         <source>Pokazuj skoki stopniowo</source>
         <translation>Odhaluj skoky postupně</translation>
     </message>
+        <message>
+            <source>Discord</source>
+            <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Wklej adres webhooka kanału, aby publikować obrazy wyników przyciskiem „Opublikuj na Discordzie” w konkursie i w klasyfikacji. Adres utworzysz w Discordzie: Edytuj kanał → Integracje → Webhooki → Nowy webhook → Kopiuj adres URL webhooka. Każdy, kto zna ten adres, może pisać na kanale, więc nie udostępniaj go.</source>
+            <translation>Vložte adresu webhooku kanálu a obrázky výsledků zveřejníte tlačítkem „Zveřejnit na Discordu“ v závodě i v klasifikaci. Vytvoříte ji v Discordu: Upravit kanál → Integrace → Webhooky → Nový webhook → Kopírovat URL webhooku. Kdo adresu zná, může psát do kanálu, proto ji nesdílejte.</translation>
+        </message>
+        <message>
+            <source>Adres webhooka Discord</source>
+            <translation>Adresa webhooku Discordu</translation>
+        </message>
+        <message>
+            <source>Wyślij wiadomość testową</source>
+            <translation>Odeslat testovací zprávu</translation>
+        </message>
+        <message>
+            <source>Publikowanie wyłączone: nie wklejono adresu.</source>
+            <translation>Zveřejňování je vypnuté: adresa není vložena.</translation>
+        </message>
+        <message>
+            <source>Adres poprawny: %1</source>
+            <translation>Platná adresa: %1</translation>
+        </message>
+        <message>
+            <source>Wysyłanie wiadomości testowej…</source>
+            <translation>Odesílání testovací zprávy…</translation>
+        </message>
+        <message>
+            <source>Sj.Sim połączył się z tym kanałem. Tutaj pojawią się opublikowane wyniki.</source>
+            <translation>Sj.Sim je připojen k tomuto kanálu. Zde se objeví zveřejněné výsledky.</translation>
+        </message>
+        <message>
+            <source>Działa: wiadomość testowa dotarła na kanał.</source>
+            <translation>Funguje: testovací zpráva dorazila do kanálu.</translation>
+        </message>
+        <message>
+            <source>Bardzo mała</source>
+            <translation>Velmi malá</translation>
+        </message>
+        <message>
+            <source>Biblioteka i folder danych</source>
+            <translation>Knihovna a složka dat</translation>
+        </message>
+        <message>
+            <source>Jak mocno różnice jakości skoków przekładają się na metry. Nie zmienia samej siły wiatru.</source>
+            <translation>Jak silně se rozdíly v kvalitě skoků promítají do metrů. Nemění samotnou sílu větru.</translation>
+        </message>
+        <message>
+            <source>Laboratorium formy</source>
+            <translation>Laboratoř formy</translation>
+        </message>
+        <message>
+            <source>Losowość skoków</source>
+            <translation>Náhodnost skoků</translation>
+        </message>
+        <message>
+            <source>Mała</source>
+            <translation>Malá</translation>
+        </message>
+        <message>
+            <source>Różnice w odległościach</source>
+            <translation>Rozdíly ve vzdálenostech</translation>
+        </message>
+        <message>
+            <source>W nowych sezonach: większa zmienność skraca okresy formy i zwiększa wahania. Wymaga automatycznej formy.</source>
+            <translation>V nových sezónách: větší proměnlivost zkracuje období formy a zvyšuje výkyvy. Vyžaduje automatickou formu.</translation>
+        </message>
+        <message>
+            <source>Zmienność formy w sezonach</source>
+            <translation>Proměnlivost formy v sezónách</translation>
+        </message>
+        <message>
+            <source>Ukryj formę zawodników</source>
+            <translation>Skrýt formu závodníků</translation>
+        </message>
+        <message>
+            <source>W sezonie karta zawodnika nie pokaże jego formy ani formy dnia przy skoku. Forma nadal działa w symulacji. Na karcie zawodnika możesz ją podejrzeć przełącznikiem „Pokaż formę”.</source>
+            <translation>V sezóně karta závodníka neukáže formu a u skoku se nezobrazí forma dne. Forma v simulaci dál funguje. Na kartě závodníka ji můžete zobrazit přepínačem „Zobrazit formu“.</translation>
+        </message>
 </context>
     <context>
         <name>AppearanceMenu</name>
@@ -515,7 +595,11 @@ Aby ses ale neradoval příliš, tvůj počítač byl infikován škodlivým sof
         <source>Czysty</source>
         <translation>Čistý</translation>
     </message>
-</context>
+    <message>
+            <source>Strzałki awansu w tabelach wyników</source>
+            <translation>Šipky posunu v tabulkách výsledků</translation>
+        </message>
+    </context>
     <context>
         <name>ApperanceInClassificationWindow</name>
         <message>
@@ -927,6 +1011,14 @@ Aby ses ale neradoval příliš, tvůj počítač byl infikován škodlivým sof
             <source>Przeciągnij uchwyt na liście lub użyj Alt + ↑/↓, aby zmienić kolejność.</source>
             <translation>Pořadí změňte přetažením úchytu nebo klávesami Alt + ↑/↓.</translation>
         </message>
+        <message>
+            <source>Statystyki zawodnika</source>
+            <translation>Statistiky skokana</translation>
+        </message>
+        <message>
+            <source>▥ Statystyki</source>
+            <translation>▥ Statistiky</translation>
+        </message>
     </context>
     <context>
         <name>AthleteMedals</name>
@@ -1099,6 +1191,50 @@ Aby ses ale neradoval příliš, tvůj počítač byl infikován škodlivým sof
             <source>Więcej wahań. Częściej psuje, czasem zaskakuje dobrym skokiem.</source>
             <translation>Více výkyvů. Častěji kazí skoky, ale občas překvapí dobrým výkonem.</translation>
         </message>
+        <message>
+            <source>Chwiejna forma</source>
+            <translation>Kolísavá forma</translation>
+        </message>
+        <message>
+            <source>Częściej psuje skoki, czasem zaskakuje.</source>
+            <translation>Častěji pokazí skok, občas překvapí.</translation>
+        </message>
+        <message>
+            <source>Forma w sezonie</source>
+            <translation>Forma během sezóny</translation>
+        </message>
+        <message>
+            <source>Lepiej radzi sobie na dużych skoczniach.</source>
+            <translation>Lépe si vede na velkých můstcích.</translation>
+        </message>
+        <message>
+            <source>Lepiej radzi sobie na małych skoczniach.</source>
+            <translation>Lépe si vede na malých můstcích.</translation>
+        </message>
+        <message>
+            <source>Na treningach i w próbnych częściej odpuszcza.</source>
+            <translation>V trénincích a zkušebních kolech častěji polevuje.</translation>
+        </message>
+        <message>
+            <source>Pomaga na treningach i w seriach próbnych.</source>
+            <translation>Pomáhá v trénincích a zkušebních kolech.</translation>
+        </message>
+        <message>
+            <source>Równa forma</source>
+            <translation>Vyrovnaná forma</translation>
+        </message>
+        <message>
+            <source>Równiejsze skoki.</source>
+            <translation>Vyrovnanější skoky.</translation>
+        </message>
+        <message>
+            <source>Spokojniejsze okresy automatycznej formy w sezonie.</source>
+            <translation>Klidnější období automatické formy během sezóny.</translation>
+        </message>
+        <message>
+            <source>Większe wahania automatycznej formy w sezonie.</source>
+            <translation>Větší výkyvy automatické formy během sezóny.</translation>
+        </message>
     </context>
     <context>
         <name>AthleteRating</name>
@@ -1133,6 +1269,14 @@ Aby ses ale neradoval příliš, tvůj počítač byl infikován škodlivým sof
 <message><source>Pomoc: OVR</source><translation>Nápověda: OVR</translation></message>
 <message><source>Aktualna dyspozycja skoczka. Wpływa na jakość skoków i może zmieniać się w sezonie.</source><translation>Aktuální forma skokana. Ovlivňuje kvalitu skoků a během sezony se může měnit.</translation></message>
 <message><source>Ogólny poziom umiejętności skoczka. Wyższy OVR zwykle pomaga skakać dalej.</source><translation>Celková úroveň schopností skokana. Vyšší OVR obvykle pomáhá k delším skokům.</translation></message>
+        <message>
+            <source>Aktualna dyspozycja skoczka.</source>
+            <translation>Aktuální dispozice skokana.</translation>
+        </message>
+        <message>
+            <source>Ogólny poziom umiejętności skoczka.</source>
+            <translation>Celková úroveň dovedností skokana.</translation>
+        </message>
 </context>
     <context>
         <name>AthleteStudio</name>
@@ -1402,6 +1546,30 @@ Aby ses ale neradoval příliš, tvůj počítač byl infikován škodlivým sof
 Udostępnij cały folder. Aby wczytać paczkę, wybierz w nim plik pack.json.</source><translation>%1
 
 Sdílejte celou složku. K importu vyberte soubor pack.json.</translation></message>
+        <message>
+            <source>Nowa paczka</source>
+            <translation>Nový balíček</translation>
+        </message>
+        <message>
+            <source>Paczka Sj.Sim (*.sjsim-pack)</source>
+            <translation>Balíček Sj.Sim (*.sjsim-pack)</translation>
+        </message>
+        <message>
+            <source>Udostępnij paczkę</source>
+            <translation>Sdílet balíček</translation>
+        </message>
+        <message>
+            <source>Wczytaj paczkę</source>
+            <translation>Načíst balíček</translation>
+        </message>
+        <message>
+            <source>Wczytano paczkę.</source>
+            <translation>Balíček načten.</translation>
+        </message>
+        <message>
+            <source>Zapisano paczkę do udostępnienia.</source>
+            <translation>Balíček uložen ke sdílení.</translation>
+        </message>
 </context>
     <context>
         <name>AthleteTokens</name>
@@ -1612,6 +1780,26 @@ Sdílejte celou složku. K importu vyberte soubor pack.json.</translation></mess
             <location filename="../source/UI/Quick/CalendarClassifications.qml" line="59" />
             <source>Wyniki są już rozegrane. Możesz zmienić nazwę; aby zmienić punktację, utwórz kopię.</source>
             <translation>Výsledky již existují. Název můžete změnit; pro změnu bodování vytvořte kopii.</translation>
+        </message>
+        <message>
+            <source>Pierwsza klasyfikacja jest główna: od niej zaczyna się zapowiedź zawodów.</source>
+            <translation>První pořadí je hlavní: začíná jím upoutávka na závod.</translation>
+        </message>
+        <message>
+            <source>główna</source>
+            <translation>hlavní</translation>
+        </message>
+        <message>
+            <source>Przesuń wyżej. Pierwsza klasyfikacja jest główna.</source>
+            <translation>Posunout výš. První pořadí je hlavní.</translation>
+        </message>
+        <message>
+            <source>Przesuń wyżej</source>
+            <translation>Posunout výš</translation>
+        </message>
+        <message>
+            <source>Przesuń niżej</source>
+            <translation>Posunout níž</translation>
         </message>
     </context>
     <context>
@@ -2252,6 +2440,10 @@ li.checked::marker { content: "\2612"; }
 <message><source>Wybierz skocznię…</source><translation>Vyberte můstek…</translation></message>
 <message><source>Nieznana skocznia</source><translation>Neznámý můstek</translation></message>
 <message><source>%1 · HS %2</source><translation>%1 · HS %2</translation></message>
+        <message>
+            <source>Popraw daty w kalendarzu</source>
+            <translation>Opravte data v kalendáři</translation>
+        </message>
 </context>
     <context>
         <name>CalendarEventRow</name>
@@ -2543,6 +2735,42 @@ li.checked::marker { content: "\2612"; }
         <source>Ustaw brak źródła kwalifikacji</source>
         <translation>Nastavit kvalifikaci bez zdroje</translation>
     </message>
+        <message>
+            <source>Wybierz klasyfikację</source>
+            <translation>Vybrat pořadí</translation>
+        </message>
+        <message>
+            <source>Domyślnie — pierwsza pasująca klasyfikacja</source>
+            <translation>Výchozí — první vyhovující klasifikace</translation>
+        </message>
+        <message>
+            <source>Konkretna klasyfikacja</source>
+            <translation>Konkrétní klasifikace</translation>
+        </message>
+        <message>
+            <source>Konkretny konkurs</source>
+            <translation>Konkrétní závod</translation>
+        </message>
+        <message>
+            <source>Od najsłabszego do najlepszego. Kolejność możesz zmienić przed startem.</source>
+            <translation>Od nejslabšího po nejlepšího. Pořadí můžete změnit před startem.</translation>
+        </message>
+        <message>
+            <source>Różne konkursy</source>
+            <translation>Různé závody</translation>
+        </message>
+        <message>
+            <source>Sortowanie listy startowej</source>
+            <translation>Řazení startovní listiny</translation>
+        </message>
+        <message>
+            <source>Ustawia początkową kolejność od najsłabszego do najlepszego. Domyślnie korzysta z pierwszej pasującej klasyfikacji. Przed startem możesz ręcznie zmienić kolejność.</source>
+            <translation>Nastaví počáteční pořadí od nejslabšího po nejlepšího. Ve výchozím stavu použije první vyhovující klasifikaci. Před startem můžete pořadí ručně změnit.</translation>
+        </message>
+        <message>
+            <source>Według wybranego źródła kwalifikacji</source>
+            <translation>Podle zvoleného zdroje kvalifikace</translation>
+        </message>
 </context>
     <context>
         <name>CalendarVenueButton</name>
@@ -3013,6 +3241,22 @@ li.checked::marker { content: "\2612"; }
         <source>Odwołaj konkursy</source>
         <translation>Zrušit závody</translation>
     </message>
+        <message>
+            <source>Zawodnicy</source>
+            <translation>Skokani</translation>
+        </message>
+        <message>
+            <source>Nie można wykonać tej czynności</source>
+            <translation>Tuto akci nelze provést</translation>
+        </message>
+        <message>
+            <source>Popraw daty w kalendarzu</source>
+            <translation>Opravte data v kalendáři</translation>
+        </message>
+        <message>
+            <source>ZABLOKOWANE — popraw błędy przed zatwierdzeniem lub rozpoczęciem konkursu.</source>
+            <translation>ZABLOKOVÁNO — před potvrzením nebo zahájením závodu opravte chyby.</translation>
+        </message>
 </context>
     <context>
         <name>CalendarsListModel</name>
@@ -3122,6 +3366,18 @@ li.checked::marker { content: "\2612"; }
             <location filename="../source/UI/Quick/ClassificationContributionPage.qml" line="38" />
             <source>W wybranym zakresie nie naliczono punktów dla tego kraju.</source>
             <translation>Ve vybraném rozsahu nebyly této zemi přiděleny žádné body.</translation>
+        </message>
+        <message>
+            <source>Miejsce po kolejnych konkursach</source>
+            <translation>Pořadí po jednotlivých závodech</translation>
+        </message>
+        <message>
+            <source>Brak rozegranych konkursów</source>
+            <translation>Žádné odehrané závody</translation>
+        </message>
+        <message>
+            <source>Miejsce pojawi się po pierwszym konkursie tej klasyfikacji.</source>
+            <translation>Pořadí se zobrazí po prvním závodě této klasifikace.</translation>
         </message>
     </context>
     <context>
@@ -3666,6 +3922,42 @@ li.checked::marker { content: "\2612"; }
             <location filename="../source/UI/Seasons/Classifications/ClassificationResultsTableView.cpp" line="137" />
             <source>Brak wkładu punktowego w tym zakresie konkursów.</source>
             <translation>V tomto rozsahu závodů nejsou žádné bodové příspěvky.</translation>
+        </message>
+        <message>
+            <source>Zapisz klasyfikację jako obraz…</source>
+            <translation>Uložit klasifikaci jako obrázek…</translation>
+        </message>
+        <message>
+            <source>Zapisuje aktualny stan klasyfikacji jako plik PNG i kopiuje go do schowka.</source>
+            <translation>Uloží aktuální stav klasifikace jako soubor PNG a zkopíruje ho do schránky.</translation>
+        </message>
+        <message>
+            <source>Opublikuj klasyfikację na Discordzie…</source>
+            <translation>Zveřejnit klasifikaci na Discordu…</translation>
+        </message>
+        <message>
+            <source>Wysyła obraz z aktualnym stanem klasyfikacji na kanał Discord ustawiony w ustawieniach.</source>
+            <translation>Odešle obrázek s aktuálním stavem klasifikace do kanálu Discordu nastaveného v nastavení.</translation>
+        </message>
+        <message>
+            <source>Konkurs</source>
+            <translation>Závod</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Místo</translation>
+        </message>
+        <message>
+            <source>%1. %2</source>
+            <translation>%1. %2</translation>
+        </message>
+        <message>
+            <source>Miejsce po kolejnych konkursach</source>
+            <translation>Pořadí po jednotlivých závodech</translation>
+        </message>
+        <message>
+            <source>Wkład i historia miejsca · %1</source>
+            <translation>Příspěvek a vývoj pořadí · %1</translation>
         </message>
     </context>
     <context>
@@ -4224,7 +4516,81 @@ Ověřte, že existuje a má odpovídající oprávnění.</translation>
         <source>Ta klasyfikacja nie ma wyników. Kolejność listy startowej nie została zmieniona.</source>
         <translation>Tato klasifikace nemá výsledky. Pořadí startovní listiny nebylo změněno.</translation>
     </message>
-</context>
+        <message>
+            <source>Ręcznie</source>
+            <translation>Ručně</translation>
+        </message>
+        <message>
+            <source>Dobierz automatycznie</source>
+            <translation>Doplnit automaticky</translation>
+        </message>
+        <message>
+            <source>Jedna dyspozycja zawodnika na kwalifikacje i wszystkie serie konkursu.</source>
+            <translation>Jedna denní dispozice závodníka pro kvalifikaci i všechna kola závodu.</translation>
+        </message>
+        <message>
+            <source>Losowo koszykami bez rodaków</source>
+            <translation>Náhodně z košů bez krajanů</translation>
+        </message>
+        <message>
+            <source>Na zakładkę (1, 20, 21…)</source>
+            <translation>Na přeskáčku (1, 20, 21…)</translation>
+        </message>
+        <message>
+            <source>Równomiernie (1, 11, 21…)</source>
+            <translation>Rovnoměrně (1, 11, 21…)</translation>
+        </message>
+        <message>
+            <source>Ułóż 1. serię według wyników kwalifikacji</source>
+            <translation>Seřadit 1. kolo podle výsledků kvalifikace</translation>
+        </message>
+        <message>
+            <source>Wylosuj formę dnia</source>
+            <translation>Losovat denní formu</translation>
+        </message>
+        <message>
+            <source>Wyrównany potencjał grup</source>
+            <translation>Vyrovnaná síla skupin</translation>
+        </message>
+        <message>
+            <source>Zawodnicy w pierwszej serii skaczą od najsłabszego do najlepszego wyniku kwalifikacji. Dotyczy konkursów indywidualnych bez grup KO.</source>
+            <translation>V prvním kole skáčou závodníci od nejslabšího po nejlepší výsledek kvalifikace. Platí pro závody jednotlivců bez skupin KO.</translation>
+        </message>
+    <message>
+            <source>Nie można wznowić konkursu</source>
+            <translation>V závodě nelze pokračovat</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać pliku %1
+%2</source>
+            <translation>Soubor %1 se nepodařilo uložit
+%2</translation>
+        </message>
+        <message>
+            <source>Nie zapisano konkursu</source>
+            <translation>Závod nebyl uložen</translation>
+        </message>
+        <message>
+            <source>Usunąć zapisany konkurs %1? Nie będzie można go dokończyć.</source>
+            <translation>Smazat uložený závod %1? Už ho nebude možné dokončit.</translation>
+        </message>
+        <message>
+            <source>Usuń zapis</source>
+            <translation>Smazat uložený závod</translation>
+        </message>
+        <message>
+            <source>Usuń zapisany konkurs</source>
+            <translation>Smazat uložený závod</translation>
+        </message>
+        <message>
+            <source>Wróć</source>
+            <translation>Zpět</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+    </context>
     <context>
         <name>CompetitionInfoEditorWidget</name>
         <message>
@@ -5116,7 +5482,103 @@ Pro dodatečnou kompenzaci musí skokan dosáhnout 95 % bodu HS (%1 m).</transla
         <source>Pokazuj skoki stopniowo</source>
         <translation>Odhaluj skoky postupně</translation>
     </message>
-</context>
+        <message>
+            <source>Zapisz wyniki jako obraz…</source>
+            <translation>Uložit výsledky jako obrázek…</translation>
+        </message>
+        <message>
+            <source>Opublikuj wyniki na Discordzie…</source>
+            <translation>Zveřejnit výsledky na Discordu…</translation>
+        </message>
+        <message>
+            <source>Opublikuj ostatni skok na Discordzie…</source>
+            <translation>Zveřejnit poslední skok na Discordu…</translation>
+        </message>
+        <message>
+            <source>Ręcznie</source>
+            <translation>Ručně</translation>
+        </message>
+        <message>
+            <source>Auto-belka</source>
+            <translation>Auto-rampa</translation>
+        </message>
+        <message>
+            <source>Losowo koszykami bez rodaków</source>
+            <translation>Náhodně z košů bez krajanů</translation>
+        </message>
+        <message>
+            <source>Na zakładkę (1, 20, 21…)</source>
+            <translation>Na přeskáčku (1, 20, 21…)</translation>
+        </message>
+        <message>
+            <source>Obniżyć belkę o 1 na życzenie trenera? Aby otrzymać dodatkową rekompensatę, trzeba skoczyć co najmniej 95% HS (%1 m).</source>
+            <translation>Snížit rampu o 1 na žádost trenéra? Pro dodatečnou kompenzaci je třeba skočit alespoň 95 % HS (%1 m).</translation>
+        </message>
+        <message>
+            <source>Równomiernie (1, 11, 21…)</source>
+            <translation>Rovnoměrně (1, 11, 21…)</translation>
+        </message>
+        <message>
+            <source>Wyrównany potencjał grup</source>
+            <translation>Vyrovnaná síla skupin</translation>
+        </message>
+        <message>
+            <source>Wyrównany rekord skoczni</source>
+            <translation>Vyrovnaný rekord můstku</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni</source>
+            <translation>Rekord můstku</translation>
+        </message>
+        <message>
+            <source>%1 (poprzedni %2)</source>
+            <translation>%1 (předchozí %2)</translation>
+        </message>
+        <message>
+            <source>Wyrównany rekord życiowy</source>
+            <translation>Vyrovnaný osobní rekord</translation>
+        </message>
+        <message>
+            <source>Rekord życiowy</source>
+            <translation>Osobní rekord</translation>
+        </message>
+    <message>
+            <source>Czeka już zapisany konkurs: %1. Można przechować tylko jeden. Zastąpić go tym konkursem?</source>
+            <translation>Už čeká uložený závod: %1. Uchovat lze jen jeden. Nahradit ho tímto závodem?</translation>
+        </message>
+        <message>
+            <source>Konkurs można zapisać i dokończyć później. Wyjście bez zapisywania usunie %1.</source>
+            <translation>Závod lze uložit a dokončit později. Odchod bez uložení smaže %1.</translation>
+        </message>
+        <message>
+            <source>Konkurs można zapisać po zakończeniu serii.</source>
+            <translation>Závod lze uložit po skončení kola.</translation>
+        </message>
+        <message>
+            <source>Wyjść bez zakończenia wydarzenia? Skoki oddane od ostatniego zapisu zostaną usunięte.</source>
+            <translation>Odejít bez dokončení závodu? Skoky od posledního uložení budou smazány.</translation>
+        </message>
+        <message>
+            <source>Zapisany konkurs</source>
+            <translation>Uložený závod</translation>
+        </message>
+        <message>
+            <source>Zapisz i wróć później</source>
+            <translation>Uložit a vrátit se později</translation>
+        </message>
+        <message>
+            <source>Zastąp</source>
+            <translation>Nahradit</translation>
+        </message>
+        <message>
+            <source>oddane skoki</source>
+            <translation>odskákané skoky</translation>
+        </message>
+        <message>
+            <source>skoki oddane od ostatniego zapisu</source>
+            <translation>skoky od posledního uložení</translation>
+        </message>
+    </context>
     <context>
         <name>CompetitionQuickBridge</name>
         <message>
@@ -5209,6 +5671,10 @@ Pro dodatečnou kompenzaci musí skokan dosáhnout 95 % bodu HS (%1 m).</transla
             <location filename="../source/UI/Competition/Quick/CompetitionQuickBridge.cpp" line="248" />
             <source>Składy drużyn</source>
             <translation>Sestavy družstev</translation>
+        </message>
+        <message>
+            <source>Ułóż 1. serię według wyników kwalifikacji</source>
+            <translation>Seřadit 1. kolo podle výsledků kvalifikace</translation>
         </message>
     </context>
     <context>
@@ -5382,6 +5848,10 @@ průměrného větru</translation>
             <source>Pomiar wiatru</source>
             <translation>Měření větru</translation>
         </message>
+        <message>
+            <source>Pary KO czekają na siebie na dole</source>
+            <translation>Dvojice KO na sebe čekají dole</translation>
+        </message>
     </context>
     <context>
         <name>CompetitionsArchiveListModel</name>
@@ -5404,6 +5874,10 @@ průměrného větru</translation>
             <location filename="../source/UI/Seasons/ItemModels/CompetitionsArchiveListModel.cpp" line="57" />
             <source>Trening</source>
             <translation>Trénink</translation>
+        </message>
+        <message>
+            <source>Brak skoczni</source>
+            <translation>Žádný můstek</translation>
         </message>
     </context>
     <context>
@@ -5466,6 +5940,18 @@ průměrného větru</translation>
             <source>Nazwa kraju</source>
             <translation>Název země</translation>
         </message>
+        <message>
+            <source>Kraj</source>
+            <translation>Země</translation>
+        </message>
+        <message>
+            <source>Kod</source>
+            <translation>Kód</translation>
+        </message>
+        <message>
+            <source>Kliknij dwukrotnie, aby zmienić nazwę.</source>
+            <translation>Dvojitým kliknutím změníte název.</translation>
+        </message>
     </context>
     <context>
         <name>CountriesEditorWindow</name>
@@ -5483,6 +5969,94 @@ průměrného větru</translation>
             <location filename="../source/UI/AppSettings/CountriesEditorWindow.ui" line="115" />
             <source>OK</source>
             <translation>OK</translation>
+        </message>
+        <message>
+            <source>Kraje</source>
+            <translation>Země</translation>
+        </message>
+        <message>
+            <source>Nazwę zmienisz, klikając ją dwukrotnie. Kod decyduje o fladze, dlatego po dodaniu kraju się nie zmienia.</source>
+            <translation>Název změníte dvojitým kliknutím. Kód určuje vlajku, proto se po přidání země nemění.</translation>
+        </message>
+        <message>
+            <source>Szukaj kraju lub kodu</source>
+            <translation>Hledat zemi nebo kód</translation>
+        </message>
+        <message>
+            <source>Szukaj kraju</source>
+            <translation>Hledat zemi</translation>
+        </message>
+        <message>
+            <source>Dodaj kraj…</source>
+            <translation>Přidat zemi…</translation>
+        </message>
+        <message>
+            <source>Usuń kraj</source>
+            <translation>Odebrat zemi</translation>
+        </message>
+        <message>
+            <source>Zapisz</source>
+            <translation>Uložit</translation>
+        </message>
+        <message>
+            <source>Anuluj</source>
+            <translation>Zrušit</translation>
+        </message>
+        <message>
+            <source>Dodaj kraj</source>
+            <translation>Přidat zemi</translation>
+        </message>
+        <message>
+            <source>Nazwa</source>
+            <translation>Název</translation>
+        </message>
+        <message>
+            <source>Kod (3 litery)</source>
+            <translation>Kód (3 písmena)</translation>
+        </message>
+        <message>
+            <source>Kod ISO (2 litery)</source>
+            <translation>Kód ISO (2 písmena)</translation>
+        </message>
+        <message>
+            <source>Kod z 3 liter pojawia się przy zawodnikach i wybiera flagę. Kod ISO służy do flag na Discordzie.</source>
+            <translation>Třípísmenný kód se zobrazuje u závodníků a určuje vlajku. Kód ISO slouží pro vlajky na Discordu.</translation>
+        </message>
+        <message>
+            <source>Dodaj</source>
+            <translation>Přidat</translation>
+        </message>
+        <message>
+            <source>Wpisz nazwę kraju.</source>
+            <translation>Zadejte název země.</translation>
+        </message>
+        <message>
+            <source>Kod musi mieć 3 litery, np. POL.</source>
+            <translation>Kód musí mít 3 písmena, např. POL.</translation>
+        </message>
+        <message>
+            <source>Kod ISO musi mieć 2 litery, np. PL.</source>
+            <translation>Kód ISO musí mít 2 písmena, např. PL.</translation>
+        </message>
+        <message>
+            <source>Kraj z kodem %1 już istnieje: %2.</source>
+            <translation>Země s kódem %1 už existuje: %2.</translation>
+        </message>
+        <message>
+            <source>Nie można usunąć kraju</source>
+            <translation>Zemi nelze odebrat</translation>
+        </message>
+        <message>
+            <source>Kraju %1 używają zawodnicy (%2) lub skocznie (%3). Zmień im kraj, zanim go usuniesz.</source>
+            <translation>Zemi %1 používají závodníci (%2) nebo můstky (%3). Před odebráním jim změňte zemi.</translation>
+        </message>
+        <message>
+            <source>Usunąć kraj %1 (%2)? Zmiana zapisze się po kliknięciu „Zapisz”.</source>
+            <translation>Odebrat zemi %1 (%2)? Změna se uloží po kliknutí na „Uložit“.</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Zavřít</translation>
         </message>
     </context>
     <context>
@@ -5509,6 +6083,14 @@ průměrného větru</translation>
     <message><source>Domyślne zasady</source><translation>Výchozí pravidla</translation></message>
 <message><source>Importuj</source><translation>Importovat</translation></message>
 <message><source>Eksportuj</source><translation>Exportovat</translation></message>
+        <message>
+            <source>Biblioteka</source>
+            <translation>Knihovna</translation>
+        </message>
+        <message>
+            <source>Udostępnij plik .sjsim-pack. W Bibliotece możesz połączyć różne zasoby w jednym pliku.</source>
+            <translation>Sdílejte soubor .sjsim-pack. V Knihovně můžete spojit různé zdroje do jednoho souboru.</translation>
+        </message>
 </context>
     <context>
         <name>DataTable</name>
@@ -5812,6 +6394,22 @@ průměrného větru</translation>
 <message><source>Konkurs drużynowy</source><translation>Závod družstev</translation></message>
 <message><source>Próbna drużynowa</source><translation>Zkušební kolo družstev</translation></message>
 <message><source>Brak zasad tego typu</source><translation>Nejsou pravidla tohoto typu</translation></message>
+        <message>
+            <source>Paczka</source>
+            <translation>Balíček</translation>
+        </message>
+        <message>
+            <source>Paczka Sj.Sim (*.sjsim-pack)</source>
+            <translation>Balíček Sj.Sim (*.sjsim-pack)</translation>
+        </message>
+        <message>
+            <source>Udostępnij paczkę</source>
+            <translation>Sdílet balíček</translation>
+        </message>
+        <message>
+            <source>Wczytaj paczkę</source>
+            <translation>Načíst balíček</translation>
+        </message>
 </context>
     <context>
         <name>DatabaseItemsListView</name>
@@ -6737,6 +7335,26 @@ li.checked::marker { content: "\2612"; }
             <source>Przy losowaniu warunków częściej pojawia się wiatr w plecy. Ręcznie wybrany kierunek pozostaje bez zmian.</source>
             <translation>Při losování podmínek je pravděpodobnější zadní vítr. Ručně zvolený směr se nemění.</translation>
         </message>
+        <message>
+            <source>Kompaktowa skocznia</source>
+            <translation>Kompaktní můstek</translation>
+        </message>
+        <message>
+            <source>Nieco zmniejsza różnice odległości między zawodnikami.</source>
+            <translation>Mírně snižuje rozdíly ve vzdálenostech mezi závodníky.</translation>
+        </message>
+        <message>
+            <source>Nieco zwiększa różnice odległości między zawodnikami.</source>
+            <translation>Mírně zvyšuje rozdíly ve vzdálenostech mezi závodníky.</translation>
+        </message>
+        <message>
+            <source>Rozległa skocznia</source>
+            <translation>Rozlehlý můstek</translation>
+        </message>
+        <message>
+            <source>Różnice odległości</source>
+            <translation>Rozdíly ve vzdálenostech</translation>
+        </message>
     </context>
     <context>
         <name>HillStudio</name>
@@ -6941,6 +7559,30 @@ li.checked::marker { content: "\2612"; }
             <translation>Importovat balíček</translation>
         </message>
     <message><source>Wyeksportowano paczkę do %1.</source><translation>Balíček byl exportován do %1.</translation></message>
+        <message>
+            <source>Nowa paczka</source>
+            <translation>Nový balíček</translation>
+        </message>
+        <message>
+            <source>Paczka Sj.Sim (*.sjsim-pack)</source>
+            <translation>Balíček Sj.Sim (*.sjsim-pack)</translation>
+        </message>
+        <message>
+            <source>Udostępnij paczkę</source>
+            <translation>Sdílet balíček</translation>
+        </message>
+        <message>
+            <source>Wczytaj paczkę</source>
+            <translation>Načíst balíček</translation>
+        </message>
+        <message>
+            <source>Wczytano paczkę.</source>
+            <translation>Balíček načten.</translation>
+        </message>
+        <message>
+            <source>Zapisano paczkę do udostępnienia.</source>
+            <translation>Balíček uložen ke sdílení.</translation>
+        </message>
 </context>
     <context>
         <name>HillTypesCheckBoxesWidget</name>
@@ -7079,6 +7721,10 @@ li.checked::marker { content: "\2612"; }
             <source>Przykładowy sezon</source>
             <translation>Ukázková sezóna</translation>
         </message>
+        <message>
+            <source>Dołącz do serwera Sj.Sima</source>
+            <translation>Připojte se k serveru Sj.Sim</translation>
+        </message>
     </context>
     <context>
         <name>HomeHero</name>
@@ -7124,6 +7770,18 @@ li.checked::marker { content: "\2612"; }
             <location filename="../source/UI/Quick/HomeTools.qml" line="34" />
             <source>Otwórz ustawienia</source>
             <translation>Otevřít nastavení</translation>
+        </message>
+        <message>
+            <source>Skocznia 3D</source>
+            <translation>Můstek 3D</translation>
+        </message>
+        <message>
+            <source>Eksperyment: skok próbny wybranego zawodnika o różnych porach dnia.</source>
+            <translation>Experiment: zkušební skok zvoleného závodníka v různou denní dobu.</translation>
+        </message>
+        <message>
+            <source>Otwórz podgląd 3D</source>
+            <translation>Otevřít 3D náhled</translation>
         </message>
     </context>
     <context>
@@ -7679,6 +8337,10 @@ li.checked::marker { content: "\2612"; }
         <source>Pokaż natężenie opadów</source>
         <translation>Zobraz intenzitu srážek</translation>
     </message>
+        <message>
+            <source>Forma dnia (+/−)</source>
+            <translation>Denní forma (+/−)</translation>
+        </message>
 </context>
     <context>
         <name>JumpManipulatorConfigWindow</name>
@@ -8347,6 +9009,94 @@ skryté grafy</translation>
             <location filename="../source/UI/Seasons/Stats/JumperStatsWindow.cpp" line="720" />
             <source>Podaj nazwę jaką ma mieć folder z zapisanymi statystykami skoczka</source>
             <translation>Zadejte název složky s uloženými statistikami skokana</translation>
+        </message>
+        <message>
+            <source>Forma</source>
+            <translation>Forma</translation>
+        </message>
+        <message>
+            <source>Jakość skoku</source>
+            <translation>Kvalita skoku</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Místo</translation>
+        </message>
+        <message>
+            <source>Odległość</source>
+            <translation>Vzdálenost</translation>
+        </message>
+        <message>
+            <source>Sezon</source>
+            <translation>Sezóna</translation>
+        </message>
+        <message>
+            <source>Wartość</source>
+            <translation>Hodnota</translation>
+        </message>
+        <message>
+            <source>m</source>
+            <translation>m</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b</translation>
+        </message>
+        <message>
+            <source>Dyskwalifikacja</source>
+            <translation>Diskvalifikace</translation>
+        </message>
+        <message>
+            <source>Dyskwalifikacja w kwalifikacjach</source>
+            <translation>Diskvalifikace v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Eksport statystyk</source>
+            <translation>Export statistik</translation>
+        </message>
+        <message>
+            <source>Eksport statystyk zawodnika</source>
+            <translation>Export statistik závodníka</translation>
+        </message>
+        <message>
+            <source>Miejsca</source>
+            <translation>Umístění</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać pliku %1.</source>
+            <translation>Soubor %1 se nepodařilo uložit.</translation>
+        </message>
+        <message>
+            <source>Nie wystartował</source>
+            <translation>Nestartoval</translation>
+        </message>
+        <message>
+            <source>Nie zakwalifikował się</source>
+            <translation>Nekvalifikoval se</translation>
+        </message>
+        <message>
+            <source>Ocena</source>
+            <translation>Hodnocení</translation>
+        </message>
+        <message>
+            <source>Sezon %1</source>
+            <translation>Sezóna %1</translation>
+        </message>
+        <message>
+            <source>Sezon %1/%2</source>
+            <translation>Sezóna %1/%2</translation>
+        </message>
+        <message>
+            <source>Skok %1</source>
+            <translation>Skok %1</translation>
+        </message>
+        <message>
+            <source>Suma not sędziowskich</source>
+            <translation>Součet známek rozhodčích</translation>
+        </message>
+        <message>
+            <source>Zastąpić istniejące pliki statystyk w tym folderze?</source>
+            <translation>Nahradit existující soubory statistik v této složce?</translation>
         </message>
     </context>
     <context>
@@ -9438,6 +10188,10 @@ Można edytować kilka konkursów na raz (Jedynym wyjątakiem jest kolumna "Awan
         <message>
             <source>Puchar Świata</source>
             <translation>Světový pohár</translation>
+        </message>
+        <message>
+            <source>Daty umożliwiają automatyczną zmianę formy i formę dnia zawodników.</source>
+            <translation>Data umožňují automatickou změnu formy a denní formu závodníků.</translation>
         </message>
     </context>
     <context>
@@ -15563,6 +16317,838 @@ Ověřte, že jste vybrali správný soubor.</translation>
             <source>Nie można powtórzyć kalendarza „%1”: %2</source>
             <translation>Kalendář „%1“ nelze převzít: %2</translation>
         </message>
+        <message>
+            <source> · drużynowy</source>
+            <translation> · družstva</translation>
+        </message>
+        <message>
+            <source> · indywidualny</source>
+            <translation> · jednotlivci</translation>
+        </message>
+        <message>
+            <source>DSQ</source>
+            <translation>DSQ</translation>
+        </message>
+        <message>
+            <source>DNS</source>
+            <translation>DNS</translation>
+        </message>
+        <message>
+            <source>%1 m</source>
+            <translation>%1 m</translation>
+        </message>
+        <message>
+            <source>%1 pierwszych miejsc · jeden obraz</source>
+            <translation>Prvních %1 míst · jeden obrázek</translation>
+        </message>
+        <message>
+            <source>Wszystkie miejsca (%1) · jeden obraz</source>
+            <translation>Všechna místa (%1) · jeden obrázek</translation>
+        </message>
+        <message>
+            <source>Wszystkie miejsca (%1) · po %2 na obrazie, obrazów: %3</source>
+            <translation>Všechna místa (%1) · %2 na obrázek, obrázků: %3</translation>
+        </message>
+        <message>
+            <source>Obraz wyników</source>
+            <translation>Obrázek výsledků</translation>
+        </message>
+        <message>
+            <source>Ile miejsc pokazać? Krótsza lista jest czytelniejsza w czacie. Pełne wyniki można podzielić na kilka obrazów; więcej niż trzy zapiszą się jako archiwum ZIP.</source>
+            <translation>Kolik míst zobrazit? Kratší seznam se v chatu čte lépe. Úplné výsledky lze rozdělit do více obrázků; více než tři se uloží jako archiv ZIP.</translation>
+        </message>
+        <message>
+            <source>%1 (%2 z %3)</source>
+            <translation>%1 (%2 z %3)</translation>
+        </message>
+        <message>
+            <source>Zapisz obrazy wyników jako archiwum ZIP</source>
+            <translation>Uložit obrázky výsledků jako archiv ZIP</translation>
+        </message>
+        <message>
+            <source>Zapisz obraz wyników</source>
+            <translation>Uložit obrázek výsledků</translation>
+        </message>
+        <message>
+            <source>Archiwum ZIP (*.zip)</source>
+            <translation>Archiv ZIP (*.zip)</translation>
+        </message>
+        <message>
+            <source>Obraz PNG (*.png)</source>
+            <translation>Obrázek PNG (*.png)</translation>
+        </message>
+        <message>
+            <source>Nie zapisano obrazu</source>
+            <translation>Obrázek nebyl uložen</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać pliku %1. Wybierz inny folder.</source>
+            <translation>Soubor %1 se nepodařilo uložit. Vyberte jinou složku.</translation>
+        </message>
+        <message>
+            <source>Zapisano obraz wyników</source>
+            <translation>Obrázek výsledků uložen</translation>
+        </message>
+        <message>
+            <source>Obraz zapisano w pliku:
+%1
+
+Jest też w schowku, więc możesz go od razu wkleić, na przykład na Discordzie.</source>
+            <translation>Obrázek byl uložen do souboru:
+%1
+
+Je také ve schránce, takže ho můžete hned vložit, například na Discord.</translation>
+        </message>
+        <message>
+            <source>Zapisano obrazy wyników</source>
+            <translation>Obrázky výsledků uloženy</translation>
+        </message>
+        <message>
+            <source>Liczba obrazów w archiwum: %1.
+%2</source>
+            <translation>Počet obrázků v archivu: %1.
+%2</translation>
+        </message>
+        <message>
+            <source>Liczba zapisanych obrazów: %1, w folderze:
+%2</source>
+            <translation>Počet uložených obrázků: %1, ve složce:
+%2</translation>
+        </message>
+        <message>
+            <source>Discord</source>
+            <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Nie wysłano na Discorda</source>
+            <translation>Neodesláno na Discord</translation>
+        </message>
+        <message>
+            <source>Discord nie jest ustawiony</source>
+            <translation>Discord není nastaven</translation>
+        </message>
+        <message>
+            <source>Aby publikować wyniki, wklej adres webhooka kanału w Ustawieniach, w sekcji „Discord”.
+
+%1</source>
+            <translation>Chcete-li zveřejňovat výsledky, vložte adresu webhooku kanálu v Nastavení, v části „Discord“.
+
+%1</translation>
+        </message>
+        <message>
+            <source>%1 HS%2</source>
+            <translation>%1 HS%2</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Konečné výsledky</translation>
+        </message>
+        <message>
+            <source>Wyniki w trakcie konkursu</source>
+            <translation>Průběžné výsledky</translation>
+        </message>
+        <message>
+            <source>Nota</source>
+            <translation>Body</translation>
+        </message>
+        <message>
+            <source>%1. seria</source>
+            <translation>%1. kolo</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja drużynowa</source>
+            <translation>Klasifikace družstev</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja indywidualna</source>
+            <translation>Klasifikace jednotlivců</translation>
+        </message>
+        <message>
+            <source>Aktualny stan</source>
+            <translation>Aktuální stav</translation>
+        </message>
+        <message>
+            <source>Punkty</source>
+            <translation>Body</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Místo</translation>
+        </message>
+        <message>
+            <source>Brak wyników do pokazania.</source>
+            <translation>Žádné výsledky k zobrazení.</translation>
+        </message>
+        <message>
+            <source>Pozostałe miejsca: %1</source>
+            <translation>Zbývající místa: %1</translation>
+        </message>
+        <message>
+            <source>Sj.Sim %1 · symulacja skoków narciarskich</source>
+            <translation>Sj.Sim %1 · simulace skoků na lyžích</translation>
+        </message>
+        <message>
+            <source>Miejsca %1–%2 · obraz %3 z %4</source>
+            <translation>Místa %1–%2 · obrázek %3 z %4</translation>
+        </message>
+        <message>
+            <source>Ten konkurs nie ma jeszcze wyników.</source>
+            <translation>Tento závod zatím nemá výsledky.</translation>
+        </message>
+        <message>
+            <source>Ta klasyfikacja nie ma jeszcze wyników.</source>
+            <translation>Tato klasifikace zatím nemá výsledky.</translation>
+        </message>
+        <message>
+            <source>Discord nie zna tego webhooka. Mógł zostać usunięty. Utwórz nowy w ustawieniach kanału Discord i wklej jego adres w ustawieniach Sj.Sima.</source>
+            <translation>Discord tento webhook nezná. Mohl být smazán. Vytvořte nový v nastavení kanálu Discordu a vložte jeho adresu do nastavení Sj.Simu.</translation>
+        </message>
+        <message>
+            <source>Discord chwilowo ogranicza liczbę wiadomości. Spróbuj ponownie za %1 s.</source>
+            <translation>Discord dočasně omezuje počet zpráv. Zkuste to znovu za %1 s.</translation>
+        </message>
+        <message>
+            <source>Discord chwilowo ogranicza liczbę wiadomości. Spróbuj ponownie za chwilę.</source>
+            <translation>Discord dočasně omezuje počet zpráv. Zkuste to znovu za chvíli.</translation>
+        </message>
+        <message>
+            <source>Obraz jest za duży dla Discorda. Wybierz mniej miejsc.</source>
+            <translation>Obrázek je pro Discord příliš velký. Zvolte méně míst.</translation>
+        </message>
+        <message>
+            <source>Discord odrzucił wiadomość (kod %1).</source>
+            <translation>Discord zprávu odmítl (kód %1).</translation>
+        </message>
+        <message>
+            <source>Discord ma chwilowe problemy (kod %1). Spróbuj ponownie później.</source>
+            <translation>Discord má dočasné potíže (kód %1). Zkuste to později.</translation>
+        </message>
+        <message>
+            <source>Discord nie odpowiedział w ciągu 20 sekund. Sprawdź połączenie z internetem.</source>
+            <translation>Discord neodpověděl do 20 sekund. Zkontrolujte připojení k internetu.</translation>
+        </message>
+        <message>
+            <source>Nie udało się połączyć z Discordem. Sprawdź połączenie z internetem.</source>
+            <translation>Nepodařilo se připojit k Discordu. Zkontrolujte připojení k internetu.</translation>
+        </message>
+        <message>
+            <source>Wklej adres webhooka z Discorda.</source>
+            <translation>Vložte adresu webhooku z Discordu.</translation>
+        </message>
+        <message>
+            <source>Adres musi zaczynać się od https://discord.com/api/webhooks/.</source>
+            <translation>Adresa musí začínat https://discord.com/api/webhooks/.</translation>
+        </message>
+        <message>
+            <source>To nie jest adres webhooka Discorda. Skopiuj go w Discordzie: Edytuj kanał → Integracje → Webhooki → Kopiuj adres URL webhooka.</source>
+            <translation>Toto není adresa webhooku Discordu. Zkopírujte ji v Discordu: Upravit kanál → Integrace → Webhooky → Kopírovat URL webhooku.</translation>
+        </message>
+        <message>
+            <source>Wysłano na Discorda.</source>
+            <translation>Odesláno na Discord.</translation>
+        </message>
+        <message>
+            <source>Nie ma jeszcze skoku do opublikowania.</source>
+            <translation>Zatím není žádný skok ke zveřejnění.</translation>
+        </message>
+        <message>
+            <source>DNS – nie wystartował</source>
+            <translation>DNS – nestartoval</translation>
+        </message>
+        <message>
+            <source>DSQ – dyskwalifikacja</source>
+            <translation>DSQ – diskvalifikace</translation>
+        </message>
+        <message>
+            <source>%1 pkt</source>
+            <translation>%1 b.</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
+        <message>
+            <source>Noty: %1 (%2 pkt)</source>
+            <translation>Známky: %1 (%2 b.)</translation>
+        </message>
+        <message>
+            <source>Belka %1 · wiatr %2 m/s · rekompensata %3 pkt</source>
+            <translation>Rampa %1 · vítr %2 m/s · kompenzace %3 b.</translation>
+        </message>
+        <message>
+            <source>Lądowanie: %1</source>
+            <translation>Dopad: %1</translation>
+        </message>
+        <message>
+            <source>drużynowy</source>
+            <translation>družstva</translation>
+        </message>
+        <message>
+            <source>indywidualny</source>
+            <translation>jednotlivci</translation>
+        </message>
+        <message>
+            <source> - Skok %1</source>
+            <translation> - Skok %1</translation>
+        </message>
+        <message>
+            <source> (tryb pojedynczych skoków)</source>
+            <translation> (režim jednotlivých skoků)</translation>
+        </message>
+        <message>
+            <source>Uśredniony wiatr</source>
+            <translation>Průměrný vítr</translation>
+        </message>
+        <message>
+            <source>Łączna rekompensata</source>
+            <translation>Celková kompenzace</translation>
+        </message>
+        <message>
+            <source>Noty sędziowskie</source>
+            <translation>Známky rozhodčích</translation>
+        </message>
+        <message>
+            <source>Punkty od sędziów</source>
+            <translation>Body od rozhodčích</translation>
+        </message>
+        <message>
+            <source>Rodzaj lądowania</source>
+            <translation>Typ dopadu</translation>
+        </message>
+        <message>
+            <source>Wiatr przy skoku</source>
+            <translation>Vítr při skoku</translation>
+        </message>
+        <message>
+            <source>Miejsce po skoku</source>
+            <translation>Pořadí po skoku</translation>
+        </message>
+        <message>
+            <source>Pozycja noty w serii</source>
+            <translation>Pořadí známky v kole</translation>
+        </message>
+        <message>
+            <source>Śnieg/deszcz przy skoku</source>
+            <translation>Sníh/déšť při skoku</translation>
+        </message>
+        <message>
+            <source>Kalendarze</source>
+            <translation>Kalendáře</translation>
+        </message>
+        <message>
+            <source>Preset kalendarza</source>
+            <translation>Předvolba kalendáře</translation>
+        </message>
+        <message>
+            <source>Zasady</source>
+            <translation>Pravidla</translation>
+        </message>
+        <message>
+            <source> dni</source>
+            <translation> dní</translation>
+        </message>
+        <message>
+            <source>Automatyczna forma wymaga dat wydarzeń.</source>
+            <translation>Automatická forma vyžaduje data událostí.</translation>
+        </message>
+        <message>
+            <source>Automatyczna forma wymaga nowych profili zawodników.</source>
+            <translation>Automatická forma vyžaduje nové profily závodníků.</translation>
+        </message>
+        <message>
+            <source>Baza μ</source>
+            <translation>Základ μ</translation>
+        </message>
+        <message>
+            <source>Biblioteka</source>
+            <translation>Knihovna</translation>
+        </message>
+        <message>
+            <source>Brakuje zasobów startowych w folderze Defaults aplikacji.</source>
+            <translation>Ve složce Defaults aplikace chybí výchozí zdroje.</translation>
+        </message>
+        <message>
+            <source>Centrum okresu</source>
+            <translation>Střed období</translation>
+        </message>
+        <message>
+            <source>Chwiejna forma %1</source>
+            <translation>Kolísavá forma %1</translation>
+        </message>
+        <message>
+            <source>Do zmiany okresu</source>
+            <translation>Do změny období</translation>
+        </message>
+        <message>
+            <source>Dokładne F procesu</source>
+            <translation>Přesné F procesu</translation>
+        </message>
+        <message>
+            <source>Dynamika</source>
+            <translation>Dynamika</translation>
+        </message>
+        <message>
+            <source>Długość okresów</source>
+            <translation>Délka období</translation>
+        </message>
+        <message>
+            <source>F w profilu</source>
+            <translation>F v profilu</translation>
+        </message>
+        <message>
+            <source>F − μ</source>
+            <translation>F − μ</translation>
+        </message>
+        <message>
+            <source>Folder danych</source>
+            <translation>Složka dat</translation>
+        </message>
+        <message>
+            <source>Losowanie</source>
+            <translation>Losování</translation>
+        </message>
+        <message>
+            <source>Losowość F / dzień</source>
+            <translation>Náhodnost F / den</translation>
+        </message>
+        <message>
+            <source>Losowość μ / dzień</source>
+            <translation>Náhodnost μ / den</translation>
+        </message>
+        <message>
+            <source>Mnożnik wahań</source>
+            <translation>Násobitel výkyvů</translation>
+        </message>
+        <message>
+            <source>Mnożnik średniego czasu między zmianami okresu.</source>
+            <translation>Násobitel průměrné doby mezi změnami období.</translation>
+        </message>
+        <message>
+            <source>Następna zmiana okresu</source>
+            <translation>Další změna období</translation>
+        </message>
+        <message>
+            <source>Nie można odczytać %1.</source>
+            <translation>Nelze načíst %1.</translation>
+        </message>
+        <message>
+            <source>Nie można odczytać paczki.</source>
+            <translation>Balíček nelze načíst.</translation>
+        </message>
+        <message>
+            <source>Nie można odczytać zdjęcia: %1.</source>
+            <translation>Fotografii nelze načíst: %1.</translation>
+        </message>
+        <message>
+            <source>Nie można przygotować importu.</source>
+            <translation>Import nelze připravit.</translation>
+        </message>
+        <message>
+            <source>Nie można przygotować nowego folderu danych.</source>
+            <translation>Novou složku dat nelze připravit.</translation>
+        </message>
+        <message>
+            <source>Nie można skopiować zasobu startowego: %1</source>
+            <translation>Výchozí zdroj nelze zkopírovat: %1</translation>
+        </message>
+        <message>
+            <source>Nie można usunąć pliku spoza folderu biblioteki.</source>
+            <translation>Nelze smazat soubor mimo složku knihovny.</translation>
+        </message>
+        <message>
+            <source>Nie można utworzyć folderu danych: %1</source>
+            <translation>Složku dat nelze vytvořit: %1</translation>
+        </message>
+        <message>
+            <source>Nie można zakończyć przygotowania folderu danych.</source>
+            <translation>Přípravu složky dat nelze dokončit.</translation>
+        </message>
+        <message>
+            <source>Nie można zapisać danych w %1.</source>
+            <translation>Data nelze uložit do %1.</translation>
+        </message>
+        <message>
+            <source>Nie można zapisać importowanego zasobu.</source>
+            <translation>Importovaný zdroj nelze uložit.</translation>
+        </message>
+        <message>
+            <source>Nie można zapisać zdjęcia.</source>
+            <translation>Fotografii nelze uložit.</translation>
+        </message>
+        <message>
+            <source>Nie udało się otworzyć pliku ustawień aplikacji
+Upewnij się, że istnieje tam taki plik lub ma on odpowiednie uprawnienia</source>
+            <translation>Nepodařilo se otevřít soubor nastavení aplikace
+Ujistěte se, že soubor existuje a má správná oprávnění</translation>
+        </message>
+        <message>
+            <source>Nie udało się otworzyć pliku ustawień symulacji
+Upewnij się, że istnieje tam taki plik lub ma on odpowiednie uprawnienia</source>
+            <translation>Nepodařilo se otevřít soubor nastavení simulace
+Ujistěte se, že soubor existuje a má správná oprávnění</translation>
+        </message>
+        <message>
+            <source>Nie udało się otworzyć presetu generatora formy: </source>
+            <translation>Nepodařilo se otevřít předvolbu generátoru formy: </translation>
+        </message>
+        <message>
+            <source>Nie udało się przenieść kopii danych. Poprzedni folder pozostał bez zmian.</source>
+            <translation>Kopii dat se nepodařilo přesunout. Předchozí složka zůstala beze změny.</translation>
+        </message>
+        <message>
+            <source>Nie udało się przenieść zasobu do kosza. Usunięto: %1.</source>
+            <translation>Zdroj se nepodařilo přesunout do koše. Smazáno: %1.</translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać paczek z folderu danych.
+%1</source>
+            <translation>Balíčky ze složky dat se nepodařilo načíst.
+%1</translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać punktacji
+Treść błędu: </source>
+            <translation>Bodování se nepodařilo načíst
+Chyba: </translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać skoczni
+Treść błędu: </source>
+            <translation>Můstky se nepodařilo načíst
+Chyba: </translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać ustawień aplikacji z pliku ustawień aplikacji
+Treść błędu: </source>
+            <translation>Nastavení aplikace se ze souboru nepodařilo načíst
+Chyba: </translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać ustawień symulacji z pliku ustawień symulacji
+Treść błędu: </source>
+            <translation>Nastavení simulace se ze souboru nepodařilo načíst
+Chyba: </translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać zasad konkursu
+Treść błędu: </source>
+            <translation>Pravidla závodů se nepodařilo načíst
+Chyba: </translation>
+        </message>
+        <message>
+            <source>Nie udało się wczytać zawodników
+Treść błędu: </source>
+            <translation>Závodníky se nepodařilo načíst
+Chyba: </translation>
+        </message>
+        <message>
+            <source>Nie udało się zakończyć importu. Przywrócono poprzedni stan biblioteki.</source>
+            <translation>Import se nepodařilo dokončit. Obnoven předchozí stav knihovny.</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać paczki.</source>
+            <translation>Balíček se nepodařilo uložit.</translation>
+        </message>
+        <message>
+            <source>Nieobsługiwany rodzaj zasobu.</source>
+            <translation>Nepodporovaný typ zdroje.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowa liczba punktów.</source>
+            <translation>Neplatný počet bodů.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowa nazwa zasobu.</source>
+            <translation>Neplatný název zdroje.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowa punktacja.</source>
+            <translation>Neplatné bodování.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowa ścieżka zasobu.</source>
+            <translation>Neplatná cesta ke zdroji.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowe dane automatycznej formy.</source>
+            <translation>Neplatná data automatické formy.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowe załączniki paczki.</source>
+            <translation>Neplatné přílohy balíčku.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowy format paczki Sj.Sim.</source>
+            <translation>Neplatný formát balíčku Sj.Sim.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowy plik JSON: %1.</source>
+            <translation>Neplatný soubor JSON: %1.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowy zapis symulacji.</source>
+            <translation>Neplatná uložená simulace.</translation>
+        </message>
+        <message>
+            <source>Nowy folder nie jest pusty. Dane pozostają w %1.</source>
+            <translation>Nová složka není prázdná. Data zůstávají v %1.</translation>
+        </message>
+        <message>
+            <source>Odchylenie losowego składnika zmiany formy w jednym dniu, przed ograniczeniem zakresu.</source>
+            <translation>Odchylka náhodné složky změny formy za jeden den, před omezením rozsahu.</translation>
+        </message>
+        <message>
+            <source>Odwiedzone okresy</source>
+            <translation>Navštívená období</translation>
+        </message>
+        <message>
+            <source>Okres dyspozycji</source>
+            <translation>Období dispozice</translation>
+        </message>
+        <message>
+            <source>Ostatni przeliczony stan. Po ręcznej zmianie przy wyłączonej autoformie może różnić się od profilu.</source>
+            <translation>Poslední přepočítaný stav. Po ruční změně při vypnuté automatické formě se může lišit od profilu.</translation>
+        </message>
+        <message>
+            <source>Ostatnie przeliczenie</source>
+            <translation>Poslední přepočet</translation>
+        </message>
+        <message>
+            <source>Paczka jest zbyt duża. Podziel ją na mniejsze paczki.</source>
+            <translation>Balíček je příliš velký. Rozdělte ho na menší balíčky.</translation>
+        </message>
+        <message>
+            <source>Paczka zawiera powtórzone zasoby.</source>
+            <translation>Balíček obsahuje opakované zdroje.</translation>
+        </message>
+        <message>
+            <source>Perk formy</source>
+            <translation>Perk formy</translation>
+        </message>
+        <message>
+            <source>Po tym czasie pozostaje połowa różnicy między F a stałą bazą, bez losowości.</source>
+            <translation>Po této době zůstane polovina rozdílu mezi F a stálým základem, bez náhodnosti.</translation>
+        </message>
+        <message>
+            <source>Powrót F / dzień</source>
+            <translation>Návrat F / den</translation>
+        </message>
+        <message>
+            <source>Powrót μ / dzień</source>
+            <translation>Návrat μ / den</translation>
+        </message>
+        <message>
+            <source>Pozostały wylosowany czas do następnej zmiany okresu. Sama forma nie przeskakuje wtedy do jego centrum.</source>
+            <translation>Zbývající vylosovaný čas do další změny období. Samotná forma pak neskočí do jeho středu.</translation>
+        </message>
+        <message>
+            <source>Połowiczny powrót F</source>
+            <translation>Poloviční návrat F</translation>
+        </message>
+        <message>
+            <source>Połowiczny powrót μ</source>
+            <translation>Poloviční návrat μ</translation>
+        </message>
+        <message>
+            <source>Przesunięcie ku skrajnościom</source>
+            <translation>Posun ke krajnostem</translation>
+        </message>
+        <message>
+            <source>Przewidywany składnik powrotu do bazy w jednym dniu, przy niezmienionej bazie i bez losowości.</source>
+            <translation>Očekávaná složka návratu k základu za jeden den, při nezměněném základu a bez náhodnosti.</translation>
+        </message>
+        <message>
+            <source>Punktacje</source>
+            <translation>Bodování</translation>
+        </message>
+        <message>
+            <source>Robocze odchylenie przy stałej bazie, przed ograniczeniem do 1–100.</source>
+            <translation>Pracovní odchylka při stálém základu, před omezením na 1–100.</translation>
+        </message>
+        <message>
+            <source>Rozrzut nowej bazy</source>
+            <translation>Rozptyl nového základu</translation>
+        </message>
+        <message>
+            <source>Równa forma %1</source>
+            <translation>Vyrovnaná forma %1</translation>
+        </message>
+        <message>
+            <source>Seed rozgrywki</source>
+            <translation>Seed hry</translation>
+        </message>
+        <message>
+            <source>Skala odchylenia F</source>
+            <translation>Měřítko odchylky F</translation>
+        </message>
+        <message>
+            <source>Stan</source>
+            <translation>Stav</translation>
+        </message>
+        <message>
+            <source>Stan RNG</source>
+            <translation>Stav RNG</translation>
+        </message>
+        <message>
+            <source>Symulacje</source>
+            <translation>Simulace</translation>
+        </message>
+        <message>
+            <source>Szansa przy najbliższej zmianie okresu, nie w każdym dniu.</source>
+            <translation>Šance při nejbližší změně období, ne každý den.</translation>
+        </message>
+        <message>
+            <source>Tempo powrotu bazy do centrum aktualnego okresu.</source>
+            <translation>Rychlost návratu základu ke středu aktuálního období.</translation>
+        </message>
+        <message>
+            <source>Ustaw datę wydarzenia przed przeliczeniem formy.</source>
+            <translation>Před přepočtem formy nastavte datum události.</translation>
+        </message>
+        <message>
+            <source>Uszkodzona lub nieobsługiwana paczka.</source>
+            <translation>Poškozený nebo nepodporovaný balíček.</translation>
+        </message>
+        <message>
+            <source>Uszkodzony załącznik lub niedozwolona ścieżka.</source>
+            <translation>Poškozená příloha nebo nepovolená cesta.</translation>
+        </message>
+        <message>
+            <source>Wartość ujemna skupia czas w środku, dodatnia zwiększa udział skrajności.</source>
+            <translation>Záporná hodnota soustředí čas doprostřed, kladná zvyšuje podíl krajností.</translation>
+        </message>
+        <message>
+            <source>Wybierz zasoby do eksportu.</source>
+            <translation>Vyberte zdroje k exportu.</translation>
+        </message>
+        <message>
+            <source>Zachowanie starej bazy</source>
+            <translation>Zachování starého základu</translation>
+        </message>
+        <message>
+            <source>Zasób nie istnieje już w bibliotece.</source>
+            <translation>Zdroj už v knihovně neexistuje.</translation>
+        </message>
+        <message>
+            <source>Zaznacz zasoby do usunięcia.</source>
+            <translation>Označte zdroje ke smazání.</translation>
+        </message>
+        <message>
+            <source>Zbyt wiele stanów automatycznej formy.</source>
+            <translation>Příliš mnoho stavů automatické formy.</translation>
+        </message>
+        <message>
+            <source>Zdjęcie musi należeć do folderu paczki.</source>
+            <translation>Fotografie musí být ve složce balíčku.</translation>
+        </message>
+        <message>
+            <source>Zmiany okresu</source>
+            <translation>Změny období</translation>
+        </message>
+        <message>
+            <source>Średni czas okresu</source>
+            <translation>Průměrná doba období</translation>
+        </message>
+        <message>
+            <source>Szybka zmiana formy wymaga nowego profilu zawodnika.</source>
+            <translation>Rychlá změna formy vyžaduje nový profil závodníka.</translation>
+        </message>
+        <message>
+            <source>Podaj formę od 1 do 100.</source>
+            <translation>Zadejte formu od 1 do 100.</translation>
+        </message>
+        <message>
+            <source>Nieznana zmiana formy.</source>
+            <translation>Neznámá změna formy.</translation>
+        </message>
+        <message>
+            <source>Okres formy można zmienić tylko przy włączonej automatycznej formie.</source>
+            <translation>Období formy lze změnit jen se zapnutou automatickou formou.</translation>
+        </message>
+        <message>
+            <source>Forma tego zawodnika zostanie wyliczona przy najbliższym wydarzeniu. Wtedy zmienisz jej okres.</source>
+            <translation>Forma tohoto závodníka se vypočítá při nejbližší události. Pak můžete změnit její období.</translation>
+        </message>
+        <message>
+            <source>Osłabienie premii formy przy wysokim OVR</source>
+            <translation>Oslabení prémie za formu při vysokém OVR</translation>
+        </message>
+        <message>
+            <source>Rozrzut odległości: wpływ poziomu perka</source>
+            <translation>Rozptyl délek: vliv úrovně perku</translation>
+        </message>
+        <message>
+            <source>Regularny: kształt strat</source>
+            <translation>Vyrovnaný: tvar ztrát</translation>
+        </message>
+        <message>
+            <source>Nierówny: kształt strat</source>
+            <translation>Nevyrovnaný: tvar ztrát</translation>
+        </message>
+        <message>
+            <source>Zmniejsza tylko premię za formę powyżej 50. Działa płynnie od OVR 75 do 100. Np. 0,35 przy OVR 100 zmniejsza premię o 35%; kary za niską formę pozostają pełne.</source>
+            <translation>Snižuje jen prémii za formu nad 50. Působí plynule od OVR 75 do 100. Např. 0,35 při OVR 100 sníží prémii o 35 %; tresty za nízkou formu zůstávají plné.</translation>
+        </message>
+        <message>
+            <source>Określa wpływ odchylenia formy od 50 na K odniesienia: wpływ formy = 1 minus ten parametr. Np. 0,70 oznacza 0,30 pkt jakości za punkt formy, przed osłabieniem premii przy wysokim OVR.</source>
+            <translation>Určuje vliv odchylky formy od 50 na referenčním K: vliv formy = 1 minus tento parametr. Např. 0,70 znamená 0,30 bodu kvality za bod formy, před oslabením prémie při vysokém OVR.</translation>
+        </message>
+        <message>
+            <source>Zmiana różnic odległości względem K na poziom perka. Np. 0,02 daje na poziomie IV do 39% większe lub mniejsze różnice.</source>
+            <translation>Změna rozdílů délek vůči K na úroveň perku. Např. 0,02 dává na úrovni IV až o 39 % větší nebo menší rozdíly.</translation>
+        </message>
+        <message>
+            <source>Wybiera zachowanie opadów w czasie. Zmienne wahają się wokół ustawionego natężenia.</source>
+            <translation>Volí chování srážek v čase. Proměnlivé kolísají kolem nastavené intenzity.</translation>
+        </message>
+        <message>
+            <source>Kształt ujemnych losowań: 1 zachowuje rozkład. Powyżej 1 mocniej oddziela drobne straty od dużych wpadek. Dodatnich losowań nie zmienia.</source>
+            <translation>Tvar záporných losování: 1 zachovává rozdělení. Nad 1 výrazněji odděluje drobné ztráty od velkých nezdarů. Kladná losování nemění.</translation>
+        </message>
+        <message>
+            <source>Skaluje różnice wiatru wzdłuż zeskoku. Np. 0,95 zachowuje 95% ich bazowej wielkości, bez zmiany siły wyjściowej.</source>
+            <translation>Škáluje rozdíly větru podél doskočiště. Např. 0,95 zachová 95 % jejich základní velikosti beze změny výchozí síly.</translation>
+        </message>
+        <message>
+            <source>Wszystkie losowane warunki: różnice na zeskoku</source>
+            <translation>Všechny losované podmínky: rozdíly na doskočišti</translation>
+        </message>
+        <message>
+            <source>Perk skoczni: kompaktowa / rozległa</source>
+            <translation>Perk můstku: kompaktní / rozlehlý</translation>
+        </message>
+        <message>
+            <source>Wzmacnia różnice OVR względem 70, bez zwiększania losowości. Np. 1 zachowuje zwykły wpływ, a 1,5 zwiększa różnice o połowę.</source>
+            <translation>Zesiluje rozdíly OVR vůči 70 bez zvýšení náhodnosti. Např. 1 zachová běžný vliv a 1,5 zvětší rozdíly o polovinu.</translation>
+        </message>
+        <message>
+            <source>Spłaszcza oceny powyżej 19,25 przed zaokrągleniem. Np. niższa wartość utrudnia otrzymanie 20, a 1 wyłącza ograniczenie.</source>
+            <translation>Zplošťuje známky nad 19,25 před zaokrouhlením. Např. nižší hodnota ztěžuje zisk dvacítky a 1 omezení vypne.</translation>
+        </message>
+        <message>
+            <source>Średnia kara w nocie sędziego za rodzaj lądowania. Konkretna kara jest losowa. Np. zwiększenie z 1 do 2 pogarsza noty średnio o punkt, bez zmiany ryzyka błędu.</source>
+            <translation>Průměrná srážka ve známce rozhodčího za druh doskoku. Konkrétní srážka je náhodná. Např. zvýšení z 1 na 2 zhorší známky v průměru o bod beze změny rizika chyby.</translation>
+        </message>
+        <message>
+            <source>Wybiera zachowanie opadów w czasie. Np. zmienne wahają się wokół ustawionego natężenia, a narastające zaczynają się słabo.</source>
+            <translation>Vybírá chování srážek v čase. Např. proměnlivé kolísají kolem nastavené intenzity a sílící začínají slabě.</translation>
+        </message>
+        <message>
+            <source>Średni losowy bonus jakości w treningu i próbie. Np. 2 daje średnio 2 punkty jakości w treningu i 0,8 w kwalifikacjach; w konkursie nie działa.</source>
+            <translation>Průměrný náhodný bonus kvality v tréninku a zkušebním kole. Např. 2 dává v průměru 2 body kvality v tréninku a 0,8 v kvalifikaci; v závodě neplatí.</translation>
+        </message>
+        <message>
+            <source>Średnia kara jakości za Oszczędza siły w treningu i próbie. Małe straty są częstsze niż duże. Np. 5 odejmuje średnio 5 punktów jakości w treningu i 1 w kwalifikacjach; w konkursie nie działa.</source>
+            <translation>Průměrná srážka kvality za Šetří síly v tréninku a zkušebním kole. Malé ztráty jsou častější než velké. Např. 5 ubere v průměru 5 bodů kvality v tréninku a 1 v kvalifikaci; v závodě neplatí.</translation>
+        </message>
+        <message>
+            <source>Kształt ujemnych losowań, dodatnich nie zmienia. Np. 1 zachowuje rozkład, a większa wartość mocniej oddziela drobne straty od dużych wpadek.</source>
+            <translation>Tvar záporných losování, kladná se nemění. Např. 1 zachová rozdělení a větší hodnota výrazněji oddělí drobné ztráty od velkých nezdarů.</translation>
+        </message>
+        <message>
+            <source>Wpływ skoczni na różnice odległości między skoczkami. Np. +3 rozciąga różnice między lepszymi i słabszymi skokami, a −3 je zmniejsza.</source>
+            <translation>Vliv můstku na rozdíly délek mezi skokany. Např. +3 roztahuje rozdíly mezi lepšími a slabšími skoky a −3 je zmenšuje.</translation>
+        </message>
     </context>
     <context>
         <name>QuickBridge</name>
@@ -16353,7 +17939,59 @@ Ověřte, že jste vybrali správný soubor.</translation>
         <source>Deszcz</source>
         <translation>Déšť</translation>
     </message>
-</context>
+        <message>
+            <source>Publikowanie na Discordzie</source>
+            <translation>Zveřejňování na Discordu</translation>
+        </message>
+        <message>
+            <source>Adres webhooka</source>
+            <translation>Adresa webhooku</translation>
+        </message>
+        <message>
+            <source>Discord</source>
+            <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Losowość skoków</source>
+            <translation>Náhodnost skoků</translation>
+        </message>
+        <message>
+            <source>Różnice w odległościach</source>
+            <translation>Rozdíly ve vzdálenostech</translation>
+        </message>
+        <message>
+            <source>Składy</source>
+            <translation>Sestavy</translation>
+        </message>
+        <message>
+            <source>Zmienność formy w sezonach</source>
+            <translation>Proměnlivost formy v sezónách</translation>
+        </message>
+        <message>
+            <source>Widoczność formy</source>
+            <translation>Viditelnost formy</translation>
+        </message>
+    <message>
+            <source>Dotyczy serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
+            <translation>Platí pro vyřazovací série ve dvojicích a pro 3D pohled. Kdo skáče první, čeká na soupeře dole v dojezdu. Po skoku druhého se pozdraví a na obrazovce se objeví karta dvojice. Výsledky se nemění.</translation>
+        </message>
+        <message>
+            <source>Dotyczy tej serii KO w parach i widoku 3D. Kto skoczy pierwszy, czeka na dole zeskoku na rywala. Po skoku drugiego witają się, a na ekranie pojawia się plansza pary. Wyniki się nie zmieniają.</source>
+            <translation>Platí pro toto kolo KO ve dvojicích a 3D pohled. Kdo skočí první, čeká dole pod můstkem na soupeře. Po skoku druhého se pozdraví a na obrazovce se objeví grafika dvojice. Výsledky se nemění.</translation>
+        </message>
+        <message>
+            <source>Pojawi się po tym skoku.</source>
+            <translation>Objeví se po tomto skoku.</translation>
+        </message>
+        <message>
+            <source>Na razie kolejność w zawodach. Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.</source>
+            <translation>Zatím pořadí závodu. Body přibudou, až bude něčí bodované místo jisté.</translation>
+        </message>
+        <message>
+            <source>Punkty dojdą, gdy czyjeś punktowane miejsce będzie już pewne.</source>
+            <translation>Body přibudou, až bude něčí bodované místo jisté.</translation>
+        </message>
+    </context>
     <context>
         <name>QuickCalendar</name>
         <message>
@@ -16750,6 +18388,38 @@ Ověřte, že jste vybrali správný soubor.</translation>
         <source>Gotowy do startu</source>
         <translation>Připraveno ke startu</translation>
     </message>
+        <message>
+            <source>Próbna</source>
+            <translation>Zkušební</translation>
+        </message>
+        <message>
+            <source>Zaznacz konkursy bez kwalifikacji.</source>
+            <translation>Vyberte závody bez kvalifikace.</translation>
+        </message>
+        <message>
+            <source>Dat nie można zmieniać po rozpoczęciu sezonu.</source>
+            <translation>Data nelze měnit po zahájení sezóny.</translation>
+        </message>
+        <message>
+            <source>Przygotowania %1/%2</source>
+            <translation>Přípravy %1/%2</translation>
+        </message>
+        <message>
+            <source>Trening lub seria próbna konkursu %1 musi mieścić się między poprzednim konkursem a tym konkursem.</source>
+            <translation>Trénink nebo zkušební kolo závodu %1 musí být mezi předchozím závodem a tímto závodem.</translation>
+        </message>
+        <message>
+            <source>Wyłącz daty zawodów</source>
+            <translation>Vypnout data závodů</translation>
+        </message>
+        <message>
+            <source>Wyłączyć daty zawodów? Autoforma i forma dnia przestaną działać.</source>
+            <translation>Vypnout data závodů? Automatická forma a denní forma přestanou fungovat.</translation>
+        </message>
+        <message>
+            <source>oczekuje</source>
+            <translation>čeká</translation>
+        </message>
 </context>
     <context>
         <name>QuickPlot</name>
@@ -16770,6 +18440,58 @@ Ověřte, že jste vybrali správný soubor.</translation>
             <location filename="../source/UI/Quick/QuickRoster.cpp" line="76" />
             <source>Wszystkie kraje</source>
             <translation>Všechny země</translation>
+        </message>
+        <message>
+            <source>Brak skoczni</source>
+            <translation>Žádný můstek</translation>
+        </message>
+        <message>
+            <source>Wybierz klasyfikację</source>
+            <translation>Vybrat pořadí</translation>
+        </message>
+        <message>
+            <source>Wybierz konkurs</source>
+            <translation>Vybrat závod</translation>
+        </message>
+        <message>
+            <source>Brak rozegranych konkursów i klasyfikacji w tym trybie.</source>
+            <translation>V tomto režimu nejsou odehrané žádné závody ani klasifikace.</translation>
+        </message>
+        <message>
+            <source>Brak źródeł</source>
+            <translation>Žádné zdroje</translation>
+        </message>
+        <message>
+            <source>Kolejność krajów</source>
+            <translation>Pořadí zemí</translation>
+        </message>
+        <message>
+            <source>Nie można ustalić kolejności</source>
+            <translation>Pořadí nelze určit</translation>
+        </message>
+        <message>
+            <source>Przeciągnij kraje, aby ustalić kolejność.</source>
+            <translation>Přetáhněte země a určete pořadí.</translation>
+        </message>
+        <message>
+            <source>Sezon %1</source>
+            <translation>Sezóna %1</translation>
+        </message>
+        <message>
+            <source>Sprawdź skocznię i ustawienia konkursu.</source>
+            <translation>Zkontrolujte můstek a nastavení závodu.</translation>
+        </message>
+        <message>
+            <source>Wolne miejsce</source>
+            <translation>Volné místo</translation>
+        </message>
+        <message>
+            <source>Zastąp listę startową</source>
+            <translation>Nahradit startovní listinu</translation>
+        </message>
+        <message>
+            <source>Zastąpić uczestników i kolejność listy startowej?</source>
+            <translation>Nahradit účastníky a pořadí startovní listiny?</translation>
         </message>
     </context>
     <context>
@@ -17028,7 +18750,71 @@ Ověřte, že jste vybrali správný soubor.</translation>
         <source>Relacja skoku i automatyczne skoki</source>
         <translation>Průběh skoku a automatické skákání</translation>
     </message>
-</context>
+        <message>
+            <source>Zapisz wyniki jako obraz…</source>
+            <translation>Uložit výsledky jako obrázek…</translation>
+        </message>
+        <message>
+            <source>Zapisuje końcowe wyniki jako PNG i kopiuje je do schowka.</source>
+            <translation>Uloží konečné výsledky jako PNG a zkopíruje je do schránky.</translation>
+        </message>
+        <message>
+            <source>Auto</source>
+            <translation>Auto</translation>
+        </message>
+        <message>
+            <source>Automatyczna belka</source>
+            <translation>Automatická rampa</translation>
+        </message>
+        <message>
+            <source>Automatycznie zmienia belkę.</source>
+            <translation>Automaticky mění rampu.</translation>
+        </message>
+        <message>
+            <source>Dobierz belkę do warunków.</source>
+            <translation>Přizpůsobit rampu podmínkám.</translation>
+        </message>
+        <message>
+            <source>Skok w 3D, eksperyment</source>
+            <translation>Skok ve 3D, experiment</translation>
+        </message>
+        <message>
+            <source>Eksperyment: oddaj ten skok i obejrzyj go w 3D. Wynik zapisze się jak zwykle.</source>
+            <translation>Experiment: proveďte tento skok a sledujte jej ve 3D. Výsledek se uloží jako obvykle.</translation>
+        </message>
+        <message>
+            <source>Podgląd 3D potrzebuje certyfikatu FIS skoczni. Tej skoczni jeszcze go brakuje.</source>
+            <translation>3D náhled potřebuje certifikát FIS můstku. Tento můstek jej zatím nemá.</translation>
+        </message>
+        <message>
+            <source>Konkurs w 3D</source>
+            <translation>Závod ve 3D</translation>
+        </message>
+        <message>
+            <source>Prowadź konkurs w widoku 3D. Wyniki zapisują się jak zwykle.</source>
+            <translation>Veďte závod ve 3D pohledu. Výsledky se ukládají jako obvykle.</translation>
+        </message>
+    <message>
+            <source>Ceremonia na podium</source>
+            <translation>Ceremoniál na stupních vítězů</translation>
+        </message>
+        <message>
+            <source>Otwiera widok 3D z najlepszą trójką konkursu na podium.</source>
+            <translation>Otevře 3D pohled s nejlepší trojicí soutěže na stupních vítězů.</translation>
+        </message>
+        <message>
+            <source>Zapisuje konkurs po tej serii. Dokończysz go później.</source>
+            <translation>Uloží závod po tomto kole. Dokončíš ho později.</translation>
+        </message>
+        <message>
+            <source>Zapisz i wróć później</source>
+            <translation>Uložit a vrátit se později</translation>
+        </message>
+        <message>
+            <source>Zakończenie w 3D</source>
+            <translation>Závěr ve 3D</translation>
+        </message>
+    </context>
     <context>
         <name>RaceLastJump</name>
         <message>
@@ -17134,7 +18920,19 @@ Ověřte, že jste vybrali správný soubor.</translation>
         <source>Opady</source>
         <translation>Srážky</translation>
     </message>
-</context>
+        <message>
+            <source>Forma dnia</source>
+            <translation>Denní forma</translation>
+        </message>
+    <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Obejrzyj ostatni skok w 3D</source>
+            <translation>Podívej se na poslední skok ve 3D</translation>
+        </message>
+    </context>
     <context>
         <name>RaceOptions</name>
         <message>
@@ -17208,6 +19006,14 @@ Ověřte, že jste vybrali správný soubor.</translation>
             <location filename="../source/UI/Quick/RaceScreen.qml" line="119" />
             <source>Pokaż pełne wyniki</source>
             <translation>Zobrazit úplné výsledky</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtuální pořadí</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne: liczy się najgorsze miejsce, jakie może jeszcze zająć w tej serii. Wyszarzeni jeszcze nie skakali. Strzałka pokazuje zmianę miejsca względem stanu przed konkursem.</source>
+            <translation>Pořadí sezony s body, které už má každý v tomto závodě jisté: počítá se nejhorší místo, na kterém může v tomto kole ještě skončit. Zašedlí ještě neskákali. Šipka ukazuje změnu pořadí oproti stavu před závodem.</translation>
         </message>
     </context>
     <context>
@@ -17527,6 +19333,22 @@ Ověřte, že jste vybrali správný soubor.</translation>
             <source>Usuń widocznych z listy</source>
             <translation>Odebrat viditelné ze seznamu</translation>
         </message>
+        <message>
+            <source>Dodaje do listy startowej wszystkich zawodników pasujących do wyszukiwania i kraju.</source>
+            <translation>Přidá na startovní listinu všechny závodníky odpovídající hledání a zemi.</translation>
+        </message>
+        <message>
+            <source>Odznacz wszystkich</source>
+            <translation>Odznačit všechny</translation>
+        </message>
+        <message>
+            <source>Usuwa z listy startowej wszystkich zawodników pasujących do wyszukiwania i kraju.</source>
+            <translation>Odebere ze startovní listiny všechny závodníky odpovídající hledání a zemi.</translation>
+        </message>
+        <message>
+            <source>Zaznacz wszystkich</source>
+            <translation>Označit všechny</translation>
+        </message>
     </context>
     <context>
         <name>RosterOrder</name>
@@ -17623,6 +19445,14 @@ Ověřte, že jste vybrali správný soubor.</translation>
             <source>Kolejność na liście</source>
             <translation>Pořadí v seznamu</translation>
         </message>
+        <message>
+            <source>Ok</source>
+            <translation>OK</translation>
+        </message>
+        <message>
+            <source>↥ Przenieś</source>
+            <translation>↥ Přesunout</translation>
+        </message>
     </context>
     <context>
         <name>RosterPresets</name>
@@ -17650,6 +19480,22 @@ Ověřte, že jste vybrali správný soubor.</translation>
             <location filename="../source/UI/Quick/RosterPresets.qml" line="23" />
             <source>Kolejność</source>
             <translation>Pořadí</translation>
+        </message>
+        <message>
+            <source>Lista zawodników</source>
+            <translation>Seznam závodníků</translation>
+        </message>
+        <message>
+            <source>Wszyscy zawodnicy</source>
+            <translation>Všichni závodníci</translation>
+        </message>
+        <message>
+            <source>Zawodnicy</source>
+            <translation>Skokani</translation>
+        </message>
+        <message>
+            <source>Własny wybór</source>
+            <translation>Vlastní výběr</translation>
         </message>
     </context>
     <context>
@@ -17818,6 +19664,14 @@ Ověřte, že jste vybrali správný soubor.</translation>
     <message><source>Ustaw kolejność</source><translation>Nastavit pořadí</translation></message>
 <message><source>OVR rosnąco</source><translation>OVR vzestupně</translation></message>
 <message><source>OVR malejąco</source><translation>OVR sestupně</translation></message>
+        <message>
+            <source>Wybierz uczestników</source>
+            <translation>Vyberte účastníky</translation>
+        </message>
+        <message>
+            <source>Wybrani · %1</source>
+            <translation>Vybraní · %1</translation>
+        </message>
 </context>
     <context>
         <name>RoundInfoEditorWidget</name>
@@ -17946,6 +19800,30 @@ startovní listiny</translation>
             <source>Rozegraj serię KO</source>
             <translation>Použít KO kolo</translation>
         </message>
+        <message>
+            <source>Losowo koszykami bez rodaków</source>
+            <translation>Náhodně z košů bez krajanů</translation>
+        </message>
+        <message>
+            <source>Na zakładkę (1, 20, 21…)</source>
+            <translation>Na přeskáčku (1, 20, 21…)</translation>
+        </message>
+        <message>
+            <source>Równomiernie (1, 11, 21…)</source>
+            <translation>Rovnoměrně (1, 11, 21…)</translation>
+        </message>
+        <message>
+            <source>Wyrównany potencjał grup</source>
+            <translation>Vyrovnaná síla skupin</translation>
+        </message>
+        <message>
+            <source>Para czeka na siebie na dole zeskoku</source>
+            <translation>Dvojice na sebe čeká dole pod můstkem</translation>
+        </message>
+        <message>
+            <source>Widok 3D w parach KO: kto skoczy pierwszy, czeka na dole na rywala. Wyniki się nie zmieniają.</source>
+            <translation>3D pohled ve dvojicích KO: kdo skočí první, čeká dole na soupeře. Výsledky se nemění.</translation>
+        </message>
     </context>
     <context>
         <name>SChoice</name>
@@ -18045,6 +19923,22 @@ startovní listiny</translation>
             <location filename="../source/UI/Quick/SetupFooter.qml" line="16" />
             <source>Ctrl+Enter · rozpocznij symulację</source>
             <translation>Ctrl+Enter · zahájit simulaci</translation>
+        </message>
+        <message>
+            <source>Ctrl+Enter · rozegraj</source>
+            <translation>Ctrl+Enter · odehrát</translation>
+        </message>
+        <message>
+            <source>Rozegraj w 3D</source>
+            <translation>Odehrát ve 3D</translation>
+        </message>
+        <message>
+            <source>Rozegraj</source>
+            <translation>Odehrát</translation>
+        </message>
+        <message>
+            <source>Sprawdza ustawienia i zaczyna konkurs.</source>
+            <translation>Zkontroluje nastavení a zahájí závod.</translation>
         </message>
     </context>
     <context>
@@ -19206,6 +21100,140 @@ li.checked::marker { content: "\2612"; }
             <source>Nie można rozpocząć sezonu</source>
             <translation>Sezónu nelze zahájit</translation>
         </message>
+        <message>
+            <source>Przesymuluj N wydarzeń</source>
+            <translation>Simulovat N událostí</translation>
+        </message>
+        <message>
+            <source>Szybka symulacja</source>
+            <translation>Rychlá simulace</translation>
+        </message>
+        <message>
+            <source>Nie ma już wydarzeń do rozegrania w tym sezonie.</source>
+            <translation>V této sezóně už nezbývají žádné události.</translation>
+        </message>
+        <message>
+            <source>Ile wydarzeń przesymulować? Liczy się każde wydarzenie: trening, seria próbna, kwalifikacje i konkurs.
+Pozostało w sezonie: %1. Większa liczba rozegra sezon do końca.</source>
+            <translation>Kolik událostí simulovat? Počítá se každá událost: trénink, zkušební kolo, kvalifikace i závod.
+Zbývá v sezóně: %1. Větší číslo odehraje sezónu do konce.</translation>
+        </message>
+        <message>
+            <source>Symulowanie wydarzeń…</source>
+            <translation>Simulace událostí…</translation>
+        </message>
+        <message>
+            <source>Przerwij</source>
+            <translation>Přerušit</translation>
+        </message>
+        <message>
+            <source>Zapisz wyniki jako obraz…</source>
+            <translation>Uložit výsledky jako obrázek…</translation>
+        </message>
+        <message>
+            <source>Automatyczna forma</source>
+            <translation>Automatická forma</translation>
+        </message>
+        <message>
+            <source>Automatyczna forma zawodników</source>
+            <translation>Automatická forma závodníků</translation>
+        </message>
+        <message>
+            <source>Forma zmienia się wraz z datami wydarzeń. Wymaga włączonych dat; przy aktywnej funkcji nie można zmieniać formy ręcznie.</source>
+            <translation>Forma se mění podle dat událostí. Vyžaduje zapnutá data; když je funkce aktivní, formu nelze měnit ručně.</translation>
+        </message>
+        <message>
+            <source>Liczba dni dla wszystkich skoczków (bez zmiany dat kalendarza):</source>
+            <translation>Počet dní pro všechny skokany (beze změny dat v kalendáři):</translation>
+        </message>
+        <message>
+            <source>Nie zmieniono formy</source>
+            <translation>Forma nebyla změněna</translation>
+        </message>
+        <message>
+            <source>Popraw błędy dat przed rozpoczęciem konkursu.</source>
+            <translation>Před zahájením závodu opravte chyby v datech.</translation>
+        </message>
+        <message>
+            <source>Popraw daty w kalendarzu</source>
+            <translation>Opravte data v kalendáři</translation>
+        </message>
+        <message>
+            <source>Popraw kalendarz</source>
+            <translation>Opravte kalendář</translation>
+        </message>
+        <message>
+            <source>Przejdź do wydarzenia</source>
+            <translation>Přejít na událost</translation>
+        </message>
+        <message>
+            <source>Przesymuluj formę</source>
+            <translation>Odsimulovat formu</translation>
+        </message>
+        <message>
+            <source>Szybko przesymuluj</source>
+            <translation>Rychle odsimulovat</translation>
+        </message>
+        <message>
+            <source>Wybierz zawodnika na liście.</source>
+            <translation>Vyberte závodníka v seznamu.</translation>
+        </message>
+        <message>
+            <source>Wyłącz autoformę</source>
+            <translation>Vypnout automatickou formu</translation>
+        </message>
+        <message>
+            <source>Wyłącz daty zawodów</source>
+            <translation>Vypnout data závodů</translation>
+        </message>
+        <message>
+            <source>Wyłączyć automatyczną zmianę formy zawodników?</source>
+            <translation>Vypnout automatickou změnu formy závodníků?</translation>
+        </message>
+        <message>
+            <source>Wyłączyć daty zawodów? Autoforma i forma dnia przestaną działać.</source>
+            <translation>Vypnout data závodů? Automatická forma a denní forma přestanou fungovat.</translation>
+        </message>
+        <message>
+            <source>Zablokowane — kolejność wydarzeń</source>
+            <translation>Zablokováno — pořadí událostí</translation>
+        </message>
+        <message>
+            <source>Zachowaj kolejność wydarzeń</source>
+            <translation>Zachovat pořadí událostí</translation>
+        </message>
+        <message>
+            <source>Zmiana formy</source>
+            <translation>Změna formy</translation>
+        </message>
+        <message>
+            <source>Możesz rozpocząć ten konkurs od nowa.</source>
+            <translation>Tento závod můžeš začít znovu.</translation>
+        </message>
+        <message>
+            <source>Nie można wznowić konkursu</source>
+            <translation>V závodě nelze pokračovat</translation>
+        </message>
+        <message>
+            <source>Po zapisaniu konkursu zmieniono jego zasady albo skocznię. Wznowiony konkurs dokończysz na zasadach z dnia zapisu.</source>
+            <translation>Po uložení závodu se změnila jeho pravidla nebo můstek. Závod dokončíš podle pravidel ze dne uložení.</translation>
+        </message>
+        <message>
+            <source>Usunąć zapisane skoki i zacząć ten konkurs od początku?</source>
+            <translation>Smazat uložené skoky a začít tento závod od začátku?</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+        <message>
+            <source>Zacznij konkurs od nowa</source>
+            <translation>Začít závod znovu</translation>
+        </message>
+        <message>
+            <source>Zacznij od nowa</source>
+            <translation>Začít znovu</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSavesWindow</name>
@@ -20037,6 +22065,10 @@ podle aktuálně vybraných skokanů</translation>
             <source>Rozwiń grupę</source>
             <translation>Rozbalit skupinu</translation>
         </message>
+        <message>
+            <source>Zmiana miejsca od poprzedniej serii: %1</source>
+            <translation>Změna místa od předchozího kola: %1</translation>
+        </message>
     </context>
     <context>
         <name>TeamEditorWidget</name>
@@ -20111,6 +22143,10 @@ podle aktuálně vybraných skokanů</translation>
             <source>Zawodnik</source>
             <translation>Skokan</translation>
         </message>
+        <message>
+            <source>Wolne miejsce</source>
+            <translation>Volné místo</translation>
+        </message>
     </context>
     <context>
         <name>TeamsSquadsTreeView</name>
@@ -20156,6 +22192,7 @@ li.checked::marker { content: "\2612"; }
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- Panker95 (rekordy skoczni)&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- Jagoda (kraje)&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- kxmil (ciekawe propozycje nowych funkcji)&lt;/p&gt;
+&lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- Żakens (pomoc w tworzeniu terenu 3D)&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- Dominik Boss (paczka zawodników w jednej z wcześniejszych wersji)&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- Autor paczki z flagami (https://github.com/lipis/flag-icons)&lt;/p&gt;
 &lt;p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"&gt;- Autorzy ikon ze strony flaticon.com (zapisani są w pliku flaticon_authors.txt)&lt;/p&gt;
@@ -20939,6 +22976,18 @@ li.checked::marker { content: "\2612"; }
 <message><source>Bardzo wysokie</source><translation>Velmi vysoké</translation></message>
 <message><source>Kierunek i siła</source><translation>Směr a síla</translation></message>
 <message><source>Zmienność wiatru</source><translation>Proměnlivost větru</translation></message>
+        <message>
+            <source>Dokładna wartość · 0–10</source>
+            <translation>Přesná hodnota · 0–10</translation>
+        </message>
+        <message>
+            <source>Wpisz dokładną wartość od 0 do 10. Pozostałe opcje losują wartość z wybranego przedziału.</source>
+            <translation>Zadejte přesnou hodnotu od 0 do 10. Ostatní možnosti losují hodnotu z vybraného rozsahu.</translation>
+        </message>
+        <message>
+            <source>Własna wartość…</source>
+            <translation>Vlastní hodnota…</translation>
+        </message>
 </context>
     <context>
         <name>WindStationEditor</name>
@@ -21613,6 +23662,10 @@ li.checked::marker { content: "\2612"; }
             <location filename="../source/simulation-v2/ProfileDraft.cpp" line="66" />
             <source>Obrazy (*.png *.jpg *.jpeg *.webp)</source>
             <translation>Obrázky (*.png *.jpg *.jpeg *.webp)</translation>
+        </message>
+        <message>
+            <source>Wyłącz automatyczną formę, aby zmienić ją ręcznie.</source>
+            <translation>Chcete-li formu změnit ručně, vypněte automatickou formu.</translation>
         </message>
     </context>
     <context>
@@ -24148,6 +26201,30 @@ Technický klíč: %4</translation>
     </message>
     <message><source>Sezon zakończony</source><translation>Sezóna dokončena</translation></message>
         <message><source>Następny sezon</source><translation>Další sezóna</translation></message>
+        <message>
+            <source>Autoforma jest włączona</source>
+            <translation>Automatická forma je zapnutá</translation>
+        </message>
+        <message>
+            <source>Forma zmienia się w sezonie, przynosząc zwroty akcji i realistyczne przetasowania. Możesz ją wyłączyć przełącznikiem Autoforma.</source>
+            <translation>Forma se během sezóny mění a přináší zvraty i realistické přesuny. Můžete ji vypnout přepínačem Automatická forma.</translation>
+        </message>
+        <message>
+            <source>Przejdź do wydarzenia</source>
+            <translation>Přejít na událost</translation>
+        </message>
+        <message>
+            <source>Wyłącz autoformę</source>
+            <translation>Vypnout automatickou formu</translation>
+        </message>
+        <message>
+            <source>Zablokowane — kolejność wydarzeń</source>
+            <translation>Zablokováno — pořadí událostí</translation>
+        </message>
+        <message>
+            <source>Zamknij informację</source>
+            <translation>Zavřít informaci</translation>
+        </message>
     </context>
     <context>
         <name>StudioPackBar</name>
@@ -24203,6 +26280,14 @@ Technický klíč: %4</translation>
 <message><source>Eksport tworzy jeden plik paczki skoczni. Aby go wczytać, wybierz ten plik przy imporcie.</source><translation>Export vytvoří jeden soubor můstků. Při importu vyberte tento soubor.</translation></message>
 <message><source>Importuj</source><translation>Importovat</translation></message>
 <message><source>Eksportuj</source><translation>Exportovat</translation></message>
+        <message>
+            <source>Biblioteka</source>
+            <translation>Knihovna</translation>
+        </message>
+        <message>
+            <source>Udostępnij plik .sjsim-pack. Zdjęcia są dołączane do paczki. W Bibliotece możesz połączyć różne zasoby w jednym pliku.</source>
+            <translation>Sdílejte soubor .sjsim-pack. Fotografie jsou součástí balíčku. V Knihovně můžete spojit různé zdroje do jednoho souboru.</translation>
+        </message>
 </context>
     <context>
         <name>SortCountryButton</name>
@@ -24252,6 +26337,66 @@ Technický klíč: %4</translation>
         <message>
             <source>Wyłączony</source>
             <translation>Vypnuto</translation>
+        </message>
+        <message>
+            <source>Autoforma</source>
+            <translation>Automatická forma</translation>
+        </message>
+        <message>
+            <source>Autozapis</source>
+            <translation>Automatické ukládání</translation>
+        </message>
+        <message>
+            <source>Daty zawodów</source>
+            <translation>Data závodů</translation>
+        </message>
+        <message>
+            <source>Dyspozycja zmienia się wraz z datami zawodów.</source>
+            <translation>Dispozice se mění spolu s daty závodů.</translation>
+        </message>
+        <message>
+            <source>Po konkursie od razu, inne zmiany po 15 s.</source>
+            <translation>Hned po závodě, ostatní změny po 15 s.</translation>
+        </message>
+        <message>
+            <source>Przełączenie zapisuje obecny stan sezonu.</source>
+            <translation>Přepnutí uloží aktuální stav sezóny.</translation>
+        </message>
+        <message>
+            <source>Umożliwiają formę dnia i autoformę.</source>
+            <translation>Umožňují denní formu a automatickou formu.</translation>
+        </message>
+        <message>
+            <source>Używaj dat wydarzeń w sezonie.</source>
+            <translation>Používat data událostí v sezóně.</translation>
+        </message>
+        <message>
+            <source>Wyłączenie zachowuje formę. Ponowne włączenie nie nadrabia przerwy.</source>
+            <translation>Vypnutí zachová formu. Opětovné zapnutí přestávku nedohání.</translation>
+        </message>
+        <message>
+            <source>Włącz daty wydarzeń.</source>
+            <translation>Zapněte data událostí.</translation>
+        </message>
+        <message>
+            <source>Zapisuj sezon ręcznie.</source>
+            <translation>Ukládat sezónu ručně.</translation>
+        </message>
+        <message>
+            <source>Ukryj formę</source>
+            <translation>Skrýt formu</translation>
+        </message>
+        <message>
+            <source>Forma zawodników jest niewidoczna.</source>
+            <translation>Forma závodníků je skrytá.</translation>
+        </message>
+        <message>
+            <source>Forma zawodników jest widoczna.</source>
+            <translation>Forma závodníků je viditelná.</translation>
+        </message>
+        <message>
+            <source>Ukrywa formę na karcie zawodnika i formę dnia przy skoku. Forma nadal działa w symulacji, a na karcie możesz ją podejrzeć przełącznikiem „Pokaż formę”.</source>
+            <translation>Skryje formu na kartě závodníka a formu dne u skoku. Forma v simulaci dál funguje a na kartě ji můžete zobrazit přepínačem „Zobrazit formu“.</translation>
         </message>
     </context>
     <context>
@@ -24344,6 +26489,10 @@ Technický klíč: %4</translation>
         <message>
             <source>Ułóż kalendarz, wymyśl klasyfikacje i ruszaj z pełnym sezonem! Możesz rozdzielić kalendarz letni i zimowy. Forma skoczków dynamicznie się zmienia, co gwarantuje spore emocje. Możesz skorzystać z przykładowej symulacji sezonu 2026/2027.</source>
             <translation>Sestav kalendář, vytvoř hodnocení a pusť se do celé sezóny! Letní a zimní kalendář můžeš oddělit. Forma skokanů se dynamicky mění, takže o napětí nebude nouze. Můžeš využít ukázkovou simulaci sezóny 2026/2027.</translation>
+        </message>
+        <message>
+            <source>Ok</source>
+            <translation>OK</translation>
         </message>
     </context>
 <context><name>SavedRosterList</name><message><source>Wybrani zawodnicy</source><translation>Vybraní závodníci</translation></message><message><source>Wszyscy zawodnicy</source><translation>Všichni závodníci</translation></message><message><source>Szukaj nazwiska lub kraju</source><translation>Hledat jméno nebo zemi</translation></message><message><source>Usuń %1 z listy</source><translation>Odstranit %1 ze seznamu</translation></message><message><source>Dodaj %1 do listy</source><translation>Přidat %1 do seznamu</translation></message><message><source>Lista jest pusta</source><translation>Seznam je prázdný</translation></message><message><source>Brak pasujących zawodników</source><translation>Žádní odpovídající závodníci</translation></message><message><source>Pusta lista oznacza wszystkich zawodników. Dodaj wybranych, aby ograniczyć skład.</source><translation>Prázdný seznam zahrnuje všechny závodníky. Přidáním závodníků omezíte sestavu.</translation></message><message><source>Zmień nazwisko lub kraj, aby zobaczyć innych zawodników.</source><translation>Změňte jméno nebo zemi pro zobrazení dalších závodníků.</translation></message><message><source>Usuń zaznaczonych (%1)</source><translation>Odstranit vybrané (%1)</translation></message><message><source>Dodaj zaznaczonych (%1)</source><translation>Přidat vybrané (%1)</translation></message><message><source>Dodaj widocznych</source><translation>Přidat zobrazené</translation></message></context>
@@ -24662,6 +26811,18 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <source>Odwołaj konkurs</source>
         <translation>Zrušit závod</translation>
     </message>
+        <message>
+            <source>Zapisz wyniki jako obraz…</source>
+            <translation>Uložit výsledky jako obrázek…</translation>
+        </message>
+        <message>
+            <source>Opublikuj wyniki na Discordzie…</source>
+            <translation>Zveřejnit výsledky na Discordu…</translation>
+        </message>
+        <message>
+            <source>Opublikuj ostatni skok na Discordzie…</source>
+            <translation>Zveřejnit poslední skok na Discordu…</translation>
+        </message>
 </context>
 <context>
     <name>SimulationPreferences</name>
@@ -24740,7 +26901,35 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <source>Odwołaj</source>
         <translation>Zrušit</translation>
     </message>
-</context>
+        <message>
+            <source>Szybko przesymuluj</source>
+            <translation>Rychle odsimulovat</translation>
+        </message>
+    <message>
+            <source>Rozegraj na żywo (3D)</source>
+            <translation>Odehrát živě (3D)</translation>
+        </message>
+        <message>
+            <source>Te same zawody od razu w widoku 3D, z zapowiedzią i ceremonią. Do tabel wrócisz w każdej chwili.</source>
+            <translation>Stejný závod rovnou ve 3D, s upoutávkou a ceremonií. K tabulkám se můžete kdykoli vrátit.</translation>
+        </message>
+        <message>
+            <source>Rozegraj w tabelach</source>
+            <translation>Odehrát v tabulkách</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+        <message>
+            <source>Zacznij od nowa</source>
+            <translation>Začít znovu</translation>
+        </message>
+        <message>
+            <source>Zapisany po %1. serii</source>
+            <translation>Uloženo po %1. kole</translation>
+        </message>
+    </context>
 <context>
     <name>RaceLiveSettings</name>
     <message>
@@ -24795,7 +26984,8965 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <source>Czas całej relacji</source>
         <translation>Celková doba průběhu</translation>
     </message>
-</context>
+    <message>
+            <source>Strzałki awansu w tabelach wyników</source>
+            <translation>Šipky posunu v tabulkách výsledků</translation>
+        </message>
+        <message>
+            <source>Od drugiej serii przy miejscu widać, o ile pozycji ktoś awansował lub spadł od poprzedniej serii.</source>
+            <translation>Od druhého kola je u místa vidět, o kolik pozic se kdo od předchozího kola posunul nahoru nebo dolů.</translation>
+        </message>
+        <message>
+            <source>Zapowiedzi i wyniki TV w widoku 3D…</source>
+            <translation>Televizní upoutávky a výsledky v pohledu 3D…</translation>
+        </message>
+        <message>
+            <source>Styl, tempo, plansze, ujęcia i dźwięk, z podglądem</source>
+            <translation>Styl, tempo, přehledy, záběry a zvuk s náhledem</translation>
+        </message>
+    </context>
 <context><name>HomeWelcome</name><message><source>Witaj w Sj.Simie!</source><translation>Vítej v Sj.Simu!</translation></message><message><source>Korzystasz właśnie z symulatora stworzonego dla pasjonatów skoków narciarskich. Pozwoli Ci on przeprowadzać własne symulacje światów na swoich warunkach. Zacznij od aktualnego sezonu, przypomnij sobie czasy Małyszomanii albo zaprojektuj fikcyjne uniwersum!</source><translation>Používáš simulátor vytvořený pro nadšence do skoků na lyžích. Vytvářej vlastní světy a simuluj je podle svých představ. Začni aktuální sezónou, vrať se do éry Adama Małysze nebo navrhni fiktivní svět!</translation></message><message><source>Twórz własny świat</source><translation>Vytvoř vlastní svět</translation></message><message><source>Możesz stworzyć własne zasoby lub skorzystać z istniejących. Na &lt;a href="https://discord.gg/PsumKAqDBt"&gt;serwerze Discord&lt;/a&gt; znajdują się paczki stworzone przez społeczność.</source><translation>Můžeš vytvářet vlastní obsah nebo využít již existující. Na &lt;a href="https://discord.gg/PsumKAqDBt"&gt;serveru Discord&lt;/a&gt; najdeš balíčky vytvořené komunitou.</translation></message><message><source>Śmiało eksperymentuj z atrybutami skoczków i skoczni. Niektórzy zawodnicy świetnie radzą sobie na treningach, ale „spalają się” w konkursie. Inni są urodzonymi specjalistami od skoczni mniejszych. Za to skocznie takie jak Willingen są dość „wietrzne” i zarazem sprzyjają lotnikom. Sj.Sim to wszystko wspiera!</source><translation>Experimentuj s vlastnostmi skokanů a můstků. Někteří závodníci vynikají v tréninku, ale v závodě se jim nedaří. Jiní jsou specialisté na malé můstky. Můstky jako Willingen bývají větrné a vyhovují letcům. Sj.Sim to vše podporuje!</translation></message><message><source>Kieruj konkursami</source><translation>Řiď závody</translation></message><message><source>Podczas zawodów masz wpływ niemal na wszystko, począwszy od zasad i kolejności startowej, a kończąc na warunkach wietrznych i belce. Jeśli chcesz, możesz z góry przesądzić o wyniku wybranych zawodników ;)</source><translation>Během závodu ovlivňuješ téměř vše: pravidla, startovní pořadí, vítr i nájezdové okno. Můžeš dokonce předem rozhodnout o výkonu vybraných skokanů ;)</translation></message><message><source>Dostępne są zarówno konkursy indywidualne, jak i drużynówki czy popularny format KO. Możesz tworzyć złożone kombinacje konkursów wieloseryjnych, z wyzerowaniem not punktowych czy podziałem na grupy według różnych kryteriów.</source><translation>K dispozici jsou závody jednotlivců, družstev i oblíbený formát KO. Vytvářej vícekolové závody s nulováním bodů a rozdělením do skupin podle různých kritérií.</translation></message><message><source>Rozgrywaj pełne sezony</source><translation>Odehraj celé sezóny</translation></message><message><source>Układaj kalendarze, ustalaj zasady kwalifikacji i prowadź własne klasyfikacje. Łącz letnie i zimowe zawody, planuj weekendy i wybieraj zawodników na kolejne konkursy.</source><translation>Sestavuj kalendáře, nastavuj kvalifikační pravidla a vytvářej vlastní hodnocení. Kombinuj letní a zimní závody, plánuj víkendy a vybírej účastníky dalších soutěží.</translation></message><message><source>Śledź wyniki w archiwum i obserwuj zmiany formy w sezonach z datami zawodów. Na początek przygotowaliśmy przykładową symulację z Letnim Grand Prix 2026 i Pucharem Świata 2026/2027.</source><translation>Prohlížej výsledky v archivu a sleduj změny formy v sezónách s daty závodů. Pro začátek je připravena ukázková simulace s Letní Grand Prix 2026 a Světovým pohárem 2026/2027.</translation></message><message><source>Wstecz</source><translation>Zpět</translation></message><message><source>Dalej</source><translation>Další</translation></message><message><source>O autorze</source><translation>O autorovi</translation></message></context><context><name>AppSettingsWindow</name><message><source>Pokaż powitanie</source><translation>Zobrazit uvítání</translation></message></context><context><name>NewSimulationSaveConfigurationWindow</name><message><source>Przykładowa symulacja</source><translation>Ukázková simulace</translation></message><message><source>Lato</source><translation>Léto</translation></message><message><source>Zima</source><translation>Zima</translation></message></context>
 <context><name>MainWindow</name><message><source>Nie udało się przygotować przykładu. Potrzebne są kompletne paczki skoczków, skoczni i zasad oraz letni i zimowy preset kalendarza.</source><translation>Ukázku nelze připravit. Jsou potřeba úplné balíčky skokanů, můstků a pravidel a předvolby letního i zimního kalendáře.</translation></message></context>
+    <context>
+        <name>CountriesController</name>
+        <message>
+            <source>%1 zaw. · %2 skoczni</source>
+            <translation>%1 záv. · %2 můstků</translation>
+        </message>
+        <message>
+            <source>%1 zaw.</source>
+            <translation>%1 záv.</translation>
+        </message>
+        <message>
+            <source>%1 skoczni</source>
+            <translation>%1 můstků</translation>
+        </message>
+        <message>
+            <source>nieużywany</source>
+            <translation>nepoužito</translation>
+        </message>
+        <message>
+            <source>Nazwa nie może być pusta.</source>
+            <translation>Název nesmí být prázdný.</translation>
+        </message>
+        <message>
+            <source>Wpisz nazwę, np. Polska.</source>
+            <translation>Zadejte název, např. Polsko.</translation>
+        </message>
+        <message>
+            <source>Wpisz 3 litery, np. POL.</source>
+            <translation>Zadejte 3 písmena, např. POL.</translation>
+        </message>
+        <message>
+            <source>Ten kod ma już kraj „%1”.</source>
+            <translation>Tento kód už má země „%1“.</translation>
+        </message>
+        <message>
+            <source>Wpisz 2 litery, np. PL.</source>
+            <translation>Zadejte 2 písmena, např. PL.</translation>
+        </message>
+    </context>
+    <context>
+        <name>CountriesEditor</name>
+        <message>
+            <source>Kraje</source>
+            <translation>Země</translation>
+        </message>
+        <message>
+            <source>Nazwa kraju pojawia się przy zawodnikach, skoczniach i w wynikach. Kod (np. POL) wybiera flagę i łączy kraj z zawodnikami.</source>
+            <translation>Název země se zobrazuje u závodníků, můstků a ve výsledcích. Kód (např. POL) určuje vlajku a spojuje zemi se závodníky.</translation>
+        </message>
+        <message>
+            <source>Dodaj kraj</source>
+            <translation>Přidat zemi</translation>
+        </message>
+        <message>
+            <source>Szukaj: nazwa lub kod, np. Norwegia albo NOR</source>
+            <translation>Hledat: název nebo kód, např. Norsko nebo NOR</translation>
+        </message>
+        <message>
+            <source>Szukaj kraju</source>
+            <translation>Hledat zemi</translation>
+        </message>
+        <message>
+            <source>Krajów: %1</source>
+            <translation>Zemí: %1</translation>
+        </message>
+        <message>
+            <source>Znaleziono %1 z %2</source>
+            <translation>Nalezeno %1 z %2</translation>
+        </message>
+        <message>
+            <source>Nie ma kraju pasującego do wyszukiwania. Możesz go dodać przyciskiem „Dodaj kraj”.</source>
+            <translation>Hledání neodpovídá žádná země. Můžete ji přidat tlačítkem „Přidat zemi“.</translation>
+        </message>
+        <message>
+            <source>Masz niezapisane zmiany. Trafią do gry po kliknięciu „Zapisz zmiany”.</source>
+            <translation>Máte neuložené změny. Projeví se po kliknutí na „Uložit změny“.</translation>
+        </message>
+        <message>
+            <source>Brak zmian do zapisania.</source>
+            <translation>Žádné změny k uložení.</translation>
+        </message>
+        <message>
+            <source>Odrzuć i zamknij</source>
+            <translation>Zahodit a zavřít</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Zavřít</translation>
+        </message>
+        <message>
+            <source>Zapisz zmiany</source>
+            <translation>Uložit změny</translation>
+        </message>
+        <message>
+            <source>Wybierz kraj z listy.</source>
+            <translation>Vyberte zemi ze seznamu.</translation>
+        </message>
+        <message>
+            <source>Nazwa w grze</source>
+            <translation>Název ve hře</translation>
+        </message>
+        <message>
+            <source>Nazwa kraju</source>
+            <translation>Název země</translation>
+        </message>
+        <message>
+            <source>Zmiana nazwy nie zmienia flagi ani przypisania zawodników.</source>
+            <translation>Přejmenování nemění vlajku ani přiřazení závodníků.</translation>
+        </message>
+        <message>
+            <source>Kod kraju</source>
+            <translation>Kód země</translation>
+        </message>
+        <message>
+            <source>skrót przy zawodnikach; wybiera flagę. Stały, bo łączy kraj z zawodnikami.</source>
+            <translation>zkratka u závodníků; určuje vlajku. Je pevný, protože spojuje zemi se závodníky.</translation>
+        </message>
+        <message>
+            <source>Kod ISO</source>
+            <translation>Kód ISO</translation>
+        </message>
+        <message>
+            <source>dwuliterowy kod do flag na Discordzie.</source>
+            <translation>dvoupísmenný kód pro vlajky na Discordu.</translation>
+        </message>
+        <message>
+            <source>Używany przez</source>
+            <translation>Používá</translation>
+        </message>
+        <message>
+            <source>nikogo – żaden zawodnik ani skocznia z bazy nie ma tego kraju.</source>
+            <translation>nikdo – žádný závodník ani můstek v databázi tuto zemi nemá.</translation>
+        </message>
+        <message>
+            <source>zawodnicy: %1, skocznie: %2</source>
+            <translation>závodníci: %1, můstky: %2</translation>
+        </message>
+        <message>
+            <source>Flaga</source>
+            <translation>Vlajka</translation>
+        </message>
+        <message>
+            <source>Używana jest Twoja flaga z pliku %1.</source>
+            <translation>Používá se vaše vlajka ze souboru %1.</translation>
+        </message>
+        <message>
+            <source>Używana jest flaga wbudowana w grę (%1).</source>
+            <translation>Používá se vlajka dodaná se hrou (%1).</translation>
+        </message>
+        <message>
+            <source>Brak flagi. Gra szuka pliku %1.</source>
+            <translation>Chybí vlajka. Hra hledá soubor %1.</translation>
+        </message>
+        <message>
+            <source>Kraj nie jest używany, więc możesz go usunąć.</source>
+            <translation>Země se nepoužívá, takže ji můžete odebrat.</translation>
+        </message>
+        <message>
+            <source>Nie można usunąć tego kraju, bo mają go zawodnicy lub skocznie. Najpierw zmień im kraj w edytorze bazy.</source>
+            <translation>Tuto zemi nelze odebrat, protože ji mají závodníci nebo můstky. Nejprve jim změňte zemi v editoru databáze.</translation>
+        </message>
+        <message>
+            <source>Usuń kraj</source>
+            <translation>Odebrat zemi</translation>
+        </message>
+        <message>
+            <source>Usunąć „%1”?</source>
+            <translation>Odebrat „%1“?</translation>
+        </message>
+        <message>
+            <source>Tak, usuń</source>
+            <translation>Ano, odebrat</translation>
+        </message>
+        <message>
+            <source>Nie</source>
+            <translation>Ne</translation>
+        </message>
+        <message>
+            <source>Nowy kraj</source>
+            <translation>Nová země</translation>
+        </message>
+        <message>
+            <source>Uzupełnij trzy pola. Podgląd poniżej pokazuje, jak kraj będzie wyglądał w grze.</source>
+            <translation>Vyplňte tři pole. Náhled níže ukazuje, jak bude země vypadat ve hře.</translation>
+        </message>
+        <message>
+            <source>1. Nazwa</source>
+            <translation>1. Název</translation>
+        </message>
+        <message>
+            <source>np. Polska</source>
+            <translation>např. Polsko</translation>
+        </message>
+        <message>
+            <source>Tak kraj będzie nazywał się w listach i wynikach.</source>
+            <translation>Takto se bude země jmenovat v seznamech a výsledcích.</translation>
+        </message>
+        <message>
+            <source>2. Kod kraju (3 litery)</source>
+            <translation>2. Kód země (3 písmena)</translation>
+        </message>
+        <message>
+            <source>np. POL</source>
+            <translation>např. POL</translation>
+        </message>
+        <message>
+            <source>Skrót widoczny przy zawodnikach. Wybiera flagę i nie da się go później zmienić.</source>
+            <translation>Zkratka u závodníků. Určuje vlajku a později ji nelze změnit.</translation>
+        </message>
+        <message>
+            <source>3. Kod ISO (2 litery)</source>
+            <translation>3. Kód ISO (2 písmena)</translation>
+        </message>
+        <message>
+            <source>np. PL</source>
+            <translation>např. PL</translation>
+        </message>
+        <message>
+            <source>Potrzebny do flagi w wiadomościach na Discordzie.</source>
+            <translation>Potřebný pro vlajku ve zprávách na Discordu.</translation>
+        </message>
+        <message>
+            <source>Brak flagi dla tego kodu. Możesz dodać plik %1 do folderu flag (opis niżej).</source>
+            <translation>Pro tento kód chybí vlajka. Soubor %1 můžete přidat do složky vlajek (popis níže).</translation>
+        </message>
+        <message>
+            <source>Flaga znaleziona.</source>
+            <translation>Vlajka nalezena.</translation>
+        </message>
+        <message>
+            <source>Flaga pojawi się po wpisaniu kodu.</source>
+            <translation>Vlajka se zobrazí po zadání kódu.</translation>
+        </message>
+        <message>
+            <source>Dodaj do listy</source>
+            <translation>Přidat do seznamu</translation>
+        </message>
+        <message>
+            <source>Anuluj</source>
+            <translation>Zrušit</translation>
+        </message>
+        <message>
+            <source>Nowy kraj trafi do gry po kliknięciu „Zapisz zmiany” na dole.</source>
+            <translation>Nová země se projeví po kliknutí na „Uložit změny“ dole.</translation>
+        </message>
+        <message>
+            <source>Jak dodać lub podmienić flagę: zapisz obraz SVG albo PNG pod nazwą %1 w folderze własnych flag. Twoja flaga ma pierwszeństwo przed wbudowaną i działa we wszystkich miejscach gry, także w zapisach obrazów wyników.</source>
+            <translation>Jak přidat nebo nahradit vlajku: uložte obrázek SVG nebo PNG pod názvem %1 do složky vlastních vlajek. Vaše vlajka má přednost před dodanou a používá se všude ve hře, i v obrázcích výsledků.</translation>
+        </message>
+        <message>
+            <source>Folder własnych flag:</source>
+            <translation>Složka vlastních vlajek:</translation>
+        </message>
+        <message>
+            <source>Otwórz folder flag</source>
+            <translation>Otevřít složku vlajek</translation>
+        </message>
+        <message>
+            <source>Sprawdź ponownie</source>
+            <translation>Zkontrolovat znovu</translation>
+        </message>
+        <message>
+            <source>Użyj po skopiowaniu nowej flagi do folderu.</source>
+            <translation>Použijte po zkopírování nové vlajky do složky.</translation>
+        </message>
+        <message>
+            <source>W listach poza tym ekranem nowa flaga pojawi się po ponownym uruchomieniu gry.</source>
+            <translation>Jinde ve hře se nová vlajka zobrazí po restartu hry.</translation>
+        </message>
+    </context>
+<context>
+    <name>AthletePositionPlot</name>
+        <message>
+            <source>Brak wyników</source>
+            <translation>Žádné výsledky</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Místo</translation>
+        </message>
+        <message>
+            <source>%1. miejsce · %2 pkt</source>
+            <translation>%1. místo · %2 b.</translation>
+        </message>
+        <message>
+            <source>Kolejne występy</source>
+            <translation>Další starty</translation>
+        </message>
+        <message>
+            <source>Liczba występów: %1</source>
+            <translation>Počet startů: %1</translation>
+        </message>
+        <message>
+            <source>Miejsca w kolejnych zawodach</source>
+            <translation>Umístění v dalších závodech</translation>
+        </message>
+        <message>
+            <source>Wybierz rodzaje wydarzeń lub rozegraj zawody.</source>
+            <translation>Vyberte typy událostí nebo odehrajte závody.</translation>
+        </message>
+</context>
+<context>
+    <name>AthleteResultsTable</name>
+        <message>
+            <source>%1 konkursów</source>
+            <translation>%1 závodů</translation>
+        </message>
+        <message>
+            <source>Kalendarz</source>
+            <translation>Kalendář</translation>
+        </message>
+        <message>
+            <source>%1. miejsce%2</source>
+            <translation>%1. místo%2</translation>
+        </message>
+        <message>
+            <source>Brak rozegranych konkursów.</source>
+            <translation>Žádné odehrané závody.</translation>
+        </message>
+        <message>
+            <source>Brak wyniku</source>
+            <translation>Bez výsledku</translation>
+        </message>
+        <message>
+            <source>Konkurs %1 z %2</source>
+            <translation>Závod %1 z %2</translation>
+        </message>
+        <message>
+            <source>Miejsca w konkursach</source>
+            <translation>Umístění v závodech</translation>
+        </message>
+        <message>
+            <source>Σ pkt</source>
+            <translation>Σ b.</translation>
+        </message>
+</context>
+<context>
+    <name>AthleteStatistics</name>
+        <message>
+            <source>Konkursy</source>
+            <translation>Závody</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Kvalifikace</translation>
+        </message>
+        <message>
+            <source>Treningi</source>
+            <translation>Tréninky</translation>
+        </message>
+        <message>
+            <source>Średnie miejsce</source>
+            <translation>Průměrné umístění</translation>
+        </message>
+        <message>
+            <source>Najgorsze miejsce</source>
+            <translation>Nejhorší umístění</translation>
+        </message>
+        <message>
+            <source>Najlepsze miejsce</source>
+            <translation>Nejlepší umístění</translation>
+        </message>
+        <message>
+            <source>Odchylenie</source>
+            <translation>Odchylka</translation>
+        </message>
+        <message>
+            <source>Próbne</source>
+            <translation>Zkušební</translation>
+        </message>
+</context>
+<context>
+    <name>AutoForm</name>
+        <message>
+            <source>Zmienność formy</source>
+            <translation>Kolísání formy</translation>
+        </message>
+        <message>
+            <source>0 zachowuje rozkład. Wartość ujemna skupia czas wokół środka, dodatnia zwiększa udział obu skrajności.</source>
+            <translation>0 zachová rozdělení. Záporná hodnota soustředí čas kolem středu, kladná zvyšuje podíl obou krajností.</translation>
+        </message>
+        <message>
+            <source>Baza powoli dąży do tej wartości w tym okresie. Nie ustawia bezpośrednio aktualnej formy.</source>
+            <translation>Základ se v tomto období pomalu blíží této hodnotě. Nenastavuje přímo aktuální formu.</translation>
+        </message>
+        <message>
+            <source>Bazowy czas: %1</source>
+            <translation>Základní čas: %1</translation>
+        </message>
+        <message>
+            <source>Centrum bazy: %1</source>
+            <translation>Střed základu: %1</translation>
+        </message>
+        <message>
+            <source>Chwiejna %1</source>
+            <translation>Kolísavá %1</translation>
+        </message>
+        <message>
+            <source>Czas okresów: %1</source>
+            <translation>Čas období: %1</translation>
+        </message>
+        <message>
+            <source>Docelowe odchylenie bazy przy niezmiennym okresie. Zero wyłącza losowy dryf, ale zachowuje powrót do centrum.</source>
+            <translation>Cílová odchylka základu při nezměněném období. Nula vypne náhodný posun, ale zachová návrat ke středu.</translation>
+        </message>
+        <message>
+            <source>Docelowe odchylenie przy nieruchomej bazie, bez ograniczeń 1–100. Np. 6 daje typowe różnice kilku punktów; rzadziej większe.</source>
+            <translation>Cílová odchylka při pevném základu, bez omezení 1–100. Např. 6 dává typické rozdíly několika bodů; větší vzácněji.</translation>
+        </message>
+        <message>
+            <source>Jak daleko ukryta baza może leżeć od wpisanej formy. Sama forma początkowa pozostaje bez zmian.</source>
+            <translation>Jak daleko může skrytý základ ležet od zadané formy. Samotná počáteční forma zůstává beze změny.</translation>
+        </message>
+        <message>
+            <source>Mnożnik losowych zmian aktualnej formy. 0,7 zmniejsza odchylenie o 30%; 1,5 zwiększa o 50%.</source>
+            <translation>Násobitel náhodných změn aktuální formy. 0,7 snižuje odchylku o 30 %; 1,5 ji zvyšuje o 50 %.</translation>
+        </message>
+        <message>
+            <source>Mnożnik średniej długości okresów. 0,6 oznacza okresy krótsze średnio o 40%.</source>
+            <translation>Násobitel průměrné délky období. 0,6 znamená období v průměru kratší o 40 %.</translation>
+        </message>
+        <message>
+            <source>Neutralny</source>
+            <translation>Neutrální</translation>
+        </message>
+        <message>
+            <source>Nie udało się odczytać domyślnej konfiguracji formy.</source>
+            <translation>Nepodařilo se načíst výchozí konfiguraci formy.</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać konfiguracji formy.</source>
+            <translation>Nepodařilo se uložit konfiguraci formy.</translation>
+        </message>
+        <message>
+            <source>Np. 0,05 oznacza 5% inicjalizacji z większym rozrzutem bazy.</source>
+            <translation>Např. 0,05 znamená 5 % inicializací s větším rozptylem základu.</translation>
+        </message>
+        <message>
+            <source>Odchylenie bazy w rzadkim wariancie początkowym. Nie zmienia wpisanej formy zawodnika.</source>
+            <translation>Odchylka základu ve vzácné počáteční variantě. Nemění zadanou formu závodníka.</translation>
+        </message>
+        <message>
+            <source>Odchylenie przy wejściu w okres. Większa wartość zwiększa różnice baz między zawodnikami.</source>
+            <translation>Odchylka při vstupu do období. Vyšší hodnota zvětšuje rozdíly základů mezi závodníky.</translation>
+        </message>
+        <message>
+            <source>Okresy formy</source>
+            <translation>Období formy</translation>
+        </message>
+        <message>
+            <source>Perk formy</source>
+            <translation>Perk formy</translation>
+        </message>
+        <message>
+            <source>Po tylu dniach pozostaje połowa początkowej różnicy względem stałej bazy, pomijając losowość.</source>
+            <translation>Po tolika dnech zůstane polovina počátečního rozdílu oproti stálému základu, bez náhodnosti.</translation>
+        </message>
+        <message>
+            <source>Początek</source>
+            <translation>Začátek</translation>
+        </message>
+        <message>
+            <source>Początkowy rozrzut bazy</source>
+            <translation>Počáteční rozptyl základu</translation>
+        </message>
+        <message>
+            <source>Powolne wahania bazy</source>
+            <translation>Pomalé výkyvy základu</translation>
+        </message>
+        <message>
+            <source>Powrót bazy do centrum — dni</source>
+            <translation>Návrat základu ke středu — dny</translation>
+        </message>
+        <message>
+            <source>Powrót formy do bazy — dni</source>
+            <translation>Návrat formy k základu — dny</translation>
+        </message>
+        <message>
+            <source>Przejścia</source>
+            <translation>Přechody</translation>
+        </message>
+        <message>
+            <source>Przesunięcie ku skrajnościom: %1</source>
+            <translation>Posun ke krajnostem: %1</translation>
+        </message>
+        <message>
+            <source>Przy zmianie okresu: 0 wybiera okolice nowego centrum, 1 zachowuje poprzednią bazę przed dodaniem losowego odchylenia.</source>
+            <translation>Při změně období: 0 vybírá okolí nového středu, 1 zachová předchozí základ před přidáním náhodné odchylky.</translation>
+        </message>
+        <message>
+            <source>Rozrzut nowej bazy: %1</source>
+            <translation>Rozptyl nového základu: %1</translation>
+        </message>
+        <message>
+            <source>Rozrzut przy większej różnicy</source>
+            <translation>Rozptyl při větším rozdílu</translation>
+        </message>
+        <message>
+            <source>Równa %1</source>
+            <translation>Vyrovnaná %1</translation>
+        </message>
+        <message>
+            <source>Szansa większej różnicy początkowej</source>
+            <translation>Šance na větší počáteční rozdíl</translation>
+        </message>
+        <message>
+            <source>Tempo długoterminowego powrotu bazy do centrum okresu. Większa liczba oznacza wolniejsze zmiany.</source>
+            <translation>Rychlost dlouhodobého návratu základu ke středu období. Větší číslo znamená pomalejší změny.</translation>
+        </message>
+        <message>
+            <source>Udział czasu: %1</source>
+            <translation>Podíl času: %1</translation>
+        </message>
+        <message>
+            <source>Wahania: %1</source>
+            <translation>Výkyvy: %1</translation>
+        </message>
+        <message>
+            <source>Większa wartość ułatwia przejścia między tymi okresami. Docelowy udział czasu pozostaje zachowany. Uwzględniana jest również waga przejścia powrotnego.</source>
+            <translation>Vyšší hodnota usnadňuje přechody mezi těmito obdobími. Cílový podíl času zůstane zachován. Zohledňuje se i váha zpětného přechodu.</translation>
+        </message>
+        <message>
+            <source>Współtworzy średni czas między zmianami. Czas konkretnego okresu zależy też od jego docelowego udziału. Okres może trwać znacznie dłużej od średniej.</source>
+            <translation>Spoluurčuje průměrnou dobu mezi změnami. Doba konkrétního období závisí i na jeho cílovém podílu. Období může trvat mnohem déle než průměr.</translation>
+        </message>
+        <message>
+            <source>Względny udział czasu bez perka. Wartości są normalizowane; 0,30 oznacza 30%, jeśli suma wynosi 1.</source>
+            <translation>Relativní podíl času bez perku. Hodnoty se normalizují; 0,30 znamená 30 %, pokud je součet 1.</translation>
+        </message>
+        <message>
+            <source>Zachowanie poprzedniej bazy</source>
+            <translation>Zachování předchozího základu</translation>
+        </message>
+        <message>
+            <source>Zmiany formy</source>
+            <translation>Změny formy</translation>
+        </message>
+</context>
+<context>
+    <name>CountryOrderDialog</name>
+        <message>
+            <source>Anuluj</source>
+            <translation>Zrušit</translation>
+        </message>
+        <message>
+            <source>Kolejność krajów</source>
+            <translation>Pořadí zemí</translation>
+        </message>
+        <message>
+            <source>Ok</source>
+            <translation>OK</translation>
+        </message>
+        <message>
+            <source>Przeciągnij kraj na wybrane miejsce.</source>
+            <translation>Přetáhněte zemi na zvolené místo.</translation>
+        </message>
+</context>
+<context>
+    <name>ResourceLibrary</name>
+        <message>
+            <source>Kalendarze</source>
+            <translation>Kalendáře</translation>
+        </message>
+        <message>
+            <source>Otwórz folder</source>
+            <translation>Otevřít složku</translation>
+        </message>
+        <message>
+            <source>Skoczkowie</source>
+            <translation>Skokani</translation>
+        </message>
+        <message>
+            <source>Skocznie</source>
+            <translation>Můstky</translation>
+        </message>
+        <message>
+            <source>Usuń</source>
+            <translation>Odstranit</translation>
+        </message>
+        <message>
+            <source>Wyczyść wybór</source>
+            <translation>Zrušit výběr</translation>
+        </message>
+        <message>
+            <source>Zasady</source>
+            <translation>Pravidla</translation>
+        </message>
+        <message>
+            <source>Brak zasobów</source>
+            <translation>Žádné zdroje</translation>
+        </message>
+        <message>
+            <source>Eksportuj (%1)</source>
+            <translation>Exportovat (%1)</translation>
+        </message>
+        <message>
+            <source>Punktacje</source>
+            <translation>Bodování</translation>
+        </message>
+        <message>
+            <source>Symulacje</source>
+            <translation>Simulace</translation>
+        </message>
+        <message>
+            <source>Wczytaj paczkę</source>
+            <translation>Načíst balíček</translation>
+        </message>
+        <message>
+            <source>Wczytaj paczkę lub utwórz zasoby w edytorze.</source>
+            <translation>Načtěte balíček nebo vytvořte zdroje v editoru.</translation>
+        </message>
+        <message>
+            <source>Wszystko</source>
+            <translation>Vše</translation>
+        </message>
+        <message>
+            <source>Zaznacz zasoby do eksportu lub usunięcia. Eksport zawiera zdjęcia i zależności kalendarzy.</source>
+            <translation>Označte zdroje k exportu nebo smazání. Export obsahuje fotografie a závislosti kalendářů.</translation>
+        </message>
+        <message>
+            <source>Zmień folder</source>
+            <translation>Změnit složku</translation>
+        </message>
+</context>
+<context>
+    <name>ResourceLibraryWindow</name>
+        <message>
+            <source>Eksportuj</source>
+            <translation>Exportovat</translation>
+        </message>
+        <message>
+            <source>Otwórz folder</source>
+            <translation>Otevřít složku</translation>
+        </message>
+        <message>
+            <source>Usuń</source>
+            <translation>Odstranit</translation>
+        </message>
+        <message>
+            <source>Biblioteka</source>
+            <translation>Knihovna</translation>
+        </message>
+        <message>
+            <source>Działa tryb przenośny. Usuń portable.txt obok aplikacji, aby wybrać inny folder przy następnym uruchomieniu.</source>
+            <translation>Je zapnutý přenosný režim. Odstraňte portable.txt vedle aplikace, abyste při dalším spuštění mohli zvolit jinou složku.</translation>
+        </message>
+        <message>
+            <source>Folder zostanie zmieniony po zamknięciu aplikacji. Bieżące dane zostaną skopiowane, a oryginały zachowane.</source>
+            <translation>Složka se změní po zavření aplikace. Aktuální data se zkopírují a originály zůstanou zachovány.</translation>
+        </message>
+        <message>
+            <source>Najpierw popraw edytowane dane.</source>
+            <translation>Nejprve opravte upravovaná data.</translation>
+        </message>
+        <message>
+            <source>Paczka Sj.Sim (*.sjsim-pack)</source>
+            <translation>Balíček Sj.Sim (*.sjsim-pack)</translation>
+        </message>
+        <message>
+            <source>Popraw nieprawidłowe dane w edytorze przed usunięciem zasobów.</source>
+            <translation>Před smazáním zdrojů opravte neplatná data v editoru.</translation>
+        </message>
+        <message>
+            <source>Przeniesiono do kosza: %1.</source>
+            <translation>Přesunuto do koše: %1.</translation>
+        </message>
+        <message>
+            <source>Przenieść zaznaczone zasoby do kosza (%1)?</source>
+            <translation>Přesunout označené zdroje do koše (%1)?</translation>
+        </message>
+        <message>
+            <source>Udostępnij zasoby</source>
+            <translation>Sdílet zdroje</translation>
+        </message>
+        <message>
+            <source>Usuń z biblioteki</source>
+            <translation>Odebrat z knihovny</translation>
+        </message>
+        <message>
+            <source>Wczytaj paczkę</source>
+            <translation>Načíst balíček</translation>
+        </message>
+        <message>
+            <source>Wczytano zasoby: %1. Istniejące pliki pozostały bez zmian.</source>
+            <translation>Načtené zdroje: %1. Existující soubory zůstaly beze změny.</translation>
+        </message>
+        <message>
+            <source>Wybierz nowy folder danych</source>
+            <translation>Zvolte novou složku dat</translation>
+        </message>
+        <message>
+            <source>Wybierz pusty folder poza obecnym folderem danych.</source>
+            <translation>Zvolte prázdnou složku mimo aktuální složku dat.</translation>
+        </message>
+        <message>
+            <source>Zamknij otwartą symulację przed jej usunięciem.</source>
+            <translation>Před smazáním otevřenou simulaci zavřete.</translation>
+        </message>
+        <message>
+            <source>Zapisano paczkę ze zdjęciami i zależnościami kalendarzy.</source>
+            <translation>Balíček uložen s fotografiemi a závislostmi kalendářů.</translation>
+        </message>
+        <message>
+            <source>Zmień folder</source>
+            <translation>Změnit složku</translation>
+        </message>
+</context>
+<context>
+    <name>RosterSourceDialog</name>
+        <message>
+            <source>Anuluj</source>
+            <translation>Zrušit</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja</source>
+            <translation>Pořadí</translation>
+        </message>
+        <message>
+            <source>Konkurs</source>
+            <translation>Závod</translation>
+        </message>
+        <message>
+            <source>Sezon</source>
+            <translation>Sezóna</translation>
+        </message>
+        <message>
+            <source>Zastosuj</source>
+            <translation>Použít</translation>
+        </message>
+        <message>
+            <source>Brak dostępnych źródeł w tym sezonie.</source>
+            <translation>V této sezóně nejsou dostupné žádné zdroje.</translation>
+        </message>
+        <message>
+            <source>Kolejność z konkursu</source>
+            <translation>Pořadí ze závodu</translation>
+        </message>
+        <message>
+            <source>Lista z konkursu</source>
+            <translation>Listina ze závodu</translation>
+        </message>
+        <message>
+            <source>Sortuj klasyfikacją</source>
+            <translation>Seřadit podle klasifikace</translation>
+        </message>
+        <message>
+            <source>Sortuj wynikami konkursu</source>
+            <translation>Seřadit podle výsledků závodu</translation>
+        </message>
+        <message>
+            <source>Zastąp listę</source>
+            <translation>Nahradit listinu</translation>
+        </message>
+        <message>
+            <source>Zastąpi uczestników i kolejność. Składy drużyn pozostaną.</source>
+            <translation>Nahradí účastníky a pořadí. Sestavy družstev zůstanou.</translation>
+        </message>
+</context>
+<context>
+    <name>RosterTools</name>
+        <message>
+            <source>Kraje alfabetycznie</source>
+            <translation>Země abecedně</translation>
+        </message>
+        <message>
+            <source>Losowa kolejność</source>
+            <translation>Náhodné pořadí</translation>
+        </message>
+        <message>
+            <source>Kolejność startowa z konkursu</source>
+            <translation>Startovní pořadí ze závodu</translation>
+        </message>
+        <message>
+            <source>Odwróć kolejność</source>
+            <translation>Obrátit pořadí</translation>
+        </message>
+        <message>
+            <source>Sortuj alfabetycznie</source>
+            <translation>Seřadit abecedně</translation>
+        </message>
+        <message>
+            <source>Sortuj klasyfikacją</source>
+            <translation>Seřadit podle klasifikace</translation>
+        </message>
+        <message>
+            <source>Sortuj według OVR</source>
+            <translation>Seřadit podle OVR</translation>
+        </message>
+        <message>
+            <source>Sortuj według aktualnego potencjału</source>
+            <translation>Seřadit podle aktuálního potenciálu</translation>
+        </message>
+        <message>
+            <source>Sortuj wynikami konkursu</source>
+            <translation>Seřadit podle výsledků závodu</translation>
+        </message>
+        <message>
+            <source>Ustal kolejność krajów</source>
+            <translation>Určit pořadí zemí</translation>
+        </message>
+        <message>
+            <source>Zastąp listę listą z konkursu</source>
+            <translation>Nahradit listinu listinou ze závodu</translation>
+        </message>
+</context>
+<context>
+    <name>TeamRosterWorkspace</name>
+        <message>
+            <source>Cofnij</source>
+            <translation>Zpět</translation>
+        </message>
+        <message>
+            <source>Dostępni: %1</source>
+            <translation>Dostupní: %1</translation>
+        </message>
+        <message>
+            <source>Mogą startować</source>
+            <translation>Mohou startovat</translation>
+        </message>
+        <message>
+            <source>Składy ustalono przed wcześniejszym wydarzeniem.</source>
+            <translation>Sestavy byly určeny před dřívější událostí.</translation>
+        </message>
+</context>
+<context>
+    <name>AutoForm::Config</name>
+        <message>
+            <source>Brak parametru: %1</source>
+            <translation>Chybí parametr: %1</translation>
+        </message>
+        <message>
+            <source>Centra kolejnych okresów muszą rosnąć.</source>
+            <translation>Středy po sobě jdoucích období musí růst.</translation>
+        </message>
+        <message>
+            <source>Neutralny perk musi mieć mnożniki równe 1.</source>
+            <translation>Neutrální perk musí mít násobitele rovné 1.</translation>
+        </message>
+        <message>
+            <source>Nieobsługiwana konfiguracja silnika formy.</source>
+            <translation>Nepodporovaná konfigurace enginu formy.</translation>
+        </message>
+        <message>
+            <source>Nieznane parametry silnika formy.</source>
+            <translation>Neznámé parametry enginu formy.</translation>
+        </message>
+        <message>
+            <source>Parametr poza zakresem: %1</source>
+            <translation>Parametr mimo rozsah: %1</translation>
+        </message>
+        <message>
+            <source>Waga pozostania w tym samym okresie musi wynosić zero.</source>
+            <translation>Váha setrvání ve stejném období musí být nulová.</translation>
+        </message>
+</context>
+<context>
+    <name>AutoForm::State</name>
+        <message>
+            <source>Nieprawidłowy stan automatycznej formy.</source>
+            <translation>Neplatný stav automatické formy.</translation>
+        </message>
+        <message>
+            <source>Nieprawidłowy stary stan formy.</source>
+            <translation>Neplatný starý stav formy.</translation>
+        </message>
+</context>
+<context>
+    <name>FormDiagnostics</name>
+        <message>
+            <source>Diagnostyka formy</source>
+            <translation>Diagnostika formy</translation>
+        </message>
+        <message>
+            <source>Dynamika</source>
+            <translation>Dynamika</translation>
+        </message>
+        <message>
+            <source>Losowanie</source>
+            <translation>Losování</translation>
+        </message>
+        <message>
+            <source>Następna zmiana okresu</source>
+            <translation>Další změna období</translation>
+        </message>
+        <message>
+            <source>Rozwiń diagnostykę formy</source>
+            <translation>Rozbalit diagnostiku formy</translation>
+        </message>
+        <message>
+            <source>Stan</source>
+            <translation>Stav</translation>
+        </message>
+        <message>
+            <source>Stan procesu nie został jeszcze zainicjalizowany.</source>
+            <translation>Stav procesu ještě nebyl inicializován.</translation>
+        </message>
+        <message>
+            <source>Zwiń diagnostykę formy</source>
+            <translation>Sbalit diagnostiku formy</translation>
+        </message>
+</context>
+<context>
+    <name>FormStatus</name>
+        <message>
+            <source>Absolutny szczyt</source>
+            <translation>Absolutní vrchol</translation>
+        </message>
+        <message>
+            <source>Forma życia</source>
+            <translation>Forma života</translation>
+        </message>
+        <message>
+            <source>Głęboki kryzys</source>
+            <translation>Hluboká krize</translation>
+        </message>
+        <message>
+            <source>Obniżona</source>
+            <translation>Snížená</translation>
+        </message>
+        <message>
+            <source>Podwyższona</source>
+            <translation>Zvýšená</translation>
+        </message>
+        <message>
+            <source>Słaba</source>
+            <translation>Slabá</translation>
+        </message>
+        <message>
+            <source>Typowa</source>
+            <translation>Běžná</translation>
+        </message>
+        <message>
+            <source>Wysoka</source>
+            <translation>Vysoká</translation>
+        </message>
+</context>
+<context>
+    <name>TeamJumpersListModel</name>
+        <message>
+            <source>Wolne miejsce</source>
+            <translation>Volné místo</translation>
+        </message>
+</context>
+<context>
+    <name>FormShortcuts</name>
+        <message>
+            <source>Zmień formę ▾</source>
+            <translation>Změnit formu ▾</translation>
+        </message>
+        <message>
+            <source>Zmień formę</source>
+            <translation>Změnit formu</translation>
+        </message>
+        <message>
+            <source>Zwiększ formę</source>
+            <translation>Zvýšit formu</translation>
+        </message>
+        <message>
+            <source>Zmniejsz formę</source>
+            <translation>Snížit formu</translation>
+        </message>
+        <message>
+            <source>Wprowadź w kryzys</source>
+            <translation>Uvést do krize</translation>
+        </message>
+        <message>
+            <source>Wprowadź w szczyt</source>
+            <translation>Přivést na vrchol</translation>
+        </message>
+        <message>
+            <source>Ustal precyzyjnie…</source>
+            <translation>Nastavit přesně…</translation>
+        </message>
+        <message>
+            <source>Forma 1–100</source>
+            <translation>Forma 1–100</translation>
+        </message>
+        <message>
+            <source>Dokładna forma</source>
+            <translation>Přesná forma</translation>
+        </message>
+        <message>
+            <source>Ustaw</source>
+            <translation>Nastavit</translation>
+        </message>
+        <message>
+            <source>Okres formy o poziom wyżej</source>
+            <translation>Období formy o úroveň výš</translation>
+        </message>
+        <message>
+            <source>Okres formy o poziom niżej</source>
+            <translation>Období formy o úroveň níž</translation>
+        </message>
+        <message>
+            <source>Okres kryzysu</source>
+            <translation>Období krize</translation>
+        </message>
+        <message>
+            <source>Okres szczytu formy</source>
+            <translation>Období vrcholné formy</translation>
+        </message>
+        <message>
+            <source>Dokładna wartość; okres przesunie się o krok w jej stronę</source>
+            <translation>Přesná hodnota; období se posune o krok k ní</translation>
+        </message>
+        <message>
+            <source>To tylko skróty. Pod spodem forma działa na okresach, od kryzysu do szczytu, które same trwają i się zmieniają. Skrót zmienia tylko okres. Forma dochodzi do niego stopniowo, we własnym rytmie, więc efekt widać w kolejnych dniach.</source>
+            <translation>Jsou to jen zkratky. Forma pod tím funguje v obdobích, od krize po vrchol, která sama trvají a mění se. Zkratka mění jen období. Forma se k němu blíží postupně, vlastním tempem, takže účinek je vidět v dalších dnech.</translation>
+        </message>
+        <message>
+            <source>Automatyczna forma jest wyłączona, więc nie ma okresów formy. Możesz tylko ustalić dokładną wartość.</source>
+            <translation>Automatická forma je vypnutá, takže období formy nejsou. Můžete jen nastavit přesnou hodnotu.</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DCard</name>
+        <message>
+            <source>Skok próbny</source>
+            <translation>Zkušební skok</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>místo</translation>
+        </message>
+        <message>
+            <source>Belka</source>
+            <translation>Nájezdové okno</translation>
+        </message>
+        <message>
+            <source>Wiatr</source>
+            <translation>Vítr</translation>
+        </message>
+        <message>
+            <source>Rekomp.</source>
+            <translation>Komp.</translation>
+        </message>
+        <message>
+            <source>Suma</source>
+            <translation>Součet</translation>
+        </message>
+        <message>
+            <source>Do lidera: %1 pkt</source>
+            <translation>Na vedoucího: %1 b</translation>
+        </message>
+        <message>
+            <source>Lider</source>
+            <translation>Vedoucí</translation>
+        </message>
+    <message>
+            <source>W powietrzu</source>
+            <translation>Ve vzduchu</translation>
+        </message>
+        <message>
+            <source>Najwyżej</source>
+            <translation>Nejvýše</translation>
+        </message>
+        <message>
+            <source>Przy lądowaniu</source>
+            <translation>Při doskoku</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu</source>
+            <translation>Nejdelší skok soutěže</translation>
+        </message>
+        <message>
+            <source>Za HS %1 m</source>
+            <translation>Za HS %1 m</translation>
+        </message>
+        <message>
+            <source>miejsce drużyny</source>
+            <translation>místo družstva</translation>
+        </message>
+        <message>
+            <source>po %1. serii</source>
+            <translation>po %1. kole</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>Po %1. kole</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
+        <message>
+            <source>Awans do konkursu</source>
+            <translation>Postup do závodu</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DPanel</name>
+    <message>
+        <source>Wygląd skoczka</source>
+        <translation>Vzhled skokana</translation>
+    </message>
+    <message>
+        <source>Tylko w skokach próbnych. Kliknij próbkę, żeby wybrać kolor, albo wpisz kod HEX. Boki kasku mają kolor rękawów.</source>
+        <translation>Jen ve zkušebních skocích. Klikněte na vzorek a vyberte barvu, nebo zadejte kód HEX. Boky helmy mají barvu rukávů.</translation>
+    </message>
+    <message>
+        <source>Narty</source>
+        <translation>Lyže</translation>
+    </message>
+    <message>
+        <source>Buty</source>
+        <translation>Boty</translation>
+    </message>
+    <message>
+        <source>Paski butów</source>
+        <translation>Pásky bot</translation>
+    </message>
+    <message>
+        <source>Nogawki kombinezonu</source>
+        <translation>Nohavice kombinézy</translation>
+    </message>
+    <message>
+        <source>Rękawy i góra kombinezonu</source>
+        <translation>Rukávy a horní část kombinézy</translation>
+    </message>
+    <message>
+        <source>Rękawiczki</source>
+        <translation>Rukavice</translation>
+    </message>
+    <message>
+        <source>Kask</source>
+        <translation>Helma</translation>
+    </message>
+    <message>
+        <source>Przywróć kolory</source>
+        <translation>Obnovit barvy</translation>
+    </message>
+    <message>
+        <source>Ustawienia skoku próbnego bez kolorów skoczka.</source>
+        <translation>Nastavení zkušebního skoku bez barev skokana.</translation>
+    </message>
+        <message>
+            <source>Noc, reflektory</source>
+            <translation>Noc, reflektory</translation>
+        </message>
+        <message>
+            <source>Zmierzch</source>
+            <translation>Soumrak</translation>
+        </message>
+        <message>
+            <source>Przed zachodem słońca</source>
+            <translation>Před západem slunce</translation>
+        </message>
+        <message>
+            <source>Przed południem, około 10:30</source>
+            <translation>Dopoledne, kolem 10:30</translation>
+        </message>
+        <message>
+            <source>Ustawienia 3D</source>
+            <translation>Nastavení 3D</translation>
+        </message>
+        <message>
+            <source>Ukryj</source>
+            <translation>Skrýt</translation>
+        </message>
+        <message>
+            <source>Widok</source>
+            <translation>Zobrazení</translation>
+        </message>
+        <message>
+            <source>Pora dnia</source>
+            <translation>Denní doba</translation>
+        </message>
+        <message>
+            <source>Pokazuj smugi wiatru</source>
+            <translation>Zobrazovat proudy větru</translation>
+        </message>
+        <message>
+            <source>pod narty</source>
+            <translation>protivítr</translation>
+        </message>
+        <message>
+            <source>w plecy</source>
+            <translation>vítr do zad</translation>
+        </message>
+        <message>
+            <source>boczny</source>
+            <translation>boční</translation>
+        </message>
+        <message>
+            <source>Skok próbny</source>
+            <translation>Zkušební skok</translation>
+        </message>
+        <message>
+            <source>Nie zmienia wyników konkursu.</source>
+            <translation>Nemění výsledky závodu.</translation>
+        </message>
+        <message>
+            <source>Skocznia</source>
+            <translation>Můstek</translation>
+        </message>
+        <message>
+            <source>Dostępne są skocznie z certyfikatem FIS, bo z niego pochodzi kształt obiektu.</source>
+            <translation>K dispozici jsou můstky s certifikátem FIS, protože z něj pochází tvar můstku.</translation>
+        </message>
+        <message>
+            <source>Zawodnik</source>
+            <translation>Závodník</translation>
+        </message>
+        <message>
+            <source>Umiejętności</source>
+            <translation>Dovednosti</translation>
+        </message>
+        <message>
+            <source>Forma</source>
+            <translation>Forma</translation>
+        </message>
+        <message>
+            <source>Lądowanie</source>
+            <translation>Doskok</translation>
+        </message>
+        <message>
+            <source>Styl lotu</source>
+            <translation>Styl letu</translation>
+        </message>
+        <message>
+            <source>Rozstaw nart</source>
+            <translation>Rozevření lyží</translation>
+        </message>
+        <message>
+            <source>wąski</source>
+            <translation>úzké</translation>
+        </message>
+        <message>
+            <source>szeroki</source>
+            <translation>široké</translation>
+        </message>
+        <message>
+            <source>Chwianie w locie</source>
+            <translation>Kolísání v letu</translation>
+        </message>
+        <message>
+            <source>spokojny lot</source>
+            <translation>klidný let</translation>
+        </message>
+        <message>
+            <source>niespokojny lot</source>
+            <translation>neklidný let</translation>
+        </message>
+        <message>
+            <source>Pochylenie</source>
+            <translation>Náklon</translation>
+        </message>
+        <message>
+            <source>wyprostowany</source>
+            <translation>vzpřímený</translation>
+        </message>
+        <message>
+            <source>płasko nad nartami</source>
+            <translation>naplocho nad lyžemi</translation>
+        </message>
+        <message>
+            <source>Wysokość lotu</source>
+            <translation>Výška letu</translation>
+        </message>
+        <message>
+            <source>nisko</source>
+            <translation>nízko</translation>
+        </message>
+        <message>
+            <source>wysoko</source>
+            <translation>vysoko</translation>
+        </message>
+        <message>
+            <source>Warunki i linie na śniegu</source>
+            <translation>Podmínky a čáry na sněhu</translation>
+        </message>
+        <message>
+            <source>Belka</source>
+            <translation>Nájezdové okno</translation>
+        </message>
+        <message>
+            <source>Zielona linia: do prowadzenia</source>
+            <translation>Zelená čára: k vedení</translation>
+        </message>
+        <message>
+            <source>Odległość</source>
+            <translation>Délka</translation>
+        </message>
+        <message>
+            <source>Ciemna linia: do awansu</source>
+            <translation>Tmavá čára: k postupu</translation>
+        </message>
+        <message>
+            <source>Przywróć domyślne</source>
+            <translation>Obnovit výchozí</translation>
+        </message>
+        <message>
+            <source>Oddaj skok próbny</source>
+            <translation>Provést zkušební skok</translation>
+        </message>
+        <message>
+            <source>Jakość obrazu</source>
+            <translation>Kvalita obrazu</translation>
+        </message>
+        <message>
+            <source>Wyższy poziom ma dokładniejsze cienie, światło i śnieg. Na każdym poziomie ostrość tła dopasowuje się do karty graficznej, żeby ruch był płynny. Płynna obniża też rozdzielczość obrazu.</source>
+            <translation>Vyšší úroveň má podrobnější stíny, světlo a sníh. Na každé úrovni se ostrost pozadí přizpůsobuje grafické kartě, aby byl pohyb plynulý. Plynulá také snižuje rozlišení obrazu.</translation>
+        </message>
+        <message>
+            <source>Płynna</source>
+            <translation>Plynulá</translation>
+        </message>
+        <message>
+            <source>Wyraźna</source>
+            <translation>Zřetelná</translation>
+        </message>
+        <message>
+            <source>Wysoka</source>
+            <translation>Vysoká</translation>
+        </message>
+        <message>
+            <source>Najwyższa</source>
+            <translation>Nejvyšší</translation>
+        </message>
+        <message>
+            <source>Teraz: %1 klatek na sekundę, %2 × %3 pikseli</source>
+            <translation>Nyní: %1 snímků za sekundu, %2 × %3 pixelů</translation>
+        </message>
+        <message>
+            <source>Rozmycie tła w ruchu</source>
+            <translation>Rozmazání pozadí v pohybu</translation>
+        </message>
+        <message>
+            <source>Ułożenie nart</source>
+            <translation>Postavení lyží</translation>
+        </message>
+        <message>
+            <source>styl V</source>
+            <translation>styl V</translation>
+        </message>
+        <message>
+            <source>styl H (równolegle)</source>
+            <translation>styl H (rovnoběžně)</translation>
+        </message>
+        <message>
+            <source>Wiatr</source>
+            <translation>Vítr</translation>
+        </message>
+        <message>
+            <source>Losuj wiatr przed skokiem</source>
+            <translation>Losovat vítr před skokem</translation>
+        </message>
+        <message>
+            <source>Wzdłuż skoczni</source>
+            <translation>Podél můstku</translation>
+        </message>
+        <message>
+            <source>Boczny</source>
+            <translation>Boční</translation>
+        </message>
+        <message>
+            <source>z lewej</source>
+            <translation>zleva</translation>
+        </message>
+        <message>
+            <source>z prawej</source>
+            <translation>zprava</translation>
+        </message>
+        <message>
+            <source>Porywy</source>
+            <translation>Nárazy</translation>
+        </message>
+        <message>
+            <source>równy wiatr</source>
+            <translation>stálý vítr</translation>
+        </message>
+        <message>
+            <source>silne porywy</source>
+            <translation>silné nárazy</translation>
+        </message>
+        <message>
+            <source>Belka i linie na śniegu</source>
+            <translation>Nájezd a čáry na sněhu</translation>
+        </message>
+        <message>
+            <source>Pozycja na najeździe</source>
+            <translation>Pozice na nájezdu</translation>
+        </message>
+        <message>
+            <source>Klasyczna</source>
+            <translation>Klasická</translation>
+        </message>
+        <message>
+            <source>Zwarta</source>
+            <translation>Kompaktní</translation>
+        </message>
+        <message>
+            <source>Dłonie wysoko</source>
+            <translation>Ruce vysoko</translation>
+        </message>
+        <message>
+            <source>Szerokie ramiona</source>
+            <translation>Široké paže</translation>
+        </message>
+        <message>
+            <source>Głęboki przysiad</source>
+            <translation>Hluboký dřep</translation>
+        </message>
+        <message>
+            <source>Wyprostowane ręce wzdłuż tułowia.</source>
+            <translation>Natažené paže podél těla.</translation>
+        </message>
+        <message>
+            <source>Ręce zgięte, dłonie na plecach.</source>
+            <translation>Pokrčené paže, ruce na zádech.</translation>
+        </message>
+        <message>
+            <source>Dłonie uniesione nad plecami.</source>
+            <translation>Ruce zvednuté nad zády.</translation>
+        </message>
+        <message>
+            <source>Łokcie daleko od tułowia.</source>
+            <translation>Lokty daleko od těla.</translation>
+        </message>
+        <message>
+            <source>Nisko nad nartami, jedna ręka odstawiona.</source>
+            <translation>Nízko nad lyžemi, jedna paže odtažená.</translation>
+        </message>
+        <message>
+            <source>Noga z przodu w telemarku</source>
+            <translation>Přední noha v telemarku</translation>
+        </message>
+        <message>
+            <source>Lewa</source>
+            <translation>Levá</translation>
+        </message>
+        <message>
+            <source>Prawa</source>
+            <translation>Pravá</translation>
+        </message>
+        <message>
+            <source>Asymetria: w którą stronę ucieka</source>
+            <translation>Asymetrie: na kterou stranu ujíždí</translation>
+        </message>
+        <message>
+            <source>w lewo</source>
+            <translation>doleva</translation>
+        </message>
+        <message>
+            <source>w prawo</source>
+            <translation>doprava</translation>
+        </message>
+        <message>
+            <source>Kształt skoczni pochodzi z certyfikatu FIS. Wyjątek: Vikersund HS225 odtworzono z pliku skoczni do DSJ4.</source>
+            <translation>Tvar můstku pochází z certifikátu FIS. Výjimka: Vikersund HS225 byl obnoven ze souboru můstku pro DSJ4.</translation>
+        </message>
+        <message>
+            <source>Losuj warunki przed każdym skokiem</source>
+            <translation>Losovat podmínky před každým skokem</translation>
+        </message>
+        <message>
+            <source>Własne warunki</source>
+            <translation>Vlastní podmínky</translation>
+        </message>
+        <message>
+            <source>Wylosowane warunki</source>
+            <translation>Vylosované podmínky</translation>
+        </message>
+        <message>
+            <source>Scenariusz wiatru</source>
+            <translation>Scénář větru</translation>
+        </message>
+        <message>
+            <source>Ukryj dostosowanie</source>
+            <translation>Skrýt úpravy</translation>
+        </message>
+        <message>
+            <source>Dostosuj wiatr</source>
+            <translation>Upravit vítr</translation>
+        </message>
+        <message>
+            <source>Losuj ponownie</source>
+            <translation>Losovat znovu</translation>
+        </message>
+        <message>
+            <source>Nowy wariant wybranych warunków.</source>
+            <translation>Nová varianta zvolených podmínek.</translation>
+        </message>
+        <message>
+            <source>Dobieraj belkę automatycznie</source>
+            <translation>Volit nájezdové okno automaticky</translation>
+        </message>
+        <message>
+            <source>Belka zostanie dobrana po wylosowaniu wiatru.</source>
+            <translation>Okno se zvolí po vylosování větru.</translation>
+        </message>
+        <message>
+            <source>Dobrana belka: %1</source>
+            <translation>Zvolené okno: %1</translation>
+        </message>
+        <message>
+            <source>Najwyższa belka, z której ten zawodnik przy tym wietrze ląduje tuż przed rozmiarem skoczni. Ta sama zasada działa przed konkursem.</source>
+            <translation>Nejvyšší okno, ze kterého tento závodník při tomto větru dopadne těsně před velikost můstku. Stejné pravidlo platí před závodem.</translation>
+        </message>
+        <message>
+            <source>Pokazuj wiatr i potrzebną odległość</source>
+            <translation>Zobrazovat vítr a potřebnou délku</translation>
+        </message>
+        <message>
+            <source>Ustawienia</source>
+            <translation>Nastavení</translation>
+        </message>
+        <message>
+            <source>Konkurs</source>
+            <translation>Závod</translation>
+        </message>
+        <message>
+            <source>Skocznia i pogoda</source>
+            <translation>Můstek a počasí</translation>
+        </message>
+        <message>
+            <source>Obraz</source>
+            <translation>Obraz</translation>
+        </message>
+        <message>
+            <source>Kształt skoczni pochodzi z certyfikatu FIS. Wyjątki: Vikersund HS225 i Akureyri HS300 odtworzono z plików skoczni do DSJ4, a Ironwood HS180 i Predazzo HS104 (K95) z danych archiwalnych i norm budowy skoczni.</source>
+            <translation>Tvar můstku pochází z certifikátu FIS. Výjimky: Vikersund HS225 a Akureyri HS300 byly vytvořeny podle souborů můstků pro DSJ4, Ironwood HS180 a Predazzo HS104 (K95) podle archivních údajů a norem pro stavbu můstků.</translation>
+        </message>
+        <message>
+            <source>Wzrost</source>
+            <translation>Výška</translation>
+        </message>
+        <message>
+            <source>Kibice</source>
+            <translation>Diváci</translation>
+        </message>
+        <message>
+            <source>Liczba kibiców</source>
+            <translation>Počet diváků</translation>
+        </message>
+        <message>
+            <source>puste trybuny</source>
+            <translation>prázdné tribuny</translation>
+        </message>
+        <message>
+            <source>około %1</source>
+            <translation>asi %1</translation>
+        </message>
+        <message>
+            <source>Pusto</source>
+            <translation>Prázdno</translation>
+        </message>
+        <message>
+            <source>Tłumy</source>
+            <translation>Davy</translation>
+        </message>
+        <message>
+            <source>Dobieraj liczbę do zawodów</source>
+            <translation>Přizpůsobit počet závodu</translation>
+        </message>
+        <message>
+            <source>Zależy od kraju, wielkości skoczni i rangi: na treningach jest mniej osób niż na konkursie.</source>
+            <translation>Závisí na zemi, velikosti můstku a významu: na tréninky chodí méně lidí než na závod.</translation>
+        </message>
+        <message>
+            <source>Dźwięk</source>
+            <translation>Zvuk</translation>
+        </message>
+        <message>
+            <source>Głośność pogody</source>
+            <translation>Hlasitost počasí</translation>
+        </message>
+        <message>
+            <source>wyciszona</source>
+            <translation>ztlumeno</translation>
+        </message>
+        <message>
+            <source>Głośność skoczka</source>
+            <translation>Hlasitost skokana</translation>
+        </message>
+        <message>
+            <source>wyciszony</source>
+            <translation>ztlumeno</translation>
+        </message>
+        <message>
+            <source>Głośność kibiców</source>
+            <translation>Hlasitost diváků</translation>
+        </message>
+        <message>
+            <source>wyciszeni</source>
+            <translation>ztlumeno</translation>
+        </message>
+        <message>
+            <source>Nie znaleziono głośników ani słuchawek, więc nic nie słychać.</source>
+            <translation>Nebyly nalezeny reproduktory ani sluchátka, takže není nic slyšet.</translation>
+        </message>
+        <message>
+            <source>Skoczek to szum nart, lot, lądowanie i hamowanie. Pogoda to wiatr na skoczni, flagi, deszcz i śnieg. Klawisz M wycisza i przywraca cały dźwięk.</source>
+            <translation>Skokan je šum lyží, let, doskok a brzdění. Počasí je vítr na můstku, vlajky, déšť a sníh. Klávesa M ztlumí a vrátí všechen zvuk.</translation>
+        </message>
+    <message>
+        <source>Rodzaj skoku</source>
+        <translation>Druh skoku</translation>
+    </message>
+    <message>
+        <source>Trening</source>
+        <translation>Trénink</translation>
+    </message>
+    <message>
+        <source>Skoczek walczy o noty: zwykle ląduje telemarkiem i cieszy się z dobrego skoku.</source>
+        <translation>Skokan bojuje o známky: obvykle dopadá telemarkem a z dobrého skoku se raduje.</translation>
+    </message>
+    <message>
+        <source>Noty się nie liczą: skoczek ląduje na luzie, zwykle na dwie nogi.</source>
+        <translation>Známky se nepočítají: skokan dopadá uvolněně, obvykle na obě nohy.</translation>
+    </message>
+    <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania</source>
+            <translation>Způsob zobrazení</translation>
+        </message>
+        <message>
+            <source>Telewizyjne powtórki dzielą skok na kilka ujęć i zwalniają wybicie oraz lądowanie. Klasyczna: odbicie z belki, wybicie z boku, lot i lądowanie. Zbliżenia: bardzo wolne wybicie i lądowanie z bliska, lot zza skoczka. Długi obiektyw: jedno ujęcie z wieży przez cały skok. Zwykłe kamery: skok jeszcze raz, tak jak był pokazany.</source>
+            <translation>Televizní opakování rozdělí skok do několika záběrů a zpomalí odraz i doskok. Klasický: odraz ze závory, odraz z boku, let a doskok. Detaily: velmi pomalý odraz a doskok zblízka, let zpoza skokana. Dlouhý objektiv: jeden záběr z věže po celý skok. Běžné kamery: skok znovu, tak jak byl ukázán.</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Klasický televizní</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Detaily ve zpomaleném záběru</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Dlouhý objektiv z věže</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Běžné kamery</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki</source>
+            <translation>Způsob zobrazení opakování</translation>
+        </message>
+        <message>
+            <source>Pokazuj powtórkę po każdym skoku</source>
+            <translation>Po každém skoku ukázat opakování</translation>
+        </message>
+        <message>
+            <source>Powtórkę włączysz też klawiszem R albo P.</source>
+            <translation>Opakování spustíte také klávesou R nebo P.</translation>
+        </message>
+        <message>
+            <source>Wszystkie klawisze (H)</source>
+            <translation>Všechny klávesy (H)</translation>
+        </message>
+        <message>
+            <source>Pokazuj dane lotu jak w telewizji (G)</source>
+            <translation>Zobrazovat data letu jako v televizi (G)</translation>
+        </message>
+        <message>
+            <source>Rękawy · przód</source>
+            <translation>Rukávy · vpředu</translation>
+        </message>
+        <message>
+            <source>Rękawy · tył</source>
+            <translation>Rukávy · vzadu</translation>
+        </message>
+        <message>
+            <source>Nogawki · przód</source>
+            <translation>Nohavice · vpředu</translation>
+        </message>
+        <message>
+            <source>Nogawki · tył</source>
+            <translation>Nohavice · vzadu</translation>
+        </message>
+        <message>
+            <source>Pełna rozdzielczość</source>
+            <translation>Plné rozlišení</translation>
+        </message>
+        <message>
+            <source>Tło jest rysowane w każdym punkcie okna, więc las, trybuny i śnieg są ostrzejsze także w ruchu. Na słabszej karcie graficznej obraz będzie mniej płynny.</source>
+            <translation>Pozadí se kreslí v každém bodě okna, takže les, tribuny i sníh jsou ostřejší i v pohybu. Na slabší grafické kartě bude obraz méně plynulý.</translation>
+        </message>
+        <message>
+            <source>Zapowiedź i podsumowanie</source>
+            <translation>Upoutávka a shrnutí</translation>
+        </message>
+        <message>
+            <source>Zapowiedź przed zawodami</source>
+            <translation>Upoutávka před závodem</translation>
+        </message>
+        <message>
+            <source>Rodzaj zapowiedzi</source>
+            <translation>Druh upoutávky</translation>
+        </message>
+        <message>
+            <source>Telewizyjna</source>
+            <translation>Televizní</translation>
+        </message>
+        <message>
+            <source>Ze statystykami</source>
+            <translation>Se statistikami</translation>
+        </message>
+        <message>
+            <source>Skrót</source>
+            <translation>Zkrácená</translation>
+        </message>
+        <message>
+            <source>Plansze w przerwach i po zawodach</source>
+            <translation>Přehledy v přestávkách a po závodě</translation>
+        </message>
+        <message>
+            <source>Dżingiel na wejściu i przy ważnych planszach</source>
+            <translation>Znělka na začátku a u důležitých přehledů</translation>
+        </message>
+        <message>
+            <source>Całe listy naraz zamiast po 10</source>
+            <translation>Celé seznamy najednou místo po 10</translation>
+        </message>
+        <message>
+            <source>Dostosuj zapowiedzi i wyniki…</source>
+            <translation>Upravit upoutávky a výsledky…</translation>
+        </message>
+        <message>
+            <source>Styl, tempo, plansze, ujęcia i dźwięk, z podglądem</source>
+            <translation>Styl, tempo, přehledy, záběry a zvuk s náhledem</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DWindow</name>
+        <message>
+            <source>Jedna kamera od belki do zatrzymania. Zastępuje dwie pozostałe, dopóki jej nie wyłączysz (Ctrl i cyfra, Ctrl 0 wyłącza).</source>
+            <translation>Jedna kamera od lavice až po zastavení. Nahrazuje obě ostatní, dokud ji nevypnete (Ctrl a číslice, Ctrl 0 ji vypne).</translation>
+        </message>
+        <message>
+            <source>Trybuna z lewej</source>
+            <translation>Tribuna vlevo</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców po lewej stronie wybiegu. Tłum słychać z bliska.</source>
+            <translation>Mezi diváky vlevo od dojezdu. Dav je slyšet zblízka.</translation>
+        </message>
+        <message>
+            <source>Trybuna na końcu</source>
+            <translation>Tribuna na konci</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców za końcem wybiegu, na wprost skoczni. Tłum słychać z bliska.</source>
+            <translation>Mezi diváky za koncem dojezdu, čelem k můstku. Dav je slyšet zblízka.</translation>
+        </message>
+        <message>
+            <source>Trybuna z prawej</source>
+            <translation>Tribuna vpravo</translation>
+        </message>
+        <message>
+            <source>Wśród kibiców po prawej stronie wybiegu. Tłum słychać z bliska.</source>
+            <translation>Mezi diváky vpravo od dojezdu. Dav je slyšet zblízka.</translation>
+        </message>
+        <message>
+            <source>Teraz pokazuje kamera całego skoku</source>
+            <translation>Teď ukazuje kamera celého skoku</translation>
+        </message>
+        <message>
+            <source>Cały skok</source>
+            <translation>Celý skok</translation>
+        </message>
+        <message>
+            <source>Wyłączona</source>
+            <translation>Vypnutá</translation>
+        </message>
+        <message>
+            <source>Rozbieg i lot pokazują kamery wybrane obok</source>
+            <translation>Nájezd a let ukazují kamery vybrané vedle</translation>
+        </message>
+        <message>
+            <source>Cała skocznia z wybiegu, po lądowaniu patrzy za skoczkiem</source>
+            <translation>Celý můstek z dojezdu, po přistání sleduje skokana</translation>
+        </message>
+        <message>
+            <source>Oczami sędziego</source>
+            <translation>Očima rozhodčího</translation>
+        </message>
+        <message>
+            <source>Z okna środkowej budki na wieży sędziowskiej</source>
+            <translation>Z okna prostřední kabiny na věži rozhodčích</translation>
+        </message>
+        <message>
+            <source>Oczami trenera</source>
+            <translation>Očima trenéra</translation>
+        </message>
+        <message>
+            <source>Z podestu trenerów obok progu</source>
+            <translation>Z trenérské plošiny vedle odrazového stolu</translation>
+        </message>
+        <message>
+            <source>Następny skoczek</source>
+            <translation>Další skokan</translation>
+        </message>
+        <message>
+            <source>Z boku toru, kilka metrów nad belką</source>
+            <translation>Vedle stopy, pár metrů nad lavicí</translation>
+        </message>
+        <message>
+            <source>Kamera na linie</source>
+            <translation>Lanová kamera</translation>
+        </message>
+        <message>
+            <source>Jedzie nad zeskokiem przed skoczkiem</source>
+            <translation>Jede nad doskočištěm před skokanem</translation>
+        </message>
+        <message>
+            <source>Na narcie</source>
+            <translation>Na lyži</translation>
+        </message>
+        <message>
+            <source>Na czubku narty, patrzy na skoczka</source>
+            <translation>Na špičce lyže, dívá se na skokana</translation>
+        </message>
+        <message>
+            <source>W śniegu</source>
+            <translation>Ve sněhu</translation>
+        </message>
+        <message>
+            <source>Zakopana obok punktu K, tuż nad śniegiem</source>
+            <translation>Zahrabaná vedle bodu K, těsně nad sněhem</translation>
+        </message>
+        <message>
+            <source>Przed twarzą</source>
+            <translation>Před obličejem</translation>
+        </message>
+        <message>
+            <source>Na wysięgniku przed kaskiem: twarz i tułów z bliska</source>
+            <translation>Na výložníku před helmou: obličej a hrudník zblízka</translation>
+        </message>
+        <message>
+            <source>Skocznia z dołu</source>
+            <translation>Můstek zdola</translation>
+        </message>
+        <message>
+            <source>Animacja skoku w 3D</source>
+            <translation>3D animace skoku</translation>
+        </message>
+        <message>
+            <source>Podgląd 3D nie działa na tym komputerze</source>
+            <translation>3D náhled na tomto počítači nefunguje</translation>
+        </message>
+        <message>
+            <source>Przygotowuję skocznię…</source>
+            <translation>Připravuji můstek…</translation>
+        </message>
+        <message>
+            <source>Karta graficzna lub jej sterownik nie obsługuje OpenGL 3.3. Wyniki skoków zapisują się normalnie.</source>
+            <translation>Grafická karta nebo její ovladač nepodporuje OpenGL 3.3. Výsledky skoků se ukládají normálně.</translation>
+        </message>
+        <message>
+            <source>Eksperyment</source>
+            <translation>Experiment</translation>
+        </message>
+        <message>
+            <source>Ustawienia</source>
+            <translation>Nastavení</translation>
+        </message>
+        <message>
+            <source>Pora dnia, smugi wiatru i skok próbny</source>
+            <translation>Denní doba, proudy větru a zkušební skok</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Zavřít</translation>
+        </message>
+        <message>
+            <source>Wróć do konkursu. Wynik skoku jest już zapisany.</source>
+            <translation>Zpět do závodu. Výsledek skoku je už uložen.</translation>
+        </message>
+        <message>
+            <source>Transmisja</source>
+            <translation>Přenos</translation>
+        </message>
+        <message>
+            <source>Za skoczkiem</source>
+            <translation>Za skokanem</translation>
+        </message>
+        <message>
+            <source>Oczami skoczka</source>
+            <translation>Očima skokana</translation>
+        </message>
+        <message>
+            <source>Kamera: %1 (klawisz %2)</source>
+            <translation>Kamera: %1 (klávesa %2)</translation>
+        </message>
+        <message>
+            <source>Prędkość</source>
+            <translation>Rychlost</translation>
+        </message>
+        <message>
+            <source>Nad śniegiem</source>
+            <translation>Nad sněhem</translation>
+        </message>
+        <message>
+            <source>Wiatr pod narty</source>
+            <translation>Protivítr</translation>
+        </message>
+        <message>
+            <source>Wiatr w plecy</source>
+            <translation>Vítr do zad</translation>
+        </message>
+        <message>
+            <source>Na belce</source>
+            <translation>Na lavici</translation>
+        </message>
+        <message>
+            <source>Koniec konkursu</source>
+            <translation>Konec závodu</translation>
+        </message>
+        <message>
+            <source>Przejdź do wyniku</source>
+            <translation>Přejít k výsledku</translation>
+        </message>
+        <message>
+            <source>Pomiń resztę animacji</source>
+            <translation>Přeskočit zbytek animace</translation>
+        </message>
+        <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Obejrzyj skok jeszcze raz (klawisz R)</source>
+            <translation>Přehrát skok znovu (klávesa R)</translation>
+        </message>
+        <message>
+            <source>Kolejny skok próbny</source>
+            <translation>Další zkušební skok</translation>
+        </message>
+        <message>
+            <source>Oddaj skok próbny</source>
+            <translation>Provést zkušební skok</translation>
+        </message>
+        <message>
+            <source>Następny skok</source>
+            <translation>Další skok</translation>
+        </message>
+        <message>
+            <source>Jakość obrazu, pora dnia, wiatr i skok próbny</source>
+            <translation>Kvalita obrazu, denní doba, vítr a zkušební skok</translation>
+        </message>
+        <message>
+            <source>Zbliżenia</source>
+            <translation>Detaily</translation>
+        </message>
+        <message>
+            <source>Wolna</source>
+            <translation>Volná</translation>
+        </message>
+        <message>
+            <source>Leci obok skoczka. Przeciągnij obraz, aby ją obrócić (klawisz 5).</source>
+            <translation>Letí vedle skokana. Otočíte ji tažením obrazu (klávesa 5).</translation>
+        </message>
+        <message>
+            <source>Przybliż</source>
+            <translation>Přiblížit</translation>
+        </message>
+        <message>
+            <source>Przybliż (kółko myszy)</source>
+            <translation>Přiblížit (kolečko myši)</translation>
+        </message>
+        <message>
+            <source>Oddal</source>
+            <translation>Oddálit</translation>
+        </message>
+        <message>
+            <source>Oddal (kółko myszy)</source>
+            <translation>Oddálit (kolečko myši)</translation>
+        </message>
+        <message>
+            <source>Z drugiej strony</source>
+            <translation>Z druhé strany</translation>
+        </message>
+        <message>
+            <source>Pokaż skok z przeciwnej strony skoczni (klawisz S)</source>
+            <translation>Ukázat skok z opačné strany můstku (klávesa S)</translation>
+        </message>
+        <message>
+            <source>Domyślny widok</source>
+            <translation>Výchozí pohled</translation>
+        </message>
+        <message>
+            <source>Przywróć odległość i kierunek tej kamery (klawisz D)</source>
+            <translation>Obnovit vzdálenost a směr této kamery (klávesa D)</translation>
+        </message>
+        <message>
+            <source>Ctrl i prawy przycisk myszy: obrót kamery.</source>
+            <translation>Ctrl a pravé tlačítko myši: otáčení kamery.</translation>
+        </message>
+        <message>
+            <source>Przeciągnij obraz, aby obrócić kamerę</source>
+            <translation>Kameru otočíte tažením obrazu</translation>
+        </message>
+        <message>
+            <source>Wiatr przed następnym skokiem</source>
+            <translation>Vítr před dalším skokem</translation>
+        </message>
+        <message>
+            <source>Wiatr przed skokiem</source>
+            <translation>Vítr před skokem</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Kvalifikace</translation>
+        </message>
+        <message>
+            <source>Seria %1 z %2</source>
+            <translation>Kolo %1 z %2</translation>
+        </message>
+        <message>
+            <source>koniec</source>
+            <translation>konec</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 z %2</translation>
+        </message>
+        <message>
+            <source>Automatyczne skoki, pogoda, pora dnia i jakość obrazu</source>
+            <translation>Automatické skoky, počasí, denní doba a kvalita obrazu</translation>
+        </message>
+        <message>
+            <source>Na rozbiegu</source>
+            <translation>Na nájezdu</translation>
+        </message>
+        <message>
+            <source>Kamera od belki do wyjścia z progu (Shift i cyfra)</source>
+            <translation>Kamera od lavice po odraz (Shift a číslice)</translation>
+        </message>
+        <message>
+            <source>Rozbieg 1</source>
+            <translation>Nájezd 1</translation>
+        </message>
+        <message>
+            <source>Spod belki, od połowy tuż przy progu</source>
+            <translation>Zpod lavice, od poloviny těsně u hrany</translation>
+        </message>
+        <message>
+            <source>Rozbieg 2</source>
+            <translation>Nájezd 2</translation>
+        </message>
+        <message>
+            <source>Zza progu: z daleka, coraz bliżej</source>
+            <translation>Zpoza hrany: zdálky, stále blíž</translation>
+        </message>
+        <message>
+            <source>Rozbieg 3</source>
+            <translation>Nájezd 3</translation>
+        </message>
+        <message>
+            <source>Jedzie obok skoczka</source>
+            <translation>Jede vedle skokana</translation>
+        </message>
+        <message>
+            <source>Wolna (zmienia pozycję)</source>
+            <translation>Volná (mění polohu)</translation>
+        </message>
+        <message>
+            <source>Jedzie ze skoczkiem. Obracasz ją i przesuwasz myszą.</source>
+            <translation>Jede se skokanem. Otáčíte a posouváte ji myší.</translation>
+        </message>
+        <message>
+            <source>Wolna (zmienia kąt)</source>
+            <translation>Volná (mění úhel)</translation>
+        </message>
+        <message>
+            <source>Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą.</source>
+            <translation>Stojí na zvoleném místě a otáčí se za skokanem. Místo nastavíte myší.</translation>
+        </message>
+        <message>
+            <source>Wolna (pół na pół)</source>
+            <translation>Volná (napůl)</translation>
+        </message>
+        <message>
+            <source>Trochę jedzie za skoczkiem, trochę się obraca. Ustawiasz ją myszą.</source>
+            <translation>Zčásti jede za skokanem, zčásti se otáčí. Nastavíte ji myší.</translation>
+        </message>
+        <message>
+            <source>Bez zmian</source>
+            <translation>Beze změny</translation>
+        </message>
+        <message>
+            <source>Kamera lotu także na rozbiegu</source>
+            <translation>Kamera letu i na nájezdu</translation>
+        </message>
+        <message>
+            <source>W locie</source>
+            <translation>V letu</translation>
+        </message>
+        <message>
+            <source>Kamera lotu, lądowania i wybiegu (cyfry 1–9 i 0)</source>
+            <translation>Kamera letu, doskoku a dojezdu (číslice 1–9 a 0)</translation>
+        </message>
+        <message>
+            <source>Dron</source>
+            <translation>Dron</translation>
+        </message>
+        <message>
+            <source>Szybko nad skoczkiem, przy każdym skoku inną z dziesięciu tras: nurkuje, wznosi się, kluczy albo przelatuje nad nim</source>
+            <translation>Rychle nad skokanem, při každém skoku jinou z deseti tras: střemhlav klesá, stoupá, kličkuje nebo přelétá nad ním</translation>
+        </message>
+        <message>
+            <source>TV 1</source>
+            <translation>TV 1</translation>
+        </message>
+        <message>
+            <source>Z okolic wieży sędziowskiej</source>
+            <translation>Z okolí věže rozhodčích</translation>
+        </message>
+        <message>
+            <source>TV 2</source>
+            <translation>TV 2</translation>
+        </message>
+        <message>
+            <source>Z boku zeskoku, obraca się za skoczkiem</source>
+            <translation>Z boku doskočiště, otáčí se za skokanem</translation>
+        </message>
+        <message>
+            <source>TV 3</source>
+            <translation>TV 3</translation>
+        </message>
+        <message>
+            <source>Od strony wybiegu, przodem do skoczka</source>
+            <translation>Od dojezdu, čelem ke skokanovi</translation>
+        </message>
+        <message>
+            <source>Kolejne ujęcia z bliska</source>
+            <translation>Řada záběrů zblízka</translation>
+        </message>
+        <message>
+            <source>Leci tuż za plecami</source>
+            <translation>Letí těsně za zády</translation>
+        </message>
+        <message>
+            <source>To, co widzi skoczek</source>
+            <translation>To, co vidí skokan</translation>
+        </message>
+        <message>
+            <source>Leci ze skoczkiem. Obracasz ją i przesuwasz myszą.</source>
+            <translation>Letí se skokanem. Otáčíte a posouváte ji myší.</translation>
+        </message>
+        <message>
+            <source>Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą.</source>
+            <translation>Zčásti letí za skokanem, zčásti se otáčí. Nastavíte ji myší.</translation>
+        </message>
+        <message>
+            <source>Zapisz widok</source>
+            <translation>Uložit pohled</translation>
+        </message>
+        <message>
+            <source>Bez zapisania następny skok wróci do poprzedniego widoku (Ctrl+S).</source>
+            <translation>Bez uložení se další skok vrátí k předchozímu pohledu (Ctrl+S).</translation>
+        </message>
+        <message>
+            <source>Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.</source>
+            <translation>Pravé tlačítko myši: úhel. Ctrl a levé tlačítko: poloha. Kolečko: vzdálenost.</translation>
+        </message>
+        <message>
+            <source>Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni.</source>
+            <translation>Pravé tlačítko myši: úhel. Ctrl a levé tlačítko: poloha. Ctrl a kolečko: blíž k můstku nebo dál od něj.</translation>
+        </message>
+        <message>
+            <source>Wiatr na skoczni</source>
+            <translation>Vítr na můstku</translation>
+        </message>
+        <message>
+            <source>Wygrywa kwalifikacje</source>
+            <translation>Vyhrává kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Wygrywa konkurs</source>
+            <translation>Vyhrává závod</translation>
+        </message>
+        <message>
+            <source>Nowe prowadzenie</source>
+            <translation>Ujímá se vedení</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Konečné výsledky</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>Po %1. kole</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja</source>
+            <translation>Pořadí</translation>
+        </message>
+        <message>
+            <source>Skok za %1 s</source>
+            <translation>Skok za %1 s</translation>
+        </message>
+        <message>
+            <source>Pokaż lub ukryj klasyfikację (klawisz K)</source>
+            <translation>Zobrazit nebo skrýt pořadí (klávesa K)</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Pokračovat</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pauza</translation>
+        </message>
+        <message>
+            <source>Zatrzymaj obraz, na przykład aby ustawić kamerę (spacja)</source>
+            <translation>Zastavit obraz, například pro nastavení kamery (mezerník)</translation>
+        </message>
+        <message>
+            <source>Obejrzyj ostatni skok jeszcze raz (klawisz R)</source>
+            <translation>Podívat se na poslední skok znovu (klávesa R)</translation>
+        </message>
+        <message>
+            <source>Wróć do konkursu</source>
+            <translation>Zpět k závodu</translation>
+        </message>
+        <message>
+            <source>Skok</source>
+            <translation>Skok</translation>
+        </message>
+        <message>
+            <source>Następny zawodnik</source>
+            <translation>Další závodník</translation>
+        </message>
+        <message>
+            <source>Spacja</source>
+            <translation>Mezerník</translation>
+        </message>
+        <message>
+            <source>Lista startowa: %1</source>
+            <translation>Startovní listina: %1</translation>
+        </message>
+        <message>
+            <source>Rozpocznij</source>
+            <translation>Začít</translation>
+        </message>
+        <message>
+            <source>Grupa %1</source>
+            <translation>Skupina %1</translation>
+        </message>
+        <message>
+            <source>Po %1. grupie</source>
+            <translation>Po %1. skupině</translation>
+        </message>
+        <message>
+            <source>Podium</source>
+            <translation>Stupně vítězů</translation>
+        </message>
+        <message>
+            <source>Zobacz najlepszych na podium (spacja)</source>
+            <translation>Podívejte se na nejlepší na stupních vítězů (mezerník)</translation>
+        </message>
+    <message>
+            <source>Zakończ powtórkę</source>
+            <translation>Ukončit opakování</translation>
+        </message>
+        <message>
+            <source>Zwolnione tempo</source>
+            <translation>Zpomalený záběr</translation>
+        </message>
+        <message>
+            <source>Wyślij ten skok na Discorda razem z obrazem 3D</source>
+            <translation>Poslat tento skok na Discord i s 3D obrázkem</translation>
+        </message>
+        <message>
+            <source>Wyślij skok na Discorda</source>
+            <translation>Poslat skok na Discord</translation>
+        </message>
+        <message>
+            <source>Klawisze</source>
+            <translation>Klávesy</translation>
+        </message>
+        <message>
+            <source>Skok, następny zawodnik albo pauza w trakcie skoku</source>
+            <translation>Skok, další závodník nebo pauza během skoku</translation>
+        </message>
+        <message>
+            <source>W pauzie: klatka wstecz i naprzód</source>
+            <translation>V pauze: snímek zpět a vpřed</translation>
+        </message>
+        <message>
+            <source>Powtórka ostatniego skoku</source>
+            <translation>Opakování posledního skoku</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja w konkursie</source>
+            <translation>Pořadí v soutěži</translation>
+        </message>
+        <message>
+            <source>Kamera lotu</source>
+            <translation>Kamera letu</translation>
+        </message>
+        <message>
+            <source>Kamera rozbiegu</source>
+            <translation>Kamera nájezdu</translation>
+        </message>
+        <message>
+            <source>Kamera całego skoku; ten sam klawisz ją wyłącza</source>
+            <translation>Kamera celého skoku; stejná klávesa ji vypne</translation>
+        </message>
+        <message>
+            <source>Przybliż i oddal, także kółkiem myszy</source>
+            <translation>Přiblížit a oddálit, také kolečkem myši</translation>
+        </message>
+        <message>
+            <source>Z drugiej strony skoczni; domyślny widok kamery</source>
+            <translation>Z druhé strany můstku; výchozí pohled kamery</translation>
+        </message>
+        <message>
+            <source>Zapisz widok kamery</source>
+            <translation>Uložit pohled kamery</translation>
+        </message>
+        <message>
+            <source>Zapisz obraz w folderze Obrazy/Sj.Sim</source>
+            <translation>Uložit obrázek do složky Obrázky/Sj.Sim</translation>
+        </message>
+        <message>
+            <source>Wycisz albo włącz dźwięk</source>
+            <translation>Ztlumit nebo zapnout zvuk</translation>
+        </message>
+        <message>
+            <source>Pokaż albo ukryj tę listę</source>
+            <translation>Zobrazit nebo skrýt tento seznam</translation>
+        </message>
+        <message>
+            <source>Zapisano obraz: %1</source>
+            <translation>Obrázek uložen: %1</translation>
+        </message>
+        <message>
+            <source>Nie udało się zapisać obrazu.</source>
+            <translation>Obrázek se nepodařilo uložit.</translation>
+        </message>
+        <message>
+            <source>Dane lotu: włączone</source>
+            <translation>Data letu: zapnuto</translation>
+        </message>
+        <message>
+            <source>Dane lotu: wyłączone</source>
+            <translation>Data letu: vypnuto</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki. Po zmianie powtórka zaczyna się od nowa.</source>
+            <translation>Způsob zobrazení záznamu. Po změně se záznam spustí znovu.</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Klasický televizní</translation>
+        </message>
+        <message>
+            <source>Odbicie z belki, rozbieg, wybicie z boku w zwolnionym tempie, lot i lądowanie</source>
+            <translation>Odraz ze sedačky, nájezd, odraz z boku zpomaleně, let a dopad</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Detaily zpomaleně</translation>
+        </message>
+        <message>
+            <source>Twarz na belce, bardzo wolne wybicie i lądowanie z bliska</source>
+            <translation>Tvář na sedačce, velmi pomalý odraz a dopad zblízka</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Dlouhý objektiv z věže</translation>
+        </message>
+        <message>
+            <source>Jedno ujęcie z daleka od wybicia do zatrzymania</source>
+            <translation>Jeden záběr zdálky od odrazu po zastavení</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Běžné kamery</translation>
+        </message>
+        <message>
+            <source>Kamery wybrane obok, w normalnym tempie</source>
+            <translation>Kamery vybrané vedle, v normální rychlosti</translation>
+        </message>
+        <message>
+            <source>Wolna kamera</source>
+            <translation>Volná kamera</translation>
+        </message>
+        <message>
+            <source>Kamera całkiem wolna, w każdej chwili: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza (klawisz F)</source>
+            <translation>Zcela volná kamera, kdykoli: W, S, A, D nebo šipky letí tam, kam se díváte, Q a E dolů a nahoru, tažením myši se rozhlížíte, Shift zrychluje (klávesa F)</translation>
+        </message>
+        <message>
+            <source>W dół</source>
+            <translation>Dolů</translation>
+        </message>
+        <message>
+            <source>Naprzód</source>
+            <translation>Vpřed</translation>
+        </message>
+        <message>
+            <source>W górę</source>
+            <translation>Nahoru</translation>
+        </message>
+        <message>
+            <source>W lewo</source>
+            <translation>Doleva</translation>
+        </message>
+        <message>
+            <source>Do tyłu</source>
+            <translation>Dozadu</translation>
+        </message>
+        <message>
+            <source>W prawo</source>
+            <translation>Doprava</translation>
+        </message>
+        <message>
+            <source>Przeciągnij myszą, żeby się rozejrzeć. F albo Esc kończy.</source>
+            <translation>Tažením myši se rozhlížíte. F nebo Esc ukončí.</translation>
+        </message>
+        <message>
+            <source>Lista startowa w konkursie</source>
+            <translation>Startovní listina v soutěži</translation>
+        </message>
+        <message>
+            <source>Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu</source>
+            <translation>Data letu jako v televizi: rychlost a výška po 20 m a při dopadu</translation>
+        </message>
+        <message>
+            <source>Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza</source>
+            <translation>Volná kamera: W, S, A, D nebo šipky letí tam, kam se díváte, Q a E dolů a nahoru, tažením myši se rozhlížíte, Shift zrychluje</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Startovní listina</translation>
+        </message>
+        <message>
+            <source>Pokaż lub ukryj listę startową w miejscu klasyfikacji (klawisz L)</source>
+            <translation>Zobrazit nebo skrýt startovní listinu místo pořadí (klávesa L)</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania zmienisz u góry w trakcie powtórki.</source>
+            <translation>Způsob zobrazení změníte nahoře během záznamu.</translation>
+        </message>
+        <message>
+            <source>Ceremonia na podium</source>
+            <translation>Ceremoniál na stupních vítězů</translation>
+        </message>
+        <message>
+            <source>Najlepsza trójka konkursu na podium (spacja)</source>
+            <translation>Nejlepší trojice soutěže na stupních vítězů (mezerník)</translation>
+        </message>
+        <message>
+            <source>Oglądasz jako</source>
+            <translation>Sleduješ jako</translation>
+        </message>
+        <message>
+            <source>Zwykły widz, kibic na trybunie albo sędzia. Konkurs trwa dalej.</source>
+            <translation>Běžný divák, fanoušek na tribuně nebo rozhodčí. Závod pokračuje.</translation>
+        </message>
+        <message>
+            <source>Widz</source>
+            <translation>Divák</translation>
+        </message>
+        <message>
+            <source>Kamery telewizyjne, które wybierasz obok</source>
+            <translation>Televizní kamery, které si vybíráš vedle</translation>
+        </message>
+        <message>
+            <source>Kibic</source>
+            <translation>Fanoušek</translation>
+        </message>
+        <message>
+            <source>Stoisz wśród ludzi na trybunie: chodzisz, trąbisz, bębnisz i krzyczysz</source>
+            <translation>Stojíš mezi lidmi na tribuně: chodíš, troubíš, bubnuješ a křičíš</translation>
+        </message>
+        <message>
+            <source>Sędzia</source>
+            <translation>Rozhodčí</translation>
+        </message>
+        <message>
+            <source>W tym konkursie nie ma not za styl, więc tylko patrzysz z wieży</source>
+            <translation>V tomto závodě nejsou známky za styl, takže se jen díváš z věže</translation>
+        </message>
+        <message>
+            <source>Siedzisz w wieży i po każdym skoku dajesz notę za styl. Wynik na nią czeka.</source>
+            <translation>Sedíš ve věži a po každém skoku dáváš známku za styl. Výsledek na ni čeká.</translation>
+        </message>
+        <message>
+            <source>Skoki same: po %1 s</source>
+            <translation>Automatické skoky: po %1 s</translation>
+        </message>
+        <message>
+            <source>Skoki same: nie</source>
+            <translation>Automatické skoky: ne</translation>
+        </message>
+        <message>
+            <source>Następny zawodnik siada na belce i po tylu sekundach skacze sam. Czas zmienisz w Ustawieniach.</source>
+            <translation>Další závodník si sedne na lavici a po tolika sekundách skočí sám. Čas změníš v Nastavení.</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja sezonu w trakcie konkursu</source>
+            <translation>Virtuální pořadí sezony během závodu</translation>
+        </message>
+        <message>
+            <source>Jako kibic: trąbka, bęben, krzyk, podskoki i następna trybuna</source>
+            <translation>Jako fanoušek: trubka, buben, křik, poskoky a další tribuna</translation>
+        </message>
+        <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtuální pořadí</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja sezonu z punktami, które każdy ma już w tym konkursie pewne (klawisz V)</source>
+            <translation>Pořadí sezony s body, které už má každý v tomto závodě jisté (klávesa V)</translation>
+        </message>
+        <message>
+            <source>Trybuna</source>
+            <translation>Tribuna</translation>
+        </message>
+        <message>
+            <source>Miejsce, z którego oglądasz. Klawisz T przenosi na następną trybunę.</source>
+            <translation>Místo, odkud se díváš. Klávesa T tě přenese na další tribunu.</translation>
+        </message>
+        <message>
+            <source>Kamera</source>
+            <translation>Kamera</translation>
+        </message>
+        <message>
+            <source>Skąd oglądasz skoki. Notę dajesz zawsze jako ten sam sędzia.</source>
+            <translation>Odkud sleduješ skoky. Známku dáváš vždy jako stejný rozhodčí.</translation>
+        </message>
+        <message>
+            <source>Twoje okno</source>
+            <translation>Tvoje okno</translation>
+        </message>
+        <message>
+            <source>Wychylasz się z okna swojej budki</source>
+            <translation>Vykláníš se z okna své kabiny</translation>
+        </message>
+        <message>
+            <source>W głębi budki</source>
+            <translation>Uvnitř kabiny</translation>
+        </message>
+        <message>
+            <source>Ze środka twojej budki: widać ramę okna i dach</source>
+            <translation>Zevnitř tvé kabiny: je vidět rám okna a střecha</translation>
+        </message>
+        <message>
+            <source>Budka najbliżej progu</source>
+            <translation>Kabina nejblíž odrazu</translation>
+        </message>
+        <message>
+            <source>Najwyższa budka wieży: lepiej widać wybicie</source>
+            <translation>Nejvyšší kabina věže: lépe je vidět odraz</translation>
+        </message>
+        <message>
+            <source>Budka najniżej</source>
+            <translation>Nejnižší kabina</translation>
+        </message>
+        <message>
+            <source>Najniższa budka wieży: lepiej widać lądowanie</source>
+            <translation>Nejnižší kabina věže: lépe je vidět dopad</translation>
+        </message>
+        <message>
+            <source>Kamery telewizyjne</source>
+            <translation>Televizní kamery</translation>
+        </message>
+        <message>
+            <source>Te same kamery, które ma zwykły widz. Wybierasz je obok.</source>
+            <translation>Stejné kamery jako pro běžného diváka. Vybereš je vedle.</translation>
+        </message>
+        <message>
+            <source>Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą</source>
+            <translation>Další místa ve startovní listině a v pořadí, také kolečkem myši nad seznamem</translation>
+        </message>
+        <message>
+            <source>Symuluj skoki bez oglądania</source>
+            <translation>Simulovat skoky bez sledování</translation>
+        </message>
+        <message>
+            <source>Symulacja skoków…</source>
+            <translation>Simulace skoků…</translation>
+        </message>
+        <message>
+            <source>Zapisuje konkurs po tej serii. Dokończysz go później.</source>
+            <translation>Uloží závod po tomto kole. Dokončíš ho později.</translation>
+        </message>
+        <message>
+            <source>Zapisz i wróć później</source>
+            <translation>Uložit a vrátit se později</translation>
+        </message>
+        <message>
+            <source>Pokaż zakończenie</source>
+            <translation>Zobrazit závěr</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DTrial</name>
+        <message>
+            <source>Własny skoczek</source>
+            <translation>Vlastní skokan</translation>
+        </message>
+        <message>
+            <source>Własny</source>
+            <translation>Vlastní</translation>
+        </message>
+        <message>
+            <source>skoczek</source>
+            <translation>skokan</translation>
+        </message>
+        <message>
+            <source>Skok próbny</source>
+            <translation>Zkušební skok</translation>
+        </message>
+        <message>
+            <source> pkt</source>
+            <translation> b</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DConditions</name>
+        <message>
+            <source>Do prowadzenia</source>
+            <translation>K vedení</translation>
+        </message>
+        <message>
+            <source>Do awansu</source>
+            <translation>K postupu</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DContest</name>
+        <message>
+            <source>Oddawaj skoki automatycznie</source>
+            <translation>Skákat automaticky</translation>
+        </message>
+        <message>
+            <source>Przerwa między skokami</source>
+            <translation>Přestávka mezi skoky</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>Dobieraj belkę automatycznie</source>
+            <translation>Volit nájezdové okno automaticky</translation>
+        </message>
+        <message>
+            <source>Wiatr i opady w konkursie…</source>
+            <translation>Vítr a srážky v závodě…</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DSurroundings</name>
+    <message>
+        <source>Do każdej pogody</source>
+        <translation>Ke každému počasí</translation>
+    </message>
+    <message>
+        <source>Wichura wokół skoczni</source>
+        <translation>Vichřice kolem můstku</translation>
+    </message>
+    <message>
+        <source>bez dodatku</source>
+        <translation>nic navíc</translation>
+    </message>
+    <message>
+        <source>drzewa się gną, śnieg leci poziomo</source>
+        <translation>stromy se ohýbají, sníh letí vodorovně</translation>
+    </message>
+    <message>
+        <source>Dodatkowa mgła</source>
+        <translation>Mlha navíc</translation>
+    </message>
+    <message>
+        <source>ledwie widać dolinę</source>
+        <translation>údolí je sotva vidět</translation>
+    </message>
+    <message>
+        <source>Tylko obraz i dźwięk: wiatr w konkursie i wyniki się nie zmieniają.</source>
+        <translation>Jen obraz a zvuk: vítr v soutěži ani výsledky se nemění.</translation>
+    </message>
+        <message>
+            <source>Noc, reflektory</source>
+            <translation>Noc, reflektory</translation>
+        </message>
+        <message>
+            <source>Zmierzch</source>
+            <translation>Soumrak</translation>
+        </message>
+        <message>
+            <source>Przed zachodem słońca</source>
+            <translation>Před západem slunce</translation>
+        </message>
+        <message>
+            <source>Dzień</source>
+            <translation>Den</translation>
+        </message>
+        <message>
+            <source>Pora dnia</source>
+            <translation>Denní doba</translation>
+        </message>
+        <message>
+            <source>Pogoda</source>
+            <translation>Počasí</translation>
+        </message>
+        <message>
+            <source>Bez opadów</source>
+            <translation>Beze srážek</translation>
+        </message>
+        <message>
+            <source>Lekki śnieg</source>
+            <translation>Slabé sněžení</translation>
+        </message>
+        <message>
+            <source>Gęsty śnieg</source>
+            <translation>Husté sněžení</translation>
+        </message>
+        <message>
+            <source>Deszcz</source>
+            <translation>Déšť</translation>
+        </message>
+        <message>
+            <source>Mgła</source>
+            <translation>Mlha</translation>
+        </message>
+        <message>
+            <source>Pora roku i śnieg według daty konkursu</source>
+            <translation>Roční období a sníh podle data závodu</translation>
+        </message>
+        <message>
+            <source>Pora roku</source>
+            <translation>Roční období</translation>
+        </message>
+        <message>
+            <source>Zima</source>
+            <translation>Zima</translation>
+        </message>
+        <message>
+            <source>Wiosna</source>
+            <translation>Jaro</translation>
+        </message>
+        <message>
+            <source>Lato</source>
+            <translation>Léto</translation>
+        </message>
+        <message>
+            <source>Jesień</source>
+            <translation>Podzim</translation>
+        </message>
+        <message>
+            <source>Nawierzchnia skoczni</source>
+            <translation>Povrch můstku</translation>
+        </message>
+        <message>
+            <source>Śnieg</source>
+            <translation>Sníh</translation>
+        </message>
+        <message>
+            <source>Igelit</source>
+            <translation>Umělá hmota</translation>
+        </message>
+        <message>
+            <source>Śnieg dookoła skoczni</source>
+            <translation>Sníh kolem můstku</translation>
+        </message>
+        <message>
+            <source>Zmienia tylko obraz. Wiatr i wyniki pozostają bez zmian.</source>
+            <translation>Mění pouze obraz. Vítr a výsledky zůstávají stejné.</translation>
+        </message>
+        <message>
+            <source>Teren, lasy, drogi i domy wokół tej skoczni pochodzą z prawdziwych map: © współtwórcy OpenStreetMap.</source>
+            <translation>Terén, lesy, silnice a domy kolem tohoto můstku pocházejí ze skutečných map: © přispěvatelé OpenStreetMap.</translation>
+        </message>
+        <message>
+            <source>Ukształtowanie terenu przy skoczni: %1 (skanowanie laserowe).</source>
+            <translation>Tvar terénu u můstku: %1 (laserové skenování).</translation>
+        </message>
+    <message>
+        <source>Ukształtowanie terenu i zdjęcia lotnicze przy skoczni: %1.</source>
+        <translation>Tvar terénu a letecké snímky u můstku: %1.</translation>
+    </message>
+    <message>
+        <source>Słońce i chmury</source>
+        <translation>Slunce a mraky</translation>
+    </message>
+    <message>
+        <source>Cienie chmur suną po zeskoku.</source>
+        <translation>Stíny mraků kloužou po doskočišti.</translation>
+    </message>
+    <message>
+        <source>Ciężkie chmury</source>
+        <translation>Těžké mraky</translation>
+    </message>
+    <message>
+        <source>Niskie, ciemne chmury i mało światła.</source>
+        <translation>Nízké, tmavé mraky a málo světla.</translation>
+    </message>
+    <message>
+        <source>Morze mgieł</source>
+        <translation>Moře mlhy</translation>
+    </message>
+    <message>
+        <source>Mgła leży w dolinie. Skoczek rusza ponad nią i ląduje w środku.</source>
+        <translation>V údolí leží mlha. Skokan startuje nad ní a přistává uvnitř.</translation>
+    </message>
+    <message>
+        <source>Siarczysty mróz</source>
+        <translation>Třeskutý mráz</translation>
+    </message>
+    <message>
+        <source>W powietrzu lśnią kryształki lodu, w nocy nad reflektorami stoją słupy światła. Skocznia jest pokazana zimą.</source>
+        <translation>Ve vzduchu se třpytí ledové krystalky a v noci stojí nad reflektory sloupy světla. Můstek je zobrazen v zimě.</translation>
+    </message>
+    <message>
+        <source>Zawieja</source>
+        <translation>Sněhová vánice při zemi</translation>
+    </message>
+    <message>
+        <source>Wiatr pędzi śnieg pasmami po zeskoku. Skocznia jest pokazana zimą.</source>
+        <translation>Vítr žene po doskočišti pásy sněhu. Můstek je zobrazen v zimě.</translation>
+    </message>
+    <message>
+        <source>Burza z piorunami</source>
+        <translation>Bouřka s blesky</translation>
+    </message>
+    <message>
+        <source>Deszcz i grzmoty. Animacje są ograniczone, więc niebo rozjaśnia się powoli, bez błysków.</source>
+        <translation>Déšť a hromy. Animace jsou omezené, proto se obloha rozjasňuje pomalu, bez záblesků.</translation>
+    </message>
+    <message>
+        <source>Deszcz, grzmoty i błyskawice. Obraz chwilami mocno błyska.</source>
+        <translation>Déšť, hromy a blesky. Obraz chvílemi silně bliká.</translation>
+    </message>
+    <message>
+        <source>Ekstremalna śnieżyca</source>
+        <translation>Extrémní sněhová bouře</translation>
+    </message>
+    <message>
+        <source>Śnieg pędzi poziomo i zasłania skocznię. Skocznia jest pokazana zimą.</source>
+        <translation>Sníh letí vodorovně a zakrývá můstek. Můstek je zobrazen v zimě.</translation>
+    </message>
+    <message>
+        <source>Ekstremalna ulewa</source>
+        <translation>Extrémní liják</translation>
+    </message>
+    <message>
+        <source>Ściana deszczu i krople na obiektywie kamery.</source>
+        <translation>Stěna deště a kapky na objektivu kamery.</translation>
+    </message>
+    <message>
+        <source>Upał</source>
+        <translation>Vedro</translation>
+    </message>
+    <message>
+        <source>Powietrze drży nad wyschniętą trawą. Skocznia jest pokazana latem.</source>
+        <translation>Vzduch se chvěje nad vyschlou trávou. Můstek je zobrazen v létě.</translation>
+    </message>
+    <message>
+            <source>Świt</source>
+            <translation>Svítání</translation>
+        </message>
+        <message>
+            <source>Południe</source>
+            <translation>Poledne</translation>
+        </message>
+        <message>
+            <source>Późne popołudnie</source>
+            <translation>Pozdní odpoledne</translation>
+        </message>
+        <message>
+            <source>Pogodnie</source>
+            <translation>Jasno</translation>
+        </message>
+        <message>
+            <source>Bezchmurne niebo. Za dnia słońce i ostre cienie.</source>
+            <translation>Bezoblačná obloha. Ve dne slunce a ostré stíny.</translation>
+        </message>
+        <message>
+            <source>Rano</source>
+            <translation>Ráno</translation>
+        </message>
+        <message>
+            <source>Wczesne popołudnie, około 14:00</source>
+            <translation>Brzy odpoledne, kolem 14:00</translation>
+        </message>
+        <message>
+            <source>Niebo i opady</source>
+            <translation>Obloha a srážky</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DNext</name>
+        <message>
+            <source>Na belce</source>
+            <translation>Na lavici</translation>
+        </message>
+        <message>
+            <source>Numer startowy %1</source>
+            <translation>Startovní číslo %1</translation>
+        </message>
+        <message>
+            <source>Miejsce</source>
+            <translation>Místo</translation>
+        </message>
+        <message>
+            <source>Punkty</source>
+            <translation>Body</translation>
+        </message>
+        <message>
+            <source>Poprzedni skok</source>
+            <translation>Předchozí skok</translation>
+        </message>
+        <message>
+            <source>Do lidera</source>
+            <translation>Na vedoucího</translation>
+        </message>
+        <message>
+            <source>Belka</source>
+            <translation>Nájezdové okno</translation>
+        </message>
+        <message>
+            <source>Niższa belka</source>
+            <translation>Nižší okno</translation>
+        </message>
+        <message>
+            <source>Wyższa belka</source>
+            <translation>Vyšší okno</translation>
+        </message>
+        <message>
+            <source>Dobierz</source>
+            <translation>Zvolit</translation>
+        </message>
+        <message>
+            <source>Dobierz belkę do warunków.</source>
+            <translation>Zvolit okno podle podmínek.</translation>
+        </message>
+        <message>
+            <source>Trener: belka −1</source>
+            <translation>Trenér: okno −1</translation>
+        </message>
+        <message>
+            <source>Obniż belkę o 1 na życzenie trenera</source>
+            <translation>Snížit okno o 1 na žádost trenéra</translation>
+        </message>
+        <message>
+            <source>Czekaj 30 s</source>
+            <translation>Počkat 30 s</translation>
+        </message>
+        <message>
+            <source>Zawodnik czeka na belce na lepszy wiatr.</source>
+            <translation>Závodník čeká na lavici na lepší vítr.</translation>
+        </message>
+    <message>
+            <source>Następni: %1</source>
+            <translation>Další: %1</translation>
+        </message>
+        <message>
+            <source>Na belce · po %1. serii na %2. miejscu</source>
+            <translation>Na sedačce · po %1. kole na %2. místě</translation>
+        </message>
+        <message>
+            <source>%1. miejsce po poprzedniej serii</source>
+            <translation>%1. místo po předchozím kole</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>místo</translation>
+        </message>
+        <message>
+            <source>Nr startowy</source>
+            <translation>Startovní číslo</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DStandings</name>
+        <message>
+            <source>Para %1</source>
+            <translation>Dvojice %1</translation>
+        </message>
+        <message>
+            <source>Pierwsze wyniki pojawią się po pierwszym skoku.</source>
+            <translation>První výsledky se objeví po prvním skoku.</translation>
+        </message>
+        <message>
+            <source>Awans: %1 miejsc</source>
+            <translation>Postup: %1 míst</translation>
+        </message>
+</context>
+<context>
+    <name>Jump3DColour</name>
+    <message>
+        <source>%1: wybierz kolor</source>
+        <translation>%1: vybrat barvu</translation>
+    </message>
+    <message>
+        <source>%1: kod HEX</source>
+        <translation>%1: kód HEX</translation>
+    </message>
+</context>
+<context>
+    <name>Jump3DPair</name>
+    <message>
+            <source>Para KO</source>
+            <translation>Dvojice KO</translation>
+        </message>
+        <message>
+            <source>Para KO: %1 %2 punktów, %3 %4 punktów</source>
+            <translation>Dvojice KO: %1 %2 bodů, %3 %4 bodů</translation>
+        </message>
+        <message>
+            <source>Awans</source>
+            <translation>Postup</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DFlightData</name>
+    <message>
+            <source>km/h</source>
+            <translation>km/h</translation>
+        </message>
+        <message>
+            <source>m</source>
+            <translation>m</translation>
+        </message>
+        <message>
+            <source>Lądowanie</source>
+            <translation>Přistání</translation>
+        </message>
+        <message>
+            <source>Po 100 m</source>
+            <translation>Po 100 m</translation>
+        </message>
+        <message>
+            <source>Po 20 m</source>
+            <translation>Po 20 m</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DStartList</name>
+    <message>
+            <source>Lista startowa</source>
+            <translation>Startovní listina</translation>
+        </message>
+        <message>
+            <source>miejsce</source>
+            <translation>místo</translation>
+        </message>
+        <message>
+            <source>Numer %1</source>
+            <translation>Číslo %1</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
+        <message>
+            <source>W tej serii wszyscy już skoczyli.</source>
+            <translation>V tomto kole už skočili všichni.</translation>
+        </message>
+        <message>
+            <source>Dalej jeszcze %1</source>
+            <translation>Dále ještě %1</translation>
+        </message>
+        <message>
+            <source>Koniec listy</source>
+            <translation>Konec seznamu</translation>
+        </message>
+    </context>
+<context>
+    <name>AthleteAppearanceEditor</name>
+    <message>
+            <source>Kombinezon</source>
+            <translation>Kombinéza</translation>
+        </message>
+        <message>
+            <source>Przód</source>
+            <translation>Přední</translation>
+        </message>
+        <message>
+            <source>Tył</source>
+            <translation>Zadní</translation>
+        </message>
+        <message>
+            <source>Rękawy</source>
+            <translation>Rukávy</translation>
+        </message>
+        <message>
+            <source>Nogawki</source>
+            <translation>Nohavice</translation>
+        </message>
+        <message>
+            <source>Kask</source>
+            <translation>Helma</translation>
+        </message>
+        <message>
+            <source>Buty</source>
+            <translation>Boty</translation>
+        </message>
+        <message>
+            <source>Narty</source>
+            <translation>Lyže</translation>
+        </message>
+        <message>
+            <source>Rękawy · przód</source>
+            <translation>Rukávy · vpředu</translation>
+        </message>
+        <message>
+            <source>Rękawy · tył</source>
+            <translation>Rukávy · vzadu</translation>
+        </message>
+        <message>
+            <source>Nogawki · przód</source>
+            <translation>Nohavice · vpředu</translation>
+        </message>
+        <message>
+            <source>Nogawki · tył</source>
+            <translation>Nohavice · vzadu</translation>
+        </message>
+        <message>
+            <source>Zapisane kolory</source>
+            <translation>Uložené barvy</translation>
+        </message>
+        <message>
+            <source>Ostatnie</source>
+            <translation>Poslední</translation>
+        </message>
+        <message>
+            <source>Gotowe</source>
+            <translation>Hotovo</translation>
+        </message>
+        <message>
+            <source>Usuń z palety</source>
+            <translation>Odebrat z palety</translation>
+        </message>
+        <message>
+            <source>Zapisz w palecie</source>
+            <translation>Uložit do palety</translation>
+        </message>
+        <message>
+            <source>Styl lotu</source>
+            <translation>Styl letu</translation>
+        </message>
+    </context>
+<context>
+    <name>HillLocation</name>
+    <message>
+        <source>Gdzie naprawdę stoi skocznia. Z tych danych przygotowuje się prawdziwy teren, lasy i zabudowę wokół skoczni w widoku 3D.</source>
+        <translation>Kde můstek skutečně stojí. Z těchto údajů se připravuje skutečný terén, lesy a zástavba kolem můstku ve 3D zobrazení.</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku · °</source>
+        <translation>Směr skoku · °</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku</source>
+        <translation>Směr skoku</translation>
+    </message>
+    <message>
+        <source>Na jakiej wysokości nad poziomem morza leży krawędź progu.</source>
+        <translation>V jaké nadmořské výšce leží hrana odrazového můstku.</translation>
+    </message>
+    <message>
+        <source>nieustawione</source>
+        <translation>nenastaveno</translation>
+    </message>
+    <message>
+        <source>nieznana</source>
+        <translation>neznámá</translation>
+    </message>
+    <message>
+        <source>Nieznana</source>
+        <translation>Neznámá</translation>
+    </message>
+    <message>
+        <source>nieznany</source>
+        <translation>neznámý</translation>
+    </message>
+    <message>
+        <source>np. 49.27935, 19.96383</source>
+        <translation>např. 49.27935, 19.96383</translation>
+    </message>
+    <message>
+        <source>Pokaż na mapie</source>
+        <translation>Zobrazit na mapě</translation>
+    </message>
+    <message>
+        <source>Po której stronie zeskoku stoi wieża sędziowska, patrząc ze szczytu rozbiegu w dół skoczni.</source>
+        <translation>Na které straně doskočiště stojí věž rozhodčích při pohledu z vrcholu nájezdu dolů po můstku.</translation>
+    </message>
+    <message>
+        <source>Po lewej</source>
+        <translation>Vlevo</translation>
+    </message>
+    <message>
+        <source>Położenie</source>
+        <translation>Poloha</translation>
+    </message>
+    <message>
+        <source>Po prawej</source>
+        <translation>Vpravo</translation>
+    </message>
+    <message>
+        <source>Szerokość i długość geograficzna krawędzi progu, w stopniach. Możesz je skopiować z mapy, np. prawym przyciskiem myszy w Mapach Google. Usuń tekst, aby wyczyścić położenie.</source>
+        <translation>Zeměpisná šířka a délka hrany odrazového můstku ve stupních. Můžete je zkopírovat z mapy, např. pravým tlačítkem myši v Mapách Google. Smazáním textu polohu vymažete.</translation>
+    </message>
+    <message>
+        <source>Wieża sędziowska</source>
+        <translation>Věž rozhodčích</translation>
+    </message>
+    <message>
+        <source>W którą stronę świata leci skoczek, w stopniach od północy zgodnie z ruchem wskazówek zegara: 0° to północ, 90° wschód, 180° południe, 270° zachód.</source>
+        <translation>Kterým směrem skokan letí, ve stupních od severu ve směru hodinových ručiček: 0° je sever, 90° východ, 180° jih, 270° západ.</translation>
+    </message>
+    <message>
+        <source>Wpisz dwie liczby oddzielone przecinkiem, np. 49.27935, 19.96383.</source>
+        <translation>Zadejte dvě čísla oddělená čárkou, např. 49.27935, 19.96383.</translation>
+    </message>
+    <message>
+        <source>Współrzędne progu</source>
+        <translation>Souřadnice odrazu</translation>
+    </message>
+    <message>
+        <source>Wysokość progu</source>
+        <translation>Nadmořská výška odrazu</translation>
+    </message>
+    <message>
+        <source>Wysokość progu · m n.p.m.</source>
+        <translation>Nadmořská výška odrazu · m n. m.</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Nieprawidłowe położenie skoczni.</source>
+        <translation>Neplatná poloha můstku.</translation>
+    </message>
+    <message>
+        <source>Podaj szerokość geograficzną od −90 do 90° i długość od −180 do 180°.</source>
+        <translation>Zadejte zeměpisnou šířku od −90 do 90° a délku od −180 do 180°.</translation>
+    </message>
+    <message>
+        <source>Kierunek skoku musi mieścić się w zakresie 0–360°.</source>
+        <translation>Směr skoku musí být v rozsahu 0–360°.</translation>
+    </message>
+    <message>
+        <source>Wysokość progu musi mieścić się w zakresie od −500 do 9000 m n.p.m.</source>
+        <translation>Nadmořská výška odrazu musí být v rozsahu od −500 do 9000 m n. m.</translation>
+    </message>
+    <message>
+        <source>Wieża sędziowska może stać po lewej albo po prawej stronie.</source>
+        <translation>Věž rozhodčích může stát vlevo, nebo vpravo.</translation>
+    </message>
+</context>
+<context>
+    <name>Jump3DFan</name>
+    <message>
+            <source>Kibic na trybunie</source>
+            <translation>Fanoušek na tribuně</translation>
+        </message>
+        <message>
+            <source>Trąbka</source>
+            <translation>Trubka</translation>
+        </message>
+        <message>
+            <source>Trąbisz, dopóki trzymasz</source>
+            <translation>Troubíš, dokud držíš</translation>
+        </message>
+        <message>
+            <source>Bęben</source>
+            <translation>Buben</translation>
+        </message>
+        <message>
+            <source>Jedno uderzenie</source>
+            <translation>Jeden úder</translation>
+        </message>
+        <message>
+            <source>Krzyk</source>
+            <translation>Křik</translation>
+        </message>
+        <message>
+            <source>Krzyczysz, a ludzie obok razem z tobą</source>
+            <translation>Křičíš a lidé vedle s tebou</translation>
+        </message>
+        <message>
+            <source>Podskoki</source>
+            <translation>Poskoky</translation>
+        </message>
+        <message>
+            <source>Skaczesz, dopóki trzymasz</source>
+            <translation>Skáčeš, dokud držíš</translation>
+        </message>
+        <message>
+            <source>Następna trybuna</source>
+            <translation>Další tribuna</translation>
+        </message>
+        <message>
+            <source>Każdą trybunę wybierzesz też z listy u góry ekranu</source>
+            <translation>Každou tribunu vybereš i ze seznamu nahoře</translation>
+        </message>
+        <message>
+            <source>W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć.</source>
+            <translation>W, S, A, D: chůze. Tažením myší se rozhlédneš.</translation>
+        </message>
+        <message>
+            <source>Lewa</source>
+            <translation>Levá</translation>
+        </message>
+        <message>
+            <source>Środkowa</source>
+            <translation>Prostřední</translation>
+        </message>
+        <message>
+            <source>Prawa</source>
+            <translation>Pravá</translation>
+        </message>
+        <message>
+            <source>Lewa przy zeskoku</source>
+            <translation>Levá u doskočiště</translation>
+        </message>
+        <message>
+            <source>Prawa przy zeskoku</source>
+            <translation>Pravá u doskočiště</translation>
+        </message>
+        <message>
+            <source>Po lewej stronie wybiegu, patrząc na skocznię</source>
+            <translation>Vlevo od dojezdu při pohledu na můstek</translation>
+        </message>
+        <message>
+            <source>Za końcem wybiegu, na wprost skoczni</source>
+            <translation>Za koncem dojezdu, naproti můstku</translation>
+        </message>
+        <message>
+            <source>Po prawej stronie wybiegu, patrząc na skocznię</source>
+            <translation>Vpravo od dojezdu při pohledu na můstek</translation>
+        </message>
+        <message>
+            <source>Przy płocie po lewej stronie zeskoku, blisko lądujących</source>
+            <translation>U plotu vlevo od doskočiště, blízko dopadů</translation>
+        </message>
+        <message>
+            <source>Przy płocie po prawej stronie zeskoku, blisko lądujących</source>
+            <translation>U plotu vpravo od doskočiště, blízko dopadů</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DJudge</name>
+    <message>
+            <source>Twoja nota za styl</source>
+            <translation>Tvoje známka za styl</translation>
+        </message>
+        <message>
+            <source>Nota przyjęta: %1</source>
+            <translation>Známka přijata: %1</translation>
+        </message>
+        <message>
+            <source>Wybrana: %1. Enter zatwierdza.</source>
+            <translation>Vybráno: %1. Enter potvrdí.</translation>
+        </message>
+        <message>
+            <source>Twoje miejsce</source>
+            <translation>Tvoje místo</translation>
+        </message>
+        <message>
+            <source>Sędzia %1</source>
+            <translation>Rozhodčí %1</translation>
+        </message>
+        <message>
+            <source>Ty</source>
+            <translation>Ty</translation>
+        </message>
+        <message>
+            <source>Nota %1</source>
+            <translation>Známka %1</translation>
+        </message>
+        <message>
+            <source>Noty od 15,0 do 20,0</source>
+            <translation>Známky od 15,0 do 20,0</translation>
+        </message>
+        <message>
+            <source>Niższe noty: od 1,0</source>
+            <translation>Nižší známky: od 1,0</translation>
+        </message>
+        <message>
+            <source>Kliknij notę albo wpisz ją i naciśnij Enter. Wynik czeka na ciebie.</source>
+            <translation>Klikni na známku, nebo ji napiš a stiskni Enter. Výsledek čeká na tebe.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DReplayWindow</name>
+    <message>
+            <source>Powtórka skoku w 3D</source>
+            <translation>Opakování skoku ve 3D</translation>
+        </message>
+        <message>
+            <source>Podgląd 3D nie działa na tym komputerze</source>
+            <translation>3D zobrazení na tomto počítači nefunguje</translation>
+        </message>
+        <message>
+            <source>Nie ma jeszcze skoku do powtórzenia</source>
+            <translation>Zatím není žádný skok k opakování</translation>
+        </message>
+        <message>
+            <source>Przygotowuję skocznię…</source>
+            <translation>Připravuji můstek…</translation>
+        </message>
+        <message>
+            <source>Powtórka</source>
+            <translation>Opakování</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Zavřít</translation>
+        </message>
+        <message>
+            <source>Klasyczna telewizyjna</source>
+            <translation>Klasická televizní</translation>
+        </message>
+        <message>
+            <source>Zbliżenia w zwolnionym tempie</source>
+            <translation>Detaily ve zpomaleném záběru</translation>
+        </message>
+        <message>
+            <source>Długi obiektyw z wieży</source>
+            <translation>Dlouhý objektiv z věže</translation>
+        </message>
+        <message>
+            <source>Zwykłe kamery</source>
+            <translation>Běžné kamery</translation>
+        </message>
+        <message>
+            <source>Sposób pokazania powtórki</source>
+            <translation>Způsob zobrazení opakování</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Pokračovat</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pauza</translation>
+        </message>
+        <message>
+            <source>Jeszcze raz</source>
+            <translation>Ještě jednou</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DSeason</name>
+    <message>
+            <source>Wirtualna klasyfikacja</source>
+            <translation>Virtuální pořadí</translation>
+        </message>
+        <message>
+            <source>Następna klasyfikacja sezonu</source>
+            <translation>Další pořadí sezony</translation>
+        </message>
+        <message>
+            <source>Punkty pojawią się po pierwszym skoku.</source>
+            <translation>Body se objeví po prvním skoku.</translation>
+        </message>
+    </context>
+<context>
+    <name>RaceSeasonStandings</name>
+    <message>
+            <source>Klasyfikacja sezonu</source>
+            <translation>Pořadí sezony</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b.</translation>
+        </message>
+        <message>
+            <source>awans o %1</source>
+            <translation>posun nahoru o %1</translation>
+        </message>
+        <message>
+            <source>spadek o %1</source>
+            <translation>pokles o %1</translation>
+        </message>
+        <message>
+            <source>jeszcze nie skakał</source>
+            <translation>ještě neskákal</translation>
+        </message>
+        <message>
+            <source>Punkty pojawią się po pierwszym skoku.</source>
+            <translation>Body se objeví po prvním skoku.</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DView</name>
+    <message>
+            <source>Przedskoczek</source>
+            <translation>Předskokan</translation>
+        </message>
+        </context>
+<context>
+    <name>BroadcastRow</name>
+    <message>
+            <source>w górę o %1</source>
+            <translation>nahoru o %1</translation>
+        </message>
+        <message>
+            <source>w dół o %1</source>
+            <translation>dolů o %1</translation>
+        </message>
+        <message>
+            <source>nowe</source>
+            <translation>nové</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DBroadcast</name>
+    <message>
+            <source>Zapowiedź</source>
+            <translation>Upoutávka</translation>
+        </message>
+        <message>
+            <source>Przerwa między seriami</source>
+            <translation>Přestávka mezi koly</translation>
+        </message>
+        <message>
+            <source>Podsumowanie</source>
+            <translation>Shrnutí</translation>
+        </message>
+        <message>
+            <source>%1–%2 z %3</source>
+            <translation>%1–%2 z %3</translation>
+        </message>
+        <message>
+            <source>próg</source>
+            <translation>hrana</translation>
+        </message>
+        <message>
+            <source>Dziś</source>
+            <translation>Dnes</translation>
+        </message>
+        <message>
+            <source>Za nami</source>
+            <translation>Za námi</translation>
+        </message>
+        <message>
+            <source>Przed nami</source>
+            <translation>Před námi</translation>
+        </message>
+        <message>
+            <source>Drużynowy</source>
+            <translation>Družstva</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo: %1</source>
+            <translation>Vítězství: %1</translation>
+        </message>
+        <message>
+            <source>na starcie</source>
+            <translation>na startu</translation>
+        </message>
+        <message>
+            <source>awansuje</source>
+            <translation>postupuje</translation>
+        </message>
+        <message>
+            <source>odpada</source>
+            <translation>vypadne</translation>
+        </message>
+        <message>
+            <source>sprawdziło się</source>
+            <translation>vyšlo</translation>
+        </message>
+        <message>
+            <source>nie tym razem</source>
+            <translation>tentokrát ne</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 z %2</translation>
+        </message>
+        <message>
+            <source>Plansza %1</source>
+            <translation>Přehled %1</translation>
+        </message>
+        <message>
+            <source>Pokazuj po 10</source>
+            <translation>Zobrazovat po 10</translation>
+        </message>
+        <message>
+            <source>Całe listy naraz</source>
+            <translation>Celé seznamy najednou</translation>
+        </message>
+        <message>
+            <source>Jak pokazywać długie listy wyników. Wybór jest zapamiętany.</source>
+            <translation>Jak zobrazovat dlouhé seznamy výsledků. Volba se pamatuje.</translation>
+        </message>
+        <message>
+            <source>Poprzednia plansza (strzałka w lewo)</source>
+            <translation>Předchozí přehled (šipka vlevo)</translation>
+        </message>
+        <message>
+            <source>Poprzednia plansza</source>
+            <translation>Předchozí přehled</translation>
+        </message>
+        <message>
+            <source>Wznów</source>
+            <translation>Pokračovat</translation>
+        </message>
+        <message>
+            <source>Pauza</source>
+            <translation>Pauza</translation>
+        </message>
+        <message>
+            <source>Zatrzymaj lub wznów przewijanie plansz (spacja)</source>
+            <translation>Zastavit nebo spustit přehledy (mezerník)</translation>
+        </message>
+        <message>
+            <source>Następna plansza (strzałka w prawo)</source>
+            <translation>Další přehled (šipka vpravo)</translation>
+        </message>
+        <message>
+            <source>Następna plansza</source>
+            <translation>Další přehled</translation>
+        </message>
+        <message>
+            <source>Pomiń zapowiedź</source>
+            <translation>Přeskočit upoutávku</translation>
+        </message>
+        <message>
+            <source>Pomiń przegląd</source>
+            <translation>Přeskočit přehled</translation>
+        </message>
+        <message>
+            <source>Pomiń podsumowanie</source>
+            <translation>Přeskočit shrnutí</translation>
+        </message>
+        <message>
+            <source>Enter lub Esc</source>
+            <translation>Enter nebo Esc</translation>
+        </message>
+        <message>
+            <source>Ile mówi zapowiedź. Wybór jest zapamiętany. Wyłączysz ją w Ustawieniach.</source>
+            <translation>Kolik toho upoutávka řekne. Volba se pamatuje. Vypnete ji v Nastavení.</translation>
+        </message>
+        <message>
+            <source>Telewizyjna</source>
+            <translation>Televizní</translation>
+        </message>
+        <message>
+            <source>Najważniejsze fakty i trochę ciekawostek, około 2 minut</source>
+            <translation>Nejdůležitější fakta a pár zajímavostí, asi 2 minuty</translation>
+        </message>
+        <message>
+            <source>Ze statystykami</source>
+            <translation>Se statistikami</translation>
+        </message>
+        <message>
+            <source>To samo i więcej liczb: siła zawodników, serie, porównania</source>
+            <translation>Totéž a více čísel: síla závodníků, série, srovnání</translation>
+        </message>
+        <message>
+            <source>Skrót</source>
+            <translation>Zkrácená</translation>
+        </message>
+        <message>
+            <source>Tylko pogoda, klasyfikacja, faworyt i lista startowa</source>
+            <translation>Jen počasí, pořadí, favorit a startovní listina</translation>
+        </message>
+        <message>
+            <source>Zamknij</source>
+            <translation>Zavřít</translation>
+        </message>
+        <message>
+            <source>Wróć do widoku z tabelami</source>
+            <translation>Zpět k zobrazení s tabulkami</translation>
+        </message>
+        <message>
+            <source>Najbliżsi rywale i ich kurs na zwycięstwo</source>
+            <translation>Nejbližší soupeři a jejich kurz na vítězství</translation>
+        </message>
+        <message>
+            <source>Ile mówi zapowiedź. Wybór jest zapamiętany.</source>
+            <translation>Kolik upoutávka říká. Volba se zapamatuje.</translation>
+        </message>
+        <message>
+            <source>Dostosuj</source>
+            <translation>Upravit</translation>
+        </message>
+        <message>
+            <source>Wybierz plansze, tempo, ujęcia i dźwięk</source>
+            <translation>Vyberte přehledy, tempo, záběry a zvuk</translation>
+        </message>
+        <message>
+            <source>dziś</source>
+            <translation>dnes</translation>
+        </message>
+        <message>
+            <source>drużynowo</source>
+            <translation>družstva</translation>
+        </message>
+        <message>
+            <source>w konkursie</source>
+            <translation>v závodě</translation>
+        </message>
+        <message>
+            <source>bez awansu</source>
+            <translation>bez postupu</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b.</translation>
+        </message>
+        <message>
+            <source>ostatnio</source>
+            <translation>nyní</translation>
+        </message>
+        <message>
+            <source>wcześniej</source>
+            <translation>dříve</translation>
+        </message>
+        <message>
+            <source>Wznów (spacja)</source>
+            <translation>Pokračovat (mezerník)</translation>
+        </message>
+        <message>
+            <source>Enter – pomiń</source>
+            <translation>Enter – přeskočit</translation>
+        </message>
+        <message>
+            <source>Pomiń</source>
+            <translation>Přeskočit</translation>
+        </message>
+        <message>
+            <source>Plansza %1 z %2</source>
+            <translation>Obrazovka %1 z %2</translation>
+        </message>
+        <message>
+            <source>Dostosuj zapowiedź</source>
+            <translation>Přizpůsobit upoutávku</translation>
+        </message>
+        <message>
+            <source>Dostosuj przerwę</source>
+            <translation>Přizpůsobit přestávku</translation>
+        </message>
+        <message>
+            <source>Dostosuj podsumowanie</source>
+            <translation>Přizpůsobit shrnutí</translation>
+        </message>
+    </context>
+<context>
+    <name>Broadcast::Analyst</name>
+    <message>
+            <source>%1 konkurs</source>
+            <translation>%1 závod</translation>
+        </message>
+        <message>
+            <source>%1 konkursy</source>
+            <translation>%1 závody</translation>
+        </message>
+        <message>
+            <source>%1 konkursów</source>
+            <translation>%1 závodů</translation>
+        </message>
+        <message>
+            <source>%1 zwycięstwo</source>
+            <translation>%1 vítězství</translation>
+        </message>
+        <message>
+            <source>%1 zwycięstwa</source>
+            <translation>%1 vítězství</translation>
+        </message>
+        <message>
+            <source>%1 zwycięstw</source>
+            <translation>%1 vítězství</translation>
+        </message>
+        <message>
+            <source>%1 miejsce na podium</source>
+            <translation>%1 umístění na stupních</translation>
+        </message>
+        <message>
+            <source>%1 miejsca na podium</source>
+            <translation>%1 umístění na stupních</translation>
+        </message>
+        <message>
+            <source>%1 miejsc na podium</source>
+            <translation>%1 umístění na stupních</translation>
+        </message>
+        <message>
+            <source>%1 raz</source>
+            <translation>%1krát</translation>
+        </message>
+        <message>
+            <source>%1 razy</source>
+            <translation>%1krát</translation>
+        </message>
+        <message>
+            <source>%1 miejsce</source>
+            <translation>%1 místo</translation>
+        </message>
+        <message>
+            <source>%1 miejsca</source>
+            <translation>%1 místa</translation>
+        </message>
+        <message>
+            <source>%1 miejsc</source>
+            <translation>%1 míst</translation>
+        </message>
+        <message>
+            <source>%1 osoba</source>
+            <translation>%1 osoba</translation>
+        </message>
+        <message>
+            <source>%1 osoby</source>
+            <translation>%1 osoby</translation>
+        </message>
+        <message>
+            <source>%1 osób</source>
+            <translation>%1 osob</translation>
+        </message>
+        <message>
+            <source>%1 rok</source>
+            <translation>%1 rok</translation>
+        </message>
+        <message>
+            <source>%1 lata</source>
+            <translation>%1 roky</translation>
+        </message>
+        <message>
+            <source>%1 lat</source>
+            <translation>%1 let</translation>
+        </message>
+        <message>
+            <source>Seria zwycięstw</source>
+            <translation>Vítězná série</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z rzędu. Kto to dziś przerwie?</source>
+            <translation>%1 vyhrává %2 v řadě. Kdo to dnes přeruší?</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy należą do jednej osoby: %1, %2 z rzędu.</source>
+            <translation>Poslední závody patří jednomu jménu: %1, %2 v řadě.</translation>
+        </message>
+        <message>
+            <source>Stałe miejsce na podium</source>
+            <translation>Stálé místo na stupních</translation>
+        </message>
+        <message>
+            <source>%1 nie schodzi z podium od %2 konkursów.</source>
+            <translation>%1 neopouští stupně vítězů v posledních %2 závodech.</translation>
+        </message>
+        <message>
+            <source>Zawsze w dziesiątce</source>
+            <translation>Vždy v desítce</translation>
+        </message>
+        <message>
+            <source>%1 kończy w pierwszej dziesiątce każdy z ostatnich %2 konkursów.</source>
+            <translation>%1 končí v první desítce v každém z posledních %2 závodů.</translation>
+        </message>
+        <message>
+            <source>Dziesiątka bez przerwy od %2 konkursów: %1.</source>
+            <translation>Bez přestávky v desítce v posledních %2 závodech: %1.</translation>
+        </message>
+        <message>
+            <source>Punkty za każdym razem</source>
+            <translation>Body pokaždé</translation>
+        </message>
+        <message>
+            <source>%1 punktuje w %2 konkursach z rzędu. Ostatni raz bez punktów: %3.</source>
+            <translation>%1 boduje v %2 závodech v řadě. Naposledy bez bodů: %3.</translation>
+        </message>
+        <message>
+            <source>jeszcze nigdy w tych wynikach</source>
+            <translation>v těchto výsledcích ještě nikdy</translation>
+        </message>
+        <message>
+            <source>Czy przełamie złą passę?</source>
+            <translation>Skončí špatná série?</translation>
+        </message>
+        <message>
+            <source>%1 nie zdobywa punktów od %2 konkursów. Czy dziś to się zmieni?</source>
+            <translation>%1 nezískává body v posledních %2 závodech. Změní se to dnes?</translation>
+        </message>
+        <message>
+            <source>%2 bez punktów: %1 przyzwyczaja do czegoś innego. Dziś kolejna szansa na przełamanie.</source>
+            <translation>%2 bez bodů: na tohle u jména %1 nejsme zvyklí. Dnes je další šance.</translation>
+        </message>
+        <message>
+            <source>Dawno bez zwycięstwa</source>
+            <translation>Dlouho bez vítězství</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana: %2, %3 temu. %1 ma na koncie %4.</source>
+            <translation>Poslední vítězství: %2, od té doby %3. %1 má na kontě %4.</translation>
+        </message>
+        <message>
+            <source>Wciąż bez zwycięstwa</source>
+            <translation>Stále bez vítězství</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i ani jednej wygranej. Może dziś?</source>
+            <translation>%1 má %2 a ani jedno vítězství. Možná dnes?</translation>
+        </message>
+        <message>
+            <source>Podium już było, %3. Najwyższego stopnia jeszcze nie: %1 czeka na pierwszą wygraną.</source>
+            <translation>Stupně už byly, %3. Ten nejvyšší ještě ne: %1 čeká na první vítězství.</translation>
+        </message>
+        <message>
+            <source>O krok od podium</source>
+            <translation>Krok od stupňů</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce</source>
+            <translation>nejlepší místo</translation>
+        </message>
+        <message>
+            <source>Okrągła liczba</source>
+            <translation>Kulaté číslo</translation>
+        </message>
+        <message>
+            <source>%1 ma %2. Następna wygrana będzie numerem %3.</source>
+            <translation>%1 má %2. Další výhra bude číslo %3.</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w zasięgu</source>
+            <translation>vítězství na dosah</translation>
+        </message>
+        <message>
+            <source>%1 ma %2. Dziś może dojść kolejne.</source>
+            <translation>%1 má %2. Dnes může přibýt další.</translation>
+        </message>
+        <message>
+            <source>podium w zasięgu</source>
+            <translation>stupně na dosah</translation>
+        </message>
+        <message>
+            <source>Jubileuszowy start</source>
+            <translation>Jubilejní start</translation>
+        </message>
+        <message>
+            <source>%1 startuje dziś w konkursie po raz %2.</source>
+            <translation>Pro %1 je to dnes %2. start v závodě.</translation>
+        </message>
+        <message>
+            <source>start w konkursie</source>
+            <translation>start v závodě</translation>
+        </message>
+        <message>
+            <source>Debiut</source>
+            <translation>Debut</translation>
+        </message>
+        <message>
+            <source>%1 zaczyna dziś zbierać wyniki: to pierwszy konkurs tej osoby w tym zapisie.</source>
+            <translation>%1 dnes začíná sbírat výsledky: je to první závod v této hře.</translation>
+        </message>
+        <message>
+            <source>konkurs</source>
+            <translation>závod</translation>
+        </message>
+        <message>
+            <source>Powrót</source>
+            <translation>Návrat</translation>
+        </message>
+        <message>
+            <source>%1 wraca do konkursu po przerwie. Ostatni start: %2.</source>
+            <translation>%1 se vrací do závodu po přestávce. Poslední start: %2.</translation>
+        </message>
+        <message>
+            <source>Ulubiona skocznia</source>
+            <translation>Oblíbený můstek</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa na tej skoczni już %2. Dziś może być następny raz.</source>
+            <translation>%1 na tomto můstku vyhrává už %2. Dnes to může přijít znovu.</translation>
+        </message>
+        <message>
+            <source>wygrane na tej skoczni</source>
+            <translation>vítězství na tomto můstku</translation>
+        </message>
+        <message>
+            <source>Tu już smakowała wygrana</source>
+            <translation>Vítězství tu už bylo</translation>
+        </message>
+        <message>
+            <source>miejsce na tej skoczni</source>
+            <translation>místo na tomto můstku</translation>
+        </message>
+        <message>
+            <source>Lubi tę skocznię</source>
+            <translation>Tento můstek sedí</translation>
+        </message>
+        <message>
+            <source>%1 ma tu %2 w %3 startach.</source>
+            <translation>%1 tu má %2 při %3 startech.</translation>
+        </message>
+        <message>
+            <source>Ta skocznia nie leży</source>
+            <translation>Tento můstek nesedí</translation>
+        </message>
+        <message>
+            <source>%1 jest w czołówce sezonu, ale tu najlepszy wynik to %2. miejsce.</source>
+            <translation>%1 patří ke špičce sezony, ale nejlepší výsledek je tu %2. místo.</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce tutaj</source>
+            <translation>nejlepší místo zde</translation>
+        </message>
+        <message>
+            <source>Coraz wyżej</source>
+            <translation>Stále výš</translation>
+        </message>
+        <message>
+            <source>%1: trzy ostatnie konkursy to średnio %2. miejsce, trzy wcześniejsze %3.</source>
+            <translation>%1: v posledních třech závodech průměrně %2. místo, ve třech předchozích %3.</translation>
+        </message>
+        <message>
+            <source>Coś się zacięło</source>
+            <translation>Něco se zadrhlo</translation>
+        </message>
+        <message>
+            <source>%1: jeszcze niedawno średnio %3. miejsce, w trzech ostatnich konkursach %2.</source>
+            <translation>%1: ještě nedávno průměrně %3. místo, v posledních třech závodech %2.</translation>
+        </message>
+        <message>
+            <source>Mistrz kwalifikacji</source>
+            <translation>Mistr kvalifikací</translation>
+        </message>
+        <message>
+            <source>Mistrz treningów</source>
+            <translation>Mistr tréninků</translation>
+        </message>
+        <message>
+            <source>%1 skacze w treningach średnio o %2 lepiej względem czołówki niż w konkursach.</source>
+            <translation>%1 skáče v trénincích proti špičce v průměru o %2 lépe než v závodech.</translation>
+        </message>
+        <message>
+            <source>pkt na skok w treningach</source>
+            <translation>b. na skok v trénincích</translation>
+        </message>
+        <message>
+            <source>Budzi się na konkurs</source>
+            <translation>Probudí se na závod</translation>
+        </message>
+        <message>
+            <source>%1 w konkursach jest średnio o %2 na skok lepiej niż w treningach.</source>
+            <translation>%1 je v závodech v průměru o %2 na skok lepší než v trénincích.</translation>
+        </message>
+        <message>
+            <source>pkt na skok w konkursach</source>
+            <translation>b. na skok v závodech</translation>
+        </message>
+        <message>
+            <source>Urodziny na skoczni</source>
+            <translation>Narozeniny na můstku</translation>
+        </message>
+        <message>
+            <source>urodziny dokładnie dziś</source>
+            <translation>narozeniny přesně dnes</translation>
+        </message>
+        <message>
+            <source>Rekord życiowy do pobicia</source>
+            <translation>Osobní rekord na dosah</translation>
+        </message>
+        <message>
+            <source>rekord życiowy</source>
+            <translation>osobní rekord</translation>
+        </message>
+        <message>
+            <source>Jak w zegarku</source>
+            <translation>Jako hodinky</translation>
+        </message>
+        <message>
+            <source>Najrówniejsze wyniki sezonu: %1. Miejsca różnią się od średniej przeciętnie tylko o %2.</source>
+            <translation>Nejvyrovnanější výsledky sezony: %1. Místa se od průměru liší jen o %2.</translation>
+        </message>
+        <message>
+            <source>miejsca od średniej</source>
+            <translation>místa od průměru</translation>
+        </message>
+        <message>
+            <source>Wszystko albo nic</source>
+            <translation>Všechno, nebo nic</translation>
+        </message>
+        <message>
+            <source>Najbardziej nieprzewidywalne wyniki sezonu: %1. Raz blisko czołówki, raz daleko.</source>
+            <translation>Nejméně předvídatelné výsledky sezony: %1. Jednou u špičky, jindy daleko.</translation>
+        </message>
+        <message>
+            <source>Ekspert od drugiej serii</source>
+            <translation>Expert na druhé kolo</translation>
+        </message>
+        <message>
+            <source>%1 zyskuje w ostatniej serii średnio %2 miejsca.</source>
+            <translation>%1 získává v posledním kole v průměru %2 místa.</translation>
+        </message>
+        <message>
+            <source>miejsca w ostatniej serii</source>
+            <translation>místa v posledním kole</translation>
+        </message>
+        <message>
+            <source>Druga seria boli</source>
+            <translation>Druhé kolo bolí</translation>
+        </message>
+        <message>
+            <source>%1 traci w ostatniej serii średnio %2 miejsca. Pierwszy skok to nie wszystko.</source>
+            <translation>%1 ztrácí v posledním kole v průměru %2 místa. První skok není všechno.</translation>
+        </message>
+        <message>
+            <source>Za rozmiar skoczni</source>
+            <translation>Za velikostí můstku</translation>
+        </message>
+        <message>
+            <source>%1 ląduje w tym sezonie poza rozmiarem skoczni %2, najczęściej ze startujących.</source>
+            <translation>%1 v této sezoně přistává za velikostí můstku %2, nejčastěji ze startujících.</translation>
+        </message>
+        <message>
+            <source>Najdalszy skok sezonu</source>
+            <translation>Nejdelší skok sezony</translation>
+        </message>
+        <message>
+            <source>Najdalej w tym sezonie ląduje %1: %2.</source>
+            <translation>Nejdál v této sezoně: %1, %2.</translation>
+        </message>
+        <message>
+            <source>w konkursie</source>
+            <translation>v závodě</translation>
+        </message>
+        <message>
+            <source>Najwyższe noty za styl ma w tym sezonie %1: średnio %2 za skok.</source>
+            <translation>Nejvyšší známky za styl v této sezoně: %1, průměrně %2 za skok.</translation>
+        </message>
+        <message>
+            <source>pkt za styl na skok</source>
+            <translation>b. za styl na skok</translation>
+        </message>
+        <message>
+            <source>pkt za wiatr na skok</source>
+            <translation>b. za vítr na skok</translation>
+        </message>
+        <message>
+            <source>Wiatr zwykle sprzyja</source>
+            <translation>Vítr obvykle přeje</translation>
+        </message>
+        <message>
+            <source>%1 skacze w najlepszym wietrze ze wszystkich: przelicznik zabiera średnio %2 za skok.</source>
+            <translation>%1 skáče v nejlepším větru ze všech: přepočet ubírá v průměru %2 za skok.</translation>
+        </message>
+        <message>
+            <source>Najgorsze z dobrych miejsc</source>
+            <translation>Nejhorší z dobrých míst</translation>
+        </message>
+        <message>
+            <source>%1 kończy w tym sezonie na czwartym miejscu już %2.</source>
+            <translation>%1 v této sezoně končí na čtvrtém místě už %2.</translation>
+        </message>
+        <message>
+            <source>miejsce, tuż za podium</source>
+            <translation>místo, těsně za stupni</translation>
+        </message>
+        <message>
+            <source>Stworzony do lotów</source>
+            <translation>Zrozeno k letům</translation>
+        </message>
+        <message>
+            <source>Skocznia w sam raz</source>
+            <translation>Můstek akorát</translation>
+        </message>
+        <message>
+            <source>Na skoczniach tej wielkości %1 zajmuje średnio %2. miejsce, na pozostałych o %3 gorsze.</source>
+            <translation>Na můstcích této velikosti má %1 průměrně %2. místo, na ostatních o %3 horší.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce na takich skoczniach</source>
+            <translation>průměrné místo na takových můstcích</translation>
+        </message>
+        <message>
+            <source>Bezpośredni pojedynek</source>
+            <translation>Přímý souboj</translation>
+        </message>
+        <message>
+            <source>%1 i %2 w tym sezonie: kto kończył wyżej? Stan %3:%4.</source>
+            <translation>%1 a %2 v této sezoně: kdo končil výš? Stav je %3:%4.</translation>
+        </message>
+        <message>
+            <source>w bezpośrednich starciach</source>
+            <translation>ve vzájemných soubojích</translation>
+        </message>
+        <message>
+            <source>Doświadczenie i młodość</source>
+            <translation>Zkušenost a mládí</translation>
+        </message>
+        <message>
+            <source>Najstarszy uczestnik ma %1 (%2), najmłodszy %3 (%4).</source>
+            <translation>Nejstaršímu na startu je %1 (%2), nejmladšímu %3 (%4).</translation>
+        </message>
+        <message>
+            <source>różnica wieku w latach</source>
+            <translation>věkový rozdíl v letech</translation>
+        </message>
+        <message>
+            <source>Nowe miejsce</source>
+            <translation>Nové místo</translation>
+        </message>
+        <message>
+            <source>%1 gości konkurs po raz pierwszy w tym zapisie. Nikt nie ma tu przewagi doświadczenia.</source>
+            <translation>%1 hostí závod poprvé v této hře. Nikdo tu nemá výhodu zkušeností.</translation>
+        </message>
+        <message>
+            <source>konkurs na tej skoczni</source>
+            <translation>závod na tomto můstku</translation>
+        </message>
+        <message>
+            <source>Poprzednio w tym miejscu</source>
+            <translation>Naposledy na tomto místě</translation>
+        </message>
+        <message>
+            <source>pkt przewagi</source>
+            <translation>b. náskoku</translation>
+        </message>
+        <message>
+            <source>Tu wygrywa się o włos</source>
+            <translation>Tady rozhoduje vlásek</translation>
+        </message>
+        <message>
+            <source>Tu wygrywa się wyraźnie</source>
+            <translation>Tady se vyhrává jasně</translation>
+        </message>
+        <message>
+            <source>Średnia przewaga zwycięzcy na tej skoczni to %1 (%2).</source>
+            <translation>Průměrný náskok vítěze na tomto můstku je %1 (%2).</translation>
+        </message>
+        <message>
+            <source>pkt średniej przewagi</source>
+            <translation>b. průměrného náskoku</translation>
+        </message>
+        <message>
+            <source>Czy prowadzenie wystarcza?</source>
+            <translation>Stačí vedení?</translation>
+        </message>
+        <message>
+            <source>prowadzeń dowiezionych do końca</source>
+            <translation>vedení udržených do konce</translation>
+        </message>
+        <message>
+            <source>Za każdym razem ktoś inny</source>
+            <translation>Pokaždé někdo jiný</translation>
+        </message>
+        <message>
+            <source>Rekord do pobicia</source>
+            <translation>Rekord k překonání</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni wynosi %1, czyli %2 za jej rozmiarem.</source>
+            <translation>Rekord můstku je %1, tedy %2 za jeho velikostí.</translation>
+        </message>
+        <message>
+            <source>rekord skoczni</source>
+            <translation>rekord můstku</translation>
+        </message>
+        <message>
+            <source>Sezon bez dominatora</source>
+            <translation>Sezona bez vládce</translation>
+        </message>
+        <message>
+            <source>Konkursy w tym sezonie: %1, różni zwycięzcy: %2.</source>
+            <translation>Závody v této sezoně: %1, různí vítězové: %2.</translation>
+        </message>
+        <message>
+            <source>Sezon jednej osoby</source>
+            <translation>Sezona jednoho jména</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z %3 konkursów sezonu.</source>
+            <translation>%1 vyhrává %2 z %3 závodů sezony.</translation>
+        </message>
+        <message>
+            <source>wygranych konkursów</source>
+            <translation>vyhraných závodů</translation>
+        </message>
+        <message>
+            <source>Tłok na podium</source>
+            <translation>Tlačenice na stupních</translation>
+        </message>
+        <message>
+            <source>Ile zwykle wystarcza</source>
+            <translation>Kolik obvykle stačí</translation>
+        </message>
+        <message>
+            <source>Średnia przewaga zwycięzcy w tym sezonie: %1. Najmniejsza: %2 (%3).</source>
+            <translation>Průměrný náskok vítěze v této sezoně: %1. Nejmenší: %2 (%3).</translation>
+        </message>
+        <message>
+            <source>Prowadzenie po pierwszej serii</source>
+            <translation>Vedení po prvním kole</translation>
+        </message>
+        <message>
+            <source>Lider po pierwszej serii wygrywa w tym sezonie %1 z %2 konkursów.</source>
+            <translation>Vedoucí po prvním kole vyhrává v této sezoně %1 z %2 závodů.</translation>
+        </message>
+        <message>
+            <source>obronionych prowadzeń</source>
+            <translation>obhájených vedení</translation>
+        </message>
+        <message>
+            <source>Czy kwalifikacje coś mówią?</source>
+            <translation>Říkají kvalifikace něco?</translation>
+        </message>
+        <message>
+            <source>Ostatnio o włos</source>
+            <translation>Minule o vlásek</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs (%1): całe podium mieści się w %2.</source>
+            <translation>Předchozí závod (%1): celé stupně se vejdou do %2.</translation>
+        </message>
+        <message>
+            <source>pkt między 1. a 3. miejscem</source>
+            <translation>b. mezi 1. a 3. místem</translation>
+        </message>
+        <message>
+            <source>Ostatnio bez dyskusji</source>
+            <translation>Minule bez diskuse</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs (%1) wygrywa %2 z przewagą %3.</source>
+            <translation>Předchozí závod (%1) vyhrává %2 s náskokem %3.</translation>
+        </message>
+        <message>
+            <source>Wietrzniej niż zwykle</source>
+            <translation>Větrněji než obvykle</translation>
+        </message>
+        <message>
+            <source>Średni wiatr w konkursach sezonu to %1 m/s, dziś przed startem %2 m/s.</source>
+            <translation>Průměrný vítr v závodech sezony je %1 m/s, dnes před startem %2 m/s.</translation>
+        </message>
+        <message>
+            <source>m/s przed startem</source>
+            <translation>m/s před startem</translation>
+        </message>
+        <message>
+            <source>Spokojniej niż zwykle</source>
+            <translation>Klidněji než obvykle</translation>
+        </message>
+        <message>
+            <source>Średni wiatr w konkursach sezonu to %1 m/s. Dziś prawie go nie ma, więc decydują same skoki.</source>
+            <translation>Průměrný vítr v závodech sezony je %1 m/s. Dnes skoro nefouká, takže rozhodnou samotné skoky.</translation>
+        </message>
+        <message>
+            <source>Półmetek</source>
+            <translation>Polovina cesty</translation>
+        </message>
+        <message>
+            <source>To %1. z %2 konkursów sezonu: dokładnie połowa drogi.</source>
+            <translation>Je to %1. z %2 závodů sezony: přesně polovina cesty.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs sezonu</source>
+            <translation>Poslední závod sezony</translation>
+        </message>
+        <message>
+            <source>Po dzisiejszych skokach wszystkie miejsca będą już rozdane.</source>
+            <translation>Po dnešních skocích budou všechna místa rozdělena.</translation>
+        </message>
+        <message>
+            <source>Skąd są dzisiejsi skoczkowie</source>
+            <translation>Odkud jsou dnešní skokani</translation>
+        </message>
+        <message>
+            <source>Kraje na liście startowej: %1. Najliczniejsza grupa: %2, %3.</source>
+            <translation>Země na startovní listině: %1. Nejpočetnější skupina: %2, %3.</translation>
+        </message>
+        <message>
+            <source>W pojedynkę za cały kraj</source>
+            <translation>Sám za celou zemi</translation>
+        </message>
+        <message>
+            <source>osoba z tego kraju</source>
+            <translation>osoba z této země</translation>
+        </message>
+        <message>
+            <source>Przed własną publicznością</source>
+            <translation>Před domácím publikem</translation>
+        </message>
+        <message>
+            <source>Gospodarze umieją tu wygrywać</source>
+            <translation>Domácí tu umějí vyhrávat</translation>
+        </message>
+        <message>
+            <source>Gospodarze wciąż czekają</source>
+            <translation>Domácí stále čekají</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni kraj gospodarzy wygrywa %1 z %2 konkursów.</source>
+            <translation>Na tomto můstku pořadatelská země vyhrává %1 z %2 závodů.</translation>
+        </message>
+        <message>
+            <source>Dotychczasowe konkursy na tej skoczni: %1. Żadnego nie wygrał kraj gospodarzy.</source>
+            <translation>Dosavadní závody na tomto můstku: %1. Pořadatelská země nevyhrála žádný.</translation>
+        </message>
+        <message>
+            <source>wygranych gospodarzy</source>
+            <translation>vítězství domácích</translation>
+        </message>
+        <message>
+            <source>Najwięcej wygranych</source>
+            <translation>Nejvíce vítězství</translation>
+        </message>
+        <message>
+            <source>%1: %2 w sezonie, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: %2 v sezoně, nejvíc ze všech zemí.</translation>
+        </message>
+        <message>
+            <source>Kto wypełnia dziesiątkę</source>
+            <translation>Kdo plní první desítku</translation>
+        </message>
+        <message>
+            <source>miejsc w dziesiątkach</source>
+            <translation>míst v desítkách</translation>
+        </message>
+        <message>
+            <source>Kraj bez podium</source>
+            <translation>Země bez stupňů vítězů</translation>
+        </message>
+        <message>
+            <source>Najlepiej w tych dniach</source>
+            <translation>Nejlépe v těchto dnech</translation>
+        </message>
+        <message>
+            <source>średnie miejsce w weekend</source>
+            <translation>průměrné místo o víkendu</translation>
+        </message>
+        <message>
+            <source>Komplet</source>
+            <translation>Plný počet</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa tu każdą dotychczasową serię.</source>
+            <translation>%1 tu vyhrává každé dosavadní kolo.</translation>
+        </message>
+        <message>
+            <source>wygranych serii</source>
+            <translation>vyhraných kol</translation>
+        </message>
+        <message>
+            <source>Najdalej od początku</source>
+            <translation>Zatím nejdál</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok tych dni: %1, %2.</source>
+            <translation>Nejdelší skok těchto dnů: %1, %2.</translation>
+        </message>
+        <message>
+            <source>w treningach i kwalifikacjach</source>
+            <translation>v trénincích a kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Jak daleko się tu lata</source>
+            <translation>Jak daleko se tu létá</translation>
+        </message>
+        <message>
+            <source>Punkt K (%1) osiąga %2% dotychczasowych skoków.</source>
+            <translation>Bodu K (%1) dosahuje %2% dosavadních skoků.</translation>
+        </message>
+        <message>
+            <source>skoków do punktu K lub dalej</source>
+            <translation>skoků k bodu K nebo dál</translation>
+        </message>
+        <message>
+            <source>Najlepiej w kwalifikacjach</source>
+            <translation>Nejlepší v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa kwalifikacje z przewagą %2.</source>
+            <translation>%1 vyhrává kvalifikaci s náskokem %2.</translation>
+        </message>
+        <message>
+            <source>pkt w kwalifikacjach</source>
+            <translation>b. v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Niespodzianka kwalifikacji</source>
+            <translation>Překvapení kvalifikace</translation>
+        </message>
+        <message>
+            <source>miejsce w kwalifikacjach</source>
+            <translation>místo v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Kłopoty w kwalifikacjach</source>
+            <translation>Potíže v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji, a w kwalifikacjach dopiero %3.</source>
+            <translation>%1 je v pořadí na %2. místě, v kvalifikaci až %3.</translation>
+        </message>
+        <message>
+            <source>Na czele od dawna</source>
+            <translation>Dlouho v čele</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji „%2” nieprzerwanie od %3 konkursów.</source>
+            <translation>%1 vede pořadí „%2“ nepřetržitě v posledních %3 závodech.</translation>
+        </message>
+        <message>
+            <source>Nowy lider</source>
+            <translation>Nové jméno v čele</translation>
+        </message>
+        <message>
+            <source>%1 broni prowadzenia w klasyfikacji „%2” po raz pierwszy od zmiany na czele.</source>
+            <translation>%1 hájí vedení v pořadí „%2“ poprvé od změny v čele.</translation>
+        </message>
+        <message>
+            <source>miejsce, od ostatniego konkursu</source>
+            <translation>místo, od posledního závodu</translation>
+        </message>
+        <message>
+            <source>Prowadzenie przechodzi z rąk do rąk</source>
+            <translation>Vedení jde z ruky do ruky</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja „%1” ma w tym sezonie już %2 różnych liderów.</source>
+            <translation>Pořadí „%1“ má v této sezoně už %2 různých lídrů.</translation>
+        </message>
+        <message>
+            <source>Okrągła suma</source>
+            <translation>Kulatý součet</translation>
+        </message>
+        <message>
+            <source>%1 ma %2. Do granicy %3 brakuje %4, czyli mniej niż za jedną wygraną.</source>
+            <translation>%1 má %2. K hranici %3 chybí %4, tedy méně než za jedno vítězství.</translation>
+        </message>
+        <message>
+            <source>pkt do okrągłej sumy</source>
+            <translation>b. do kulatého součtu</translation>
+        </message>
+        <message>
+            <source>Ile zabiera czołówka</source>
+            <translation>Kolik si bere špička</translation>
+        </message>
+        <message>
+            <source>Pierwsza trójka klasyfikacji „%1” zbiera %2% wszystkich punktów.</source>
+            <translation>První trojice pořadí „%1“ sbírá %2% všech bodů.</translation>
+        </message>
+        <message>
+            <source>punktów dla pierwszej trójki</source>
+            <translation>bodů pro první trojici</translation>
+        </message>
+        <message>
+            <source>Wysoko bez podium</source>
+            <translation>Vysoko bez stupňů vítězů</translation>
+        </message>
+        <message>
+            <source>miejsce bez żadnego podium</source>
+            <translation>místo bez jediných stupňů</translation>
+        </message>
+        <message>
+            <source>Marsz w górę klasyfikacji</source>
+            <translation>Pochod pořadím vzhůru</translation>
+        </message>
+        <message>
+            <source>%1 przesuwa się w trzech konkursach o co najmniej %2, teraz jest na %3. miejscu.</source>
+            <translation>%1 se ve třech závodech posouvá nejméně o %2, teď je na %3. místě.</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs drużynowy</source>
+            <translation>Předchozí závod družstev</translation>
+        </message>
+        <message>
+            <source>, przewaga %1</source>
+            <translation>, náskok %1</translation>
+        </message>
+        <message>
+            <source>Drużyna nie do pokonania</source>
+            <translation>Družstvo, které nelze porazit</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa konkursy drużynowe %2 z rzędu.</source>
+            <translation>%1 vyhrává závody družstev %2 v řadě.</translation>
+        </message>
+        <message>
+            <source>Drużyna bez wygranej</source>
+            <translation>Družstvo bez vítězství</translation>
+        </message>
+        <message>
+            <source>Najmocniejsze ogniwo</source>
+            <translation>Nejsilnější článek</translation>
+        </message>
+        <message>
+            <source>W poprzednim konkursie drużynowym najlepsze skoki oddaje %1 (%2).</source>
+            <translation>V předchozím závodě družstev má nejlepší skoky %1 (%2).</translation>
+        </message>
+        <message>
+            <source>drużyna najlepszego skoczka</source>
+            <translation>družstvo nejlepšího skokana</translation>
+        </message>
+        <message>
+            <source>Najciaśniejszy finał</source>
+            <translation>Nejtěsnější finiš</translation>
+        </message>
+        <message>
+            <source>Najmniejsza przewaga w konkursie drużynowym: %1 (%2).</source>
+            <translation>Nejmenší náskok v závodě družstev: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>Najrówniejszy skład</source>
+            <translation>Nejvyrovnanější sestava</translation>
+        </message>
+        <message>
+            <source>Skład z doświadczeniem</source>
+            <translation>Sestava se zkušenostmi</translation>
+        </message>
+        <message>
+            <source>Ile drużyn walczy</source>
+            <translation>Kolik družstev bojuje</translation>
+        </message>
+        <message>
+            <source>Drużyny na starcie: %1. Druga seria jest dla %2 najlepszych.</source>
+            <translation>Družstva na startu: %1. Druhé kolo je pro %2 nejlepších.</translation>
+        </message>
+        <message>
+            <source>Wszystko jasne na szczycie</source>
+            <translation>Nahoře je jasno</translation>
+        </message>
+        <message>
+            <source>%1 ma już pewne zwycięstwo w klasyfikacji „%2”. Przewaga wynosi %3.</source>
+            <translation>%1 má už jisté vítězství v pořadí „%2“. Náskok je %3.</translation>
+        </message>
+        <message>
+            <source>Dziś rozstrzyga się wszystko</source>
+            <translation>Dnes se rozhodne o všem</translation>
+        </message>
+        <message>
+            <source>pkt przewagi lidera</source>
+            <translation>b. náskoku vedoucího</translation>
+        </message>
+        <message>
+            <source>Tytuł w zasięgu ręki</source>
+            <translation>Titul na dosah ruky</translation>
+        </message>
+        <message>
+            <source>%1 może już dziś zapewnić sobie zwycięstwo w klasyfikacji „%2”. Potem do końca: %3.</source>
+            <translation>%1 si může už dnes zajistit vítězství v pořadí „%2“. Potom do konce zbývá: %3.</translation>
+        </message>
+        <message>
+            <source>Walka o prowadzenie</source>
+            <translation>Boj o vedení</translation>
+        </message>
+        <message>
+            <source>%1 i %2 mają w klasyfikacji „%3” tyle samo punktów.</source>
+            <translation>%1 a %2 mají v pořadí „%3“ stejně bodů.</translation>
+        </message>
+        <message>
+            <source>%2 traci do prowadzenia %4. W klasyfikacji „%3” lider (%1) może się dziś zmienić.</source>
+            <translation>%2 ztrácí na vedení %4. V pořadí „%3“ se vedoucí jméno (%1) může dnes změnit.</translation>
+        </message>
+        <message>
+            <source>pkt różnicy na szczycie</source>
+            <translation>b. rozdílu na špici</translation>
+        </message>
+        <message>
+            <source>Miejsce %1. klasyfikacji „%2”: %3 ma %4 przewagi, za plecami jest %5.</source>
+            <translation>%1. místo pořadí „%2“: %3 má náskok %4, hned za zády je %5.</translation>
+        </message>
+        <message>
+            <source>Walka o podium klasyfikacji</source>
+            <translation>Boj o stupně v celkovém pořadí</translation>
+        </message>
+        <message>
+            <source>Walka o drugie miejsce</source>
+            <translation>Boj o druhé místo</translation>
+        </message>
+        <message>
+            <source>Walka o pierwszą piątkę</source>
+            <translation>Boj o první pětku</translation>
+        </message>
+        <message>
+            <source>Walka o pierwszą dziesiątkę</source>
+            <translation>Boj o první desítku</translation>
+        </message>
+        <message>
+            <source>pkt różnicy</source>
+            <translation>b. rozdílu</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy: %1</source>
+            <translation>Poslední závody: %1</translation>
+        </message>
+        <message>
+            <source>kwalifikacje %1.</source>
+            <translation>kvalifikace %1.</translation>
+        </message>
+        <message>
+            <source>seria próbna %1.</source>
+            <translation>zkušební kolo %1.</translation>
+        </message>
+        <message>
+            <source>trening %1.</source>
+            <translation>trénink %1.</translation>
+        </message>
+        <message>
+            <source>W tych dniach: %1</source>
+            <translation>V těchto dnech: %1</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni: %1</source>
+            <translation>Na tomto můstku: %1</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni najlepiej %1. miejsce</source>
+            <translation>Na tomto můstku nejlépe %1. místo</translation>
+        </message>
+        <message>
+            <source>%1: %2. miejsce, %3</source>
+            <translation>%1: %2. místo, %3</translation>
+        </message>
+        <message>
+            <source>W sezonie: %1, %2</source>
+            <translation>V sezoně: %1, %2</translation>
+        </message>
+        <message>
+            <source>W sezonie: %1</source>
+            <translation>V sezoně: %1</translation>
+        </message>
+        <message>
+            <source>%1 skacze ostatnio średnio o %2 na skok lepiej niż wcześniej w sezonie, licząc względem czołówki.</source>
+            <translation>%1 skáče poslední dobou proti špičce průměrně o %2 na skok lépe než dříve v sezoně.</translation>
+        </message>
+        <message>
+            <source>Pojedynek: %1 wyżej niż %2</source>
+            <translation>Souboj: %1 výš než %2</translation>
+        </message>
+        <message>
+            <source>Pierwsze i drugie miejsce dzieli mniej niż 2 pkt</source>
+            <translation>První a druhé místo dělí méně než 2 b.</translation>
+        </message>
+        <message>
+            <source>Na podium trzy różne kraje</source>
+            <translation>Na stupních tři různé země</translation>
+        </message>
+        <message>
+            <source>Na podium co najmniej dwie osoby z jednego kraju</source>
+            <translation>Na stupních nejméně dvě osoby z jedné země</translation>
+        </message>
+        <message>
+            <source>Wygrywa ktoś spoza pierwszej dziesiątki klasyfikacji „%1”</source>
+            <translation>Vyhraje někdo mimo první desítku pořadí „%1“</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji (%1) na podium</source>
+            <translation>Vedoucí pořadí (%1) na stupních</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji (%1) poza pierwszą dziesiątką</source>
+            <translation>Vedoucí pořadí (%1) mimo první desítku</translation>
+        </message>
+        <message>
+            <source>Zwycięzca kwalifikacji (%1) wygrywa też konkurs</source>
+            <translation>Vítěz kvalifikace (%1) vyhraje i závod</translation>
+        </message>
+        <message>
+            <source>Wygrywa ktoś, kto jeszcze nigdy nie wygrał konkursu</source>
+            <translation>Vyhraje někdo, kdo ještě nikdy závod nevyhrál</translation>
+        </message>
+        <message>
+            <source>Ktoś z gospodarzy w pierwszej dziesiątce</source>
+            <translation>Někdo z pořadatelské země v první desítce</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo dla kraju: %1</source>
+            <translation>Vítězství pro zemi: %1</translation>
+        </message>
+        <message>
+            <source>%1 w pierwszej piątce</source>
+            <translation>%1 v první pětce</translation>
+        </message>
+        <message>
+            <source>Na szczycie ciasno</source>
+            <translation>Nahoře je těsno</translation>
+        </message>
+        <message>
+            <source>Duża przewaga</source>
+            <translation>Velký náskok</translation>
+        </message>
+        <message>
+            <source>Sprawa otwarta</source>
+            <translation>Otevřená věc</translation>
+        </message>
+        <message>
+            <source>Czy to się utrzyma?</source>
+            <translation>Vydrží to?</translation>
+        </message>
+        <message>
+            <source>O włos</source>
+            <translation>O vlásek</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa z przewagą %2. Drugie miejsce: %3.</source>
+            <translation>%1 vyhrává s náskokem %2. Druhé místo: %3.</translation>
+        </message>
+        <message>
+            <source>Bez dyskusji</source>
+            <translation>Bez diskuse</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa z przewagą %2.</source>
+            <translation>%1 vyhrává s náskokem %2.</translation>
+        </message>
+        <message>
+            <source>Najciaśniej w sezonie</source>
+            <translation>Nejtěsněji v sezoně</translation>
+        </message>
+        <message>
+            <source>pkt, najmniej w sezonie</source>
+            <translation>b., nejméně v sezoně</translation>
+        </message>
+        <message>
+            <source>Największa przewaga sezonu</source>
+            <translation>Největší náskok sezony</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa o %2, najwyżej w tym sezonie.</source>
+            <translation>%1 vyhrává o %2, nejvíc v této sezoně.</translation>
+        </message>
+        <message>
+            <source>pkt, najwięcej w sezonie</source>
+            <translation>b., nejvíc v sezoně</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo</source>
+            <translation>První vítězství</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa konkurs po raz pierwszy. Wcześniej: %2.</source>
+            <translation>%1 vyhrává závod poprvé. Dříve: %2.</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa konkurs po raz pierwszy, i to bez żadnego wcześniejszego podium.</source>
+            <translation>%1 vyhrává závod poprvé, a to bez jediných dřívějších stupňů.</translation>
+        </message>
+        <message>
+            <source>wygrana w karierze</source>
+            <translation>vítězství v kariéře</translation>
+        </message>
+        <message>
+            <source>Seria trwa</source>
+            <translation>Série trvá</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa %2 z rzędu.</source>
+            <translation>%1 vyhrává %2 v řadě.</translation>
+        </message>
+        <message>
+            <source>Powrót na szczyt</source>
+            <translation>Návrat na vrchol</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa po %2 konkursach przerwy.</source>
+            <translation>%1 vyhrává po %2 závodech čekání.</translation>
+        </message>
+        <message>
+            <source>Kolejne zwycięstwo</source>
+            <translation>Další vítězství</translation>
+        </message>
+        <message>
+            <source>%1 ma teraz %2, z czego %3 w tym sezonie.</source>
+            <translation>%1 má teď %2, z toho %3 v této sezoně.</translation>
+        </message>
+        <message>
+            <source>Najdalej</source>
+            <translation>Nejdál</translation>
+        </message>
+        <message>
+            <source>%1 skacze najdalej ze wszystkich: %2.</source>
+            <translation>%1 skáče nejdál ze všech: %2.</translation>
+        </message>
+        <message>
+            <source>Najdalej skacze %1: %2. Daje to %3. miejsce.</source>
+            <translation>Nejdál skáče %1: %2. Dává to %3. místo.</translation>
+        </message>
+        <message>
+            <source>najdłuższy skok</source>
+            <translation>nejdelší skok</translation>
+        </message>
+        <message>
+            <source>Skocznia robi się krótka</source>
+            <translation>Můstek začíná být krátký</translation>
+        </message>
+        <message>
+            <source>Skoki do rozmiaru skoczni (%1) lub dalej: %2.</source>
+            <translation>Skoky k velikosti můstku (%1) nebo dál: %2.</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni</source>
+            <translation>Rekord můstku</translation>
+        </message>
+        <message>
+            <source>%1 poprawia rekord: %2, poprzedni wynosił %3.</source>
+            <translation>%1 zlepšuje rekord: %2, předchozí byl %3.</translation>
+        </message>
+        <message>
+            <source>nowy rekord skoczni</source>
+            <translation>nový rekord můstku</translation>
+        </message>
+        <message>
+            <source>Najładniejszy skok serii</source>
+            <translation>Nejkrásnější skok kola</translation>
+        </message>
+        <message>
+            <source>Najwyższe noty dostaje %1: %2 za styl.</source>
+            <translation>Nejvyšší známky dostává %1: %2 za styl.</translation>
+        </message>
+        <message>
+            <source>pkt za styl</source>
+            <translation>b. za styl</translation>
+        </message>
+        <message>
+            <source>W ostatniej serii dalej</source>
+            <translation>V posledním kole dál</translation>
+        </message>
+        <message>
+            <source>W ostatniej serii krócej</source>
+            <translation>V posledním kole kratší</translation>
+        </message>
+        <message>
+            <source>Średnia odległość: %1 w pierwszej serii, %2 w ostatniej.</source>
+            <translation>Průměrná délka: %1 v prvním kole, %2 v posledním.</translation>
+        </message>
+        <message>
+            <source>różnicy średnich</source>
+            <translation>rozdílu průměrů</translation>
+        </message>
+        <message>
+            <source>Wiatr nie był dla wszystkich taki sam</source>
+            <translation>Vítr nebyl pro všechny stejný</translation>
+        </message>
+        <message>
+            <source>%1 dostaje za wiatr %2, a %3 %4. Różnica to %5.</source>
+            <translation>Za vítr dostává %1 %2 a %3 %4. Rozdíl je %5.</translation>
+        </message>
+        <message>
+            <source>pkt różnicy za wiatr</source>
+            <translation>b. rozdílu za vítr</translation>
+        </message>
+        <message>
+            <source>Trudne lądowania</source>
+            <translation>Těžké doskoky</translation>
+        </message>
+        <message>
+            <source>Jeden upadek w tej serii: %1, %2. miejsce.</source>
+            <translation>Jeden pád v tomto kole: %1, %2. místo.</translation>
+        </message>
+        <message>
+            <source>Upadki w tej serii: %1.</source>
+            <translation>Pády v tomto kole: %1.</translation>
+        </message>
+        <message>
+            <source>Krócej, a wygrywa</source>
+            <translation>Kratší skoky, a přesto výhra</translation>
+        </message>
+        <message>
+            <source>Krócej, a prowadzi</source>
+            <translation>Kratší skoky, a přesto vedení</translation>
+        </message>
+        <message>
+            <source>%1 skacze łącznie o %2 krócej niż %3. O wyniku decydują noty, wiatr i belka.</source>
+            <translation>%1 skáče celkem o %2 méně než %3. O výsledku rozhodují známky, vítr a nájezd.</translation>
+        </message>
+        <message>
+            <source>łącznie krócej</source>
+            <translation>celkem méně</translation>
+        </message>
+        <message>
+            <source>Całe podium dla jednego kraju</source>
+            <translation>Celé stupně pro jednu zemi</translation>
+        </message>
+        <message>
+            <source>Dwa miejsca na podium</source>
+            <translation>Dvě místa na stupních</translation>
+        </message>
+        <message>
+            <source>Siła drużyny</source>
+            <translation>Síla družstva</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz na podium</source>
+            <translation>Poprvé na stupních</translation>
+        </message>
+        <message>
+            <source>%1 kończy na %2. miejscu. Wcześniej najlepszy wynik: %3.</source>
+            <translation>%1 končí na %2. místě. Dříve nejlepší výsledek: %3.</translation>
+        </message>
+        <message>
+            <source>%1. miejsce</source>
+            <translation>%1. místo</translation>
+        </message>
+        <message>
+            <source>brak</source>
+            <translation>žádný</translation>
+        </message>
+        <message>
+            <source>miejsce, pierwsze podium</source>
+            <translation>místo, první stupně</translation>
+        </message>
+        <message>
+            <source>Zła passa przełamana</source>
+            <translation>Špatná série je u konce</translation>
+        </message>
+        <message>
+            <source>%1 zdobywa punkty pierwszy raz od %2 konkursów: %3. miejsce.</source>
+            <translation>%1 boduje poprvé za %2 závodů: %3. místo.</translation>
+        </message>
+        <message>
+            <source>miejsce i koniec złej passy</source>
+            <translation>místo a konec špatné série</translation>
+        </message>
+        <message>
+            <source>Przełamania nie ma</source>
+            <translation>Obrat nepřichází</translation>
+        </message>
+        <message>
+            <source>Najlepszy wynik</source>
+            <translation>Nejlepší výsledek</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce w karierze</source>
+            <translation>nejlepší místo kariéry</translation>
+        </message>
+        <message>
+            <source>Z daleka do czołówki</source>
+            <translation>Zdaleka mezi nejlepší</translation>
+        </message>
+        <message>
+            <source>Najlepszy skok na pocieszenie</source>
+            <translation>Nejlepší skok na útěchu</translation>
+        </message>
+        <message>
+            <source>Ostatnią serię wygrywa %1, ale w całym konkursie to %2. miejsce.</source>
+            <translation>Poslední kolo vyhrává %1, ale v celém závodě je to %2. místo.</translation>
+        </message>
+        <message>
+            <source>pkt w ostatniej serii</source>
+            <translation>b. v posledním kole</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo z ataku</source>
+            <translation>Vítězství z útoku</translation>
+        </message>
+        <message>
+            <source>%1 po pierwszej serii jest na %2. miejscu. Drugi skok wystarcza do wygranej.</source>
+            <translation>%1 je po prvním kole na %2. místě. Druhý skok stačí k vítězství.</translation>
+        </message>
+        <message>
+            <source>od pierwszej serii</source>
+            <translation>od prvního kola</translation>
+        </message>
+        <message>
+            <source>Prowadzenie stracone</source>
+            <translation>Ztracené vedení</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi po pierwszej serii i kończy na %2. miejscu.</source>
+            <translation>%1 vede po prvním kole a končí na %2. místě.</translation>
+        </message>
+        <message>
+            <source>po ostatniej serii</source>
+            <translation>po posledním kole</translation>
+        </message>
+        <message>
+            <source>Rzutem na taśmę</source>
+            <translation>Na poslední chvíli</translation>
+        </message>
+        <message>
+            <source>%1 ledwo wchodzi do drugiej serii (%2. miejsce), a kończy na %3.</source>
+            <translation>%1 se stěží dostává do druhého kola (%2. místo) a končí na %3.</translation>
+        </message>
+        <message>
+            <source>Najlepsze skoki dnia</source>
+            <translation>Nejlepší skoky dne</translation>
+        </message>
+        <message>
+            <source>Gdyby liczyć osobno, wygrywa %1 (%2).</source>
+            <translation>Při počítání jednotlivců vyhrává %1 (%2).</translation>
+        </message>
+        <message>
+            <source>miejsce drużyny</source>
+            <translation>místo družstva</translation>
+        </message>
+        <message>
+            <source>Dzień nie dla faworyta</source>
+            <translation>Den, který favoritovi nepřeje</translation>
+        </message>
+        <message>
+            <source>miejsce faworyta</source>
+            <translation>místo favorita</translation>
+        </message>
+        <message>
+            <source>Niespodzianka dnia</source>
+            <translation>Překvapení dne</translation>
+        </message>
+        <message>
+            <source>Kurs na wygraną przed konkursem: %2. Mało kto stawiał na to nazwisko: %1.</source>
+            <translation>Kurz na vítězství před závodem: %2. Na toto jméno sázel málokdo: %1.</translation>
+        </message>
+        <message>
+            <source>kurs na zwycięstwo</source>
+            <translation>kurz na vítězství</translation>
+        </message>
+        <message>
+            <source>Wiatr jest dziś nieznany</source>
+            <translation>Vítr je dnes neznámý</translation>
+        </message>
+        <message>
+            <source>Prawie bezwietrznie</source>
+            <translation>Téměř bezvětří</translation>
+        </message>
+        <message>
+            <source>Lekki</source>
+            <translation>Slabý</translation>
+        </message>
+        <message>
+            <source>Wyraźny</source>
+            <translation>Znatelný</translation>
+        </message>
+        <message>
+            <source>Mocny</source>
+            <translation>Silný</translation>
+        </message>
+        <message>
+            <source>Bardzo mocny</source>
+            <translation>Velmi silný</translation>
+        </message>
+        <message>
+            <source>Wiatr głównie z boku</source>
+            <translation>Vítr hlavně ze strany</translation>
+        </message>
+        <message>
+            <source>%1 wiatr pod narty</source>
+            <translation>%1 vítr pod lyže</translation>
+        </message>
+        <message>
+            <source>%1 wiatr w plecy</source>
+            <translation>%1 vítr do zad</translation>
+        </message>
+        <message>
+            <source>, bardzo zmienny</source>
+            <translation>, velmi proměnlivý</translation>
+        </message>
+        <message>
+            <source>, zmienny</source>
+            <translation>, proměnlivý</translation>
+        </message>
+        <message>
+            <source>, równy</source>
+            <translation>, stálý</translation>
+        </message>
+        <message>
+            <source>Kolejne osoby mogą trafić na zupełnie inne warunki. Liczą się szczęście i przelicznik.</source>
+            <translation>Další závodníci mohou trafit úplně jiné podmínky. Rozhoduje štěstí a přepočet.</translation>
+        </message>
+        <message>
+            <source>Nad progiem pomaga, niżej dociska do zeskoku. Odległości będą krótsze, niż zapowiada wybicie.</source>
+            <translation>Nad hranou pomáhá, níž tlačí k doskočišti. Skoky budou kratší, než slibuje odraz.</translation>
+        </message>
+        <message>
+            <source>Nad progiem dociska, niżej pomaga. Kto przetrwa początek lotu, odleci daleko.</source>
+            <translation>Nad hranou tlačí dolů, níž pomáhá. Kdo přečká začátek letu, poletí daleko.</translation>
+        </message>
+        <message>
+            <source>Taki wiatr niesie daleko. Jury może obniżać belkę, a przelicznik odejmie sporo punktów.</source>
+            <translation>Takový vítr nese daleko. Jury může snížit nájezd a přepočet odečte hodně bodů.</translation>
+        </message>
+        <message>
+            <source>Wiatr pomaga dłużej utrzymać się w powietrzu. Przelicznik odejmuje za to punkty.</source>
+            <translation>Vítr pomáhá déle se udržet ve vzduchu. Přepočet za to odečítá body.</translation>
+        </message>
+        <message>
+            <source>Trudne warunki: wiatr dociska do zeskoku. Dalekie skoki będą rzadkie, przelicznik dodaje punkty.</source>
+            <translation>Těžké podmínky: vítr tlačí k doskočišti. Dlouhé skoky budou vzácné, přepočet přidává body.</translation>
+        </message>
+        <message>
+            <source>Wiatr skraca skoki. Najwięcej zyskują ci, którzy mocno się wybijają.</source>
+            <translation>Vítr skoky zkracuje. Nejvíc získávají ti, kdo mají silný odraz.</translation>
+        </message>
+        <message>
+            <source>Boczny wiatr utrudnia prowadzenie nart, ale przelicznik go nie widzi.</source>
+            <translation>Boční vítr ztěžuje vedení lyží, ale přepočet ho nevidí.</translation>
+        </message>
+        <message>
+            <source>Warunki równe dla wszystkich. Decydują same skoki.</source>
+            <translation>Podmínky stejné pro všechny. Rozhodují samotné skoky.</translation>
+        </message>
+        <message>
+            <source>%1 pkt</source>
+            <translation>%1 b.</translation>
+        </message>
+        <message>
+            <source>%1 m</source>
+            <translation>%1 m</translation>
+        </message>
+        <message>
+            <source>Co po wygranej?</source>
+            <translation>Co přijde po vítězství?</translation>
+        </message>
+        <message>
+            <source>Po zwycięstwie %1 kończy następny konkurs przeciętnie na miejscu %2.</source>
+            <translation>Po vítězství %1 končí další závod průměrně na místě %2.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce po wygranej</source>
+            <translation>průměrné místo po vítězství</translation>
+        </message>
+        <message>
+            <source>Dwa razy z rzędu?</source>
+            <translation>Dvakrát po sobě?</translation>
+        </message>
+        <message>
+            <source>Poprzedni konkurs na tej skoczni wygrywa %1. Dziś druga próba w tym samym miejscu.</source>
+            <translation>Předchozí závod na tomto můstku vyhrává %1. Dnes přichází druhý pokus na stejném místě.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak tu wygrać: poprzedni konkurs na tej skoczni był najlepszym dowodem.</source>
+            <translation>%1 ví, jak se tu vyhrává: předchozí závod na tomto můstku je nejlepším důkazem.</translation>
+        </message>
+        <message>
+            <source>miejsce w poprzednim konkursie</source>
+            <translation>místo v předchozím závodě</translation>
+        </message>
+        <message>
+            <source>Sezon życia</source>
+            <translation>Životní sezona</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje w tym sezonie średnio %2. miejsce. W poprzednich było to %3.</source>
+            <translation>%1 má v této sezoně průměrně %2. místo. V předchozích to bylo %3.</translation>
+        </message>
+        <message>
+            <source>Trudniejszy sezon</source>
+            <translation>Těžší sezona</translation>
+        </message>
+        <message>
+            <source>%1: dawniej średnio %2. miejsce, w tym sezonie %3. Wynik w dziesiątce byłby dziś dobrym znakiem.</source>
+            <translation>%1: dříve průměrně %2. místo, v této sezoně %3. Výsledek v desítce by dnes byl dobrým znamením.</translation>
+        </message>
+        <message>
+            <source>Ciągle drugie miejsce</source>
+            <translation>Pořád druhé místo</translation>
+        </message>
+        <message>
+            <source>%1 kończy w tym sezonie na drugim miejscu już %2. Wygrane: %3.</source>
+            <translation>%1 v této sezoně končí na druhém místě už %2. Vítězství: %3.</translation>
+        </message>
+        <message>
+            <source>Tuż za dziesiątką</source>
+            <translation>Těsně za desítkou</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje 11. lub 12. miejsce w tym sezonie już %2. Do dziesiątki brakuje drobiazgu.</source>
+            <translation>%1 obsazuje 11. nebo 12. místo v této sezoně už %2. K desítce chybí maličkost.</translation>
+        </message>
+        <message>
+            <source>O jedno miejsce za mało</source>
+            <translation>O jedno místo méně</translation>
+        </message>
+        <message>
+            <source>Druga seria wciąż czeka</source>
+            <translation>Druhé kolo stále čeká</translation>
+        </message>
+        <message>
+            <source>Dziesiątka na horyzoncie</source>
+            <translation>Desítka na obzoru</translation>
+        </message>
+        <message>
+            <source>Polowanie na pierwsze punkty</source>
+            <translation>Lov na první body</translation>
+        </message>
+        <message>
+            <source>%1 ma za sobą %2 i wciąż czeka na pierwsze punkty.</source>
+            <translation>%1 má za sebou %2 a stále čeká na první body.</translation>
+        </message>
+        <message>
+            <source>Piękna seria przerwana</source>
+            <translation>Konec pěkné série</translation>
+        </message>
+        <message>
+            <source>Wypadek przy pracy?</source>
+            <translation>Jen malé zaváhání?</translation>
+        </message>
+        <message>
+            <source>Ostatnie %2. miejsce to najgorszy wynik tego sezonu. %1 jest jednak w klasyfikacji na %3. pozycji.</source>
+            <translation>Poslední %2. místo je nejhorší výsledek této sezony. %1 je přesto v pořadí na %3. pozici.</translation>
+        </message>
+        <message>
+            <source>najgorsze miejsce w sezonie</source>
+            <translation>nejhorší místo v sezoně</translation>
+        </message>
+        <message>
+            <source>Po wyniku życia</source>
+            <translation>Po životním výsledku</translation>
+        </message>
+        <message>
+            <source>%1 przyjeżdża prosto z najlepszego wyniku w karierze: to %2. miejsce w ostatnim konkursie.</source>
+            <translation>%1 přijíždí rovnou po nejlepším výsledku kariéry: %2. místo v posledním závodě.</translation>
+        </message>
+        <message>
+            <source>Po schodach w górę</source>
+            <translation>Po schodech nahoru</translation>
+        </message>
+        <message>
+            <source>Każdy konkurs lepszy od poprzedniego: %1, %2.</source>
+            <translation>Každý závod lepší než ten předchozí: %1, %2.</translation>
+        </message>
+        <message>
+            <source>Po schodach w dół</source>
+            <translation>Po schodech dolů</translation>
+        </message>
+        <message>
+            <source>Każdy konkurs trochę gorszy od poprzedniego: %1, %2. Pora to zatrzymać.</source>
+            <translation>Každý závod o něco horší než ten předchozí: %1, %2. Je čas to zastavit.</translation>
+        </message>
+        <message>
+            <source>Zaczarowane miejsce</source>
+            <translation>Začarované místo</translation>
+        </message>
+        <message>
+            <source>%1 od %2 konkursów kończy dokładnie na tym samym, %3. miejscu.</source>
+            <translation>%1 už %2 závody končí přesně na stejném, %3. místě.</translation>
+        </message>
+        <message>
+            <source>Tu wszystko się zaczęło</source>
+            <translation>Tady to všechno začalo</translation>
+        </message>
+        <message>
+            <source>Miejsce dobrych wspomnień</source>
+            <translation>Místo dobrých vzpomínek</translation>
+        </message>
+        <message>
+            <source>Pech z protokołu</source>
+            <translation>Smůla v protokolu</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy konkurs bez ważnego skoku.</source>
+            <translation>%1 v této sezoně už %2 končí závod bez platného skoku.</translation>
+        </message>
+        <message>
+            <source>Prowadzenie, które ucieka</source>
+            <translation>Vedení, které uniká</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w tym sezonie po pierwszej serii już %2, ale żadnego z tych konkursów nie wygrywa.</source>
+            <translation>%1 vede v této sezoně po prvním kole už %2, ale žádný z těch závodů nevyhrává.</translation>
+        </message>
+        <message>
+            <source>Wygrywa serie, nie konkursy</source>
+            <translation>Vyhrává kola, ne závody</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie najlepszy skok serii już %2, a mimo to ani jednej wygranej.</source>
+            <translation>%1 má v této sezoně nejlepší skok kola už %2, a přesto žádné vítězství.</translation>
+        </message>
+        <message>
+            <source>wygrane serie</source>
+            <translation>vyhraná kola</translation>
+        </message>
+        <message>
+            <source>U siebie najlepiej</source>
+            <translation>Doma nejlépe</translation>
+        </message>
+        <message>
+            <source>%1 zajmuje przed własną publicznością średnio %2. miejsce, a poza krajem %3.</source>
+            <translation>%1 má před domácím publikem průměrně %2. místo, v cizině %3.</translation>
+        </message>
+        <message>
+            <source>średnie miejsce u siebie</source>
+            <translation>průměrné místo doma</translation>
+        </message>
+        <message>
+            <source>Własne trybuny ciążą</source>
+            <translation>Domácí tribuny tíží</translation>
+        </message>
+        <message>
+            <source>%1 skacze w kraju gorzej niż za granicą: średnio %2. miejsce zamiast %3.</source>
+            <translation>%1 skáče doma hůře než v cizině: průměrně %2. místo místo %3.</translation>
+        </message>
+        <message>
+            <source>Brakuje tylko wygranej u siebie</source>
+            <translation>Chybí už jen výhra doma</translation>
+        </message>
+        <message>
+            <source>%1 ma na koncie %2, ale żadnego we własnym kraju.</source>
+            <translation>%1 má na kontě %2, ale žádné ve vlastní zemi.</translation>
+        </message>
+        <message>
+            <source>Młodość w czołówce</source>
+            <translation>Mládí na špici</translation>
+        </message>
+        <message>
+            <source>%1 ma dopiero %2 i już %3. miejsce w konkursie na koncie.</source>
+            <translation>%1 má teprve %2 a na kontě už %3. místo v závodě.</translation>
+        </message>
+        <message>
+            <source>wiek w latach</source>
+            <translation>věk v letech</translation>
+        </message>
+        <message>
+            <source>Wiek to tylko liczba</source>
+            <translation>Věk je jen číslo</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i w tym sezonie nadal kończy konkursy w dziesiątce. Najlepiej: %3. miejsce.</source>
+            <translation>%1 má %2 a v této sezoně stále končí závody v desítce. Nejlépe: %3. místo.</translation>
+        </message>
+        <message>
+            <source>Urodziny tuż-tuż</source>
+            <translation>Narozeniny za dveřmi</translation>
+        </message>
+        <message>
+            <source>%1 za chwilę kończy %2. Dobry wynik byłby prezentem przed czasem.</source>
+            <translation>%1 za chvíli oslaví %2. Dobrý výsledek by byl dárkem předem.</translation>
+        </message>
+        <message>
+            <source>Okrągły skok</source>
+            <translation>Kulatý skok</translation>
+        </message>
+        <message>
+            <source>%1 może dziś oddać skok numer %2 w konkursach z tego zapisu.</source>
+            <translation>%1 může dnes předvést %2. závodní skok v této uložené hře.</translation>
+        </message>
+        <message>
+            <source>Dziesiątka to drugi dom</source>
+            <translation>V desítce jako doma</translation>
+        </message>
+        <message>
+            <source>Stały gość na podium</source>
+            <translation>Stálý host na stupních</translation>
+        </message>
+        <message>
+            <source>Nikt nie stoi w tym sezonie na podium częściej: %1, już %2.</source>
+            <translation>Nikdo není v této sezoně na stupních častěji: %1, už %2.</translation>
+        </message>
+        <message>
+            <source>Najwięcej metrów w powietrzu</source>
+            <translation>Nejvíc metrů ve vzduchu</translation>
+        </message>
+        <message>
+            <source>%1 ma w konkursach tego sezonu łącznie %2 m skoków. To najwięcej ze wszystkich.</source>
+            <translation>%1 má v závodech této sezony celkem %2 m skoků, nejvíc ze všech.</translation>
+        </message>
+        <message>
+            <source>łączna długość skoków</source>
+            <translation>celková délka skoků</translation>
+        </message>
+        <message>
+            <source>Średnio najdalej</source>
+            <translation>V průměru nejdál</translation>
+        </message>
+        <message>
+            <source>%1 ląduje w tym sezonie średnio na %2% odległości punktu K. Nikt nie skacze równie daleko.</source>
+            <translation>%1 v této sezoně doskakuje průměrně na %2% vzdálenosti bodu K. Nikdo neskáče tak daleko.</translation>
+        </message>
+        <message>
+            <source>punktu K średnio</source>
+            <translation>bodu K v průměru</translation>
+        </message>
+        <message>
+            <source>Lądowanie do poprawy</source>
+            <translation>Doskok k vylepšení</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie najwięcej upadków: %2.</source>
+            <translation>%1 má v této sezoně nejvíc pádů: %2.</translation>
+        </message>
+        <message>
+            <source>Awans sezonu</source>
+            <translation>Posun sezony</translation>
+        </message>
+        <message>
+            <source>%1 ma największy skok w górę w jednej serii: z %2. na %3. miejsce (%4).</source>
+            <translation>%1 má největší posun v jednom kole: z %2. na %3. místo (%4).</translation>
+        </message>
+        <message>
+            <source>Spadek sezonu</source>
+            <translation>Pád sezony</translation>
+        </message>
+        <message>
+            <source>Najboleśniejsza druga seria sezonu: %1, z %2. na %3. miejsce (%4).</source>
+            <translation>Nejbolestivější druhé kolo sezony: %1, z %2. na %3. místo (%4).</translation>
+        </message>
+        <message>
+            <source>Najlepsze pojedyncze skoki</source>
+            <translation>Nejlepší jednotlivé skoky</translation>
+        </message>
+        <message>
+            <source>%1 ma najwięcej wygranych serii w tym sezonie: %2.</source>
+            <translation>%1 má v této sezoně nejvíc vyhraných kol: %2.</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo bez skazy</source>
+            <translation>Vítězství bez kazu</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie wygrywa konkurs z najlepszym skokiem w każdej serii.</source>
+            <translation>%1 v této sezoně už %2 vyhrává závod s nejlepším skokem v každém kole.</translation>
+        </message>
+        <message>
+            <source>Wygrywa o włos</source>
+            <translation>Vyhrává o vlásek</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa w tym sezonie już %2 z przewagą mniejszą niż 2 pkt.</source>
+            <translation>%1 v této sezoně už %2 vyhrává s náskokem menším než 2 b.</translation>
+        </message>
+        <message>
+            <source>Najwyraźniejsza wygrana sezonu</source>
+            <translation>Nejjasnější výhra sezony</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa (%2) z przewagą %3. Większej w tym sezonie nie ma.</source>
+            <translation>%1 vyhrává (%2) s náskokem %3. Větší v této sezoně není.</translation>
+        </message>
+        <message>
+            <source>Najlepiej oceniony skok sezonu</source>
+            <translation>Nejlépe hodnocený skok sezony</translation>
+        </message>
+        <message>
+            <source>%1 dostaje za jeden skok %2: %3, %4.</source>
+            <translation>%1 dostává za jediný skok %2: %3, %4.</translation>
+        </message>
+        <message>
+            <source>pkt za jeden skok</source>
+            <translation>b. za jeden skok</translation>
+        </message>
+        <message>
+            <source>Z niższej belki</source>
+            <translation>Z nižšího nájezdu</translation>
+        </message>
+        <message>
+            <source>%1 najwięcej zyskuje na przeliczniku za belkę: średnio %2 za skok.</source>
+            <translation>%1 nejvíc získává z přepočtu za nájezd: průměrně %2 za skok.</translation>
+        </message>
+        <message>
+            <source>pkt za belkę na skok</source>
+            <translation>b. za nájezd na skok</translation>
+        </message>
+        <message>
+            <source>Poniżej tego miejsca nie schodzi</source>
+            <translation>Níž to nikdy nekončí</translation>
+        </message>
+        <message>
+            <source>Najsłabszy wynik w tym sezonie: %2. miejsce. Takim spokojem może się pochwalić tylko %1.</source>
+            <translation>Nejslabší výsledek této sezony: %2. místo. Takovým klidem se může pochlubit jen %1.</translation>
+        </message>
+        <message>
+            <source>Druga seria jak w banku</source>
+            <translation>Druhé kolo na jistotu</translation>
+        </message>
+        <message>
+            <source>W każdym konkursie sezonu w drugiej serii: %1.</source>
+            <translation>Ve druhém kole každého závodu sezony: %1.</translation>
+        </message>
+        <message>
+            <source>Najgorętsze nazwisko tygodni</source>
+            <translation>Nejžhavější jméno posledních týdnů</translation>
+        </message>
+        <message>
+            <source>Najlepsza średnia miejsc z trzech ostatnich konkursów: %1 (%2).</source>
+            <translation>Nejlepší průměr míst ze tří posledních závodů: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>średnie miejsce w trzech konkursach</source>
+            <translation>průměrné místo ve třech závodech</translation>
+        </message>
+        <message>
+            <source>Zawsze obok siebie</source>
+            <translation>Vždy vedle sebe</translation>
+        </message>
+        <message>
+            <source>%1 i %2 już %3 w tym sezonie sąsiadują w wynikach konkursu.</source>
+            <translation>%1 a %2 v této sezoně už %3 sousedí ve výsledcích závodu.</translation>
+        </message>
+        <message>
+            <source>To samo nazwisko</source>
+            <translation>Stejné příjmení</translation>
+        </message>
+        <message>
+            <source>Na liście startowej dwa razy widnieje nazwisko %1: %2 i %3.</source>
+            <translation>Na startovní listině je dvakrát příjmení %1: %2 a %3.</translation>
+        </message>
+        <message>
+            <source>Wspólne urodziny</source>
+            <translation>Společné narozeniny</translation>
+        </message>
+        <message>
+            <source>%1 i %2 świętują urodziny tego samego dnia.</source>
+            <translation>%1 a %2 slaví narozeniny ve stejný den.</translation>
+        </message>
+        <message>
+            <source>wspólny dzień urodzin</source>
+            <translation>společný den narozenin</translation>
+        </message>
+        <message>
+            <source>Mocny rocznik</source>
+            <translation>Silný ročník</translation>
+        </message>
+        <message>
+            <source>Najwięcej osób na starcie urodziło się w roku %1: %2.</source>
+            <translation>Nejvíc lidí na startu se narodilo v roce %1: %2.</translation>
+        </message>
+        <message>
+            <source>najliczniejszy rocznik</source>
+            <translation>nejpočetnější ročník</translation>
+        </message>
+        <message>
+            <source>Ile lat ma stawka</source>
+            <translation>Jak staré je startovní pole</translation>
+        </message>
+        <message>
+            <source>Średni wiek na liście startowej to %1 roku.</source>
+            <translation>Průměrný věk na startovní listině je %1 roku.</translation>
+        </message>
+        <message>
+            <source>średni wiek</source>
+            <translation>průměrný věk</translation>
+        </message>
+        <message>
+            <source>Komentator bierze oddech</source>
+            <translation>Komentátor se nadechuje</translation>
+        </message>
+        <message>
+            <source>Najdłuższe nazwisko dnia ma %1 liter: %2.</source>
+            <translation>Nejdelší příjmení dne má %1 písmen: %2.</translation>
+        </message>
+        <message>
+            <source>Kto zaczyna</source>
+            <translation>Kdo začíná</translation>
+        </message>
+        <message>
+            <source>Z numerem 1 startuje %1. Potem już tylko coraz wyższe numery i zwykle coraz lepsze wyniki.</source>
+            <translation>S číslem 1 startuje %1. Pak už jen vyšší čísla a obvykle i lepší výsledky.</translation>
+        </message>
+        <message>
+            <source>numer startowy</source>
+            <translation>startovní číslo</translation>
+        </message>
+        <message>
+            <source>Na końcu listy</source>
+            <translation>Na konci listiny</translation>
+        </message>
+        <message>
+            <source>Listę startową zamyka %1 z numerem %2. Najdłuższe czekanie na belkę.</source>
+            <translation>Startovní listinu uzavírá %1 s číslem %2. Nejdelší čekání na lavičku.</translation>
+        </message>
+        <message>
+            <source>Kogo dziś brakuje</source>
+            <translation>Kdo dnes chybí</translation>
+        </message>
+        <message>
+            <source>Na liście startowej nie ma nazwiska z czołówki: %1, %2. miejsce w klasyfikacji.</source>
+            <translation>Na startovní listině chybí jméno ze špice: %1, %2. místo v pořadí.</translation>
+        </message>
+        <message>
+            <source>miejsce w klasyfikacji</source>
+            <translation>místo v pořadí</translation>
+        </message>
+        <message>
+            <source>Bez ostatniego zwycięzcy</source>
+            <translation>Bez posledního vítěze</translation>
+        </message>
+        <message>
+            <source>tron do zajęcia</source>
+            <translation>volný trůn</translation>
+        </message>
+        <message>
+            <source>Nikt nie odstaje</source>
+            <translation>Nikdo nevyčnívá</translation>
+        </message>
+        <message>
+            <source>Nawet najniższy kurs dnia to %1. Z wyników nie da się dziś wskazać wyraźnego faworyta.</source>
+            <translation>I nejnižší kurz dne je %1. Z výsledků dnes nelze určit jasného favorita.</translation>
+        </message>
+        <message>
+            <source>najniższy kurs na wygraną</source>
+            <translation>nejnižší kurz na vítězství</translation>
+        </message>
+        <message>
+            <source>Wszyscy kontra jedno nazwisko</source>
+            <translation>Všichni proti jednomu jménu</translation>
+        </message>
+        <message>
+            <source>%1 ma według wyników większą szansę na wygraną niż cała reszta razem.</source>
+            <translation>Podle výsledků má %1 větší šanci na vítězství než všichni ostatní dohromady.</translation>
+        </message>
+        <message>
+            <source>szansy na wygraną</source>
+            <translation>šance na vítězství</translation>
+        </message>
+        <message>
+            <source>Trzy nazwiska i reszta</source>
+            <translation>Tři jména a ti ostatní</translation>
+        </message>
+        <message>
+            <source>%1, %2 i %3 mają razem %4% szans na zwycięstwo.</source>
+            <translation>%1, %2 a %3 mají dohromady %4% šancí na vítězství.</translation>
+        </message>
+        <message>
+            <source>szans dla trzech nazwisk</source>
+            <translation>šancí pro tři jména</translation>
+        </message>
+        <message>
+            <source>Lider nie jest faworytem</source>
+            <translation>Vedoucí není favoritem</translation>
+        </message>
+        <message>
+            <source>W klasyfikacji prowadzi %1, ale kurs na wygraną niższy ma dziś %2.</source>
+            <translation>V pořadí vede %1, ale nižší kurz na vítězství má dnes %2.</translation>
+        </message>
+        <message>
+            <source>kurs lidera na wygraną</source>
+            <translation>kurz vedoucího na vítězství</translation>
+        </message>
+        <message>
+            <source>Czarny koń</source>
+            <translation>Černý kůň</translation>
+        </message>
+        <message>
+            <source>kurs na podium</source>
+            <translation>kurz na stupně</translation>
+        </message>
+        <message>
+            <source>Tabela mówi jedno, kursy drugie</source>
+            <translation>Tabulka říká jedno, kurzy druhé</translation>
+        </message>
+        <message>
+            <source>Stały adres</source>
+            <translation>Stálá adresa</translation>
+        </message>
+        <message>
+            <source>To %1. konkurs na tej skoczni w tym zapisie. Niewiele miejsc widziało ich tyle.</source>
+            <translation>Je to %1. závod na tomto můstku v této uložené hře. Málokteré místo jich vidělo tolik.</translation>
+        </message>
+        <message>
+            <source>Ile trzeba skoczyć, żeby wygrać</source>
+            <translation>Jak daleko je třeba skočit k vítězství</translation>
+        </message>
+        <message>
+            <source>Zwycięzcy na tej skoczni lądują średnio na %1.</source>
+            <translation>Vítězové na tomto můstku doskakují průměrně na %1.</translation>
+        </message>
+        <message>
+            <source>średni skok zwycięzcy</source>
+            <translation>průměrný skok vítěze</translation>
+        </message>
+        <message>
+            <source>Jak często pada punkt K</source>
+            <translation>Jak často padá bod K</translation>
+        </message>
+        <message>
+            <source>Punkt K (%1) osiąga tu %2% skoków w konkursach.</source>
+            <translation>Bodu K (%1) tu dosahuje %2% závodních skoků.</translation>
+        </message>
+        <message>
+            <source>skoków za punkt K</source>
+            <translation>skoků za bod K</translation>
+        </message>
+        <message>
+            <source>Tu lata się na całego</source>
+            <translation>Tady se létá naplno</translation>
+        </message>
+        <message>
+            <source>Skoki do rozmiaru skoczni lub dalej w dotychczasowych konkursach tutaj: %1.</source>
+            <translation>Skoky k velikosti můstku nebo dál v dosavadních závodech zde: %1.</translation>
+        </message>
+        <message>
+            <source>Uwaga na lądowanie</source>
+            <translation>Pozor na doskok</translation>
+        </message>
+        <message>
+            <source>Upadki w dotychczasowych konkursach na tej skoczni: %1.</source>
+            <translation>Pády v dosavadních závodech na tomto můstku: %1.</translation>
+        </message>
+        <message>
+            <source>Skocznia znana z wiatru</source>
+            <translation>Můstek známý větrem</translation>
+        </message>
+        <message>
+            <source>W konkursach wieje tu średnio %1 m/s, na innych skoczniach %2 m/s.</source>
+            <translation>V závodech tu průměrně fouká %1 m/s, na jiných můstcích %2 m/s.</translation>
+        </message>
+        <message>
+            <source>m/s średnio w konkursach</source>
+            <translation>m/s průměrně v závodech</translation>
+        </message>
+        <message>
+            <source>Osłonięte miejsce</source>
+            <translation>Chráněné místo</translation>
+        </message>
+        <message>
+            <source>W konkursach wieje tu średnio tylko %1 m/s, na innych skoczniach %2 m/s.</source>
+            <translation>V závodech tu průměrně fouká jen %1 m/s, na jiných můstcích %2 m/s.</translation>
+        </message>
+        <message>
+            <source>Kto tu zbiera podia</source>
+            <translation>Kdo tu sbírá stupně</translation>
+        </message>
+        <message>
+            <source>Podium dla wielu</source>
+            <translation>Stupně pro mnohé</translation>
+        </message>
+        <message>
+            <source>Najwyższa nota w tym miejscu</source>
+            <translation>Nejvyšší skóre na tomto místě</translation>
+        </message>
+        <message>
+            <source>Rekordowy wynik konkursu na tej skoczni to %1: %2.</source>
+            <translation>Rekordní výsledek závodu na tomto můstku je %1: %2.</translation>
+        </message>
+        <message>
+            <source>pkt w jednym konkursie</source>
+            <translation>b. v jednom závodě</translation>
+        </message>
+        <message>
+            <source>Tu da się odrobić straty</source>
+            <translation>Tady se dá ztráta dohnat</translation>
+        </message>
+        <message>
+            <source>po pierwszej serii i na końcu</source>
+            <translation>po prvním kole a na konci</translation>
+        </message>
+        <message>
+            <source>Rekordowy awans na tej skoczni</source>
+            <translation>Rekordní posun na tomto můstku</translation>
+        </message>
+        <message>
+            <source>Największy skok w górę klasyfikacji konkursu: %1, z %2. na %3. miejsce.</source>
+            <translation>Největší posun ve výsledcích závodu: %1, z %2. na %3. místo.</translation>
+        </message>
+        <message>
+            <source>Rok temu tutaj</source>
+            <translation>Před rokem zde</translation>
+        </message>
+        <message>
+            <source>Skoki: %1 i %2.</source>
+            <translation>Skoky: %1 a %2.</translation>
+        </message>
+        <message>
+            <source>miejsce rok temu</source>
+            <translation>místo před rokem</translation>
+        </message>
+        <message>
+            <source>Belka niżej niż ostatnio</source>
+            <translation>Nájezd níž než minule</translation>
+        </message>
+        <message>
+            <source>Belka wyżej niż ostatnio</source>
+            <translation>Nájezd výš než minule</translation>
+        </message>
+        <message>
+            <source>W poprzednim konkursie na tej skoczni startowano średnio z belki %1, dziś jest to belka %2.</source>
+            <translation>V předchozím závodě na tomto můstku se startovalo průměrně z nájezdu %1, dnes je to nájezd %2.</translation>
+        </message>
+        <message>
+            <source>różnica w belkach</source>
+            <translation>rozdíl v nájezdech</translation>
+        </message>
+        <message>
+            <source>Jak wysoki blok</source>
+            <translation>Vysoký jako panelák</translation>
+        </message>
+        <message>
+            <source>Od belki do końca zeskoku jest %1 różnicy wysokości. To tyle, ile ma budynek o %2 piętrach.</source>
+            <translation>Od lavičky ke konci doskočiště je převýšení %1. To odpovídá budově s %2 patry.</translation>
+        </message>
+        <message>
+            <source>wysokość w piętrach</source>
+            <translation>výška v patrech</translation>
+        </message>
+        <message>
+            <source>Kilka sekund do progu</source>
+            <translation>Pár sekund k hraně</translation>
+        </message>
+        <message>
+            <source>Rozbieg ma %1. Przejazd trwa około %2 s, a na progu jest już %3 km/h.</source>
+            <translation>Nájezd měří %1. Jízda trvá asi %2 s a na hraně je už %3 km/h.</translation>
+        </message>
+        <message>
+            <source>na rozbiegu</source>
+            <translation>na nájezdu</translation>
+        </message>
+        <message>
+            <source>Stromo jak mało gdzie</source>
+            <translation>Strmé jako málokde</translation>
+        </message>
+        <message>
+            <source>Zeskok ma nachylenie %1°, czyli około %2%. Bardzo strome drogi w górach mają około 15%.</source>
+            <translation>Doskočiště má sklon %1°, tedy asi %2%. Velmi strmé horské silnice mají kolem 15%.</translation>
+        </message>
+        <message>
+            <source>nachylenia zeskoku</source>
+            <translation>sklonu doskočiště</translation>
+        </message>
+        <message>
+            <source>Ile warta jest jedna belka</source>
+            <translation>Jakou cenu má jeden nájezd</translation>
+        </message>
+        <message>
+            <source>Start o belkę niżej daje %1, czyli tyle, co %2 odległości.</source>
+            <translation>Start o stupeň níž dává %1, tedy tolik jako %2 délky.</translation>
+        </message>
+        <message>
+            <source>pkt za jedną belkę</source>
+            <translation>b. za jeden stupeň</translation>
+        </message>
+        <message>
+            <source>Ile wart jest wiatr</source>
+            <translation>Jakou cenu má vítr</translation>
+        </message>
+        <message>
+            <source>Metr na sekundę wiatru pod narty to %1 mniej. Żeby to odrobić, trzeba skoczyć o %2 dalej.</source>
+            <translation>Metr za sekundu větru pod lyže znamená o %1 méně. K vyrovnání je třeba skočit o %2 dál.</translation>
+        </message>
+        <message>
+            <source>pkt za 1 m/s wiatru</source>
+            <translation>b. za 1 m/s větru</translation>
+        </message>
+        <message>
+            <source>Cena telemarku</source>
+            <translation>Cena telemarku</translation>
+        </message>
+        <message>
+            <source>Gorsze lądowanie potrafi kosztować 3 pkt za styl. Na tej skoczni to tyle, co %1 odległości.</source>
+            <translation>Horší doskok může stát 3 b. za styl. Na tomto můstku je to tolik jako %1 délky.</translation>
+        </message>
+        <message>
+            <source>wart jest telemark</source>
+            <translation>je hodnota telemarku</translation>
+        </message>
+        <message>
+            <source>Rekord daleko za rozmiarem</source>
+            <translation>Rekord daleko za velikostí</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni to %1, aż %2 dalej niż jej rozmiar.</source>
+            <translation>Rekord můstku je %1, celých %2 za jeho velikostí.</translation>
+        </message>
+        <message>
+            <source>za rozmiarem skoczni</source>
+            <translation>za velikostí můstku</translation>
+        </message>
+        <message>
+            <source>Rekordzista na starcie</source>
+            <translation>Držitel rekordu na startu</translation>
+        </message>
+        <message>
+            <source>Rekord tej skoczni (%2) należy do nazwiska z dzisiejszej listy: %1.</source>
+            <translation>Rekord tohoto můstku (%2) patří jménu z dnešní listiny: %1.</translation>
+        </message>
+        <message>
+            <source>Przesiadka na dużo większą skocznię</source>
+            <translation>Přesun na mnohem větší můstek</translation>
+        </message>
+        <message>
+            <source>Przesiadka na dużo mniejszą skocznię</source>
+            <translation>Přesun na mnohem menší můstek</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs: HS%1, dziś HS%2. Dłuższy lot, inna cierpliwość po wyjściu z progu.</source>
+            <translation>Poslední závod: HS%1, dnes HS%2. Delší let chce víc trpělivosti po odrazu.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs: HS%1, dziś HS%2. Krótki lot, więc wybicie waży więcej niż zwykle.</source>
+            <translation>Poslední závod: HS%1, dnes HS%2. Let je krátký, takže odraz váží víc než obvykle.</translation>
+        </message>
+        <message>
+            <source>różnicy rozmiaru</source>
+            <translation>rozdílu velikosti</translation>
+        </message>
+        <message>
+            <source>Pierwsze loty sezonu</source>
+            <translation>První lety sezony</translation>
+        </message>
+        <message>
+            <source>To pierwszy konkurs na skoczni mamuciej w tym sezonie. Wyniki z mniejszych skoczni mówią dziś mniej niż zwykle.</source>
+            <translation>Je to první závod sezony na mamutím můstku. Výsledky z menších můstků dnes říkají méně než obvykle.</translation>
+        </message>
+        <message>
+            <source>skocznia do lotów</source>
+            <translation>můstek pro lety</translation>
+        </message>
+        <message>
+            <source>Pierwsza normalna skocznia sezonu</source>
+            <translation>První střední můstek sezony</translation>
+        </message>
+        <message>
+            <source>Po samych większych obiektach przychodzi czas na technikę i mocne wybicie.</source>
+            <translation>Po samých větších můstcích přichází čas na techniku a silný odraz.</translation>
+        </message>
+        <message>
+            <source>normalna skocznia</source>
+            <translation>střední můstek</translation>
+        </message>
+        <message>
+            <source>Gospodarz na okrągło</source>
+            <translation>Pořadatel stále dokola</translation>
+        </message>
+        <message>
+            <source>Po przerwie</source>
+            <translation>Po přestávce</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs był %1 dni temu. Kto dobrze wykorzystał ten czas?</source>
+            <translation>Poslední závod byl před %1 dny. Kdo ten čas dobře využil?</translation>
+        </message>
+        <message>
+            <source>Tydzień bez odpoczynku</source>
+            <translation>Týden bez odpočinku</translation>
+        </message>
+        <message>
+            <source>To %1. konkurs w ciągu dziewięciu dni. Świeże nogi mogą dziś znaczyć więcej niż forma.</source>
+            <translation>Je to %1. závod během devíti dnů. Svěží nohy dnes mohou znamenat víc než forma.</translation>
+        </message>
+        <message>
+            <source>Pierwszy konkurs roku</source>
+            <translation>První závod roku</translation>
+        </message>
+        <message>
+            <source>Nowy rok, nowe otwarcie. Ostatnia wygrana starego roku: %1.</source>
+            <translation>Nový rok, nový začátek. Poslední vítězství starého roku: %1.</translation>
+        </message>
+        <message>
+            <source>nowy rok</source>
+            <translation>nový rok</translation>
+        </message>
+        <message>
+            <source>Noworoczny konkurs</source>
+            <translation>Novoroční závod</translation>
+        </message>
+        <message>
+            <source>Pierwszy dzień roku i od razu skoki. Tego dnia patrzą nawet ci, którzy zwykle nie patrzą.</source>
+            <translation>První den roku a hned skoky. Dnes se dívají i ti, kdo se obvykle nedívají.</translation>
+        </message>
+        <message>
+            <source>data konkursu</source>
+            <translation>datum závodu</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs roku</source>
+            <translation>Poslední závod roku</translation>
+        </message>
+        <message>
+            <source>Następne skoki konkursowe dopiero w styczniu. Kto zamknie rok wygraną?</source>
+            <translation>Další závod je až v lednu. Kdo uzavře rok vítězstvím?</translation>
+        </message>
+        <message>
+            <source>koniec roku</source>
+            <translation>konec roku</translation>
+        </message>
+        <message>
+            <source>Druga seria wywraca wyniki</source>
+            <translation>Druhé kolo převrací výsledky</translation>
+        </message>
+        <message>
+            <source>Druga seria niewiele zmienia</source>
+            <translation>Druhé kolo mění málo</translation>
+        </message>
+        <message>
+            <source>Skoczkowie z dziesiątki przesuwają się w drugiej serii średnio o %1 miejsca.</source>
+            <translation>Skokani z desítky se ve druhém kole posouvají průměrně o %1 místa.</translation>
+        </message>
+        <message>
+            <source>miejsca w drugiej serii</source>
+            <translation>místa ve druhém kole</translation>
+        </message>
+        <message>
+            <source>Ile warte jest podium na półmetku</source>
+            <translation>Jakou cenu mají stupně v polovině</translation>
+        </message>
+        <message>
+            <source>Z miejsc na podium po pierwszej serii do końca utrzymuje się w tym sezonie %1%.</source>
+            <translation>Z míst na stupních po prvním kole se v této sezoně do konce udrží %1%.</translation>
+        </message>
+        <message>
+            <source>obronionych miejsc na podium</source>
+            <translation>obhájených míst na stupních</translation>
+        </message>
+        <message>
+            <source>Czy wygrywa najdłuższy skok?</source>
+            <translation>Vyhrává nejdelší skok?</translation>
+        </message>
+        <message>
+            <source>najdalej i na pierwszym miejscu</source>
+            <translation>nejdál a první</translation>
+        </message>
+        <message>
+            <source>Upadki tego sezonu</source>
+            <translation>Pády této sezony</translation>
+        </message>
+        <message>
+            <source>Upadki w konkursach tego sezonu: %1. Każdy kosztuje kilkanaście punktów.</source>
+            <translation>Pády v závodech této sezony: %1. Každý stojí víc než deset bodů.</translation>
+        </message>
+        <message>
+            <source>Protokół bywa surowy</source>
+            <translation>Protokol umí být přísný</translation>
+        </message>
+        <message>
+            <source>Starty bez ważnego skoku w konkursach tego sezonu: %1.</source>
+            <translation>Starty bez platného skoku v závodech této sezony: %1.</translation>
+        </message>
+        <message>
+            <source>Najdroższy wiatr sezonu</source>
+            <translation>Nejdražší vítr sezony</translation>
+        </message>
+        <message>
+            <source>Największa rekompensata za wiatr: %1 za jeden skok, %2 (%3).</source>
+            <translation>Největší kompenzace za vítr: %1 za jeden skok, %2 (%3).</translation>
+        </message>
+        <message>
+            <source>pkt za wiatr w jednym skoku</source>
+            <translation>b. za vítr v jednom skoku</translation>
+        </message>
+        <message>
+            <source>Najładniejszy skok sezonu</source>
+            <translation>Nejkrásnější skok sezony</translation>
+        </message>
+        <message>
+            <source>Najwyższe noty za styl: %1, %2 na 60 możliwych (%3).</source>
+            <translation>Nejvyšší známky za styl: %1, %2 ze 60 možných (%3).</translation>
+        </message>
+        <message>
+            <source>Ciasne podia</source>
+            <translation>Těsné stupně</translation>
+        </message>
+        <message>
+            <source>W %1 z %2 konkursów sezonu pierwsze i trzecie miejsce dzieliło najwyżej 5 pkt.</source>
+            <translation>V %1 z %2 závodů sezony dělilo první a třetí místo nejvýše 5 b.</translation>
+        </message>
+        <message>
+            <source>ciasne podia</source>
+            <translation>těsné stupně</translation>
+        </message>
+        <message>
+            <source>Jak trudno o powtórkę</source>
+            <translation>Jak těžké je to zopakovat</translation>
+        </message>
+        <message>
+            <source>Nikt nie wygrywa dwa razy z rzędu</source>
+            <translation>Nikdo nevyhrává dvakrát po sobě</translation>
+        </message>
+        <message>
+            <source>Ten sam zwycięzca w dwóch kolejnych konkursach: w tym sezonie %1.</source>
+            <translation>Stejný vítěz ve dvou závodech po sobě: v této sezoně %1.</translation>
+        </message>
+        <message>
+            <source>W tym sezonie żadne zwycięstwo nie zostaje powtórzone w następnym konkursie.</source>
+            <translation>V této sezoně se žádné vítězství neopakuje v dalším závodě.</translation>
+        </message>
+        <message>
+            <source>Hymny tego sezonu</source>
+            <translation>Hymny této sezony</translation>
+        </message>
+        <message>
+            <source>Kraje ze zwycięstwem w tym sezonie: %1. Kraje z podium: %2.</source>
+            <translation>Země s vítězstvím v této sezoně: %1. Země se stupni: %2.</translation>
+        </message>
+        <message>
+            <source>Podium tylko dla jednego kraju</source>
+            <translation>Stupně jen pro jednu zemi</translation>
+        </message>
+        <message>
+            <source>miejsca na podium</source>
+            <translation>místa na stupních</translation>
+        </message>
+        <message>
+            <source>Kto prowadzi na półmetku?</source>
+            <translation>Kdo vede v polovině?</translation>
+        </message>
+        <message>
+            <source>Bilet do drugiej serii</source>
+            <translation>Vstupenka do druhého kola</translation>
+        </message>
+        <message>
+            <source>Ostatni awansujący skacze w tym sezonie średnio na %1% punktu K. Na tej skoczni to około %2.</source>
+            <translation>Poslední postupující skáče v této sezoně průměrně na %1% bodu K. Na tomto můstku je to asi %2.</translation>
+        </message>
+        <message>
+            <source>tyle zwykle wystarcza</source>
+            <translation>obvykle stačí</translation>
+        </message>
+        <message>
+            <source>Od pierwszego do dziesiątego</source>
+            <translation>Od prvního k desátému</translation>
+        </message>
+        <message>
+            <source>Zwycięzcę i dziesiąte miejsce dzieli w tym sezonie średnio %1.</source>
+            <translation>Vítěze a desáté místo dělí v této sezoně průměrně %1.</translation>
+        </message>
+        <message>
+            <source>pkt średniej różnicy</source>
+            <translation>b. průměrného rozdílu</translation>
+        </message>
+        <message>
+            <source>Nowe nazwiska na szczycie</source>
+            <translation>Nová jména na vrcholu</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo w karierze odniesione w tym sezonie: %1.</source>
+            <translation>První vítězství kariéry získané v této sezoně: %1.</translation>
+        </message>
+        <message>
+            <source>Jak skacze się w koszulce lidera</source>
+            <translation>Jak se skáče v čele pořadí</translation>
+        </message>
+        <message>
+            <source>wygrane lidera</source>
+            <translation>vítězství vedoucího</translation>
+        </message>
+        <message>
+            <source>Sezon w powietrzu</source>
+            <translation>Sezona ve vzduchu</translation>
+        </message>
+        <message>
+            <source>W konkursach tego sezonu oddano %1 ważnych skoków. Razem to %2 km lotu.</source>
+            <translation>V závodech této sezony je %1 platných skoků. Dohromady to dává %2 km letu.</translation>
+        </message>
+        <message>
+            <source>w powietrzu</source>
+            <translation>ve vzduchu</translation>
+        </message>
+        <message>
+            <source>Skocznie robią się krótkie</source>
+            <translation>Můstky začínají být krátké</translation>
+        </message>
+        <message>
+            <source>Skoki do rozmiaru skoczni lub dalej w tym sezonie: %1, czyli %2% wszystkich.</source>
+            <translation>Skoky k velikosti můstku nebo dál v této sezoně: %1, tedy %2% všech.</translation>
+        </message>
+        <message>
+            <source>Komplet punktujących</source>
+            <translation>Všichni s body</translation>
+        </message>
+        <message>
+            <source>%1: w ostatnim konkursie punktują wszyscy, %2 z %3.</source>
+            <translation>%1: v posledním závodě bodují všichni, %2 z %3.</translation>
+        </message>
+        <message>
+            <source>z punktami w ostatnim konkursie</source>
+            <translation>s body v posledním závodě</translation>
+        </message>
+        <message>
+            <source>Pusty konkurs za nimi</source>
+            <translation>Prázdný závod za nimi</translation>
+        </message>
+        <message>
+            <source>%1: w ostatnim konkursie ani jednego punktu. Dziś na starcie: %2.</source>
+            <translation>%1: v posledním závodě ani jeden bod. Dnes na startu: %2.</translation>
+        </message>
+        <message>
+            <source>Podium tak, zwycięstwo nie</source>
+            <translation>Stupně ano, vítězství ne</translation>
+        </message>
+        <message>
+            <source>Młoda kadra</source>
+            <translation>Mladý tým</translation>
+        </message>
+        <message>
+            <source>średni wiek kadry</source>
+            <translation>průměrný věk týmu</translation>
+        </message>
+        <message>
+            <source>Mała ekipa, duże nazwisko</source>
+            <translation>Malá výprava, velké jméno</translation>
+        </message>
+        <message>
+            <source>Kraj w górę</source>
+            <translation>Země jde nahoru</translation>
+        </message>
+        <message>
+            <source>%1: najlepszy wynik kraju to w trzech ostatnich konkursach średnio %2. miejsce, o %3 wyżej niż wcześniej.</source>
+            <translation>%1: nejlepší výsledek země je ve třech posledních závodech průměrně %2. místo, o %3 výš než dříve.</translation>
+        </message>
+        <message>
+            <source>Kraj szuka formy</source>
+            <translation>Země hledá formu</translation>
+        </message>
+        <message>
+            <source>%1: najlepszy wynik kraju spadł w trzech ostatnich konkursach średnio na %2. miejsce.</source>
+            <translation>%1: nejlepší výsledek země klesl ve třech posledních závodech průměrně na %2. místo.</translation>
+        </message>
+        <message>
+            <source>Nie jedna gwiazda</source>
+            <translation>Nejen jedna hvězda</translation>
+        </message>
+        <message>
+            <source>Hymn na okrągło</source>
+            <translation>Stejná hymna stále dokola</translation>
+        </message>
+        <message>
+            <source>Pojedynek krajów</source>
+            <translation>Souboj zemí</translation>
+        </message>
+        <message>
+            <source>%1 i %2 idą łeb w łeb: zwycięstwa w sezonie %3:%4.</source>
+            <translation>%1 a %2 jdou bok po boku: vítězství v sezoně %3:%4.</translation>
+        </message>
+        <message>
+            <source>w wygranych konkursach</source>
+            <translation>ve vyhraných závodech</translation>
+        </message>
+        <message>
+            <source>Jedno nazwisko, cały dorobek</source>
+            <translation>Jedno jméno, celý zisk</translation>
+        </message>
+        <message>
+            <source>%1: %2% punktów kraju w klasyfikacji zdobywa %3.</source>
+            <translation>%1: %2% bodů země v pořadí získává %3.</translation>
+        </message>
+        <message>
+            <source>punktów kraju</source>
+            <translation>bodů země</translation>
+        </message>
+        <message>
+            <source>Najszersza czołówka</source>
+            <translation>Nejširší špička</translation>
+        </message>
+        <message>
+            <source>Dziesiątka z całego świata</source>
+            <translation>Desítka z celého světa</translation>
+        </message>
+        <message>
+            <source>W pierwszej dziesiątce klasyfikacji są skoczkowie z %1 krajów.</source>
+            <translation>V první desítce pořadí jsou skokani z %1 zemí.</translation>
+        </message>
+        <message>
+            <source>Najlepiej na próbie generalnej</source>
+            <translation>Nejlépe na generálce</translation>
+        </message>
+        <message>
+            <source>Serię próbną wygrywa %1%2. Teraz te same skoki trzeba powtórzyć, gdy liczą się punkty.</source>
+            <translation>Zkušební kolo vyhrává %1%2. Teď je třeba stejné skoky zopakovat, když jde o body.</translation>
+        </message>
+        <message>
+            <source>miejsce w serii próbnej</source>
+            <translation>místo ve zkušebním kole</translation>
+        </message>
+        <message>
+            <source>Lider chowa karty?</source>
+            <translation>Schovává vedoucí karty?</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji, a serię próbną kończy na %2. miejscu.</source>
+            <translation>%1 vede pořadí, ale zkušební kolo končí na %2. místě.</translation>
+        </message>
+        <message>
+            <source>Tyle kosztował awans</source>
+            <translation>Cena postupu</translation>
+        </message>
+        <message>
+            <source>Ostatnim awansującym z kwalifikacji jest %1: %2 i %3.</source>
+            <translation>Posledním postupujícím z kvalifikace je %1: %2 a %3.</translation>
+        </message>
+        <message>
+            <source>pkt dawało awans</source>
+            <translation>b. stačilo k postupu</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje pod jedną flagą</source>
+            <translation>Kvalifikace pod jednou vlajkou</translation>
+        </message>
+        <message>
+            <source>Najdalej, ale nie najwyżej</source>
+            <translation>Nejdál, ale ne nejvýš</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok kwalifikacji oddaje %1: %2. Wystarcza to tylko na %3. miejsce.</source>
+            <translation>Nejdelší skok kvalifikace předvádí %1: %2. Stačí to jen na %3. místo.</translation>
+        </message>
+        <message>
+            <source>najdłuższy skok kwalifikacji</source>
+            <translation>nejdelší skok kvalifikace</translation>
+        </message>
+        <message>
+            <source>Ciasno już w kwalifikacjach</source>
+            <translation>Těsno už v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>Pierwszą trójkę kwalifikacji dzieli tylko %1. Dziś może być podobnie.</source>
+            <translation>První trojici kvalifikace dělí jen %1. Dnes to může být podobné.</translation>
+        </message>
+        <message>
+            <source>Faworyt oszczędza siły?</source>
+            <translation>Šetří favorit síly?</translation>
+        </message>
+        <message>
+            <source>%1 ma dziś najniższy kurs na wygraną, a kwalifikacje kończy na %2. miejscu.</source>
+            <translation>%1 má dnes nejnižší kurz na vítězství, ale kvalifikaci končí na %2. místě.</translation>
+        </message>
+        <message>
+            <source>Rekord wisi w powietrzu</source>
+            <translation>Rekord visí ve vzduchu</translation>
+        </message>
+        <message>
+            <source>najdłuższy skok treningów</source>
+            <translation>nejdelší skok tréninků</translation>
+        </message>
+        <message>
+            <source>Z treningu na trening lepiej</source>
+            <translation>Trénink od tréninku lépe</translation>
+        </message>
+        <message>
+            <source>%1 zaczyna treningi od %2. miejsca, a kończy na %3. Skocznia już nie ma tajemnic.</source>
+            <translation>%1 začíná tréninky %2. místem a končí na %3. Můstek už nemá tajemství.</translation>
+        </message>
+        <message>
+            <source>Zawsze w trójce</source>
+            <translation>Vždy v trojici</translation>
+        </message>
+        <message>
+            <source>%1 kończy w pierwszej trójce każdy trening na tej skoczni.</source>
+            <translation>%1 končí každý trénink na tomto můstku v první trojici.</translation>
+        </message>
+        <message>
+            <source>Każdy trening dla kogoś innego</source>
+            <translation>Každý trénink pro někoho jiného</translation>
+        </message>
+        <message>
+            <source>Treningi: %1, różni zwycięzcy: tyle samo. Trudno o wskazówkę.</source>
+            <translation>Tréninky: %1, různí vítězové: stejný počet. Těžko hledat nápovědu.</translation>
+        </message>
+        <message>
+            <source>Tempo lidera</source>
+            <translation>Tempo vedoucího</translation>
+        </message>
+        <message>
+            <source>%1 zdobywa średnio %2 na konkurs klasyfikacji „%3”.</source>
+            <translation>%1 získává průměrně %2 na závod pořadí „%3“.</translation>
+        </message>
+        <message>
+            <source>pkt na konkurs</source>
+            <translation>b. na závod</translation>
+        </message>
+        <message>
+            <source>Ile z pełnej puli?</source>
+            <translation>Kolik z plného počtu?</translation>
+        </message>
+        <message>
+            <source>%1 ma %2% wszystkich punktów, które mógł dotąd zdobyć jeden skoczek.</source>
+            <translation>%1 má %2% všech bodů, které zatím mohl získat jeden skokan.</translation>
+        </message>
+        <message>
+            <source>możliwych punktów</source>
+            <translation>možných bodů</translation>
+        </message>
+        <message>
+            <source>Dokąd prowadzi to tempo</source>
+            <translation>Kam vede toto tempo</translation>
+        </message>
+        <message>
+            <source>W takim tempie %1 skończy sezon z wynikiem około %2.</source>
+            <translation>V tomto tempu %1 zakončí sezonu se ziskem asi %2.</translation>
+        </message>
+        <message>
+            <source>pkt na koniec przy tym tempie</source>
+            <translation>b. na konci v tomto tempu</translation>
+        </message>
+        <message>
+            <source>Nowe nazwisko w dziesiątce</source>
+            <translation>Nové jméno v desítce</translation>
+        </message>
+        <message>
+            <source>Po ostatnim konkursie do pierwszej dziesiątki klasyfikacji wchodzi %1, teraz %2. miejsce.</source>
+            <translation>Po posledním závodě do první desítky pořadí vstupuje %1, teď %2. místo.</translation>
+        </message>
+        <message>
+            <source>Krok w tył</source>
+            <translation>Krok zpět</translation>
+        </message>
+        <message>
+            <source>%1 traci w ostatnim konkursie najwięcej z czołówki: %2. miejsce to już przeszłość.</source>
+            <translation>%1 ztrácí v posledním závodě nejvíc ze špice: %2. místo je minulostí.</translation>
+        </message>
+        <message>
+            <source>Ucieczka lidera</source>
+            <translation>Únik vedoucího</translation>
+        </message>
+        <message>
+            <source>%1 powiększa przewagę od trzech konkursów: z %2 do %3.</source>
+            <translation>%1 už tři závody zvyšuje náskok: z %2 na %3.</translation>
+        </message>
+        <message>
+            <source>pkt w trzy konkursy</source>
+            <translation>b. za tři závody</translation>
+        </message>
+        <message>
+            <source>Przewaga topnieje</source>
+            <translation>Náskok taje</translation>
+        </message>
+        <message>
+            <source>%1 nadal prowadzi, ale przewaga maleje od trzech konkursów: z %2 do %3.</source>
+            <translation>%1 stále vede, ale náskok se už tři závody zmenšuje: z %2 na %3.</translation>
+        </message>
+        <message>
+            <source>Zamknięta trójka</source>
+            <translation>Uzavřená trojice</translation>
+        </message>
+        <message>
+            <source>Ilu już punktuje</source>
+            <translation>Kolik jich už boduje</translation>
+        </message>
+        <message>
+            <source>Klub wielkich liczb</source>
+            <translation>Klub velkých čísel</translation>
+        </message>
+        <message>
+            <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko %2.</source>
+            <translation>Přes hranici %1 bodů jsou v této sezoně zatím jen %2.</translation>
+        </message>
+        <message>
+            <source>pkt w klasyfikacji</source>
+            <translation>b. v pořadí</translation>
+        </message>
+        <message>
+            <source>Ile może dać jedna wygrana</source>
+            <translation>Co může přinést jedna výhra</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji. Wygrana dałaby dziś awans nawet na %3.</source>
+            <translation>%1 je v pořadí na %2. místě. Výhra by dnes mohla přinést až %3. místo.</translation>
+        </message>
+        <message>
+            <source>Wielka trójka i reszta</source>
+            <translation>Velká trojka a ti ostatní</translation>
+        </message>
+        <message>
+            <source>Trzecie i czwarte miejsce klasyfikacji dzieli aż %1. Czołówka odjechała.</source>
+            <translation>Třetí a čtvrté místo pořadí dělí celých %1. Špička ujela.</translation>
+        </message>
+        <message>
+            <source>pkt za trzecim miejscem</source>
+            <translation>b. za třetím místem</translation>
+        </message>
+        <message>
+            <source>Najgęstsze miejsce tabeli</source>
+            <translation>Nejhustší místo tabulky</translation>
+        </message>
+        <message>
+            <source>Od %1. miejsca w dół aż %2 mieści się w %3. Jeden dobry skok zmienia tu wszystko.</source>
+            <translation>Od %1. místa dolů se %2 vejde do %3. Jeden dobrý skok tu změní všechno.</translation>
+        </message>
+        <message>
+            <source>Przebudowany skład</source>
+            <translation>Přestavěná sestava</translation>
+        </message>
+        <message>
+            <source>%1 zmienia od ostatniego konkursu drużynowego %2 z %3 nazwisk.</source>
+            <translation>%1 mění od posledního závodu družstev %2 z %3 jmen.</translation>
+        </message>
+        <message>
+            <source>nowe nazwiska w składzie</source>
+            <translation>nová jména v sestavě</translation>
+        </message>
+        <message>
+            <source>Drużynówki bez jednego pana</source>
+            <translation>Závody družstev bez jednoho pána</translation>
+        </message>
+        <message>
+            <source>O ile wygrywa się drużynowo</source>
+            <translation>O kolik vyhrávají družstva</translation>
+        </message>
+        <message>
+            <source>Średnia przewaga zwycięskiej drużyny w tym sezonie: %1.</source>
+            <translation>Průměrný náskok vítězného družstva v této sezoně: %1.</translation>
+        </message>
+        <message>
+            <source>Wiecznie za zwycięzcą</source>
+            <translation>Věčně za vítězem</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy konkurs drużynowy na drugim miejscu i ani razu na pierwszym.</source>
+            <translation>%1 v této sezoně už %2 končí závod družstev druhé a ani jednou první.</translation>
+        </message>
+        <message>
+            <source>Młodość przeciw doświadczeniu</source>
+            <translation>Mládí proti zkušenosti</translation>
+        </message>
+        <message>
+            <source>Najmłodszy skład: %1, średnio %2 roku. Najstarszy: %3, średnio %4.</source>
+            <translation>Nejmladší sestava: %1, průměrně %2 roku. Nejstarší: %3, průměrně %4.</translation>
+        </message>
+        <message>
+            <source>Najlepiej z ostatnich tygodni</source>
+            <translation>Nejlepší z posledních týdnů</translation>
+        </message>
+        <message>
+            <source>średnie miejsce czwórki</source>
+            <translation>průměrné místo čtveřice</translation>
+        </message>
+        <message>
+            <source>Gospodarze w drużynie</source>
+            <translation>Domácí v družstvu</translation>
+        </message>
+        <message>
+            <source>%1 skacze dziś u siebie. Najlepszy wynik drużynowy sezonu: %2. miejsce.</source>
+            <translation>%1 dnes skáče doma. Nejlepší výsledek družstva v sezoně: %2. místo.</translation>
+        </message>
+        <message>
+            <source>najlepsze miejsce drużyny</source>
+            <translation>nejlepší místo družstva</translation>
+        </message>
+        <message>
+            <source>Wszyscy gonią jedną drużynę</source>
+            <translation>Všichni honí jedno družstvo</translation>
+        </message>
+        <message>
+            <source>Według ostatnich wyników %1 wygrywa dziś w %2 przypadkach na 100.</source>
+            <translation>Podle posledních výsledků %1 dnes vyhrává ve %2 případech ze 100.</translation>
+        </message>
+        <message>
+            <source>Drużynówka bez faworyta</source>
+            <translation>Závod družstev bez favorita</translation>
+        </message>
+        <message>
+            <source>Kursy czołowych drużyn są dziś bardzo blisko siebie. Jeden słabszy skok może odwrócić wszystko.</source>
+            <translation>Kurzy předních družstev jsou dnes velmi blízko. Jediný slabší skok může všechno obrátit.</translation>
+        </message>
+        <message>
+            <source>O włos od awansu</source>
+            <translation>O vlásek od postupu</translation>
+        </message>
+        <message>
+            <source>%1 traci do ostatniego miejsca dającego awans tylko %2.</source>
+            <translation>%1 ztrácí na poslední postupové místo jen %2.</translation>
+        </message>
+        <message>
+            <source>pkt pod kreską</source>
+            <translation>b. pod čarou</translation>
+        </message>
+        <message>
+            <source>Ostatni z awansem</source>
+            <translation>Poslední s postupem</translation>
+        </message>
+        <message>
+            <source>Do drugiej serii wystarcza dziś %1. Ostatni bilet ma %2.</source>
+            <translation>Do druhého kola dnes stačí %1. Poslední místenku má %2.</translation>
+        </message>
+        <message>
+            <source>pkt dało awans</source>
+            <translation>b. stačilo k postupu</translation>
+        </message>
+        <message>
+            <source>Czołowe nazwisko za burtą</source>
+            <translation>Jméno ze špice venku</translation>
+        </message>
+        <message>
+            <source>%1, %2. miejsce w klasyfikacji, nie wchodzi do drugiej serii. Dziś tylko %3. miejsce.</source>
+            <translation>%1, %2. místo v pořadí, nepostupuje do druhého kola. Dnes jen %3. místo.</translation>
+        </message>
+        <message>
+            <source>miejsce po pierwszej serii</source>
+            <translation>místo po prvním kole</translation>
+        </message>
+        <message>
+            <source>Cała kadra poza drugą serią</source>
+            <translation>Celý tým venku</translation>
+        </message>
+        <message>
+            <source>%1: żaden skoczek nie wchodzi do drugiej serii. Na starcie było ich %2.</source>
+            <translation>%1: žádný skokan nepostupuje do druhého kola. Na startu jich bylo %2.</translation>
+        </message>
+        <message>
+            <source>awanse kraju</source>
+            <translation>postupy země</translation>
+        </message>
+        <message>
+            <source>Komplet w drugiej serii</source>
+            <translation>Všichni postupují</translation>
+        </message>
+        <message>
+            <source>Ile skoków za punkt K</source>
+            <translation>Kolik skoků za bod K</translation>
+        </message>
+        <message>
+            <source>W tej serii do punktu K lub dalej ląduje %1% skoków. Średnia odległość: %2.</source>
+            <translation>V tomto kole k bodu K nebo dál doskakuje %1% skoků. Průměrná délka: %2.</translation>
+        </message>
+        <message>
+            <source>Jury pracuje bez przerwy</source>
+            <translation>Jury má plné ruce práce</translation>
+        </message>
+        <message>
+            <source>Belka zmienia się w tej serii między %1 a %2. Przelicznik wyrównuje różnice.</source>
+            <translation>Nájezd se v tomto kole mění mezi %1 a %2. Přepočet rozdíly vyrovnává.</translation>
+        </message>
+        <message>
+            <source>Seria pod wiatr</source>
+            <translation>Kolo proti větru</translation>
+        </message>
+        <message>
+            <source>Seria z wiatrem w plecy</source>
+            <translation>Kolo s větrem v zádech</translation>
+        </message>
+        <message>
+            <source>Średni wiatr w tej serii: %1 m/s %2.</source>
+            <translation>Průměrný vítr v tomto kole: %1 m/s %2.</translation>
+        </message>
+        <message>
+            <source>pod narty</source>
+            <translation>pod lyže</translation>
+        </message>
+        <message>
+            <source>w plecy</source>
+            <translation>do zad</translation>
+        </message>
+        <message>
+            <source>m/s średnio</source>
+            <translation>m/s v průměru</translation>
+        </message>
+        <message>
+            <source>Ex aequo</source>
+            <translation>Dělené místo</translation>
+        </message>
+        <message>
+            <source>ten sam wynik</source>
+            <translation>stejný výsledek</translation>
+        </message>
+        <message>
+            <source>Dziesiątka z wielu krajów</source>
+            <translation>Desítka z mnoha zemí</translation>
+        </message>
+        <message>
+            <source>W pierwszej dziesiątce są skoczkowie z %1 krajów.</source>
+            <translation>V první desítce jsou skokani z %1 zemí.</translation>
+        </message>
+        <message>
+            <source>Najlepiej z gospodarzy</source>
+            <translation>Nejlepší z domácích</translation>
+        </message>
+        <message>
+            <source>miejsce najlepszego gospodarza</source>
+            <translation>místo nejlepšího z domácích</translation>
+        </message>
+        <message>
+            <source>Z niskim numerem wysoko</source>
+            <translation>S nízkým číslem vysoko</translation>
+        </message>
+        <message>
+            <source>%1 startuje z numerem %2, a jest na %3. miejscu.</source>
+            <translation>%1 startuje s číslem %2 a je na %3. místě.</translation>
+        </message>
+        <message>
+            <source>Faworyt w grze</source>
+            <translation>Favorit ve hře</translation>
+        </message>
+        <message>
+            <source>pkt straty do prowadzenia</source>
+            <translation>b. ztráty na vedení</translation>
+        </message>
+        <message>
+            <source>Faworyt daleko</source>
+            <translation>Favorit daleko</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs dnia i dopiero %2. miejsce po pierwszej serii: %1.</source>
+            <translation>Nejnižší kurz dne a po prvním kole až %2. místo: %1.</translation>
+        </message>
+        <message>
+            <source>Co robi lider klasyfikacji</source>
+            <translation>Co dělá vedoucí pořadí</translation>
+        </message>
+        <message>
+            <source>%1 po pierwszej serii: %2. miejsce.</source>
+            <translation>%1 po prvním kole: %2. místo.</translation>
+        </message>
+        <message>
+            <source>miejsce lidera klasyfikacji</source>
+            <translation>místo vedoucího</translation>
+        </message>
+        <message>
+            <source>Czy potrafi bronić prowadzenia?</source>
+            <translation>Umí ubránit vedení?</translation>
+        </message>
+        <message>
+            <source>obronione prowadzenia</source>
+            <translation>obhájená vedení</translation>
+        </message>
+        <message>
+            <source>Krok od pierwszego zwycięstwa</source>
+            <translation>Krok od prvního vítězství</translation>
+        </message>
+        <message>
+            <source>Komplet: najlepszy skok w każdej serii</source>
+            <translation>Komplet: nejlepší skok v každém kole</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa obie serie i cały konkurs.</source>
+            <translation>%1 vyhrává obě kola i celý závod.</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje i konkurs dla jednej osoby</source>
+            <translation>Kvalifikace i závod pro jedno jméno</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa najpierw kwalifikacje, a potem konkurs.</source>
+            <translation>%1 vyhrává nejprve kvalifikaci a pak i závod.</translation>
+        </message>
+        <message>
+            <source>To miejsce przynosi szczęście</source>
+            <translation>Toto místo nosí štěstí</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa na tej skoczni już po raz %2.</source>
+            <translation>%1 znovu vyhrává na tomto můstku. Je to zde výhra číslo %2.</translation>
+        </message>
+        <message>
+            <source>Te same trzy nazwiska</source>
+            <translation>Stejná tři jména</translation>
+        </message>
+        <message>
+            <source>Podium składa się z tych samych osób co w poprzednim konkursie.</source>
+            <translation>Na stupních jsou stejní lidé jako v předchozím závodě.</translation>
+        </message>
+        <message>
+            <source>powtórzone miejsca na podium</source>
+            <translation>zopakovaná místa na stupních</translation>
+        </message>
+        <message>
+            <source>Z góry na dół w jeden konkurs</source>
+            <translation>Z vrcholu dolů za jeden závod</translation>
+        </message>
+        <message>
+            <source>od ostatniego konkursu</source>
+            <translation>od posledního závodu</translation>
+        </message>
+        <message>
+            <source>Najwyższa nota sezonu</source>
+            <translation>Nejvyšší skóre sezony</translation>
+        </message>
+        <message>
+            <source>%1 zdobywa %2. Tylu punktów nikt jeszcze w tym sezonie nie miał.</source>
+            <translation>%1 získává %2. Tolik bodů v této sezoně ještě nikdo neměl.</translation>
+        </message>
+        <message>
+            <source>pkt w konkursie</source>
+            <translation>b. v závodě</translation>
+        </message>
+        <message>
+            <source>Wygrana przed własną publicznością</source>
+            <translation>Výhra před domácím publikem</translation>
+        </message>
+        <message>
+            <source>%1 wygrywa u siebie. Trybuny nie mogły marzyć o lepszym końcu.</source>
+            <translation>%1 vyhrává doma. Tribuny si nemohly přát lepší konec.</translation>
+        </message>
+        <message>
+            <source>miejsce gospodarzy</source>
+            <translation>místo domácích</translation>
+        </message>
+        <message>
+            <source>Kolejny raz ten sam hymn</source>
+            <translation>Znovu stejná hymna</translation>
+        </message>
+        <message>
+            <source>Znów tak blisko</source>
+            <translation>Zase tak blízko</translation>
+        </message>
+        <message>
+            <source>%1 kończy na drugim miejscu i nadal czeka na pierwszą wygraną. Podia do tej pory: %2.</source>
+            <translation>%1 končí na druhém místě a stále čeká na první výhru. Stupně dosud: %2.</translation>
+        </message>
+        <message>
+            <source>%1 przegrywa podium o %2.</source>
+            <translation>%1 přichází o stupně o %2.</translation>
+        </message>
+        <message>
+            <source>pkt do podium</source>
+            <translation>b. do stupňů</translation>
+        </message>
+        <message>
+            <source>Pierwsze punkty</source>
+            <translation>První body</translation>
+        </message>
+        <message>
+            <source>%1 punktuje po raz pierwszy w karierze: %2. miejsce.</source>
+            <translation>%1 boduje poprvé v kariéře: %2. místo.</translation>
+        </message>
+        <message>
+            <source>miejsce i pierwsze punkty</source>
+            <translation>místo a první body</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz w dziesiątce</source>
+            <translation>Poprvé v desítce</translation>
+        </message>
+        <message>
+            <source>miejsce, pierwsza dziesiątka</source>
+            <translation>místo, první desítka</translation>
+        </message>
+        <message>
+            <source>Seria zwycięstw dobiega końca</source>
+            <translation>Vítězná série končí</translation>
+        </message>
+        <message>
+            <source>%1 po %2 wygranych z rzędu kończy na %3. miejscu.</source>
+            <translation>%1 po %2 výhrách v řadě končí na %3. místě.</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz od dawna poza podium</source>
+            <translation>Poprvé po dlouhé době mimo stupně</translation>
+        </message>
+        <message>
+            <source>%1 schodzi z podium po %2 konkursach: dziś %3. miejsce.</source>
+            <translation>%1 po %2 závodech opouští stupně: dnes %3. místo.</translation>
+        </message>
+        <message>
+            <source>Pierwszy raz od dawna bez punktów</source>
+            <translation>Poprvé po dlouhé době bez bodů</translation>
+        </message>
+        <message>
+            <source>Powrót na podium</source>
+            <translation>Návrat na stupně</translation>
+        </message>
+        <message>
+            <source>%1 staje na podium po raz pierwszy od %2 konkursów.</source>
+            <translation>%1 je na stupních poprvé po %2 závodech.</translation>
+        </message>
+        <message>
+            <source>Podium przed dwudziestką</source>
+            <translation>Stupně před dvacítkou</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i kończy na %3. miejscu.</source>
+            <translation>%1 má %2 a končí na %3. místě.</translation>
+        </message>
+        <message>
+            <source>Doświadczenie na podium</source>
+            <translation>Zkušenost na stupních</translation>
+        </message>
+        <message>
+            <source>%1 ma %2 i nadal staje na podium: dziś %3. miejsce.</source>
+            <translation>%1 má %2 a stále stojí na stupních: dnes %3. místo.</translation>
+        </message>
+        <message>
+            <source>Druga seria nie wybacza</source>
+            <translation>Druhé kolo neodpouští</translation>
+        </message>
+        <message>
+            <source>%1 spada w ostatniej serii z %2. na %3. miejsce.</source>
+            <translation>%1 padá v posledním kole z %2. na %3. místo.</translation>
+        </message>
+        <message>
+            <source>Więcej, niż mówiły kursy</source>
+            <translation>Víc, než říkaly kurzy</translation>
+        </message>
+        <message>
+            <source>Pojedynek o szczyt klasyfikacji</source>
+            <translation>Souboj o čelo pořadí</translation>
+        </message>
+        <message>
+            <source>Dziś wyżej jest %1 (%2. miejsce), a %3 kończy na %4.</source>
+            <translation>Dnes je výš %1 (%2. místo) a %3 končí na %4.</translation>
+        </message>
+        <message>
+            <source>lider i drugie miejsce klasyfikacji</source>
+            <translation>vedoucí a druhé místo pořadí</translation>
+        </message>
+        <message>
+            <source>Lider bez punktów</source>
+            <translation>Vedoucí bez bodů</translation>
+        </message>
+        <message>
+            <source>pkt lidera dzisiaj</source>
+            <translation>b. vedoucího dnes</translation>
+        </message>
+        <message>
+            <source>Gdyby zsumować konkursy na tej skoczni z ostatnich dni, wygrywa %1 z przewagą %2.</source>
+            <translation>Při součtu závodů na tomto můstku z posledních dnů vyhrává %1 s náskokem %2.</translation>
+        </message>
+        <message>
+            <source>pkt razem</source>
+            <translation>b. dohromady</translation>
+        </message>
+        <message>
+            <source>Forma idzie w górę i widać to w wynikach: %1, średnio %2. miejsce zamiast %3.</source>
+            <translation>Výsledky jdou nahoru: %1, průměrně %2. místo místo %3.</translation>
+        </message>
+        <message>
+            <source>%1 ma na koncie %4, ale ostatnie z nich to już historia: %2, %3 temu.</source>
+            <translation>%1 má na kontě %4, ale to poslední je už historie: %2, od té doby %3.</translation>
+        </message>
+        <message>
+            <source>Czwarte miejsce już %2 w tym sezonie: %1 zna ten smak aż za dobrze.</source>
+            <translation>Čtvrté místo už %2 v této sezoně: %1 tu chuť zná až moc dobře.</translation>
+        </message>
+        <message>
+            <source>Są skocznie i są ulubione skocznie. %1 wygrywa tutaj już %2.</source>
+            <translation>Jsou můstky a jsou oblíbené můstky. %1 tu vyhrává už %2.</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii nic nie jest przesądzone: %1 przesuwa się w drugiej średnio o %2 miejsca w górę.</source>
+            <translation>Po prvním kole není nic rozhodnuto: %1 se ve druhém posouvá průměrně o %2 místa nahoru.</translation>
+        </message>
+        <message>
+            <source>Prowadzenie po pierwszej serii to jeszcze nie wygrana. W tym sezonie utrzymuje się w %1 z %2 konkursów.</source>
+            <translation>Vedení po prvním kole ještě není výhra. V této sezoně vydrželo v %1 z %2 závodů.</translation>
+        </message>
+        <message>
+            <source>Miejscowi kibice mają komu dopingować: na starcie jest %1. Najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>Místní fanoušci mají komu fandit: na startu je %1. Nejlepší výsledek sezony: %2. místo (%3).</translation>
+        </message>
+        <message>
+            <source>wygrana z rzędu|wygrane z rzędu|wygranych z rzędu</source>
+            <translation>výhra v řadě|výhry v řadě|výher v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs z rzędu na podium|konkursy z rzędu na podium|konkursów z rzędu na podium</source>
+            <translation>závod v řadě na stupních|závody v řadě na stupních|závodů v řadě na stupních</translation>
+        </message>
+        <message>
+            <source>dziesiątka z rzędu|dziesiątki z rzędu|dziesiątek z rzędu</source>
+            <translation>umístění v desítce v řadě|umístění v desítce v řadě|umístění v desítce v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs z punktami|konkursy z punktami|konkursów z punktami</source>
+            <translation>závod s body|závody s body|závodů s body</translation>
+        </message>
+        <message>
+            <source>konkurs bez punktów|konkursy bez punktów|konkursów bez punktów</source>
+            <translation>závod bez bodů|závody bez bodů|závodů bez bodů</translation>
+        </message>
+        <message>
+            <source>konkurs od ostatniej wygranej|konkursy od ostatniej wygranej|konkursów od ostatniej wygranej</source>
+            <translation>závod od poslední výhry|závody od poslední výhry|závodů od poslední výhry</translation>
+        </message>
+        <message>
+            <source>podium bez wygranej|podia bez wygranej|podiów bez wygranej</source>
+            <translation>umístění na stupních bez výhry|umístění na stupních bez výhry|umístění na stupních bez výhry</translation>
+        </message>
+        <message>
+            <source>opuszczony konkurs|opuszczone konkursy|opuszczonych konkursów</source>
+            <translation>vynechaný závod|vynechané závody|vynechaných závodů</translation>
+        </message>
+        <message>
+            <source>wygrana na tej skoczni|wygrane na tej skoczni|wygranych na tej skoczni</source>
+            <translation>výhra na tomto můstku|výhry na tomto můstku|výher na tomto můstku</translation>
+        </message>
+        <message>
+            <source>podium na tej skoczni|podia na tej skoczni|podiów na tej skoczni</source>
+            <translation>umístění na stupních na tomto můstku|umístění na stupních na tomto můstku|umístění na stupních na tomto můstku</translation>
+        </message>
+        <message>
+            <source>miejsce średnio wyżej|miejsca średnio wyżej|miejsc średnio wyżej</source>
+            <translation>místo průměrně výš|místa průměrně výš|míst průměrně výš</translation>
+        </message>
+        <message>
+            <source>miejsce średnio niżej|miejsca średnio niżej|miejsc średnio niżej</source>
+            <translation>místo průměrně níž|místa průměrně níž|míst průměrně níž</translation>
+        </message>
+        <message>
+            <source>wygrane kwalifikacje|wygrane kwalifikacje|wygranych kwalifikacji</source>
+            <translation>vyhraná kvalifikace|vyhrané kvalifikace|vyhraných kvalifikací</translation>
+        </message>
+        <message>
+            <source>miejsce od średniej|miejsca od średniej|miejsc od średniej</source>
+            <translation>místo od průměru|místa od průměru|míst od průměru</translation>
+        </message>
+        <message>
+            <source>skok poza HS|skoki poza HS|skoków poza HS</source>
+            <translation>skok za HS|skoky za HS|skoků za HS</translation>
+        </message>
+        <message>
+            <source>zwycięzca|różni zwycięzcy|różnych zwycięzców</source>
+            <translation>vítěz|různí vítězové|různých vítězů</translation>
+        </message>
+        <message>
+            <source>nazwisko na podium|nazwiska na podium|nazwisk na podium</source>
+            <translation>jméno na stupních|jména na stupních|jmen na stupních</translation>
+        </message>
+        <message>
+            <source>kraj na starcie|kraje na starcie|krajów na starcie</source>
+            <translation>země na startu|země na startu|zemí na startu</translation>
+        </message>
+        <message>
+            <source>skoczek gospodarzy|skoczków gospodarzy|skoczków gospodarzy</source>
+            <translation>domácí skokan|domácí skokani|domácích skokanů</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w sezonie|zwycięstwa w sezonie|zwycięstw w sezonie</source>
+            <translation>vítězství v sezoně|vítězství v sezoně|vítězství v sezoně</translation>
+        </message>
+        <message>
+            <source>konkurs bez podium|konkursy bez podium|konkursów bez podium</source>
+            <translation>závod bez stupňů vítězů|závody bez stupňů vítězů|závodů bez stupňů vítězů</translation>
+        </message>
+        <message>
+            <source>konkurs na prowadzeniu|konkursy na prowadzeniu|konkursów na prowadzeniu</source>
+            <translation>závod ve vedení|závody ve vedení|závodů ve vedení</translation>
+        </message>
+        <message>
+            <source>lider w sezonie|liderzy w sezonie|liderów w sezonie</source>
+            <translation>lídr v sezoně|lídři v sezoně|lídrů v sezoně</translation>
+        </message>
+        <message>
+            <source>miejsce w trzy konkursy|miejsca w trzy konkursy|miejsc w trzy konkursy</source>
+            <translation>místo za tři závody|místa za tři závody|míst za tři závody</translation>
+        </message>
+        <message>
+            <source>miejsce różnicy w składzie|miejsca różnicy w składzie|miejsc różnicy w składzie</source>
+            <translation>místo rozdílu v sestavě|místa rozdílu v sestavě|míst rozdílu v sestavě</translation>
+        </message>
+        <message>
+            <source>osoba z podium na koncie|osoby z podium na koncie|osób z podium na koncie</source>
+            <translation>člen sestavy se stupni vítězů|členové sestavy se stupni vítězů|členů sestavy se stupni vítězů</translation>
+        </message>
+        <message>
+            <source>drużyna na starcie|drużyny na starcie|drużyn na starcie</source>
+            <translation>tým na startu|týmy na startu|týmů na startu</translation>
+        </message>
+        <message>
+            <source>osoba w zasięgu lidera|osoby w zasięgu lidera|osób w zasięgu lidera</source>
+            <translation>skokan na dosah vedení|skokani na dosah vedení|skokanů na dosah vedení</translation>
+        </message>
+        <message>
+            <source>konkurs czekania|konkursy czekania|konkursów czekania</source>
+            <translation>závod čekání|závody čekání|závodů čekání</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w sumie|zwycięstwa w sumie|zwycięstw w sumie</source>
+            <translation>vítězství celkem|vítězství celkem|vítězství celkem</translation>
+        </message>
+        <message>
+            <source>skok do HS lub dalej|skoki do HS lub dalej|skoków do HS lub dalej</source>
+            <translation>skok na HS nebo dál|skoky na HS nebo dál|skoků na HS nebo dál</translation>
+        </message>
+        <message>
+            <source>upadek|upadki|upadków</source>
+            <translation>pád|pády|pádů</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej trójce|skoczków w pierwszej trójce|skoczków w pierwszej trójce</source>
+            <translation>skokan v první trojce|skokani v první trojce|skokanů v první trojce</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej dziesiątce|skoczków w pierwszej dziesiątce|skoczków w pierwszej dziesiątce</source>
+            <translation>skokan v první desítce|skokani v první desítce|skokanů v první desítce</translation>
+        </message>
+        <message>
+            <source>miejsce od pierwszej serii|miejsca od pierwszej serii|miejsc od pierwszej serii</source>
+            <translation>místo od prvního kola|místa od prvního kola|míst od prvního kola</translation>
+        </message>
+        <message>
+            <source>drugie miejsce w sezonie|drugie miejsca w sezonie|drugich miejsc w sezonie</source>
+            <translation>druhé místo v sezoně|druhá místa v sezoně|druhých míst v sezoně</translation>
+        </message>
+        <message>
+            <source>wynik tuż za dziesiątką|wyniki tuż za dziesiątką|wyników tuż za dziesiątką</source>
+            <translation>výsledek těsně za desítkou|výsledky těsně za desítkou|výsledků těsně za desítkou</translation>
+        </message>
+        <message>
+            <source>raz tuż pod kreską|razy tuż pod kreską|razy tuż pod kreską</source>
+            <translation>kolo těsně pod čarou|kola těsně pod čarou|kol těsně pod čarou</translation>
+        </message>
+        <message>
+            <source>start bez punktów|starty bez punktów|startów bez punktów</source>
+            <translation>start bez bodů|starty bez bodů|startů bez bodů</translation>
+        </message>
+        <message>
+            <source>dziesiątka z rzędu do tamtego dnia|dziesiątki z rzędu do tamtego dnia|dziesiątek z rzędu do tamtego dnia</source>
+            <translation>umístění v desítce v řadě do toho dne|umístění v desítce v řadě do toho dne|umístění v desítce v řadě do toho dne</translation>
+        </message>
+        <message>
+            <source>lepszy wynik z rzędu|lepsze wyniki z rzędu|lepszych wyników z rzędu</source>
+            <translation>lepší výsledek v řadě|lepší výsledky v řadě|lepších výsledků v řadě</translation>
+        </message>
+        <message>
+            <source>gorszy wynik z rzędu|gorsze wyniki z rzędu|gorszych wyników z rzędu</source>
+            <translation>horší výsledek v řadě|horší výsledky v řadě|horších výsledků v řadě</translation>
+        </message>
+        <message>
+            <source>zwycięstwo w karierze|zwycięstwa w karierze|zwycięstw w karierze</source>
+            <translation>vítězství v kariéře|vítězství v kariéře|vítězství v kariéře</translation>
+        </message>
+        <message>
+            <source>konkurs bez ważnego skoku|konkursy bez ważnego skoku|konkursów bez ważnego skoku</source>
+            <translation>závod bez platného skoku|závody bez platného skoku|závodů bez platného skoku</translation>
+        </message>
+        <message>
+            <source>stracone prowadzenie|stracone prowadzenia|straconych prowadzeń</source>
+            <translation>ztracené vedení|ztracená vedení|ztracených vedení</translation>
+        </message>
+        <message>
+            <source>wygrana seria|wygrane serie|wygranych serii</source>
+            <translation>vyhrané kolo|vyhraná kola|vyhraných kol</translation>
+        </message>
+        <message>
+            <source>dzień do urodzin|dni do urodzin|dni do urodzin</source>
+            <translation>den do narozenin|dny do narozenin|dní do narozenin</translation>
+        </message>
+        <message>
+            <source>miejsce w dziesiątce|miejsca w dziesiątce|miejsc w dziesiątce</source>
+            <translation>umístění v desítce|umístění v desítce|umístění v desítce</translation>
+        </message>
+        <message>
+            <source>podium w sezonie|podia w sezonie|podiów w sezonie</source>
+            <translation>umístění na stupních v sezoně|umístění na stupních v sezoně|umístění na stupních v sezoně</translation>
+        </message>
+        <message>
+            <source>upadek w konkursach|upadki w konkursach|upadków w konkursach</source>
+            <translation>pád v závodech|pády v závodech|pádů v závodech</translation>
+        </message>
+        <message>
+            <source>miejsce w jednej serii|miejsca w jednej serii|miejsc w jednej serii</source>
+            <translation>místo v jednom kole|místa v jednom kole|míst v jednom kole</translation>
+        </message>
+        <message>
+            <source>konkurs z kompletem wygranych serii|konkursy z kompletem wygranych serii|konkursów z kompletem wygranych serii</source>
+            <translation>závod se všemi vyhranými koly|závody se všemi vyhranými koly|závodů se všemi vyhranými koly</translation>
+        </message>
+        <message>
+            <source>wygrana o włos|wygrane o włos|wygranych o włos</source>
+            <translation>výhra o vlásek|výhry o vlásek|výher o vlásek</translation>
+        </message>
+        <message>
+            <source>nazwisko bez wpadki|nazwiska bez wpadki|nazwisk bez wpadki</source>
+            <translation>jméno bez zaváhání|jména bez zaváhání|jmen bez zaváhání</translation>
+        </message>
+        <message>
+            <source>raz obok siebie w wynikach|razy obok siebie w wynikach|razy obok siebie w wynikach</source>
+            <translation>závod vedle sebe ve výsledcích|závody vedle sebe ve výsledcích|závodů vedle sebe ve výsledcích</translation>
+        </message>
+        <message>
+            <source>osoba o tym nazwisku|osoby o tym nazwisku|osób o tym nazwisku</source>
+            <translation>osoba s tímto příjmením|osoby s tímto příjmením|osob s tímto příjmením</translation>
+        </message>
+        <message>
+            <source>litera w nazwisku|litery w nazwisku|liter w nazwisku</source>
+            <translation>písmeno v příjmení|písmena v příjmení|písmen v příjmení</translation>
+        </message>
+        <message>
+            <source>upadek na tej skoczni|upadki na tej skoczni|upadków na tej skoczni</source>
+            <translation>pád na tomto můstku|pády na tomto můstku|pádů na tomto můstku</translation>
+        </message>
+        <message>
+            <source>miejsce w drugiej serii|miejsca w drugiej serii|miejsc w drugiej serii</source>
+            <translation>místo ve druhém kole|místa ve druhém kole|míst ve druhém kole</translation>
+        </message>
+        <message>
+            <source>dzień bez konkursu|dni bez konkursu|dni bez konkursu</source>
+            <translation>den bez závodu|dny bez závodu|dní bez závodu</translation>
+        </message>
+        <message>
+            <source>konkurs w dziewięć dni|konkursy w dziewięć dni|konkursów w dziewięć dni</source>
+            <translation>závod za devět dní|závody za devět dní|závodů za devět dní</translation>
+        </message>
+        <message>
+            <source>start bez wyniku|starty bez wyniku|startów bez wyniku</source>
+            <translation>start bez výsledku|starty bez výsledku|startů bez výsledku</translation>
+        </message>
+        <message>
+            <source>powtórzona wygrana|powtórzone wygrane|powtórzonych wygranych</source>
+            <translation>zopakovaná výhra|zopakované výhry|zopakovaných výher</translation>
+        </message>
+        <message>
+            <source>kraj ze zwycięstwem|kraje ze zwycięstwem|krajów ze zwycięstwem</source>
+            <translation>země s vítězstvím|země s vítězstvím|zemí s vítězstvím</translation>
+        </message>
+        <message>
+            <source>lider po pierwszej serii|liderzy po pierwszej serii|liderów po pierwszej serii</source>
+            <translation>lídr po prvním kole|lídři po prvním kole|lídrů po prvním kole</translation>
+        </message>
+        <message>
+            <source>pierwsze zwycięstwo w karierze|pierwsze zwycięstwa w karierze|pierwszych zwycięstw w karierze</source>
+            <translation>první vítězství v kariéře|první vítězství v kariéře|prvních vítězství v kariéře</translation>
+        </message>
+        <message>
+            <source>miejsce wyżej|miejsca wyżej|miejsc wyżej</source>
+            <translation>místo výš|místa výš|míst výš</translation>
+        </message>
+        <message>
+            <source>miejsce niżej|miejsca niżej|miejsc niżej</source>
+            <translation>místo níž|místa níž|míst níž</translation>
+        </message>
+        <message>
+            <source>wygrana kraju z rzędu|wygrane kraju z rzędu|wygranych kraju z rzędu</source>
+            <translation>výhra země v řadě|výhry země v řadě|výher země v řadě</translation>
+        </message>
+        <message>
+            <source>skoczek w pierwszej trzydziestce|skoczków w pierwszej trzydziestce|skoczków w pierwszej trzydziestce</source>
+            <translation>skokan v první třicítce|skokani v první třicítce|skokanů v první třicítce</translation>
+        </message>
+        <message>
+            <source>kraj w dziesiątce|kraje w dziesiątce|krajów w dziesiątce</source>
+            <translation>země v desítce|země v desítce|zemí v desítce</translation>
+        </message>
+        <message>
+            <source>skoczek w dziesiątce kwalifikacji|skoczków w dziesiątce kwalifikacji|skoczków w dziesiątce kwalifikacji</source>
+            <translation>skokan v desítce kvalifikace|skokani v desítce kvalifikace|skokanů v desítce kvalifikace</translation>
+        </message>
+        <message>
+            <source>miejsce między treningami|miejsca między treningami|miejsc między treningami</source>
+            <translation>místo mezi tréninky|místa mezi tréninky|míst mezi tréninky</translation>
+        </message>
+        <message>
+            <source>trening w trójce|treningi w trójce|treningów w trójce</source>
+            <translation>trénink v trojce|tréninky v trojce|tréninků v trojce</translation>
+        </message>
+        <message>
+            <source>nazwisko na czele|różne nazwiska na czele|różnych nazwisk na czele</source>
+            <translation>jméno v čele|různá jména v čele|různých jmen v čele</translation>
+        </message>
+        <message>
+            <source>miejsce po ostatnim konkursie|miejsca po ostatnim konkursie|miejsc po ostatnim konkursie</source>
+            <translation>místo po posledním závodě|místa po posledním závodě|míst po posledním závodě</translation>
+        </message>
+        <message>
+            <source>konkurs bez zmiany trójki|konkursy bez zmiany trójki|konkursów bez zmiany trójki</source>
+            <translation>závod beze změny trojky|závody beze změny trojky|závodů beze změny trojky</translation>
+        </message>
+        <message>
+            <source>skoczek z punktami w sezonie|skoczków z punktami w sezonie|skoczków z punktami w sezonie</source>
+            <translation>skokan s body v sezoně|skokani s body v sezoně|skokanů s body v sezoně</translation>
+        </message>
+        <message>
+            <source>miejsce do zyskania|miejsca do zyskania|miejsc do zyskania</source>
+            <translation>místo k získání|místa k získání|míst k získání</translation>
+        </message>
+        <message>
+            <source>skoczek obok siebie|skoczków obok siebie|skoczków obok siebie</source>
+            <translation>skokan vedle sebe|skokani vedle sebe|skokanů vedle sebe</translation>
+        </message>
+        <message>
+            <source>drugie miejsce drużyny|drugie miejsca drużyny|drugich miejsc drużyny</source>
+            <translation>druhé místo týmu|druhá místa týmu|druhých míst týmu</translation>
+        </message>
+        <message>
+            <source>wygrana kraju w sezonie|wygrane kraju w sezonie|wygranych kraju w sezonie</source>
+            <translation>výhra země v sezoně|výhry země v sezoně|výher země v sezoně</translation>
+        </message>
+        <message>
+            <source>wygrana z rzędu do dziś|wygrane z rzędu do dziś|wygranych z rzędu do dziś</source>
+            <translation>výhra v řadě do dneška|výhry v řadě do dneška|výher v řadě do dneška</translation>
+        </message>
+        <message>
+            <source>konkurs na podium z rzędu|konkursy na podium z rzędu|konkursów na podium z rzędu</source>
+            <translation>závod na stupních v řadě|závody na stupních v řadě|závodů na stupních v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs z punktami z rzędu|konkursy z punktami z rzędu|konkursów z punktami z rzędu</source>
+            <translation>závod s body v řadě|závody s body v řadě|závodů s body v řadě</translation>
+        </message>
+        <message>
+            <source>konkurs przerwy|konkursy przerwy|konkursów przerwy</source>
+            <translation>závod přestávky|závody přestávky|závodů přestávky</translation>
+        </message>
+        <message>
+            <source>miejsce w ostatniej serii|miejsca w ostatniej serii|miejsc w ostatniej serii</source>
+            <translation>místo v posledním kole|místa v posledním kole|míst v posledním kole</translation>
+        </message>
+        <message>
+            <source>miejsce lepiej niż dawniej|miejsca lepiej niż dawniej|miejsc lepiej niż dawniej</source>
+            <translation>místo lépe než dřív|místa lépe než dřív|míst lépe než dřív</translation>
+        </message>
+        <message>
+            <source>miejsce gorzej niż dawniej|miejsca gorzej niż dawniej|miejsc gorzej niż dawniej</source>
+            <translation>místo hůř než dřív|místa hůř než dřív|míst hůř než dřív</translation>
+        </message>
+        <message>
+            <source>miejsce lepiej niż w kursach|miejsca lepiej niż w kursach|miejsc lepiej niż w kursach</source>
+            <translation>místo lépe než v kurzech|místa lépe než v kurzech|míst lépe než v kurzech</translation>
+        </message>
+        <message>
+            <source>Najlepszy wynik do tej pory: %2. miejsce. %1 wciąż czeka na pierwsze podium.</source>
+            <translation>Nejlepší dosavadní výsledek: %2. místo. %1 stále čeká na první stupně vítězů.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa. Dorobek na tej skoczni (%2): jedno zwycięstwo, a razem %3.</source>
+            <translation>%1 ví, jak se tu vyhrává. Bilance na tomto můstku (%2): jedno vítězství a celkem %3.</translation>
+        </message>
+        <message>
+            <source>Wygrane kwalifikacje w tym sezonie: %2, wygrane konkursy: 0. %1 czeka na ten drugi krok.</source>
+            <translation>Vyhrané kvalifikace v této sezoně: %2, vyhrané závody: 0. %1 čeká na ten druhý krok.</translation>
+        </message>
+        <message>
+            <source>%1 kończy dziś %2. Najlepszy prezent? Daleki skok.</source>
+            <translation>%1 dnes slaví %2. Nejlepší dárek? Daleký skok.</translation>
+        </message>
+        <message>
+            <source>Najlepsze noty za styl</source>
+            <translation>Nejlepší známky za styl</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana na tej skoczni: %1, przewaga nad drugim miejscem %2.</source>
+            <translation>Poslední výhra na tomto můstku: %1, náskok před druhým místem %2.</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni lider po pierwszej serii wygrywa konkurs w %1 z %2 przypadków.</source>
+            <translation>Na tomto můstku vyhrává lídr po prvním kole závod v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>Dotychczasowe konkursy na tej skoczni: %1. Za każdym razem wygrywa ktoś inny.</source>
+            <translation>Dosavadní závody na tomto můstku: %1. Pokaždé vyhrává někdo jiný.</translation>
+        </message>
+        <message>
+            <source>Rekord skoczni: %1, %2. Jej rozmiar to %3.</source>
+            <translation>Rekord můstku: %1, %2. Velikost můstku je %3.</translation>
+        </message>
+        <message>
+            <source>Różne nazwiska na podium w tym sezonie: już %1.</source>
+            <translation>Různá jména na stupních v této sezoně: už %1.</translation>
+        </message>
+        <message>
+            <source>Zwycięzca kwalifikacji wygrywa potem konkurs w %1 z %2 przypadków.</source>
+            <translation>Vítěz kvalifikace pak vyhrává závod v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>W tym sezonie wygrane kwalifikacje jeszcze ani razu nie dały wygranej w konkursie. Dotychczasowe próby: %1.</source>
+            <translation>V této sezoně vyhraná kvalifikace ještě nikdy nepřinesla výhru v závodě. Dosavadní pokusy: %1.</translation>
+        </message>
+        <message>
+            <source>kwalifikacje i konkurs wygrane razem</source>
+            <translation>kvalifikace i závod vyhrané spolu</translation>
+        </message>
+        <message>
+            <source>konkurs sezonu</source>
+            <translation>závod sezony</translation>
+        </message>
+        <message>
+            <source>Dziś na belce zobaczymy skoczków z %1 krajów. Najliczniejsza grupa: %2, %3.</source>
+            <translation>Dnes na lavičce uvidíme skokany z %1 zemí. Nejpočetnější skupina: %2, %3.</translation>
+        </message>
+        <message>
+            <source>%2: dziś na starcie tylko jedno nazwisko, %1. Za to z dorobkiem: %3.</source>
+            <translation>%2: dnes na startu jen jedno jméno, %1. Zato s bilancí: %3.</translation>
+        </message>
+        <message>
+            <source>Gospodarze na liście startowej: %1. Ich najlepszy wynik sezonu: %2. miejsce (%3).</source>
+            <translation>Domácí na startovní listině: %1. Jejich nejlepší výsledek sezony: %2. místo (%3).</translation>
+        </message>
+        <message>
+            <source>%1: %2% wszystkich miejsc w pierwszych dziesiątkach sezonu.</source>
+            <translation>%1: %2 % všech míst v prvních desítkách sezony.</translation>
+        </message>
+        <message>
+            <source>%1: od %2 konkursów bez podium.</source>
+            <translation>%1: už %2 závodů bez stupňů vítězů.</translation>
+        </message>
+        <message>
+            <source>%1 ma najlepsze wyniki od przyjazdu na skocznię. Średnie miejsce z %3 serii: %2.</source>
+            <translation>%1 má nejlepší výsledky od příjezdu na můstek. Průměrné místo z %3 kol: %2.</translation>
+        </message>
+        <message>
+            <source>Na liście startowej brakuje %2. miejsca klasyfikacji. %1 kończy kwalifikacje na %3. miejscu i odpada.</source>
+            <translation>Na startovní listině chybí %2. místo pořadí. %1 končí v kvalifikaci na %3. místě a vypadává.</translation>
+        </message>
+        <message>
+            <source>%1 jest na %2. miejscu klasyfikacji bez ani jednego podium w sezonie. To zasługa równych wyników.</source>
+            <translation>%1 je na %2. místě pořadí bez jediných stupňů vítězů v sezoně. To je zásluha vyrovnaných výsledků.</translation>
+        </message>
+        <message>
+            <source>Ostatni zwycięzca: %1 (%2)%3.</source>
+            <translation>Poslední vítěz: %1 (%2)%3.</translation>
+        </message>
+        <message>
+            <source>%1: %2 w konkursach drużynowych i wciąż bez zwycięstwa.</source>
+            <translation>%1: %2 v závodech družstev a stále bez vítězství.</translation>
+        </message>
+        <message>
+            <source>%1: w składzie %2 z podium konkursu na koncie.</source>
+            <translation>%1: v sestavě %2 se stupni vítězů na kontě.</translation>
+        </message>
+        <message>
+            <source>Kolejność zmienia się w tym czasie już %1.</source>
+            <translation>Pořadí se za tu dobu mění už %1.</translation>
+        </message>
+        <message>
+            <source>Co najmniej %1 z kraju gospodarzy w pierwszej dziesiątce</source>
+            <translation>Nejméně %1 z pořadatelské země v první desítce</translation>
+        </message>
+        <message>
+            <source>Prowadzi %1, drugie miejsce: %2. Różnica to tylko %3.</source>
+            <translation>Vede %1, druhé místo: %2. Rozdíl je jen %3.</translation>
+        </message>
+        <message>
+            <source>%1 ma już %2 przewagi. W przeliczeniu na odległość to około %3.</source>
+            <translation>%1 má už náskok %2. V přepočtu na vzdálenost je to asi %3.</translation>
+        </message>
+        <message>
+            <source>Tak małej przewagi zwycięzcy jeszcze w tym sezonie nie było: %1.</source>
+            <translation>Tak malý náskok vítěze v této sezoně ještě nebyl: %1.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej trójce %2.</source>
+            <translation>%1: v první trojce %2.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej dziesiątce %2.</source>
+            <translation>%1: v první desítce %2.</translation>
+        </message>
+        <message>
+            <source>%1 nadal bez punktów. Licznik pokazuje już %2.</source>
+            <translation>%1 stále bez bodů. Počítadlo ukazuje už %2.</translation>
+        </message>
+        <message>
+            <source>To najlepszy wynik w karierze: %1, %2. miejsce. Dotychczas najwyżej %3.</source>
+            <translation>Nejlepší výsledek kariéry: %1, %2. místo. Dosud nejvýš %3.</translation>
+        </message>
+        <message>
+            <source>Po pierwszej serii %2. miejsce, na końcu %3. Taki marsz w górę ma za sobą %1.</source>
+            <translation>Po prvním kole %2. místo, na konci %3. Takový postup má za sebou %1.</translation>
+        </message>
+        <message>
+            <source>Dwa dobre wyniki to za mało</source>
+            <translation>Dva dobré výsledky nestačí</translation>
+        </message>
+        <message>
+            <source>%1 ma co najmniej dwa z pięciu najlepszych wyników indywidualnych, a zajmuje %2. miejsce.</source>
+            <translation>%1 má nejméně dva z pěti nejlepších individuálních výsledků, a přesto je na %2. místě.</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem, a na mecie %2. miejsce: %1.</source>
+            <translation>Nejnižší kurz před závodem a v cíli %2. místo: %1.</translation>
+        </message>
+        <message>
+            <source>%1 już %2 w tym sezonie kończy pierwszą serię o jedno miejsce za nisko.</source>
+            <translation>%1 už %2 v této sezoně končí první kolo o jedno místo příliš nízko.</translation>
+        </message>
+        <message>
+            <source>%1 ma w tym sezonie %2, ale jeszcze ani jednej drugiej serii.</source>
+            <translation>%1 má v této sezoně %2, ale ještě ani jedno druhé kolo.</translation>
+        </message>
+        <message>
+            <source>drugich serii w sezonie</source>
+            <translation>druhých kol v sezoně</translation>
+        </message>
+        <message>
+            <source>%1 czeka na debiut w pierwszej dziesiątce konkursu. Najlepszy wynik do tej pory: %2. miejsce.</source>
+            <translation>%1 čeká na první umístění v desítce závodu. Nejlepší dosavadní výsledek: %2. místo.</translation>
+        </message>
+        <message>
+            <source>miejsce, ciągle to samo</source>
+            <translation>místo, pořád stejné</translation>
+        </message>
+        <message>
+            <source>Pierwsze zwycięstwo w karierze właśnie na tej skoczni. %1 ma dziś na koncie %2.</source>
+            <translation>První vítězství kariéry právě na tomto můstku. Dnes má %1 na kontě %2.</translation>
+        </message>
+        <message>
+            <source>Na tej skoczni %1 ma za sobą pierwsze podium w karierze.</source>
+            <translation>Na tomto můstku má %1 za sebou první stupně vítězů kariéry.</translation>
+        </message>
+        <message>
+            <source>wygranych we własnym kraju</source>
+            <translation>výher doma</translation>
+        </message>
+        <message>
+            <source>Najczęściej w pierwszej dziesiątce: %1. Tak kończy się %2 z %3 konkursów sezonu.</source>
+            <translation>Nejčastěji v první desítce: %1, a to v %2 z %3 závodů sezony.</translation>
+        </message>
+        <message>
+            <source>Ostatnia wygrana na tej skoczni: %1. Tego nazwiska nie ma dziś na starcie, więc wygra ktoś inny.</source>
+            <translation>Poslední výhra na tomto můstku: %1. To jméno dnes na startu není, takže vyhraje někdo jiný.</translation>
+        </message>
+        <message>
+            <source>%1: %2 na tej skoczni, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: %2 na tomto můstku, nejvíc ze všech zemí.</translation>
+        </message>
+        <message>
+            <source>Różne nazwiska na podium tej skoczni: już %1.</source>
+            <translation>Různá jména na stupních tohoto můstku: už %1.</translation>
+        </message>
+        <message>
+            <source>Wygrana z %2. miejsca po pierwszej serii? Tutaj to możliwe. Ma ją na koncie %1.</source>
+            <translation>Výhra z %2. místa po prvním kole? Tady je to možné. Na kontě ji má %1.</translation>
+        </message>
+        <message>
+            <source>Zwycięstwo w poprzednim sezonie: %1.</source>
+            <translation>Vítězství v minulé sezoně: %1.</translation>
+        </message>
+        <message>
+            <source>%1: to już %2. konkurs tego sezonu w tym kraju.</source>
+            <translation>%1: to už je %2. závod této sezony v této zemi.</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok konkursu należy do zwycięzcy w %1 z %2 przypadków.</source>
+            <translation>Nejdelší skok závodu patří vítězi v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>%1: całe podium jednego konkursu w tym sezonie (%2).</source>
+            <translation>%1: celé stupně vítězů jednoho závodu v této sezoně (%2).</translation>
+        </message>
+        <message>
+            <source>Różni liderzy po pierwszej serii w tym sezonie: już %1.</source>
+            <translation>Různí lídři po prvním kole v této sezoně: už %1.</translation>
+        </message>
+        <message>
+            <source>Lider klasyfikacji wygrywa następny konkurs w %1 z %2 przypadków.</source>
+            <translation>Lídr pořadí vyhrává další závod v %1 z %2 případů.</translation>
+        </message>
+        <message>
+            <source>punktów w ostatnim konkursie</source>
+            <translation>bodů v posledním závodě</translation>
+        </message>
+        <message>
+            <source>%1: %2 w tym sezonie, ale wciąż bez wygranej.</source>
+            <translation>%1: %2 v této sezoně, ale stále bez výhry.</translation>
+        </message>
+        <message>
+            <source>%1: postawiono na młodość, średnia wieku to %2 roku.</source>
+            <translation>%1: sází se na mládí, průměrný věk je %2 roku.</translation>
+        </message>
+        <message>
+            <source>%2: na starcie %3. Mimo to %1 jest w klasyfikacji na %4. miejscu.</source>
+            <translation>%2: na startu %3. Přesto je %1 v pořadí na %4. místě.</translation>
+        </message>
+        <message>
+            <source>%1: już %2 na podium w tym sezonie. Żaden kraj nie ma ich więcej.</source>
+            <translation>%1: už %2 na stupních v této sezoně. Žádná země jich nemá víc.</translation>
+        </message>
+        <message>
+            <source>%1: %2 z rzędu, i to nie jednej osoby.</source>
+            <translation>%1: %2 v řadě, a ne od jediného člověka.</translation>
+        </message>
+        <message>
+            <source>%1: w pierwszej trzydziestce klasyfikacji %2, najwięcej ze wszystkich krajów.</source>
+            <translation>%1: v první třicítce pořadí %2, nejvíc ze všech zemí.</translation>
+        </message>
+        <message>
+            <source>%1: w dziesiątce kwalifikacji %2.</source>
+            <translation>%1: v desítce kvalifikace %2.</translation>
+        </message>
+        <message>
+            <source>Najdłuższy skok treningów: %1, %2. Rekord skoczni to %3.</source>
+            <translation>Nejdelší skok tréninků: %1, %2. Rekord můstku je %3.</translation>
+        </message>
+        <message>
+            <source>Konkursy drużynowe sezonu: %1. Za każdym razem wygrywa inny kraj.</source>
+            <translation>Závody družstev v sezoně: %1. Pokaždé vyhrává jiná země.</translation>
+        </message>
+        <message>
+            <source>roku różnicy średniego wieku</source>
+            <translation>roku rozdílu průměrného věku</translation>
+        </message>
+        <message>
+            <source>Najlepsza średnia miejsc z ostatnich startów indywidualnych: %1 (%2).</source>
+            <translation>Nejlepší průměr míst z posledních individuálních startů: %1 (%2).</translation>
+        </message>
+        <message>
+            <source>%1: w drugiej serii wszyscy, którzy byli na starcie. Razem %2.</source>
+            <translation>%1: ve druhém kole všichni, kdo startovali. Celkem %2.</translation>
+        </message>
+        <message>
+            <source>Najwięcej radości miejscowym kibicom daje dziś %1: %2. miejsce.</source>
+            <translation>Nejvíc radosti místním fanouškům dělá dnes %1: %2. místo.</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem i %2. miejsce po pierwszej serii: %1. Strata do prowadzenia: %3.</source>
+            <translation>Nejnižší kurz před závodem a %2. místo po prvním kole: %1. Ztráta na vedení: %3.</translation>
+        </message>
+        <message>
+            <source>%1 nie prowadzi po raz pierwszy. Wcześniejsze prowadzenia po pierwszej serii: %2, dowiezione do końca: %3.</source>
+            <translation>%1 nevede poprvé. Dřívější vedení po prvním kole: %2, udržená do konce: %3.</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi i nadal czeka na pierwszą wygraną w karierze. Został jeden skok.</source>
+            <translation>%1 vede a stále čeká na první výhru kariéry. Zbývá jeden skok.</translation>
+        </message>
+        <message>
+            <source>dotychczasowych wygranych</source>
+            <translation>dosavadních výher</translation>
+        </message>
+        <message>
+            <source>Po wygranej w poprzednim konkursie %1 kończy ten na %2. miejscu.</source>
+            <translation>Po výhře v předchozím závodě končí %1 tento na %2. místě.</translation>
+        </message>
+        <message>
+            <source>%1: razem już %2 w tym sezonie.</source>
+            <translation>%1: celkem už %2 v této sezoně.</translation>
+        </message>
+        <message>
+            <source>%1 po raz pierwszy w karierze kończy konkurs w pierwszej dziesiątce: %2. miejsce.</source>
+            <translation>%1 poprvé v kariéře končí závod v první desítce: %2. místo.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z punktami z rzędu %1 dziś nie punktuje.</source>
+            <translation>Po %2 závodech v řadě s body %1 dnes neboduje.</translation>
+        </message>
+        <message>
+            <source>%1 prowadzi w klasyfikacji, ale dziś zostaje bez punktów.</source>
+            <translation>%1 vede pořadí, ale dnes zůstává bez bodů.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z rzędu w dziesiątce przyszło %3. miejsce. %1 zaczyna liczyć od nowa.</source>
+            <translation>Po %2 závodech v řadě v desítce přišlo %3. místo. %1 začíná počítat znovu.</translation>
+        </message>
+        <message>
+            <source>Z punktami w klasyfikacji „%1”: już %2.</source>
+            <translation>S body v pořadí „%1“: už %2.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji dopiero na %2. miejscu, ale kolejność według kursów na wygraną to dziś %3. miejsce.</source>
+            <translation>%1 je v pořadí teprve na %2. místě, ale podle dnešních kurzů na výhru je to %3. místo.</translation>
+        </message>
+        <message>
+            <source>%1 nie ma jeszcze punktów w klasyfikacji, ale kolejność według kursów na wygraną to dziś %2. miejsce.</source>
+            <translation>%1 ještě nemá body v pořadí, ale podle dnešních kurzů na výhru je to %2. místo.</translation>
+        </message>
+        <message>
+            <source>%1 wie, jak się tu wygrywa. Dorobek na tej skoczni (%2): jedno zwycięstwo.</source>
+            <translation>%1 ví, jak se tu vyhrává. Bilance na tomto můstku (%2): jedno vítězství.</translation>
+        </message>
+        <message>
+            <source>Najdalszy skok w życiu: %2. Ta skocznia ma rozmiar %3, więc dziś można go poprawić. %1 ma na to szansę.</source>
+            <translation>Nejdelší skok v životě: %2. Tento můstek má velikost %3, takže dnes ho lze zlepšit. %1 na to má šanci.</translation>
+        </message>
+        <message>
+            <source>%1 kończy kwalifikacje na %2. miejscu. Najlepszy wynik w konkursie to dotąd %3. miejsce.</source>
+            <translation>%1 končí v kvalifikaci na %2. místě. Nejlepší výsledek v závodě je dosud %3. místo.</translation>
+        </message>
+        <message>
+            <source>Pechowe podmuchy</source>
+            <translation>Smolné poryvy</translation>
+        </message>
+        <message>
+            <source>Najgorsze warunki sezonu ma %1: przelicznik wiatru dodaje średnio %2 za skok.</source>
+            <translation>Nejhorší podmínky sezony má %1: větrný koeficient přidává v průměru %2 za skok.</translation>
+        </message>
+        <message>
+            <source>%1 ma teraz %2, wszystkie w tym sezonie.</source>
+            <translation>%1 má teď %2, všechna v této sezoně.</translation>
+        </message>
+        <message>
+            <source>Najrówniejszy skład ma %1. Różnica średnich miejsc najlepszego i najsłabszego skoczka to tylko %2.</source>
+            <translation>Nejvyrovnanější sestavu má %1. Rozdíl průměrných míst nejlepšího a nejslabšího skokana je jen %2.</translation>
+        </message>
+        <message>
+            <source>Barierę %1 pkt przekracza w tym sezonie na razie tylko jedna osoba: %2.</source>
+            <translation>Hranici %1 bodů v této sezoně zatím překračuje jediný člověk: %2.</translation>
+        </message>
+        <message>
+            <source>Po %2 konkursach z rzędu w dziesiątce ostatni kończy się bez miejsca w wynikach. %1 zaczyna liczyć od nowa.</source>
+            <translation>Po %2 závodech v řadě v desítce skončil poslední bez místa ve výsledcích. %1 začíná počítat znovu.</translation>
+        </message>
+        <message>
+            <source>Co do dziesiątej części punktu równo. Miejsce %3. dzielą %1 i %2.</source>
+            <translation>Shodně na desetinu bodu. O %3. místo se dělí %1 a %2.</translation>
+        </message>
+        <message>
+            <source>Czołowa drużyna za burtą</source>
+            <translation>Špičkový tým vypadává</translation>
+        </message>
+        <message>
+            <source>Kurs na wygraną przed konkursem: %2. Mało kto stawiał na ten kraj: %1.</source>
+            <translation>Kurz na výhru před závodem: %2. Málokdo sázel na tuto zemi: %1.</translation>
+        </message>
+        <message>
+            <source>skoczek|skoczków|skoczków</source>
+            <translation>skokan|skokani|skokanů</translation>
+        </message>
+        <message>
+            <source>drużyna|drużyny|drużyn</source>
+            <translation>tým|týmy|týmů</translation>
+        </message>
+        <message>
+            <source>drużyna w zasięgu liderów|drużyny w zasięgu liderów|drużyn w zasięgu liderów</source>
+            <translation>tým na dosah vedoucích|týmy na dosah vedoucích|týmů na dosah vedoucích</translation>
+        </message>
+        <message>
+            <source>nazwisko|nazwiska|nazwisk</source>
+            <translation>jméno|jména|jmen</translation>
+        </message>
+        <message>
+            <source>konkurs w tym kraju</source>
+            <translation>závod v této zemi</translation>
+        </message>
+        <message>
+            <source>skok w konkursach</source>
+            <translation>skok v závodech</translation>
+        </message>
+        <message>
+            <source>Ta walka trwa już %1.</source>
+            <translation>Tento boj trvá už %1.</translation>
+        </message>
+        <message>
+            <source>Podium klasyfikacji nie zmienia się już %1: %2, %3 i %4.</source>
+            <translation>Stupně v pořadí se nemění už %1: %2, %3 a %4.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. %2 prowadzi o %3 i tylko duża niespodzianka może to zmienić.</source>
+            <translation>Poslední závod pořadí „%1“. %2 vede o %3 a změnit to může jen velké překvapení.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2 i %3. Przewaga lidera: %4, wygrana daje %5.</source>
+            <translation>Poslední závod pořadí „%1“. O celkové vítězství bojují %2 a %3. Náskok vedoucího: %4, vítězství dává %5.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5, wygrana daje %6.</source>
+            <translation>Poslední závod pořadí „%1“. O celkové vítězství bojují %2, %3 a %4. Náskok vedoucího: %5, vítězství dává %6.</translation>
+        </message>
+        <message>
+            <source>Nie dalej niż 6 pkt od prowadzenia: jeszcze %1.</source>
+            <translation>Ne dál než 6 bodů od vedení: ještě %1.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji na %2. miejscu, a w dzisiejszych kursach dopiero na %3. Ostatnie wyniki są słabsze.</source>
+            <translation>%1 je v pořadí na %2. místě, ale v dnešních kurzech až na %3. Poslední výsledky jsou slabší.</translation>
+        </message>
+        <message>
+            <source>%1 w kursach przed konkursem dopiero na %2. miejscu, a na mecie %3.</source>
+            <translation>%1 v kurzech před závodem až na %2. místě, v cíli na %3.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2 i %3. Przewaga lidera: %4.</source>
+            <translation>Poslední závod pořadí „%1“. O celkové vítězství bojují %2 a %3. Náskok vedoucího: %4.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs klasyfikacji „%1”. O zwycięstwo walczą %2, %3 i %4. Przewaga lidera: %5.</source>
+            <translation>Poslední závod pořadí „%1“. O celkové vítězství bojují %2, %3 a %4. Náskok vedoucího: %5.</translation>
+        </message>
+        <message>
+            <source>Najgorsze warunki sezonu ma %1: za wiatr dostaje średnio %2 na skok.</source>
+            <translation>Nejhorší podmínky sezony má %1: za vítr dostává v průměru %2 na skok.</translation>
+        </message>
+        <message>
+            <source>%1 skacze w najlepszym wietrze ze wszystkich: za wiatr traci średnio %2 na skok.</source>
+            <translation>%1 skáče v nejlepším větru ze všech: za vítr ztrácí v průměru %2 na skok.</translation>
+        </message>
+        <message>
+            <source>w kwalifikacjach</source>
+            <translation>v kvalifikaci</translation>
+        </message>
+        <message>
+            <source>w serii próbnej</source>
+            <translation>ve zkušebním kole</translation>
+        </message>
+        <message>
+            <source>na treningu</source>
+            <translation>v tréninku</translation>
+        </message>
+        <message>
+            <source>wygrana tutaj|wygrane tutaj|wygranych tutaj</source>
+            <translation>výhra zde|výhry zde|výher zde</translation>
+        </message>
+        <message>
+            <source>najwyżej tutaj</source>
+            <translation>nejlepší umístění zde</translation>
+        </message>
+        <message>
+            <source>wygrana w sezonie|wygrane w sezonie|wygranych w sezonie</source>
+            <translation>výhra v sezoně|výhry v sezoně|výher v sezoně</translation>
+        </message>
+        <message>
+            <source>Najniższy kurs przed konkursem, a na koniec %2. miejsce: %1.</source>
+            <translation>Nejnižší kurz před závodem, a nakonec %2. místo: %1.</translation>
+        </message>
+        <message>
+            <source>%1 za niższą belkę dostaje najwięcej: średnio %2 na skok.</source>
+            <translation>%1 dostává za nižší nájezd nejvíc: v průměru %2 na skok.</translation>
+        </message>
+        <message>
+            <source>%1 jest w klasyfikacji na %2. miejscu, a w dzisiejszych kursach na %3.</source>
+            <translation>%1 je v pořadí na %2. místě a v dnešních kurzech na %3.</translation>
+        </message>
+        <message>
+            <source>%1 nie ma jeszcze punktów w klasyfikacji, a w dzisiejszych kursach jest na %2. miejscu.</source>
+            <translation>%1 ještě nemá v pořadí body a v dnešních kurzech je na %2. místě.</translation>
+        </message>
+        <message>
+            <source>Najwięcej punktów za wiatr w jednym skoku: %1, %2 (%3).</source>
+            <translation>Nejvíc bodů za vítr v jednom skoku: %1, %2 (%3).</translation>
+        </message>
+        <message>
+            <source>%1 zaczyna treningi od %2. miejsca, a kończy na %3. miejscu.</source>
+            <translation>%1 začíná tréninky na %2. místě a končí na %3. místě.</translation>
+        </message>
+        <message>
+            <source>Belka w tej serii: od %1 do %2.</source>
+            <translation>Nájezd v tomto kole: od %1 do %2.</translation>
+        </message>
+        <message>
+            <source>%1 w kursach przed konkursem na %2. miejscu, a w wynikach na %3.</source>
+            <translation>%1 v kurzech před závodem na %2. místě, ve výsledcích na %3.</translation>
+        </message>
+        <message>
+            <source>pkt więcej za wiatr niż %1</source>
+            <translation>bodu za vítr více než %1</translation>
+        </message>
+    </context>
+<context>
+    <name>Broadcast::Studio</name>
+    <message>
+            <source>Trening</source>
+            <translation>Trénink</translation>
+        </message>
+        <message>
+            <source>Trening %1</source>
+            <translation>Trénink %1</translation>
+        </message>
+        <message>
+            <source>Seria próbna</source>
+            <translation>Zkušební kolo</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Kvalifikace</translation>
+        </message>
+        <message>
+            <source>Konkurs drużynowy</source>
+            <translation>Závod družstev</translation>
+        </message>
+        <message>
+            <source>Konkurs w parach</source>
+            <translation>Závod dvojic</translation>
+        </message>
+        <message>
+            <source>Konkurs indywidualny</source>
+            <translation>Závod jednotlivců</translation>
+        </message>
+        <message>
+            <source>%1. konkurs sezonu z %2</source>
+            <translation>%1. závod sezony z %2</translation>
+        </message>
+        <message>
+            <source>Belka %1</source>
+            <translation>Nájezd %1</translation>
+        </message>
+        <message>
+            <source>Skocznia</source>
+            <translation>Můstek</translation>
+        </message>
+        <message>
+            <source>Punkt K</source>
+            <translation>Bod K</translation>
+        </message>
+        <message>
+            <source>Rozmiar skoczni</source>
+            <translation>Velikost můstku</translation>
+        </message>
+        <message>
+            <source>Rekord</source>
+            <translation>Rekord</translation>
+        </message>
+        <message>
+            <source>Dzisiejsza belka</source>
+            <translation>Dnešní nájezd</translation>
+        </message>
+        <message>
+            <source>%1 z %2</source>
+            <translation>%1 z %2</translation>
+        </message>
+        <message>
+            <source>Długość rozbiegu z tej belki</source>
+            <translation>Délka nájezdu z tohoto místa</translation>
+        </message>
+        <message>
+            <source>Różnica wysokości, od belki do wybiegu</source>
+            <translation>Převýšení od startu k dojezdu</translation>
+        </message>
+        <message>
+            <source>Prędkość na progu według projektu</source>
+            <translation>Projektovaná rychlost na hraně</translation>
+        </message>
+        <message>
+            <source>%1 km/h</source>
+            <translation>%1 km/h</translation>
+        </message>
+        <message>
+            <source>Nachylenie rozbiegu i zeskoku</source>
+            <translation>Sklon nájezdu a doskočiště</translation>
+        </message>
+        <message>
+            <source>Wysokość progu</source>
+            <translation>Výška hrany</translation>
+        </message>
+        <message>
+            <source>Metr skoku / metr na sekundę wiatru / stopień belki</source>
+            <translation>Metr skoku / metr za sekundu větru / stupeň nájezdu</translation>
+        </message>
+        <message>
+            <source>%1 / %2 / %3 pkt</source>
+            <translation>%1 / %2 / %3 b.</translation>
+        </message>
+        <message>
+            <source>To skocznia do lotów: skok trwa około ośmiu sekund, a wiatr ma tu więcej czasu, żeby namieszać.</source>
+            <translation>Je to můstek pro lety: skok trvá asi osm sekund a vítr má víc času zasáhnout.</translation>
+        </message>
+        <message>
+            <source>Duża skocznia. Liczy się wybicie, ale najwięcej zyskuje się w drugiej połowie lotu.</source>
+            <translation>Velký můstek. Počítá se odraz, ale nejvíc se získává v druhé polovině letu.</translation>
+        </message>
+        <message>
+            <source>Na mniejszej skoczni lot jest krótki. Najwięcej zależy od wybicia, a różnice punktowe są małe.</source>
+            <translation>Na menším můstku je let krátký. Nejvíc záleží na odrazu a bodové rozdíly jsou malé.</translation>
+        </message>
+        <message>
+            <source>Wiatr i belka</source>
+            <translation>Vítr a nájezd</translation>
+        </message>
+        <message>
+            <source>%1 m/s</source>
+            <translation>%1 m/s</translation>
+        </message>
+        <message>
+            <source>spokojnie</source>
+            <translation>klid</translation>
+        </message>
+        <message>
+            <source>%1 m/s pod narty</source>
+            <translation>%1 m/s pod lyže</translation>
+        </message>
+        <message>
+            <source>%1 m/s w plecy</source>
+            <translation>%1 m/s do zad</translation>
+        </message>
+        <message>
+            <source>Przy progu</source>
+            <translation>U hrany</translation>
+        </message>
+        <message>
+            <source>W strefie lądowania</source>
+            <translation>V místě doskoku</translation>
+        </message>
+        <message>
+            <source>Z boku</source>
+            <translation>Ze strany</translation>
+        </message>
+        <message>
+            <source>Belka startowa</source>
+            <translation>Nájezdová lavička</translation>
+        </message>
+        <message>
+            <source>Przelicznik przy takim wietrze</source>
+            <translation>Přepočet při takovém větru</translation>
+        </message>
+        <message>
+            <source>Skąd i dokąd</source>
+            <translation>Odkud a kam</translation>
+        </message>
+        <message>
+            <source>Za nami %1, przed nami jeszcze %2.</source>
+            <translation>Za námi %1, před námi ještě %2.</translation>
+        </message>
+        <message>
+            <source>Kto przejdzie dalej</source>
+            <translation>Kdo postoupí</translation>
+        </message>
+        <message>
+            <source>Na starcie jest %1, a miejsc w konkursie %2. Wchodzą wszyscy z ważnym skokiem, walka toczy się o dobry numer startowy.</source>
+            <translation>Na startu je %1 a míst v závodě %2. Postupují všichni s platným skokem, bojuje se o dobré startovní číslo.</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja przed konkursem</source>
+            <translation>Pořadí před závodem</translation>
+        </message>
+        <message>
+            <source>pkt</source>
+            <translation>b.</translation>
+        </message>
+        <message>
+            <source>To ostatni konkurs tej klasyfikacji.</source>
+            <translation>Je to poslední závod tohoto pořadí.</translation>
+        </message>
+        <message>
+            <source>Prowadzi %1, przewaga: %2.</source>
+            <translation>Vede %1, náskok: %2.</translation>
+        </message>
+        <message>
+            <source>Faworyt</source>
+            <translation>Favorit</translation>
+        </message>
+        <message>
+            <source>kurs na zwycięstwo</source>
+            <translation>kurz na vítězství</translation>
+        </message>
+        <message>
+            <source>Kogo warto obserwować</source>
+            <translation>Koho sledovat</translation>
+        </message>
+        <message>
+            <source>kurs na podium</source>
+            <translation>kurz na stupně</translation>
+        </message>
+        <message>
+            <source>Kursy na dziś</source>
+            <translation>Dnešní kurzy</translation>
+        </message>
+        <message>
+            <source>Z wyników ostatnich konkursów, kwalifikacji i treningów</source>
+            <translation>Z výsledků posledních závodů, kvalifikací a tréninků</translation>
+        </message>
+        <message>
+            <source>wygrana</source>
+            <translation>výhra</translation>
+        </message>
+        <message>
+            <source>podium</source>
+            <translation>stupně</translation>
+        </message>
+        <message>
+            <source>Siła w liczbach</source>
+            <translation>Síla v číslech</translation>
+        </message>
+        <message>
+            <source>Punkty na skok względem średniej dziesięciu najlepszych, ostatnie 5 konkursów</source>
+            <translation>Body na skok proti průměru deseti nejlepších, posledních 5 závodů</translation>
+        </message>
+        <message>
+            <source>pkt na skok</source>
+            <translation>b. na skok</translation>
+        </message>
+        <message>
+            <source>Składy drużyn</source>
+            <translation>Sestavy družstev</translation>
+        </message>
+        <message>
+            <source>Pary pierwszej serii</source>
+            <translation>Dvojice prvního kola</translation>
+        </message>
+        <message>
+            <source>Szanse w parze według ostatnich wyników</source>
+            <translation>Šance ve dvojici podle posledních výsledků</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Startovní listina</translation>
+        </message>
+        <message>
+            <source>Miejsce obok nazwiska: %1</source>
+            <translation>Místo vedle jména: %1</translation>
+        </message>
+        <message>
+            <source>Poprzednio w serii próbnej</source>
+            <translation>Předtím ve zkušebním kole</translation>
+        </message>
+        <message>
+            <source>Poprzedni trening</source>
+            <translation>Předchozí trénink</translation>
+        </message>
+        <message>
+            <source>Najlepsi w serii próbnej</source>
+            <translation>Nejlepší ve zkušebním kole</translation>
+        </message>
+        <message>
+            <source>Najlepsi na %1. treningu</source>
+            <translation>Nejlepší v %1. tréninku</translation>
+        </message>
+        <message>
+            <source>Poprzednio na %1. treningu</source>
+            <translation>Předtím v %1. tréninku</translation>
+        </message>
+        <message>
+            <source>Najlepsi na treningu</source>
+            <translation>Nejlepší v tréninku</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs</source>
+            <translation>Poslední závod</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Konečné výsledky</translation>
+        </message>
+        <message>
+            <source>Wyniki</source>
+            <translation>Výsledky</translation>
+        </message>
+        <message>
+            <source>Po %1. serii</source>
+            <translation>Po %1. kole</translation>
+        </message>
+        <message>
+            <source>Strzałki: zmiana miejsca od poprzedniej serii.</source>
+            <translation>Šipky: změna místa od předchozího kola.</translation>
+        </message>
+        <message>
+            <source>dziś</source>
+            <translation>dnes</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja końcowa</source>
+            <translation>Konečné pořadí</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja po konkursie</source>
+            <translation>Pořadí po závodě</translation>
+        </message>
+        <message>
+            <source>Nowy lider: %1, przewaga %2.</source>
+            <translation>Nové jméno v čele: %1, náskok %2.</translation>
+        </message>
+        <message>
+            <source>Największy awans</source>
+            <translation>Největší posun</translation>
+        </message>
+        <message>
+            <source>w ostatniej serii, w górę o %1</source>
+            <translation>v posledním kole, nahoru o %1</translation>
+        </message>
+        <message>
+            <source>Ostatni skok: %1, %2</source>
+            <translation>Poslední skok: %1, %2</translation>
+        </message>
+        <message>
+            <source>%1. wynik serii</source>
+            <translation>%1. výsledek kola</translation>
+        </message>
+        <message>
+            <source>Co z kursami?</source>
+            <translation>Jak dopadly kurzy?</translation>
+        </message>
+        <message>
+            <source>Wygrywa %1</source>
+            <translation>Vyhrává %1</translation>
+        </message>
+        <message>
+            <source>Faworyt nie zawodzi.</source>
+            <translation>Favorit nezklamal.</translation>
+        </message>
+        <message>
+            <source>Blisko przewidywań: wygrywa ktoś z pierwszej trójki kursów.</source>
+            <translation>Blízko předpovědi: vyhrává někdo z první trojice kurzů.</translation>
+        </message>
+        <message>
+            <source>Prognoza z wyników to jedno, skoki to drugie.</source>
+            <translation>Předpověď z výsledků je jedna věc, skoky druhá.</translation>
+        </message>
+        <message>
+            <source>Następny przystanek</source>
+            <translation>Další zastávka</translation>
+        </message>
+        <message>
+            <source>pierwsza dziesiątka</source>
+            <translation>první desítka</translation>
+        </message>
+        <message>
+            <source>Do konkursu wchodzi %1 najlepszych. Bez awansu zostanie dziś: %2.</source>
+            <translation>Do závodu postupuje %1 nejlepších. Bez postupu dnes zůstane: %2.</translation>
+        </message>
+        <message>
+            <source>Sezon dopiero się zaczyna. Do rozegrania: %1.</source>
+            <translation>Sezona teprve začíná. Na programu: %1.</translation>
+        </message>
+        <message>
+            <source>punkt K</source>
+            <translation>bod K</translation>
+        </message>
+        <message>
+            <source>rozmiar skoczni</source>
+            <translation>velikost můstku</translation>
+        </message>
+        <message>
+            <source>rekord</source>
+            <translation>rekord</translation>
+        </message>
+        <message>
+            <source>prędkość na progu</source>
+            <translation>rychlost na hraně</translation>
+        </message>
+        <message>
+            <source>różnica wysokości</source>
+            <translation>výškový rozdíl</translation>
+        </message>
+        <message>
+            <source>Warunki</source>
+            <translation>Podmínky</translation>
+        </message>
+        <message>
+            <source>pod narty</source>
+            <translation>protivítr</translation>
+        </message>
+        <message>
+            <source>w plecy</source>
+            <translation>vítr do zad</translation>
+        </message>
+        <message>
+            <source>z boku</source>
+            <translation>boční vítr</translation>
+        </message>
+        <message>
+            <source>prawie cisza</source>
+            <translation>téměř bezvětří</translation>
+        </message>
+        <message>
+            <source>przy progu, %1</source>
+            <translation>u hrany, %1</translation>
+        </message>
+        <message>
+            <source>niżej, %1</source>
+            <translation>níže, %1</translation>
+        </message>
+        <message>
+            <source>za 1 m/s</source>
+            <translation>za 1 m/s</translation>
+        </message>
+        <message>
+            <source>Bardzo zmiennie</source>
+            <translation>Velmi proměnlivé</translation>
+        </message>
+        <message>
+            <source>Zmiennie</source>
+            <translation>Proměnlivé</translation>
+        </message>
+        <message>
+            <source>belka</source>
+            <translation>nájezd</translation>
+        </message>
+        <message>
+            <source>Sezon</source>
+            <translation>Sezona</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs tej klasyfikacji</source>
+            <translation>Poslední závod tohoto pořadí</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy</source>
+            <translation>Poslední závody</translation>
+        </message>
+        <message>
+            <source>kurs na wygraną</source>
+            <translation>kurz na výhru</translation>
+        </message>
+        <message>
+            <source>pkt na skok więcej niż wcześniej</source>
+            <translation>bodů na skok víc než dříve</translation>
+        </message>
+        <message>
+            <source>Średnio na skok wobec pierwszej dziesiątki</source>
+            <translation>Průměr na skok oproti první desítce</translation>
+        </message>
+        <message>
+            <source>Szanse w parze</source>
+            <translation>Šance ve dvojici</translation>
+        </message>
+        <message>
+            <source>Nowy lider</source>
+            <translation>Nový lídr</translation>
+        </message>
+        <message>
+            <source>w ostatniej serii</source>
+            <translation>v posledním kole</translation>
+        </message>
+        <message>
+            <source>ostatni skok</source>
+            <translation>poslední skok</translation>
+        </message>
+        <message>
+            <source>%1.</source>
+            <translation>%1.</translation>
+        </message>
+        <message>
+            <source>wynik serii</source>
+            <translation>v kole</translation>
+        </message>
+        <message>
+            <source>Poprzednie kwalifikacje</source>
+            <translation>Předchozí kvalifikace</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DReader</name>
+    <message>
+            <source>%1–%2 z %3</source>
+            <translation>%1–%2 z %3</translation>
+        </message>
+    </context>
+<context>
+    <name>BroadcastSettings</name>
+    <message>
+            <source>Skocznia</source>
+            <translation>Můstek</translation>
+        </message>
+        <message>
+            <source>Punkt K, rozmiar, rekord, rozbieg i dzisiejsza belka.</source>
+            <translation>Konstrukční bod, velikost, rekord, nájezd a dnešní nájezdová lavice.</translation>
+        </message>
+        <message>
+            <source>Wiatr i belka</source>
+            <translation>Vítr a nájezd</translation>
+        </message>
+        <message>
+            <source>Wiatr w liczbach i słowami: komu pomaga, a komu przeszkadza.</source>
+            <translation>Vítr v číslech i slovy: komu pomáhá a komu překáží.</translation>
+        </message>
+        <message>
+            <source>Skąd i dokąd</source>
+            <translation>Odkud a kam</translation>
+        </message>
+        <message>
+            <source>Ostatnie konkursy ze zwycięzcami i następne w kalendarzu.</source>
+            <translation>Poslední závody s vítězi a další závody v kalendáři.</translation>
+        </message>
+        <message>
+            <source>Ostatni konkurs</source>
+            <translation>Poslední závod</translation>
+        </message>
+        <message>
+            <source>Najlepsi z poprzedniego konkursu sezonu.</source>
+            <translation>Nejlepší z předchozího závodu sezony.</translation>
+        </message>
+        <message>
+            <source>Klasyfikacja</source>
+            <translation>Pořadí</translation>
+        </message>
+        <message>
+            <source>Stan pierwszej klasyfikacji kalendarza z liderem.</source>
+            <translation>Stav prvního pořadí kalendáře s lídrem.</translation>
+        </message>
+        <message>
+            <source>Walka w klasyfikacji</source>
+            <translation>Boj v pořadí</translation>
+        </message>
+        <message>
+            <source>Kto walczy o które miejsce. Pokazuje się tylko wtedy, gdy jest o co walczyć.</source>
+            <translation>Kdo bojuje o které místo. Ukáže se jen tehdy, když je o co bojovat.</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje i treningi</source>
+            <translation>Kvalifikace a tréninky</translation>
+        </message>
+        <message>
+            <source>Najlepsi z wcześniejszych skoków na tej skoczni.</source>
+            <translation>Nejlepší z dřívějších skoků na tomto můstku.</translation>
+        </message>
+        <message>
+            <source>Faworyt</source>
+            <translation>Favorit</translation>
+        </message>
+        <message>
+            <source>Kto ma największe szanse i co za nim przemawia.</source>
+            <translation>Kdo má největší šance a co pro něj mluví.</translation>
+        </message>
+        <message>
+            <source>Kogo warto obserwować</source>
+            <translation>Koho sledovat</translation>
+        </message>
+        <message>
+            <source>Zawodnik, który skacze coraz lepiej.</source>
+            <translation>Závodník, který skáče čím dál lépe.</translation>
+        </message>
+        <message>
+            <source>Ciekawostki</source>
+            <translation>Zajímavosti</translation>
+        </message>
+        <message>
+            <source>Serie, jubileusze, porównania i rekordy z wyników. Ile ich jest, ustawiasz obok.</source>
+            <translation>Série, jubilea, srovnání a rekordy z výsledků. Kolik jich bude, nastavíte vedle.</translation>
+        </message>
+        <message>
+            <source>Siła w liczbach</source>
+            <translation>Síla v číslech</translation>
+        </message>
+        <message>
+            <source>Punkty na skok względem najlepszych w ostatnich konkursach.</source>
+            <translation>Body za skok vůči nejlepším v posledních závodech.</translation>
+        </message>
+        <message>
+            <source>Kursy na dziś</source>
+            <translation>Dnešní kurzy</translation>
+        </message>
+        <message>
+            <source>Kursy na zwycięstwo i podium oraz dwa nietypowe. Tylko do oglądania.</source>
+            <translation>Kurzy na vítězství a na stupně vítězů a dva netypické. Jen na podívanou.</translation>
+        </message>
+        <message>
+            <source>Lista startowa</source>
+            <translation>Startovní listina</translation>
+        </message>
+        <message>
+            <source>Numery i kraje, w konkursie drużynowym składy, a w parach pary.</source>
+            <translation>Čísla a země, v závodě družstev sestavy a ve dvojicích dvojice.</translation>
+        </message>
+        <message>
+            <source>Wyniki po serii</source>
+            <translation>Výsledky po kole</translation>
+        </message>
+        <message>
+            <source>Cała tabela ze zmianami miejsc.</source>
+            <translation>Celá tabulka se změnami míst.</translation>
+        </message>
+        <message>
+            <source>Największy awans</source>
+            <translation>Největší posun</translation>
+        </message>
+        <message>
+            <source>Kto najbardziej poprawił miejsce w ostatniej serii.</source>
+            <translation>Kdo si v posledním kole nejvíce polepšil.</translation>
+        </message>
+        <message>
+            <source>Co zwraca uwagę w wynikach tej serii.</source>
+            <translation>Co zaujme ve výsledcích tohoto kola.</translation>
+        </message>
+        <message>
+            <source>Wyniki końcowe</source>
+            <translation>Konečné výsledky</translation>
+        </message>
+        <message>
+            <source>Najciekawsze wyniki i liczby dnia.</source>
+            <translation>Nejzajímavější výsledky a čísla dne.</translation>
+        </message>
+        <message>
+            <source>Klasyfikacje po konkursie</source>
+            <translation>Pořadí po závodě</translation>
+        </message>
+        <message>
+            <source>Wszystkie klasyfikacje, do których liczy się konkurs, ze zmianami miejsc.</source>
+            <translation>Všechna pořadí, do kterých se závod počítá, se změnami míst.</translation>
+        </message>
+        <message>
+            <source>Co z kursami</source>
+            <translation>Jak dopadly kurzy</translation>
+        </message>
+        <message>
+            <source>Które kursy z zapowiedzi się sprawdziły.</source>
+            <translation>Které kurzy z upoutávky se potvrdily.</translation>
+        </message>
+        <message>
+            <source>Następny przystanek</source>
+            <translation>Další zastávka</translation>
+        </message>
+        <message>
+            <source>Gdzie i kiedy jest następny konkurs.</source>
+            <translation>Kde a kdy je další závod.</translation>
+        </message>
+        <message>
+            <source>Kto przejdzie dalej</source>
+            <translation>Kdo postoupí</translation>
+        </message>
+        <message>
+            <source>Tytuł</source>
+            <translation>Titulek</translation>
+        </message>
+        <message>
+            <source>około %1 s</source>
+            <translation>asi %1 s</translation>
+        </message>
+        <message>
+            <source>około %1 min %2 s</source>
+            <translation>asi %1 min %2 s</translation>
+        </message>
+        <message>
+            <source>około %1 min</source>
+            <translation>asi %1 min</translation>
+        </message>
+        <message>
+            <source>Zapowiedzi i wyniki TV</source>
+            <translation>Televizní upoutávky a výsledky</translation>
+        </message>
+        <message>
+            <source>Plansze w widoku 3D. Zmiany działają od razu i zostają zapamiętane.</source>
+            <translation>Přehledy v pohledu 3D. Změny platí ihned a zapamatují se.</translation>
+        </message>
+        <message>
+            <source>Przywróć domyślne</source>
+            <translation>Obnovit výchozí</translation>
+        </message>
+        <message>
+            <source>Zwykłe plansze tego stylu, normalne tempo i ujęcia. Styl, dźwięk i przełączniki zostają.</source>
+            <translation>Obvyklé přehledy tohoto stylu, normální tempo a záběry. Styl, zvuk a přepínače zůstanou.</translation>
+        </message>
+        <message>
+            <source>Gotowe</source>
+            <translation>Hotovo</translation>
+        </message>
+        <message>
+            <source>Co pokazywać</source>
+            <translation>Co ukazovat</translation>
+        </message>
+        <message>
+            <source>Zapowiedź przed zawodami</source>
+            <translation>Upoutávka před závodem</translation>
+        </message>
+        <message>
+            <source>Plansze w przerwach i po zawodach</source>
+            <translation>Přehledy v přestávkách a po závodě</translation>
+        </message>
+        <message>
+            <source>Konkursy</source>
+            <translation>Závody</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje</source>
+            <translation>Kvalifikace</translation>
+        </message>
+        <message>
+            <source>Serie próbne</source>
+            <translation>Zkušební kola</translation>
+        </message>
+        <message>
+            <source>Treningi</source>
+            <translation>Tréninky</translation>
+        </message>
+        <message>
+            <source>Styl</source>
+            <translation>Styl</translation>
+        </message>
+        <message>
+            <source>Telewizyjna</source>
+            <translation>Televizní</translation>
+        </message>
+        <message>
+            <source>Najważniejsze fakty i trochę ciekawostek.</source>
+            <translation>Nejdůležitější fakta a trocha zajímavostí.</translation>
+        </message>
+        <message>
+            <source>około 2 minut</source>
+            <translation>asi 2 minuty</translation>
+        </message>
+        <message>
+            <source>Ze statystykami</source>
+            <translation>Se statistikami</translation>
+        </message>
+        <message>
+            <source>To samo i więcej liczb: siła, serie, porównania.</source>
+            <translation>Totéž a více čísel: síla, série, srovnání.</translation>
+        </message>
+        <message>
+            <source>około 3 minut</source>
+            <translation>asi 3 minuty</translation>
+        </message>
+        <message>
+            <source>Skrót</source>
+            <translation>Zkrácená</translation>
+        </message>
+        <message>
+            <source>Pogoda, klasyfikacja, faworyt i lista startowa.</source>
+            <translation>Počasí, pořadí, favorit a startovní listina.</translation>
+        </message>
+        <message>
+            <source>około 30 sekund</source>
+            <translation>asi 30 sekund</translation>
+        </message>
+        <message>
+            <source>Tempo</source>
+            <translation>Tempo</translation>
+        </message>
+        <message>
+            <source>Spokojne</source>
+            <translation>Klidné</translation>
+        </message>
+        <message>
+            <source>Normalne</source>
+            <translation>Normální</translation>
+        </message>
+        <message>
+            <source>Szybkie</source>
+            <translation>Rychlé</translation>
+        </message>
+        <message>
+            <source>Mniej</source>
+            <translation>Méně</translation>
+        </message>
+        <message>
+            <source>Normalnie</source>
+            <translation>Normálně</translation>
+        </message>
+        <message>
+            <source>Więcej</source>
+            <translation>Více</translation>
+        </message>
+        <message>
+            <source>Ujęcia specjalne w zapowiedzi</source>
+            <translation>Zvláštní záběry v upoutávce</translation>
+        </message>
+        <message>
+            <source>Nigdy</source>
+            <translation>Nikdy</translation>
+        </message>
+        <message>
+            <source>Rzadko</source>
+            <translation>Zřídka</translation>
+        </message>
+        <message>
+            <source>Często</source>
+            <translation>Často</translation>
+        </message>
+        <message>
+            <source>Kibice do kamery</source>
+            <translation>Fanoušci do kamery</translation>
+        </message>
+        <message>
+            <source>Przedskoczek</source>
+            <translation>Předskokan</translation>
+        </message>
+        <message>
+            <source>Z nart przedskoczka</source>
+            <translation>Z lyží předskokana</translation>
+        </message>
+        <message>
+            <source>Triki drona</source>
+            <translation>Triky dronu</translation>
+        </message>
+        <message>
+            <source>Dodatki</source>
+            <translation>Doplňky</translation>
+        </message>
+        <message>
+            <source>Kursy przy faworycie i obserwowanym zawodniku</source>
+            <translation>Kurzy u favorita a sledovaného závodníka</translation>
+        </message>
+        <message>
+            <source>Dżingiel na wejściu i przy ważnych planszach</source>
+            <translation>Znělka na začátku a u důležitých přehledů</translation>
+        </message>
+        <message>
+            <source>Całe listy naraz zamiast po 10</source>
+            <translation>Celé seznamy najednou místo po 10</translation>
+        </message>
+        <message>
+            <source>Przed zawodami</source>
+            <translation>Před závodem</translation>
+        </message>
+        <message>
+            <source>W przerwie</source>
+            <translation>O přestávce</translation>
+        </message>
+        <message>
+            <source>Po zawodach</source>
+            <translation>Po závodě</translation>
+        </message>
+        <message>
+            <source>Wyłączone</source>
+            <translation>Vypnuto</translation>
+        </message>
+        <message>
+            <source>Podgląd na przykładowym sezonie</source>
+            <translation>Ukázka na vzorové sezoně</translation>
+        </message>
+        <message>
+            <source>Następna plansza</source>
+            <translation>Další přehled</translation>
+        </message>
+        <message>
+            <source>Bez plansz</source>
+            <translation>Bez přehledů</translation>
+        </message>
+        <message>
+            <source>Plansze: %1</source>
+            <translation>Přehledy: %1</translation>
+        </message>
+        <message>
+            <source>Plansze w tym stylu</source>
+            <translation>Přehledy v tomto stylu</translation>
+        </message>
+        <message>
+            <source>Kwalifikacje pokazują dodatkowo, ilu zawodników awansuje. Przed treningiem i serią próbną zapowiedź trwa kilka sekund.</source>
+            <translation>Kvalifikace navíc ukazují, kolik závodníků postoupí. Před tréninkem a zkušebním kolem trvá upoutávka několik sekund.</translation>
+        </message>
+        <message>
+            <source>Plansze po każdej serii oprócz ostatniej.</source>
+            <translation>Přehledy po každém kole kromě posledního.</translation>
+        </message>
+        <message>
+            <source>Po planszach jest ceremonia na podium.</source>
+            <translation>Po přehledech následuje slavnostní vyhlášení.</translation>
+        </message>
+        <message>
+            <source>Punkt K, rozmiar, rekord i przekrój skoczni.</source>
+            <translation>Bod K, velikost, rekord a profil můstku.</translation>
+        </message>
+        <message>
+            <source>Warunki</source>
+            <translation>Podmínky</translation>
+        </message>
+        <message>
+            <source>Wiatr, punkty za 1 m/s i dzisiejsza belka.</source>
+            <translation>Vítr, body za 1 m/s a dnešní nájezd.</translation>
+        </message>
+        <message>
+            <source>Sezon</source>
+            <translation>Sezona</translation>
+        </message>
+        <message>
+            <source>Przelot drona</source>
+            <translation>Let dronu</translation>
+        </message>
+        <message>
+            <source>Kurs przy faworycie, gdy nie ma tablicy kursów</source>
+            <translation>Kurz u favorita, když není tabulka kurzů</translation>
+        </message>
+    </context>
+<context>
+    <name>Broadcast::SampleSeason</name>
+    <message>
+            <source>Puchar Świata</source>
+            <translation>Světový pohár</translation>
+        </message>
+        <message>
+            <source>Puchar Narodów</source>
+            <translation>Pohár národů</translation>
+        </message>
+    </context>
+<context>
+    <name>CompetitionStart</name>
+    <message>
+            <source>Jak rozegrać</source>
+            <translation>Jak odehrát</translation>
+        </message>
+        <message>
+            <source>W 3D</source>
+            <translation>Ve 3D</translation>
+        </message>
+        <message>
+            <source>Skocznia, zapowiedź i dekoracja jak w telewizji</source>
+            <translation>Můstek, upoutávka a vyhlášení jako v televizi</translation>
+        </message>
+        <message>
+            <source>Tej skoczni nie da się pokazać w 3D</source>
+            <translation>Tento můstek nelze zobrazit ve 3D</translation>
+        </message>
+        <message>
+            <source>W tabelach</source>
+            <translation>V tabulkách</translation>
+        </message>
+        <message>
+            <source>Same wyniki i liczby, szybciej</source>
+            <translation>Jen výsledky a čísla, rychleji</translation>
+        </message>
+        <message>
+            <source>Pogoda</source>
+            <translation>Počasí</translation>
+        </message>
+        <message>
+            <source>Wiatr</source>
+            <translation>Vítr</translation>
+        </message>
+        <message>
+            <source>Własne ustawienia</source>
+            <translation>Vlastní nastavení</translation>
+        </message>
+        <message>
+            <source>Według skoczni</source>
+            <translation>Podle můstku</translation>
+        </message>
+        <message>
+            <source>Wiatr ustawisz na osobnej karcie.</source>
+            <translation>Vítr nastavíte na samostatné kartě.</translation>
+        </message>
+        <message>
+            <source>Losuj wiatr</source>
+            <translation>Náhodný vítr</translation>
+        </message>
+        <message>
+            <source>Losuje wiatr, jaki zwykle wieje na tej skoczni.</source>
+            <translation>Vylosuje vítr, jaký na tomto můstku obvykle fouká.</translation>
+        </message>
+        <message>
+            <source>Ustaw dokładnie</source>
+            <translation>Nastavit přesně</translation>
+        </message>
+        <message>
+            <source>Konkurs zapisany po %1. serii</source>
+            <translation>Závod uložený po %1. kole</translation>
+        </message>
+        <message>
+            <source>Usuń zapis</source>
+            <translation>Smazat uložený závod</translation>
+        </message>
+        <message>
+            <source>Wznów konkurs</source>
+            <translation>Pokračovat v závodě</translation>
+        </message>
+    </context>
+<context>
+    <name>Jump3DSimulate</name>
+    <message>
+            <source>1 skok</source>
+            <translation>1 skok</translation>
+        </message>
+        <message>
+            <source>%1 skoki</source>
+            <translation>%1 skoky</translation>
+        </message>
+        <message>
+            <source>%1 skoków</source>
+            <translation>%1 skoků</translation>
+        </message>
+        <message>
+            <source>Symuluj ▾</source>
+            <translation>Simulovat ▾</translation>
+        </message>
+        <message>
+            <source>Symuluj skoki bez oglądania</source>
+            <translation>Simulovat skoky bez sledování</translation>
+        </message>
+        <message>
+            <source>Rozegraj skoki bez oglądania: kilka, całą serię albo wszystko do końca (klawisz N)</source>
+            <translation>Odehrát skoky bez sledování: několik, celé kolo nebo vše do konce (klávesa N)</translation>
+        </message>
+        <message>
+            <source>Mniej skoków</source>
+            <translation>Méně skoků</translation>
+        </message>
+        <message>
+            <source>Więcej skoków</source>
+            <translation>Více skoků</translation>
+        </message>
+        <message>
+            <source>Symuluj %1</source>
+            <translation>Simulovat %1</translation>
+        </message>
+        <message>
+            <source>Do końca grupy</source>
+            <translation>Do konce skupiny</translation>
+        </message>
+        <message>
+            <source>Do końca zawodów</source>
+            <translation>Do konce závodu</translation>
+        </message>
+        <message>
+            <source>Do końca serii</source>
+            <translation>Do konce kola</translation>
+        </message>
+        <message>
+            <source>Zostało: %1.</source>
+            <translation>Zbývá: %1.</translation>
+        </message>
+        <message>
+            <source>Na pewno? Kliknij jeszcze raz</source>
+            <translation>Opravdu? Klikněte ještě jednou</translation>
+        </message>
+        <message>
+            <source>Wszystkie pozostałe serie. Tego nie da się cofnąć.</source>
+            <translation>Všechna zbývající kola. Nelze vrátit zpět.</translation>
+        </message>
+    </context>
+<context>
+    <name>PausedCompetition</name>
+    <message>
+            <source>W bazie nie ma już skoczni tego konkursu.</source>
+            <translation>Můstek tohoto závodu už není v databázi.</translation>
+        </message>
+        <message>
+            <source>W bazie nie ma już zawodnika, który skakał w tym konkursie.</source>
+            <translation>Závodník, který v tomto závodě skákal, už není v databázi.</translation>
+        </message>
+        <message>
+            <source>Zapis konkursu jest niepełny.</source>
+            <translation>Uložený závod je neúplný.</translation>
+        </message>
+    </context>
 </TS>

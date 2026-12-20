@@ -1,3 +1,4 @@
+#include "../global/AppPaths.h"
 #include "../balance/BalanceRuntime.h"
 #include "../balance/BalanceLabModel.h"
 #include "WeatherSetup.h"
@@ -64,6 +65,43 @@ void SimulationWeatherSetup::rebuild() {
     weather=std::make_shared<SimulationV2::ContinuousWeather>(seed,wind,precipitation);
     error.clear();emit changed();emit previewChanged();
 }
+namespace {
+struct WindField { const char *name; double SimulationV2::WindParameters::*value; };
+constexpr WindField windFields[]{
+    {"temporal-amplitude",&SimulationV2::WindParameters::temporalAmplitude},{"spatial-amplitude",&SimulationV2::WindParameters::spatialAmplitude},
+    {"correlation-seconds",&SimulationV2::WindParameters::correlationSeconds},{"correlation-metres",&SimulationV2::WindParameters::correlationMetres},
+    {"gust-amplitude",&SimulationV2::WindParameters::gustAmplitude},{"gust-probability",&SimulationV2::WindParameters::gustProbability},
+    {"gust-period",&SimulationV2::WindParameters::gustPeriodSeconds},{"gust-width",&SimulationV2::WindParameters::gustWidthMetres},
+    {"gust-travel",&SimulationV2::WindParameters::gustTravelMetresPerSecond},{"maximum-strength",&SimulationV2::WindParameters::maximumStrength},
+    {"trend-amplitude",&SimulationV2::WindParameters::trendAmplitude},{"trend-period",&SimulationV2::WindParameters::trendPeriodSeconds},
+    {"trend-transition",&SimulationV2::WindParameters::trendTransitionSeconds},{"activity-variation",&SimulationV2::WindParameters::activityVariation},
+    {"activity-correlation",&SimulationV2::WindParameters::activityCorrelationSeconds},{"fast-correlation",&SimulationV2::WindParameters::fastCorrelationSeconds}};
+}
+QJsonObject SimulationWeatherSetup::saved() const {
+    QJsonArray points,zeroes;QJsonObject parameters;
+    for(const auto &point:wind.references)points.append(QJsonArray{point.distance,point.value.head,point.value.cross});
+    for(const double direction:stationZeroDirections)zeroes.append(direction);
+    for(const auto &field:windFields)parameters[field.name]=wind.*field.value;
+    return {{"seed",QString::number(seed)},{"points",points},{"zero-directions",zeroes},{"wind",parameters},{"preset",preset},{"modified",modified},
+        {"variability",variability},{"variability-custom",variabilityCustom},{"differences",differences},{"differences-custom",differencesCustom},
+        {"direction",requestedDirection},{"strength",requestedStrength}};
+}
+bool SimulationWeatherSetup::restore(const QJsonObject &state) {
+    bool valid=false;const auto savedSeed=state["seed"].toString().toULongLong(&valid);
+    auto next=wind;next.references.clear();
+    for(const auto &entry:state["points"].toArray()){const auto point=entry.toArray();next.references.push_back({point.at(0).toDouble(),{point.at(1).toDouble(),point.at(2).toDouble()}});}
+    const auto parameters=state["wind"].toObject();
+    for(const auto &field:windFields)next.*field.value=parameters[field.name].toDouble(next.*field.value);
+    const auto zeroes=state["zero-directions"].toArray();
+    if(!valid || zeroes.size()!=int(stationZeroDirections.size()) || !hasHill)return false;
+    try{next.validate();}catch(const std::exception &){return false;}
+    seed=savedSeed;wind=next;for(int i=0;i<zeroes.size();++i)stationZeroDirections[size_t(i)]=zeroes[i].toDouble();
+    preset=state["preset"].toInt(-1);modified=state["modified"].toBool();
+    variability=state["variability"].toDouble();variabilityCustom=state["variability-custom"].toBool();
+    differences=state["differences"].toDouble();differencesCustom=state["differences-custom"].toBool();
+    requestedDirection=state["direction"].toDouble();requestedStrength=state["strength"].toDouble();
+    rebuild();return true;
+}
 void SimulationWeatherSetup::regenerate(bool includePrecipitation) {
     stationZeroDirections.fill(0);
     seed=QRandomGenerator::global()->generate64();SimulationV2::SeededRandom rng(SimulationV2::deriveSeed(seed,0));
@@ -95,7 +133,7 @@ QVariantMap SimulationWeatherSetup::values() const {
         {"precipitationLevel",precipitation.scenario==SimulationV2::PrecipitationScenario::None ? 0 : precipitation.intensity<=3 ? 1 : precipitation.intensity<=6.5 ? 2 : 3},
         {"precipitationPattern",precipitation.scenario==SimulationV2::PrecipitationScenario::Variable || precipitation.scenario==SimulationV2::PrecipitationScenario::Increasing ? 1 : 0},
         {"precipitationVariation",precipitation.variation},{"precipitationIncrease",precipitation.increasePerMinute},
-        {"hillName",hill.name},{"hs",hill.hs},{"flag",QUrl::fromLocalFile(QDir("flags").absoluteFilePath(CountryCodes::toIso(hill.country)+".svg")).toString()},{"k",hill.k}};
+        {"hillName",hill.name},{"hs",hill.hs},{"flag",AppPaths::flagUrl(hill.country)},{"k",hill.k}};
     result["staticWind"]=wind.temporalAmplitude==0 && wind.spatialAmplitude==0 && (wind.gustAmplitude==0 || wind.gustProbability==0) && wind.trendAmplitude==0;
     result["temporalAmplitude"]=wind.temporalAmplitude;result["correlationSeconds"]=wind.correlationSeconds;
     result["spatialAmplitude"]=wind.spatialAmplitude;result["correlationMetres"]=wind.correlationMetres;
