@@ -132,6 +132,9 @@ void CameraDirector::prepare(const JumpAnimation &animation)
         // TV 1: the platform beside the judges' tower, at the height of their windows or lower.
         const float judges=i?1.f:-1.f,at=std::clamp(float(c.d),.46f*k,.74f*k);
         const float aside=std::min(std::max(float(c.q)-2,m_scene->halfWidth(at)+4),m_scene->halfWidth(at)+14);
+        // Long lens on the lower platform. Keep a clear sightline across the full hill.
+        const float reach=std::max(aside,float(c.q)-2);
+        m_lillehammer[i]=lookout(animation,V(at,0,judges*reach),3.5f,std::max(12.f,.18f*k),8);
         m_tower[i]=lookout(animation,V(at,0,judges*aside),5.f,std::max(9.f,.12f*k),8);
         // TV 3: at the end of the outrun, with a long lens straight into the face of the jumper.
         const V rest=animation.at(animation.standstill()).position;const float end=std::min(rest.x()+11.f,float(m_hill.xEnd()-1.5));
@@ -227,6 +230,7 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
         else if(CameraChoice::amid(c) || c==WholeCamera::Coach || c==WholeCamera::Next)human(view,animation,frame,.55f,.55f,still,seconds);
         else if(c==WholeCamera::Cable || c==WholeCamera::Snow)human(view,animation,frame,0,.35f,still,seconds);
     }
+    else if(!inrun && choice.flight==CameraKind::Lillehammer)human(view,animation,frame,0,.8f,still,seconds);
     else if(!inrun && choice.flight==CameraKind::Closeups)human(view,animation,frame,m_position==0 || m_position==4?1.f:0.f,1,still,seconds);
     else if(inrun?choice.inrun<=InrunCamera::Rail:choice.flight<=CameraKind::Front)human(view,animation,frame,!inrun && m_position==1?.8f:0.f,inrun && choice.inrun==InrunCamera::Rail?.6f:1.f,still,seconds);
     else if(!inrun && choice.flight==CameraKind::Chase)human(view,animation,frame,.35f,.45f,still,seconds);
@@ -315,6 +319,29 @@ CameraDirector::Shot CameraDirector::broadcast(CameraKind kind,const JumpAnimati
     // A fixed place for the whole flight; only the last one films the outrun as well.
     const V body=skier.pelvis*.7f+skier.head*.3f;const double land=animation.landing(),takeoff=animation.takeoff(),stop=animation.standstill();
     const float flight=ease(takeoff,land,frame.time),slid=ease(land+.2,land+2.3,frame.time);const int other=m_control.mirrored?1:0;Shot shot;shot.target=body;
+    if(kind==CameraKind::Lillehammer) {
+        // A single pan from the judging tower. Only cut to the frontal camera on the outrun.
+        const double since=frame.time-land;
+        if(since>=1.35) {
+            shot.position=1;shot.eye=m_front[other];shot.target=body+V(0,.12f,0);
+            shot.size=2.15f+1.3f*ease(land+1.35,stop,frame.time);
+            return shot;
+        }
+        shot.eye=m_lillehammer[other];
+        // Follow the athlete more tightly while passing the tower, then open up to
+        // show the landing lines. The operator anticipates touchdown a little differently each time.
+        const double duration=std::max(.1,land-takeoff);
+        const double phase=(frame.time-takeoff)/duration;
+        const double timing=m_steady?0.:.12*wander(animation.script().seed,73,.5);
+        const float tighten=ease(.10,.51,phase);
+        const float open=ease(-std::min(1.7,.42*duration),.23,since+timing);
+        const float runout=ease(-.22,1.1,since+timing);
+        shot.size=4.95f-.60f*tighten+3.45f*open+6.6f*runout;
+        shot.target=body+V(.34f*open,-1.10f*(1-tighten)-.14f-.22f*open,0)*std::min(1.f,m_further);
+        shot.targetRate=22;
+        shot.keepsAway=false;
+        return shot;
+    }
     if(kind==CameraKind::Front) {
         shot.eye=m_front[other];shot.size=7.2f-1.8f*flight-1.9f*ease(land+.6,stop,frame.time);shot.target=body+V(0,-.5f*(1-flight)+.25f*ease(land,stop,frame.time),0);
         shot.targetRate=18;return shot;

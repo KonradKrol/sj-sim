@@ -160,7 +160,7 @@ public:
     Q_ENUM(Cue)
     enum Quality {Smooth,Clear,High,Highest};
     Q_ENUM(Quality)
-    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,CameraCount};
+    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer,CameraCount};
     Q_ENUM(Camera)
     enum Role {Viewer,Fan,Judge};
     enum JudgeCamera {JudgeWindow,JudgeInside,JudgeHighest,JudgeLowest,JudgeTelevision,JudgeCameraCount};

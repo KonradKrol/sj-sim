@@ -766,6 +766,7 @@ int Jump3DView::freedom(int slot)
 QString Jump3DView::savedViewKey(int slot)
 {
     if(slot==judgeSlot)return "quickUi/jump3d/savedViewJudge";
+    if(slot==Lillehammer)return "quickUi/jump3d/savedViewLillehammer";
     // The numbers under which views are stored never change, also when a camera is added.
     // The hill from below keeps the number it had as a camera of the inrun.
     const int number=slot<Half?slot:slot==Half?20:slot==Drone?22:slot==CameraCount+InrunHalf?21:slot>=wholeSlot?23+slot-wholeSlot:8+slot-CameraCount;

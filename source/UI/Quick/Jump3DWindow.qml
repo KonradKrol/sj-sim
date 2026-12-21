@@ -484,7 +484,8 @@ Popup {
                             {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Leci ze skoczkiem. Obracasz ją i przesuwasz myszą."),key:"7"},
                             {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą."),key:"8"},
                             {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"9"},
-                            {name:qsTr("Dron"),note:qsTr("Szybko nad skoczkiem, przy każdym skoku inną z dziesięciu tras: nurkuje, wznosi się, kluczy albo przelatuje nad nim"),key:"0"}]
+                            {name:qsTr("Dron"),note:qsTr("Szybko nad skoczkiem, przy każdym skoku inną z dziesięciu tras: nurkuje, wznosi się, kluczy albo przelatuje nad nim"),key:"0"},
+                            {name:qsTr("Lillehammer"),note:qsTr("Jedno ujęcie z wieży. Kamera śledzi lot i poszerza kadr przed lądowaniem.")}]
                         onChosen: function(index){scene.camera=index;scene.forceActiveFocus()}
                     }
                     // Over both others: one place from the beam to the stop.

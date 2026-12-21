@@ -12,7 +12,7 @@ namespace Jump3D {
 // Closeups: shots from nearby. Free: travels beside the jumper. Stand: stays in one place and turns.
 // Half: goes half of the way with the jumper and turns for the rest.
 // Drone: flies one of ten plans around the jumper, a different one from jump to jump.
-enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone};
+enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer};
 // What shows the inrun, until a moment after the take-off. Gate: from the gate, then beside the
 // edge of the table. Table: from below the table. Rail: rides beside the jumper. Same: the flight camera.
 enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half};
@@ -145,7 +145,7 @@ private:
     bool m_started=false,m_prepared=false;
     int m_position=-1;
     double m_time=0;
-    QVector3D m_tower[2],m_slope[2],m_front[2]; // places of the fixed cameras, [1]: mirrored
+    QVector3D m_tower[2],m_lillehammer[2],m_slope[2],m_front[2]; // places of the fixed cameras, [1]: mirrored
     int m_booth=0;bool m_judging=false;
     QVector3D m_stands[3]; // eyes among the people: left of the outrun, behind its end, right
     QVector<float> m_rope; // height of the snow under the cable camera, smoothed, every metre from m_ropeFrom
