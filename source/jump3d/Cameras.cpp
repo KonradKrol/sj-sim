@@ -783,7 +783,7 @@ View CameraDirector::stand(const Frame &frame,const SkierTransforms &skier,doubl
     View view;const bool smooth=m_started;const auto &c=m_hill.certificate();
     const double along=std::clamp(m_control.along,-1.05,2.2);
     const float x=std::min(float(along>=0?along*m_hill.xAt(c.k):-along*m_hill.start().x()),float(m_hill.xEnd()-1.5));
-    V eye(x,0,side()*((x<0?float(c.b1)*.5f:m_scene->halfWidth(x))+float(std::clamp(m_control.aside,-25.,40.))));
+    V eye(x,0,side()*((x<0?float(c.b1)*.5f:m_scene->halfWidth(x))+float(std::max(-25.,m_control.aside))));
     float ground=clearance(eye);if(x<0)ground=std::max(ground,float(m_hill.inrun(m_hill.inrunLeftAt(x)).y()));
     eye.setY(ground+float(std::clamp(m_control.rise,.8,60.)));
     m_eye=smooth?follow(m_eye,eye,11,seconds):eye;

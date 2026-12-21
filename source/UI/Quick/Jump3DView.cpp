@@ -329,7 +329,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
             n.resize(13); // views saved before the positions could be moved and every camera turned are shorter
             if(valid) {
                 control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson && i!=judgeSlot && !(i>=wholeSlot && Jump3D::CameraChoice::oneSided(Jump3D::WholeCamera(i-wholeSlot+1)));control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
-                control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=qBound(-25.,n[6],40.);
+                control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=std::max(-25.,n[6]);
                 control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);control.around=std::remainder(n[11],360.);control.over=qBound(-60.,n[12],90.);
             }
         }
@@ -887,7 +887,7 @@ void Jump3DView::moveBy(double right,double up,double away)
     else if(freedom()==Turns) {
         // One height of the picture is thirty metres of the hill, whatever its size.
         const double k=m_playback.hill?m_playback.hill->certificate().k:120,length=c.along<0 && m_playback.hill?std::max(40.,-m_playback.hill->start().x()):.9*k;
-        c.along=qBound(-1.05,c.along+side*right*30/length,2.2);c.rise=qBound(.8,c.rise+up*22,60.);c.aside=qBound(-25.,c.aside+away,40.);
+        c.along=qBound(-1.05,c.along+side*right*30/length,2.2);c.rise=qBound(.8,c.rise+up*22,60.);c.aside=std::max(-25.,c.aside+away);
     } else return;
     controlChanged();
 }
