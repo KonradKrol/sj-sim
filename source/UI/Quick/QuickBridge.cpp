@@ -189,7 +189,7 @@ QuickAppearance::QuickAppearance(QObject *parent) : QObject(parent) {
     m_reducedMotion=settings.value("quickUi/reducedMotion",false).toBool();
     m_textScale=qBound(.75,settings.value("quickUi/textScale",1.).toDouble(),2.);
 }
-void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit changed();}
+void QuickAppearance::setVirtualStandings(bool shown){if(shown==m_virtualStandings)return;m_virtualStandings=shown;QSettings().setValue("quickUi/virtualStandings",shown);emit virtualStandingsChanged();emit changed();}
 void QuickAppearance::setBroadcastPreview(bool shown){if(shown==m_broadcastPreview)return;m_broadcastPreview=shown;QSettings().setValue("quickUi/broadcast/preview",shown);emit changed();}
 void QuickAppearance::setPlayIn3D(bool chosen){if(chosen==m_playIn3D)return;m_playIn3D=chosen;QSettings().setValue("quickUi/playIn3D",chosen);emit changed();}
 void QuickAppearance::setBroadcastResults(bool shown){if(shown==m_broadcastResults)return;m_broadcastResults=shown;QSettings().setValue("quickUi/broadcast/results",shown);emit changed();}
@@ -250,6 +250,8 @@ void QuickAppearance::setTextScale(qreal value) { value=qBound(.75,value,2.); if
 QuickBridge::QuickBridge(QWidget *window,QWidget *content,QuickAppearance *appearance,bool home)
     : QObject(window), m_window(window), m_content(content), m_appearance(appearance), m_root(new QuickNode(this)), m_home(home) {
     if(auto *season=qobject_cast<SimulationSaveManagerWindow *>(window))connect(season,&SimulationSaveManagerWindow::seasonProfileSelectionChanged,this,&QuickBridge::deferRefresh);
+    if(qobject_cast<CompetitionManagerWindow *>(window))
+        connect(appearance,&QuickAppearance::virtualStandingsChanged,this,&QuickBridge::deferRefresh);
     auto *timer=new QTimer(this); timer->setInterval(qobject_cast<SimulationSaveManagerWindow *>(window)?750:120);
     connect(timer,&QTimer::timeout,this,[this] { if(m_view && m_view->isVisible()) refresh(); });
     connect(window,&QWidget::windowTitleChanged,this,&QuickBridge::changed);
@@ -853,10 +855,13 @@ void QuickBridge::refresh() {
             for(auto *choice:choices){names.append(choice->getName());ids.append(choice->getIDStr());if(choice->getIDStr()==chosen)shown=choice;}
             QVariantMap season{{"names",names},{"ids",ids},{"selected",ids.indexOf(shown->getIDStr())}};
             const int stage=window->getLiveStage();const auto known=m_context.value("seasonStandings").toMap();
-            if(stage>0 && stage<5) { // not before the result is shown
+            // The first stage change fires before simulation. Keep that snapshot available
+            // if the viewer opens the table mid-flight, without leaking the pending result.
+            const bool beforeJump=stage==1 && m_context.value("liveStage").toInt()==0;
+            if(stage>0 && stage<5 && !beforeJump) { // not before the result is shown
                 if(known.value("selected")==season.value("selected") && known.contains("rows"))season=known;else season["note"]=tr("Pojawi się po tym skoku.");
             }
-            else if(m_appearance->virtualStandings()) {
+            else if(m_appearance->virtualStandings() || beforeJump) {
                 const auto latest=window->latestJumper();const auto *latestTeam=window->latestTeam();QVariantList rows;
                 const bool teams=shown->getClassificationType()==Classification::Team;
                 const QString latestCountry=latestTeam?latestTeam->getCountryCode():latest?latest->getCountryCode():QString();

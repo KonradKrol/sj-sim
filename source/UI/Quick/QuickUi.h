@@ -90,6 +90,7 @@ public:
     void setTextScale(qreal value);
 signals:
     void changed();
+    void virtualStandingsChanged();
     void formDiagnosticsChanged();
 private:
     bool m_windSectors=true,m_windDiagnostics=false;

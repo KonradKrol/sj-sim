@@ -56,7 +56,7 @@ static void seasonStandingsRegressions(MainWindow &main) {
     rows=VirtualStandings::rows(total,manager);check(qFuzzyCompare(row(rows,ranked.first()->getJumper()).gained,ranked.first()->getPointsSum()),"points of the jump itself in standings of points");
     const auto teams=VirtualStandings::rows(nations,manager);double sum=0;for(const auto &entry:teams)sum+=entry.gained;double expected=0;for(const auto *result:ranked)expected+=points.value(result->getPosition()+Count-7);
     check(qAbs(sum-expected)<1e-6,"countries get the points of their athletes");
-    QMetaObject::invokeMethod(item(content,"raceSeasonTitle"),"clicked");bridge->refresh();QTest::qWait(500);
+    QMetaObject::invokeMethod(item(content,"raceSeasonTitle"),"clicked");QCoreApplication::processEvents();
     check(item(content,"raceSeasonStandings")->isVisible() && season()["rows"].toList().size()>=Count-2,"the standings take the place of the start list");
     const auto folder=qEnvironmentVariable("SJ_SMOKE_PICTURES");if(!folder.isEmpty())quick->grabFramebuffer().save(folder+"/season-standings.png");
     while(!manager.checkRoundEnd())jump();
