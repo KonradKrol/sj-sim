@@ -20,6 +20,7 @@ uniform vec4 flutter;
 uniform vec3 accent;
 // What the jumper wears; ownSkis: 0 keeps the printed top sheet of the usual skis.
 uniform vec3 legBackColour,sleeveBackColour;
+uniform vec3 leaderBib;
 uniform vec3 skiColour,bootColour,strapColour,legColour,sleeveColour,gloveColour,helmetColour;uniform float ownSkis;
 // Letters stay readable: light on dark colours, dark on light ones.
 vec3 letters(vec3 under,vec3 light,vec3 dark,float middle) {return mix(light,dark,smoothstep(middle-.03,middle+.03,dot(under,vec3(.2126,.7152,.0722))));}
@@ -201,6 +202,12 @@ void main() {
         bool front=p.x>-.006;vec2 uv=vec2(.5+(front?-p.z:p.z)/.330,1.-(p.y-1.056)/.424);
         vec2 flat_=vec2(p.z/.660,p.y/.424);
         vec4 t=textureGrad(bib,vec2(clamp(uv.x,.004,.996)*.5,clamp(uv.y,.004,.996)),dFdx(flat_)*shift.z,dFdy(flat_)*shift.z);base=t.rgb*t.rgb;
+        // Keep the sponsor panel. Recolour the cloth behind the number and keep the ink legible.
+        if(leaderBib.r>=0. && uv.y>234./512.) {
+            float cloth=clamp((t.r-.05)/.85,0.,1.);
+            vec3 ink=dot(leaderBib,vec3(.2126,.7152,.0722))>.18 ? vec3(.005,.01,.025) : vec3(.97);
+            base=mix(ink,leaderBib,cloth);
+        }
         vec4 a=texture(noiseMap,vec2(p.z*1.9+(front?0.:.4),p.y*1.3-time*.4*flutter.x)),b=texture(noiseMap,vec2(p.z*4.3+(front?.3:.7),p.y*2.1-time*.9*flutter.x));
         vec3 t1=aside(vAlong,normal),t2=cross(normal,t1);
         vec2 slope=(a.bg-.5)*vec2(.62,1.05)*(.7+.8*flutter.y)+(b.bg-.5)*vec2(.30,.44);

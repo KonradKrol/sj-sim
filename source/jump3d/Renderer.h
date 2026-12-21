@@ -27,6 +27,7 @@ struct View {
 // that of the usual outfit of the game.
 struct Outfit {
     QVector3D skis,boots,straps,legs,sleeves,gloves,helmet,legsBack,sleevesBack;
+    QVector3D leaderBib{-1,-1,-1};
     bool ownSkis=false; // false: the printed top sheet of the usual skis
     Outfit():Outfit(from({})) {}
     struct Raw {};explicit Outfit(Raw) {} // the colours are filled in afterwards

@@ -170,7 +170,37 @@ static void standingsOrderRegressions()
     check(names()=="Cup Tour","the order of standings: "+names());planner.selectClass(tour->getIDStr());planner.classAction("down");check(names()=="Cup Tour","the last standings cannot go lower");
     planner.classAction("up");check(names()=="Tour Cup","standings move up: "+names());planner.classAction("up");check(names()=="Tour Cup","the first standings stay first");
     planner.undo();check(names()=="Cup Tour","the change of the order is taken back: "+names());
-    qInfo()<<"PASS: the order of standings in a calendar";
+    planner.setLeaderBib("13abcf");check(tour->leaderBib()=="#13ABCF","HEX input is normalized");
+    planner.undo();check(tour->leaderBib()=="#FFD700","bib colour is undoable");
+    planner.redo();check(tour->leaderBib()=="#13ABCF","bib colour can be restored");
+    IdentifiableObjectsStorage storage;
+    const auto restored=[&](Classification *table){
+        std::unique_ptr<Classification> copy(Classification::getFromJson(Classification::getJsonObject(table),&storage));
+        return copy->leaderBib();
+    };
+    check(restored(tour)=="#13ABCF","custom leader bib survives save and load");
+    cup->setLeaderBib("");check(restored(cup).isEmpty(),"disabled leader bib survives save and load");
+    cup->setLeaderBib("#ffd700");
+    Jumper leader("Adam","A","POL"),tie("Jan","B","POL"),other("Max","C","AUT");
+    ClassificationSingleResult first(cup,&leader),second(cup,&tie),country(tour,QStringLiteral("POL"));
+    for(auto *row:{&first,&second,&country}){row->setPosition(1);row->setPointsSum(100);}
+    cup->setResults({&first,&second});tour->setClassificationType(Classification::Team);tour->setResults({&country});
+    event->setSerieType(CompetitionInfo::Competition);event->setClassifications({tour,cup});
+    const auto bib=[&](CompetitionInfo *e,Jumper *j){return QuickBroadcast::leaderBib(*cal,e,j);};
+    check(bib(event,&leader)=="#FFD700" && bib(event,&tie)=="#FFD700" && bib(event,&other).isEmpty(),"tied leaders wear the highest priority colour");
+    cal->getClassificationsReference().move(1,0);
+    check(bib(event,&leader)=="#13ABCF","country leaders use calendar priority");
+    tour->setLeaderBib("");check(bib(event,&leader)=="#FFD700","skip disabled colours");
+    CompetitionInfo qualifier(event->getHill()),practice(event->getHill()),trial(event->getHill());
+    qualifier.setSerieType(CompetitionInfo::Qualifications);practice.setSerieType(CompetitionInfo::Training);trial.setSerieType(CompetitionInfo::TrialRound);
+    qualifier.setTrainings({&practice});event->setAdvancementCompetition(&qualifier);event->setTrialRound(&trial);
+    cal->setCompetitions({&practice,&qualifier,&trial,event});
+    for(auto *e:{&practice,&qualifier,&trial})check(bib(e,&leader)=="#FFD700","the parent contest decides the leader bib");
+    event->setPlayed(true);check(bib(&qualifier,&leader).isEmpty(),"no leader bib after the final contest");
+    event->setPlayed(false);event->setClassifications({tour});check(bib(&trial,&leader).isEmpty(),"unrelated competition has no leader bib");
+    cal->setCompetitions({event});event->setTrialRound(nullptr);event->setAdvancementCompetition(nullptr);
+    cup->setResults({});tour->setResults({});
+    qInfo()<<"PASS: the order of standings and leader bibs in a calendar";
 }
 
 static void broadcastSeasonRegressions(MainWindow &main)
@@ -289,7 +319,9 @@ static void broadcastSeasonRegressions(MainWindow &main)
                     if(s.after.size()<2 || s.out)continue;
                     const int change=s.after[s.after.size()-2]-s.after.last(),shown=PlaceMovement::sincePreviousRound(*manager->getResults(),r);if(s.after.size()==end.rounds && change==shown)++same;else if(s.after.size()==end.rounds){++other;which+=QString(" %1: %2->%3, place %4, %5 points, the table tells %6;").arg(s.name).arg(s.after[s.after.size()-2]).arg(s.after.last()).arg(r.getPosition()).arg(s.points,0,'f',3).arg(shown);}
                 }
-                check(same>5 && other==0,QString("arrows in the tables: %1 the same, %2 different").arg(same).arg(other)+which);
+                // The reset-points fixture ends in a four-person final. Check all four there.
+                const int finalists=manager->getCompetitionRules()->getRoundsReference().last().getCount();
+                check(same>=(finalists>0?qMin(6,finalists):6) && other==0,QString("arrows in the tables: %1 the same, %2 different").arg(same).arg(other)+which);
             }
             write(name+" · KONIEC",QuickBroadcast::cards(*window,"ending",0));
             if(pictured){watch("ending");const auto view=qobject_cast<Jump3DView *>(item(content,"jump3DScene"));if(manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Competition)check(until([&]{return view->celebrating();},6000),"the podium comes after the results");}

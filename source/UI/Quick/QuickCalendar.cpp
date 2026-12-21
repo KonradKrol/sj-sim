@@ -652,8 +652,17 @@ bool QuickCalendar::classLocked() const {
     auto *entry=selectedClass();if(!entry)return true;if(!entry->getResults().isEmpty())return true;
     for(auto *event:m_calendar->getCompetitionsReference())if(event->getPlayed() && (event->getClassificationsReference().contains(entry)||event->getAdvancementClassification()==entry))return true;return false;
 }
+QString QuickCalendar::leaderBib() const {
+    auto *entry=selectedClass();
+    return entry?entry->leaderBib():QString();
+}
+void QuickCalendar::setLeaderBib(const QString &hex) {
+    sync();
+    auto *entry=selectedClass();
+    if(entry && entry->leaderBib()!=hex)mutate([&]{entry->setLeaderBib(hex);});
+}
 QVariantList QuickCalendar::classEntries() const {
-    QVariantList result;if(m_calendar)for(auto *entry:m_calendar->getClassificationsReference())result.append(QVariantMap{{"id",entry->getIDStr()},{"name",entry->getName()},{"team",entry->getClassificationType()==Classification::Team},{"selected",entry->getIDStr()==m_classId}});return result;
+    QVariantList result;if(m_calendar)for(auto *entry:m_calendar->getClassificationsReference())result.append(QVariantMap{{"id",entry->getIDStr()},{"name",entry->getName()},{"bib",entry->leaderBib()},{"team",entry->getClassificationType()==Classification::Team},{"selected",entry->getIDStr()==m_classId}});return result;
 }
 void QuickCalendar::loadClass() {
     if(m_save && m_save->getActualSeason())m_save->getActualSeason()->synchronizeClassificationYears();

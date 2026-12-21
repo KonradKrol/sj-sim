@@ -36,7 +36,12 @@ ColumnLayout {
                     }
                 }
             }
-            Label { visible: !!classes.backend.classId; text: qsTr("Zmiany zapisują się od razu w kalendarzu.")+(entries.count>1?" "+qsTr("Pierwsza klasyfikacja jest główna: od niej zaczyna się zapowiedź zawodów."):""); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            Label {
+                visible: entries.count > 1
+                Layout.fillWidth: true
+                text: qsTr("Najważniejsze klasyfikacje ustaw u góry. Lider kilku nosi pierwszy dostępny plastron.")
+                color: Theme.muted; font.pointSize: Theme.caption; wrapMode: Text.WordWrap
+            }
             ListView {
                 id: entries
                 Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
@@ -45,6 +50,14 @@ ColumnLayout {
                 EmptyState { parent: entries; anchors.fill: parent; compact: parent.height<150; visible: entries.count===0; title: qsTr("Brak klasyfikacji"); description: qsTr("Klasyfikacja sumuje wyniki wybranych konkursów. Dodaj ją, a następnie przypisz konkursy w sekcji Powiązania."); actionText: classes.backend.calendarIndex>=0 ? qsTr("Dodaj klasyfikację") : ""; onTriggered: {classes.backend.classAction("add");classes.editing=true} }
                 delegate: ItemDelegate {
                     width: ListView.view.width; height: 68
+                    leftPadding: Theme.dp(30)
+                    Rectangle {
+                        anchors.left: parent.left; anchors.leftMargin: Theme.dp(10)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.dp(12); height: Theme.dp(16); radius: Theme.dp(3)
+                        visible: !!modelData.bib; color: modelData.bib || "transparent"
+                        border.width: 1; border.color: Theme.outline
+                    }
                     contentItem: Column {
                         Label { width: parent.width; text: modelData.name; color: Theme.ink; font.pointSize: Theme.body; elide: Text.ElideRight }
                         Label { text: (modelData.team?qsTr("Drużynowa"):qsTr("Indywidualna"))+(index===0?" · "+qsTr("główna"):""); color: index===0?Theme.accent:Theme.muted; font.pointSize: Theme.caption; font.weight: index===0?Font.DemiBold:Font.Normal }
@@ -52,11 +65,11 @@ ColumnLayout {
                     rightPadding: order.visible ? order.width+12 : 12
                     Row {
                         id: order
-                        visible: modelData.selected && entries.count>1
+                        visible: entries.count>1
                         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         spacing: 4
-                        SToolButton { objectName: "calendarClassUp"; text: "↑"; enabled: index>0; hint: qsTr("Przesuń wyżej. Pierwsza klasyfikacja jest główna."); Accessible.name: qsTr("Przesuń wyżej"); onClicked: classes.backend.classAction("up") }
-                        SToolButton { objectName: "calendarClassDown"; text: "↓"; enabled: index<entries.count-1; hint: qsTr("Przesuń niżej"); Accessible.name: hint; onClicked: classes.backend.classAction("down") }
+                        SToolButton { objectName: "calendarClassUp"; text: "↑"; enabled: index>0; hint: qsTr("Przesuń wyżej. Pierwsza klasyfikacja jest główna."); Accessible.name: qsTr("Przesuń wyżej"); onClicked: { classes.backend.selectClass(modelData.id); classes.backend.classAction("up") } }
+                        SToolButton { objectName: "calendarClassDown"; text: "↓"; enabled: index<entries.count-1; hint: qsTr("Przesuń niżej"); Accessible.name: hint; onClicked: { classes.backend.selectClass(modelData.id); classes.backend.classAction("down") } }
                     }
                     background: Rectangle { color: modelData.selected?Theme.selection:Theme.surface; radius: 6 }
                     onClicked: {classes.backend.selectClass(modelData.id);classes.editing=true}
@@ -66,8 +79,43 @@ ColumnLayout {
         ColumnLayout {
             visible: !!classes.backend.classId && (!classes.compact || classes.editing)
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; Layout.preferredWidth: 600
-            Label { visible: classes.backend.classLocked; text: qsTr("Wyniki są już rozegrane. Możesz zmienić nazwę; aby zmienić punktację, utwórz kopię."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-            ScrollView { id: editor; objectName: "calendarClassEditorScroll"; Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0; contentWidth: availableWidth; clip: true; Loader { width: editor.availableWidth; source: Qt.resolvedUrl("Node.qml"); onLoaded: item.node=Qt.binding(function(){return classes.editorNode}) } }
+            Label { visible: classes.backend.classLocked; text: qsTr("Po rozegraniu zawodów możesz zmienić nazwę i plastron. Aby zmienić punktację, utwórz kopię."); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            ScrollView {
+                id: editor
+                objectName: "calendarClassEditorScroll"
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
+                contentWidth: availableWidth; clip: true
+                ColumnLayout {
+                    width: editor.availableWidth
+                    spacing: Theme.dp(8)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        SCheck {
+                            objectName: "calendarLeaderBib"
+                            text: qsTr("Plastron lidera")
+                            checked: !!classes.backend.leaderBib
+                            onClicked: classes.backend.leaderBib = checked ? "#FFD700" : ""
+                        }
+                        Jump3DColour {
+                            id: bib
+                            controlName: "calendarBibColour"
+                            Layout.fillWidth: true
+                            visible: !!classes.backend.leaderBib
+                            caption: qsTr("Kolor HEX")
+                            value: classes.backend.leaderBib || "#FFD700"
+                            commitWhileDragging: false
+                            onToggled: open = !open
+                            onCommitted: function(value) { classes.backend.leaderBib = value }
+                            onVisibleChanged: if (!visible) open = false
+                        }
+                    }
+                    Loader {
+                        Layout.fillWidth: true
+                        source: Qt.resolvedUrl("Node.qml")
+                        onLoaded: item.node=Qt.binding(function(){return classes.editorNode})
+                    }
+                }
+            }
         }
     }
 }

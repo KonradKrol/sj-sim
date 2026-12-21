@@ -37,6 +37,8 @@ public:
     ClassificationOptions getOptions() const { return options; }
     void setOptions(const ClassificationOptions &value) { options=value; }
     void copyConfiguration(const Classification &source);
+    QString leaderBib() const { return bibColour; }
+    void setLeaderBib(const QString &hex);
     void updatePositions();
     void updatePointsSums();
     void sortInDescendingOrder();
@@ -57,6 +59,7 @@ public:
 
 private:
     ClassificationOptions options;
+    QString bibColour = QStringLiteral("#FFD700"); // empty disables the leader bib
     QString name;
     short classificationType;
     short punctationType;

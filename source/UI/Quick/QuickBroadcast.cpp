@@ -101,6 +101,45 @@ static const SimulationSave *saveOf(const CompetitionManagerWindow &window)
     return nullptr;
 }
 
+QString leaderBib(const SeasonCalendar &calendar,CompetitionInfo *event,const Jumper *athlete)
+{
+    if(!athlete || !event || event->getCancelled())return {};
+    auto *main=calendar.getMainCompetitionForEvent(event);
+    if(!main || main->getCancelled() || main->getPlayed())return {};
+    if(main->getSerieType()==CompetitionInfo::Qualifications) {
+        // A single qualification can serve two contests. Use the nearest one still to come.
+        CompetitionInfo *target=nullptr;
+        for(auto *candidate:calendar.getCompetitions()) {
+            if(candidate && candidate->getSerieType()==CompetitionInfo::Competition
+                && candidate->getAdvancementCompetition()==main && !candidate->getPlayed() && !candidate->getCancelled()) {
+                target=candidate;
+                break;
+            }
+        }
+        if(!target)return {};
+        main=target;
+    }
+    const auto &entered=main->getClassificationsReference();
+    for(auto *table:calendar.getClassifications()) {
+        if(!table || table->leaderBib().isEmpty() || !entered.contains(table))continue;
+        for(auto *row:table->getRankedResults()) {
+            if(row->getPosition()!=1 || row->getPointsSum()<=0)continue;
+            const bool leads=table->getClassificationType()==Classification::Individual
+                ? row->getJumper()==athlete
+                : !row->getTeamCode().isEmpty() && CountryCodes::toFis(row->getTeamCode())==CountryCodes::toFis(athlete->getCountryCode());
+            if(leads)return table->leaderBib();
+        }
+    }
+    return {};
+}
+
+QString leaderBib(const CompetitionManagerWindow &window,const Jumper *athlete)
+{
+    const auto *save=saveOf(window);
+    auto *calendar=save && save->getActualSeason()?save->getActualSeason()->getActualCalendar():nullptr;
+    return calendar && window.getManager()?leaderBib(*calendar,window.getManager()->getCompetitionInfo(),athlete):QString();
+}
+
 static Starter starter(const Jumper *jumper,int number)
 {
     Starter s;s.id=jumper->getIDStr();s.name=jumper->getNameAndSurname();s.country=code(jumper->getCountryCode());s.number=number;s.birthYear=jumper->getBirthYear();s.birthDate=jumper->getBirthDate();

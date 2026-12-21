@@ -27,6 +27,7 @@ class QuickCalendar : public QObject {
     Q_PROPERTY(QVariantList weekendPreview READ weekendPreview NOTIFY changed)
     Q_PROPERTY(QVariantList dateWarnings READ dateWarnings NOTIFY changed)
     Q_PROPERTY(QString suggestedDate READ suggestedDate NOTIFY changed)
+    Q_PROPERTY(QString leaderBib READ leaderBib WRITE setLeaderBib NOTIFY changed)
     Q_PROPERTY(QVariantList classEntries READ classEntries NOTIFY changed)
     Q_PROPERTY(QString classId READ classId NOTIFY changed)
     Q_PROPERTY(bool classLocked READ classLocked NOTIFY changed)
@@ -80,6 +81,8 @@ public:
     Q_INVOKABLE void selectUndated();
     CompetitionRulesEditorWidget *rulesEditor() const;
     ClassificationEditorWidget *classificationEditor() const { return m_classEditor; }
+    QString leaderBib() const;
+    void setLeaderBib(const QString &hex);
     QVariantList classEntries() const;
     QString classId() const { return m_classId; }
     bool classLocked() const;

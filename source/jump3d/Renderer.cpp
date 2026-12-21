@@ -682,13 +682,15 @@ Outfit Outfit::from(const QVariantMap &colours)
         if(c.isEmpty())c=usual()[i];
         *places[i]=linear(c);if(i==0)same=c==usual()[i];
     }
+    const QString bib=checked(colours.value("leaderBib").toString());
+    if(!bib.isEmpty())o.leaderBib=linear(bib);
     o.ownSkis=!same;return o;
 }
 
 void Renderer::dress(GLuint program,const Outfit &o)
 {
     const std::pair<const char *,const QVector3D *> colours[]{{"skiColour",&o.skis},{"bootColour",&o.boots},{"strapColour",&o.straps},{"legColour",&o.legs},{"sleeveColour",&o.sleeves},{"gloveColour",&o.gloves},{"helmetColour",&o.helmet},
-        {"legBackColour",&o.legsBack},{"sleeveBackColour",&o.sleevesBack}};
+        {"leaderBib",&o.leaderBib},{"legBackColour",&o.legsBack},{"sleeveBackColour",&o.sleevesBack}};
     for(const auto &[name,c]:colours)glUniform3f(uniform(program,name),c->x(),c->y(),c->z());
     glUniform1f(uniform(program,"ownSkis"),o.ownSkis?1.f:0.f);
 }

@@ -16,6 +16,7 @@
 #include <exception>
 #include <algorithm>
 #include <QSet>
+#include <QRegularExpression>
 
 extern const QString appVersion;
 
@@ -29,6 +30,18 @@ Classification::Classification(QString name) : name(name),
 Classification::~Classification()
 {
 
+}
+
+void Classification::setLeaderBib(const QString &hex)
+{
+    static const QRegularExpression rgb(QStringLiteral("^#?(?:[0-9a-fA-F]{3}){1,2}$"));
+    const QString value=hex.trimmed();
+    if(value.isEmpty())bibColour.clear();
+    else if(rgb.match(value).hasMatch()) {
+        const auto digits=value.section('#',-1).toUpper();
+        bibColour="#";
+        for(const auto ch:digits)bibColour+=QString(digits.size()==3?2:1,ch);
+    }
 }
 
 void Classification::updatePositions()
@@ -219,6 +232,7 @@ Classification * Classification::getFromJson(QJsonObject obj, IdentifiableObject
     }
     classification->setID(sole::rebuild(obj.value("id").toString().toStdString()));
     classification->setName(obj.value("name").toString());
+    if(obj.value("leader-bib").isString())classification->setLeaderBib(obj.value("leader-bib").toString());
     classification->setOptions(ClassificationOptions::fromJson(obj.value("scoring-options").toObject()));
     classification->setClassificationType(obj.value("classification-type").toInt());
     classification->setPunctationType(obj.value("punctation-type").toInt());
@@ -256,6 +270,7 @@ QJsonObject Classification::getJsonObject(Classification * classification)
     obj.insert("name", classification->getName());
     obj.insert("classification-type", classification->getClassificationType());
     obj.insert("punctation-type", classification->getPunctationType());
+    obj.insert("leader-bib",classification->leaderBib());
     obj.insert("scoring-options",classification->getOptions().toJson());
 
     QJsonArray pointsForPlacesArray;

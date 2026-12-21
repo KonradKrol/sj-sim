@@ -722,6 +722,7 @@ std::optional<Jump3DView::PairPartner> completedPairPartner(CompetitionManagerWi
     const auto *jump=roundJump(manager,partner);
     if(!jump || jump->getDNS() || jump->getDSQ() || jump->getDistance()<=0)return std::nullopt;
     auto script=Jump3DScript::from(*jump,hill.getKPoint(),hill.getHSPoint(),window.jump3DWeather(),window.jump3DModel());
+    script.outfit["leaderBib"]=QuickBroadcast::leaderBib(window,partner);
     if(std::abs(certificate.k-script.k)>.04*certificate.k)script.k=certificate.k;
     return Jump3DView::PairPartner{std::move(script),QString::number(window.startNumber(partner))};
 }
@@ -1990,6 +1991,7 @@ static bool playJump3D(CompetitionManagerWindow &window,Jump3DView &view)
     view.setAudience(startingCountries(window.getManager()),hill->getCountryCode());
     if(last.jump->getJumper())view.setFavourite(last.jump->getJumper()->getCountryCode());
     auto script=Jump3DScript::from(*last.jump,hill->getKPoint(),hill->getHSPoint(),last.field,window.jump3DModel());
+    script.outfit["leaderBib"]=QuickBroadcast::leaderBib(window,last.jump->getJumper());
     const auto series=info->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
     if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
     view.play(script,*c,QString::number(last.number),last.toBeat,last.toAdvance,last.wind,last.forecast,completedPairPartner(window,last.jump->getJumper(),*hill,*c));
@@ -2024,6 +2026,7 @@ bool QuickBridge::awaitJump3D()
     const bool arrives=!view->waiting();
     Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
     Jump3DScript::applyAppearance(script,next.athlete);
+    script.outfit["leaderBib"]=QuickBroadcast::leaderBib(*window,next.athlete);
     const auto field=window->raceWeather();const double seconds=window->raceSeconds();
     if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};
     const auto forecast=window->getManager()->property("predictedMeasuredWind");
@@ -2054,6 +2057,7 @@ bool QuickBridge::celebrateJump3D()
             const QString bib=QString::number(window->startNumber(jumper));
             winner.numbers.append(bib);
             Jump3D::JumpScript script;Jump3DScript::applyAppearance(script,jumper);
+            script.outfit["leaderBib"]=QuickBroadcast::leaderBib(*window,jumper);
             winner.outfits.insert(bib,script.outfit);
         };
         if(result.getType()==CompetitionSingleResult::TeamResult) {
