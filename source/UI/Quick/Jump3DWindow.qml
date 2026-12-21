@@ -421,13 +421,20 @@ Popup {
                     }
                     Jump3DButton {
                         objectName: "jump3DRoleAutomatic"
-                        visible: popup.role!==Jump3DView.Viewer
-                        plain: true; toggled: scene.roleAutomatic
+                        visible: popup.competition && !scene.replaying
+                        enabled: !popup.complete && !popup.roundPause
+                        readonly property bool viewer: popup.role===Jump3DView.Viewer
+                        plain: true; toggled: viewer ? !!ui.context.automaticPlayback : scene.roleAutomatic
                         implicitHeight: inrunChooser.implicitHeight; font.pointSize: Theme.caption; font.weight: Font.DemiBold
-                        text: scene.roleAutomatic ? qsTr("Skoki same: po %1 s").arg(ui.context.liveWaitSeconds || 5) : qsTr("Skoki same: nie")
+                        text: toggled ? qsTr("Auto · %1 s").arg(ui.context.liveWaitSeconds || 5) : qsTr("Auto-skoki")
                         hint: qsTr("Następny zawodnik siada na belce i po tylu sekundach skacze sam. Czas zmienisz w Ustawieniach.")
-                        Accessible.role: Accessible.CheckBox; Accessible.checked: scene.roleAutomatic
-                        onClicked: {scene.roleAutomatic=!scene.roleAutomatic;if(scene.roleAutomatic)popup.followByItself();else ui.setAutomaticPlayback(false);scene.forceActiveFocus()}
+                        Accessible.role: Accessible.CheckBox; Accessible.checked: toggled
+                        onClicked: {
+                            const active = !toggled
+                            if (!viewer) scene.roleAutomatic = active
+                            ui.setAutomaticPlayback(active)
+                            scene.forceActiveFocus()
+                        }
                     }
                     // During a replay its way of showing is chosen here; the cameras matter only for the ordinary one.
                     Jump3DChooser {

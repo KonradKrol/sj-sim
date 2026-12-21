@@ -1152,6 +1152,21 @@ static void jump3DRolesRegressions(MainWindow &main) {
     const auto othersGave=[&]{return window.judgeAwaited() && window.property("liveJudgeCount").toInt()==4;};
     QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the roles start on the beam");
     view()->setRoleAutomatic(false);grab("0-widz");
+    auto *automaticButton=item(content,"jump3DRoleAutomatic");
+    check(automaticButton && automaticButton->isVisible(),"viewer has the automatic jump switch");
+    QMetaObject::invokeMethod(automaticButton,"clicked");bridge->refresh();
+    check(window.automaticPlayback() && !view()->roleAutomatic(),"viewer starts automatic jumps independently of fan settings");
+    QMetaObject::invokeMethod(automaticButton,"clicked");bridge->refresh();
+    check(!window.automaticPlayback(),"viewer stops automatic jumps");
+    if(QCoreApplication::arguments().contains("--jump3d-viewer-only")) {
+        QMetaObject::invokeMethod(automaticButton,"clicked");
+        check(waitFor([&]{return jumps()>=1;},25000),"the viewer sees an automatic jump without pressing jump");
+        window.setAutomaticPlayback(false);
+        QSettings().setValue("quickUi/liveWaitSeconds",wait.isValid()?wait:QVariant(5));
+        window.hide();
+        qInfo()<<"PASS: automatic jumps in viewer mode";
+        return;
+    }
     {
         const bool full=view()->fullResolution();view()->setFullResolution(true);const double wide=view()->width()*quick->quickWindow()->effectiveDevicePixelRatio();
         check(waitFor([&]{return view()->pictureSize().width()>=wide-1;},6000),QString("the full resolution draws every point of the window: %1 of %2").arg(view()->pictureSize().width()).arg(wide));view()->setFullResolution(full);
