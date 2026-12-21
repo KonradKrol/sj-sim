@@ -43,6 +43,7 @@ struct CameraControl {
     double around=0,over=0;
 };
 
+enum class FlightZoom { Native, Even, Broadcast, Tight, Wide, Late, PullBack };
 struct CameraChoice {
     CameraKind flight=CameraKind::Tower;
     InrunCamera inrun=InrunCamera::Gate;
@@ -51,6 +52,7 @@ struct CameraChoice {
     int booth=0;            // of the judge: -2 nearest the table, 2 the lowest one
     bool judging=false;     // the viewer gives the marks: leans out further, past the roofs of the other booths
     bool steady=false;      // without the movements of an operator, for people who prefer less motion
+    FlightZoom zoomStyle=FlightZoom::Native;
     static constexpr double handover=.7; // seconds after the take-off
     // Whether the inrun camera is on the air at this moment of a jump.
     bool showsInrun(const JumpAnimation &animation,double time) const {return whole==WholeCamera::None && inrun!=InrunCamera::Same && time<animation.takeoff()+handover;}

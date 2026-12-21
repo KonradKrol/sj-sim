@@ -114,6 +114,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
     // One camera for the inrun and one for the rest of the jump. Distance, side and direction
     // belong to the camera that is on the air at the moment.
+    Q_PROPERTY(int flightZoom READ flightZoom WRITE setFlightZoom NOTIFY settingsChanged)
     Q_PROPERTY(int camera READ camera WRITE setCamera NOTIFY settingsChanged)
     Q_PROPERTY(int inrunCamera READ inrunCamera WRITE setInrunCamera NOTIFY settingsChanged)
     Q_PROPERTY(int wholeCamera READ wholeCamera WRITE setWholeCamera NOTIFY settingsChanged)
@@ -233,6 +234,8 @@ public:
     Q_INVOKABLE void wake(); // the viewer has just done something
     QString error() const {return m_error;}
     int camera() const {return int(m_playback.cameras.flight);}
+    int flightZoom() const {return int(m_playback.cameras.zoomStyle);}
+    void setFlightZoom(int style);
     void setCamera(int camera);
     int inrunCamera() const {return int(m_playback.cameras.inrun);}
     void setInrunCamera(int camera);

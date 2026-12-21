@@ -315,6 +315,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     setFlag(ItemHasContents);
     const QSettings settings;
     m_playback.scenery=Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id;
+    m_playback.cameras.zoomStyle=Jump3D::FlightZoom(qBound(0,settings.value("quickUi/jump3d/flightZoom",0).toInt(),int(Jump3D::FlightZoom::PullBack)));
     m_playback.cameras.flight=Jump3D::CameraKind(qBound(0,settings.value("quickUi/jump3d/flightCamera",0).toInt(),CameraCount-1));
     const int inrun=settings.value("quickUi/jump3d/inrunCamera",0).toInt();
     m_playback.cameras.inrun=Jump3D::InrunCamera(inrun==7?int(InrunGate):qBound(0,inrun,InrunCameraCount-1));
@@ -723,6 +724,14 @@ void Jump3DView::tick()
         emit cueReached(m_cue,m_replay);
     }
     if(t>a.duration()+2){m_timer.stop();wake();}
+}
+
+void Jump3DView::setFlightZoom(int style)
+{
+    if(style==flightZoom() || style<0 || style>int(Jump3D::FlightZoom::PullBack))return;
+    m_playback.cameras.zoomStyle=Jump3D::FlightZoom(style);
+    QSettings().setValue("quickUi/jump3d/flightZoom",style);
+    publish();emit settingsChanged();
 }
 
 void Jump3DView::setCamera(int camera)

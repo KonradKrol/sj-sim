@@ -198,7 +198,8 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
     if(choice.booth!=m_booth || choice.judging!=m_judging){m_booth=choice.booth;m_judging=choice.judging;m_started=false;}
     const bool cut=!m_started || kind!=m_kind || jumpInTime || control.mirrored!=m_control.mirrored;
     if(cut){m_started=false;m_position=-1;}
-    const bool still=frame.time==m_time && m_started;m_steady=choice.steady;m_nature=float(animation.script().seed%9973);
+    const auto lens=entire || inrun || choice.flight==CameraKind::FirstPerson?FlightZoom::Native:choice.zoomStyle;
+    const bool still=frame.time==m_time && m_started;m_steady=choice.steady || lens==FlightZoom::Even;m_nature=float(animation.script().seed%9973);
     m_kind=kind;m_control=control;m_further=cut?float(control.zoom):follow(m_further,float(control.zoom),9,seconds);
     View view;
     if(entire)view=wholeJump(choice.whole,animation,frame,skier,seconds);
@@ -220,6 +221,32 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
         default:view=operate(broadcast(choice.flight,animation,frame,skier),frame,seconds);break;
     }
     view.cut=view.cut || cut;
+    if(lens!=FlightZoom::Native) {
+        // Specify visible metres at the athlete, independent of the camera path.
+        // Operator timing follows the jump clock, including slow motion and pauses.
+        const double t=frame.time-animation.takeoff(),duration=std::max(.1,animation.landing()-animation.takeoff());
+        const auto seed=animation.script().seed;
+        const double timing=m_steady?0.:.13*wander(seed,151,.5)+.055*wander(seed,152,t*.89);
+        const double phase=(t+timing)/duration,land=t+timing-duration;
+        const float tighten=ease(.08,.54,phase),open=ease(-std::min(1.7,.42*duration),.25,land),out=ease(-.2,1.22,land);
+        float span=6;
+        switch(lens) {
+        case FlightZoom::Even: break;
+        case FlightZoom::Broadcast: span=6.4f-.8f*tighten+4.4f*open+8.f*out;break;
+        case FlightZoom::Tight: span=5.1f-1.3f*tighten+1.9f*open+2.6f*out;break;
+        case FlightZoom::Wide: span=12.f-3.f*tighten+7.f*open+8.f*out;break;
+        case FlightZoom::Late: span=7.f-2.1f*tighten+9.f*ease(-.53,.85,land);break;
+        case FlightZoom::PullBack: span=4.5f+11.f*ease(.24,1.05,phase)+6.f*out;break;
+        default: break;
+        }
+        if(!m_steady)span*=1+.04f*wander(seed,153,t*.78)+.018f*wander(seed,154,t*1.6);
+        const auto body=skier.pelvis*.7f+skier.head*.3f;
+        const float depth=std::max(.5f,V::dotProduct(body-view.eye,(view.target-view.eye).normalized()));
+        const float angle=std::clamp(float(2*std::atan(span*m_further*.5/depth)/.0174533),.55f,95.f);
+        // Keep the original inrun and the close-up on the outrun.
+        const float weight=ease(0,CameraChoice::handover,t)*(1-ease(.75,1.35,t-duration));
+        view.fieldOfView+=(angle-view.fieldOfView)*weight;
+    }
     if(aspect<1.6)view.fieldOfView=float(2*std::atan(std::tan(view.fieldOfView*.00872665)*std::min(1.35,1.6/std::max(.6,aspect)))/.0174533);
     // Who holds the camera: somebody on a platform, somebody with the camera on the shoulder, a drone or the viewer.
     if(entire) {

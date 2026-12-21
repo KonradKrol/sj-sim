@@ -23,7 +23,7 @@ Popup {
     readonly property var nameNode: competition ? ui.find("label_nameAndSurname") : null
     readonly property bool settled: !jumping && !trial.busy && (scene.finished || !scene.called || !scene.playing)
     // During a jump the controls leave the picture until the pointer moves.
-    readonly property bool controlsShown: !scene.playing && !scene.celebrating || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open || simulateButton.open
+    readonly property bool controlsShown: !scene.playing && !scene.celebrating || scene.paused || !scene.pointerResting || panelOpen || inrunChooser.open || flightChooser.open || wholeChooser.open || zoomChooser.open || simulateButton.open
     // Between two jumps: the result first, then the next athlete on the beam.
     readonly property bool atBeam: competition && scene.waiting
     // The result stays with the number of its athlete, although the next one is already called.
@@ -588,10 +588,27 @@ Popup {
                     anchors.centerIn: parent; spacing: Theme.dp(2)
                     ViewButton { objectName: "jump3DCloser"; text: "+"; label: qsTr("Przybliż"); hint: qsTr("Przybliż (kółko myszy)"); onClicked: scene.zoomBy(1) }
                     ViewButton { objectName: "jump3DFurther"; text: "−"; label: qsTr("Oddal"); hint: qsTr("Oddal (kółko myszy)"); onClicked: scene.zoomBy(-1) }
+                    Jump3DChooser {
+                        id: zoomChooser
+                        objectName: "jump3DFlightZoom"; listName: "jump3DFlightZooms"
+                        visible: flightChooser.visible && !popup.wholeOnAir && scene.camera!==Jump3DView.FirstPerson
+                        caption: qsTr("Zoom lotu"); current: scene.flightZoom
+                        onAir: !scene.inrunOnAir && current!==0
+                        hint: open ? "" : qsTr("Automatyczne kadrowanie podczas lotu")
+                        choices: [
+                            {name:qsTr("Domyślny"),note:qsTr("Każda kamera korzysta z własnego kadrowania.")},
+                            {name:qsTr("Równy"),note:qsTr("Skoczek zachowuje stałą skalę w kadrze.")},
+                            {name:qsTr("Transmisja"),note:qsTr("Zbliżenie w locie i szerszy kadr przed lądowaniem.")},
+                            {name:qsTr("Z bliska"),note:qsTr("Ciasny kadr aż do lądowania.")},
+                            {name:qsTr("Panorama"),note:qsTr("Więcej zeskoku i trybun przez cały lot.")},
+                            {name:qsTr("Późny odjazd"),note:qsTr("Szybkie oddalenie tuż przed kontaktem ze śniegiem.")},
+                            {name:qsTr("Stopniowy odjazd"),note:qsTr("Kadr rozszerza się już od pierwszej części lotu.")}]
+                        onChosen: function(index){scene.flightZoom=index;scene.forceActiveFocus()}
+                    }
                     ViewButton { objectName: "jump3DSide"; visible: scene.mirrorable; text: qsTr("Z drugiej strony"); checked: scene.mirrored; hint: qsTr("Pokaż skok z przeciwnej strony skoczni (klawisz S)"); Accessible.role: Accessible.CheckBox; onClicked: scene.mirrored=!scene.mirrored }
                     ViewButton { objectName: "jump3DResetView"; visible: scene.viewChanged; text: qsTr("Domyślny widok"); hint: qsTr("Przywróć odległość i kierunek tej kamery (klawisz D)"); onClicked: scene.resetView() }
                     ViewButton { objectName: "jump3DSaveView"; visible: scene.viewUnsaved; primary: true; text: qsTr("Zapisz widok"); hint: qsTr("Bez zapisania następny skok wróci do poprzedniego widoku (Ctrl+S)."); onClicked: {scene.saveView();scene.forceActiveFocus()} }
-                    Label { visible: !lens.used && !popup.small; anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(8); rightPadding: Theme.dp(8); text: scene.freedom===Jump3DView.Fixed ? qsTr("Ctrl i prawy przycisk myszy: obrót kamery.") : scene.freedom===Jump3DView.Travels ? qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.") : qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni."); color: Theme.snow; font.pointSize: Theme.caption }
+                    Label { visible: !lens.used && !popup.small && popup.width>Theme.dp(1260); anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(8); rightPadding: Theme.dp(8); text: scene.freedom===Jump3DView.Fixed ? qsTr("Ctrl i prawy przycisk myszy: obrót kamery.") : scene.freedom===Jump3DView.Travels ? qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.") : qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni."); color: Theme.snow; font.pointSize: Theme.caption }
                 }
             }
 
