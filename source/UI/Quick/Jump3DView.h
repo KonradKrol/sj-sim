@@ -363,6 +363,8 @@ private:
     static Jump3D::CameraControl usualControl(int slot);
     static bool isFree(int slot) {return freedom(slot)!=Fixed;}
     static int freedom(int slot);
+    QString m_cameraPrefix;
+    void loadCameras(const QString &hillId);
     static QString savedViewKey(int slot);
     const Jump3D::CameraControl &control() const {return m_controls[slot()];}
     void controlChanged();
