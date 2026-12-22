@@ -661,7 +661,12 @@ View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,con
 {
     // Catch up after takeoff, then hold a close rear view until touchdown.
     const double off=animation.takeoff(),down=animation.landing();
-    const float approach=1-ease(off+CameraChoice::handover,off+std::clamp(.55*(down-off),CameraChoice::handover+.5,1.65),frame.time);
+    // Use jump time so pauses and replays preserve the pilot's small corrections.
+    const auto seed=animation.script().seed;
+    const double t=frame.time-off;
+    const auto drift=[&](int channel,double rate){return m_steady?0.f:wander(seed,channel,t*rate);};
+    const double catchUp=std::clamp(.55*(down-off),CameraChoice::handover+.5,1.65)+.14*drift(181,0);
+    const float approach=1-ease(CameraChoice::handover,catchUp,t);
     const float out=ease(down-.18,down+1.6,frame.time);
     struct Chase {float distance,elevation,fov;};
     static constexpr Chase shots[]{
@@ -670,16 +675,16 @@ View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,con
     };
     static_assert(droneRoutes>0 && droneRoutes<=sizeof(shots)/sizeof(shots[0]));
     const auto &shot=shots[droneRoute(animation.script().seed)];
-    const float distance=shot.distance*(1+.34f*approach+.18f*out)*m_further;
-    const float height=(shot.elevation-14*approach-6*out)*.0174533f;
+    const float distance=shot.distance*(1+.34f*approach+.18f*out+.045f*drift(182,.54))*m_further;
+    const float height=(shot.elevation-14*approach-6*out+1.8f*drift(183,.48))*.0174533f;
     const bool smooth=m_started;
     const V body=skier.pelvis*.75f+skier.head*.25f,along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0),behind=-V(along.x(),along.y()*.62f,0).normalized();
     m_back=smooth?follow(m_back,behind,3.5,seconds).normalized():behind;
-    const V eye=body+m_back*(std::cos(height)*distance)+V(0,std::sin(height)*distance,0);
+    const V eye=body+m_back*(std::cos(height)*distance)+V(0,std::sin(height)*distance,.033f*distance*drift(184,.62));
     const V step=frame.phase==Phase::Waiting?V():along*float(frame.speed*seconds);
     m_eye=smooth?follow(m_eye+step,eye,m_steady?7:11,seconds):eye;
     // Frame the skis as well as the torso. Let the athlete settle lower on landing.
-    const V aim=body-V(0,.78f*(1-out),0);
+    const V aim=body+V(0,-.78f*(1-out)+.065f*drift(185,.82),.075f*drift(186,.73));
     m_target=smooth?follow(m_target+step,aim,m_steady?10:14,seconds):aim;
     // Above the snow, with a free line of sight to the jumper.
     float lift=0;for(int i=1;i<=8;++i){const float part=i/8.f;const V p=m_target+(m_eye-m_target)*part;lift=std::max(lift,(clearance(p)+.25f+.75f*part-p.y())/part);}
