@@ -152,6 +152,8 @@ void JumpAnimation::chooseLanding()
         }
         if(e>.5 && !both)t.arms=2;
     }
+    // Stay in the flight position a little longer before opening for touchdown.
+    t.ready*=.86;
 }
 
 void JumpAnimation::buildInrun(const HillGeometry &hill)
