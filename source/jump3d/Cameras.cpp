@@ -663,10 +663,11 @@ View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,con
     const double stop=animation.standstill();
     const float flight=ease(animation.takeoff(),animation.landing(),frame.time),out=ease(animation.landing()-.35,stop,frame.time);
     struct Chase {float distance,elevation,pullBack,outrun;};
-    static constexpr Chase shots[droneRoutes]{
+    static constexpr Chase shots[]{
         {4.5f,19,0,.4f}, {6,25,0,.5f}, {7.5f,16,.6f,0},
         {9,24,1,.4f}, {10.8f,17,1.2f,.4f}, {12.5f,22,1.3f,.6f}
     };
+    static_assert(droneRoutes>0 && droneRoutes<=sizeof(shots)/sizeof(shots[0]));
     const auto &shot=shots[droneRoute(animation.script().seed)];
     const float distance=(shot.distance+shot.pullBack*flight+shot.outrun*out)*m_further;
     const float height=shot.elevation*.0174533f;
