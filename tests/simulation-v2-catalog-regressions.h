@@ -14,7 +14,7 @@ static void simulationV2CatalogRegressions()
     for(const auto &entry:beta["packs"].toArray()){
         DataPack pack;check(DataPack::fromJson(entry.toObject(),pack,betaError),qPrintable(betaError));betaSources.append(pack);
     }
-    check(betaSources.size()==3 && betaSources[0].jumpers.size()==83 && betaSources[1].hills.size()==128
+    check(betaSources.size()==3 && betaSources[0].jumpers.size()==83 && betaSources[1].hills.size()==147
           && betaSources[2].rules.size()==13 && betaSources[2].points.size()==4,"beta contains exactly the selected three packs and current data");
     QTemporaryDir betaStorage;check(betaStorage.isValid(),"isolated packaged beta");
     const auto defaults=SimulationV2::CatalogPaths::defaults();
@@ -34,7 +34,7 @@ static void simulationV2CatalogRegressions()
     SimulationV2::SimulationCatalog betaCatalog(betaPaths);
     const auto loadedBeta=betaCatalog.load(betaSources,100);
     check(loadedBeta.packs.size()==3 && loadedBeta.selected(DataPack::Jumpers) && loadedBeta.selected(DataPack::Hills) && loadedBeta.selected(DataPack::Rules),"portable beta starts with exactly three selected packs");
-    check(loadedBeta.selected(DataPack::Jumpers)->data.jumpers.size()==83 && loadedBeta.selected(DataPack::Hills)->data.hills.size()==128,"portable beta selects current athlete and hill packs");
+    check(loadedBeta.selected(DataPack::Jumpers)->data.jumpers.size()==83 && loadedBeta.selected(DataPack::Hills)->data.hills.size()==147,"portable beta selects current athlete and hill packs");
     check(loadedBeta.active==QStringList({betaSources[0].id,betaSources[1].id,betaSources[2].id}),"portable selection wins without consulting AppData");
     const QString photo=loadedBeta.selected(DataPack::Jumpers)->directory+"/POL_DawidKubacki.png";
     check(QFileInfo::exists(photo),"pack-owned beta photo is bundled beside its pack");
