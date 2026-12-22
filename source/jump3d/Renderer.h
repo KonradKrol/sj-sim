@@ -160,6 +160,7 @@ private:
     struct Uniforms; // mirrors the std140 block of common.glsl
     std::unique_ptr<Uniforms> m_uniforms;
     std::unique_ptr<HillScene> m_hill;
+    QVector<int> m_mastVisibility; // 0 outside the frame, 1 visible, -1 hidden
     HillGeometry m_geometry;
     const JumpAnimation *m_animation=nullptr;
     Scenery m_scenery;

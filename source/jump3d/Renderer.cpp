@@ -445,6 +445,7 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
     const bool same=m_hill && m_geometry.certificate().id==hill.certificate().id; // only the stands change
     if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_photo,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
     if(!same){m_valleySun={};m_valleyArea={};}
+    m_mastVisibility.clear();
     const auto before=std::move(m_hill);m_geometry=hill;m_hill=std::make_unique<HillScene>(hill,stands,same?before.get():nullptr);
     m_terrain=upload(m_hill->terrain);m_landing=upload(m_hill->landing);m_structures=upload(m_hill->structures);
     for(int i=0;i<6;++i) {
@@ -1308,23 +1309,35 @@ void Renderer::drawHill(const Scene &scene)
 {
     // Lamps make each point of the buildings expensive: first only the nearest walls are found.
     STAGE("structures");for(auto *b:{&m_beam,&m_structures,&m_landing,&m_terrain})look(*b);
-    // Only clip the camera pass. Keep the floodlights and the full shadow geometry.
-    if(m_animation && scene.ceremony<0 && !scene.view.firstPerson) {
-        const auto eye=scene.view.eye;
-        const auto crosses=[&](const HillScene::Mast &mast,const QVector3D &target){
-            const auto ray=target-eye;
-            const auto delta=mast.top-eye;
-            const float length2=ray.x()*ray.x()+ray.z()*ray.z();
-            if(length2<.001f)return false;
-            const float t=(ray.x()*delta.x()+ray.z()*delta.z())/length2;
-            if(t<=0 || t>=1)return false;
-            const auto gap=delta-ray*t;
-            const float margin=1.9f+2.5f*t;
-            return gap.y()>-margin && gap.y()<mast.top.y()-mast.ground+margin
-                && gap.x()*gap.x()+gap.z()*gap.z()<margin*margin;
-        };
-        for(const auto &mast:m_hill->masts) {
-            if(!crosses(mast,scene.skier.pelvis) && !(scene.partner.shown && crosses(mast,scene.partner.skier.pelvis)))continue;
+    // Decide before a mast enters the shot, then keep it that way until it is
+    // completely off screen. Light sources and the shadow passes stay intact.
+    if(!m_animation || scene.ceremony>=0 || scene.view.firstPerson)m_mastVisibility.clear();
+    else {
+        const auto &masts=m_hill->masts;
+        if(scene.view.cut || m_mastVisibility.size()!=masts.size())m_mastVisibility.fill(0,masts.size());
+        const auto w=m_steadyView.row(3);
+        const auto x=m_steadyView.row(0),y=m_steadyView.row(1);
+        const QVector4D planes[]{w+x,w-x,w+y,w-y,w+m_steadyView.row(2)};
+        for(int n=0;n<masts.size();++n) {
+            const auto &mast=masts[n];
+            int &state=m_mastVisibility[n];
+            // Capsule around the whole pole, including the lamp housing and a margin for jitter.
+            bool outside=false;
+            for(const auto &plane:planes) {
+                QVector3D tip=mast.top;
+                if(plane.y()<0)tip.setY(mast.ground-1);
+                if(QVector4D::dotProduct(plane,QVector4D(tip,1)) < -3.f*plane.toVector3D().length()){
+                    outside=true;break;
+                }
+            }
+            if(outside){state=0;continue;}
+            if(!state) {
+                // Leave the far bank visible. Clear the near bank for the full
+                // run of the jumper, even when the camera leads or trails him.
+                const float side=mast.top.z()<0?-1.f:1.f;
+                state=side*(scene.view.eye.z()-mast.top.z())>=-4.f?-1:1;
+            }
+            if(state>0)continue;
             for(int i=m_structures.seen.size()-1;i>=0;--i) {
                 const auto range=m_structures.seen[i];
                 const int start=range.first,end=start+range.second;
