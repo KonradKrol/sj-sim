@@ -8,6 +8,11 @@ static void rosterLongDragRegression(CompetitionConfigWindow &config,QuickRoster
     auto *grip=item(view->rootObject(),"roster-grip-"+QuickRoster::key(pool[0]));check(grip,"first long-list drag grip exists");
     const auto begin=grip->mapToItem(view->rootObject(),grip->boundingRect().center()).toPoint();
     const auto end=gesture->mapToItem(view->rootObject(),QPointF(20,gesture->height()-3)).toPoint();
+    const auto middle=gesture->mapToItem(view->rootObject(),gesture->boundingRect().center()).toPoint();
+    QWheelEvent scroll(QPointF(middle),QPointF(view->mapToGlobal(middle)),QPoint(),QPoint(0,-120),Qt::NoButton,Qt::NoModifier,Qt::NoScrollPhase,false);
+    QApplication::sendEvent(view,&scroll);QTest::qWait(50);
+    check(rows->property("contentY").toReal()>0,"the wheel scrolls the start list without dragging an athlete");
+    rows->setProperty("contentY",0.);QTest::qWait(50);
     QTest::mousePress(view,Qt::LeftButton,Qt::NoModifier,begin);
     for(int step=1;step<=12;++step){const QPoint at=begin+(end-begin)*step/12;QMouseEvent move(QEvent::MouseMove,at,view->mapToGlobal(at),Qt::NoButton,Qt::LeftButton,Qt::NoModifier);QApplication::sendEvent(view,&move);QTest::qWait(12);}
     QTest::qWait(550);
