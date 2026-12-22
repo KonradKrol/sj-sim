@@ -63,8 +63,9 @@ MouseArea {
     onCanceled: {canceled=true;stop()}
     onClicked: if(!moved && !canceled){if(!athlete.marked)backend.mark(athlete.athleteId);moveRequested()}
     onWheel: {
-        if(dragging){scrollBy(wheel.pixelDelta.y ? -wheel.pixelDelta.y : -wheel.angleDelta.y*2);wheel.accepted=true}
-        else wheel.accepted=false
+        var delta=wheel.pixelDelta.y || wheel.angleDelta.y*(dragging ? 2 : 1)
+        if(delta){viewport.cancelFlick();scrollBy(-delta)}
+        wheel.accepted=!!delta
     }
     Keys.onEscapePressed: {canceled=true;moved=true;stop()}
     Timer {

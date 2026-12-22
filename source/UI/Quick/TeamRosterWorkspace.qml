@@ -21,7 +21,7 @@ Item {
         RosterLibrary {
             objectName: "teamEligibilityLibrary"
             backend: workspace.backend; heading: qsTr("Mogą startować")
-            enabled: !workspace.fields.locked
+            readOnly: !!workspace.fields.locked
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
         }
         RowLayout {

@@ -5,8 +5,9 @@ import QtQuick.Layouts 1.15
 ColumnLayout {
     id: library
     property var backend
+    property bool readOnly: !!backend && backend.locked
     property string heading: qsTr("Zawodnicy")
-    RosterPresets { visible: !library.backend.savedList; backend: library.backend; stacked: true; Layout.fillWidth: true }
+    RosterPresets { enabled: !library.readOnly; visible: !library.backend.savedList; backend: library.backend; stacked: true; Layout.fillWidth: true }
 
     readonly property bool cramped: height<280
     spacing: cramped ? 4 : 8
@@ -18,7 +19,7 @@ ColumnLayout {
         SChoice { objectName: "rosterCountry"; Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 150; model: library.backend.countries; currentIndex: library.backend.country; Accessible.name: qsTr("Kraj"); onActivated: library.backend.country=currentIndex }
     }
     RowLayout {
-        visible: library.backend.membership && !library.backend.savedList && !library.backend.locked
+        visible: library.backend.membership && !library.backend.savedList && !library.readOnly
         Layout.fillWidth: true; spacing: 8
         SButton {
             objectName: "rosterSelectAll"; Layout.fillWidth: true; Layout.minimumWidth: 0
@@ -49,7 +50,7 @@ ColumnLayout {
             text: section; color: Theme.ink; font.bold: true; font.pointSize: Theme.body
             topPadding: Theme.dp(7); bottomPadding: Theme.dp(3)
         }
-        delegate: RosterRow { required property var model; width: candidates.width; backend: library.backend; athleteId: model.athleteId; athleteName: model.athleteName; countryCode: model.countryCode; flagSource: model.flagSource || ""; included: model.included }
+        delegate: RosterRow { enabled: !library.readOnly; required property var model; width: candidates.width; backend: library.backend; athleteId: model.athleteId; athleteName: model.athleteName; countryCode: model.countryCode; flagSource: model.flagSource || ""; included: model.included }
         EmptyState { parent: candidates; anchors.fill: parent; compact: parent.height<150; visible: candidates.count===0; title: qsTr("Brak pasujących zawodników"); description: qsTr("Zmień nazwisko lub kraj, aby zobaczyć innych zawodników."); actionText: library.backend.query.length || library.backend.country>0 ? qsTr("Wyczyść filtry") : ""; onTriggered: {library.backend.query="";library.backend.country=0} }
     }
 }

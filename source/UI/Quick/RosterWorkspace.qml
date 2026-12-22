@@ -58,7 +58,6 @@ Item {
             font.pointSize: Theme.caption
         }
         RowLayout {
-            enabled: !roster.backend.locked
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 0
             spacing: 20
             RosterLibrary { visible: roster.backend.membership && (roster.backend.knockout || !roster.compact || roster.choosing); backend: roster.backend; Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; Layout.minimumHeight: 0; Layout.preferredWidth: 380 }
