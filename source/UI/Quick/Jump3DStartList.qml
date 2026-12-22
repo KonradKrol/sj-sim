@@ -51,8 +51,8 @@ Item {
                 Rectangle { anchors.fill: parent; radius: Theme.dp(4); color: Theme.signal; visible: line.beam }
                 Label { x: Theme.dp(4); width: Theme.dp(26); anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: line.modelData.number || ""; color: line.beam ? Theme.stadium : Theme.headerMuted; font.family: Theme.mono; font.pointSize: Theme.caption; Accessible.ignored: true }
                 Image { x: Theme.dp(38); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(20); height: Theme.dp(14); source: line.modelData.flag || ""; sourceSize.width: 40; sourceSize.height: 28; fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
-                LeaderBib { id: bib; x: Theme.dp(65); shade: line.modelData.bib || "" }
-                Label { anchors.verticalCenter: parent.verticalCenter; x: bib.x+ (bib.visible ? bib.width+Theme.dp(5) : 0); width: placeText.x-x-Theme.dp(6); text: line.modelData.name; elide: Text.ElideRight; color: line.beam ? Theme.stadium : Theme.snow; font.pointSize: Theme.caption; font.weight: line.beam ? Font.DemiBold : Font.Normal; Accessible.ignored: true }
+                LeaderBib { id: bib; x: placeText.x-width-Theme.dp(6); shade: line.modelData.bib || "" }
+                Label { anchors.verticalCenter: parent.verticalCenter; x: Theme.dp(65); width: Math.max(0,bib.x-x-(bib.visible ? Theme.dp(5) : 0)); text: line.modelData.name; elide: Text.ElideRight; color: line.beam ? Theme.stadium : Theme.snow; font.pointSize: Theme.caption; font.weight: line.beam ? Font.DemiBold : Font.Normal; Accessible.ignored: true }
                 Label { id: placeText; anchors.verticalCenter: parent.verticalCenter; x: parent.width-width-Theme.dp(6); text: line.modelData.place ? line.modelData.place+"." : ""; color: line.beam ? Theme.stadium : Theme.snow; font.family: Theme.mono; font.pointSize: Theme.caption; Accessible.ignored: true }
             }
         }
