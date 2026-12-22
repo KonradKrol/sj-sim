@@ -121,8 +121,9 @@ static QHash<const Jumper *,QString> bibsFor(const SeasonCalendar &calendar,Comp
     }
     QHash<const Jumper *,QString> bibs;
     const auto &entered=main->getClassificationsReference();
+    const bool teams=event->getRulesPointer()->getCompetitionType()==CompetitionRules::Team;
     for(auto *table:calendar.getClassifications()) {
-        if(!table || table->leaderBib().isEmpty() || !entered.contains(table))continue;
+        if(!table || (table->getClassificationType()==Classification::Team)!=teams || table->leaderBib().isEmpty() || !entered.contains(table))continue;
         for(auto *row:table->getRankedResults()) {
             if(row->getPosition()!=1 || row->getPointsSum()<=0)continue;
             if(table->getClassificationType()==Classification::Individual) {

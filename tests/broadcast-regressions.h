@@ -189,7 +189,10 @@ static void standingsOrderRegressions()
     const auto bib=[&](CompetitionInfo *e,Jumper *j){return QuickBroadcast::leaderBib(*cal,e,j);};
     check(bib(event,&leader)=="#FFD700" && bib(event,&tie)=="#FFD700" && bib(event,&other).isEmpty(),"tied leaders wear the highest priority colour");
     cal->getClassificationsReference().move(1,0);
+    check(bib(event,&leader)=="#FFD700","national standings never dress individual entrants");
+    event->getRulesPointer()->setCompetitionType(CompetitionRules::Team);
     check(bib(event,&leader)=="#13ABCF","country leaders use calendar priority");
+    event->getRulesPointer()->setCompetitionType(CompetitionRules::Individual);
     tour->setLeaderBib("");check(bib(event,&leader)=="#FFD700","skip disabled colours");
     CompetitionInfo qualifier(event->getHill()),practice(event->getHill()),trial(event->getHill());
     qualifier.setSerieType(CompetitionInfo::Qualifications);practice.setSerieType(CompetitionInfo::Training);trial.setSerieType(CompetitionInfo::TrialRound);
