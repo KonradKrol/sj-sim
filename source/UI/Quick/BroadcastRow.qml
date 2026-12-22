@@ -45,8 +45,9 @@ Item {
         width: visible ? line.height-Theme.dp(4) : 0; height: width; radius: Theme.dp(3); color: Qt.rgba(1,1,1,.12); clip: true
         Image { anchors.fill: parent; source: line.pictured ? line.entry.photo : ""; sourceSize.width: 96; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop; asynchronous: true }
     }
+    LeaderBib { id: bib; x: photo.visible ? photo.x+photo.width+Theme.dp(8) : photo.x; shade: line.entry.bib || "" }
     BroadcastName {
-        x: photo.visible ? photo.x+photo.width+Theme.dp(8) : photo.x
+        x: bib.x+(bib.visible ? bib.width+Theme.dp(6) : 0)
         width: note.x-x-Theme.dp(8); height: parent.height; verticalAlignment: Text.AlignVCenter
         full: line.entry.name || ""; country: line.entry.country || ""; whole: !!line.entry.whole
         font.pointSize: line.compact ? Theme.caption : Theme.body

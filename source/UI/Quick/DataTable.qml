@@ -13,6 +13,7 @@ FocusScope {
     property int ownerId: -1
     property string title: ""
     property bool followCurrent: false
+    property var startBibs: null
     property real maximumHeight: 540
     property bool fillAvailableHeight: false
     property bool compact: false

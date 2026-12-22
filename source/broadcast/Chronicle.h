@@ -41,6 +41,7 @@ struct Starter {
     QString id,name,country,photo;int number=0,birthYear=0;QDate birthDate;
     double personalBest=0,form=0;
     QVector<Starter> squad;      // of a team
+    QString leaderBib;
 };
 
 struct Table {

@@ -101,9 +101,9 @@ static const SimulationSave *saveOf(const CompetitionManagerWindow &window)
     return nullptr;
 }
 
-QString leaderBib(const SeasonCalendar &calendar,CompetitionInfo *event,const Jumper *athlete)
+static QHash<const Jumper *,QString> bibsFor(const SeasonCalendar &calendar,CompetitionInfo *event,const QVector<const Jumper *> &athletes)
 {
-    if(!athlete || !event || event->getCancelled())return {};
+    if(!event || event->getCancelled())return {};
     auto *main=calendar.getMainCompetitionForEvent(event);
     if(!main || main->getCancelled() || main->getPlayed())return {};
     if(main->getSerieType()==CompetitionInfo::Qualifications) {
@@ -119,18 +119,41 @@ QString leaderBib(const SeasonCalendar &calendar,CompetitionInfo *event,const Ju
         if(!target)return {};
         main=target;
     }
+    QHash<const Jumper *,QString> bibs;
     const auto &entered=main->getClassificationsReference();
     for(auto *table:calendar.getClassifications()) {
         if(!table || table->leaderBib().isEmpty() || !entered.contains(table))continue;
         for(auto *row:table->getRankedResults()) {
             if(row->getPosition()!=1 || row->getPointsSum()<=0)continue;
-            const bool leads=table->getClassificationType()==Classification::Individual
-                ? row->getJumper()==athlete
-                : !row->getTeamCode().isEmpty() && CountryCodes::toFis(row->getTeamCode())==CountryCodes::toFis(athlete->getCountryCode());
-            if(leads)return table->leaderBib();
+            if(table->getClassificationType()==Classification::Individual) {
+                if(auto *j=row->getJumper();j && !bibs.contains(j))bibs.insert(j,table->leaderBib());
+            } else if(!row->getTeamCode().isEmpty()) {
+                const auto country=CountryCodes::toFis(row->getTeamCode());
+                for(const auto *j:athletes)if(j && !bibs.contains(j) && CountryCodes::toFis(j->getCountryCode())==country)
+                    bibs.insert(j,table->leaderBib());
+            }
         }
     }
-    return {};
+    return bibs;
+}
+
+QString leaderBib(const SeasonCalendar &calendar,CompetitionInfo *event,const Jumper *athlete)
+{
+    return athlete?bibsFor(calendar,event,{athlete}).value(athlete):QString();
+}
+
+QHash<const Jumper *,QString> startBibs(const CompetitionManagerWindow &window)
+{
+    const auto *save=saveOf(window);
+    auto *calendar=save && save->getActualSeason()?save->getActualSeason()->getActualCalendar():nullptr;
+    auto *manager=window.getManager();
+    if(!calendar || !manager)return {};
+    QVector<const Jumper *> athletes;
+    for(const auto &status:manager->getStartListStatusesReference())athletes.append(status.getJumper());
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager);teams && !teams->getRoundsTeamsReference().isEmpty())
+        for(auto *team:teams->getRoundsTeamsReference().first())if(team)
+            for(const auto *j:team->getJumpersReference())athletes.append(j);
+    return bibsFor(*calendar,manager->getCompetitionInfo(),athletes);
 }
 
 QString leaderBib(const CompetitionManagerWindow &window,const Jumper *athlete)
@@ -192,10 +215,12 @@ Day day(const CompetitionManagerWindow &window)
     const auto &rounds=info->getRulesPointer()->getRoundsReference();
     d.today.advance=d.today.kind==Event::Qualification?manager->qualificationLimit():rounds.size()>1 && !d.today.knockout?rounds[1].getCount():0;
     // Who starts.
+    const auto bibs=startBibs(window);
+    const auto entrant=[&](const Jumper *j,int n){auto s=starter(j,n);s.leaderBib=bibs.value(j);return s;};
     if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager)) {
-        if(!teams->getRoundsTeamsReference().isEmpty()){int n=0;for(auto *team:teams->getRoundsTeamsReference().first())if(team){Starter s;s.id=s.country=code(team->getCountryCode());s.name=countryName(s.id);s.number=++n;for(const auto *j:team->getJumpersReference())if(j)s.squad.append(starter(j,n));d.starters.append(s);}}
+        if(!teams->getRoundsTeamsReference().isEmpty()){int n=0;for(auto *team:teams->getRoundsTeamsReference().first())if(team){Starter s;s.id=s.country=code(team->getCountryCode());s.name=countryName(s.id);s.number=++n;for(const auto *j:team->getJumpersReference())if(j)s.squad.append(entrant(j,n));d.starters.append(s);}}
     } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager);single && !single->getRoundsJumpersReference().isEmpty()) {
-        int n=0;for(const auto *j:single->getRoundsJumpersReference().first()){++n;if(j)d.starters.append(starter(j,n));}
+        int n=0;for(const auto *j:single->getRoundsJumpersReference().first()){++n;if(j)d.starters.append(entrant(j,n));}
         if(d.today.knockout && !single->getRoundsKOGroupsReference().isEmpty() && single->getRoundsKOGroupsReference().first())
             for(const auto &group:*single->getRoundsKOGroupsReference().first()){const auto pair=group.getJumpers();if(pair.size()!=2 || !pair[0] || !pair[1]){d.pairs.clear();break;}d.pairs.append({pair[0]->getIDStr(),pair[1]->getIDStr()});}
     }

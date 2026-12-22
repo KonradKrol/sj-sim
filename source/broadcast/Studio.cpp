@@ -222,14 +222,14 @@ Studio::Card Studio::starters() const
 {
     if(m_day.today.team) {
         auto c=card("teams",tr("Składy drużyn"),0);QVariantList rows;
-        for(const auto &t:m_day.starters){auto x=row(t.id,t.name,t.country);QStringList names;for(const auto &m:t.squad)names.append(m.name);x["squad"]=names;x["lead"]=t.number;rows.append(x);}
+        for(const auto &t:m_day.starters){auto x=row(t.id,t.name,t.country);QStringList names,bibs;for(const auto &m:t.squad){names.append(m.name);bibs.append(m.leaderBib);}x["bibs"]=bibs;x["squad"]=names;x["lead"]=t.number;rows.append(x);}
         c["rows"]=rows;c["perPage"]=6;c["pageSeconds"]=m_mode==Short?4.:m_mode==Numbers?8.:6.5;return c;
     }
     if(!m_day.pairs.isEmpty()) {
         auto c=card("pairs",tr("Pary pierwszej serii"),0);QVariantList rows;const auto &f=m_analyst.forecast();
         for(const auto &p:m_day.pairs) {
             const auto *a=m_day.starter(p.first),*b=m_day.starter(p.second);if(!a || !b)continue;
-            auto x=row(a->id,a->name,a->country);const auto y=row(b->id,b->name,b->country);x["number"]=a->number;x["otherName"]=y["name"];x["otherFlag"]=y["flag"];x["otherNumber"]=b->number;
+            auto x=row(a->id,a->name,a->country);const auto y=row(b->id,b->name,b->country);x["number"]=a->number;x["bib"]=a->leaderBib;x["otherBib"]=b->leaderBib;x["otherName"]=y["name"];x["otherFlag"]=y["flag"];x["otherNumber"]=b->number;
             if(const int i=f.find(a->id),j=f.find(b->id);i>=0 && j>=0) {
                 const double first=f.chance([=](const QVector<int> &order,const QVector<float> &){return order.indexOf(i)<order.indexOf(j);});
                 x["value"]=std::clamp(qRound(first*100),1,99);
@@ -240,7 +240,7 @@ Studio::Card Studio::starters() const
     }
     auto c=card("starters",tr("Lista startowa"),0);QVariantList rows;const Table *main=nullptr;for(const auto &t:m_day.tables)if(!t.teams){main=&t;break;}
     for(const auto &s:m_day.starters) {
-        auto x=row(s.id,s.name,s.country);x["lead"]=s.number;
+        auto x=row(s.id,s.name,s.country);x["lead"]=s.number;x["bib"]=s.leaderBib;
         if(const auto *r=main?main->of(s.id):nullptr;r && r->place>0 && r->points>0){x["place"]=r->place;if(r->place==1)x["leader"]=true;}
         rows.append(x);
     }

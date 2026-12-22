@@ -123,6 +123,7 @@ ScrollView {
                     readonly property var entry: ui.find("listView_startList")
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 120
                     table: entry ? entry.values.table : null; ownerId: entry ? entry.values.id : -1
+                    startBibs: ui.context.startBibs || null
                     compact: true; followCurrent: true; searchEnabled: false; title: qsTr("Lista startowa")
                 }
                 Node {

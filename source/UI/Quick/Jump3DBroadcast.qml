@@ -619,7 +619,8 @@ Item {
                     readonly property real share: Theme.dp(82)
                     Label { x: Theme.dp(8); width: Theme.dp(26); height: parent.height; verticalAlignment: Text.AlignVCenter; text: row.number; color: Theme.headerMuted; font.family: Theme.mono; font.pointSize: Theme.caption }
                     Image { x: Theme.dp(36); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(24); height: Theme.dp(16); source: row.flag || ""; sourceSize.width: 72; sourceSize.height: 48; fillMode: Image.PreserveAspectFit }
-                    BroadcastName { x: Theme.dp(68); width: parent.middle-parent.share-x; height: parent.height; verticalAlignment: Text.AlignVCenter; full: row.name; font.pointSize: Theme.body*.95 }
+                    LeaderBib { x: Theme.dp(68); shade: row.bib || "" }
+                    BroadcastName { x: Theme.dp(row.bib ? 90 : 68); width: parent.middle-parent.share-x; height: parent.height; verticalAlignment: Text.AlignVCenter; full: row.name; font.pointSize: Theme.body*.95 }
                     // Both chances beside one bar; the better one is bright.
                     Item {
                         visible: row.value!==undefined; x: parent.middle-parent.share+Theme.dp(4); width: 2*parent.share-Theme.dp(8); height: parent.height
@@ -629,7 +630,8 @@ Item {
                             Rectangle { visible: chance<50; x: Math.round(parent.width*chance/100); width: parent.width-x; height: parent.height; color: Theme.signal } }
                         Label { x: parent.width-width; width: Theme.dp(38); height: parent.height; verticalAlignment: Text.AlignVCenter; text: (100-chance)+"%"; color: chance<50 ? Theme.signal : Theme.headerMuted; font.family: Theme.bodyFamily; font.pointSize: Theme.caption; font.weight: Font.Bold }
                     }
-                    BroadcastName { x: parent.middle+parent.share; width: parent.width-Theme.dp(68)-x; height: parent.height; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; full: row.otherName; font.pointSize: Theme.body*.95 }
+                    LeaderBib { x: parent.width-Theme.dp(84); shade: row.otherBib || "" }
+                    BroadcastName { x: parent.middle+parent.share; width: parent.width-Theme.dp(row.otherBib ? 90 : 68)-x; height: parent.height; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; full: row.otherName; font.pointSize: Theme.body*.95 }
                     Image { x: parent.width-Theme.dp(60); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(24); height: Theme.dp(16); source: row.otherFlag || ""; sourceSize.width: 72; sourceSize.height: 48; fillMode: Image.PreserveAspectFit }
                     Label { x: parent.width-width-Theme.dp(8); height: parent.height; verticalAlignment: Text.AlignVCenter; text: row.otherNumber; color: Theme.headerMuted; font.family: Theme.mono; font.pointSize: Theme.caption }
                 }
@@ -642,7 +644,18 @@ Item {
                     Label { x: Theme.dp(6); width: Theme.dp(30); height: parent.height; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: row.lead; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
                     Image { x: Theme.dp(48); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(48); height: Theme.dp(32); source: row.flag || ""; sourceSize.width: 144; sourceSize.height: 96; fillMode: Image.PreserveAspectFit }
                     Label { id: nation; x: Theme.dp(108); width: Math.min(Theme.dp(168),parent.width*.3); height: parent.height; verticalAlignment: Text.AlignVCenter; text: row.name; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; fontSizeMode: Text.HorizontalFit; minimumPointSize: Theme.caption; elide: Text.ElideRight }
-                    Label { x: nation.x+nation.width+Theme.dp(12); width: parent.width-x-Theme.dp(10); height: parent.height; verticalAlignment: Text.AlignVCenter; text: (row.squad || []).map(function(name){return name.replace(/ /g,"\u00a0")}).join("\u00a0\u00a0·  "); color: Theme.snow; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; font.pointSize: Theme.body*.95 }
+                    Flow {
+                        x: nation.x+nation.width+Theme.dp(12); width: parent.width-x-Theme.dp(10)
+                        anchors.verticalCenter: parent.verticalCenter; spacing: Theme.dp(5)
+                        Repeater {
+                            model: row.squad || []
+                            Row {
+                                spacing: Theme.dp(4)
+                                LeaderBib { id: memberBib; shade: (row.bibs || [])[index] || "" }
+                                Label { text: modelData; color: Theme.snow; font.pointSize: Theme.body*.95; elide: Text.ElideRight; width: Math.min(implicitWidth,Math.max(0,parent.parent.width-memberBib.width-Theme.dp(4))) }
+                            }
+                        }
+                    }
                 }
             }
         }

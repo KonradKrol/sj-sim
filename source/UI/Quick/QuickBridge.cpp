@@ -886,6 +886,16 @@ void QuickBridge::refresh() {
             }
             context["seasonStandings"]=season;
         }
+        const auto bibs=QuickBroadcast::startBibs(*window);
+        if(!bibs.isEmpty()) {
+            QVariantMap colors;
+            const auto &order=manager->getStartListStatusesReference();
+            for(int i=0;i<order.size();++i) {
+                const auto color=bibs.value(order[i].getJumper());
+                if(!color.isEmpty())colors.insert(QString::number(i),color);
+            }
+            context["startBibs"]=colors;
+        }
         if(window->isJump3DOpen()) {
             context["automaticSeconds"]=window->automaticSeconds();
             const int stage=window->getLiveStage();
@@ -929,7 +939,7 @@ void QuickBridge::refresh() {
                         const auto *athlete=statuses[i].getJumper();
                         if(statuses[i].getJumpStatus()!=StartListCompetitorStatus::Unfinished || !athlete)continue;
                         ++remaining;
-                        QVariantMap row{{"number",window->startNumber(athlete)},{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())}};
+                        QVariantMap row{{"bib",bibs.value(athlete)},{"number",window->startNumber(athlete)},{"name",athlete->getNameAndSurname()},{"flag",flagSource(athlete->getCountryCode())}};
                         if(round>1 && !team)if(auto *ranked=manager->getResults()->getResultOfIndividualJumper(const_cast<Jumper *>(athlete)))row["place"]=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,count).value("position");
                         rows.append(row);
                     }
