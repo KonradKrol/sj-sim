@@ -868,12 +868,20 @@ static void jump3DTrialRegressions() {
     view.zoomBy(2);view.moveBy(.4,.3,2);view.turnBy(20,5);check(view.viewUnsaved() && view.zoom()<usual,"a changed free view waits to be saved");
     trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-usual)<1e-9,"without saving the next jump takes the saved view");
     view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.zoomBy(-3);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
-    {Jump3DView later;check(later.camera()==Jump3DView::Stand && later.inrunCamera()==Jump3DView::InrunSame && std::abs(later.zoom()-chosen)<1e-3,"cameras and the saved view survive a restart");}
+    {
+        view.setFlightZoom(3);
+        Jump3DView later;trial.showHill(&later);
+        const auto all=Jump3DView::certificates().all();
+        later.showHill(all.at((trial.values()["hill"].toInt()+1)%all.size()));
+        later.setCamera(Jump3DView::Tower);later.setFlightZoom(1);
+        trial.showHill(&later);
+        check(later.flightZoom()==3,"each hill keeps its own automatic zoom");
+        check(later.camera()==Jump3DView::Stand && later.inrunCamera()==Jump3DView::InrunSame && std::abs(later.zoom()-chosen)<1e-3,"cameras and the saved view survive a restart");}
     // A camera of the whole jump goes over both others until it is switched off; a booth has one side only.
     view.setWholeCamera(Jump3DView::WholeJudge);check(view.wholeCamera()==Jump3DView::WholeJudge && !view.inrunOnAir() && !view.mirrorable(),"the judge's eyes go over the other cameras, from one side only");
     view.setMirrored(true);check(!view.mirrored(),"the judges' tower cannot change sides");
     view.setWholeCamera(Jump3DView::WholeSnow);check(view.mirrorable(),"the camera in the snow can be on either side");
-    {Jump3DView later;check(later.wholeCamera()==Jump3DView::WholeSnow,"the camera of the whole jump survives a restart");}
+    {Jump3DView later;trial.showHill(&later);check(later.wholeCamera()==Jump3DView::WholeSnow,"the camera of the whole jump survives a restart");}
     view.setWholeCamera(Jump3DView::WholeNone);check(view.wholeCamera()==Jump3DView::WholeNone && view.camera()==Jump3DView::Stand,"switched off, the chosen cameras come back");
     // Wind and fog over every weather: kept apart from the calendar and after a restart.
     {
@@ -893,7 +901,7 @@ static void jump3DTrialRegressions() {
     // A camera with a place of its own can be turned as well, and keeps that only when it is saved.
     view.setCamera(Jump3DView::Tower);view.resetView();view.saveView();check(!view.viewChanged() && view.freedom()==Jump3DView::Fixed,"the usual view of a fixed camera");
     view.turnBy(50,12);check(view.viewChanged() && view.viewUnsaved(),"every camera can be turned");trial.clear();trial.jump(&view);check(!view.viewChanged() && !view.viewUnsaved(),"a turned view lasts for one jump");
-    view.turnBy(-30,5);view.saveView();trial.clear();trial.jump(&view);check(view.viewChanged() && !view.viewUnsaved(),"a saved turn stays");{Jump3DView later;later.setCamera(Jump3DView::Tower);check(later.viewChanged() && !later.viewUnsaved(),"and survives a restart");}
+    view.turnBy(-30,5);view.saveView();trial.clear();trial.jump(&view);check(view.viewChanged() && !view.viewUnsaved(),"a saved turn stays");{Jump3DView later;trial.showHill(&later);later.setCamera(Jump3DView::Tower);check(later.viewChanged() && !later.viewUnsaved(),"and survives a restart");}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";
 }
@@ -1159,8 +1167,12 @@ static void jump3DRolesRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(automaticButton,"clicked");bridge->refresh();
     check(!window.automaticPlayback(),"viewer stops automatic jumps");
     if(QCoreApplication::arguments().contains("--jump3d-viewer-only")) {
+        auto *instant=item(content,"jump3DInstantJump");
+        check(waitFor([&]{return instant && instant->isVisible() && instant->isEnabled();},4000),"one jump without animation is available on the athlete card");
+        QMetaObject::invokeMethod(instant,"clicked");
+        check(waitFor([&]{return jumps()==1 && manager.getActualStartListIndex()==1 && view()->waiting() && !view()->playing();},5000),"instant jump records one result and advances to the next athlete");
         QMetaObject::invokeMethod(automaticButton,"clicked");
-        check(waitFor([&]{return jumps()>=1;},25000),"the viewer sees an automatic jump without pressing jump");
+        check(waitFor([&]{return jumps()>=2;},25000),"the viewer sees an automatic jump without pressing jump");
         window.setAutomaticPlayback(false);
         QSettings().setValue("quickUi/liveWaitSeconds",wait.isValid()?wait:QVariant(5));
         window.hide();
