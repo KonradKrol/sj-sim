@@ -427,6 +427,14 @@ QVector<Analyst::Stat> Analyst::stats(const QString &id,int most) const
     // The last thing that everybody had to take seriously: the qualification rather than a training.
     for(const auto &e:m_day.past)if(!today.group.isEmpty() && e.group==today.group && e.kind!=Event::Contest && e.team==today.team)if(const auto *s=e.of(id);s && s->place>0 && (!closest || closest->kind!=Event::Qualification || e.kind==Event::Qualification)){closest=&e;own=s;}
     if(closest)out.append({QString::number(own->place)+".",closest->kind==Event::Qualification?tr("w kwalifikacjach"):closest->kind==Event::Trial?tr("w serii próbnej"):tr("na treningu")});
+    int recentCount=0,topTen=0;
+    for(int i=m_day.past.size()-1;i>=0 && recentCount<5;--i) {
+        const auto &e=m_day.past[i];
+        if(e.kind!=Event::Contest || e.team!=today.team)continue;
+        const auto *s=e.of(id);if(!s || s->place<=0)continue;
+        ++recentCount;if(s->place<=10)++topTen;
+    }
+    if(recentCount==5 && topTen)out.append({QString::number(topTen)+"/5",tr("w TOP 10 w ostatnich startach")});
     int here=0,best=0,won=0;for(const auto &e:m_day.past)if(e.kind==Event::Contest && e.team==today.team && e.sameHill(today))if(const auto *s=e.of(id);s && s->place>0){++here;if(!best || s->place<best)best=s->place;if(s->place==1)++won;}
     if(won)out.append({QString::number(won),counted(won,tr("wygrana tutaj|wygrane tutaj|wygranych tutaj"))});else if(here && best<=10)out.append({QString::number(best)+".",tr("najwyżej tutaj")});
     if(!today.team) {
@@ -445,9 +453,10 @@ Analyst::Wave Analyst::rising() const
         if(favourites.contains(s.id))continue;
         const auto &c=career(s.id);QVector<double> values;QVector<Start> starts;
         for(int i=std::max(0,int(c.all.size())-6);i<c.all.size();++i){values.append(strength(m_day.past[c.all[i].event],*c.all[i].score));starts.append(c.all[i]);}
-        double fresh=0,n=0;for(const auto &e:m_day.past)if(!m_day.today.group.isEmpty() && e.group==m_day.today.group && e.kind!=Event::Contest && !e.team)if(const auto *x=e.of(s.id)){fresh+=strength(e,*x)*.7;n+=.7;}
-        if(values.size()<3)continue;
-        const int recent=std::min(2,int(values.size())-1);for(int i=0;i<recent;++i){fresh+=values[values.size()-1-i];n+=1;}
+        // Compare only the competitions shown on the trend card.
+        if(values.size()<4)continue;
+        const int recent=2;
+        const double fresh=values.last()+values[values.size()-2],n=recent;
         double before=0;const int old=values.size()-recent;for(int i=0;i<old;++i)before+=values[i]/old;
         const double gain=fresh/std::max(.1,n)-before;const double level=fresh/std::max(.1,n);
         if(level<-19 || gain<=1)continue; // a small step of somebody far behind is no news

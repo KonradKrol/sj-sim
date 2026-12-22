@@ -42,6 +42,7 @@ struct Starter {
     double personalBest=0,form=0;
     QVector<Starter> squad;      // of a team
     QString leaderBib;
+    int overall=70;
 };
 
 struct Table {
@@ -91,11 +92,10 @@ struct Moved {
 };
 
 // Chances by a few thousand played contests. The strength of everybody comes from the points of the
-// latest jumps: contests count most, then qualifications, trial rounds and trainings. The form that
-// the simulation knows has only a small say, see formShare.
+// latest jumps: contests count most, then qualifications, trial rounds and trainings. Coarse athlete ratings have only a small say.
 class Forecast {
 public:
-    static constexpr double formShare=.15;
+    static constexpr double formShare=.04,overallShare=.11;
     static constexpr int plays=4000;
     struct Runner {QString id,name,country;double rating=0,spread=7;int samples=0;};
     using Claim=std::function<bool(const QVector<int> &order,const QVector<float> &points)>; // order: runners from the first place

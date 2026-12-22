@@ -167,7 +167,9 @@ QString leaderBib(const CompetitionManagerWindow &window,const Jumper *athlete)
 static Starter starter(const Jumper *jumper,int number)
 {
     Starter s;s.id=jumper->getIDStr();s.name=jumper->getNameAndSurname();s.country=code(jumper->getCountryCode());s.number=number;s.birthYear=jumper->getBirthYear();s.birthDate=jumper->getBirthDate();
-    s.personalBest=jumper->getPersonalBest();s.form=jumper->getJumperSkills().getForm();
+    s.personalBest=jumper->getPersonalBest();
+    if(const auto profile=jumper->getSimulationProfile()){s.overall=profile->overall;s.form=profile->form;}
+    else s.form=jumper->getJumperSkills().getForm();
     if(const auto photo=jumper->getImageFilePath();!photo.isEmpty() && QFileInfo::exists(photo))s.photo=QUrl::fromLocalFile(photo).toString();
     return s;
 }
