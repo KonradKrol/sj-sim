@@ -869,6 +869,9 @@ Popup {
                 readonly property bool shown: popup.atBeam && !!athlete.name
                 anchors { left: parent.left; bottom: parent.bottom; bottomMargin: popup.small ? actions.height+Theme.dp(8) : 0 }
                 width: Math.min(Theme.dp(400),parent.width)
+                instantVisible: simulateButton.visible
+                instantEnabled: simulateButton.enabled
+                onInstantJump: {popup.simulate("jumps",1);scene.forceActiveFocus()}
                 athlete: ui.context.next || ({})
                 gap: ui.context.currentGap ? Number(ui.context.currentGap).toLocaleString(Qt.locale(Theme.localeName),'f',1)+" "+qsTr("pkt") : ""
                 opacity: shown ? 1 : 0; visible: opacity>0; enabled: shown

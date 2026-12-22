@@ -12,6 +12,9 @@ Pane {
     readonly property var waitNode: ui.find("pushButton_generateNewWinds")
     readonly property var coachNode: ui.find("pushButton_coachGate")
     readonly property bool gateEditable: !!gateNode && gateNode.values.enabled
+    property bool instantEnabled: false
+    property bool instantVisible: false
+    signal instantJump()
     signal changed()
     function setGate(value) {
         if(!gateEditable || value<gateNode.values.minimum || value>gateNode.values.maximum)return
@@ -91,6 +94,14 @@ Pane {
                 onClicked: {ui.lowerCoachGate();card.changed()}
             }
             Step { objectName: "jump3DWait"; text: qsTr("Czekaj 30 s"); hint: qsTr("Zawodnik czeka na belce na lepszy wiatr."); enabled: !!card.waitNode && card.waitNode.values.enabled; onClicked: {ui.activate(card.waitNode.values.id);ui.refresh();card.changed()} }
+            Step {
+                objectName: "jump3DInstantJump"
+                visible: card.instantVisible
+                enabled: card.instantEnabled
+                text: qsTr("Symuluj bez animacji")
+                hint: qsTr("Oblicz wynik tego skoczka i przejdź dalej")
+                onClicked: card.instantJump()
+            }
         }
     }
 }
