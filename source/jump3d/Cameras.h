@@ -11,7 +11,7 @@ namespace Jump3D {
 // Tower: next to the judges. Slope: from the side, low beside the landing area. Front: from the outrun, facing the jumper.
 // Closeups: shots from nearby. Free: travels beside the jumper. Stand: stays in one place and turns.
 // Half: goes half of the way with the jumper and turns for the rest.
-// Drone: flies one of ten plans around the jumper, a different one from jump to jump.
+// Drone: flies one of five stabilised paths behind or above the jumper, a different one from jump to jump.
 enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer};
 // What shows the inrun, until a moment after the take-off. Gate: from the gate, then beside the
 // edge of the table. Table: from below the table. Rail: rides beside the jumper. Same: the flight camera.
@@ -90,7 +90,7 @@ class CameraDirector {
 public:
     void setScene(const HillScene *scene,const HillGeometry &hill);
     void restart() {m_started=false;m_fresh=true;m_earDistance=-1;}
-    static constexpr int droneRoutes=10;
+    static constexpr int droneRoutes=5;
     static int droneRoute(quint64 seed); // which plan the drone flies for this jump
     View overview(double seconds,const CameraControl &control={}) const;
     // The athlete on the beam before the jump. Cameras that stand far away hand over to a closer one.
@@ -159,7 +159,7 @@ private:
     double m_stroll=0; // seconds of the view from below
     float m_around=0,m_over=0,m_orbitLift=0; // of a camera turned by the viewer
     float m_earDistance=-1;
-    QVector3D m_orbit,m_orbitSpeed,m_back;float m_bank=0; // of the drone: angle from behind, distance, height; the way back along the jumper's path; how much it leans
+    QVector3D m_orbit,m_back; // of the drone: angle from behind, distance, height; the way back along the jumper's path
     QVector3D m_replayEye; // of the long lens of a replay
     QVector3D m_mount,m_mountUp; // of a camera on the jumper: where it looks and its top, both smoothed in the body
 };
