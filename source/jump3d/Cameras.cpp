@@ -659,33 +659,34 @@ int CameraDirector::droneRoute(quint64 seed)
 
 View CameraDirector::drone(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds)
 {
-    // Track straight behind the athlete. Only distance and elevation vary.
-    const double stop=animation.standstill();
-    const float flight=ease(animation.takeoff(),animation.landing(),frame.time),out=ease(animation.landing()-.35,stop,frame.time);
-    struct Chase {float distance,elevation,pullBack,outrun;};
+    // Catch up after takeoff, then hold a close rear view until touchdown.
+    const double off=animation.takeoff(),down=animation.landing();
+    const float approach=1-ease(off+CameraChoice::handover,off+std::clamp(.55*(down-off),CameraChoice::handover+.5,1.65),frame.time);
+    const float out=ease(down-.18,down+1.6,frame.time);
+    struct Chase {float distance,elevation,fov;};
     static constexpr Chase shots[]{
-        {4.5f,19,0,.4f}, {6,25,0,.5f}, {7.5f,16,.6f,0},
-        {9,24,1,.4f}, {10.8f,17,1.2f,.4f}, {12.5f,22,1.3f,.6f}
+        {4.1f,17,58}, {5.55f,21,45}, {7.1f,15,36},
+        {9,24,72}, {10.8f,17,72}, {12.5f,22,72}
     };
     static_assert(droneRoutes>0 && droneRoutes<=sizeof(shots)/sizeof(shots[0]));
     const auto &shot=shots[droneRoute(animation.script().seed)];
-    const float distance=(shot.distance+shot.pullBack*flight+shot.outrun*out)*m_further;
-    const float height=shot.elevation*.0174533f;
+    const float distance=shot.distance*(1+.34f*approach+.18f*out)*m_further;
+    const float height=(shot.elevation-14*approach-6*out)*.0174533f;
     const bool smooth=m_started;
     const V body=skier.pelvis*.75f+skier.head*.25f,along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0),behind=-V(along.x(),along.y()*.62f,0).normalized();
     m_back=smooth?follow(m_back,behind,3.5,seconds).normalized():behind;
     const V eye=body+m_back*(std::cos(height)*distance)+V(0,std::sin(height)*distance,0);
     const V step=frame.phase==Phase::Waiting?V():along*float(frame.speed*seconds);
     m_eye=smooth?follow(m_eye+step,eye,m_steady?7:11,seconds):eye;
-    // Looks a little ahead of the jumper, who therefore never stands quite in the middle.
-    const float ahead=1.5f*float(std::min(1.,frame.speed/12));
-    m_target=smooth?follow(m_target+step,body+along*ahead,m_steady?10:14,seconds):body+along*ahead;
+    // Frame the skis as well as the torso. Let the athlete settle lower on landing.
+    const V aim=body-V(0,.78f*(1-out),0);
+    m_target=smooth?follow(m_target+step,aim,m_steady?10:14,seconds):aim;
     // Above the snow, with a free line of sight to the jumper.
     float lift=0;for(int i=1;i<=8;++i){const float part=i/8.f;const V p=m_target+(m_eye-m_target)*part;lift=std::max(lift,(clearance(p)+.25f+.75f*part-p.y())/part);}
     m_lift=smooth?follow(m_lift,lift,lift>m_lift?14:3,seconds):lift;
     View view;view.eye=m_eye+V(0,std::max(0.f,m_lift),0);view.eye.setY(std::max(view.eye.y(),clearance(view.eye)+.9f));view.target=m_target;
     view.up=V(0,1,0);
-    view.fieldOfView=float(62+10*std::min(1.,frame.speed/27)-8*ease(stop-1.5,stop+1.5,frame.time));
+    view.fieldOfView=shot.fov;
     return view;
 }
 
