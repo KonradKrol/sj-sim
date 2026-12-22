@@ -1308,6 +1308,33 @@ void Renderer::drawHill(const Scene &scene)
 {
     // Lamps make each point of the buildings expensive: first only the nearest walls are found.
     STAGE("structures");for(auto *b:{&m_beam,&m_structures,&m_landing,&m_terrain})look(*b);
+    // Only clip the camera pass. Keep the floodlights and the full shadow geometry.
+    if(m_animation && scene.ceremony<0 && !scene.view.firstPerson) {
+        const auto eye=scene.view.eye;
+        const auto crosses=[&](const HillScene::Mast &mast,const QVector3D &target){
+            const auto ray=target-eye;
+            const auto delta=mast.top-eye;
+            const float length2=ray.x()*ray.x()+ray.z()*ray.z();
+            if(length2<.001f)return false;
+            const float t=(ray.x()*delta.x()+ray.z()*delta.z())/length2;
+            if(t<=0 || t>=1)return false;
+            const auto gap=delta-ray*t;
+            const float margin=1.9f+2.5f*t;
+            return gap.y()>-margin && gap.y()<mast.top.y()-mast.ground+margin
+                && gap.x()*gap.x()+gap.z()*gap.z()<margin*margin;
+        };
+        for(const auto &mast:m_hill->masts) {
+            if(!crosses(mast,scene.skier.pelvis) && !(scene.partner.shown && crosses(mast,scene.partner.skier.pelvis)))continue;
+            for(int i=m_structures.seen.size()-1;i>=0;--i) {
+                const auto range=m_structures.seen[i];
+                const int start=range.first,end=start+range.second;
+                if(end<=mast.first || start>=mast.end)continue;
+                m_structures.seen.removeAt(i);
+                if(end>mast.end)m_structures.seen.insert(i,std::make_pair(mast.end,end-mast.end));
+                if(start<mast.first)m_structures.seen.insert(i,std::make_pair(start,mast.first-start));
+            }
+        }
+    }
     const auto build=[&]{for(const auto *b:{&m_beam,&m_structures})drawSeen(*b);};
     const auto moving=[&](bool on){const GLboolean write=on?GL_TRUE:GL_FALSE;glColorMaski(2,write,write,write,write);};
     use(m_depth);glUniformMatrix4fv(uniform(m_depth,"depthMatrix"),1,GL_FALSE,m_uniforms->viewProjection);glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);build();

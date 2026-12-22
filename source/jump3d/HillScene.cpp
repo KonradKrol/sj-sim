@@ -353,6 +353,7 @@ void HillScene::buildMasts()
     const float length=float(hill.xU());
     const auto mast=[&](float x,float z,float tall,const V &target,float power,float inner,float outer,float range) {
         const float ground=height(x,z);const V top(x,ground+tall,z);
+        const int first=structures.indices.size();
         structures.tube({x,ground-1,z},top,.26f,.13f,10,steel);
         const V aim=(target-top).normalized(),side=V::crossProduct(aim,{0,1,0}).normalized(),up=V::crossProduct(side,aim);
         structures.box(top-aim*.22f,side*1.75f,up*.95f,aim*.10f,darkSteel);
@@ -363,6 +364,7 @@ void HillScene::buildMasts()
             for(int n=0;n<=14;++n){const float a=n*6.2831853f/14;structures.add(centre+aim*.01f+side*(.32f*std::cos(a))+up*(.32f*std::sin(a)),aim,{},lamp);}
             for(quint32 n=0;n<14;++n)structures.triangle(k,k+2+n,k+1+n);
         }
+        masts.append({top,ground,first,int(structures.indices.size())});
         lights.append({top+aim*.6f,aim,QVector3D(1.f,.965f,.90f)*power,range,inner,outer});
     };
     // Pairs of masts along the landing hill, aimed across and slightly down the slope.
