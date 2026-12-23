@@ -162,6 +162,7 @@ private:
         int arms=0;                          // 0: straight out to the sides, 1: forwards and then apart, 2: kept low until the snow
     };
     void chooseLanding();
+    void timeLanding();
     void buildInrunMoves();
     void buildBalance();
     void buildInrun(const HillGeometry &hill);

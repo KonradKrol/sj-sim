@@ -102,6 +102,7 @@ JumpAnimation::JumpAnimation(const JumpScript &script,const HillGeometry &hill):
     chooseCheer();
     buildInrunMoves();
     buildReactions();
+    timeLanding();
     buildEntry();
     buildMotion(0,m_script.landing==Landing::Fall?m_landing:m_stop+4);
     placeHands();
@@ -116,7 +117,7 @@ void JumpAnimation::chooseLanding()
     const double loose=1.15-.35*m_quality; // good landings are alike, but never the same
     // Some sink slowly into a deep telemark and stay there, others only touch it and stand up at once.
     const double deep=any(30);
-    t.ready=about(0,.64,.24);t.deep=about(1,.25+.16*deep,.09);t.hold=t.deep+about(2,.72+.38*deep,.22);t.gather=std::max(t.hold+.22,about(3,1.55+.95*deep,.45));
+    t.ready=.64;t.deep=about(1,.25+.16*deep,.09);t.hold=t.deep+about(2,.72+.38*deep,.22);t.gather=std::max(t.hold+.22,about(3,1.55+.95*deep,.45));
     t.split=float(about(4,.24+.07*deep,.09)+.10*m_quality);t.early=float(about(5,.66,.32));t.back=float(about(6,28+12*deep,9));
     t.depth=float(about(7,-.045+.095*deep,.035));t.trunk=float(about(8,0,10*loose));t.rise=float(about(9,0,13));t.rebound=float(about(22,.065,.05));t.head=float(about(23,-3,9));
     t.armsOut=float(about(10,0,16));t.armsSwing=float(about(11,4,23));t.elbow=float(about(12,9,17));t.side=float(about(13,0,19*loose));t.split2=float(about(14,0,22*loose));
@@ -152,8 +153,27 @@ void JumpAnimation::chooseLanding()
         }
         if(e>.5 && !both)t.arms=2;
     }
-    // Stay in the flight position a little longer before opening for touchdown.
-    t.ready*=.80;
+}
+
+void JumpAnimation::timeLanding()
+{
+    auto &t=m_touch;
+    const auto any=[&](int k){return unit(m_script.seed,quint64(400+k));};
+    const int touchdown=int(std::lround(m_landing/step));
+    // Work in metres above the actual slope. Equal times before touchdown
+    // correspond to different heights on steep and flat approaches.
+    const double flight=m_landing-m_takeoff;
+    const int available=std::min(touchdown,int(.30*flight/step));
+    if(available<2){t.ready=.25*flight;return;}
+    const auto height=[&](int back){return double(m_samples[touchdown-back].height);};
+    const int reference=std::clamp(int(std::round(.8*t.ready/step)),1,available);
+    const double base=.90*height(reference);
+    const double poor=between(m_script.deduction,.65,2.4);
+    const double error=poor*(.24*m_flaws.drop-.23*m_flaws.late+.18*(any(98)-.5));
+    const double wanted=base*(1+.10*(any(96)+any(97)-1)+error);
+    int back=1;
+    while(back<available && height(back)<wanted)++back;
+    t.ready=std::max(std::min(.18,.30*flight),back*step);
 }
 
 void JumpAnimation::buildInrun(const HillGeometry &hill)
@@ -633,6 +653,12 @@ void JumpAnimation::buildReactions()
             const double little=std::max(.02,(unit(seed,608)<.10?.03:.055+.072*unit(seed,609)+.25*m_snowLoss)*(1-.8*m_ease));
             cause.amount=std::max({little,fight,m_support.kind==NoSupport?0.:.30});cause.side=m_support.kind==NoSupport?flaw.side:m_support.right?1:-1;cause.impact=impact;
             cause.sideways=std::clamp(.30+.5*unit(seed,610)*(1-fight)+(flaw.sway+.45*flaw.drop+.5*flaw.late+.45*flaw.apart+.2*flaw.squat)/std::max(.12,fight),.15,1.);cause.backwards=std::clamp(.35*unit(seed,611)*(1-fight)+(flaw.backwards+.15*flaw.drop)/std::max(.12,fight),0.,1.);
+            // Some clean landings need only the normal knee compression.
+            if(m_support.kind==NoSupport && m_script.landing==Landing::Telemark) {
+                const double clean=1-between(m_script.deduction,1.1,2.2);
+                if(unit(seed,612)<.30*clean)cause.amount=0;
+                else cause.amount*=1-.15*clean*(1-between(impact,1.8,3.8));
+            }
             m_struggle.build(cause,seed);
         }
         const bool snow=i>=touchdown;
@@ -1212,7 +1238,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
     constexpr float tail=Skeleton::skiLength-Skeleton::skiTip;
     flying.spacing=skiSpacing(style.parallelSkis,spread,flying.vHalf);
     flying.armOut+=4.f*std::max(0.f,loft)-3.f*std::max(0.f,-loft);flying.armSwing+=3.f*loft;
-    const double flight=m_landing-m_takeoff,ready=std::min(m_touch.ready+.30*m_flaws.drop,flight*.30);
+    const double flight=m_landing-m_takeoff,ready=std::min(m_touch.ready,flight*.30);
     const double disorder=m_disorder;
     const auto enter=[&](double t) {
         Pose p=flying;const Entry e=entry(t);
