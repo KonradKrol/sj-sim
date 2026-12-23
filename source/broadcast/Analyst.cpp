@@ -612,8 +612,24 @@ QVector<Fact> Analyst::seen(const Event &now,bool final) const
     if(!final || !contest || m_forecast.isEmpty())return out;
     // What was expected and what happened.
     const auto &favourite=m_forecast.runners().first();const auto *own=now.of(favourite.id);const int winner=m_forecast.find(first.id);
-    if(own && own->place>0 && own->id!=first.id && own->place>5)add("end-favourite","forecast",own->id,6.8,0,tr("Dzień nie dla faworyta"),tr("Najniższy kurs przed konkursem, a na koniec %2. miejsce: %1.").arg(own->name).arg(own->place),QString::number(own->place)+".",tr("miejsce faworyta"));
-    if(winner>7)add("end-surprise","forecast",first.id,9,0,tr("Niespodzianka dnia"),(now.team?tr("Kurs na wygraną przed konkursem: %2. Mało kto stawiał na ten kraj: %1."):tr("Kurs na wygraną przed konkursem: %2. Mało kto stawiał na to nazwisko: %1.")).arg(first.name,Forecast::written(Forecast::odds(m_forecast.win(winner)))),Forecast::written(Forecast::odds(m_forecast.win(winner))),tr("kurs na zwycięstwo"));
+    if(own && own->place>5 && !own->out)
+        add("end-favourite","forecast",own->id,6.8,0,tr("Faworyt poza piątką"),tr("%1 miał najniższy kurs na zwycięstwo. Zajął %2. miejsce.").arg(own->name).arg(own->place),QString::number(own->place)+".",tr("miejsce"));
+    if(winner>=0 && m_forecast.win(winner)<.05 && winner>2)
+        add("end-surprise","forecast",first.id,9,0,tr("Niespodzianka dnia"),tr("%1 wygrywa z %2. pozycji w notowaniach.").arg(first.name).arg(winner+1),Forecast::written(Forecast::odds(m_forecast.win(winner))),tr("kurs przed startem"));
+    // The strongest unexpected result, measured against the actual simulated
+    // place distribution rather than just the order of the outright prices.
+    double rare=.10;const Score *surprise=nullptr;
+    for(const auto &s:scores){
+        if(s.out || s.place<2 || s.place>10)continue;
+        const int idx=m_forecast.find(s.id);if(idx<0 || idx+1<s.place+4)continue;
+        const double chance=m_forecast.chance([&](const QVector<int> &order,const QVector<float> &){
+            return std::find(order.cbegin(),order.cbegin()+std::min(s.place,int(order.size())),idx)!=order.cbegin()+std::min(s.place,int(order.size()));
+        });
+        if(chance<rare){rare=chance;surprise=&s;}
+    }
+    if(surprise)add("end-outsider","expectations",surprise->id,8.7,0,tr("Powyżej oczekiwań"),
+        tr("%1 na %2. miejscu. Przed startem szanse na taki lub lepszy wynik wynosiły %3.")
+        .arg(surprise->name).arg(surprise->place).arg(rare<.01?tr("poniżej 1%"):QString::number(qRound(100*rare))+"%"));
     return out;
 }
 

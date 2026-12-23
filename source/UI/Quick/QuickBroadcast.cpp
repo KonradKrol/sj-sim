@@ -20,6 +20,8 @@
 #include <algorithm>
 #include <cmath>
 
+Q_DECLARE_METATYPE(Broadcast::Day)
+
 namespace QuickBroadcast {
 using namespace Broadcast;
 
@@ -242,8 +244,7 @@ Day day(const CompetitionManagerWindow &window)
     // The wind of the first minutes, at every place of the hill.
     const double reach=std::max(60.,d.today.hs);QVector<double> heads;double cross=0,strength=0,low=0,high=0;int lows=0,highs=0;
     if(const auto field=window.raceWeather()) {
-        for(int t=0;t<16;++t){double sum=0;int n=0;for(double x=5;x<=reach;x+=reach/9){const auto w=field->wind(x,window.raceSeconds()+t*15);sum+=w.head;cross+=w.cross;strength+=std::hypot(w.head,w.cross);if(x<reach*.35){low+=w.head;++lows;}else if(x>reach*.65){high+=w.head;++highs;}++n;}heads.append(sum/n);cross/=1;}
-        const int n=int(std::ceil((reach-5)/(reach/9)+1e-9));Q_UNUSED(n);
+        for(int t=0;t<16;++t){double sum=0;int n=0;for(double x=5;x<=reach;x+=reach/9){const auto w=field->wind(x,window.raceSeconds()+t*15);sum+=w.head;cross+=w.cross;strength+=std::hypot(w.head,w.cross);if(x<reach*.35){low+=w.head;++lows;}else if(x>reach*.65){high+=w.head;++highs;}++n;}heads.append(sum/n);}
     } else for(const auto &wind:window.getActualWinds()){const double a=wind.getDirection()*3.14159265/180;heads.append(std::cos(a)*wind.getStrength());}
     if(!heads.isEmpty()) {
         double mean=0,square=0;for(double h:heads)mean+=h/heads.size();for(double h:heads)square+=(h-mean)*(h-mean);
@@ -344,11 +345,18 @@ QVariantList sample(const QString &part,const Plan &plan)
     return out;
 }
 
-QVariantList cards(const CompetitionManagerWindow &window,const QString &part,const Plan &plan)
+QVariantList cards(CompetitionManagerWindow &window,const QString &part,const Plan &plan)
 {
     if(!window.getManager() || !window.getManager()->getCompetitionInfo())return {};
     QSettings settings;auto told=settings.value("quickUi/broadcast/told").toStringList();
-    Studio studio(day(window),flag,plan,told);QVariantList out;
+    // Settle the very same prices shown before the start, even after the
+    // weather or the composition of the final round has changed.
+    auto snapshot=window.property("broadcastPreEvent").value<Day>();
+    if(snapshot.today.id.isEmpty() || snapshot.today.id!=window.getManager()->getCompetitionInfo()->getIDStr()){
+        snapshot=day(window);
+        window.setProperty("broadcastPreEvent",QVariant::fromValue(snapshot));
+    }
+    Studio studio(snapshot,flag,plan,told);QVariantList out;
     if(part=="before")out=studio.before();else if(part=="between")out=studio.between(now(window));else out=studio.ending(now(window),moved(window));
     for(auto &c:out){auto m=c.toMap();tidy(m);c=m;}
     told+=studio.told();settings.setValue("quickUi/broadcast/told",QStringList(told.mid(std::max(0,int(told.size())-60))));

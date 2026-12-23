@@ -195,9 +195,9 @@ Studio::Card Studio::power() const
     }
     if(all.size()<8)return {};
     std::stable_sort(all.begin(),all.end(),[](const One &a,const One &b){return a.value>b.value;});
-    auto c=card("rows",tr("Siła w liczbach"),9);QVariantList rows;
+    auto c=card("rows",tr("Forma z ostatnich konkursów"),9);QVariantList rows;
     for(int i=0;i<std::min(10,int(all.size()));++i){auto x=row(all[i].s->id,all[i].s->name,all[i].s->country);x["lead"]=i+1;x["value"]=(all[i].value>=0?"+":QString::fromUtf8("−"))+Analyst::number(std::abs(all[i].value),1);x["note"]=Analyst::contests(all[i].n);rows.append(x);}
-    c["rows"]=rows;c["subtitle"]=tr("Średnio na skok wobec pierwszej dziesiątki");c["valueName"]=tr("pkt na skok");return c;
+    c["rows"]=rows;c["subtitle"]=tr("Różnica do średniej czołówki w ostatnich 5 konkursach");c["valueName"]=tr("pkt na skok");return c;
 }
 
 Studio::Card Studio::battle(const Battle &b) const
@@ -347,6 +347,35 @@ QVariantList Studio::before()
     // The trial round now and then, not every time.
     if(training && training->kind==Event::Trial && m_mode!=Short && qHash(QStringLiteral("trial"),m_day.seed)%100<45)
         put("qualification",[&]{return scores(*training,tr("Najlepsi w serii próbnej"),3);});
+    // Rotate the angle, not the forecast. Compare the same starts for both
+    // entrants, or show evidence for a contender outside the top three.
+    const auto &runners=m_analyst.forecast().runners();
+    const int angle=m_day.seed%3;
+    if(full() && m_plan.curious!=Plan::Few && m_plan.shows("odds") && m_plan.shows("facts") && m_mode!=Short && runners.size()>=4 && angle!=0) {
+        const auto &a=runners[0],&b=runners[angle==1?1:3];
+        int meetings=0,won=0,podiums=0,starts=0;
+        for(int i=m_day.past.size()-1;i>=0 && meetings<6;--i) {
+            const auto &e=m_day.past[i];
+            if(e.kind!=Event::Contest || e.team!=m_day.today.team || e.season!=m_day.today.season)continue;
+            const auto *x=e.of(a.id),*y=e.of(b.id);
+            if(!y || y->out || y->place<1)continue;
+            if(starts<6 && e.size()==m_day.today.size()){++starts;podiums+=y->place<=3;}
+            if(x && !x->out && x->place>0 && x->place!=y->place){++meetings;won+=x->place<y->place;}
+        }
+        if(angle==1 && meetings>=3) {
+            auto c=card("rows",tr("Pojedynek faworytów"),7);QVariantList rows;
+            for(int i=0;i<2;++i){
+                const auto &r=runners[i];auto x=row(r.id,r.name,r.country);
+                x["value"]=QString::number(i?meetings-won:won);rows.append(x);
+            }
+            c["rows"]=rows;c["valueName"]=tr("wygrane");
+            c["subtitle"]=tr("Kto był wyżej w ostatnich bezpośrednich pojedynkach?");c["slot"]="facts";cards.append(c);
+        } else if(angle==2 && starts>=3 && podiums>0) {
+            auto c=card("rows",tr("Na skoczniach tej wielkości"),7);
+            auto x=row(b.id,b.name,b.country);x["value"]=tr("%1 z %2").arg(podiums).arg(starts);
+            c["rows"]=QVariantList{x};c["valueName"]=tr("podium");c["slot"]="facts";cards.append(c);
+        }
+    }
     person("favourite",[&]{return favourite();});person("watch",[&]{return watch();});
     auto facts=m_analyst.before();const auto bets=[](const Fact &f){return f.family=="forecast";};if(m_plan.shows("odds"))facts.erase(std::remove_if(facts.begin(),facts.end(),bets),facts.end());
     if(m_mode==Numbers)curious(3,2,facts,m_before);else curious(m_mode==Short?1:3,1,facts,m_before);
@@ -360,18 +389,23 @@ Studio::Card Studio::results(const Event &now,bool final) const
     auto c=card("rows",final?(full()?tr("Wyniki końcowe"):tr("Wyniki")):tr("Po %1. serii").arg(now.scores.isEmpty()?1:std::max(1,int(now.scores.first().after.size()))),0);
     QVariantList rows;int best=0;const bool moves=!now.scores.isEmpty() && now.scores.first().after.size()>1;
     if(moves)for(const auto &s:now.scores)if(!s.out && s.place>0)best=std::max(best,s.gained());
-    const double top=now.scores.isEmpty()?0:now.scores.first().points;
     for(const auto &s:now.scores) {
         if(s.place<1 && !s.out)continue;
         auto x=row(s.id,s.name,s.country);x["lead"]=s.out?0:s.place;x["value"]=Analyst::number(s.points,1);
-        if(s.place==1)x["leader"]=true;else if(!s.out && !final)x["note"]=QString::fromUtf8("−")+Analyst::number(top-s.points,1);
-        if(!now.team && (final || s.place==1)){QStringList d;for(const auto &l:s.leaps)d.append(l.valid?Analyst::number(l.distance,1):QString::fromUtf8("–"));x["note"]=d.join(QString::fromUtf8("  "));}
+        if(s.place==1)x["leader"]=true;
+        if(!s.leaps.isEmpty()) {
+            QStringList distances;
+            for(int i=final && !now.team?0:int(s.leaps.size())-1;i<s.leaps.size();++i){
+                const auto &l=s.leaps[i];distances.append(l.valid?Analyst::number(l.distance,1):QString::fromUtf8("–"));
+            }
+            x["note"]=distances.join(QString::fromUtf8("  "));
+        }
         // Places against the round before; only for those who jumped in both.
         if(moves && !s.out && s.after.size()==now.scores.first().after.size()){x["change"]=s.gained();if(best>0 && s.gained()==best)x["best"]=true;}
         if(now.advance>0 && (!final || now.kind==Event::Qualification))x["dim"]=s.out || s.place>now.advance;
         rows.append(x);
     }
-    c["rows"]=rows;c["perPage"]=page;c["pageSeconds"]=m_mode==Short?3.5:m_mode==Numbers?7.5:6.;c["valueName"]=tr("pkt");c["results"]=true;
+    c["rows"]=rows;c["perPage"]=page;c["pageSeconds"]=m_mode==Short?3.5:m_mode==Numbers?7.5:6.;c["valueName"]=tr("pkt");c["noteName"]=tr("m");c["results"]=true;
     c["subtitle"]=Analyst::hill(now)+QString::fromUtf8("  ·  ")+eventName();
     return c;
 }
@@ -412,7 +446,7 @@ Studio::Card Studio::settled(const Event &now) const
     QVector<int> order;QVector<float> points(f.runners().size(),0.f);
     for(const auto &s:now.scores)if(const int i=f.find(s.id);i>=0 && !order.contains(i)){order.append(i);points[i]=float(s.points);}
     for(int i=0;i<f.runners().size();++i)if(!order.contains(i))order.append(i);
-    auto c=card("settled",tr("Co z kursami?"),8);QVariantList rows;
+    auto c=card("settled",tr("Kursy przed startem"),8);QVariantList rows;
     const int winner=order.first();rows.append(QVariantMap{{"text",tr("Wygrywa %1").arg(said(now.scores.first().id,now.scores.first().name,now.team))},{"value",Forecast::written(Forecast::odds(f.win(winner)))},{"hit",true}});
     if(winner!=0)rows.append(QVariantMap{{"text",tr("Wygrywa %1").arg(said(f.runners().first().id,f.runners().first().name,now.team))},{"value",Forecast::written(Forecast::odds(f.win(0)))},{"hit",false}});
     const auto bets=m_analyst.bets();for(int i=0;i<std::min(2,int(bets.size()));++i)rows.append(QVariantMap{{"text",bets[i].text},{"value",Forecast::written(bets[i].odds)},{"hit",bets[i].claim(order,points)}});
