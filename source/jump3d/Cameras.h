@@ -9,10 +9,10 @@ namespace Jump3D {
 
 // What shows the flight and everything after it.
 // Tower: next to the judges. Slope: from the side, low beside the landing area. Front: from the outrun, facing the jumper.
-// Closeups: shots from nearby. Free: travels beside the jumper. Stand: stays in one place and turns.
+// SideCable: a tracking shot along the landing slope. Free: travels beside the jumper. Stand: stays in one place and turns.
 // Half: goes half of the way with the jumper and turns for the rest.
 // Drone: flies one of the active stabilised paths behind the jumper, a different one from jump to jump.
-enum class CameraKind {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer};
+enum class CameraKind {Tower,Slope,Front,SideCable,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer,FromTable};
 // What shows the inrun, until a moment after the take-off. Gate: from the gate, then beside the
 // edge of the table. Table: from below the table. Rail: rides beside the jumper. Same: the flight camera.
 enum class InrunCamera {Gate,Table,Rail,Free,Stand,Same,Half};
@@ -107,7 +107,6 @@ private:
     Shot table(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot rail(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot broadcast(CameraKind kind,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
-    Shot closeups(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot replayShot(ReplayCamera camera,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     View operate(const Shot &shot,const Frame &frame,double seconds);
     View chase(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double seconds);

@@ -121,6 +121,7 @@ class Jump3DView : public QQuickItem {
     Q_PROPERTY(bool mirrorable READ mirrorable NOTIFY settingsChanged)
     Q_PROPERTY(bool inrunOnAir READ inrunOnAir NOTIFY settingsChanged)
     Q_PROPERTY(int freedom READ freedom NOTIFY settingsChanged)
+    Q_PROPERTY(bool station READ station NOTIFY settingsChanged)
     Q_PROPERTY(bool viewUnsaved READ viewUnsaved NOTIFY settingsChanged)
     Q_PROPERTY(double zoom READ zoom NOTIFY settingsChanged)
     Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY settingsChanged)
@@ -161,7 +162,7 @@ public:
     Q_ENUM(Cue)
     enum Quality {Smooth,Clear,High,Highest};
     Q_ENUM(Quality)
-    enum Camera {Tower,Slope,Front,Closeups,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer,CameraCount};
+    enum Camera {Tower,Slope,Front,SideCable,Chase,FirstPerson,Free,Stand,Half,Drone,Lillehammer,FromTable,CameraCount};
     Q_ENUM(Camera)
     enum Role {Viewer,Fan,Judge};
     enum JudgeCamera {JudgeWindow,JudgeInside,JudgeHighest,JudgeLowest,JudgeTelevision,JudgeCameraCount};
@@ -244,8 +245,12 @@ public:
     bool mirrorable() const; // the camera on the air can show the other side of the hill
     bool inrunOnAir() const {return m_inrunOnAir;}
     int freedom() const {return freedom(slot());}
-    // Fixed cameras remember their distance and side at once. Free ones keep a changed view for
-    // this jump only, until it is saved, and so does every camera that was turned.
+    bool station() const {
+        const int i=slot();
+        return i==Tower || i==Slope || i==Front || i==Lillehammer || i==SideCable || i==FromTable
+            || (i>=CameraCount && i<=CameraCount+InrunRail);
+    }
+    // Zoom is automatic. Position, side and angle require an explicit save.
     double zoom() const {return control().zoom;}
     bool mirrored() const {return control().mirrored;}
     bool viewUnsaved() const;
@@ -361,7 +366,6 @@ private:
     // Place of the camera on the air in m_controls.
     int slot() const {return m_playback.role==Judge && !usualCameras()?judgeSlot:wholeCamera()!=WholeNone?wholeSlot+wholeCamera()-1:m_inrunOnAir?CameraCount+inrunCamera():camera();}
     static Jump3D::CameraControl usualControl(int slot);
-    static bool isFree(int slot) {return freedom(slot)!=Fixed;}
     static int freedom(int slot);
     QString m_cameraPrefix;
     void loadCameras(const QString &hillId);

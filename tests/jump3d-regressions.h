@@ -166,7 +166,7 @@ static void jump3DGeometryRegressions() {
         Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=5;const Jump3D::JumpAnimation animation(script,hill);
         const auto steep=[&](const Jump3D::View &view,const QVector3D &body){return std::acos(std::clamp(double(QVector3D::dotProduct((view.target-view.eye).normalized(),(body-view.eye).normalized())),-1.,1.))/(view.fieldOfView*.00872665);};
         double moved=0,low=1e9,jerk=0;int around=0;
-        for(const auto kind:{Kind::Tower,Kind::Slope,Kind::Front,Kind::Closeups,Kind::Chase,Kind::Drone})for(const auto &turn:{std::pair{-150.,5.},std::pair{-70.,30.},std::pair{60.,-10.}}) {
+        for(const auto kind:{Kind::Tower,Kind::Slope,Kind::Front,Kind::SideCable,Kind::FromTable,Kind::Chase,Kind::Drone})for(const auto &turn:{std::pair{-150.,5.},std::pair{-70.,30.},std::pair{60.,-10.}}) {
             Jump3D::CameraDirector plain,turned;plain.setScene(&scenery,hill);turned.setScene(&scenery,hill);Jump3D::CameraChoice usual;usual.flight=kind;auto other=usual;
             for(auto *control:{&other.flightControl,&other.inrunControl}){control->around=turn.first;control->over=turn.second;}
             QVector3D last,before;int count=0;double side=0;
@@ -866,8 +866,8 @@ static void jump3DTrialRegressions() {
     check(view.playing() && !view.paused(),"the trial plays");view.setPaused(true);check(view.paused() && view.playing(),"a jump can be paused");view.setPaused(false);
     view.setInrunCamera(Jump3DView::InrunSame);view.setCamera(Jump3DView::Stand);view.resetView();view.saveView();const double usual=view.zoom();
     view.zoomBy(2);view.moveBy(.4,.3,2);view.turnBy(20,5);check(view.viewUnsaved() && view.zoom()<usual,"a changed free view waits to be saved");
-    trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-usual)<1e-9,"without saving the next jump takes the saved view");
-    view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.zoomBy(-3);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
+    const double automaticZoom=view.zoom();trial.jump(&view);check(!view.viewUnsaved() && std::abs(view.zoom()-automaticZoom)<1e-9,"zoom survives while unsaved position is restored");
+    view.zoomBy(2);const double chosen=view.zoom();view.saveView();check(!view.viewUnsaved(),"the view is saved");view.moveBy(.2,.2,1);trial.clear();trial.jump(&view);check(std::abs(view.zoom()-chosen)<1e-3,"the next jump takes the saved view");
     {
         view.setFlightZoom(3);
         Jump3DView later;trial.showHill(&later);
@@ -900,7 +900,7 @@ static void jump3DTrialRegressions() {
     view.resetView();view.saveView();
     // A camera with a place of its own can be turned as well, and keeps that only when it is saved.
     view.setCamera(Jump3DView::Tower);view.resetView();view.saveView();check(!view.viewChanged() && view.freedom()==Jump3DView::Fixed,"the usual view of a fixed camera");
-    view.turnBy(50,12);check(view.viewChanged() && view.viewUnsaved(),"every camera can be turned");trial.clear();trial.jump(&view);check(!view.viewChanged() && !view.viewUnsaved(),"a turned view lasts for one jump");
+    view.moveBy(.2,.15,3);check(view.viewUnsaved(),"TV station can change height and distance");view.turnBy(50,12);check(view.viewChanged() && view.viewUnsaved(),"every camera can be turned");trial.clear();trial.jump(&view);check(!view.viewChanged() && !view.viewUnsaved(),"a turned view lasts for one jump");
     view.turnBy(-30,5);view.saveView();trial.clear();trial.jump(&view);check(view.viewChanged() && !view.viewUnsaved(),"a saved turn stays");{Jump3DView later;trial.showHill(&later);later.setCamera(Jump3DView::Tower);check(later.viewChanged() && !later.viewUnsaved(),"and survives a restart");}
     view.resetView();view.saveView();view.setCamera(Jump3DView::Tower);view.setInrunCamera(Jump3DView::InrunGate);trial.clear();
     qInfo()<<"PASS: 3D trial jump";

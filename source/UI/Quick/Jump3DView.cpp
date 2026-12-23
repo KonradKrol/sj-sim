@@ -731,7 +731,7 @@ void Jump3DView::loadCameras(const QString &hillId)
             n.resize(13); // views saved before the positions could be moved and every camera turned are shorter
             if(valid) {
                 control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson && i!=judgeSlot && !(i>=wholeSlot && Jump3D::CameraChoice::oneSided(Jump3D::WholeCamera(i-wholeSlot+1)));control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
-                control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=std::max(-25.,n[6]);
+                control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=std::max(-100.,n[6]);
                 control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);control.around=std::remainder(n[11],360.);control.over=qBound(-60.,n[12],90.);
             }
         }
@@ -789,6 +789,8 @@ int Jump3DView::freedom(int slot)
 QString Jump3DView::savedViewKey(int slot)
 {
     if(slot==judgeSlot)return "savedViewJudge";
+    if(slot==SideCable)return "savedViewSideCable";
+    if(slot==FromTable)return "savedViewFromTable";
     if(slot==Lillehammer)return "savedViewLillehammer";
     // The numbers under which views are stored never change, also when a camera is added.
     // The hill from below keeps the number it had as a camera of the inrun.
@@ -808,8 +810,11 @@ void Jump3DView::store(int slot)
 }
 void Jump3DView::controlChanged()
 {
-    if(const int i=slot();!isFree(i)) { // the distance and the side at once, a turned view only when it is saved
-        const auto shown=m_controls[i];m_controls[i].around=m_saved[i].around;m_controls[i].over=m_saved[i].over;store(i);m_controls[i]=shown;
+    const int i=slot();
+    if(m_saved[i].zoom!=m_controls[i].zoom) {
+        const auto shown=m_controls[i];
+        m_controls[i]=m_saved[i];m_controls[i].zoom=shown.zoom;
+        store(i);m_controls[i]=shown;
     }
     applyControls();publish();emit settingsChanged();
 }
@@ -897,7 +902,12 @@ void Jump3DView::turnBy(double across,double up)
 void Jump3DView::moveBy(double right,double up,double away)
 {
     auto &c=m_controls[slot()];const double side=c.mirrored?-1:1;
-    if(freedom()==Travels){const double size=8.9*c.zoom;c.right=qBound(-25.,c.right+right*size,25.);c.up=qBound(-12.,c.up+up*size,25.);}
+    if(station()) {
+        c.right=qBound(-25.,c.right+side*right*30.,25.);
+        c.up=qBound(-12.,c.up+up*22.,60.);
+        c.aside=qBound(-100.,c.aside+away,206.);
+    }
+    else if(freedom()==Travels){const double size=8.9*c.zoom;c.right=qBound(-25.,c.right+right*size,25.);c.up=qBound(-12.,c.up+up*size,25.);}
     else if(freedom()==Turns) {
         // One height of the picture is thirty metres of the hill, whatever its size.
         const double k=m_playback.hill?m_playback.hill->certificate().k:120,length=c.along<0 && m_playback.hill?std::max(40.,-m_playback.hill->start().x()):.9*k;

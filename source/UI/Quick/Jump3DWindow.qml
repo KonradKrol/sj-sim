@@ -249,6 +249,8 @@ Popup {
             else if(!control && event.key===Qt.Key_F && scene.usualCameras){if(!event.isAutoRepeat)scene.flying=!scene.flying}
             else if(!control && event.key===Qt.Key_M){if(!event.isAutoRepeat)scene.toggleSound()}
             else if(scene.celebrating && event.key!==Qt.Key_P && event.key!==Qt.Key_R && event.key!==Qt.Key_K)event.accepted=false // the ceremony has its own camera
+            else if(!control && event.key===Qt.Key_BracketLeft)scene.camera=Jump3DView.Lillehammer
+            else if(!control && event.key===Qt.Key_BracketRight)scene.camera=Jump3DView.FromTable
             else if(control && event.key===Qt.Key_S)scene.saveView()
             else if(control && digit>=0)scene.wholeCamera=digit===9 || scene.wholeCamera===digit+1 ? Jump3DView.WholeNone : digit+1 // the same keys again switch it off
             else if(control)event.accepted=false
@@ -266,11 +268,11 @@ Popup {
             else if(event.key===Qt.Key_Minus)scene.zoomBy(-1)
             else if(event.key===Qt.Key_S)scene.mirrored=!scene.mirrored
             else if(event.key===Qt.Key_D)scene.resetView()
-            else if((shift || scene.freedom!==Jump3DView.Fixed) && [Qt.Key_Left,Qt.Key_Right,Qt.Key_Up,Qt.Key_Down].indexOf(event.key)>=0) {
+            else if((shift || scene.station || scene.freedom!==Jump3DView.Fixed) && [Qt.Key_Left,Qt.Key_Right,Qt.Key_Up,Qt.Key_Down].indexOf(event.key)>=0) {
                 const across=event.key===Qt.Key_Right ? 1 : event.key===Qt.Key_Left ? -1 : 0,up=event.key===Qt.Key_Up ? 1 : event.key===Qt.Key_Down ? -1 : 0
                 if(shift)scene.turnBy(across*5,up*4);else scene.moveBy(across*.05,up*.05)
             }
-            else if(scene.freedom===Jump3DView.Turns && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
+            else if(!(event.modifiers & Qt.AltModifier) && (scene.station || scene.freedom===Jump3DView.Turns) && (event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown))scene.moveBy(0,0,event.key===Qt.Key_PageUp ? -1 : 1)
             else if((event.key===Qt.Key_PageUp || event.key===Qt.Key_PageDown) && (startListBoard.visible || seasonBoard.visible || board.visible))(startListBoard.visible ? startListBoard : seasonBoard.visible ? seasonBoard : board).turn(event.key===Qt.Key_PageUp ? -1 : 1)
             else if(event.key===Qt.Key_H || event.key===Qt.Key_Question){if(!event.isAutoRepeat)popup.helpShown=!popup.helpShown}
             else if(event.key===Qt.Key_C){if(!event.isAutoRepeat)popup.savePicture()}
@@ -303,14 +305,14 @@ Popup {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             property point last
             property string mode: "" // "turn" or "move" while the mouse drags the camera
-            readonly property bool turns: scene.freedom!==Jump3DView.Fixed
+            readonly property bool turns: scene.station || scene.freedom!==Jump3DView.Fixed
             property bool used: false
             cursorShape: !popup.controlsShown ? Qt.BlankCursor : mode==="move" ? Qt.SizeAllCursor : mode==="turn" || mode==="fly" || mode==="look" ? Qt.ClosedHandCursor : scene.flying || fan.active ? Qt.OpenHandCursor : Qt.ArrowCursor
             // Free cameras: the right button changes the direction, Ctrl with the left one the position.
             onPressed: function(mouse) {
                 last=Qt.point(mouse.x,mouse.y);scene.forceActiveFocus()
                 const control=mouse.modifiers & Qt.ControlModifier
-                mode=scene.flying ? "fly" : fan.active ? "look" : !scene.usualCameras && popup.role!==Jump3DView.Judge ? "" : mouse.button===Qt.RightButton ? (turns || control ? "turn" : "") : turns && control ? "move" : ""
+                mode=scene.flying ? "fly" : fan.active ? "look" : !scene.usualCameras && popup.role!==Jump3DView.Judge ? "" : mouse.button===Qt.RightButton ? "turn" : turns && control ? "move" : ""
             }
             onPositionChanged: function(mouse) {
                 const x=mouse.x-last.x,y=mouse.y-last.y
@@ -318,7 +320,7 @@ Popup {
                 if(mode==="" || !pressed)return
                 if(mode==="fly")scene.flyLook(x*.14,-y*.14) // the view turns the way the mouse goes, as in games
                 else if(mode==="look")scene.fanLook(x*.14,-y*.14)
-                else if(mode==="move")scene.moveBy(-x/Math.max(1,height),y/Math.max(1,height))
+                else if(mode==="move")scene.moveBy(-x/Math.max(1,height),-y/Math.max(1,height))
                 else scene.turnBy(-x*180/Math.max(1,width),y*110/Math.max(1,height))
                 used=true
             }
@@ -326,7 +328,7 @@ Popup {
             onCanceled: mode=""
             onWheel: function(wheel) {
                 const delta=wheel.angleDelta.y,steps=Math.max(-3,Math.min(3,delta!==0 ? delta/120 : wheel.pixelDelta.y/40))
-                if(steps!==0 && scene.freedom===Jump3DView.Turns && wheel.modifiers & Qt.ControlModifier)scene.moveBy(0,0,-steps)
+                if(steps!==0 && (scene.station || scene.freedom===Jump3DView.Turns) && wheel.modifiers & Qt.ControlModifier)scene.moveBy(0,0,-steps)
                 else if(steps!==0)scene.zoomBy(steps)
                 wheel.accepted=true
             }
@@ -479,14 +481,15 @@ Popup {
                             {name:qsTr("TV 1"),note:qsTr("Z okolic wieży sędziowskiej"),key:"1"},
                             {name:qsTr("TV 2"),note:qsTr("Z boku zeskoku, obraca się za skoczkiem"),key:"2"},
                             {name:qsTr("TV 3"),note:qsTr("Od strony wybiegu, przodem do skoczka"),key:"3"},
-                            {name:qsTr("Zbliżenia"),note:qsTr("Kolejne ujęcia z bliska"),key:"4"},
+                            {name:qsTr("Lina"),note:qsTr("Płynny przejazd wzdłuż zeskoku"),key:"4"},
                             {name:qsTr("Za skoczkiem"),note:qsTr("Leci tuż za plecami"),key:"5"},
                             {name:qsTr("Oczami skoczka"),note:qsTr("To, co widzi skoczek"),key:"6"},
                             {name:qsTr("Wolna (zmienia pozycję)"),note:qsTr("Leci ze skoczkiem. Obracasz ją i przesuwasz myszą."),key:"7"},
                             {name:qsTr("Wolna (zmienia kąt)"),note:qsTr("Stoi w wybranym miejscu i obraca się za skoczkiem. Miejsce ustawiasz myszą."),key:"8"},
                             {name:qsTr("Wolna (pół na pół)"),note:qsTr("Trochę leci za skoczkiem, trochę się obraca. Ustawiasz ją myszą."),key:"9"},
                             {name:qsTr("Dron"),note:qsTr("Trzy ujęcia zza pleców z różnych odległości"),key:"0"},
-                            {name:qsTr("Lillehammer"),note:qsTr("Jedno ujęcie z wieży. Kamera śledzi lot i poszerza kadr przed lądowaniem.")}]
+                            {name:qsTr("Lillehammer"),note:qsTr("Jedno ujęcie z wieży. Kamera śledzi lot i poszerza kadr przed lądowaniem."),key:"["},
+                            {name:qsTr("Znad progu"),note:qsTr("Widać tor lotu i linie odległości"),key:"]"}]
                         onChosen: function(index){scene.camera=index;scene.forceActiveFocus()}
                     }
                     // Over both others: one place from the beam to the stop.
@@ -609,7 +612,7 @@ Popup {
                     ViewButton { objectName: "jump3DSide"; visible: scene.mirrorable; text: qsTr("Z drugiej strony"); checked: scene.mirrored; hint: qsTr("Pokaż skok z przeciwnej strony skoczni (klawisz S)"); Accessible.role: Accessible.CheckBox; onClicked: scene.mirrored=!scene.mirrored }
                     ViewButton { objectName: "jump3DResetView"; visible: scene.viewChanged; text: qsTr("Domyślny widok"); hint: qsTr("Przywróć odległość i kierunek tej kamery (klawisz D)"); onClicked: scene.resetView() }
                     ViewButton { objectName: "jump3DSaveView"; visible: scene.viewUnsaved; primary: true; text: qsTr("Zapisz widok"); hint: qsTr("Bez zapisania następny skok wróci do poprzedniego widoku (Ctrl+S)."); onClicked: {scene.saveView();scene.forceActiveFocus()} }
-                    Label { visible: !lens.used && !popup.small && popup.width>Theme.dp(1260); anchors.verticalCenter: parent.verticalCenter; leftPadding: Theme.dp(8); rightPadding: Theme.dp(8); text: scene.freedom===Jump3DView.Fixed ? qsTr("Ctrl i prawy przycisk myszy: obrót kamery.") : scene.freedom===Jump3DView.Travels ? qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Kółko: odległość.") : qsTr("Prawy przycisk myszy: kąt. Ctrl i lewy przycisk: położenie. Ctrl i kółko: bliżej lub dalej od skoczni."); color: Theme.snow; font.pointSize: Theme.caption }
+                    ViewButton { text: popup.small ? qsTr("Sterowanie") : qsTr("Sterowanie kamerą"); hint: qsTr("Klawisze i mysz (H)"); onClicked: {popup.helpShown=!popup.helpShown;scene.forceActiveFocus()} }
                 }
             }
 
@@ -672,45 +675,59 @@ Popup {
                 Behavior on progress { NumberAnimation { duration: Theme.motion*2; easing.type: Easing.OutCubic } }
                 opacity: progress; visible: progress>0
                 anchors.centerIn: parent
-                width: Math.min(parent.width-Theme.dp(24),Theme.dp(470)); height: Math.min(parent.height-Theme.dp(24),helpColumn.implicitHeight+Theme.dp(36))
+                width: Math.min(parent.width-Theme.dp(24),Theme.dp(620))
+                height: Math.min(parent.height-Theme.dp(24),helpColumn.implicitHeight+Theme.dp(36))
                 Jump3DGlass { anchors.fill: parent }
                 MouseArea { anchors.fill: parent; onClicked: popup.helpShown=false }
-                Column {
-                    id: helpColumn
-                    anchors { fill: parent; margins: Theme.dp(18) }
-                    spacing: Theme.dp(10)
-                    Label { text: qsTr("Klawisze"); color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
-                    Repeater {
-                        model: [
-                            [qsTr("Spacja"),qsTr("Skok, następny zawodnik albo pauza w trakcie skoku")],
-                            [", .",qsTr("W pauzie: klatka wstecz i naprzód")],
-                            ["R  P",qsTr("Powtórka ostatniego skoku")],
-                            ["K",qsTr("Klasyfikacja w konkursie")],
-                            ["L",qsTr("Lista startowa w konkursie")],
-                            ["N",qsTr("Symuluj skoki bez oglądania")],
-                            ["V",qsTr("Wirtualna klasyfikacja sezonu w trakcie konkursu")],
-                            ["PgUp PgDn",qsTr("Dalsze miejsca na liście startowej i w klasyfikacji, także kółkiem myszy nad listą")],
-                            ["G",qsTr("Dane lotu jak w telewizji: prędkość i wysokość po 20 m i przy lądowaniu")],
-                            ["F",qsTr("Wolna kamera: W, S, A, D lub strzałki lecą tam, gdzie patrzysz, Q i E w dół i w górę, mysz z wciśniętym przyciskiem rozgląda się, Shift przyspiesza")],
-                            ["1–4  T",qsTr("Jako kibic: trąbka, bęben, krzyk, podskoki i następna trybuna")],
-                            ["1–9  0",qsTr("Kamera lotu")],
-                            ["Shift 1–7",qsTr("Kamera rozbiegu")],
-                            ["Ctrl 1–0",qsTr("Kamera całego skoku; ten sam klawisz ją wyłącza")],
-                            ["+  −",qsTr("Przybliż i oddal, także kółkiem myszy")],
-                            ["S  D",qsTr("Z drugiej strony skoczni; domyślny widok kamery")],
-                            ["Ctrl S",qsTr("Zapisz widok kamery")],
-                            ["C",qsTr("Zapisz obraz w folderze Obrazy/Sj.Sim")],
-                            ["M",qsTr("Wycisz albo włącz dźwięk")],
-                            ["H",qsTr("Pokaż albo ukryj tę listę")],
-                            ["Esc",qsTr("Zamknij")]
-                        ]
-                        delegate: RowLayout {
-                            width: helpColumn.width; spacing: Theme.dp(14)
-                            Label { text: modelData[0]; color: Theme.signal; font.family: Theme.mono; font.pointSize: Theme.caption; font.weight: Font.DemiBold; Layout.preferredWidth: Theme.dp(80) }
-                            Label { text: modelData[1]; color: Theme.snow; font.pointSize: Theme.caption; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                Flickable {
+                    id: helpScroll
+                    anchors.fill: parent; anchors.margins: Theme.dp(16)
+                    clip: true; contentWidth: width; contentHeight: helpColumn.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar {}
+                    onVisibleChanged: if(visible)contentY=0
+                    Column {
+                        id: helpColumn
+                        width: helpScroll.width-Theme.dp(12)
+                        spacing: Theme.dp(6)
+                        Repeater {
+                            model: [
+                                ["",qsTr("Sterowanie kamerą")],
+                                [qsTr("↑ ↓"),qsTr("Wysokość stanowiska • Ctrl + przeciągnij lewym w pionie")],
+                                [qsTr("← →"),qsTr("Przesuń wzdłuż skoczni • Ctrl + przeciągnij lewym w poziomie")],
+                                ["PgUp / PgDn",qsTr("Bliżej osi skoczni / dalej • Ctrl + kółko")],
+                                [qsTr("Shift + strzałki"),qsTr("Obróć kamerę • przeciągnij prawym przyciskiem")],
+                                ["+ / −",qsTr("Przybliż / oddal • kółko myszy")],
+                                ["S / D",qsTr("Zmień stronę / przywróć domyślny widok")],
+                                ["Ctrl + S",qsTr("Zapisz pozycję, kąt i stronę na tej skoczni")],
+                                ["",qsTr("Wybór kamery")],
+                                ["1–9 / 0",qsTr("Lot • 4 – lina, 0 – dron")],
+                                ["[ / ]",qsTr("Lillehammer / znad progu")],
+                                ["Shift + 1–7",qsTr("Rozbieg")],
+                                ["Ctrl + 1–9 / 0",qsTr("Cały skok / powrót do dwóch kamer")],
+                                ["F",qsTr("Swobodny lot • WASD, Q/E – wysokość, Shift – szybciej")],
+                                ["",qsTr("Konkurs")],
+                                [qsTr("Spacja"),qsTr("Skok, pauza lub wznowienie")],
+                                [", / .",qsTr("Klatka wstecz / naprzód podczas pauzy")],
+                                ["R / P",qsTr("Powtórka")],
+                                ["K / L / V",qsTr("Wyniki / lista startowa / klasyfikacja sezonu")],
+                                ["Alt + PgUp / PgDn",qsTr("Przewijaj listę • kółko nad listą")],
+                                ["N / G",qsTr("Symulacja / dane lotu")],
+                                ["1–4 / T",qsTr("Kibicowanie / zmiana trybuny")],
+                                ["C / M",qsTr("Zapisz obraz / wycisz dźwięk")],
+                                ["H / Esc",qsTr("Pomoc / zamknij")]
+                            ]
+                            delegate: RowLayout {
+                                width: helpColumn.width
+                                spacing: Theme.dp(12)
+                                Label { visible: !!modelData[0]; text: modelData[0]; color: Theme.signal; font.family: Theme.mono; font.pointSize: Theme.caption; Layout.preferredWidth: Theme.dp(160) }
+                                Label { text: modelData[1]; color: Theme.snow; font.pointSize: modelData[0] ? Theme.caption : Theme.section; font.bold: !modelData[0]; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                            }
                         }
+                        Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.headerMuted; font.pointSize: Theme.caption; text: qsTr("Wybór kamery i zoom zapisują się automatycznie dla każdej skoczni. Położenie stanowiska zmienisz w kamerach TV, na linie, znad progu i w kamerach rozbiegu. W kamerach wolnych zakres zależy od trybu.") }
                     }
                 }
+                ViewButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Theme.dp(6); text: "×"; hint: qsTr("Zamknij"); onClicked: popup.helpShown=false }
             }
 
             // A short message at the bottom of the picture, for example where a picture was saved.
