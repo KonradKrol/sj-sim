@@ -293,6 +293,29 @@ Renderer::Buffer Renderer::withOwnInstances(const Buffer &mesh)
 void Renderer::selectTrees(const Scene &scene)
 {
     const float *m=m_uniforms->viewProjection;const QVector3D eye=scene.view.eye;const float widest=std::max(std::abs(m[0])+std::abs(m[4])+std::abs(m[8]),1.f),tallest=std::max(std::abs(m[1])+std::abs(m[5])+std::abs(m[9]),1.f);
+    // Keep the entire run clear, including the part the athlete has yet to reach.
+    // In plan view this is the triangle between the camera and both ends of the hill.
+    const bool tracking=m_animation && scene.ceremony<0 && !scene.view.firstPerson;
+    if(!tracking || scene.view.cut)m_treeHidden.clear();
+    m_nextTreeHidden.clear();
+    const float start=float(m_geometry.start().x()),end=float(m_geometry.xEnd());
+    const float side=eye.z()<0?-1.f:1.f,depth=std::abs(eye.z());
+    const float left=eye.x()-start,right=end-eye.x();
+    const float leftLength=std::hypot(left,depth),rightLength=std::hypot(right,depth);
+    const auto inPath=[&](float x,float z,float margin) {
+        z*=side;
+        return z>=-margin && z<=depth+margin && x>=std::min(start,eye.x())-margin && x<=std::max(end,eye.x())+margin
+            && depth*(x-start)-z*left>=-margin*leftLength
+            && depth*(end-x)-z*right>=-margin*rightLength;
+    };
+    const auto hidden=[&](const TreeInstance &t) {
+        if(!tracking)return false;
+        // Decide as a crown enters the frame. Never pop a trunk back into a moving shot.
+        const auto previous=m_treeHidden.constFind(&t);
+        const bool hide=previous!=m_treeHidden.constEnd()?previous.value():inPath(t.x,t.z,5.f+t.scale*.32f);
+        m_nextTreeHidden.insert(&t,hide);
+        return hide;
+    };
     for(auto &order:m_treeOrder)order.clear();
     int count[4][treeSteps]{};
     constexpr float plain=150; // further away a few triangles are enough for the trees of the groves
@@ -300,6 +323,7 @@ void Renderer::selectTrees(const Scene &scene)
         const float r=t.scale*.56f,x=t.x,y=t.y+t.scale*.5f,z=t.z;
         const float w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<-r)continue;
         if(std::abs(m[0]*x+m[4]*y+m[8]*z+m[12])>w+r*widest || std::abs(m[1]*x+m[5]*y+m[9]*z+m[13])>w+r*tallest)continue;
+        if(hidden(t))continue;
         const float farOff=(QVector3D(x,y,z)-eye).length();const int detail=(farOff<52?0:1)+(t.leafy()?2:0),step=std::min(treeSteps-1,int(farOff*.25f));
         m_treeOrder[detail].append({step,&t});++count[detail][step];
     }
@@ -312,13 +336,15 @@ void Renderer::selectTrees(const Scene &scene)
         const QVector3D &p=g.middle;const float w=m[3]*p.x()+m[7]*p.y()+m[11]*p.z()+m[15];if(w<-g.reach)continue;
         if(std::abs(m[0]*p.x()+m[4]*p.y()+m[8]*p.z()+m[12])>w+g.reach*widest || std::abs(m[1]*p.x()+m[5]*p.y()+m[9]*p.z()+m[13])>w+g.reach*tallest)continue;
         const bool close=(p-eye).length()<g.reach+plain;
-        if(!close){m_chosenTrees[4]+=g.needles;m_chosenTrees[5]+=g.leaves;continue;}
+        if(!close && (!tracking || !inPath(p.x(),p.z(),g.reach+12.f))){m_chosenTrees[4]+=g.needles;m_chosenTrees[5]+=g.leaves;continue;}
         for(const auto *list:{&g.needles,&g.leaves})for(const auto &t:*list) {
+            if(hidden(t))continue;
             const float farOff=(QVector3D(t.x,t.y+t.scale*.5f,t.z)-eye).length();const bool leafy=list==&g.leaves;
             if(farOff>plain){m_chosenTrees[leafy?5:4].append(t);continue;}
             const int detail=(farOff<52?0:1)+(leafy?2:0),step=std::min(treeSteps-1,int(farOff*.25f));m_treeOrder[detail].append({step,&t});++count[detail][step];
         }
     }
+    m_treeHidden.swap(m_nextTreeHidden);
     // The twigs of the fall line. Where the skis have crossed it they lie in the snow.
     m_trodden.clear();if(!m_environment.plastic)m_trodden=m_hill->twigs;
     const bool crossed=scene.frame.phase!=Phase::Waiting && scene.ceremony<0;
@@ -445,6 +471,7 @@ void Renderer::setHill(const HillGeometry &hill,int stands)
     const bool same=m_hill && m_geometry.certificate().id==hill.certificate().id; // only the stands change
     if(!same)for(GLuint *t:{&m_atlas,&m_needles,&m_panorama,&m_tracks,&m_land,&m_photo,&m_valley,&m_panoramaSun})if(*t){glDeleteTextures(1,t);*t=0;}
     if(!same){m_valleySun={};m_valleyArea={};}
+    m_treeHidden.clear();m_nextTreeHidden.clear();
     m_mastVisibility.clear();
     const auto before=std::move(m_hill);m_geometry=hill;m_hill=std::make_unique<HillScene>(hill,stands,same?before.get():nullptr);
     m_terrain=upload(m_hill->terrain);m_landing=upload(m_hill->landing);m_structures=upload(m_hill->structures);

@@ -3,6 +3,7 @@
 #include "HillScene.h"
 #include "JumpAnimation.h"
 #include "Scenery.h"
+#include <QHash>
 #include <QImage>
 #include <QMatrix4x4>
 #include <QOpenGLExtraFunctions>
@@ -160,6 +161,7 @@ private:
     struct Uniforms; // mirrors the std140 block of common.glsl
     std::unique_ptr<Uniforms> m_uniforms;
     std::unique_ptr<HillScene> m_hill;
+    QHash<const TreeInstance *,bool> m_treeHidden, m_nextTreeHidden;
     QVector<int> m_mastVisibility; // 0 outside the frame, 1 visible, -1 hidden
     HillGeometry m_geometry;
     const JumpAnimation *m_animation=nullptr;
