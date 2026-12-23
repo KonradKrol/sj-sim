@@ -37,7 +37,7 @@ Item {
             const one=shown[i]
             let at=-1
             for(let k=i;k<places.count;++k)if(places.get(k).name===one.name){at=k;break}
-            const entry={place:one.place || 0,name:one.name,flag:one.flag || "",points:one.points,latest:!!one.latest,out:!!one.out,done:one.done!==false}
+            const entry={place:one.place || 0,name:one.name,flag:one.flag || "",points:one.points,metres:one.distance>=0 ? one.distance : -1,latest:!!one.latest,out:!!one.out,done:one.done!==false}
             if(at<0)places.insert(i,entry)
             else {if(at!==i)places.move(at,i,1);places.set(i,entry)}
         }
@@ -48,11 +48,13 @@ Item {
     Component.onCompleted: follow()
     ListModel { id: places }
     function number(value) {return Number(value).toLocaleString(Qt.locale(Theme.localeName),'f',1)}
+    TextMetrics { id: metrics; text: "0000,0"; font.family: Theme.mono; font.pointSize: Theme.caption; font.weight: Font.Bold }
     component Line: Item {
         id: line
         property string place
         property string name
         property string flag
+        property real metres: -1
         property string score
         property bool strong: false
         property color medal: "transparent"
@@ -63,8 +65,18 @@ Item {
         Rectangle { visible: !line.strong && line.medal.a>0; x: 0; anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(3); height: parent.height*.62; radius: width/2; color: line.medal }
         Label { id: placeText; x: Theme.dp(4); width: Theme.dp(26); anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: line.place; color: line.strong ? Theme.stadium : Theme.headerMuted; font.family: Theme.mono; font.pointSize: Theme.caption; font.weight: Font.DemiBold; Accessible.ignored: true }
         Image { id: flagImage; x: Theme.dp(38); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(20); height: Theme.dp(14); source: line.flag; sourceSize.width: 40; sourceSize.height: 28; fillMode: Image.PreserveAspectFit; Accessible.ignored: true }
-        Label { anchors.verticalCenter: parent.verticalCenter; x: Theme.dp(65); width: scoreText.x-x-Theme.dp(6); text: line.name; elide: Text.ElideRight; color: line.strong ? Theme.stadium : Theme.snow; font.pointSize: Theme.caption; font.weight: line.strong ? Font.Bold : Font.Medium; Accessible.ignored: true }
-        Label { id: scoreText; anchors.verticalCenter: parent.verticalCenter; x: parent.width-width-Theme.dp(6); text: line.score; color: line.strong ? Theme.stadium : Theme.snow; font.family: Theme.mono; font.pointSize: Theme.caption; font.weight: line.strong ? Font.Bold : Font.Normal; Accessible.ignored: true }
+        Label { anchors.verticalCenter: parent.verticalCenter; x: Theme.dp(65); width: Math.max(0,distanceText.x-x-Theme.dp(6)); text: line.name; elide: Text.ElideRight; color: line.strong ? Theme.stadium : Theme.snow; font.pointSize: Theme.caption; font.weight: line.strong ? Font.Bold : Font.Medium; Accessible.ignored: true }
+        Label {
+            id: distanceText
+            anchors.verticalCenter: parent.verticalCenter
+            x: scoreText.x-width-Theme.dp(6)
+            text: line.metres>=0 && line.score!=="DSQ" ? board.number(line.metres)+" m" : ""
+            color: line.strong ? Theme.stadium : Theme.headerMuted
+            opacity: .8
+            font.family: Theme.mono
+            font.pointSize: Math.max(7,Theme.caption-1)
+        }
+        Label { id: scoreText; width: metrics.advanceWidth; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; x: parent.width-width-Theme.dp(6); text: line.score; color: line.strong ? Theme.stadium : Theme.snow; font.family: Theme.mono; font.pointSize: Theme.caption; font.weight: Font.Bold; Accessible.ignored: true }
     }
     Rectangle {
         anchors.fill: parent; radius: Theme.controlRadius+Theme.dp(2)
@@ -89,7 +101,7 @@ Item {
             Label { leftPadding: Theme.dp(4); text: qsTr("Para %1").arg(board.standings.duelNumber || ""); color: Theme.headerMuted; font.pointSize: Theme.caption-1; font.weight: Font.DemiBold }
             Repeater {
                 model: board.duel
-                Line { required property var modelData; width: duelPart.width; name: modelData.name; flag: modelData.flag || ""; score: modelData.jumped ? board.number(modelData.points) : "—"; strong: modelData.latest && modelData.jumped }
+                Line { required property var modelData; width: duelPart.width; name: modelData.name; flag: modelData.flag || ""; metres: modelData.distance>=0 ? modelData.distance : -1; score: modelData.jumped ? board.number(modelData.points) : "—"; strong: modelData.latest && modelData.jumped }
             }
             Rectangle { width: parent.width; height: 1; color: Theme.snow; opacity: .18 }
         }
@@ -104,6 +116,7 @@ Item {
                 required property int place
                 required property string name
                 required property string flag
+                required property real metres
                 required property real points
                 required property bool latest
                 required property bool out
@@ -112,7 +125,7 @@ Item {
                 readonly property bool marked: board.ceremony ? place===1 && !out : latest
                 width: list.width; height: board.rowHeight
                 Line {
-                    width: parent.width; place: entry.out ? "" : String(entry.place); name: entry.name; flag: entry.flag; score: entry.out ? "DSQ" : board.number(entry.points); strong: entry.marked; opacity: entry.done || !board.begun || board.closing || entry.latest ? 1 : .58
+                    width: parent.width; place: entry.out ? "" : String(entry.place); name: entry.name; flag: entry.flag; metres: entry.metres; score: entry.out ? "DSQ" : board.number(entry.points); strong: entry.marked; opacity: entry.done || !board.begun || board.closing || entry.latest ? 1 : .58
                     medal: !board.medals ? "transparent" : entry.place===1 ? "#f2cc4d" : entry.place===2 ? "#d5dde6" : entry.place===3 ? "#d59a62" : "transparent"
                 }
                 Rectangle { visible: entry.last; anchors.bottom: parent.bottom; width: parent.width; height: Theme.dp(1.5); color: Theme.signal; opacity: .8 }
@@ -125,7 +138,7 @@ Item {
             visible: board.latestBelow
             opacity: board.latestAt>=reader.first && board.latestAt<reader.first+board.capacity ? 0 : 1 // already seen in the list
             width: parent.width
-            Line { width: parent.width; place: board.latest ? String(board.latest.place) : ""; name: board.latest ? board.latest.name : ""; flag: board.latest ? board.latest.flag || "" : ""; score: !board.latest ? "" : board.latest.out ? "DSQ" : board.number(board.latest.points); strong: true }
+            Line { width: parent.width; place: board.latest ? String(board.latest.place) : ""; name: board.latest ? board.latest.name : ""; flag: board.latest ? board.latest.flag || "" : ""; metres: board.latest && board.latest.distance>=0 ? board.latest.distance : -1; score: !board.latest ? "" : board.latest.out ? "DSQ" : board.number(board.latest.points); strong: true }
         }
         Label { visible: board.empty; width: parent.width; leftPadding: Theme.dp(4); wrapMode: Text.WordWrap; text: qsTr("Pierwsze wyniki pojawią się po pierwszym skoku."); color: Theme.headerMuted; font.pointSize: Theme.caption }
         Label { id: foot; visible: board.cut>0 && !board.medals && !board.empty; leftPadding: Theme.dp(4); text: qsTr("Awans: %1 miejsc").arg(board.cut); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }

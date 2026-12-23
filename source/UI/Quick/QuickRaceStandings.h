@@ -12,12 +12,19 @@
 namespace QuickRaceStandings {
 using Flag=std::function<QString(const QString &country)>;
 
+inline double lastDistance(const CompetitionSingleResult &result)
+{
+    const auto jumps=result.getJumps();
+    if(jumps.isEmpty() || jumps.last().getDNS() || jumps.last().getDSQ())return -1.;
+    return jumps.last().getDistance();
+}
+
 inline QVariantMap row(const CompetitionSingleResult &result,const Flag &flag,const Jumper *latest,const Team *latestTeam,int jumpsNow)
 {
     const auto *team=result.getTeam();const auto *jumper=result.getJumper();const bool teams=result.getType()==CompetitionSingleResult::TeamResult;
     const QString code=teams?team?team->getCountryCode():QString():jumper?jumper->getCountryCode():QString();
     return {{"place",result.getPosition()},{"name",teams?code:jumper?jumper->getNameAndSurname():QString()},{"flag",flag(code)},
-            {"points",qRound64(result.getPointsSum()*10)/10.},{"out",result.isTeamDisqualified()},{"done",result.getJumps().size()>=jumpsNow},
+            {"distance",lastDistance(result)},{"points",qRound64(result.getPointsSum()*10)/10.},{"out",result.isTeamDisqualified()},{"done",result.getJumps().size()>=jumpsNow},
             {"latest",teams?team && team==latestTeam:jumper && jumper==latest}};
 }
 
@@ -57,7 +64,7 @@ inline QVariantMap current(AbstractCompetitionManager &manager,const Jumper *lat
             QVariantList duel;
             for(auto *jumper:group->getJumpers())if(jumper) {
                 const auto *result=results->getResultOfIndividualJumper(jumper);const bool jumped=result && result->getJumps().size()>=manager.getActualRound();
-                duel.append(QVariantMap{{"name",jumper->getNameAndSurname()},{"flag",flag(jumper->getCountryCode())},{"jumped",jumped},{"latest",jumper==latest},{"points",jumped?qRound64(result->getPointsSum()*10)/10.:0.}});
+                duel.append(QVariantMap{{"name",jumper->getNameAndSurname()},{"flag",flag(jumper->getCountryCode())},{"jumped",jumped},{"distance",jumped?lastDistance(*result):-1.},{"latest",jumper==latest},{"points",jumped?qRound64(result->getPointsSum()*10)/10.:0.}});
             }
             std::stable_sort(duel.begin(),duel.end(),[](const QVariant &a,const QVariant &b){const auto x=a.toMap(),y=b.toMap();
                 if(x["jumped"]!=y["jumped"])return x["jumped"].toBool();return x["points"].toDouble()>y["points"].toDouble();});

@@ -66,6 +66,7 @@ Pane {
                 implicitWidth: qualifiedLabel.implicitWidth+Theme.dp(14)
                 implicitHeight: qualifiedLabel.implicitHeight+Theme.dp(6)
                 color: Theme.selection
+                border.color: Theme.accent
                 radius: Theme.dp(6)
                 Accessible.role: Accessible.StaticText
                 Accessible.name: qsTr("Awans do konkursu")

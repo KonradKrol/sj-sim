@@ -883,7 +883,7 @@ Popup {
                 readonly property real edge: (popup.small ? viewBar.y+viewBar.height : closeButton.height)+Theme.dp(10)
                 anchors.right: parent.right
                 y: edge
-                width: Math.min(Theme.dp(popup.small ? 240 : 300),parent.width*.46)
+                width: Math.min(Theme.dp(popup.small ? 282 : 344),parent.width*.46)
                 room: (telemetry.visible ? telemetry.y-(scene.flightGraphics ? flightData.implicitHeight+Theme.dp(10) : 0) : actions.y)-edge-Theme.dp(10)
                 longest: closing ? 15 : 10
                 ceremony: scene.celebrating
