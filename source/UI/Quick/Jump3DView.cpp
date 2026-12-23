@@ -1,9 +1,15 @@
 #include "Jump3DView.h"
+#include "../../global/UserDataPaths.h"
 #include "Jump3DScript.h"
 #include "Jump3DSound.h"
 #include "../../jump3d/Ceremony.h"
 #include "../../jump3d/Surroundings.h"
 #include <QCursor>
+#include <QFileDialog>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QDir>
 #include <QDateTime>
 #include <QStandardPaths>
@@ -370,7 +376,17 @@ void Jump3DView::stopThread()
 void Jump3DView::publish()
 {
     if(m_crowdHill!=m_playback.hill){m_crowdHill=m_playback.hill;applyCrowd();} // another hill, another number of people
-    ensureThread();if(m_thread)m_thread->set(m_playback);}
+    ensureThread();
+    if(!m_thread)return;
+    if(!m_sample){m_thread->set(m_playback);return;}
+    auto preview=m_playback;
+    preview.animation=m_sample;preview.from=m_sampleTime;preview.paused=preview.running=true;
+    preview.waiting=preview.flying=false;preview.plan.reset();preview.meeting.reset();
+    preview.toBeat=preview.toAdvance=-1;preview.windTrails=false;
+    if(m_compare)preview.cameras=m_originalCameras;
+    preview.revision+=1000000;
+    m_thread->set(preview);
+}
 
 void Jump3DView::followScreen()
 {
@@ -685,6 +701,7 @@ void Jump3DView::followPointer()
 void Jump3DView::tick()
 {
     followPointer();
+    if(m_sample)return;
     if(!m_playback.animation || !m_playback.running || m_playback.waiting)return;
     // Loading the hill takes a moment: the first jump starts when its picture appears.
     // Without OpenGL the time still passes, so that the competition can go on.
@@ -704,6 +721,167 @@ void Jump3DView::tick()
         emit cueReached(m_cue,m_replay);
     }
     if(t>a.duration()+2){m_timer.stop();wake();}
+}
+
+// The editor sends a sample jump to the renderer only. No competition clock,
+// result, replay or judge cue is derived from the preview.
+bool Jump3DView::beginStudio()
+{
+    if(m_sample || !usualCameras() || !m_playback.hill || m_playback.celebration)return false;
+    m_resumeStudio=playing() && !m_playback.paused;
+    if(m_resumeStudio)setPaused(true);
+    m_originalCameras=m_playback.cameras;
+    std::copy_n(m_controls,viewCount,m_originalViews);
+    const auto &hill=m_playback.hill->certificate();
+    Jump3D::JumpScript sample;
+    sample.k=hill.k;sample.hs=hill.hs;sample.distance=hill.k+.65*(hill.hs-hill.k);
+    if(m_playback.animation) {
+        const auto &current=m_playback.animation->script();
+        sample.style=current.style;sample.outfit=current.outfit;sample.gate=current.gate;
+    }
+    m_sample=std::make_shared<Jump3D::JumpAnimation>(sample,*m_playback.hill);
+    studioSeek(m_inrunOnAir?.2:.63);
+    return true;
+}
+
+void Jump3DView::studioSeek(double fraction)
+{
+    if(!m_sample)return;
+    const auto &a=*m_sample;
+    double f=std::clamp(fraction,0.,1.);
+    // The threshold and the landing are always at the same two marks on the slider.
+    m_sampleTime=f<.4?a.departure()+f/.4*(a.takeoff()-a.departure()):
+        f<.85?a.takeoff()+(f-.4)/.45*(a.landing()-a.takeoff()):
+        a.landing()+(f-.85)/.15*(a.standstill()-a.landing());
+    const bool before=m_inrunOnAir;
+    m_inrunOnAir=m_playback.cameras.showsInrun(a,m_sampleTime);
+    publish();
+    if(before!=m_inrunOnAir)emit settingsChanged();
+}
+
+void Jump3DView::compareStudio(bool original)
+{
+    if(!m_sample)return;
+    m_compare=original;publish();
+}
+
+void Jump3DView::endStudio(bool save)
+{
+    if(!m_sample)return;
+    m_sample.reset();m_compare=false;
+    if(save) {
+        const auto &c=m_playback.cameras;
+        QSettings settings;
+        settings.setValue(m_cameraPrefix+"flightCamera",int(c.flight));
+        settings.setValue(m_cameraPrefix+"inrunCamera",int(c.inrun));
+        settings.setValue(m_cameraPrefix+"wholeCamera",int(c.whole));
+        settings.setValue(m_cameraPrefix+"flightZoom",int(c.zoomStyle));
+        for(int i=0;i<judgeSlot;++i)if(!same(m_saved[i],m_controls[i]))store(i);
+    } else {
+        m_playback.cameras=m_originalCameras;
+        std::copy_n(m_originalViews,viewCount,m_controls);
+    }
+    m_inrunOnAir=m_sample?m_playback.cameras.showsInrun(*m_sample,m_sampleTime):m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
+    applyControls();publish();emit settingsChanged();
+    if(m_resumeStudio)setPaused(false);
+}
+
+QVariantMap Jump3DView::studioValues() const
+{
+    const auto &c=control();
+    const bool travel=freedom()==Travels,turn=freedom()==Turns;
+    return {{"hill",m_playback.hill?m_playback.hill->certificate().place:QString()},{"zoom",1/c.zoom},{"pan",travel?c.azimuth:turn?c.turn*90:c.around},
+        {"angle",travel?c.elevation:turn?c.tilt*55:c.over},{"height",turn?c.rise:c.up},
+        {"shift",turn?c.along:c.right},{"distance",c.aside}};
+}
+
+void Jump3DView::studioAdjust(const QString &key,double value)
+{
+    if(!m_sample || !std::isfinite(value))return;
+    auto &c=m_controls[slot()];
+    const bool travel=freedom()==Travels,turn=freedom()==Turns;
+    if(key=="zoom")c.zoom=boundedZoom(1/std::max(.01,value));
+    else if(key=="pan") {
+        if(travel)c.azimuth=std::remainder(value,360.);
+        else if(turn)c.turn=qBound(-1.4,value/90,1.4);
+        else c.around=std::remainder(value,360.);
+    } else if(key=="angle") {
+        if(travel)c.elevation=qBound(lowestView,value,highestView);
+        else if(turn)c.tilt=qBound(-.8,value/55,.8);
+        else c.over=qBound(-60.,value,90.);
+    } else if(key=="height") {
+        if(turn)c.rise=qBound(.8,value,60.);
+        else c.up=qBound(-12.,value,station()?60.:25.);
+    } else if(key=="shift") {
+        if(turn)c.along=qBound(-1.05,value,2.2);
+        else c.right=qBound(-25.,value,25.);
+    } else if(key=="distance")c.aside=qBound(turn?-25.:-100.,value,206.);
+    else return;
+    controlChanged();
+}
+
+// One portable set contains all viewing positions, indexed by stable settings
+// keys. Read into a temporary copy so a damaged file cannot change the shot.
+QString Jump3DView::studioFile(bool writing)
+{
+    if(!m_sample)return {};
+    const auto &hill=m_playback.hill->certificate();
+    const auto folder=UserDataPaths::path("Kamery");
+    QDir().mkpath(folder);
+    const QString filter=tr("Kamery Sj.Sim (*.sjsim-camera)");
+    if(writing) {
+        QString name=hill.place;
+        name.replace(QRegularExpression("[^\\p{L}0-9 _-]"),"_");
+        auto path=QFileDialog::getSaveFileName(nullptr,tr("Eksportuj zestaw kamer"),folder+"/"+name+" HS"+QString::number(hill.hs)+".sjsim-camera",filter);
+        if(path.isEmpty())return {};
+        if(!path.endsWith(".sjsim-camera",Qt::CaseInsensitive)) {
+            path+=".sjsim-camera";
+            if(QFileInfo::exists(path))return tr("Plik już istnieje. Wybierz inną nazwę.");
+        }
+        QJsonObject views;
+        for(int i=0;i<judgeSlot;++i) {
+            const auto &c=m_controls[i];
+            views[savedViewKey(i)]=QJsonArray{c.zoom,int(c.mirrored),c.azimuth,c.elevation,c.along,c.rise,c.aside,c.turn,c.tilt,c.right,c.up,c.around,c.over};
+        }
+        const QJsonObject data{{"format","Sj.Sim cameras 1"},{"hill",hill.place},{"hs",hill.hs},{"flight",camera()},
+            {"inrun",inrunCamera()},{"whole",wholeCamera()},{"zoom",flightZoom()},{"views",views}};
+        const auto bytes=QJsonDocument(data).toJson(QJsonDocument::Compact);
+        QSaveFile file(path);
+        if(!file.open(QIODevice::WriteOnly) || file.write(bytes)!=bytes.size() || !file.commit())return tr("Nie udało się zapisać kamer.");
+        return tr("Zapisano %1").arg(QFileInfo(path).fileName());
+    }
+    const auto path=QFileDialog::getOpenFileName(nullptr,tr("Wczytaj zestaw kamer"),folder,filter);
+    if(path.isEmpty())return {};
+    QFile file(path);
+    const auto invalid=tr("Nieprawidłowy zestaw kamer. Zachowano obecne ustawienia.");
+    if(!file.open(QIODevice::ReadOnly) || file.size()>131072)return invalid;
+    const auto data=QJsonDocument::fromJson(file.read(131073)).object();
+    const int flight=data["flight"].toInt(-1),inrun=data["inrun"].toInt(-1),whole=data["whole"].toInt(-1),zoom=data["zoom"].toInt(-1);
+    if(data["format"]!="Sj.Sim cameras 1" || flight<0 || flight>=CameraCount || inrun<0 || inrun>=InrunCameraCount ||
+       whole<0 || whole>=WholeCameraCount || zoom<0 || zoom>int(Jump3D::FlightZoom::PullBack))return invalid;
+    const auto views=data["views"].toObject();
+    Jump3D::CameraControl result[judgeSlot];
+    for(int i=0;i<judgeSlot;++i) {
+        const auto v=views[savedViewKey(i)].toArray();
+        if(v.size()!=13)return invalid;
+        double n[13];
+        for(int j=0;j<13;++j) {
+            if(!v[j].isDouble())return invalid;
+            n[j]=v[j].toDouble();
+            if(!std::isfinite(n[j]) || std::abs(n[j])>10000)return invalid;
+        }
+        auto &c=result[i];
+        c.zoom=boundedZoom(n[0]);c.mirrored=n[1]==1 && i!=FirstPerson && !(i>=wholeSlot && Jump3D::CameraChoice::oneSided(Jump3D::WholeCamera(i-wholeSlot+1)));
+        c.azimuth=std::remainder(n[2],360.);c.elevation=qBound(lowestView,n[3],highestView);
+        c.along=qBound(-1.05,n[4],2.2);c.rise=qBound(.8,n[5],60.);c.aside=qBound(-100.,n[6],206.);
+        c.turn=qBound(-1.4,n[7],1.4);c.tilt=qBound(-.8,n[8],.8);c.right=qBound(-25.,n[9],25.);c.up=qBound(-12.,n[10],60.);
+        c.around=std::remainder(n[11],360.);c.over=qBound(-60.,n[12],90.);
+    }
+    std::copy_n(result,judgeSlot,m_controls);
+    auto &c=m_playback.cameras;
+    c.flight=Jump3D::CameraKind(flight);c.inrun=Jump3D::InrunCamera(inrun);c.whole=Jump3D::WholeCamera(whole);c.zoomStyle=Jump3D::FlightZoom(zoom);
+    applyControls();m_inrunOnAir=c.showsInrun(*m_sample,m_sampleTime);publish();emit settingsChanged();
+    return tr("Wczytano %1. Zapisz, aby używać na tej skoczni.").arg(QFileInfo(path).fileName());
 }
 
 void Jump3DView::loadCameras(const QString &hillId)
@@ -732,7 +910,7 @@ void Jump3DView::loadCameras(const QString &hillId)
             if(valid) {
                 control.zoom=boundedZoom(n[0]);control.mirrored=n[1]==1 && i!=FirstPerson && i!=judgeSlot && !(i>=wholeSlot && Jump3D::CameraChoice::oneSided(Jump3D::WholeCamera(i-wholeSlot+1)));control.azimuth=std::remainder(n[2],360.);control.elevation=qBound(lowestView,n[3],highestView);
                 control.along=qBound(-1.05,n[4],2.2);control.rise=qBound(.8,n[5],60.);control.aside=std::max(-100.,n[6]);
-                control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],25.);control.around=std::remainder(n[11],360.);control.over=qBound(-60.,n[12],90.);
+                control.turn=qBound(-1.4,n[7],1.4);control.tilt=qBound(-.8,n[8],.8);control.right=qBound(-25.,n[9],25.);control.up=qBound(-12.,n[10],60.);control.around=std::remainder(n[11],360.);control.over=qBound(-60.,n[12],90.);
             }
         }
         m_saved[i]=control;
@@ -744,27 +922,27 @@ void Jump3DView::setFlightZoom(int style)
 {
     if(style==flightZoom() || style<0 || style>int(Jump3D::FlightZoom::PullBack))return;
     m_playback.cameras.zoomStyle=Jump3D::FlightZoom(style);
-    QSettings().setValue(m_cameraPrefix+"flightZoom",style);
+    if(!m_sample)QSettings().setValue(m_cameraPrefix+"flightZoom",style);
     publish();emit settingsChanged();
 }
 
 void Jump3DView::setCamera(int camera)
 {
     camera=qBound(0,camera,CameraCount-1);if(camera==this->camera())return;
-    m_playback.cameras.flight=Jump3D::CameraKind(camera);QSettings().setValue(m_cameraPrefix+"flightCamera",camera);applyControls();publish();emit settingsChanged();
+    m_playback.cameras.flight=Jump3D::CameraKind(camera);if(!m_sample)QSettings().setValue(m_cameraPrefix+"flightCamera",camera);applyControls();publish();emit settingsChanged();
 }
 void Jump3DView::setInrunCamera(int camera)
 {
     camera=qBound(0,camera,InrunCameraCount-1);if(camera==inrunCamera())return;
-    m_playback.cameras.inrun=Jump3D::InrunCamera(camera);QSettings().setValue(m_cameraPrefix+"inrunCamera",camera);
-    m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
+    m_playback.cameras.inrun=Jump3D::InrunCamera(camera);if(!m_sample)QSettings().setValue(m_cameraPrefix+"inrunCamera",camera);
+    m_inrunOnAir=m_sample?m_playback.cameras.showsInrun(*m_sample,m_sampleTime):m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
     applyControls();publish();emit settingsChanged();
 }
 void Jump3DView::setWholeCamera(int camera)
 {
     camera=qBound(0,camera,WholeCameraCount-1);if(camera==wholeCamera())return;
-    m_playback.cameras.whole=Jump3D::WholeCamera(camera);QSettings().setValue(m_cameraPrefix+"wholeCamera",camera);
-    m_inrunOnAir=m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
+    m_playback.cameras.whole=Jump3D::WholeCamera(camera);if(!m_sample)QSettings().setValue(m_cameraPrefix+"wholeCamera",camera);
+    m_inrunOnAir=m_sample?m_playback.cameras.showsInrun(*m_sample,m_sampleTime):m_playback.running && m_playback.animation && m_playback.cameras.showsInrun(*m_playback.animation,m_playback.waiting?0:now());
     applyControls();publish();emit settingsChanged();
 }
 bool Jump3DView::mirrorable() const
@@ -811,7 +989,7 @@ void Jump3DView::store(int slot)
 void Jump3DView::controlChanged()
 {
     const int i=slot();
-    if(m_saved[i].zoom!=m_controls[i].zoom) {
+    if(!m_sample && m_saved[i].zoom!=m_controls[i].zoom) {
         const auto shown=m_controls[i];
         m_controls[i]=m_saved[i];m_controls[i].zoom=shown.zoom;
         store(i);m_controls[i]=shown;

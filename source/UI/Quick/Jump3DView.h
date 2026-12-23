@@ -254,6 +254,14 @@ public:
     double zoom() const {return control().zoom;}
     bool mirrored() const {return control().mirrored;}
     bool viewUnsaved() const;
+    Q_PROPERTY(QVariantMap studioValues READ studioValues NOTIFY settingsChanged)
+    QVariantMap studioValues() const;
+    Q_INVOKABLE bool beginStudio();
+    Q_INVOKABLE void studioSeek(double fraction);
+    Q_INVOKABLE void studioAdjust(const QString &key,double value);
+    Q_INVOKABLE void compareStudio(bool original);
+    Q_INVOKABLE void endStudio(bool save);
+    Q_INVOKABLE QString studioFile(bool writing);
     Q_INVOKABLE void saveView();
     void setMirrored(bool mirrored);
     bool viewChanged() const;
@@ -367,6 +375,10 @@ private:
     int slot() const {return m_playback.role==Judge && !usualCameras()?judgeSlot:wholeCamera()!=WholeNone?wholeSlot+wholeCamera()-1:m_inrunOnAir?CameraCount+inrunCamera():camera();}
     static Jump3D::CameraControl usualControl(int slot);
     static int freedom(int slot);
+    std::shared_ptr<const Jump3D::JumpAnimation> m_sample;
+    Jump3D::CameraChoice m_originalCameras;
+    double m_sampleTime=0;
+    bool m_compare=false,m_resumeStudio=false;
     QString m_cameraPrefix;
     void loadCameras(const QString &hillId);
     static QString savedViewKey(int slot);
@@ -390,6 +402,7 @@ private:
     void updateSound();
     Jump3DPlayback m_playback;
     static constexpr int wholeSlot=CameraCount+InrunCameraCount,judgeSlot=wholeSlot+WholeCameraCount-1,viewCount=judgeSlot+1;
+    Jump3D::CameraControl m_originalViews[viewCount];
     Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump, at last the eyes of the judge
     QVariantList m_fanStands;int m_fanPlace=0;
     QTimer m_shotTimer;QString m_shotCard;QVector<Jump3D::ProgrammeShot> m_usedShots;bool m_background=false,m_shotWhole=false;int m_jingleWaits=0,m_jingles=0; // of the programme
