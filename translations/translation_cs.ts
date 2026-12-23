@@ -29601,7 +29601,63 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Pokaż zakończenie</source>
             <translation>Zobrazit závěr</translation>
         </message>
-    </context>
+        <message>
+        <source>Wybierz kamerę rozbiegu, lotu lub całego skoku</source>
+        <translation>Vyberte kameru pro nájezd, let nebo celý skok</translation>
+    </message>
+    <message>
+        <source>Zmień stronę kamery (S)</source>
+        <translation>Změnit stranu kamery (S)</translation>
+    </message>
+    <message>
+        <source>Wolna kamera (F)</source>
+        <translation>Volná kamera (F)</translation>
+    </message>
+    <message>
+        <source>Ustaw kadr na próbnym skoku i udostępnij kamery</source>
+        <translation>Nastavte záběr při zkušebním skoku a sdílejte kamery</translation>
+    </message>
+    <message>
+        <source>Zapisz</source>
+        <translation>Uložit</translation>
+    </message>
+    <message>
+        <source>Zapisz widok na tej skoczni (Ctrl+S)</source>
+        <translation>Uložit záběr pro tento můstek (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Skróty klawiatury i myszy (H)</source>
+        <translation>Klávesové zkratky a myš (H)</translation>
+    </message>
+    <message>
+        <source>Kadr i położenie kamery</source>
+        <translation>Záběr a poloha kamery</translation>
+    </message>
+    <message>
+        <source>Zapisano kamery tej skoczni</source>
+        <translation>Kamery pro tento můstek byly uloženy</translation>
+    </message>
+    <message>
+        <source>Rozbieg</source>
+        <translation>Nájezd</translation>
+    </message>
+    <message>
+        <source>Lot</source>
+        <translation>Let</translation>
+    </message>
+    <message>
+        <source>Edytor kamer</source>
+        <translation>Editor kamer</translation>
+    </message>
+    <message>
+        <source>Lewo</source>
+        <translation>Vlevo</translation>
+    </message>
+    <message>
+        <source>Prawo</source>
+        <translation>Vpravo</translation>
+    </message>
+</context>
 <context>
     <name>Jump3DTrial</name>
         <message>
@@ -30502,7 +30558,39 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <source>Przedskoczek</source>
             <translation>Předskokan</translation>
         </message>
-        </context>
+            <message>
+        <source>Kamery Sj.Sim (*.sjsim-camera)</source>
+        <translation>Kamery Sj.Sim (*.sjsim-camera)</translation>
+    </message>
+    <message>
+        <source>Eksportuj zestaw kamer</source>
+        <translation>Exportovat sadu kamer</translation>
+    </message>
+    <message>
+        <source>Plik już istnieje. Wybierz inną nazwę.</source>
+        <translation>Soubor již existuje. Zvolte jiný název.</translation>
+    </message>
+    <message>
+        <source>Nie udało się zapisać kamer.</source>
+        <translation>Kamery se nepodařilo uložit.</translation>
+    </message>
+    <message>
+        <source>Zapisano %1</source>
+        <translation>Uloženo %1</translation>
+    </message>
+    <message>
+        <source>Wczytaj zestaw kamer</source>
+        <translation>Načíst sadu kamer</translation>
+    </message>
+    <message>
+        <source>Nieprawidłowy zestaw kamer. Zachowano obecne ustawienia.</source>
+        <translation>Neplatná sada kamer. Aktuální nastavení zůstalo zachováno.</translation>
+    </message>
+    <message>
+        <source>Wczytano %1. Zapisz, aby używać na tej skoczni.</source>
+        <translation>Načteno %1. Uložte pro použití na tomto můstku.</translation>
+    </message>
+</context>
 <context>
     <name>BroadcastRow</name>
     <message>
@@ -35945,4 +36033,131 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
             <translation>Uložený závod je neúplný.</translation>
         </message>
     </context>
+<context>
+    <name>Jump3DCameraStudio</name>
+    <message>
+        <source>Siatka</source>
+        <translation>Mřížka</translation>
+    </message>
+    <message>
+        <source>Poprzedni kadr</source>
+        <translation>Předchozí záběr</translation>
+    </message>
+    <message>
+        <source>Porównaj</source>
+        <translation>Porovnat</translation>
+    </message>
+    <message>
+        <source>Przytrzymaj, aby zobaczyć poprzedni kadr</source>
+        <translation>Podržením zobrazíte předchozí záběr</translation>
+    </message>
+    <message>
+        <source>Rozbieg</source>
+        <translation>Nájezd</translation>
+    </message>
+    <message>
+        <source>Próg</source>
+        <translation>Hrana</translation>
+    </message>
+    <message>
+        <source>Lot</source>
+        <translation>Let</translation>
+    </message>
+    <message>
+        <source>Lądowanie</source>
+        <translation>Dopad</translation>
+    </message>
+    <message>
+        <source>Odtwórz lub zatrzymaj próbny skok</source>
+        <translation>Přehrát nebo pozastavit zkušební skok</translation>
+    </message>
+    <message>
+        <source>Próbny skok</source>
+        <translation>Zkušební skok</translation>
+    </message>
+    <message>
+        <source>Edytor kamer</source>
+        <translation>Editor kamer</translation>
+    </message>
+    <message>
+        <source>Kamera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Cały skok</source>
+        <translation>Celý skok</translation>
+    </message>
+    <message>
+        <source>Strona</source>
+        <translation>Strana</translation>
+    </message>
+    <message>
+        <source>Lewo</source>
+        <translation>Vlevo</translation>
+    </message>
+    <message>
+        <source>Prawo</source>
+        <translation>Vpravo</translation>
+    </message>
+    <message>
+        <source>Zoom w locie</source>
+        <translation>Zoom za letu</translation>
+    </message>
+    <message>
+        <source>Powiększenie</source>
+        <translation>Zvětšení</translation>
+    </message>
+    <message>
+        <source>Obrót</source>
+        <translation>Otočení</translation>
+    </message>
+    <message>
+        <source>Nachylenie</source>
+        <translation>Sklon</translation>
+    </message>
+    <message>
+        <source>Wysokość</source>
+        <translation>Výška</translation>
+    </message>
+    <message>
+        <source>Wzdłuż skoczni</source>
+        <translation>Podél můstku</translation>
+    </message>
+    <message>
+        <source>Przesunięcie</source>
+        <translation>Posun</translation>
+    </message>
+    <message>
+        <source>Odsunięcie</source>
+        <translation>Vzdálenost</translation>
+    </message>
+    <message>
+        <source>Przywróć domyślny kadr</source>
+        <translation>Obnovit výchozí záběr</translation>
+    </message>
+    <message>
+        <source>Zestaw kamer · .sjsim-camera</source>
+        <translation>Sada kamer · .sjsim-camera</translation>
+    </message>
+    <message>
+        <source>Wczytaj</source>
+        <translation>Načíst</translation>
+    </message>
+    <message>
+        <source>Eksportuj</source>
+        <translation>Exportovat</translation>
+    </message>
+    <message>
+        <source>Zapisz wszystkie kamery do udostępnienia</source>
+        <translation>Uložit všechny kamery ke sdílení</translation>
+    </message>
+    <message>
+        <source>Anuluj</source>
+        <translation>Zrušit</translation>
+    </message>
+    <message>
+        <source>Zapisz dla skoczni</source>
+        <translation>Uložit pro můstek</translation>
+    </message>
+</context>
 </TS>

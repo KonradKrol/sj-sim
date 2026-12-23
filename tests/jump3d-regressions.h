@@ -946,6 +946,22 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(button,"clicked");
     // The athlete waits on the beam; nothing is decided before the jump is called.
     check(waitFor([&]{return view() && view()->waiting();},22000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
+    {
+        auto *studio=item(content,"jump3DCameraStudio");
+        auto *edit=item(content,"jump3DStudio");
+        check(edit && studio && QMetaObject::invokeMethod(edit,"clicked") && studio->isVisible(),"open camera editor from competition");
+        const int before=view()->camera();
+        view()->studioSeek(.7);view()->setCamera(Jump3DView::Tower);
+        const auto initial=view()->studioValues();
+        view()->studioAdjust("height",17);view()->compareStudio(true);view()->compareStudio(false);
+        check(view()->studioValues()["height"].toDouble()==17 && jumps()==0 && view()->waiting(),"sample has its own timeline and no score");
+        QTest::qWait(250);
+        check(QMetaObject::invokeMethod(studio,"finish",Q_ARG(QVariant,QVariant(false))) && view()->camera()==before && !studio->isVisible(),"cancel restores original view");
+        view()->setCamera(Jump3DView::Tower);
+        check(view()->beginStudio(),"reopen camera editor");view()->studioSeek(.7);
+        check(view()->studioValues()==initial,"cancel restores original framing");
+        view()->endStudio(false);view()->setCamera(before);
+    }
     check(waitFor([&]{return view()->soundPlaying();},10000),"the crowd is heard in the window of the competition");
     {const int loudness=view()->crowdVolume(),jumper=view()->jumperVolume();const int weather=view()->weatherVolume();view()->setCrowdVolume(0);view()->setJumperVolume(0);view()->setWeatherVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);view()->setJumperVolume(jumper);view()->setWeatherVolume(weather);check(waitFor([&]{return view()->soundPlaying();},10000),"the sound comes back");}
     check(view()->environment()["dated"].toBool()==info.getScheduledDate().isValid(),"the season can follow the date of the competition");

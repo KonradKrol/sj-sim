@@ -29600,7 +29600,63 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Pokaż zakończenie</source>
             <translation>Show ending</translation>
         </message>
-    </context>
+        <message>
+        <source>Wybierz kamerę rozbiegu, lotu lub całego skoku</source>
+        <translation>Choose a camera for the inrun, flight or full jump</translation>
+    </message>
+    <message>
+        <source>Zmień stronę kamery (S)</source>
+        <translation>Switch camera side (S)</translation>
+    </message>
+    <message>
+        <source>Wolna kamera (F)</source>
+        <translation>Free camera (F)</translation>
+    </message>
+    <message>
+        <source>Ustaw kadr na próbnym skoku i udostępnij kamery</source>
+        <translation>Frame a sample jump and share your cameras</translation>
+    </message>
+    <message>
+        <source>Zapisz</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Zapisz widok na tej skoczni (Ctrl+S)</source>
+        <translation>Save this view for the hill (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Skróty klawiatury i myszy (H)</source>
+        <translation>Keyboard and mouse shortcuts (H)</translation>
+    </message>
+    <message>
+        <source>Kadr i położenie kamery</source>
+        <translation>Framing and camera position</translation>
+    </message>
+    <message>
+        <source>Zapisano kamery tej skoczni</source>
+        <translation>Cameras saved for this hill</translation>
+    </message>
+    <message>
+        <source>Rozbieg</source>
+        <translation>Inrun</translation>
+    </message>
+    <message>
+        <source>Lot</source>
+        <translation>Flight</translation>
+    </message>
+    <message>
+        <source>Edytor kamer</source>
+        <translation>Camera editor</translation>
+    </message>
+    <message>
+        <source>Lewo</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <source>Prawo</source>
+        <translation>Right</translation>
+    </message>
+</context>
 <context>
     <name>Jump3DTrial</name>
         <message>
@@ -30501,7 +30557,39 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <source>Przedskoczek</source>
             <translation>Forerunner</translation>
         </message>
-        </context>
+            <message>
+        <source>Kamery Sj.Sim (*.sjsim-camera)</source>
+        <translation>Sj.Sim cameras (*.sjsim-camera)</translation>
+    </message>
+    <message>
+        <source>Eksportuj zestaw kamer</source>
+        <translation>Export camera set</translation>
+    </message>
+    <message>
+        <source>Plik już istnieje. Wybierz inną nazwę.</source>
+        <translation>File already exists. Choose another name.</translation>
+    </message>
+    <message>
+        <source>Nie udało się zapisać kamer.</source>
+        <translation>Could not save cameras.</translation>
+    </message>
+    <message>
+        <source>Zapisano %1</source>
+        <translation>Saved %1</translation>
+    </message>
+    <message>
+        <source>Wczytaj zestaw kamer</source>
+        <translation>Load camera set</translation>
+    </message>
+    <message>
+        <source>Nieprawidłowy zestaw kamer. Zachowano obecne ustawienia.</source>
+        <translation>Invalid camera set. Current settings kept.</translation>
+    </message>
+    <message>
+        <source>Wczytano %1. Zapisz, aby używać na tej skoczni.</source>
+        <translation>Loaded %1. Save to use on this hill.</translation>
+    </message>
+</context>
 <context>
     <name>BroadcastRow</name>
     <message>
@@ -35944,4 +36032,131 @@ Close the previous Sj.Sim window and try again.</translation></message></context
             <translation>The saved competition is incomplete.</translation>
         </message>
     </context>
+<context>
+    <name>Jump3DCameraStudio</name>
+    <message>
+        <source>Siatka</source>
+        <translation>Grid</translation>
+    </message>
+    <message>
+        <source>Poprzedni kadr</source>
+        <translation>Previous view</translation>
+    </message>
+    <message>
+        <source>Porównaj</source>
+        <translation>Compare</translation>
+    </message>
+    <message>
+        <source>Przytrzymaj, aby zobaczyć poprzedni kadr</source>
+        <translation>Hold to see the previous framing</translation>
+    </message>
+    <message>
+        <source>Rozbieg</source>
+        <translation>Inrun</translation>
+    </message>
+    <message>
+        <source>Próg</source>
+        <translation>Takeoff</translation>
+    </message>
+    <message>
+        <source>Lot</source>
+        <translation>Flight</translation>
+    </message>
+    <message>
+        <source>Lądowanie</source>
+        <translation>Landing</translation>
+    </message>
+    <message>
+        <source>Odtwórz lub zatrzymaj próbny skok</source>
+        <translation>Play or pause the sample jump</translation>
+    </message>
+    <message>
+        <source>Próbny skok</source>
+        <translation>Sample jump</translation>
+    </message>
+    <message>
+        <source>Edytor kamer</source>
+        <translation>Camera editor</translation>
+    </message>
+    <message>
+        <source>Kamera</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Cały skok</source>
+        <translation>Full jump</translation>
+    </message>
+    <message>
+        <source>Strona</source>
+        <translation>Side</translation>
+    </message>
+    <message>
+        <source>Lewo</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <source>Prawo</source>
+        <translation>Right</translation>
+    </message>
+    <message>
+        <source>Zoom w locie</source>
+        <translation>Flight zoom</translation>
+    </message>
+    <message>
+        <source>Powiększenie</source>
+        <translation>Zoom</translation>
+    </message>
+    <message>
+        <source>Obrót</source>
+        <translation>Rotation</translation>
+    </message>
+    <message>
+        <source>Nachylenie</source>
+        <translation>Tilt</translation>
+    </message>
+    <message>
+        <source>Wysokość</source>
+        <translation>Height</translation>
+    </message>
+    <message>
+        <source>Wzdłuż skoczni</source>
+        <translation>Along the hill</translation>
+    </message>
+    <message>
+        <source>Przesunięcie</source>
+        <translation>Offset</translation>
+    </message>
+    <message>
+        <source>Odsunięcie</source>
+        <translation>Distance</translation>
+    </message>
+    <message>
+        <source>Przywróć domyślny kadr</source>
+        <translation>Reset framing</translation>
+    </message>
+    <message>
+        <source>Zestaw kamer · .sjsim-camera</source>
+        <translation>Camera set · .sjsim-camera</translation>
+    </message>
+    <message>
+        <source>Wczytaj</source>
+        <translation>Load</translation>
+    </message>
+    <message>
+        <source>Eksportuj</source>
+        <translation>Export</translation>
+    </message>
+    <message>
+        <source>Zapisz wszystkie kamery do udostępnienia</source>
+        <translation>Save all cameras for sharing</translation>
+    </message>
+    <message>
+        <source>Anuluj</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Zapisz dla skoczni</source>
+        <translation>Save for this hill</translation>
+    </message>
+</context>
 </TS>

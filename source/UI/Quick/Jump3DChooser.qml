@@ -4,6 +4,9 @@ import QtQuick.Controls 2.15
 // One choice of the 3D window: shows what is chosen, the list explains every possibility.
 Jump3DButton {
     id: chooser
+    property var tabs: []
+    property int tab: 0
+    property int initialTab: 0
     property string caption
     property var choices: []         // {name, note, key}
     property int current: 0
@@ -15,7 +18,7 @@ Jump3DButton {
     text: choices[current] ? choices[current].name : ""
     Accessible.name: caption+": "+text
     implicitHeight: Theme.captionMetrics.height+Theme.dp(14)
-    onClicked: list.visible ? list.close() : list.open()
+    onClicked: {if(list.visible)list.close();else {tab=initialTab;list.open()}}
     implicitWidth: Math.ceil(answer.implicitWidth)+leftPadding+rightPadding
     contentItem: Item {
       implicitWidth: answer.implicitWidth; implicitHeight: answer.implicitHeight
@@ -41,7 +44,24 @@ Jump3DButton {
         exit: PopupFade { leaving: true }
         background: Rectangle { color: Qt.rgba(Theme.stadium.r*.55,Theme.stadium.g*.55,Theme.stadium.b*.55,.95); radius: Theme.controlRadius+Theme.dp(2); border.width: 1; border.color: Qt.rgba(Theme.snow.r,Theme.snow.g,Theme.snow.b,.2) }
         onOpened: {const row=rows.itemAt(chooser.current);if(row)row.forceActiveFocus()}
+        topPadding: chooser.tabs.length ? tabRow.height+Theme.dp(12) : padding
+        Row {
+            id: tabRow
+            parent: list.background
+            x: Theme.dp(6); y: Theme.dp(6)
+            spacing: Theme.dp(2)
+            Repeater {
+                model: chooser.tabs
+                Jump3DButton {
+                    width: (list.width-Theme.dp(12)-(chooser.tabs.length-1)*tabRow.spacing)/chooser.tabs.length
+                    text: modelData; checked: chooser.tab===index
+                    font.pointSize: Theme.caption
+                    onClicked: {chooser.tab=index;scroll.contentY=0}
+                }
+            }
+        }
         contentItem: Flickable {
+            id: scroll
             implicitHeight: column.implicitHeight; contentHeight: column.implicitHeight; clip: true
             boundsBehavior: Flickable.StopAtBounds
             Column {

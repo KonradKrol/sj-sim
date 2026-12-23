@@ -207,6 +207,7 @@
 <file>PlaceChange.qml</file>
 <file>Jump3DFlightData.qml</file>
 <file>Jump3DSurroundings.qml</file>
+<file>Jump3DCameraStudio.qml</file>
 <file>Jump3DWindow.qml</file>
 <file>icons/tools/jump3d.svg</file>
 <file>RaceControls.qml</file>
