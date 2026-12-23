@@ -69,7 +69,7 @@ Pane {
                 border.color: Theme.accent
                 radius: Theme.dp(6)
                 Accessible.role: Accessible.StaticText
-                Accessible.name: qsTr("Awans do konkursu")
+                Accessible.name: card.summary.roundQualified ? qsTr("Awans do następnej serii") : qsTr("Awans do konkursu")
                 Label {
                     id: qualifiedLabel
                     anchors.centerIn: parent

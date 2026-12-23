@@ -1109,20 +1109,27 @@ void QuickBridge::refresh() {
         }
         // The place after the rounds before stays beside the athlete during the whole jump.
         if(auto *manager=window?window->getManager():nullptr;manager && displayedJump && displayedJump->getJumper() && !(history && history->active())) {
-            const bool team=dynamic_cast<TeamCompetitionManager *>(manager);auto *preview=qobject_cast<JumperCompetitionResultsWidget *>(selected);
+            auto *team=dynamic_cast<TeamCompetitionManager *>(manager);auto *preview=qobject_cast<JumperCompetitionResultsWidget *>(selected);
             const int jumps=team?qMax(1,manager->getCompetitionRules()->getJumpersInTeamCount()):1; // of one round
             auto *ranked=!team?manager->getResults()->getResultOfIndividualJumper(displayedJump->getJumper())
                 :displayedJump->getJumper()==window->latestJumper() && window->latestTeam()?manager->getResults()->getResultOfTeam(const_cast<Team *>(window->latestTeam())):nullptr;
             if((stage==0 || stage>=5) && window->isJump3DOpen() && ranked
-                && manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications
                 && !displayedJump->getDNS() && !displayedJump->getDSQ()) {
-                const int qualification=team?manager->qualificationStatus(ranked->getTeam())
-                                            :manager->qualificationStatus(displayedJump->getJumper());
-                summary["qualified"]=qualification==StartListCompetitorStatus::SureAdvanced;
+                const bool intoContest=manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications
+                    && (team?manager->qualificationStatus(ranked->getTeam()):manager->qualificationStatus(displayedJump->getJumper()))
+                        ==StartListCompetitorStatus::SureAdvanced;
+                bool intoRound=false;
+                if(manager->getActualRound()<manager->effectiveRoundsCount() && ranked->getScoringRound()==manager->getActualRound()) {
+                    if(team)intoRound=team->getAdvanceStatusOfTeam(ranked->getTeam())==StartListCompetitorStatus::SureAdvanced;
+                    else if(const auto *status=StartListCompetitorStatus::getStatusOfJumper(displayedJump->getJumper(),manager->getStartListStatusesReference()))
+                        intoRound=status->getAdvanceStatus()==StartListCompetitorStatus::SureAdvanced;
+                }
+                summary["qualified"]=intoContest || intoRound;
+                summary["roundQualified"]=intoRound && !intoContest;
             }
             const int round=!ranked?1:team?(int(ranked->getJumps().size())-1)/jumps+1:preview && preview->getJumperResult()?preview->selectedRound()+1:1;
             if(round>1)if(const auto standing=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,(round-1)*jumps);!standing.isEmpty()) {
-                summary["placeBefore"]=standing.value("position");summary["roundBefore"]=round-1;summary["teamBefore"]=team;
+                summary["placeBefore"]=standing.value("position");summary["roundBefore"]=round-1;summary["teamBefore"]=team!=nullptr;
             }
         }
         if(summary!=m_jumpSummary) { m_jumpSummary=summary;emit changed(); }
