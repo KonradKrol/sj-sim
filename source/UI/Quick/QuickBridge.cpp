@@ -2025,7 +2025,18 @@ void QuickBridge::openJump3D(QObject *object)
     view->setImportance(event==CompetitionInfo::Competition?1:event==CompetitionInfo::Qualifications?.72:event==CompetitionInfo::TrialRound?.62:.36);
     connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
     const auto certificate=[window]{return raceHillShape(window->getManager()->getCompetitionInfo()->getHill());};
-    connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view]{if(!playJump3D(*window,*view))window->setJump3DOpen(false);});
+    connect(window,&CompetitionManagerWindow::jump3DStarted,view,[window,view,certificate](const JumpData &jump,double,double,int number){
+        // DSQ and DNS have a result but no replay. Leave the beam and show the result card.
+        if(jump.getDSQ() || jump.getDNS()) {
+            if(const auto hill=certificate()) {
+                Jump3D::JumpScript noJump{};
+                noJump.distance=0;
+                view->play(noJump,*hill,QString::number(number),0,0);
+                return;
+            }
+        } else if(playJump3D(*window,*view))return;
+        window->setJump3DOpen(false);
+    });
     connect(window,&CompetitionManagerWindow::judgeChanged,this,&QuickBridge::deferRefresh,Qt::UniqueConnection);
     connect(view,&Jump3DView::cueReached,window,[window](int cue,bool replay){if(!replay)window->setJump3DCue(cue);});
     connect(view,&QObject::destroyed,window,[window]{window->setJump3DOpen(false);});
