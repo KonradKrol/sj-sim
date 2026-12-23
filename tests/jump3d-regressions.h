@@ -953,6 +953,17 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
         const int before=view()->camera();
         view()->studioSeek(.7);view()->setCamera(Jump3DView::Tower);
         const auto initial=view()->studioValues();
+        view()->setStudioCut("edge",1);view()->setStudioCut("landing",0);
+        view()->setStudioCut("after",.31);
+        const auto cuts=view()->studioCuts();
+        const auto segment=[&](double at){view()->studioSeek(at);return view()->studioCuts()["part"].toInt();};
+        check(segment(.4)==Jump3D::CameraChoice::Edge,"separate takeoff camera");
+        view()->studioAdjust("height",11);
+        check(segment(cuts["exit"].toDouble()-.0001)==Jump3D::CameraChoice::Edge &&
+              segment(cuts["exit"].toDouble()+.0001)==Jump3D::CameraChoice::Flight,"cut just after the selected time");
+        check(view()->studioValues()==initial,"takeoff framing is independent of flight");
+        check(segment(.85)==Jump3D::CameraChoice::Touchdown,"separate landing camera");
+        view()->studioSeek(.7);
         view()->studioAdjust("height",17);view()->compareStudio(true);view()->compareStudio(false);
         check(view()->studioValues()["height"].toDouble()==17 && jumps()==0 && view()->waiting(),"sample has its own timeline and no score");
         QTest::qWait(250);

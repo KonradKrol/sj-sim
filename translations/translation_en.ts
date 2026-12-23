@@ -29656,6 +29656,26 @@ Close the previous Sj.Sim window and try again.</translation></message></context
         <source>Prawo</source>
         <translation>Right</translation>
     </message>
+    <message>
+        <source>Przy krawędzi</source>
+        <translation>At the edge</translation>
+    </message>
+    <message>
+        <source>Z boku progu</source>
+        <translation>Beside the takeoff</translation>
+    </message>
+    <message>
+        <source>Najazd na szynie</source>
+        <translation>Rail tracking</translation>
+    </message>
+    <message>
+        <source>Próg</source>
+        <translation>Takeoff</translation>
+    </message>
+    <message>
+        <source>Lądowanie</source>
+        <translation>Landing</translation>
+    </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
@@ -36157,6 +36177,66 @@ Close the previous Sj.Sim window and try again.</translation></message></context
     <message>
         <source>Zapisz dla skoczni</source>
         <translation>Save for this hill</translation>
+    </message>
+    <message>
+        <source>Tutaj</source>
+        <translation>Here</translation>
+    </message>
+    <message>
+        <source>Przenieś zmianę kamery do wskazanego miejsca na osi</source>
+        <translation>Cut at the selected point on the timeline</translation>
+    </message>
+    <message>
+        <source>Ujęcia</source>
+        <translation>Shots</translation>
+    </message>
+    <message>
+        <source>Jedna kamera</source>
+        <translation>Single camera</translation>
+    </message>
+    <message>
+        <source>Dodaj osobną kamerę</source>
+        <translation>Add a separate camera</translation>
+    </message>
+    <message>
+        <source>Przy krawędzi</source>
+        <translation>At the edge</translation>
+    </message>
+    <message>
+        <source>Z boku progu</source>
+        <translation>Beside the takeoff</translation>
+    </message>
+    <message>
+        <source>Najazd na szynie</source>
+        <translation>Rail tracking</translation>
+    </message>
+    <message>
+        <source>Połącz z rozbiegiem</source>
+        <translation>Use the inrun camera</translation>
+    </message>
+    <message>
+        <source>Połącz z lotem</source>
+        <translation>Use the flight camera</translation>
+    </message>
+    <message>
+        <source>Moment zmiany kamery</source>
+        <translation>Cut timing</translation>
+    </message>
+    <message>
+        <source>Próg · przed wybiciem</source>
+        <translation>Takeoff camera · before takeoff</translation>
+    </message>
+    <message>
+        <source>Lot · po wybiciu</source>
+        <translation>Flight camera · after takeoff</translation>
+    </message>
+    <message>
+        <source>Lądowanie · przed kontaktem</source>
+        <translation>Landing camera · before touchdown</translation>
+    </message>
+    <message>
+        <source>Czas od wybicia</source>
+        <translation>Time from takeoff</translation>
     </message>
 </context>
 </TS>

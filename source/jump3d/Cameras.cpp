@@ -187,11 +187,22 @@ float CameraDirector::clearance(const V &at) const
     return ground;
 }
 
-View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds)
+View CameraDirector::update(const CameraChoice &plan,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,double aspect,double seconds)
 {
-    const bool entire=choice.whole!=WholeCamera::None,inrun=choice.showsInrun(animation,frame.time);
+    const auto phase=plan.segment(animation,frame.time);
+    const bool entire=phase==CameraChoice::Entire,inrun=phase==CameraChoice::Run || phase==CameraChoice::Edge;
+    auto choice=plan;
+    if(phase==CameraChoice::Edge) {
+        choice.inrun=InrunCamera(plan.takeoffShot);
+        choice.inrunControl=plan.takeoffControl;
+    } else if(phase==CameraChoice::Touchdown) {
+        choice.flight=CameraKind(plan.landingShot);
+        choice.flightControl=plan.landingControl;
+        choice.zoomStyle=FlightZoom::Native;
+    }
     const auto &control=entire?choice.wholeControl:inrun?choice.inrunControl:choice.flightControl;
-    const int kind=entire?200+int(choice.whole):inrun?100+int(choice.inrun):int(choice.flight);
+    const int kind=entire?200+int(choice.whole):phase==CameraChoice::Edge?300+plan.takeoffShot:
+        phase==CameraChoice::Touchdown?400+plan.landingShot:inrun?100+int(choice.inrun):int(choice.flight);
     const bool jumpInTime=frame.time<m_time-1e-6 || frame.time>m_time+.5;
     if(!m_prepared || (!m_started && m_position<0))prepare(animation);
     if(choice.booth!=m_booth || choice.judging!=m_judging){m_booth=choice.booth;m_judging=choice.judging;m_started=false;}
@@ -203,7 +214,7 @@ View CameraDirector::update(const CameraChoice &choice,const JumpAnimation &anim
     View view;
     if(entire)view=wholeJump(choice.whole,animation,frame,skier,seconds);
     else if(inrun)switch(choice.inrun) {
-        case InrunCamera::Gate:view=operate(gate(animation,frame,skier),frame,seconds);break;
+        case InrunCamera::Gate:view=operate(gate(animation,frame,skier,phase==CameraChoice::Edge?1:plan.takeoffShot>=0?0:-1),frame,seconds);break;
         case InrunCamera::Table:view=operate(table(animation,frame,skier),frame,seconds);break;
         case InrunCamera::Rail:view=operate(rail(animation,frame,skier),frame,seconds);break;
         case InrunCamera::Free:view=free(frame,skier,seconds);break;
@@ -283,7 +294,7 @@ View CameraDirector::portrait(const CameraChoice &choice,const JumpAnimation &an
     return view;
 }
 
-CameraDirector::Shot CameraDirector::gate(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const
+CameraDirector::Shot CameraDirector::gate(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,int fixedPart) const
 {
     // Two places on the inrun. The first one stands below the gate and only turns: the jumper pushes
     // off towards it, passes and races away. Half-way down the second one takes over: two metres
@@ -291,7 +302,7 @@ CameraDirector::Shot CameraDirector::gate(const JumpAnimation &animation,const F
     const V body=skier.pelvis*.6f+skier.head*.4f;Shot shot;shot.target=body;shot.keepsAway=false;
     const double start=m_hill.gateLeft(animation.script().gate),left=frame.time<animation.takeoff()?m_hill.inrunLeftAt(std::min(0.f,frame.position.x())):0;
     const float half=float(m_hill.certificate().b1)*.5f;
-    if(left>start*.5) {
+    if(fixedPart==0 || (fixedPart<0 && left>start*.5)) {
         const double at=start-std::min(6.,start*.12);const auto p=m_hill.inrun(at);const float a=float(m_hill.inrunAngle(at));
         shot.eye=V(float(p.x())+std::sin(a)*1.35f,float(p.y())+std::cos(a)*1.35f,side()*(half+.62f));
         shot.size=2.5f+2.6f*ease(start-8,start*.5,left);shot.targetRate=20;shot.widest=64;
@@ -520,7 +531,7 @@ View CameraDirector::operate(const Shot &shot,const Frame &frame,double seconds)
     // Place the operator before framing, so moving the stand preserves tracking.
     if(m_kind==int(CameraKind::Tower) || m_kind==int(CameraKind::Slope) || m_kind==int(CameraKind::Front)
        || m_kind==int(CameraKind::Lillehammer) || m_kind==int(CameraKind::SideCable) || m_kind==int(CameraKind::FromTable)
-       || (m_kind>=100 && m_kind<=100+int(InrunCamera::Rail))) {
+       || (m_kind>=100 && m_kind<=100+int(InrunCamera::Rail)) || (m_kind>=300 && m_kind<=302) || (m_kind>=400 && m_kind<=403)) {
         eye.setX(eye.x()+float(m_control.right));
         eye.setY(eye.y()+float(m_control.up));
         if(m_control.aside!=6)eye.setZ(std::copysign(std::max(.75f,std::abs(eye.z())+float(m_control.aside-6)),eye.z()));

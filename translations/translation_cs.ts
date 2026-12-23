@@ -29657,6 +29657,26 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
         <source>Prawo</source>
         <translation>Vpravo</translation>
     </message>
+    <message>
+        <source>Przy krawędzi</source>
+        <translation>Na hraně</translation>
+    </message>
+    <message>
+        <source>Z boku progu</source>
+        <translation>Z boku hrany</translation>
+    </message>
+    <message>
+        <source>Najazd na szynie</source>
+        <translation>Jízda po kolejnici</translation>
+    </message>
+    <message>
+        <source>Próg</source>
+        <translation>Hrana</translation>
+    </message>
+    <message>
+        <source>Lądowanie</source>
+        <translation>Dopad</translation>
+    </message>
 </context>
 <context>
     <name>Jump3DTrial</name>
@@ -36158,6 +36178,66 @@ Zavřete předchozí okno Sj.Sim a zkuste to znovu.</translation></message></con
     <message>
         <source>Zapisz dla skoczni</source>
         <translation>Uložit pro můstek</translation>
+    </message>
+    <message>
+        <source>Tutaj</source>
+        <translation>Zde</translation>
+    </message>
+    <message>
+        <source>Przenieś zmianę kamery do wskazanego miejsca na osi</source>
+        <translation>Přepnout kameru ve vybraném bodě časové osy</translation>
+    </message>
+    <message>
+        <source>Ujęcia</source>
+        <translation>Záběry</translation>
+    </message>
+    <message>
+        <source>Jedna kamera</source>
+        <translation>Jedna kamera</translation>
+    </message>
+    <message>
+        <source>Dodaj osobną kamerę</source>
+        <translation>Přidat samostatnou kameru</translation>
+    </message>
+    <message>
+        <source>Przy krawędzi</source>
+        <translation>Na hraně</translation>
+    </message>
+    <message>
+        <source>Z boku progu</source>
+        <translation>Z boku hrany</translation>
+    </message>
+    <message>
+        <source>Najazd na szynie</source>
+        <translation>Jízda po kolejnici</translation>
+    </message>
+    <message>
+        <source>Połącz z rozbiegiem</source>
+        <translation>Spojit s nájezdem</translation>
+    </message>
+    <message>
+        <source>Połącz z lotem</source>
+        <translation>Spojit s letem</translation>
+    </message>
+    <message>
+        <source>Moment zmiany kamery</source>
+        <translation>Čas změny kamery</translation>
+    </message>
+    <message>
+        <source>Próg · przed wybiciem</source>
+        <translation>Hrana · před odrazem</translation>
+    </message>
+    <message>
+        <source>Lot · po wybiciu</source>
+        <translation>Let · po odrazu</translation>
+    </message>
+    <message>
+        <source>Lądowanie · przed kontaktem</source>
+        <translation>Dopad · před přistáním</translation>
+    </message>
+    <message>
+        <source>Czas od wybicia</source>
+        <translation>Čas od odrazu</translation>
     </message>
 </context>
 </TS>

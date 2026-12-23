@@ -57,7 +57,7 @@ Popup {
         {name:qsTr("Stopniowy odjazd"),note:qsTr("Kadr rozszerza się już od pierwszej części lotu.")}]
     readonly property bool small: width<Theme.dp(760) || height<Theme.dp(520)
     // The tower and Lillehammer start on the judges' side, opposite TV 2 and TV 3.
-    readonly property bool leftByDefault: !wholeOnAir && !scene.inrunOnAir && (scene.camera===Jump3DView.Tower || scene.camera===Jump3DView.Lillehammer)
+    readonly property bool leftByDefault: !wholeOnAir && (scene.studioCuts.part===3 ? scene.studioCuts.landing===0 : scene.studioCuts.part===2 && (scene.camera===Jump3DView.Tower || scene.camera===Jump3DView.Lillehammer))
     readonly property bool wholeOnAir: scene.wholeCamera!==Jump3DView.WholeNone
     readonly property bool jumping: competition && Number(ui.context.liveStage || 0)>0 && Number(ui.context.liveStage)<5
     readonly property bool roundPause: competition && (!!ui.context.roundComplete || !!nextControl && nextControl.values.available===true)
@@ -396,7 +396,7 @@ Popup {
             id: hud
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Theme.dp(popup.small ? 8 : 14) }
             width: parent.width-2*anchors.margins-(popup.small ? 0 : side.width*side.openness)
-            opacity: popup.presenting || studio.visible ? 0 : 1; visible: opacity>0; enabled: !popup.presenting && !studio.visible
+            opacity: popup.presenting ? 0 : 1; visible: !studio.visible && opacity>0; enabled: !popup.presenting && !studio.visible
             Behavior on opacity { NumberAnimation { duration: Theme.motion*2 } }
 
             // What is on the screen.
@@ -513,7 +513,9 @@ Popup {
                         tabs: [qsTr("Rozbieg"),qsTr("Lot"),qsTr("Cały skok")]
                         initialTab: popup.wholeOnAir ? 2 : scene.inrunOnAir ? 0 : 1
                         readonly property int group: open ? tab : initialTab
-                        caption: scene.flying ? qsTr("Wolna kamera") : tabs[group]
+                        caption: scene.flying ? qsTr("Wolna kamera") : !open && scene.studioCuts.part===1 ? qsTr("Próg") : !open && scene.studioCuts.part===3 ? qsTr("Lądowanie") : tabs[group]
+                        text: !open && scene.studioCuts.part===1 ? [qsTr("Przy krawędzi"),qsTr("Z boku progu"),qsTr("Najazd na szynie")][scene.studioCuts.edge] || "" :
+                            !open && scene.studioCuts.part===3 ? popup.flightOptions[scene.studioCuts.landing].name : choices[current] ? choices[current].name : ""
                         choices: [popup.inrunOptions,popup.flightOptions,popup.wholeOptions][group]
                         current: [popup.inrunOrder.indexOf(scene.inrunCamera),scene.camera,scene.wholeCamera][group]
                         onAir: group===initialTab && !scene.flying

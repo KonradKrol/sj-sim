@@ -243,17 +243,20 @@ public:
     int wholeCamera() const {return int(m_playback.cameras.whole);}
     void setWholeCamera(int camera);
     bool mirrorable() const; // the camera on the air can show the other side of the hill
-    bool inrunOnAir() const {return m_inrunOnAir;}
+    bool inrunOnAir() const {return m_segment==Jump3D::CameraChoice::Run;}
     int freedom() const {return freedom(slot());}
     bool station() const {
         const int i=slot();
-        return i==Tower || i==Slope || i==Front || i==Lillehammer || i==SideCable || i==FromTable
+        return i==edgeSlot || i==landingSlot || i==Tower || i==Slope || i==Front || i==Lillehammer || i==SideCable || i==FromTable
             || (i>=CameraCount && i<=CameraCount+InrunRail);
     }
     // Zoom is automatic. Position, side and angle require an explicit save.
     double zoom() const {return control().zoom;}
     bool mirrored() const {return control().mirrored;}
     bool viewUnsaved() const;
+    Q_PROPERTY(QVariantMap studioCuts READ studioCuts NOTIFY settingsChanged)
+    QVariantMap studioCuts() const;
+    Q_INVOKABLE void setStudioCut(const QString &key,double value);
     Q_PROPERTY(QVariantMap studioValues READ studioValues NOTIFY settingsChanged)
     QVariantMap studioValues() const;
     Q_INVOKABLE bool beginStudio();
@@ -372,7 +375,13 @@ private:
     friend class Jump3DThread;
     void publish();
     // Place of the camera on the air in m_controls.
-    int slot() const {return m_playback.role==Judge && !usualCameras()?judgeSlot:wholeCamera()!=WholeNone?wholeSlot+wholeCamera()-1:m_inrunOnAir?CameraCount+inrunCamera():camera();}
+    int slot() const {
+        if(m_playback.role==Judge && !usualCameras())return judgeSlot;
+        if(wholeCamera()!=WholeNone)return wholeSlot+wholeCamera()-1;
+        if(m_segment==Jump3D::CameraChoice::Edge)return edgeSlot;
+        if(m_segment==Jump3D::CameraChoice::Touchdown)return landingSlot;
+        return inrunOnAir()?CameraCount+inrunCamera():camera();
+    }
     static Jump3D::CameraControl usualControl(int slot);
     static int freedom(int slot);
     std::shared_ptr<const Jump3D::JumpAnimation> m_sample;
@@ -401,12 +410,13 @@ private:
     void applyCrowd();
     void updateSound();
     Jump3DPlayback m_playback;
-    static constexpr int wholeSlot=CameraCount+InrunCameraCount,judgeSlot=wholeSlot+WholeCameraCount-1,viewCount=judgeSlot+1;
+    static constexpr int wholeSlot=CameraCount+InrunCameraCount,edgeSlot=wholeSlot+WholeCameraCount-1,landingSlot=edgeSlot+1,judgeSlot=landingSlot+1,viewCount=judgeSlot+1;
     Jump3D::CameraControl m_originalViews[viewCount];
     Jump3D::CameraControl m_controls[viewCount],m_saved[viewCount]; // flight cameras first, then those of the inrun and of the whole jump, at last the eyes of the judge
     QVariantList m_fanStands;int m_fanPlace=0;
     QTimer m_shotTimer;QString m_shotCard;QVector<Jump3D::ProgrammeShot> m_usedShots;bool m_background=false,m_shotWhole=false;int m_jingleWaits=0,m_jingles=0; // of the programme
-    bool m_inrunOnAir=false;
+    Jump3D::CameraChoice::Segment m_segment=Jump3D::CameraChoice::Flight;
+    void syncSegment();
     Jump3DThread *m_thread=nullptr;
     std::unique_ptr<QOffscreenSurface> m_surface;
     QTimer m_timer;

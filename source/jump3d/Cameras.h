@@ -54,8 +54,28 @@ struct CameraChoice {
     bool steady=false;      // without the movements of an operator, for people who prefer less motion
     FlightZoom zoomStyle=FlightZoom::Native;
     static constexpr double handover=.7; // seconds after the take-off
-    // Whether the inrun camera is on the air at this moment of a jump.
-    bool showsInrun(const JumpAnimation &animation,double time) const {return whole==WholeCamera::None && inrun!=InrunCamera::Same && time<animation.takeoff()+handover;}
+    // Optional inserts. Times follow each actual jump, regardless of gate or length.
+    int takeoffShot=-1,landingShot=-1;
+    double beforeTakeoff=1.2,afterTakeoff=handover,beforeLanding=.65;
+    CameraControl takeoffControl,landingControl;
+    enum Segment {Run,Edge,Flight,Touchdown,Entire};
+    double flightCut(const JumpAnimation &a) const {
+        return a.takeoff()+std::min(afterTakeoff,.65*(a.landing()-a.takeoff()));
+    }
+    double edgeCut(const JumpAnimation &a) const {
+        return std::max(a.departure(),a.takeoff()-beforeTakeoff);
+    }
+    double landingCut(const JumpAnimation &a) const {
+        return std::max(flightCut(a)+.1,a.landing()-beforeLanding);
+    }
+    Segment segment(const JumpAnimation &a,double time) const {
+        if(whole!=WholeCamera::None)return Entire;
+        if(landingShot>=0 && time>=landingCut(a))return Touchdown;
+        if(time>=flightCut(a))return Flight;
+        if(takeoffShot>=0 && time>=edgeCut(a))return Edge;
+        return inrun==InrunCamera::Same?Flight:Run;
+    }
+    bool showsInrun(const JumpAnimation &animation,double time) const {return segment(animation,time)==Run;}
     // Cameras of the whole jump that stand in one place and turn there, like the eyes of a person.
     static bool turnsOnSpot(WholeCamera camera) {return camera!=WholeCamera::Cable && camera!=WholeCamera::Ski && camera!=WholeCamera::Face;}
     // A place that exists only on one side of the hill.
@@ -103,7 +123,7 @@ public:
 private:
     // size: height of the picture at the jumper in metres; rates: how quickly the operator follows.
     struct Shot {int position=0;QVector3D eye,target;float size=3,eyeRate=7,targetRate=16;bool keepsAway=true;float widest=72;};
-    Shot gate(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
+    Shot gate(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier,int fixedPart) const;
     Shot table(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot rail(const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
     Shot broadcast(CameraKind kind,const JumpAnimation &animation,const Frame &frame,const SkierTransforms &skier) const;
