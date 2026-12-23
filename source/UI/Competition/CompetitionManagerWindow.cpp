@@ -2169,6 +2169,8 @@ void CompetitionManagerWindow::refreshWindSnapshot(bool includeManipulation)
 
 JumpData CompetitionManagerWindow::simulateCurrentJump(bool skip)
 {
+    lastJumper=manager->getActualJumper();
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
     if(!skip)applyAutomaticGate(this);
     if(skip && !simulationWeather) {
         JumpData jump(manager->getActualJumper(),manager->getCompetitionInfo()->getHill());
@@ -2242,8 +2244,6 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
     const bool progressive=GlobalAppSettings::get()->getLiveCompetition() || in3D;
     jump3DCue=0;
     const int startNumber=actualStartNumber();
-    lastJumper=manager->getActualJumper();
-    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager))lastTeam=teams->getActualTeam();
     setProperty("liveJudgeCount",0);
     setProperty("liveJudgeMask",0);
     setProperty("liveWindVisible",false);
