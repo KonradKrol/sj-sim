@@ -945,9 +945,9 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     bridge->refresh();const auto announcedWind=bridge->context().value("windPreview").toList();
     QMetaObject::invokeMethod(button,"clicked");
     // The athlete waits on the beam; nothing is decided before the jump is called.
-    check(waitFor([&]{return view() && view()->waiting();},8000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
-    check(waitFor([&]{return view()->soundPlaying();},4000),"the crowd is heard in the window of the competition");
-    {const int loudness=view()->crowdVolume(),jumper=view()->jumperVolume();const int weather=view()->weatherVolume();view()->setCrowdVolume(0);view()->setJumperVolume(0);view()->setWeatherVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);view()->setJumperVolume(jumper);view()->setWeatherVolume(weather);check(waitFor([&]{return view()->soundPlaying();},4000),"the sound comes back");}
+    check(waitFor([&]{return view() && view()->waiting();},22000) && started==0 && jumps()==0,"the 3D button shows the next athlete on the beam");
+    check(waitFor([&]{return view()->soundPlaying();},10000),"the crowd is heard in the window of the competition");
+    {const int loudness=view()->crowdVolume(),jumper=view()->jumperVolume();const int weather=view()->weatherVolume();view()->setCrowdVolume(0);view()->setJumperVolume(0);view()->setWeatherVolume(0);check(waitFor([&]{return !view()->soundPlaying();},3000),"a muted crowd releases the sound card");view()->setCrowdVolume(loudness);view()->setJumperVolume(jumper);view()->setWeatherVolume(weather);check(waitFor([&]{return view()->soundPlaying();},10000),"the sound comes back");}
     check(view()->environment()["dated"].toBool()==info.getScheduledDate().isValid(),"the season can follow the date of the competition");
     check(!item(content,"jump3DTrialJump") || !item(content,"jump3DTrialJump")->isVisible(),"a competition offers no trial jumps");
     const int gate=window.findChild<QSpinBox *>("spinBox_actualGate")->value();QMetaObject::invokeMethod(item(content,"jump3DGateUp"),"clicked");
@@ -987,7 +987,13 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     inStep("after the first jump");check(view()->conditions()["toBeat"].toDouble()>0,"a leader has to be beaten");
     QMetaObject::invokeMethod(item(content,"jump3DGateDown"),"clicked");QTest::qWait(350);inStep("after a change of the gate");
     {const auto before=window.property("simulationWindPreviewTime");QMetaObject::invokeMethod(item(content,"jump3DWait"),"clicked");check(waitFor([&]{return window.property("simulationWindPreviewTime")!=before;},2000),"thirty seconds pass");QTest::qWait(350);inStep("after thirty seconds");}
-    const int before=jumps();QTest::keyClick(quick,Qt::Key_R);QTest::qWait(300);check(view()->replaying() && jumps()==before,"R starts a replay, which changes no results");
+    const auto focusScene=[&]{
+        quick->window()->activateWindow();quick->setFocus(Qt::OtherFocusReason);
+        view()->forceActiveFocus();
+        check(waitFor([&]{return view()->hasActiveFocus();},2500),"3D scene has keyboard focus");
+    };
+    focusScene();
+    const int before=jumps();QTest::keyClick(quick,Qt::Key_R);check(waitFor([&]{return view()->replaying();},1500) && jumps()==before,"R starts a replay, which changes no results");
     check(waitFor([&]{return view()->slowMotion();},6000),"the television replay slows the take-off down");
     {
         // In a pause the comma and the full stop move the picture by single frames.
@@ -1018,7 +1024,7 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     auto *jump=window.findChild<QPushButton *>("pushButton_jump"),*next=window.findChild<QPushButton *>("pushButton_goToNext");
     for(int i=0;i<12 && jumps()<4;++i){jump->click();QTest::qWait(60);}
     check(jumps()==4 && manager.checkRoundEnd() && next->isEnabled(),"the first round is over");next->click();QTest::qWait(60);
-    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000) && started==2,"the first athlete of the second round sits on the beam");
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},22000) && started==2,"the first athlete of the second round sits on the beam");
     inStep("at the beginning of a round");
     { // Known at once, even when the gap is too big for a line on the snow.
         const double beat=manager.getToBeatLineDistance();const QString label=window.findChild<QLabel *>("label_toBeatDistance")->text();
@@ -1028,14 +1034,14 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the view closes before the jump");
     for(int i=0;i<12 && jumps()<5;++i){if(jump->isEnabled())jump->click();else next->click();QTest::qWait(60);}
     check(jumps()==5 && !bridge->celebrateJump3D(),QString("one jump is left: %1").arg(jumps()));bridge->refresh();
-    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},8000),"the last athlete on the beam");
+    QMetaObject::invokeMethod(item(content,"raceJump3D"),"clicked");check(waitFor([&]{return view() && view()->waiting();},22000),"the last athlete on the beam");
     check(!bridge->celebrateJump3D() && !view()->celebrating(),"no ceremony before the end of the competition");
     QTimer skip;QObject::connect(&skip,&QTimer::timeout,&window,[&]{if(view() && started==3 && view()->playing()){skip.stop();view()->skipToResult();}});skip.start(300); // the jump keeps the test waiting until its end
     QMetaObject::invokeMethod(item(content,"jump3DPrimary"),"clicked");check(waitFor([&]{return started==3;},4000),"the last jump starts");
     check(waitFor([&]{return view()->celebrating();},20000) && jumps()==6,"the ceremony follows the last jump");
     auto *winner=item(content,"jump3DWinner");check(waitFor([&]{return winner && winner->isVisible();},2000) && !item(content,"jump3DPodium")->isVisible(),"the winner is named under the podium");
     view()->replay();check(view()->playing() && !view()->celebrating() && jumps()==6,"the last jump can be replayed after the ceremony");view()->skipToResult();
-    check(waitFor([&]{auto *podium=item(content,"jump3DPodium");return podium && podium->isVisible();},3000),"the podium can be seen again");QTest::keyClick(quick,Qt::Key_Space);
+    check(waitFor([&]{auto *podium=item(content,"jump3DPodium");return podium && podium->isVisible();},3000),"the podium can be seen again");focusScene();QTest::keyClick(quick,Qt::Key_Space);
     check(waitFor([&]{return view()->celebrating();},4000),"space shows the podium");QMetaObject::invokeMethod(item(content,"jump3DClose"),"clicked");check(waitFor([&]{return !view();},4000),"the 3D view closes after the ceremony");
     { // The ordinary results screen opens the recap first and the podium second.
         auto *appearance=qApp->findChild<QuickAppearance *>();

@@ -116,7 +116,8 @@ Popup {
     // A curtain that began before the last result must not open the ceremony: the cards of the end come first.
     function seat() {notices.clear();if(!canCelebrate)ui.awaitJump3D();else if(!endingAwaited && !presenting)ui.celebrateJump3D()}
     function showEnding() {
-        if(!canShowEnding || presenting || curtain.running)return
+        if(!canShowEnding || presenting)return
+        if(curtain.running){curtain.stop();dark.opacity=0}
         autoReplay.stop()
         endingShown=true
         if(appearance.broadcastResults)present("ending")
