@@ -185,8 +185,25 @@ vec3 ambient(vec3 position,vec3 normal) {
     vec2 at=vec2((position.x-bounceArea.x)*bounceArea.y,position.z*bounceArea.z+.5),edge=min(at,1.-at)/bounceArea.yz;
     float known=smoothstep(0.,6.,min(edge.x,edge.y))*smoothstep(-7.,1.,position.x);
     if(known>0.) {
-        float high=max(.35,position.y-textureLod(bounceMap,at,1.).a);
-        vec3 seen=textureLod(bounceMap,at+normal.xz*high*.8*bounceArea.yz,log2(1.+high*bounceArea.w*1.6)).rgb;
+        vec4 ground=textureLod(bounceMap,at,1.);
+        float high=max(.35,position.y-ground.a);
+        float lod=log2(1.+high*bounceArea.w*1.6);
+        vec2 toward=normal.xz*high*bounceArea.yz;
+        vec3 seen=textureLod(bounceMap,clamp(at+toward*.8,vec2(0.),vec2(1.)),lod).rgb;
+        // The near field fills the underside. Vertical surfaces see a wider patch
+        // farther down the slope, including lit snow beyond the spectator bank.
+        float snow=max(nature.x,1.-nature.y)*(1.-smoothstep(.2,.85,normal.y));
+        if(snow>0.) {
+            float side=1.-abs(normal.y);
+            vec2 farPatch=at+normal.xz*(2.2*high+2.)*bounceArea.yz;
+            vec3 wide=textureLod(bounceMap,clamp(farPatch,vec2(0.),vec2(1.)),lod+1.6).rgb;
+            vec3 reflected=mix(seen,wide,.24+.35*side);
+            reflected=mix(reflected,ground.rgb,.28*(1.-side)/(1.+high*.35));
+            // The moving body masks a small part of the reflected hemisphere near contact.
+            vec2 offset=position.xz-occluder[1].xz;
+            float contact=.18*max(0.,-normal.y)/(1.+dot(offset,offset)*2.+high*high);
+            seen=mix(seen,reflected*(1.+.14*side-contact),snow);
+        }
         below=mix(below,seen,known);
     }
     return mix(below,above,smoothstep(-1.,1.,normal.y));
