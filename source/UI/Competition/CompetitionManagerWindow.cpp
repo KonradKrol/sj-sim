@@ -2704,6 +2704,7 @@ void CompetitionManagerWindow::putAside()
     if(simulationWeatherSetup)window["weather"]=simulationWeatherSetup->saved();
     // Records wait with the competition: until its end they are not in the books.
     QJsonObject bests,numbers;
+    for(auto it=startNumbers.cbegin();it!=startNumbers.cend();++it)numbers[it.key()->getIDStr()]=it.value();
     for(auto it=originalPersonalBests.cbegin();it!=originalPersonalBests.cend();++it)if(it.key()->getPersonalBest()!=it.value())bests[it.key()->getIDStr()]=it.key()->getPersonalBest();
     for(const auto &status:manager->getStartListStatusesReference())
         if(auto *j=status.getJumper())numbers[j->getIDStr()]=startNumber(j);

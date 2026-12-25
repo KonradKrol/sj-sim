@@ -94,6 +94,17 @@ public:
         static const QHash<QString,Kind> lists={{"jumpers-ids",Jumper},{"start-list",Jumper},{"training-ids",Competition},{"classifications-ids",Classification}};
         const auto object=value.toObject();
         for(auto it=object.begin();it!=object.end();++it){
+            if(it.key()=="paused" && it.value().isObject() && it.value().toObject().contains("competition")){
+                // A suspended contest owns its lineups until the live event resumes.
+                // Keep those IDs local so other contests cannot reference them.
+                Registry snapshot=*this;
+                const auto teams=it.value().toObject()["competition"].toObject()["teams"];
+                if(!snapshot.array(teams,Team,true) || !snapshot.references(it.value())){
+                    error=snapshot.error;
+                    return false;
+                }
+                continue;
+            }
             if(targets.contains(it.key())) {
                 if(!it.value().isString()){error="Reference must be a string: "+it.key();return false;}
                 const auto id=it.value().toString();

@@ -74,16 +74,16 @@ static void pausedCompetitionRegressions(MainWindow &main)
             auto *manager=window->getManager();check(manager->getActualRound()==1 && manager->checkRoundEnd() && score(*event)==first,"the same results after coming back: "+plan.name);
             check(manager->getActualGate()==gate && window->getSimulationSeconds()==seconds,"the same gate and weather");
             next(*window);check(manager->getActualRound()==2 && !manager->checkRoundEnd() && !window->canPutAside(),"the second round");second=started(*window);
-            simulate(*window,"round");later=jumps(*event);pressed="Wyjdź bez zapisywania";told.clear();window->close();
+            simulate(*window,count==2?"jumps":"round");later=jumps(*event);pressed="Wyjdź bez zapisywania";told.clear();window->close();
             check(!told.isEmpty() && told.first().contains("od ostatniego zapisu"),"what is lost is told: "+told.join(" | "));
         });
         check(settings==settingsBefore,"no preparation for a competition that has begun");
         check(!event->getPlayed() && PausedCompetition::rounds(event->paused)==1,"leaving without saving goes back to the last save");
         play([&](CompetitionManagerWindow *window){
             auto *manager=window->getManager();next(*window);check(started(*window)==second && !second.isEmpty(),"the same athletes in the second round: "+plan.name);
-            simulate(*window,"round");check(jumps(*event)==later,"the weather and the form are the same again: "+plan.name);
+            simulate(*window,count==2?"jumps":"round");check(jumps(*event)==later,"the weather and the form are the same again: "+plan.name);
             if(count>2){check(window->canPutAside(),"the second round can be saved too");pressed="Zapisz i wróć później";window->close();pressed="Wyjdź bez zapisywania";return;}
-            check(manager->checkCompetitionEnd() && !window->canPutAside(),"the end");next(*window);
+            simulate(*window,"round");check(manager->checkCompetitionEnd() && !window->canPutAside(),"the end");next(*window);
         });
         if(count>2) {
             check(PausedCompetition::rounds(event->paused)==2,"saved after the second round: "+plan.name);
