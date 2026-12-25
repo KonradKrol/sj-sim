@@ -568,3 +568,24 @@ QVariantList QuickRoster::orderingCountries() const {
     }
     return rows;
 }
+
+QVariantList QuickRoster::mcpRows()
+{
+    QVariantList rows;
+    if(!qobject_cast<CompetitionConfigWindow *>(m_source) || teams() || knockout() || locked())return rows;
+    sync();
+    for(auto *j:m_current){
+        if(!j)return {};
+        rows.append(QVariantMap{{"id",j->getIDStr()},{"position",rows.size()+1},{"name",j->getNameAndSurname()},
+            {"country",j->getCountryCode()},{"selected",m_marked.contains(key(j))}});
+    }
+    return rows;
+}
+
+void QuickRoster::mcpOrder(const QVector<int> &indices)
+{
+    if(indices.size()!=m_current.size())return;
+    QVector<Jumper *> next;
+    for(int index:indices)next.append(m_current.at(index));
+    apply(next);
+}

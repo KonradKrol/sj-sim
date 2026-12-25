@@ -221,7 +221,7 @@ void QuickCalendar::refreshEvents(const QVector<CompetitionInfo *> &all) {
         const bool preparing=!event->getPlayed() && !event->getCancelled() && (prepared>0 || currentPreparation);
         if(preparing && phase.isEmpty())phase=prepared==preparationCount?tr("Gotowy do startu"):tr("Przygotowania %1/%2").arg(prepared).arg(preparationCount);
 
-        m_events.append(QVariantMap{{"pending",pending!=nullptr},{"pendingSource",pending?all.indexOf(pending)+1:0},{"dependents",dependencies.join(", ")},{"id",event->getIDStr()},{"number",i+1},{"title",hill?hill->getName()+" HS"+QString::number(hill->getHSPoint()):tr("Brak skoczni")},
+        m_events.append(QVariantMap{{"sortMode",event->startListSortMode},{"pending",pending!=nullptr},{"pendingSource",pending?all.indexOf(pending)+1:0},{"dependents",dependencies.join(", ")},{"id",event->getIDStr()},{"number",i+1},{"title",hill?hill->getName()+" HS"+QString::number(hill->getHSPoint()):tr("Brak skoczni")},
             {"flag",hillFlag(hill)},{"qualification",event->getSerieType()==CompetitionInfo::Qualifications},{"weekday",event->getScheduledDate().isValid()?QLocale().standaloneDayName(event->getScheduledDate().dayOfWeek(),QLocale::ShortFormat):QString()},
             {"date",event->getScheduledDate().toString(Qt::ISODate)},{"dateText",datesEnabled()?(event->getScheduledDate().isValid()?dateText(event->getScheduledDate().toString(Qt::ISODate)):tr("Bez daty")):QString()},
             {"type",event->getSerieType()==CompetitionInfo::Qualifications?tr("Kwalifikacje"):tr("Konkurs")},{"team",event->getRules().getCompetitionType()==CompetitionRules::Team},

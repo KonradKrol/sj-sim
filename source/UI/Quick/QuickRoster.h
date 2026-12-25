@@ -85,6 +85,8 @@ public:
     bool locked() const;
     bool active() const;
     bool knockout() const;
+    QVariantList mcpRows();
+    void mcpOrder(const QVector<int> &indices);
     bool teams() const;
     Q_INVOKABLE void tool(const QString &operation);
     int activeLimit() const;

@@ -1,3 +1,7 @@
+#include <QApplication>
+#ifdef SJ_QUICK_UI
+#include "../Quick/LocalMcp.h"
+#endif
 #include "../Library/ResourceLibraryWindow.h"
 #include "AppSettingsWindow.h"
 #include "ui_AppSettingsWindow.h"
@@ -108,6 +112,10 @@ AppSettingsWindow::AppSettingsWindow(QWidget *parent) :
             });
     });
     ui->verticalLayout_6->insertWidget(1,discord);
+#ifdef SJ_QUICK_UI
+    auto *ai=new QPushButton(tr("Połącz z AI (MCP)…"),this);ai->setObjectName("openMcp");ui->verticalLayout_6->insertWidget(0,ai);
+    connect(ai,&QPushButton::clicked,this,[]{LocalMcp::setup(QApplication::activeWindow());});
+#endif
     auto *lab=new QPushButton(tr("Laboratorium balansu"),this);lab->setObjectName("openBalanceLab");ui->verticalLayout_6->insertWidget(0,lab);
     auto *formLab=new QPushButton(tr("Laboratorium formy"),this);formLab->setObjectName("openFormEngineLab");ui->verticalLayout_6->insertWidget(0,formLab);
     connect(formLab,&QPushButton::clicked,this,[this]{auto *window=new FormLabWindow(this);window->setAttribute(Qt::WA_DeleteOnClose);window->show();});

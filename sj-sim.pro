@@ -521,6 +521,7 @@ contains(CONFIG, competition_quick_smoke) {
     DEFINES += SJ_QUICK_UI
     SOURCES += source/UI/Quick/QuickUi.cpp \
         source/UI/Quick/QuickBridge.cpp \
+        source/UI/Quick/LocalMcp.cpp \
         source/UI/Quick/QuickTableModel.cpp \
         source/UI/Quick/QuickPlot.cpp \
         source/UI/Quick/QuickSurface.cpp \

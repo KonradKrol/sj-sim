@@ -1,3 +1,6 @@
+#ifdef SJ_QUICK_UI
+#include "UI/Quick/LocalMcp.h"
+#endif
 #include "UI/Library/ResourceLibraryWindow.h"
 #include "global/UserDataPaths.h"
 #include "global/AppPaths.h"
@@ -30,6 +33,9 @@
 
 int main(int argc, char *argv[])
 {
+#ifdef SJ_QUICK_UI
+    if(argc==2 && std::strcmp(argv[1],"--mcp")==0)return LocalMcp::run(argc,argv);
+#endif
     for(int i=1;i<argc;++i)if(std::strcmp(argv[i],"--playground")==0 || std::strcmp(argv[i],"--playground-example")==0 || std::strcmp(argv[i],"--balance-lab")==0 || std::strcmp(argv[i],"--balance-lab-example")==0)return Playground::cli(argc,argv);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);

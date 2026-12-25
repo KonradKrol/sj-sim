@@ -1593,7 +1593,7 @@ void QuickBridge::compose(QuickNode *base) {
             }),"form")})
         }));
         sections.append(group("tools",tr("Baza danych i narzędzia"),{group("database-settings-fields",QString(),fields({
-            {"openResourceLibrary",""},{"showWelcomeAgain",""},{"pushButton_countriesEditor",""},
+            {"openResourceLibrary",""},{"openMcp",""},{"showWelcomeAgain",""},{"pushButton_countriesEditor",""},
             {"pushButton_defaultSettings",""}}),"form")}));
         sections.append(group("discord",tr("Publikowanie na Discordzie"),{group("discord-settings-fields",QString(),fields({
             {"discordPublishHelp",""},{"discordPublishAddress",tr("Adres webhooka")},{"discordPublishStatus",""},{"discordPublishTest",""}}),"form")}));
