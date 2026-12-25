@@ -161,7 +161,7 @@ void SimulationSavesWindow::openSelectedSave(bool focusCalendar)
             QApplication::setOverrideCursor(Qt::WaitCursor);
             std::unique_ptr<SimulationSave> loaded(SimulationSave::loadFromFile(save->unloadedFilePath()));
             QApplication::restoreOverrideCursor();
-            if(!loaded){QMessageBox::critical(this,tr("Nie można otworzyć zapisu"),tr("Plik jest uszkodzony, niedostępny albo przekracza limit 256 MB. Oryginał pozostał bez zmian."));return;}
+            if(!loaded){QMessageBox::critical(this,tr("Nie można otworzyć zapisu"),tr("Plik jest uszkodzony, niedostępny albo zbyt duży do odczytu. Oryginał pozostał bez zmian."));return;}
             auto *old=save;save=loaded.release();GlobalDatabase::get()->getEditableGlobalSimulationSaves()[row]=save;delete old;
             emit listModel->dataChanged(listModel->index(row),listModel->index(row));
         }

@@ -28,7 +28,7 @@ public:
     bool saveToFile(QString dir = "", QString fileName = "!default");
     static SimulationSave *loadFromFile(QString filePath);
     void updateNextCompetitionIndex();
-    static constexpr qint64 maximumFileBytes=256LL*1024*1024;
+    static constexpr qint64 maximumFileBytes=2147483646LL; // Qt 5 QByteArray capacity, including a trailing byte;
     static SimulationSave *loadIndexEntry(const QString &filePath);
     QString unloadedFilePath() const { return lazyFilePath; }
     bool isLoaded() const { return lazyFilePath.isEmpty(); }
