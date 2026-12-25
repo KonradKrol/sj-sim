@@ -265,7 +265,7 @@ static void jump3DGeometryRegressions() {
             for(int route=0;route<routes;++route)for(bool steady:{false,true}) {
                 Jump3D::JumpScript script;script.k=certificate.k;script.hs=certificate.hs;script.distance=certificate.k;script.seed=quint64(seeds[route]);const Jump3D::JumpAnimation animation(script,hill);
                 Jump3D::CameraDirector director;director.setScene(&scenery,hill);
-                Jump3D::CameraChoice choice;choice.flight=Jump3D::CameraKind::Drone;choice.steady=steady;double furthest=0,jerk=0,lean=0,low=1e9,outside=0;QVector3D last,before;int count=0;QVector<QVector3D> path;
+                Jump3D::CameraChoice choice;choice.flight=Jump3D::CameraKind::Drone;choice.steady=steady;double framing=0,furthest=0,jerk=0,lean=0,low=1e9,outside=0;QVector3D last,before;int count=0;QVector<QVector3D> path;
                 for(double t=animation.takeoff()+Jump3D::CameraChoice::handover+.01;t<animation.standstill()+3;t+=1/60.) {
                     const auto frame=animation.at(t);const auto body=animation.skier(frame);const auto view=director.update(choice,animation,frame,body,1.78,1/60.);const QVector3D from=view.eye-body.pelvis,step=view.eye-last;
                     if(from.x()>=0)++ahead;
@@ -275,13 +275,24 @@ static void jump3DGeometryRegressions() {
                     const QVector3D sight=(view.target-view.eye).normalized(),across=QVector3D::crossProduct(sight,view.up).normalized(),up=QVector3D::crossProduct(across,sight);
                     const float depth=QVector3D::dotProduct(-from,sight),lens=std::tan(view.fieldOfView*.00872665f);
                     outside=std::max(outside,depth<=.1f?9.:std::max(std::abs(QVector3D::dotProduct(-from,across)/depth/(lens*1.78f)),std::abs(QVector3D::dotProduct(-from,up)/depth/lens)));
+                    if(t<animation.landing()+.5) {
+                        auto edge=[&](QVector3D point){
+                            const auto delta=point-view.eye;
+                            const float scale=std::max(.01f,QVector3D::dotProduct(delta,sight))*lens;
+                            framing=std::max(framing,double(std::max(std::abs(QVector3D::dotProduct(delta,across))/1.78f,std::abs(QVector3D::dotProduct(delta,up)))/scale));
+                        };
+                        edge(body.head);
+                        for(auto ski:{Jump3D::Bone::SkiL,Jump3D::Bone::SkiR})
+                            for(float end:{-1.05f,1.37f})edge(body.bones[ski].map(QVector3D(end,0,0)));
+                    }
                     if(++count>2)jerk=std::max(jerk,double((step-before).length()));before=step;last=view.eye;if(count%30==0)path.append(from);
                 }
                 const auto end=animation.at(animation.standstill()+3);ahead+=!steady && last.x()>animation.skier(end).pelvis.x()+2;if(!steady){paths.append(path);leanMost=std::max(leanMost,lean);}
+                check(framing<1,QString("%1 drone %2 keeps head and ski tips in frame: %3").arg(certificate.id).arg(route).arg(framing));
                 check(furthest<16 && jerk<.14 && lean<.40 && (!steady || lean<.02) && low>.5 && outside<.75,QString("%1 drone plan %2%3 stays near the jumper and flies smoothly: %4 m away, jerk %5 m, leans %6, %7 m above the snow, the jumper %8 from the middle to the edge").arg(certificate.id).arg(route).arg(steady?" (calm)":"").arg(furthest).arg(jerk).arg(lean).arg(low).arg(outside));
             }
             double closest=1e9;for(int a=0;a<paths.size();++a)for(int b=0;b<a;++b){double sum=0;const int n=std::min(paths[a].size(),paths[b].size());for(int k=0;k<n;++k)sum+=(paths[a][k]-paths[b][k]).length()/n;closest=std::min(closest,sum);}
-            check(left > -1 && right<1 && ahead==0 && leanMost<.01 && closest>1.2,QString("%1 the plans of the drone differ: sides %2 %3, %4 frames in front, leans %5, the two most alike %6 m apart").arg(certificate.id).arg(left).arg(right).arg(ahead).arg(leanMost).arg(closest));
+            check(left > -1 && right<1 && ahead==0 && leanMost>.005 && leanMost<.053 && closest>.75,QString("%1 the plans of the drone differ: sides %2 %3, %4 frames in front, leans %5, the two most alike %6 m apart").arg(certificate.id).arg(left).arg(right).arg(ahead).arg(leanMost).arg(closest));
         }
     }
     {
