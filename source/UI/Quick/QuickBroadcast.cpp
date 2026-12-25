@@ -223,9 +223,9 @@ Day day(const CompetitionManagerWindow &window)
     const auto bibs=startBibs(window);
     const auto entrant=[&](const Jumper *j,int n){auto s=starter(j,n);s.leaderBib=bibs.value(j);return s;};
     if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager)) {
-        if(!teams->getRoundsTeamsReference().isEmpty()){int n=0;for(auto *team:teams->getRoundsTeamsReference().first())if(team){Starter s;s.id=s.country=code(team->getCountryCode());s.name=countryName(s.id);s.number=++n;for(const auto *j:team->getJumpersReference())if(j)s.squad.append(entrant(j,n));d.starters.append(s);}}
+        if(!teams->getRoundsTeamsReference().isEmpty()){int n=0;for(auto *team:teams->getRoundsTeamsReference().first())if(team){Starter s;s.id=s.country=code(team->getCountryCode());s.name=countryName(s.id);s.number=rounds.isEmpty()?n+1:rounds.first().bib(n,teams->getRoundsTeamsReference().first().size());++n;for(const auto *j:team->getJumpersReference())if(j)s.squad.append(entrant(j,s.number));d.starters.append(s);}}
     } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager);single && !single->getRoundsJumpersReference().isEmpty()) {
-        int n=0;for(const auto *j:single->getRoundsJumpersReference().first()){++n;if(j)d.starters.append(entrant(j,n));}
+        int n=0;for(const auto *j:single->getRoundsJumpersReference().first()){++n;if(j)d.starters.append(entrant(j,rounds.isEmpty()?n:rounds.first().bib(n-1,single->getRoundsJumpersReference().first().size())));}
         if(d.today.knockout && !single->getRoundsKOGroupsReference().isEmpty() && single->getRoundsKOGroupsReference().first())
             for(const auto &group:*single->getRoundsKOGroupsReference().first()){const auto pair=group.getJumpers();if(pair.size()!=2 || !pair[0] || !pair[1]){d.pairs.clear();break;}d.pairs.append({pair[0]->getIDStr(),pair[1]->getIDStr()});}
     }

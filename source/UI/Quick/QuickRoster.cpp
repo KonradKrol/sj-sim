@@ -218,9 +218,14 @@ void QuickRoster::refresh(){
         library.append(QVariantMap{{"athleteId",id},{"athleteName",j->getNameAndSurname()},{"countryCode",j->getCountryCode()},{"flagSource",flag(j->getCountryCode())},{"included",existing.contains(id)},{"marked",m_candidateMarked.contains(id)}});
     }
     const int limit=activeLimit();
+    bool reverseBibs=false;
+    if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source);config && !teams()){
+        const auto rounds=config->seasonCompetition?config->seasonCompetition->getRules().getRounds():config->competitionRulesEditor->getRoundsFromInput();
+        reverseBibs=!rounds.isEmpty() && rounds.first().reverseBibs;
+    }
     for(int i=0;i<m_current.size();++i){auto *j=m_current[i];if(!matches(j,m_orderQuery))continue;
         if(!j){ordered.append(QVariantMap{{"athleteId",QString("vacant:%1").arg(i)},{"athleteName",tr("Wolne miejsce")},{"countryCode",QString()},{"flagSource",QString()},{"included",true},{"marked",false},{"position",i+1},{"activeSlot",i<limit}});continue;}
-        ordered.append(QVariantMap{{"athleteId",key(j)},{"athleteName",j->getNameAndSurname()},{"countryCode",j->getCountryCode()},{"flagSource",flag(j->getCountryCode())},{"included",true},{"marked",m_marked.contains(key(j))},{"position",i+1},{"activeSlot",!limit||i<limit}});}
+        ordered.append(QVariantMap{{"athleteId",key(j)},{"athleteName",(reverseBibs?QString("#%1  ").arg(m_current.size()-i):QString())+j->getNameAndSurname()},{"countryCode",j->getCountryCode()},{"flagSource",flag(j->getCountryCode())},{"included",true},{"marked",m_marked.contains(key(j))},{"position",i+1},{"activeSlot",!limit||i<limit}});}
     auto grouped=ordered;
     if(savedList())std::stable_sort(grouped.begin(),grouped.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("countryCode").toString().compare(b.toMap().value("countryCode").toString(),Qt::CaseInsensitive)<0;});
     else grouped.clear();

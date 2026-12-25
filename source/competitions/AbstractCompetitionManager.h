@@ -17,6 +17,8 @@ class AbstractCompetitionManager : public QObject
 public:
     AbstractCompetitionManager(short type = CompetitionRules::Individual);
 
+    // Captured before resetting or weighting points for the next round.
+    QHash<const Jumper *,int> renewedNumbers;
     virtual bool checkRoundEnd();
     virtual bool checkCompetitionEnd();
 

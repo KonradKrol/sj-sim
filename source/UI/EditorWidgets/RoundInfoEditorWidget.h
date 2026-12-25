@@ -23,6 +23,7 @@ public:
     void resetRoundInfoInput();
     int getCountFromInput();
     bool getSortStartListFromInput();
+    QCheckBox *reverseBibs, *renewBibs;
     int getSortAfterGroupsFromInput();
     bool getKORoundFromInput();
     int getKOGroupCountFromInput();

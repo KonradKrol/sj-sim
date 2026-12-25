@@ -1,4 +1,5 @@
 #include <QObject>
+#include "../CompetitionManagerWindow.h"
 #include "StartListModel.h"
 #include "../../../global/CountryFlagsManager.h"
 #include "../../../competitions/AbstractCompetitionManager.h"
@@ -101,7 +102,9 @@ QVariant StartListModel::data(const QModelIndex &index, int role) const
         }
         return font;
     }
-    QString string = QString::number(index.row() + 1) + ". " + displayedStatuses.at(index.row()).getJumper()->getNameAndSurname();
+    auto *athlete=displayedStatuses.at(index.row()).getJumper();
+    const auto *race=qobject_cast<CompetitionManagerWindow *>(QObject::parent());
+    QString string = QString::number(index.row()+1)+". "+(race?QString("#%1  ").arg(race->startNumber(athlete)):QString())+athlete->getNameAndSurname();
     if(role == Qt::DisplayRole){
         if(displayedStatuses.at(index.row()).getJumpStatus() == StartListCompetitorStatus::Dns)
             return string + QObject::tr("   (Nie wystartował)");

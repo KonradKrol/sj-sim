@@ -1473,6 +1473,7 @@ void CompetitionConfigWindow::on_pushButton_submit_clicked()
                 RoundInfo(0, false),
                 RoundInfo(qualificationsManager->getCompetitionRules()->getRounds().at(0).getCount(), qualificationsManager->getCompetitionRules()->getRounds().at(0).getSortStartList())
             };
+            qualsRounds.first().reverseBibs=qualsInfo.getRulesPointer()->getRoundsReference().first().reverseBibs;
             qualsRounds.last().setKO(false);
             qualificationsManager->getCompetitionRules()->setRounds(qualsRounds);
 

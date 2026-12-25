@@ -15,6 +15,13 @@ RoundInfoEditorWidget::RoundInfoEditorWidget(bool hideGroupsInfo, int competitio
 {
     roundInfo = nullptr;
     ui->setupUi(this);
+    reverseBibs=new QCheckBox(tr("Odwróć numery startowe"),this);
+    reverseBibs->setObjectName("checkBox_reverseBibs");
+    renewBibs=new QCheckBox(tr("Nadaj nowe numery według wyników"),this);
+    renewBibs->setObjectName("checkBox_renewBibs");
+    ui->formLayout->addRow(renewBibs);
+    ui->formLayout->addRow(reverseBibs);
+    connect(renewBibs,&QCheckBox::toggled,this,[this](bool on){reverseBibs->setVisible(renewBibs->isHidden() || on);});
     koWaitTogether=new QCheckBox(tr("Para czeka na siebie na dole zeskoku"),this);
     koWaitTogether->setObjectName("checkBox_koWaitTogether");
     koWaitTogether->setToolTip(tr("Widok 3D w parach KO: kto skoczy pierwszy, czeka na dole na rywala. Wyniki się nie zmieniają."));
@@ -93,6 +100,8 @@ void RoundInfoEditorWidget::fillRoundInfoInput()
         qDebug()<<"roundInfo is nullptr!";
     else{
         ui->spinBox_count->setValue(roundInfo->getCount());
+        renewBibs->setChecked(roundInfo->renewBibs);
+        reverseBibs->setChecked(roundInfo->reverseBibs);
         ui->checkBox_sortStartList->setChecked(roundInfo->getSortStartList());
         ui->comboBox_sortingAfterGroups->setCurrentIndex(roundInfo->getSortAfterGroups());
 
@@ -111,6 +120,7 @@ void RoundInfoEditorWidget::fillRoundInfoInput()
 void RoundInfoEditorWidget::resetRoundInfoInput()
 {
     ui->spinBox_count->setValue(0);
+    renewBibs->setChecked(false);reverseBibs->setChecked(false);
     ui->checkBox_sortStartList->setChecked(false);
     ui->comboBox_sortingAfterGroups->setCurrentIndex(3);
 
@@ -123,6 +133,8 @@ void RoundInfoEditorWidget::resetRoundInfoInput()
 }
 
 void RoundInfoEditorWidget::setRoundIndex(int index) {
+    renewBibs->setVisible(index>0);
+    reverseBibs->setVisible(index==0 || renewBibs->isChecked());
     ui->checkBox_sortStartList->setVisible(index>0);
     resetPoints->setVisible(index>0);customWeights->setVisible(index>0);
     while(weightInputs.size()>index) {auto *input=weightInputs.takeLast();weightsLayout->removeRow(input);}

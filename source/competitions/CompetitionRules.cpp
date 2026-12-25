@@ -99,6 +99,8 @@ QJsonObject CompetitionRules::getJsonObject(const CompetitionRules &competitionR
     for(auto & round : competitionRules.getRounds()){
         QJsonObject roundObject;
         roundObject.insert("count", round.getCount());
+        roundObject.insert("reverse-bibs",round.reverseBibs);
+        roundObject.insert("renew-bibs",round.renewBibs);
         roundObject.insert("sort-start-list", round.getSortStartList());
         roundObject.insert("sort-after-groups", round.getSortAfterGroups());
         roundObject.insert("ko", round.getKO());
@@ -174,6 +176,8 @@ CompetitionRules CompetitionRules::getFromJson(const QJsonObject &obj)
     {
         RoundInfo roundInfo;
         roundInfo.setCount(round.toObject().value("count").toInt());
+        roundInfo.reverseBibs=round.toObject()["reverse-bibs"].toBool();
+        roundInfo.renewBibs=!rules.getRoundsReference().isEmpty() && round.toObject()["renew-bibs"].toBool();
         roundInfo.setSortStartList(round.toObject().value("sort-start-list").toBool(true));
         roundInfo.setSortAfterGroups(round.toObject().value("sort-after-groups").toInt());
         roundInfo.setKO(round.toObject().value("ko").toBool());

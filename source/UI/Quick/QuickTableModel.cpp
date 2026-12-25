@@ -78,6 +78,7 @@ QVariant QuickTableModel::data(const QModelIndex &index, int role) const {
             const bool scoreCell=m_view->property("quickScoreColumn").isValid() && c==m_view->property("quickScoreColumn").toInt();
             if(scoreCell){bool valid=false;double score=item.data(Qt::UserRole).toDouble(&valid);if(!valid)score=item.data().toDouble(&valid);if(valid)text=m_integralScores?QLocale().toString(score,'f',0):classificationPointsText(score);}
             QStringList members;
+            if(teamSetup && c==0)text=QString("#%1  ").arg(m_view->property("reverseBibs").toBool()?m_source->rowCount()-first.row():first.row()+1)+text;
             if(teamSetup && c==1){for(int r=0;r<m_source->rowCount(first);++r)members.append(m_source->index(r,1,first).data().toString());text=members.join(" · ");}
             QVariantMap cellData{{"text",text}, {"value",item.data(Qt::EditRole)},
                 {"icon",quickDecoration(item.data(Qt::DecorationRole))}, {"tip",item.data(Qt::ToolTipRole)},

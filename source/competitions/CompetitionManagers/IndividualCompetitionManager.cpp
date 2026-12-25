@@ -353,6 +353,18 @@ void IndividualCompetitionManager::setupNextRound(QVector<KOGroup> manualGroups)
 
     if(competitionRules->getRoundsReference()[actualRound - 1].getKO())
         roundsJumpers.last() = getFilteredJumpersForNextRound(true);
+    const auto &bibRule=competitionRules->getRoundsReference()[actualRound-1];
+    if(bibRule.renewBibs){
+        auto ranked=roundsJumpers.last();
+        const auto rank=[&](auto *entry){
+            const auto *r=entry?results->getResultOfIndividualJumper(entry):nullptr;
+            return r && r->getPosition()>0?r->getPosition():1000000;
+        };
+        std::stable_sort(ranked.begin(),ranked.end(),[&](auto *a,auto *b){return rank(a)>rank(b);});
+        renewedNumbers.clear();
+        for(int i=0;i<ranked.size();++i)if(ranked[i])
+            renewedNumbers[ranked[i]]=bibRule.bib(i,ranked.size());
+    }
     setActualStartListIndex(0);
     roundsStartingGates.push_back(actualGate);
     setupStartListStatusesForActualRound();

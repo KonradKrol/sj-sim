@@ -154,6 +154,9 @@ QVector<RoundInfo> CompetitionRulesEditorWidget::getRoundsFromInput()
     {
         RoundInfo round;
         round.setCount(dynamic_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i))->getCountFromInput());
+        auto *bibEditor=static_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i));
+        round.renewBibs=i>0 && bibEditor->renewBibs->isChecked();
+        round.reverseBibs=(i==0 || round.renewBibs) && bibEditor->reverseBibs->isChecked();
         round.setSortStartList(dynamic_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i))->getSortStartListFromInput());
         round.setSortAfterGroups(dynamic_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i))->getSortAfterGroupsFromInput());
         round.setKO(dynamic_cast<RoundInfoEditorWidget *>(ui->toolBox_rounds->widget(i))->getKORoundFromInput());

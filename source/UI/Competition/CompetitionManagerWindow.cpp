@@ -204,6 +204,10 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
 
     ui->pushButton_goToNext->hide();
 
+    if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager);teams && !teams->getRoundsTeamsReference().isEmpty()){
+        for(auto *team:teams->getRoundsTeamsReference().first())if(team)
+            for(auto *j:team->getJumpersReference())if(j)startNumbers[j]=startNumber(j);
+    }
     startListModel = new StartListModel(this->manager, this);
     startListModel->setType(getType());
     qDebug()<<"hau ahu piesek";
@@ -1671,23 +1675,24 @@ double CompetitionManagerWindow::jump3DLine(double distance) const
 
 int CompetitionManagerWindow::actualStartNumber()
 {
-    if(manager->getActualRound()==1) {
-        const auto &order=manager->getStartListStatusesReference();
-        for(int i=0;i<order.size();++i)startNumbers[order[i].getJumper()]=i+1;
-    }
-    return startNumbers.value(manager->getActualJumper(),manager->getActualStartListIndex()+1);
+    return startNumber(manager->getActualJumper());
 }
 
 int CompetitionManagerWindow::startNumber(const Jumper *jumper) const
 {
+    if(const int known=manager->renewedNumbers.value(jumper,0))return known;
     if(const int known=startNumbers.value(jumper,0))return known;
+    const auto &rounds=manager->getCompetitionRules()->getRoundsReference();
+    const auto bib=[&](int i,int n){return rounds.isEmpty()?i+1:rounds.first().bib(i,n);};
     if(auto *teams=dynamic_cast<TeamCompetitionManager *>(manager);teams && !teams->getRoundsTeamsReference().isEmpty()) {
         const auto &order=teams->getRoundsTeamsReference().first();
-        for(int i=0;i<order.size();++i)for(const auto *member:order[i]->getJumpersReference())if(member==jumper)return i+1;
+        for(int i=0;i<order.size();++i)for(const auto *member:order[i]->getJumpersReference())if(member==jumper)return bib(i,order.size());
     } else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(manager);single && !single->getRoundsJumpersReference().isEmpty()) {
         const auto &order=single->getRoundsJumpersReference().first();
-        for(int i=0;i<order.size();++i)if(order[i]==jumper)return i+1;
+        for(int i=0;i<order.size();++i)if(order[i]==jumper)return bib(i,order.size());
     }
+    const auto &current=manager->getStartListStatusesReference();
+    for(int i=0;i<current.size();++i)if(current[i].getJumper()==jumper)return bib(i,current.size());
     return 1;
 }
 
@@ -2698,7 +2703,9 @@ void CompetitionManagerWindow::putAside()
     // Records wait with the competition: until its end they are not in the books.
     QJsonObject bests,numbers;
     for(auto it=originalPersonalBests.cbegin();it!=originalPersonalBests.cend();++it)if(it.key()->getPersonalBest()!=it.value())bests[it.key()->getIDStr()]=it.key()->getPersonalBest();
-    for(auto it=startNumbers.cbegin();it!=startNumbers.cend();++it)numbers[it.key()->getIDStr()]=it.value();
+    for(const auto &status:manager->getStartListStatusesReference())
+        if(auto *j=status.getJumper())numbers[j->getIDStr()]=startNumber(j);
+    for(auto it=manager->renewedNumbers.cbegin();it!=manager->renewedNumbers.cend();++it)numbers[it.key()->getIDStr()]=it.value();
     window["personal-bests"]=bests;window["numbers"]=numbers;
     if(auto *hill=manager->getCompetitionInfo()->getHill();hill && originalHillRecords.contains(hill) && originalHillRecords.value(hill)!=hill->getRecord())window["hill-record"]=hill->getRecord();
     if(jump3DOpen){window["in3D"]=true;if(property("sky3D").isValid())window["sky"]=property("sky3D").toInt();}

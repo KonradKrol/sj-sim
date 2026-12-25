@@ -21,6 +21,7 @@
 #include "../mainwindow.h"
 #include "../AuthorWindow.h"
 #include "../Competition/CompetitionManagerWindow.h"
+#include "../EditorWidgets/CompetitionRulesEditorWidget.h"
 #include "../Competition/CompetitionConfigWindow.h"
 #include "../ResultsShowing/JumpDataDetailedInfoWindow.h"
 #include "../ResultsShowing/ResultsHistoryWidget.h"
@@ -488,7 +489,13 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
     data["menuActions"]=widget->property("quickMenuActions").toBool();
     if(widget->inherits("TeamsSquadsTreeView")) {
         widget->setProperty("quickTableActions",shortcuts);
-        if(auto *view=widget->findChild<QTreeView *>())return node(view,true);
+        if(auto *view=widget->findChild<QTreeView *>()){
+            if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_window)){
+                const auto rounds=config->getSeasonCompetition()?config->getSeasonCompetition()->getRules().getRounds():config->getCompetitionRulesEditor()->getRoundsFromInput();
+                view->setProperty("reverseBibs",!rounds.isEmpty() && rounds.first().reverseBibs);
+            }
+            return node(view,true);
+        }
     }
     if(auto *list=qobject_cast<DatabaseItemsListView *>(widget)) {
         QVariantList actions;

@@ -8,6 +8,10 @@ class RoundInfo
 public:
     RoundInfo(int count = 0, bool sortStartList = false);
 
+    bool reverseBibs=false;
+    bool renewBibs=false;
+    int bib(int index,int size) const {return reverseBibs?size-index:index+1;}
+
     enum SortAfterGroupsType{
         BeforeLastGroup = 0,
         EachGroup,

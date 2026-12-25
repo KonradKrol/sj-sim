@@ -35,6 +35,18 @@ void TeamCompetitionManager::setupNextRound()
 {
     actualRound++; //Przechodzi do następnej rundy
     roundsTeams.push_back(getFilteredTeamsForNextRound());
+    const auto &bibRule=competitionRules->getRoundsReference()[actualRound-1];
+    if(bibRule.renewBibs){
+        auto ranked=roundsTeams.last();
+        const auto rank=[&](auto *entry){
+            const auto *r=entry?results->getResultOfTeam(entry):nullptr;
+            return r && r->getPosition()>0?r->getPosition():1000000;
+        };
+        std::stable_sort(ranked.begin(),ranked.end(),[&](auto *a,auto *b){return rank(a)>rank(b);});
+        renewedNumbers.clear();
+        for(int i=0;i<ranked.size();++i)if(ranked[i])
+            for(auto *j:ranked[i]->getJumpersReference())if(j)renewedNumbers[j]=bibRule.bib(i,ranked.size());
+    }
     setActualGroup(0);
     setupNextGroup();
     roundsStartingGates.push_back(actualGate);

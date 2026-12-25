@@ -21,6 +21,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 3,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 },
                 {
@@ -33,6 +35,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -62,6 +66,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 3,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -74,6 +80,8 @@
                     ],
                     "reset-points": true,
                     "sort-after-groups": 3,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -103,6 +111,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 }
             ],
@@ -132,6 +142,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 },
                 {
@@ -144,6 +156,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -173,6 +187,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 }
             ],
@@ -202,6 +218,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 3,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 },
                 {
@@ -214,6 +232,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 1,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -243,6 +263,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 3,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 },
                 {
@@ -255,6 +277,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 1,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -267,6 +291,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 1,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -296,6 +322,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 },
                 {
@@ -308,6 +336,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -320,6 +350,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -332,6 +364,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -361,6 +395,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 3,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 }
             ],
@@ -390,6 +426,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 3,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": false
                 }
             ],
@@ -419,6 +457,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -431,6 +471,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
@@ -460,6 +502,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": true,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -472,6 +516,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -484,6 +530,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 },
                 {
@@ -496,6 +544,8 @@
                     ],
                     "reset-points": false,
                     "sort-after-groups": 0,
+                    "reverse-bibs": false,
+                    "renew-bibs": false,
                     "sort-start-list": true
                 }
             ],
