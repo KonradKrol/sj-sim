@@ -616,7 +616,11 @@ void JumpAnimation::buildReactions()
     double room=1; // how far a reaction may go
     // The jumper feels a change of balance, needs a seventh of a second to answer and looks after the
     // result before the next correction. In between there are small movements in search of a better position.
-    constexpr int delay=int(.14/step);std::array<std::pair<double,double>,std::size_t(delay)> felt{};int answers=0,tries=0;
+    constexpr int maxDelay=int(.22/step)+1;
+    const int delay=std::clamp(int((.105+.065*unit(m_script.athleteSeed,820)+.035*unit(seed,821))/step),1,maxDelay);
+    std::array<std::pair<double,double>,maxDelay> felt{};
+    Spring balance,shoulders;
+    int answers=0,tries=0;
     double able=m_takeoff+.26+.12*unit(seed,600),attempt=m_takeoff+.55+.7*unit(seed,601);
     const double nerve=.11+.95*std::min(1.5,lively),feet=.15+.85*std::min(1.,m_life); // a steady jumper needs the skis less for it
     const int begin=std::max(0,int((m_takeoff-.2)/step)),leaving=int(std::lround(m_takeoff/step));
@@ -761,7 +765,15 @@ void JumpAnimation::buildReactions()
         s.nod=within(nod.value,.24);s.wristLeft=within(wristL.value,.65);s.wristRight=within(wristR.value,.65);
         s.legLeft=within(legL.value,.045);s.legRight=within(legR.value,.045); // the legs stay nearly straight in the airs.aheadLeft=within(aheadL.value,.025);s.aheadRight=within(aheadR.value,.025);
         s.swing=within(moves[Moves::Swing],26);s.split=within(moves[Moves::Split],20);s.elbowLeft=within(moves[Moves::ElbowL],22);s.elbowRight=within(moves[Moves::ElbowR],22);
-        s.twist=within(moves[Moves::Twist],11);s.look=within(moves[Moves::Look],12);s.hip=within(moves[Moves::Hip],9);s.knee=within(moves[Moves::Knee],.05);
+        // The ski catches the gust first. Hips follow its tilt and the shoulders countersteer
+        // a fraction later. The underdamped recovery is continuous across wind samples.
+        const double imbalance=std::clamp((skiL.value-skiR.value)+.05*gustCross,-.32,.32);
+        balance.drive(afloat*imbalance,10,.53,step);
+        shoulders.drive(balance.value,13,.64,step);
+        const double correction=shoulders.value*afloat*(.55+.45*shaken);
+        s.twist=within(moves[Moves::Twist]-15*balance.value*afloat,11);s.look=within(moves[Moves::Look],12);s.hip=within(moves[Moves::Hip]+5*std::abs(correction),9);
+        s.armLeft+=float(1.35*std::max(0.,correction));s.armRight+=float(1.35*std::max(0.,-correction));
+        s.look+=float(11*correction);s.knee=within(moves[Moves::Knee],.05);
         if(t<m_takeoff) { // the last movements in the tracks
             s.roll+=ridden.roll;s.nod+=ridden.nod;s.armLeft+=ridden.armLeft;s.armRight+=ridden.armRight;s.wristLeft+=ridden.wristLeft;s.wristRight+=ridden.wristRight;s.aheadLeft+=ridden.aheadLeft;s.aheadRight+=ridden.aheadRight;
             s.swing+=ridden.swing;s.split+=ridden.split;s.elbowLeft+=ridden.elbowLeft;s.elbowRight+=ridden.elbowRight;s.twist+=ridden.twist;s.look+=ridden.look;s.hip+=ridden.hip;s.knee+=ridden.knee;
@@ -1225,6 +1237,17 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         flying.lean+=yielding*(3.f+6.f*float(unit(seed,quint64(132))))*closed;flying.torso-=yielding*3.5f*float(unit(seed,quint64(134)))*closed;flying.extension-=(.006f+.018f*float(unit(seed,quint64(133))))*closed;
         flying.lean+=yielding*(-2.4f*own(0)*early+3.4f*own(1)*end)+3.6f*yielding*drift(60,.55);
         flying.torso+=yielding*(-1.5f*own(2)*early+2.8f*own(3)*end)+6.6f*yielding*drift(62,.60);
+        // A second press towards the skis. The timing follows the athlete more than
+        // the attempt. The head stays up and the hands settle after the torso.
+        const double centre=.32+.29*unit(m_script.athleteSeed,822)+.22*(unit(seed,823)-.5);
+        const auto press=[&](double phase){
+            return float(between(phase,centre-.25,centre)*(1-between(phase,centre+.045,.96)));
+        };
+        const float reach=yielding*float((1.3+3.1*unit(seed,824))*between(t,.18,.72));
+        flying.torso-=reach*press(u);
+        flying.lean-=.36f*reach*press(u+.03);
+        flying.head+=.55f*reach*press(u-.015);
+        flying.armSwing-=.65f*reach*press(u-.035);
         flying.curve+=3.f*drift(64,.45);flying.head+=5.5f*drift(66,.70);
         flying.extension=std::min(.994f,flying.extension+.009f*drift(68,.65)-.008f*own(4)*end);
         flying.vHalf+=-.8f*own(5)*early+1.5f*own(6)*opening-.9f*own(7)*end+2.4f*drift(70,.50);

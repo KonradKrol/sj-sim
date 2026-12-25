@@ -43,6 +43,7 @@ inline void applyAppearance(Jump3D::JumpScript &script,const Jumper *jumper)
 {
     const auto profile=jumper?jumper->getSimulationProfile():std::nullopt;
     const auto appearance=profile?profile->appearance:AthleteAppearance{};
+    if(jumper)script.athleteSeed=qHash(jumper->getIDStr(),0);
     script.style=flightStyle(appearance);
     script.outfit=outfit(appearance);
 }
