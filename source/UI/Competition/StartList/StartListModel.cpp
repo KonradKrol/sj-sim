@@ -104,7 +104,8 @@ QVariant StartListModel::data(const QModelIndex &index, int role) const
     }
     auto *athlete=displayedStatuses.at(index.row()).getJumper();
     const auto *race=qobject_cast<CompetitionManagerWindow *>(QObject::parent());
-    QString string = QString::number(index.row()+1)+". "+(race?QString("#%1  ").arg(race->startNumber(athlete)):QString())+athlete->getNameAndSurname();
+    const int bib = race ? race->startNumber(athlete) : 0;
+    const QString string = QString::number(bib > 0 ? bib : index.row()+1)+". "+athlete->getNameAndSurname();
     if(role == Qt::DisplayRole){
         if(displayedStatuses.at(index.row()).getJumpStatus() == StartListCompetitorStatus::Dns)
             return string + QObject::tr("   (Nie wystartował)");
