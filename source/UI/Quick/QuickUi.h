@@ -242,6 +242,7 @@ public:
     Q_INVOKABLE bool celebrateJump3D(); // the best of the finished competition on the podium
     Q_INVOKABLE void publishJump3D(const QVariant &picture); // the latest jump with a picture of the 3D view, to Discord
     Q_INVOKABLE void setLivePreference(const QString &name,int value);
+    Q_INVOKABLE void setLiveDiscord(bool enabled);
     Q_INVOKABLE void setAutomaticPlayback(bool enabled);
     Q_INVOKABLE void chooseVirtualStandings(const QString &classification); // which classification of the season is shown
     Q_INVOKABLE void setLiveConfigurationOpen(bool open);

@@ -2329,6 +2329,8 @@ void CompetitionManagerWindow::on_pushButton_jump_clicked()
         if(teamResultsTreeView)teamResultsTreeView->setUpdatesEnabled(true);
     }
     if(!isVisible()){jumpInProgress=false;setLiveStage(0);setAutomaticPlayback(false);return;}
+    if(!bulkSimulationInProgress && !property("liveDiscordUrl").toString().isEmpty())
+        ResultsImage::sendLiveJump(this,&jump);
     if(isVisible())checkForEasterEggs();
 
     startListModel->refresh();

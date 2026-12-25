@@ -607,6 +607,20 @@ bool publishClassification(QWidget *parent,Classification *classification)
     return true;
 }
 
+void sendLiveJump(QWidget *parent,JumpData *jump)
+{
+    if(!parent || !jump || !jump->getJumper())return;
+    const auto url=parent->property("liveDiscordUrl").toString();
+    if(url.isEmpty() || url!=GlobalAppSettings::get()->getDiscordWebhookUrl())return;
+    const QPointer<QWidget> owner(parent);
+    DiscordWebhook::get()->send(url,{}, {},[owner,url](bool ok,const QString &message){
+        if(!ok && owner && owner->property("liveDiscordUrl").toString()==url){
+            owner->setProperty("liveDiscordUrl",QVariant());
+            Notice::show(QObject::tr("Wyłączono publikowanie skoków. ")+message);
+        }
+    },QJsonArray{jumpEmbed(jump)});
+}
+
 bool publishJump(QWidget *parent,JumpData *jump,const QImage &picture)
 {
     if(!jump || !jump->getJumper()){QMessageBox::information(parent,QObject::tr("Discord"),QObject::tr("Nie ma jeszcze skoku do opublikowania."));return false;}

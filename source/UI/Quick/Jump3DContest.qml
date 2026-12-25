@@ -13,6 +13,13 @@ ColumnLayout {
     Label { text: qsTr("Przerwa między skokami"); visible: !!ui.context.automaticPlayback; color: Theme.ink; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
     LiveDuration { controlName: "jump3DWaitSeconds"; Layout.fillWidth: true; visible: !!ui.context.automaticPlayback
     }
+    SCheck {
+                Layout.fillWidth: true
+                visible: !!ui.context.discordAvailable
+                text: qsTr("Wysyłaj każdy skok na Discord")
+                checked: !!ui.context.liveDiscord
+                onClicked: ui.setLiveDiscord(checked)
+            }
     SCheck { objectName: "jump3DAutomaticGate"; visible: !!part.gateSetting; text: qsTr("Dobieraj belkę automatycznie"); checked: !!part.gateSetting && !!part.gateSetting.values.value; Layout.fillWidth: true; onClicked: ui.activate(part.gateSetting.values.id) }
     SButton { objectName: "jump3DWindSettings"; visible: !!part.weatherNode; enabled: !!part.weatherNode && part.weatherNode.values.enabled; text: qsTr("Wiatr i opady w konkursie…"); dense: true; font.pointSize: Theme.caption; Layout.fillWidth: true; onClicked: ui.activate(part.weatherNode.values.id) }
 }

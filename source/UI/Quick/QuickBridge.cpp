@@ -37,6 +37,7 @@
 #include "../../competitions/CompetitionManagers/KORoundManager.h"
 #include "../../global/GlobalDatabase.h"
 #include "../../global/GlobalAppSettings.h"
+#include "../../global/DiscordWebhook.h"
 #include "../../global/CountryFlagsManager.h"
 #include "../../global/CountryCodes.h"
 #include <QDir>
@@ -797,6 +798,8 @@ void QuickBridge::refresh() {
         context["quickResults"]=window->getSingleCompetition();
         context["canPutAside"]=window->canPutAside();
         if(auto *team=dynamic_cast<TeamCompetitionManager *>(manager))context["group"]=team->getActualGroup();
+        context["discordAvailable"]=DiscordWebhook::isValidUrl(GlobalAppSettings::get()->getDiscordWebhookUrl());
+        context["liveDiscord"]=!window->property("liveDiscordUrl").toString().isEmpty();
         context["automaticPlayback"]=window->automaticPlayback();
         context["judge"]=QVariantMap{{"seat",window->judgeSeat()},{"waiting",window->judgeAwaited()},{"marked",manager->getCompetitionRules() && manager->getCompetitionRules()->getHasJudgesPoints()}};
         if(const auto last=window->lastReplay().jump;last && last->getJumper() && window->getLiveStage()==0)context["replayable"]=last->getJumper()->getNameAndSurname();
@@ -2256,6 +2259,13 @@ void QuickBridge::setLivePreference(const QString &name,int value) {
     deferRefresh();
 }
 void QuickBridge::chooseVirtualStandings(const QString &classification) {m_content->setProperty("virtualStandings",classification);deferRefresh();}
+void QuickBridge::setLiveDiscord(bool enabled) {
+    if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window)){
+        const auto url=GlobalAppSettings::get()->getDiscordWebhookUrl();
+        window->setProperty("liveDiscordUrl",enabled && DiscordWebhook::isValidUrl(url)?url:QString());
+        deferRefresh();
+    }
+}
 void QuickBridge::setAutomaticPlayback(bool enabled) {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setAutomaticPlayback(enabled);
     deferRefresh();

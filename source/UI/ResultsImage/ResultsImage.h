@@ -56,5 +56,6 @@ bool publishClassification(QWidget *parent, Classification *classification);
 // Posts one jump as a short text message: athlete, distance, score, place, judges' marks,
 // gate and wind. Explains where to set Discord up when no webhook is set.
 // With a picture, for example of the 3D view, it is attached and shown in the card.
+void sendLiveJump(QWidget *parent, JumpData *jump);
 bool publishJump(QWidget *parent, JumpData *jump, const QImage &picture = QImage());
 }
