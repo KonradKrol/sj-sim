@@ -787,6 +787,7 @@ void QuickBridge::refresh() {
         auto *manager=window->getManager();
         QVariantMap context{{"complete",manager->checkCompetitionEnd()},{"roundComplete",manager->checkRoundEnd()},{"liveStage",window->getLiveStage()},{"round",manager->getActualRound()},{"roundCount",manager->effectiveRoundsCount()},{"qualifications",manager->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications},
                             {"athlete",qMin(manager->getActualStartListIndex()+1,manager->getStartListStatusesReference().size())},{"athleteCount",manager->getStartListStatusesReference().size()}};
+        context["quickResults"]=window->getSingleCompetition();
         context["canPutAside"]=window->canPutAside();
         if(auto *team=dynamic_cast<TeamCompetitionManager *>(manager))context["group"]=team->getActualGroup();
         context["automaticPlayback"]=window->automaticPlayback();
@@ -2116,6 +2117,36 @@ void QuickBridge::setJudgeSeat(int seat) {if(auto *window=qobject_cast<Competiti
 bool QuickBridge::giveStyleMark(double mark) {auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);return window && window->giveStyleMark(mark);}
 void QuickBridge::closeJump3D() {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->setJump3DOpen(false);}
 void QuickBridge::jumpIn3D() {QTimer::singleShot(0,this,[this]{if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window)window->jumpIn3D();});}
+#include "QuickResults.h"
+#include <QInputDialog>
+void QuickBridge::saveQuickResults()
+{
+    auto *w=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(!w || !w->getSingleCompetition())return;
+    auto *m=w->getManager();
+    if(!m || !m->checkCompetitionEnd() || !m->getResults())return;
+    auto *hill=m->getCompetitionInfo()->getHill();
+    if(!hill)return;
+    auto *teams=dynamic_cast<TeamCompetitionManager *>(m);
+    QJsonArray order;
+    QJsonObject results;
+    if(teams && !teams->getRoundsTeamsReference().isEmpty()){
+        for(auto *t:teams->getRoundsTeamsReference().first())if(t)order.append(t->getCountryCode());
+    }else if(auto *single=dynamic_cast<IndividualCompetitionManager *>(m);single && !single->getRoundsJumpersReference().isEmpty()){
+        for(auto *j:single->getRoundsJumpersReference().first())if(j)order.append(QuickResults::key(j));
+    }
+    for(const auto &r:qAsConst(m->getResults()->getResultsReference())){
+        const auto id=teams?(r.getTeam()?r.getTeam()->getCountryCode():QString()):QuickResults::key(r.getJumper());
+        if(!id.isEmpty())results[id]=QJsonObject{{"position",r.getPosition()},{"points",r.getPointsSum()}};
+    }
+    const auto title=QDate::currentDate().toString("dd.MM.yyyy")+" · "+hill->getName()+" HS"+QString::number(hill->getHSPoint())+" · "+
+        (teams?tr("Drużynowy"):tr("Indywidualny"))+(m->getCompetitionInfo()->getSerieType()==CompetitionInfo::Qualifications?" Q":"");
+    bool ok=false;
+    const auto name=QInputDialog::getText(w,tr("Zapisz wyniki"),tr("Nazwa konkursu na liście źródeł"),QLineEdit::Normal,title,&ok).trimmed();
+    if(ok && !QuickResults::save(teams,name.isEmpty()?title:name,order,results))
+        QMessageBox::warning(w,tr("Zapisz wyniki"),tr("Nie udało się zapisać wyników konkursu."));
+}
+
 void QuickBridge::putCompetitionAside(int sky)
 {
     QPointer<CompetitionManagerWindow> window=qobject_cast<CompetitionManagerWindow *>(m_window);

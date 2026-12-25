@@ -96,6 +96,7 @@ Flow {
             onClicked: ui.putCompetitionAside()
         }
         SToolButton { objectName: "editNextKoGroups"; visible: !!ui.context.nextKoEditable; text: qsTr("Grupy KO…"); onClicked: ui.editNextKoGroups() }
+        SToolButton { visible: !!ui.context.complete && !!ui.context.quickResults; text: qsTr("Zapisz wyniki…"); onClicked: ui.saveQuickResults() }
         // Final results: offered next to "finish" so they can be saved before the window closes.
         SToolButton {
             objectName: "raceSaveFinalResults"

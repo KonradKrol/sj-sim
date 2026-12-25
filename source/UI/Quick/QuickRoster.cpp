@@ -1,6 +1,7 @@
 #include "../../global/AppPaths.h"
 #include <QLabel>
 #include <QTreeView>
+#include "QuickResults.h"
 
 namespace {
 // Keep unselected slots intact, including gaps between selected ranges.
@@ -334,7 +335,7 @@ void QuickRoster::tool(const QString &operation) {
         }else if(!team)positions=isolateSelection(next,[&](int i){return m_marked.contains(key(next[i]));});
     }
     QHash<QString,double> scores;QHash<QString,int> countries;
-    const auto id=[](Jumper *j){return j?j->getIDStr():QString();};
+    const auto id=[&](Jumper *j){return c->simulationSave?(j?j->getIDStr():QString()):QuickResults::key(j);};
     const auto teamKey=[](const Team &t){return t.getCountryCode();};
     std::mt19937 random(std::random_device{}());
     if(operation=="countries-manual") {
@@ -348,7 +349,38 @@ void QuickRoster::tool(const QString &operation) {
         if(dialog.exec()!=QDialog::Accepted)return;
         for(int i=0;i<list->count();++i)countries[list->item(i)->text()]=i;
     } else if(operation=="copy-order" || operation=="copy-exact" || operation=="results" || operation=="classification") {
-        if(!c->simulationSave){QMessageBox::information(c,tr("Brak źródeł"),tr("Brak rozegranych konkursów i klasyfikacji w tym trybie."));return;}
+        if(!c->simulationSave){
+            const auto files=QuickResults::files(team);
+            const int index=property("toolSourceIndex").toInt();
+            if(operation=="classification" || index<0 || index>=files.size())return;
+            const auto saved=QuickResults::read(files[index]);
+            const auto results=saved["results"].toObject();
+            QStringList order;
+            for(auto item:saved["order"].toArray())order.append(item.toString());
+            if(operation=="results"){
+                for(auto it=results.begin();it!=results.end();++it){
+                    const int rank=it.value().toObject()["position"].toInt();
+                    if(rank>0)scores[it.key()]=-rank;
+                }
+            }else{
+                for(int i=0;i<order.size();++i)scores[order[i]]=i;
+                if(operation=="copy-exact"){
+                    if(team){
+                        const auto count=c->competitionRulesEditor->getJumpersCountInTeam();
+                        for(const auto &candidate:Team::constructTeamsVectorByJumpersList(m_current,count))
+                            if(!Team::containsTeamByCode(teamList,teamKey(candidate)))teamList.append(candidate);
+                        for(int i=teamList.size()-1;i>=0;--i)if(!scores.contains(teamKey(teamList[i])))teamList.removeAt(i);
+                    }else{
+                        next.clear();
+                        for(auto *j:m_pool)if(j && scores.contains(id(j)))next.append(j);
+                    }
+                }
+            }
+            bool matched=false;
+            if(team){for(const auto &t:teamList)if(scores.contains(teamKey(t)))matched=true;}
+            else for(auto *j:next)if(scores.contains(id(j)))matched=true;
+            if(!matched){QMessageBox::information(c,tr("Lista startowa"),tr("Brak wspólnych uczestników z tym konkursem."));return;}
+        }else{
         QDialog dialog(c);dialog.setWindowTitle(operation=="classification"?tr("Wybierz klasyfikację"):tr("Wybierz konkurs"));
         auto *layout=new QVBoxLayout(&dialog);auto *season=new QComboBox(&dialog);auto *source=new QComboBox(&dialog);layout->addWidget(season);layout->addWidget(source);
         QVector<CompetitionInfo *> events;QVector<Classification *> classes;
@@ -416,6 +448,7 @@ void QuickRoster::tool(const QString &operation) {
                 for(int i=0;i<order.size();++i)scores[order[i]]=i;
             }
         }
+    }
     } else if(operation=="ovr" || operation=="strength") {
         const auto strength=[&](Jumper *j) {
             if(!j)return 0.;
@@ -490,6 +523,10 @@ void QuickRoster::sourceTool(const QString &operation,int season,int source) {
 QVariantMap QuickRoster::toolSources(const QString &operation,int chosen) const {
     auto *c=qobject_cast<CompetitionConfigWindow *>(m_source);
     QVariantList entries;QStringList names;
+    if(c && !c->simulationSave && operation!="classification"){
+        for(const auto &file:QuickResults::files(teams()))
+            entries.append(QVariantMap{{"label",QuickResults::read(file)["name"].toString()},{"flag",QString()}});
+    }
     if(!c || !c->simulationSave)return {{"seasons",names},{"seasonIndex",-1},{"entries",entries}};
     const auto &seasons=c->simulationSave->getSeasonsReference();int current=0;
     for(int i=0;i<seasons.size();++i){names.append(tr("Sezon %1").arg(seasons[i].getSeasonNumber()));if(&seasons[i]==c->simulationSave->getActualSeason())current=i;}

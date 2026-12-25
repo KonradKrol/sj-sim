@@ -54,7 +54,7 @@ Popup {
             Accessible.name: popup.operation==="classification" ? qsTr("Klasyfikacja") : qsTr("Konkurs")
             onActivated: popup.sourceIndex=currentIndex
         }
-        Label { visible: popup.sources.entries.length===0; text: qsTr("Brak dostępnych źródeł w tym sezonie."); color: Theme.muted; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+        Label { visible: popup.sources.entries.length===0; text: popup.sources.seasons.length || popup.operation==="classification" ? qsTr("Brak dostępnych źródeł.") : qsTr("Po szybkim konkursie wybierz „Zapisz wyniki”, aby użyć ich tutaj."); color: Theme.muted; Layout.fillWidth: true; wrapMode: Text.WordWrap }
         Label { visible: popup.operation==="copy-exact"; text: qsTr("Zastąpi uczestników i kolejność. Składy drużyn pozostaną."); color: Theme.warning; font.pointSize: Theme.caption; Layout.fillWidth: true; wrapMode: Text.WordWrap }
         RowLayout {
             Layout.fillWidth: true

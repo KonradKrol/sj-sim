@@ -234,6 +234,7 @@ public:
     Q_INVOKABLE bool giveStyleMark(double mark);
     Q_INVOKABLE void jumpIn3D();
     Q_INVOKABLE void simulateIn3D(const QString &part,int count); // ends with simulatedIn3D()
+    Q_INVOKABLE void saveQuickResults();
     Q_INVOKABLE void putCompetitionAside(int sky=-1); // after a round; sky: the weather of the 3D view
     Q_INVOKABLE bool awaitJump3D(); // the next athlete takes a seat on the beam
     Q_INVOKABLE QVariantList broadcastSample(const QString &part) const; // the same cards of a made-up season, for the settings
