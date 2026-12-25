@@ -46,7 +46,7 @@ struct Scene {
     bool windTrails=true;
     bool stylePortrait=false;
     bool showSkier=true;
-    bool reducedMotion=false;
+    bool reducedMotion=false,broadcastLens=true;
     QString scenery;
     Environment environment;
     QString number;                      // printed on the bib
@@ -241,6 +241,7 @@ private:
     QVector<float> m_dynamic;
     QVector<TreeInstance> m_chosenTrees[6],m_trodden; // m_trodden: the fall line after the jumper
     QVector<std::pair<int,const TreeInstance *>> m_treeOrder[4]; // step of distance
+    float m_focusDistance=0;
     QVector3D m_lastEye;double m_drift=0;
     float m_fallStart=0;
     quint32 m_random=1;

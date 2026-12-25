@@ -1568,8 +1568,13 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     set(m_final,"settings",{shutter,m_scenery.exposure,.28f,.55f});set(m_final,"texel",{m_size.width()<output.width?1.f:0.f,0,float(m_size.width()),float(m_size.height())});
     // A long lens close to the jumper cannot keep the forest sharp as well, a wide one can.
     const float distance=(scene.skier.pelvis-scene.view.eye).length(),shownHeight=2*distance*std::tan(scene.view.fieldOfView*.00872665f);
-    const bool focused=m_detail>0 && !scene.view.firstPerson && scene.ceremony<0 && !area.isNull() && around.width()>0;
-    set(m_final,"focus",{focused?std::min(.0052f*m_size.height(),.0105f*m_size.height()/std::max(.5f,shownHeight))*std::clamp((48-scene.view.fieldOfView)/10,0.f,1.f):0.f,distance,0,0});
+    const bool focused=scene.broadcastLens && m_detail>0 && !scene.view.firstPerson && scene.ceremony<0 && !area.isNull() && around.width()>0;
+    // Camera operator follows a change of range, but cuts always start in focus.
+    if(!focused || scene.reducedMotion || scene.view.cut || m_first || m_focusDistance<=0)
+        m_focusDistance=distance;
+    else m_focusDistance=std::clamp(m_focusDistance+(distance-m_focusDistance)*float(1-std::exp(-seconds*15)),.93f*distance,1.07f*distance);
+    const float tele=std::clamp((40.f-scene.view.fieldOfView)/35.f,0.f,1.f);
+    set(m_final,"focus",{focused?std::min(.0052f*m_size.height(),.0105f*m_size.height()/std::max(.5f,shownHeight))*std::clamp((48-scene.view.fieldOfView)/13,0.f,1.f)*(.68f+.48f*tele):0.f,m_focusDistance,scene.broadcastLens?1.f:0.f,0});
     bind(9,m_measured.colour);screen();
     if(!scene.stylePortrait){STAGE("particles");drawParticles(scene,output.width,output.height,false);}
     glDepthMask(GL_TRUE);m_first=false;

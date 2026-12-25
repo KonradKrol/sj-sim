@@ -98,16 +98,17 @@ void main() {
         }
     }
     colour=streaks?colour/(1.+max(colour.r,max(colour.g,colour.b))):crisp(at,centre);
-    if(settings.w>0. && !streaks) {
+    if(focus.z>0. && settings.w>0. && !streaks) {
         // Colour fringes of the lens: red and blue land a little apart towards the edges. Not where the picture
         // is smeared by motion: red and blue from the sharp picture beside a smeared green drew green ghosts.
-        vec2 c=(at-.5)*vec2(texel.z/texel.w,1.),o=(at-.5)*dot(c,c)*.0024; // at most about a pixel and a half in the corners
+        vec2 c=(at-.5)*vec2(texel.z/texel.w,1.),o=(at-.5)*dot(c,c)*.0011; // at most about a pixel and a half in the corners
         if(dot(o*texel.zw,o*texel.zw)>.09){colour.r=mix(colour.r,seen(clamp(at+o,vec2(0.),vec2(1.))).r,.85);colour.b=mix(colour.b,seen(clamp(at-o,vec2(0.),vec2(1.))).b,.85);}
     }
     colour=unfold(colour*(1.-front.a)+front.rgb);
-    colour+=texture(bloom,at).rgb*.085;colour*=1.+shine;
+    vec3 halo=texture(bloom,at).rgb;
+    colour+=halo*(.066+.026*sunColour.w*focus.z);colour*=1.+shine;
     colour*=settings.y*texelFetch(meter,ivec2(0),0).rgb;
-    colour+=sunInLens(at);
+    colour+=sunInLens(at)*focus.z;
     vec2 c=at-.5;c.x*=texel.z/texel.w;
     colour=shown(colour*(1.-settings.z*smoothstep(.25,1.05,length(c))));
     float grain=fract(sin(dot(gl_FragCoord.xy+fract(time)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;

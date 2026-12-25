@@ -66,12 +66,16 @@ vec3 shown(vec3 x) {
     x=(clamp(log2(x),low,high)-low)/(high-low);
     vec3 x2=x*x,x4=x2*x2;
     x=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232; // already for the screen
-    x=pow(max(x,vec3(0.)),vec3(1.40)); // a little more bite, as a broadcast camera has
+    x=pow(max(x,vec3(0.)),vec3(1.35)); // a little more bite, as a broadcast camera has
     float k=dot(x,vec3(.2126,.7152,.0722)),strong=max(x.r,max(x.g,x.b))-min(x.r,min(x.g,x.b));
-    x=mix(x*vec3(.985,1.,1.02),x*vec3(1.005,1.,.985),smoothstep(.05,.7,k));
+    // Keep snow whites neutral. Open shade sees the blue sky, low direct sun warms midtones.
+    float clear=(1.-clamp(skyHorizon.w,0.,1.))*(1.-clamp(sunColour.w,0.,1.));
+    float lowSun=clear*(1.-smoothstep(.08,.44,sunDirection.y));
+    x*=vec3(1.)+vec3(-.026,.002,.048)*(1.-smoothstep(.14,.66,k))*(.55+.45*clear)
+        +vec3(.035,.005,-.032)*lowSun*smoothstep(.22,.6,k)*(1.-smoothstep(.72,.96,k));
     x=mix(vec3(k),x,1.06-.14*smoothstep(.15,.75,strong)); // the loudest colours lose most
     x=clamp(x,0.,1.);
-    return mix(x,x*x*(3.-2.*x),.50); // deep shadows and clean snow, as on a broadcast
+    return mix(x,x*x*(3.-2.*x),.39); // deep shadows and clean snow, as on a broadcast
 }
 // Where a point that is this far from the camera was in the picture before, z: how far it was then.
 vec3 cameFrom(vec2 uv,float metres) {

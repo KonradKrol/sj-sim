@@ -131,7 +131,9 @@ private:
             steady+=interval*std::max(1.,std::round((exact-steady)/interval));
             if(std::abs(steady-exact)>2.5*interval || p.away)steady=exact;
             const double seconds=std::clamp((steady-before)/1000.,0.,.1);
-            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.outfit=animation && !animation->script().outfit.isEmpty()?recordedOutfit:p.outfit;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
+            Jump3D::Scene scene;scene.scenery=p.scenery;scene.environment=p.environment;scene.windTrails=p.windTrails && p.running && !p.waiting;scene.reducedMotion=p.reducedMotion;
+            scene.broadcastLens=p.role==Jump3DView::Viewer || (p.role==Jump3DView::Judge && p.judgeCamera==Jump3DView::JudgeTelevision);
+            scene.crowd=p.crowd;scene.audience=p.audience;scene.favourite=p.favourite;scene.number=p.number;scene.outfit=animation && !animation->script().outfit.isEmpty()?recordedOutfit:p.outfit;scene.toBeat=p.toBeat;scene.toAdvance=p.toAdvance;
             const double time=p.second(steady);
             // A replay in slow motion slows down everything in the picture, the operator too.
             const double wall=p.position(steady),rate=p.plan && p.running && !p.paused?double(p.plan->rate(wall)):1,played=seconds*rate;
