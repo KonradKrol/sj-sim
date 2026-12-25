@@ -260,9 +260,11 @@ QuickBridge::QuickBridge(QWidget *window,QWidget *content,QuickAppearance *appea
     connect(timer,&QTimer::timeout,this,[this] { if(m_view && m_view->isVisible()) refresh(); });
     connect(window,&QWidget::windowTitleChanged,this,&QuickBridge::changed);
     if(auto *competition=qobject_cast<CompetitionManagerWindow *>(window))
-        connect(competition,&CompetitionManagerWindow::liveStageChanged,this,[this](int stage){
+        connect(competition,&CompetitionManagerWindow::liveStageChanged,this,[this,competition](int stage){
             for(auto *table:m_tables)table->setFrozen(stage>0);
-            refresh();
+            // Distance, marks and judge controls arrive in the same event loop turn.
+            if(stage>=2 && competition->isJump3DOpen())deferRefresh();
+            else refresh();
         });
     timer->start(); refresh();
 }
