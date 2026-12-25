@@ -216,10 +216,11 @@ ColumnLayout {
             y=Math.max(margins,Math.min(parent.height-height-margins,corner.y))
             open()
         }
-        function applyColour(value) {
+        function applyColour(value, closeAfterSelection) {
             const hex=value.length===4 ? "#"+value[1]+value[1]+value[2]+value[2]+value[3]+value[3] : value
             editor.update(key,hex,true)
             preview.rememberColour(hex,false)
+            if (closeAfterSelection) close()
         }
         contentItem: ColumnLayout {
             spacing: Theme.dp(8)
@@ -232,7 +233,7 @@ ColumnLayout {
                 commitWhileDragging: false
                 onToggled: colourPopup.close()
                 onPreviewed: function(value) {editor.update(colourPopup.key,value,false)}
-                onCommitted: function(value) {colourPopup.applyColour(value)}
+                onCommitted: function(value) {colourPopup.applyColour(value,false)}
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -266,7 +267,7 @@ ColumnLayout {
                                 required property string modelData
                                 width: Theme.dp(25); height: width
                                 Accessible.name: modelData
-                                onClicked: colourPopup.applyColour(modelData)
+                                onClicked: colourPopup.applyColour(modelData,true)
                                 background: Rectangle {
                                     radius: Theme.dp(4); color: swatch.modelData
                                     border.color: swatch.visualFocus || colourPopup.current===swatch.modelData ? Theme.accent : Theme.outline
