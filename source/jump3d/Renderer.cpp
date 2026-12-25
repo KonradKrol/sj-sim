@@ -1188,13 +1188,20 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
         const float hard=float(std::clamp(m_animation->impact()/3.4,.5,1.5))*(m_animation->script().landing==Landing::Fall?1.2f:1.f);
         const QVector3D along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0),above(-along.y(),along.x(),0);
         const bool wet=m_environment.plastic;
-        for(int ski=0;ski<2;++ski)if(const double touched=m_animation->touchdown(ski==1);touched>sprayBefore && touched<=frame.time) {
+        for(int ski=0;ski<2;++ski)if(const double touched=m_animation->touchdown(ski==1);touched+.085>sprayBefore && touched<=frame.time) {
+            // The ski loads progressively from first contact to full compression.
+            // Integrate over frame boundaries to keep the emission independent of FPS.
+            const auto emitted=[touched](double time){
+                const double remaining=std::clamp(1.-(time-touched)/.085,0.,1.);
+                return 1.-remaining*remaining;
+            };
+            const auto grains=[&](float count){return int(count*emitted(frame.time))-int(count*emitted(sprayBefore));};
             const auto &bone=scene.skier.bones[ski?Bone::SkiR:Bone::SkiL];
             // Fewer, slightly larger grains when the spray occupies only a few pixels.
             const float detail=std::clamp(5.f/((frame.position-eye).length()*std::tan(scene.view.fieldOfView*.00872665f)+.01f),.25f,1.f);
             const float budget=detail*(m_detail==0?.34f:m_detail==1?.55f:.78f);
             const float sizeScale=1.f+.42f*(1.f-budget);
-            for(int i=int((wet?150:430)*hard*budget);i>0 && m_spray.size()<sprayLimit;--i) {
+            for(int i=grains((wet?150:430)*hard*budget);i>0 && m_spray.size()<sprayLimit;--i) {
                 const float side=random()<.5f?-1.f:1.f,place=random(),strong=random()*random(); // most of it stays low, some is thrown high
                 const QVector3D out(0,0,side);
                 const QVector3D velocity=along*float(frame.speed)*(.42f+.55f*random())+out*(.7f+4.6f*strong+1.5f*random())*hard+above*(.3f+4.9f*strong*random()+1.5f*random())*hard;
@@ -1202,7 +1209,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
                 else m_spray.append({bone.map(QVector3D(-1.05f+2.3f*place,.02f,side*.055f)),velocity,0,.35f+.9f*random(),sizeScale*(.005f+.034f*random()*random()*random()),2.2f,.50f,8.5f});
             }
             // The finest part becomes a cloud that stays behind.
-            for(int i=int((wet?16:64)*hard*budget);i>0 && m_spray.size()<sprayLimit;--i) {
+            for(int i=grains((wet?16:64)*hard*budget);i>0 && m_spray.size()<sprayLimit;--i) {
                 const float side=random()*2-1;
                 m_spray.append({bone.map(QVector3D(-1.1f+2.2f*random(),.04f,side*.10f)),along*float(frame.speed)*(.18f+.50f*random())+QVector3D(0,0,side*2.3f*hard)+above*(.35f+1.7f*random())*hard,0,
                     wet?.35f+.35f*random():.8f+1.3f*random(),.06f+.09f*random(),wet?2.6f:5.f,wet?.035f:.055f+.05f*random(),.7f});

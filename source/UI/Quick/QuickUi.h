@@ -316,6 +316,7 @@ private:
     QVariantMap m_context;
     QVariantMap m_jumpSummary;
     int m_nextId = 0;
+    bool refreshJumpSummary();
     bool m_home, m_pending = false, m_refreshing = false;
 };
 

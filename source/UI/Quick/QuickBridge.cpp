@@ -743,6 +743,18 @@ std::optional<Jump3DView::PairPartner> completedPairPartner(CompetitionManagerWi
 void QuickBridge::refresh() {
     if(!m_window || !m_content || m_refreshing) return;
     m_refreshing=true;
+    // Once the live jump has started, the standings and configuration behind the
+    // 3D window stay frozen. Publish the reveal and judge state together.
+    if(auto *race=qobject_cast<CompetitionManagerWindow *>(m_window);race && race->isJump3DOpen()
+        && race->getLiveStage()>=2 && race->getLiveStage()<5 && m_context.value("liveStage").toInt()>0){
+        auto judge=m_context.value("judge").toMap();
+        judge["seat"]=race->judgeSeat();judge["waiting"]=race->judgeAwaited();
+        const bool dirty=m_context.value("liveStage").toInt()!=race->getLiveStage() || judge!=m_context.value("judge").toMap();
+        m_context["liveStage"]=race->getLiveStage();m_context["judge"]=judge;
+        if(refreshJumpSummary() || dirty)emit changed();
+        m_refreshing=false;
+        return;
+    }
     if(auto *author=qobject_cast<AuthorWindow *>(m_window)) {
         const auto context=author->details();
         if(context!=m_context){m_context=context;emit changed();}
@@ -964,6 +976,10 @@ void QuickBridge::refresh() {
         }
         if(context!=m_context) { m_context=context;emit changed(); }
     }
+    if(refreshJumpSummary())emit changed();
+    m_refreshing=false;
+}
+bool QuickBridge::refreshJumpSummary() {
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);window || m_content->findChild<ResultsHistoryWidget *>()) {
         const int stage=window?window->getLiveStage():0;
         auto *history=m_content->findChild<ResultsHistoryWidget *>();
@@ -1143,13 +1159,15 @@ void QuickBridge::refresh() {
                 summary["roundQualified"]=intoRound && !intoContest;
             }
             const int round=!ranked?1:team?(int(ranked->getJumps().size())-1)/jumps+1:preview && preview->getJumperResult()?preview->selectedRound()+1:1;
-            if(round>1)if(const auto standing=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,(round-1)*jumps);!standing.isEmpty()) {
+            if(stage>=2 && stage<5 && window->isJump3DOpen() && summary.value("jumpKey")==m_jumpSummary.value("jumpKey")){
+                for(auto key:{"placeBefore","roundBefore","teamBefore"})if(m_jumpSummary.contains(key))summary[key]=m_jumpSummary.value(key);
+            }else if(round>1)if(const auto standing=QuickRaceStats::previousStanding(*manager->getResults(),*ranked,(round-1)*jumps);!standing.isEmpty()) {
                 summary["placeBefore"]=standing.value("position");summary["roundBefore"]=round-1;summary["teamBefore"]=team!=nullptr;
             }
         }
-        if(summary!=m_jumpSummary) { m_jumpSummary=summary;emit changed(); }
+        if(summary!=m_jumpSummary) { m_jumpSummary=summary;return true; }
     }
-    m_refreshing=false;
+    return false;
 }
 void QuickBridge::deferRefresh() {
     if(m_pending) return;
