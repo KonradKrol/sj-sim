@@ -1399,7 +1399,10 @@ void CompetitionConfigWindow::on_pushButton_submit_clicked()
     case SingleCompetition:{
         const auto beforeTeams=competitionTeams;
         QHash<Jumper *,double> beforePersonalBests;for(auto *jumper:competitionJumpers)if(jumper)beforePersonalBests.insert(jumper,jumper->getPersonalBest());
-        const auto restorePreparation=[&]{competitionTeams=beforeTeams;for(auto it=beforePersonalBests.cbegin();it!=beforePersonalBests.cend();++it)it.key()->setPersonalBest(it.value());};
+        const auto restorePreparation=[&]{
+            setProperty("dayFormSeed",QVariant());
+            if(weatherSetup)weatherSetup->reroll();
+            competitionTeams=beforeTeams;for(auto it=beforePersonalBests.cbegin();it!=beforePersonalBests.cend();++it)it.key()->setPersonalBest(it.value());};
         double simulationSeconds=0;
         const auto qualitySeed=QRandomGenerator::global()->generate64();
         CompetitionInfo qualsInfo;
@@ -1594,6 +1597,8 @@ void CompetitionConfigWindow::on_pushButton_submit_clicked()
         }
         competitionTeams = Team::constructTeamsVectorByJumpersList(competitionJumpers, competitionRulesEditor->getJumpersCountInTeam());
 
+        setProperty("dayFormSeed",QVariant());
+        if(weatherSetup)weatherSetup->reroll();
         const QString name = singleResultsName(info);
         info.saveToCsvFile("results/single-competitions/csv/", name + ".csv");
         if(qualificationsManager != nullptr){
