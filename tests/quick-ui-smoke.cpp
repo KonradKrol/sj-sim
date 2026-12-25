@@ -1516,6 +1516,12 @@ static void rosterRegressions(MainWindow &main) {
     auto *bridge=config.findChild<QuickBridge *>();auto *roster=bridge->findChild<QuickRoster *>();check(roster && roster->count()==8 && roster->library()->rowCount()==pool.size(),QString("roster exposes full library and current start list separately (%1 selected, %2 candidates, %3 expected)").arg(roster?roster->count():-1).arg(roster?roster->library()->rowCount():-1).arg(pool.size()));
     QAbstractItemModelTester libraryModel(roster->library(),QAbstractItemModelTester::FailureReportingMode::Fatal);QAbstractItemModelTester orderModel(roster->ordered(),QAbstractItemModelTester::FailureReportingMode::Fatal);
     clickControl(scene(&config),"editStartList");check(item(scene(&config)->rootObject(),"rosterWorkspace"),"overview opens dedicated roster workspace");
+    roster->mark(QuickRoster::key(pool[0]));
+    roster->mark(QuickRoster::key(pool[6]),Qt::ControlModifier);
+    roster->tool("reverse");
+    auto reversed=pool.mid(0,8);qSwap(reversed[0],reversed[6]);
+    check(config.getCompetitionJumpers()==reversed,"reverse only the two marked slots");
+    roster->undo();
     roster->mark(QuickRoster::key(pool[1]));roster->moveMarked(4);check(config.getCompetitionJumpers()[3]==pool[1],"position field uses final one-based position");roster->undo();
     roster->mark(QuickRoster::key(pool[0]));roster->mark(QuickRoster::key(pool[2]),Qt::ControlModifier);roster->moveBefore(QuickRoster::key(pool[0]),QuickRoster::key(pool[5]),true);
     check(config.getCompetitionJumpers().mid(4,2)==QVector<Jumper *>({pool[0],pool[2]}),"moving multiple athletes preserves their relative order");roster->undo();

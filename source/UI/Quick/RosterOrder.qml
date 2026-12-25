@@ -55,7 +55,7 @@ ColumnLayout {
             width: rows.width; backend: order.backend; ordered: true; viewport: rows
             athleteId: model.athleteId; athleteName: model.athleteName; countryCode: model.countryCode
             flagSource: model.flagSource || ""
-            included: true; marked: model.marked; position: model.position; activeSlot: model.activeSlot
+            included: true; marked: model.marked; position: model.position; bibNumber: model.bibNumber || 0; activeSlot: model.activeSlot
             onMoveRequested: if(order.backend.membership)order.moving=true
         }
         EmptyState { parent: rows; anchors.fill: parent; compact: parent.height<150; visible: rows.count===0; title: order.backend.count===0 ? qsTr("Lista startowa jest pusta") : qsTr("Brak pasujących zawodników"); description: order.backend.count===0 ? qsTr("Wybierz zawodników w panelu wyboru lub wczytaj zapisany skład.") : qsTr("Zmień filtry, aby zobaczyć zawodników z listy.") }
@@ -90,7 +90,7 @@ ColumnLayout {
             required property var model
             width: groupedRows.width; backend: order.backend; ordered: true; reorderEnabled: false; viewport: groupedRows
             athleteId: model.athleteId; athleteName: model.athleteName; countryCode: model.countryCode
-            flagSource: model.flagSource || ""; included: true; marked: model.marked; position: model.position; activeSlot: model.activeSlot
+            flagSource: model.flagSource || ""; included: true; marked: model.marked; position: model.position; bibNumber: model.bibNumber || 0; activeSlot: model.activeSlot
         }
         EmptyState { parent: groupedRows; anchors.fill: parent; compact: parent.height<150; visible: groupedRows.count===0; title: order.backend.count===0 ? qsTr("Lista startowa jest pusta") : qsTr("Brak pasujących zawodników"); description: order.backend.count===0 ? qsTr("Wybierz zawodników w panelu wyboru lub wczytaj zapisany skład.") : qsTr("Zmień filtry, aby zobaczyć zawodników z listy.") }
         Keys.onPressed: {

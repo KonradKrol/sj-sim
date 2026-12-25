@@ -12,6 +12,7 @@ Item {
     property bool included: false
     property bool marked: false
     property int position: 0
+    property int bibNumber: 0
     property bool activeSlot: true
     property bool ordered: false
     property bool reorderEnabled: true
@@ -55,7 +56,7 @@ Item {
             Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 0
             opacity: 0.65+positionFeedback.progress*0.35
             transform: Translate { x: (1-positionFeedback.progress)*Theme.dp(8) }
-            Label { text: row.athleteName; color: Theme.ink; font.pointSize: Theme.body; Layout.fillWidth: true; elide: Text.ElideRight }
+            Label { text: (row.bibNumber ? "#"+row.bibNumber+"  " : "")+row.athleteName; color: Theme.ink; font.pointSize: Theme.body; Layout.fillWidth: true; elide: Text.ElideRight }
             Label { visible: row.ordered && row.backend.activeLimit > 0; text: row.activeSlot ? qsTr("Skład") : qsTr("Rezerwa"); color: row.activeSlot ? Theme.muted : Theme.warning; font.pointSize: Theme.caption }
         }
         Image { source: row.flagSource;sourceSize.width: 32;sourceSize.height: 24;Layout.preferredWidth: 28;Layout.preferredHeight: 21;fillMode: Image.PreserveAspectFit;visible: source.toString().length>0;Accessible.ignored: true }

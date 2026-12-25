@@ -60,7 +60,7 @@ void restoreSlots(QVector<T> &rows,const QVector<T> &original,const QVector<int>
 #include <random>
 
 namespace {
-const QList<QByteArray> roles{"athleteId","athleteName","countryCode","included","marked","position","activeSlot","flagSource"};
+const QList<QByteArray> roles{"athleteId","athleteName","countryCode","included","marked","position","activeSlot","flagSource","bibNumber"};
 const QList<QByteArray> countryRoles{"country","flag","count","limit","over"};
 QVector<Jumper *> unique(const QVector<Jumper *> &input) { QVector<Jumper *> out;QSet<Jumper *> seen;for(auto *j:input)if(j&&!seen.contains(j)){seen.insert(j);out.append(j);}return out; }
 
@@ -170,12 +170,12 @@ QVector<Jumper *> QuickRoster::read() const {
     return {};
 }
 QVector<Jumper *> QuickRoster::candidates() const {
-    if(auto *manager=qobject_cast<SimulationSaveManagerWindow *>(m_source))return manager->getSimulationSave()->getJumpers();
+    if(auto *manager=qobject_cast<SimulationSaveManagerWindow *>(m_source))return manager->getSimulationSave()->availableJumpers();
     if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source)){
         if(teams())return config->teamEligibilityPool();
         if(config->type==CompetitionConfigWindow::SingleCompetition)return config->availableJumpers();
         if(!config->simulationSave||!config->seasonCompetition)return {};
-        auto pool=config->simulationSave->getJumpers();auto *event=config->seasonCompetition;
+        auto pool=config->simulationSave->availableJumpers();auto *event=config->seasonCompetition;
         for(auto *main:config->simulationSave->getActualSeason()->getActualCalendar()->getCompetitionsReference())if(main->getTrialRound()==event){event=main;break;}
         if(event->getAdvancementCompetition()&&!event->getAdvancementCompetition()->getCancelled())pool=IndividualCompetitionManager::getFilteredJumpersAfterQualifications(event,pool);
         else if(event->getAdvancementClassification())pool=IndividualCompetitionManager::getFilteredJumpersByClassification(event,event->getAdvancementClassification(),pool);
@@ -225,7 +225,7 @@ void QuickRoster::refresh(){
     }
     for(int i=0;i<m_current.size();++i){auto *j=m_current[i];if(!matches(j,m_orderQuery))continue;
         if(!j){ordered.append(QVariantMap{{"athleteId",QString("vacant:%1").arg(i)},{"athleteName",tr("Wolne miejsce")},{"countryCode",QString()},{"flagSource",QString()},{"included",true},{"marked",false},{"position",i+1},{"activeSlot",i<limit}});continue;}
-        ordered.append(QVariantMap{{"athleteId",key(j)},{"athleteName",(reverseBibs?QString("#%1  ").arg(m_current.size()-i):QString())+j->getNameAndSurname()},{"countryCode",j->getCountryCode()},{"flagSource",flag(j->getCountryCode())},{"included",true},{"marked",m_marked.contains(key(j))},{"position",i+1},{"activeSlot",!limit||i<limit}});}
+        ordered.append(QVariantMap{{"athleteId",key(j)},{"athleteName",j->getNameAndSurname()},{"bibNumber",reverseBibs?int(m_current.size())-i:0},{"countryCode",j->getCountryCode()},{"flagSource",flag(j->getCountryCode())},{"included",true},{"marked",m_marked.contains(key(j))},{"position",i+1},{"activeSlot",!limit||i<limit}});}
     auto grouped=ordered;
     if(savedList())std::stable_sort(grouped.begin(),grouped.end(),[](const QVariant &a,const QVariant &b){return a.toMap().value("countryCode").toString().compare(b.toMap().value("countryCode").toString(),Qt::CaseInsensitive)<0;});
     else grouped.clear();
@@ -311,7 +311,9 @@ void QuickRoster::moveMarked(int position){
     const int at=qBound(1,position,int(next.size())+1)-1;for(int i=0;i<block.size();++i)next.insert(at+i,block[i]);apply(next);
 }
 void QuickRoster::step(int direction){sync();if(direction!=-1&&direction!=1)return;auto next=m_current;if(direction<0){for(int i=1;i<next.size();++i)if(m_marked.contains(key(next[i]))&&!m_marked.contains(key(next[i-1])))qSwap(next[i],next[i-1]);}else for(int i=next.size()-2;i>=0;--i)if(m_marked.contains(key(next[i]))&&!m_marked.contains(key(next[i+1])))qSwap(next[i],next[i+1]);apply(next);}
-void QuickRoster::sort(const QString &key){sync();auto next=m_current;if(key=="random"){std::mt19937 engine(std::random_device{}());std::shuffle(next.begin(),next.end(),engine);}else if(key=="overall-asc"||key=="overall-desc")std::stable_sort(next.begin(),next.end(),[&](auto *a,auto *b){const double left=a->getSimulationProfile()?a->getSimulationProfile()->overall:0;const double right=b->getSimulationProfile()?b->getSimulationProfile()->overall:0;return key=="overall-asc"?left<right:left>right;});else if(key=="name"||key=="country")std::stable_sort(next.begin(),next.end(),[&](auto *a,auto *b){return QString::localeAwareCompare(key=="name"?a->getNameAndSurname():a->getCountryCode(),key=="name"?b->getNameAndSurname():b->getCountryCode())<0;});else return;apply(next);}
+void QuickRoster::sort(const QString &key){sync();if(locked())return;auto next=m_current;
+    const auto positions=isolateSelection(next,[&](int i){return m_marked.contains(QuickRoster::key(next[i]));});
+    if(key=="random"){std::mt19937 engine(std::random_device{}());std::shuffle(next.begin(),next.end(),engine);}else if(key=="overall-asc"||key=="overall-desc")std::stable_sort(next.begin(),next.end(),[&](auto *a,auto *b){const double left=a->getSimulationProfile()?a->getSimulationProfile()->overall:0;const double right=b->getSimulationProfile()?b->getSimulationProfile()->overall:0;return key=="overall-asc"?left<right:left>right;});else if(key=="name"||key=="country")std::stable_sort(next.begin(),next.end(),[&](auto *a,auto *b){return QString::localeAwareCompare(key=="name"?a->getNameAndSurname():a->getCountryCode(),key=="name"?b->getNameAndSurname():b->getCountryCode())<0;});else return;restoreSlots(next,m_current,positions);apply(next);}
 void QuickRoster::undo(){sync();if(!m_hasUndo)return;if(m_undoLimitChange){writeCountryLimits(m_undoLimits);m_hasUndo=false;m_undoLimitChange=false;m_undoLimits.clear();refreshCountryLimits();emit changed();return;}const auto previous=m_undo;m_hasUndo=false;m_undo.clear();m_current=previous;write(previous);
     if(m_undoEligibility){if(auto *config=qobject_cast<CompetitionConfigWindow *>(m_source)){config->competitionTeams=m_undoTeams;if(config->teamsSquadsModel)config->teamsSquadsModel->setupTreeItems();}m_undoTeams.clear();m_undoEligibility=false;}
     refresh();}
