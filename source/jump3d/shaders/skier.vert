@@ -44,7 +44,16 @@ void main() {
         float size=q*slack*(.0008+.0016*behind)*(1.+.9*flutter.y),e=.006,turn=.06;
         float filled=q*slack*(.0100*behind-.0030*smoothstep(.2,.9,-facing));
         float here=waves(down,around,flutter.y);
-        p+=normal*(filled+size*here);
+        // Air across a sleeve or lower leg fills it more than flow along it.
+        float axial=dot(normalize(mat3(m)*line),airflow.xyz);
+        float joint=arm>.5?along-.29:position.y-.54;
+        float flex=arm>.5?(side<0.?arms.x:arms.y):(side<0.?pose.x:pose.y);
+        float crease=flex*(1.-smoothstep(.0,.092,abs(joint)));
+        float inside=smoothstep(-.032,.032,position.x*(arm>.5?1.:-1.));
+        float folds=inside*(.001+.0032*sin(118.*joint+1.6*normal.z))+.0015*(1.-inside);
+        filled*=1.+.22*(1.-axial*axial)-.34*crease;
+        p+=normal*(filled+size*here+crease*folds);
+        n-=line*(crease*inside*.20*cos(118.*joint+1.6*normal.z));
         // Thick cloth cut wide stands in slanted folds on the arms and the legs; the wind pulls most of them flat. The same as in skier.frag.
         float limb=max(arm*smoothstep(.05,.14,along)*(1.-smoothstep(.40,.50,along)),(1.-arm)*smoothstep(.90,.80,position.y)*smoothstep(.17,.27,position.y));
         if(limb>0.&&!vest)p+=normal*(textureLod(noiseMap,vec2(around*.21+down*.34+(position.z<0.?.37:0.)+arm*.19,down*.62-around*.10),1.5).r-.47)*.034*limb*(1.-.45*min(1.,q));
@@ -56,7 +65,7 @@ void main() {
         if(vest)p+=normal*q*smoothstep(1.24,1.06,position.y)*(.0035+.0075*behind+.0035*(1.+here));
         // The light shows the waves better than the outline does.
         vec3 across=vec3(cos(around),0.,-sin(around)*side);
-        n=normalize(normal-line*clamp((waves(down+e,around,flutter.y)-here)/e*size*1.6,-.4,.4)-across*clamp((waves(down,around+turn,flutter.y)-here)/(turn*.055)*size*1.3,-.4,.4));
+        n=normalize(n-line*clamp((waves(down+e,around,flutter.y)-here)/e*size*1.6,-.4,.4)-across*clamp((waves(down,around+turn,flutter.y)-here)/(turn*.055)*size*1.3,-.4,.4));
     }
     if(info.x>5.5&&info.x<6.5) { // the ski is stiff at the binding and soft towards both ends
         float along=p.x>0.?max(0.,p.x-.15)/1.22:max(0.,-p.x-.15)/.90;

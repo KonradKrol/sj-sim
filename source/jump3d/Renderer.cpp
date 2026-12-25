@@ -1231,11 +1231,14 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
         }
         // Breath in the frosty air: slow on the beam, quick after the jump.
         const bool waiting=frame.phase==Phase::Waiting,resting=frame.phase==Phase::Finished;
-        if(waiting || resting) {
-            const double beat=std::sin(scene.clock*(resting?3.1:1.75));
-            if(beat>.15)for(int i=often(float(34*beat));i>0;--i) {
+        const bool slowing=frame.phase==Phase::Landed && frame.speed<6 && m_animation && m_animation->script().landing!=Landing::Fall;
+        if((waiting || resting || slowing) && !scene.view.firstPerson && (scene.skier.head-eye).lengthSquared()<55*55) {
+            const double cycle=scene.clock*(waiting?.30:.49)+.042*std::sin(scene.clock*.91);
+            const double phase=cycle-std::floor(cycle);
+            const float beat=float(std::clamp(phase/.085,0.,1.)*std::clamp((.46-phase)/.35,0.,1.));
+            if(beat>0)for(int i=often(48*beat);i>0;--i) {
                 const QVector3D mouth=scene.skier.head+scene.skier.gaze*.055f-scene.skier.up*.075f;
-                m_spray.append({mouth+scatter(.012f),scene.skier.gaze*(.75f+.35f*random())-scene.skier.up*.18f+scatter(.16f)+storm*.35f,0,(.8f+.8f*random())*(1+.8f*air.frost),.016f+.010f*random(),6.5f,.085f*(1+1.1f*air.frost),-.18f});
+                m_spray.append({mouth+scatter(.012f),scene.skier.gaze*(.38f+.52f*beat+.25f*random())-scene.skier.up*.18f+scatter(.16f)+storm*.35f,0,(.8f+.8f*random())*(1+.8f*air.frost),.016f+.010f*random(),7.f,.115f*(1+air.frost),-.18f});
             }
         }
     }

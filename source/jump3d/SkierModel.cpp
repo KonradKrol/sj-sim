@@ -111,8 +111,13 @@ float gloveField(const V &point)
     d=blend(d,cone(p,at(.03f,-.016f,0),at(.085f,-.020f,.002f),.031f,.028f),.02f);
     const float spread[]{.033f,.011f,-.012f,-.033f},size[]{.158f,.172f,.166f,.146f};
     for(int i=0;i<4;++i) {
-        const V knuckle=at(.095f,spread[i],.004f),middle=at((.095f+size[i])*.5f,spread[i]*1.04f,.002f),tip=at(size[i],spread[i]*1.02f,-.012f);
-        d=blend(d,std::min(cone(p,knuckle,middle,.0145f,.0135f),cone(p,middle,tip,.0135f,.0115f)),.009f);
+        // The relaxed ring and little fingers curl farther into the palm.
+        const float curl=.011f+.0035f*i,len=size[i]-.095f;
+        const V knuckle=at(.095f,spread[i],.005f),middle=at(.095f+.49f*len,spread[i]*1.05f,.004f);
+        const V last=at(.095f+.80f*len,spread[i]*1.04f,.002f-.38f*curl),tip=at(size[i]-.001f*i,spread[i]*.99f,-curl);
+        float finger=blend(cone(p,knuckle,middle,.014f,.0128f),cone(p,middle,last,.0128f,.0115f),.002f);
+        finger=blend(finger,cone(p,last,tip,.0115f,.0104f),.002f);
+        d=blend(d,finger,.0045f);
     }
     return blend(d,blend(cone(p,at(.03f,.038f,-.006f),at(.075f,.060f,-.018f),.018f,.0150f),cone(p,at(.075f,.060f,-.018f),at(.115f,.062f,-.028f),.0150f,.0125f),.006f),.014f);
 }
@@ -367,7 +372,7 @@ SkinMesh buildSkier(float coarse)
     const auto boot=polygonize(bootField,{-.15f,-.01f,-.01f},{.21f,.38f,.19f},.0075f*coarse);
     const auto bootOn=[](int foot,int shin){return [=](const V &p,Weights &w,quint8 *){const float up=step(.085f,.175f,p.y());w.add(foot,1-up);w.add(shin,up);};}; // the shaft follows the shin
     append(mesh,boot,Boot,bootOn(Bone::BootR,Bone::ShinR));append(mesh,boot,Boot,bootOn(Bone::BootL,Bone::ShinL),true);
-    const auto glove=polygonize(gloveField,wrist+V(-.07f,-.18f,-.06f),wrist+V(.09f,.07f,.16f),.0050f*coarse);
+    const auto glove=polygonize(gloveField,wrist+V(-.07f,-.18f,-.06f),wrist+V(.09f,.07f,.16f),.0042f*coarse);
     append(mesh,glove,Glove,rigid(Bone::HandR));append(mesh,glove,Glove,rigid(Bone::HandL),true);
     append(mesh,polygonize(helmetField,{-.19f,1.48f,-.15f},{.18f,1.82f,.15f},.0050f*coarse),Helmet,rigid(Bone::Head));
     append(mesh,polygonize(lensField,{.0f,1.57f,-.12f},{.18f,1.74f,.12f},.0045f*coarse),Visor,rigid(Bone::Head));

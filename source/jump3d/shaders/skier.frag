@@ -247,6 +247,14 @@ void main() {
     if(coat>0.) {
         vec3 r=reflect(-view,normal);float fresnel=.04+.96*pow(1.-nv,5.);
         vec3 seen=surroundings(vPosition,r);
+        if(part==4 && rough<.1) {
+            // Moving reflection on the convex visor. Use incident light so the glint
+            // disappears behind the tower, in shade and in fog.
+            float alignment=max(0.,dot(r,sunDirection.xyz));
+            float sunSpot=pow(alignment,720.)+.18*pow(alignment,105.);
+            colour+=light.diffuse*sunSpot*3.2*sunDirection.w;
+            colour+=light.specular*sunColour.w*1.6;
+        }
         // The lens is mirrored: violet to amber, like real goggles.
         vec3 tint=part==4?mix(vec3(.95,.52,.18),vec3(.35,.45,1.),smoothstep(.1,.9,nv+.35*normal.y)):vec3(1.);
         colour+=seen*tint*(part==4&&rough<.1?max(fresnel,.55):fresnel*min(coat,1.));
