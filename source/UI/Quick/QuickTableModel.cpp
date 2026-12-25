@@ -275,6 +275,7 @@ void QuickTableModel::select(int row,int column,int modifiers,bool open) {
     }
     // Slots may show a modal dialog or delete a model. Leave the QML event first.
     const QString sourceType=QString::fromLatin1(m_source->metaObject()->className());
+    if(sourceType=="TeamsSquadsTreeModel" && (modifiers & (Qt::ControlModifier|Qt::ShiftModifier)))return;
     const bool history=m_view->objectName()=="historyResultsView",teamHistory=history && m_view->property("historyTeam").toBool();
     const int round=(modifiers & Qt::ShiftModifier)?(sourceType=="ResultsTableModel" || (history && !teamHistory)) && column>=3?(column-3)/2+1:(sourceType=="TeamResultsTreeModel" || teamHistory) && column>=5?column-4:0:0;
     QTimer::singleShot(0,this,[this,item,open,round] {

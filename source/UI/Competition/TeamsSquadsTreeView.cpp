@@ -7,7 +7,7 @@ TeamsSquadsTreeView::TeamsSquadsTreeView(TeamsSquadsTreeModel *model, QWidget *p
     model(model)
 {
     ui->setupUi(this);
-    ui->treeView->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setModel(model);
 
     removeAction = new QAction(this);

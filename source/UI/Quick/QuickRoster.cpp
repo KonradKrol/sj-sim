@@ -1,5 +1,28 @@
 #include "../../global/AppPaths.h"
 #include <QLabel>
+#include <QTreeView>
+
+namespace {
+// Keep unselected slots intact, including gaps between selected ranges.
+template<class T, class Selected>
+QVector<int> isolateSelection(QVector<T> &rows, Selected selected)
+{
+    QVector<int> indices;
+    QVector<T> subset;
+    for(int i=0;i<rows.size();++i)if(selected(i)){indices.append(i);subset.append(rows[i]);}
+    if(indices.size()<2)return {};
+    rows=std::move(subset);
+    return indices;
+}
+template<class T>
+void restoreSlots(QVector<T> &rows,const QVector<T> &original,const QVector<int> &indices)
+{
+    if(indices.isEmpty())return;
+    auto merged=original;
+    for(int i=0;i<indices.size();++i)merged[indices[i]]=rows[i];
+    rows=std::move(merged);
+}
+}
 #include <QLocale>
 #include <QPushButton>
 #include "../../global/CountryFlagsManager.h"
@@ -303,6 +326,13 @@ void QuickRoster::tool(const QString &operation) {
     if(!c || locked() || knockout())return;
     try {
     const bool team=teams();auto next=m_current;auto teamList=c->competitionTeams;
+    QVector<int> positions;
+    if(operation!="copy-exact"){
+        if(team && c->teamsTreeView){
+            auto *selection=c->teamsTreeView->getTreeView()->selectionModel();
+            if(selection)positions=isolateSelection(teamList,[&](int i){return selection->rowIntersectsSelection(i,{});});
+        }else if(!team)positions=isolateSelection(next,[&](int i){return m_marked.contains(key(next[i]));});
+    }
     QHash<QString,double> scores;QHash<QString,int> countries;
     const auto id=[](Jumper *j){return j?j->getIDStr():QString();};
     const auto teamKey=[](const Team &t){return t.getCountryCode();};
@@ -415,6 +445,7 @@ void QuickRoster::tool(const QString &operation) {
         m_undoEligibility=true;
         m_undoLimitChange=false;
         m_hasUndo=true;
+        restoreSlots(teamList,c->competitionTeams,positions);
         c->competitionTeams=teamList;
         if(c->teamsSquadsModel)c->teamsSquadsModel->setupTreeItems();
         emit changed();return;
@@ -424,6 +455,7 @@ void QuickRoster::tool(const QString &operation) {
     else if(ranked){std::shuffle(next.begin(),next.end(),random);std::stable_sort(next.begin(),next.end(),[&](Jumper *a,Jumper *b){return scores.value(id(a),-1e100)<scores.value(id(b),-1e100);});}
     else if(operation=="name")std::stable_sort(next.begin(),next.end(),[](Jumper *a,Jumper *b){return QString::localeAwareCompare(a->getSurname()+" "+a->getName(),b->getSurname()+" "+b->getName())<0;});
     else if(operation=="country" || operation=="countries-manual")std::stable_sort(next.begin(),next.end(),[&](Jumper *a,Jumper *b){return operation=="country"?QString::localeAwareCompare(a->getCountryCode(),b->getCountryCode())<0:countries.value(a->getCountryCode())<countries.value(b->getCountryCode());});
+    restoreSlots(next,m_current,positions);
     apply(next);
     } catch(const std::exception &) {
         QMessageBox::warning(c,tr("Nie można ustalić kolejności"),tr("Sprawdź skocznię i ustawienia konkursu."));
@@ -440,8 +472,11 @@ int QuickRoster::participantList() const {
     return -1;
 }
 void QuickRoster::orderCountries(const QStringList &countries) {
-    sync();auto next=m_current;
+    sync();if(locked())return;
+    auto next=m_current;
+    const auto positions=isolateSelection(next,[&](int i){return m_marked.contains(key(next[i]));});
     std::stable_sort(next.begin(),next.end(),[&](Jumper *a,Jumper *b){return countries.indexOf(a->getCountryCode())<countries.indexOf(b->getCountryCode());});
+    restoreSlots(next,m_current,positions);
     apply(next);
 }
 
