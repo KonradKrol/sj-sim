@@ -53,6 +53,9 @@ QVector<KOGroup> KOGroup::constructKOGroups(RoundInfo *roundInfo, QVector<Jumper
 
     if (selectionType == 4)
         selectionType = 3;
+    // Older rules may still request the pair draw after increasing group size.
+    if(selectionType==KOGroup::Classic && roundInfo->getCountInKOGroup()>2)
+        selectionType=KOGroup::Interleaved;
     switch(selectionType)
     {
     case KOGroup::Classic:{ //Tak jak w TCS
