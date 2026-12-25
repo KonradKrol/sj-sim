@@ -14,6 +14,7 @@ struct SupporterWish {
     bool hurry=false;
     double yaw=0,pitch=0;        // degrees turned with the mouse since the start
     double zoom=1;
+    bool followJumper=true;
     bool seated=false;
     bool hop=false;              // the key is held: jumps as long as it is
     bool horn=false;             // blows as long as it is held

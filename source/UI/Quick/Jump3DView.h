@@ -285,6 +285,9 @@ public:
     // The fan: walks with the keys of the free camera, looks around with the mouse, makes noise and hops.
     Q_INVOKABLE void fanLook(double right,double up);
     Q_INVOKABLE void fanUse(int sound,bool on=true);
+    Q_PROPERTY(bool fanFollow READ fanFollow WRITE setFanFollow NOTIFY settingsChanged)
+    bool fanFollow() const {return m_playback.fan.followJumper;}
+    void setFanFollow(bool value);
     Q_PROPERTY(bool seated READ seated WRITE setSeated NOTIFY fanMoved)
     bool seated() const {return m_playback.fan.seated;}
     void setSeated(bool value);

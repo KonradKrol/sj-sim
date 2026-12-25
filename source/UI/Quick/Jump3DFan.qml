@@ -53,6 +53,15 @@ Item {
         Act { objectName: "jump3DFanShout"; what: 2; shortcut: "3"; text: qsTr("Krzyk"); hint: qsTr("Krzyczysz, a ludzie obok razem z tobą") }
         Act { objectName: "jump3DFanHop"; what: 3; shortcut: "4"; text: qsTr("Podskoki"); hint: qsTr("Skaczesz, dopóki trzymasz") }
         Rectangle { width: parent.width; height: 1; color: Qt.rgba(Theme.snow.r,Theme.snow.g,Theme.snow.b,.16) }
+        CheckBox {
+            objectName: "jump3DFanFollow"
+            width: Theme.dp(168)
+            text: qsTr("Śledź skoczka")
+            checked: scene.fanFollow
+            palette.windowText: Theme.snow
+            font.pointSize: Theme.body
+            onClicked: scene.fanFollow=checked
+        }
         Act { objectName: "jump3DFanSeat"; what: 5; shortcut: "5"; text: scene.seated ? qsTr("Wstań") : qsTr("Usiądź") }
         Act { objectName: "jump3DFanStand"; what: 4; shortcut: "T"; plain: true; visible: pad.stands.length>1; text: qsTr("Następna trybuna"); hint: qsTr("Każdą trybunę wybierzesz też z listy u góry ekranu") }
         Label { width: Theme.dp(168); wrapMode: Text.WordWrap; text: qsTr("W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć."); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }

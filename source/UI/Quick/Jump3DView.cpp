@@ -327,6 +327,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
     m_playback.motionBlur=settings.value("quickUi/jump3d/motionBlur",true).toBool();
     m_replayStyle=qBound(0,settings.value("quickUi/jump3d/replayStyle",int(ReplayClassic)).toInt(),ReplayStyleCount-1);
     m_autoReplay=settings.value("quickUi/jump3d/autoReplay",false).toBool();m_playback.judgeCamera=qBound(0,settings.value("quickUi/jump3d/judgeCamera",0).toInt(),JudgeCameraCount-1);m_roleAutomatic=settings.value("quickUi/jump3d/roleAutomatic",true).toBool();
+    m_playback.fan.followJumper=settings.value("quickUi/jump3d/fanFollow",true).toBool();
     m_byDate=settings.value("quickUi/jump3d/environmentByDate",true).toBool();
     m_gale=float(qBound(0,settings.value("quickUi/jump3d/gale",0).toInt(),100))/100;m_fog=float(qBound(0,settings.value("quickUi/jump3d/fog",0).toInt(),100))/100;
     if(const auto stored=settings.value("quickUi/jump3d/environment").toStringList();stored.size()==4) {
@@ -1096,6 +1097,13 @@ void Jump3DView::fanUse(int sound,bool on)
         if(m_sound)m_sound->mixer().play(sound==Drum?Mixer::OwnDrum:Mixer::OwnShout);
     }
     publish();
+}
+void Jump3DView::setFanFollow(bool value)
+{
+    if(fanFollow()==value)return;
+    m_playback.fan.followJumper=value;
+    QSettings().setValue("quickUi/jump3d/fanFollow",value);
+    publish();emit settingsChanged();
 }
 void Jump3DView::setSeated(bool value) {
     if(seated()==value)return;

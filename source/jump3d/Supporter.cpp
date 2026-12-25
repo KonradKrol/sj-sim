@@ -90,7 +90,7 @@ View Supporter::update(const SupporterWish &wish,const V &jumper,bool jumping,do
     const double turned=wish.yaw-m_wishYaw,raised=wish.pitch-m_wishPitch;m_wishYaw=wish.yaw;m_wishPitch=wish.pitch;
     const bool walks=wish.walk.x()*wish.walk.x()+wish.walk.y()*wish.walk.y()>.01;
     if(turned!=0 || raised!=0){m_free=0;m_yaw+=turned;m_pitch+=raised;}else if(!walks)m_free+=seconds; // who walks looks where they go
-    if(m_free>(jumping?2.5:30)) {
+    if(wish.followJumper && m_free>(jumping?2.5:30)) {
         const double rate=1-std::exp(-(m_free>90?9.:3.5)*seconds),way=std::remainder(yaw-m_yaw,360.);
         m_yaw+=way*(jumping?std::max(rate,1-std::exp(-9*seconds)):rate);m_pitch+=(pitch-m_pitch)*(jumping?std::max(rate,1-std::exp(-9*seconds)):rate);
         if(std::abs(way)<.6 && std::abs(pitch-m_pitch)<.6)m_free=99;
