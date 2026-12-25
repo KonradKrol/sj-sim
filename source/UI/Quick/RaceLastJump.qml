@@ -45,9 +45,9 @@ Pane {
             }
             SToolButton {
                 objectName: "raceReplayJump"
-                visible: jump.replays && !!ui.context.jump3DAvailable && !!ui.context.replayable && ui.context.replayable===jump.summary.name
+                visible: !!jump.summary.archiveReplay || jump.replays && !!ui.context.jump3DAvailable && !!ui.context.replayable && ui.context.replayable===jump.summary.name
                 iconSource: "qrc:/ui/icons/tools/jump3d.svg"; text: qsTr("Powtórka")
-                hint: qsTr("Obejrzyj ostatni skok w 3D")
+                hint: jump.summary.archiveReplay ? qsTr("Odtwórz wybrany skok w 3D na podstawie zapisanych wyników") : qsTr("Obejrzyj ostatni skok w 3D")
                 onClicked: replayWindow.active=true
             }
             SChoice {

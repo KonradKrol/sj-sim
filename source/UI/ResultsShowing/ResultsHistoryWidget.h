@@ -12,6 +12,7 @@ class ResultsHistoryWidget : public QWidget {
 public:
     ResultsHistoryWidget(CompetitionInfo *competition,bool live,QWidget *parent);
     void refresh(int completedRounds=-1);
+    CompetitionInfo *eventInfo() const { return competition; }
     bool active() const;
     bool paused() const;
     bool individualRanking() const;

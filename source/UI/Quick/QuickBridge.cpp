@@ -94,6 +94,7 @@
 #include <algorithm>
 QT_CHARTS_USE_NAMESPACE
 #include "Jump3DScript.h"
+#include "../../playground/PlaygroundModel.h"
 #include "Jump3DView.h"
 #include "QuickRaceStandings.h"
 
@@ -1027,6 +1028,9 @@ bool QuickBridge::refreshJumpSummary() {
             for(auto *info:selected->findChildren<JumpDataDetailedInfoWindow *>())if(info->isVisibleTo(m_content) && info->getJumpData()) {
                 auto *jump=info->getJumpData();
                 displayedJump=jump;
+                if(!window && history && jump->getDistance()>0 && !jump->getDNS() && !jump->getDSQ()
+                    && jump->getJumper() && history->eventInfo() && history->eventInfo()->getHill())
+                    summary["archiveReplay"]=shownIn3D(*history->eventInfo()->getHill());
                 if(summary.contains("landing"))summary["landingType"]=jump->getLanding().getType();
                 if((stage==0 || stage>=5) && !jump->getDNS() && !jump->getDSQ()) {
                     const auto profile=QuickWindProfile::fromMetadata(jump->getSimulationV2Data(),jump->getHill()?jump->getHill()->getKPoint():0);
@@ -2168,6 +2172,27 @@ void QuickBridge::publishJump3D(const QVariant &picture)
 bool QuickBridge::replayJump3D(QObject *object)
 {
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
+    if(view && !window && m_content && m_jumpSummary.value("archiveReplay").toBool()){
+        auto *history=m_content->findChild<ResultsHistoryWidget *>();
+        auto *event=history?history->eventInfo():nullptr;
+        auto *hill=event?event->getHill():nullptr;
+        const auto site=hill?raceHillShape(hill):std::nullopt;
+        auto *preview=history?history->previewWidget():nullptr;
+        auto *result=preview && preview->isVisibleTo(m_content)?preview->getJumperResult():nullptr;
+        const int round=preview?preview->selectedRound():-1;
+        if(!site || !result || round<0 || round>=result->getJumpsReference().size())return false;
+        const auto &jump=result->getJumpsReference().at(round);
+        if(!jump.getJumper() || jump.getDNS() || jump.getDSQ() || !(jump.getDistance()>0))return false;
+        // Reconstruct from the stored result and sector measurements, without running the simulator.
+        const auto model=Playground::engineParameters(event->simulationBalance.value_or(QJsonObject{}));
+        auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),nullptr,model);
+        script.practice=event->getSerieType()==CompetitionInfo::Training || event->getSerieType()==CompetitionInfo::TrialRound;
+        if(std::abs(site->k-script.k)>.04*script.k)script.k=site->k;
+        view->setDate(event->getScheduledDate(),&*site);
+        view->setImportance(script.practice?.4:1.);
+        view->play(script,*site,QString(),0,0);
+        return true;
+    }
     if(!view || !window || !window->getManager() || window->getLiveStage()>0)return false;
     auto *eventInfo=window->getManager()->getCompetitionInfo();
     const auto site=raceHillShape(eventInfo->getHill());
