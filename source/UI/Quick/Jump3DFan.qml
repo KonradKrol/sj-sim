@@ -11,8 +11,8 @@ Item {
     // True when the key belongs to the fan.
     function key(event,pressed) {
         if(!active || event.modifiers & (Qt.ControlModifier | Qt.AltModifier))return false
-        if(scene.flyKey(event.key,pressed,event.modifiers & Qt.ShiftModifier))return true
-        const i=[Qt.Key_1,Qt.Key_2,Qt.Key_3,Qt.Key_4,Qt.Key_T].indexOf(event.key)
+        if(scene.flyKey(event.key,pressed,event.modifiers & Qt.ShiftModifier)){if(pressed)scene.seated=false;return true}
+        const i=[Qt.Key_1,Qt.Key_2,Qt.Key_3,Qt.Key_4,Qt.Key_T,Qt.Key_5].indexOf(event.key)
         if(i<0)return event.key>=Qt.Key_0 && event.key<=Qt.Key_9 // no other camera while one is a fan
         if(!event.isAutoRepeat)use(i,pressed)
         return true
@@ -21,6 +21,7 @@ Item {
         if(what===0)scene.fanUse(Jump3DView.Horn,on)
         else if(what===3)scene.fanHop(on)
         else if(!on)return
+        else if(what===5)scene.seated=!scene.seated
         else if(what===4)scene.fanStand(1)
         else scene.fanUse(what===1 ? Jump3DView.Drum : Jump3DView.Shout)
     }
@@ -52,6 +53,7 @@ Item {
         Act { objectName: "jump3DFanShout"; what: 2; shortcut: "3"; text: qsTr("Krzyk"); hint: qsTr("Krzyczysz, a ludzie obok razem z tobą") }
         Act { objectName: "jump3DFanHop"; what: 3; shortcut: "4"; text: qsTr("Podskoki"); hint: qsTr("Skaczesz, dopóki trzymasz") }
         Rectangle { width: parent.width; height: 1; color: Qt.rgba(Theme.snow.r,Theme.snow.g,Theme.snow.b,.16) }
+        Act { objectName: "jump3DFanSeat"; what: 5; shortcut: "5"; text: scene.seated ? qsTr("Wstań") : qsTr("Usiądź") }
         Act { objectName: "jump3DFanStand"; what: 4; shortcut: "T"; plain: true; visible: pad.stands.length>1; text: qsTr("Następna trybuna"); hint: qsTr("Każdą trybunę wybierzesz też z listy u góry ekranu") }
         Label { width: Theme.dp(168); wrapMode: Text.WordWrap; text: qsTr("W, S, A, D: chodzenie. Przeciągnij myszą, żeby się rozejrzeć."); color: Theme.headerMuted; font.pointSize: Theme.caption-1 }
     }

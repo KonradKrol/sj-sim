@@ -128,7 +128,9 @@ View Supporter::update(const SupporterWish &wish,const V &jumper,bool jumping,do
 
     View view;const double a=m_yaw*degree,b=m_pitch*degree;
     const V look(float(std::cos(b)*std::cos(a)),float(std::sin(b)),float(std::cos(b)*std::sin(a)));
-    view.eye=m_at+V(0,tall+m_up-m_dip+bob,0)+right*sway;view.target=view.eye+look;view.fieldOfView=float(std::clamp(58*wish.zoom,12.,78.));view.cut=arrived;view.nearPlane=.08f;
+    const float seat=wish.seated && !walks && !wish.hop?.52f:0.f;
+    m_seat=reduced || arrived?seat:toward(m_seat,seat,6.f,seconds);
+    view.eye=m_at+V(0,tall-m_seat+m_up-m_dip+bob,0)+right*sway;view.target=view.eye+look;view.fieldOfView=float(std::clamp(58*wish.zoom,12.,78.));view.cut=arrived;view.nearPlane=.08f;
     hold(view,float(m_clock),reduced);
     QMatrix4x4 head;head.lookAt(view.eye,view.target,V(0,1,0));m_carried=arrived?QMatrix4x4():m_head*head;m_head=head.inverted();
     return view;

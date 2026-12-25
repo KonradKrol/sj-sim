@@ -515,7 +515,7 @@ Item {
                 const free=(show.room-headHeight)/Math.max(1,entries.length)
                 return scrolled ? Theme.dp(27) : tall ? Math.max(Theme.dp(44),Math.min(Theme.dp(66),free)) : Math.max(Theme.dp(21),Math.min(Theme.dp(39),free))
             }
-            readonly property real side: Math.min(parent.width,Theme.dp(twice ? 860 : kind==="pairs" ? 820 : 720),Math.max(Theme.dp(430),parent.width*(show.narrow ? 1 : twice ? .72 : .60)))
+            readonly property real side: Math.min(parent.width,Theme.dp(tall ? 1020 : twice ? 860 : kind==="pairs" ? 820 : 720),Math.max(Theme.dp(430),parent.width*(show.narrow ? 1 : tall ? .92 : twice ? .72 : .60)))
             property real turned: 0 // of the wheel, since the last page
             // A whole list moves, a list shown by parts turns its pages; the viewer reads, so the time stops.
             function scroll(step) {
@@ -644,14 +644,16 @@ Item {
                     Label { x: Theme.dp(6); width: Theme.dp(30); height: parent.height; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: row.lead; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight }
                     Image { x: Theme.dp(48); anchors.verticalCenter: parent.verticalCenter; width: Theme.dp(48); height: Theme.dp(32); source: row.flag || ""; sourceSize.width: 144; sourceSize.height: 96; fillMode: Image.PreserveAspectFit }
                     Label { id: nation; x: Theme.dp(108); width: Math.min(Theme.dp(168),parent.width*.3); height: parent.height; verticalAlignment: Text.AlignVCenter; text: row.name; color: Theme.snow; font.family: Theme.displayFamily; font.pointSize: Theme.section; font.weight: Theme.displayWeight; fontSizeMode: Text.HorizontalFit; minimumPointSize: Theme.caption; elide: Text.ElideRight }
-                    Flow {
+                    Grid {
+                        columns: Math.max(1,Math.ceil((row.squad || []).length/2))
                         x: nation.x+nation.width+Theme.dp(12); width: parent.width-x-Theme.dp(10)
                         anchors.verticalCenter: parent.verticalCenter; spacing: Theme.dp(5)
                         Repeater {
                             model: row.squad || []
                             Row {
+                                width: (parent.width+parent.spacing)/parent.columns-parent.spacing
                                 spacing: Theme.dp(4)
-                                Label { text: modelData; color: Theme.snow; font.pointSize: Theme.body*.95; elide: Text.ElideRight; width: Math.min(implicitWidth,Math.max(0,parent.parent.width-memberBib.width-Theme.dp(4))) }
+                                Label { text: modelData; color: Theme.snow; font.pointSize: Theme.body*.95; fontSizeMode: Text.HorizontalFit; minimumPointSize: 5; width: Math.max(0,parent.width-memberBib.width-Theme.dp(4)) }
                                 LeaderBib { id: memberBib; shade: (row.bibs || [])[index] || "" }
                             }
                         }

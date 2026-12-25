@@ -14,6 +14,7 @@ struct SupporterWish {
     bool hurry=false;
     double yaw=0,pitch=0;        // degrees turned with the mouse since the start
     double zoom=1;
+    bool seated=false;
     bool hop=false;              // the key is held: jumps as long as it is
     bool horn=false;             // blows as long as it is held
     int beats=0,shouts=0;        // how many times so far
@@ -45,7 +46,7 @@ private:
     bool floor(float x,float z,float &y,int *seat=nullptr) const;
     void hold(const View &view,float clock,bool reduced);
     QVector<Seat> m_seats;QVector<Stand> m_stands;QVector<int> m_standOf;QHash<QPair<int,int>,QVector<int>> m_cells;
-    int m_wanted=-1,m_arrivals=0,m_here=0;bool m_placed=false;QVector3D m_at,m_speed;float m_floor=0,m_up=0,m_rise=0,m_stride=0,m_dip=0;
+    int m_wanted=-1,m_arrivals=0,m_here=0;bool m_placed=false;QVector3D m_at,m_speed;float m_floor=0,m_seat=0,m_up=0,m_rise=0,m_stride=0,m_dip=0;
     double m_yaw=0,m_pitch=0,m_wishYaw=0,m_wishPitch=0,m_free=99;bool m_ready=false;
     int m_beats=0,m_shouts=0;float m_horn=0,m_drum=0,m_arms=0,m_hornFor=0,m_drumFor=0,m_armsFor=0,m_hit=9;int m_hand=0;float m_spirit=0,m_fist=0;
     double m_clock=0;QMatrix4x4 m_head,m_carried;Mesh m_props;

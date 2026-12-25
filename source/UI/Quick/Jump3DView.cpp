@@ -1097,7 +1097,11 @@ void Jump3DView::fanUse(int sound,bool on)
     }
     publish();
 }
-void Jump3DView::fanHop(bool on) {on=on && m_playback.role==Fan;if(on==m_playback.fan.hop)return;m_playback.fan.hop=on;publish();}
+void Jump3DView::setSeated(bool value) {
+    if(seated()==value)return;
+    m_playback.fan.seated=value;publish();emit fanMoved();
+}
+void Jump3DView::fanHop(bool on) {if(on)setSeated(false);on=on && m_playback.role==Fan;if(on==m_playback.fan.hop)return;m_playback.fan.hop=on;publish();}
 void Jump3DView::fanStand(int step) {if(const int count=int(m_fanStands.size()))fanGo(((m_fanPlace+step)%count+count)%count);}
 void Jump3DView::fanGo(int stand)
 {
