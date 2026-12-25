@@ -30,9 +30,23 @@ ColumnLayout {
         readonly property bool available: !!catalog.fields.seasonLibrary
         readonly property bool hill: !!catalog.fields.seasonHill
         readonly property var profileRevision: catalog.fields.seasonProfileRevision || 0
-        property var profiles: []
-        onProfileRevisionChanged: profiles = catalog.fields.seasonProfiles || []
-        Component.onCompleted: profiles = catalog.fields.seasonProfiles || []
+        property bool archived: false
+        readonly property var profiles: (catalog.fields.seasonProfiles || []).filter(function(p){return !!p.archived===archived})
+        readonly property int archivedCount: (catalog.fields.seasonProfiles || []).length - (catalog.fields.seasonProfiles || []).filter(function(p){return !p.archived}).length
+        function manage(action) {
+            catalog.forceActiveFocus()
+            var id=catalog.fields.seasonSelectedId || ""
+            if(action==="add"){ archived=false; catalog.editing=true }
+            if(catalog.seasonBackend)catalog.seasonBackend.manageSeasonProfile(hill,action,id)
+        }
+        onProfilesChanged: {
+            if(archived && !archivedCount)archived=false
+            Qt.callLater(function(){
+                if(!available)return
+                if(selectedIndex<0 && profiles.length)select(profiles[0].index)
+                uiChanged()
+            })
+        }
         readonly property int selectedIndex: {
             var selected=catalog.fields.seasonSelectedId || ""
             for(var i=0;i<profiles.length;++i)if(profiles[i].id===selected)return profiles[i].index
@@ -86,6 +100,35 @@ ColumnLayout {
             explanation: qsTr("Ctrl+klik zaznacza kilka zapisów, Shift+klik zaznacza zakres. Przycisk Usuń usuwa wszystkie zaznaczone zapisy po potwierdzeniu.")
         }
         Repeater { model: catalog.fields.actionsRow || []; Node { node: modelData; Layout.fillWidth: true; Layout.minimumWidth: 0 } }
+    }
+    RowLayout {
+        visible: seasonLibrary.available
+        Layout.fillWidth: true
+        SButton {
+            text: seasonLibrary.hill ? qsTr("+ Skocznia") : qsTr("+ Skoczek")
+            primary: true; dense: true
+            onClicked: seasonLibrary.manage("add")
+        }
+        SButton {
+            visible: seasonLibrary.archivedCount>0
+            text: seasonLibrary.archived ? qsTr("Wróć do aktywnych") : qsTr("Archiwum (%1)").arg(seasonLibrary.archivedCount)
+            dense: true
+            onClicked: { catalog.editing=false; seasonLibrary.archived=!seasonLibrary.archived }
+        }
+        Item { Layout.fillWidth: true }
+        SToolButton {
+            enabled: seasonLibrary.selectedIndex>=0
+            text: seasonLibrary.archived ? qsTr("Przywróć") : qsTr("Archiwizuj")
+            hint: qsTr("Archiwizacja ukrywa wpis przy nowych wyborach. Wyniki pozostają w historii.")
+            onClicked: seasonLibrary.manage(seasonLibrary.archived ? "restore" : "archive")
+        }
+        SToolButton {
+            visible: seasonLibrary.archived
+            enabled: seasonLibrary.selectedIndex>=0
+            text: qsTr("Usuń na stałe…")
+            foreground: Theme.danger
+            onClicked: seasonLibrary.manage("delete")
+        }
     }
     SectionTabs {
         visible: !catalog.studioActive && !catalog.parallel && !!catalog.editor

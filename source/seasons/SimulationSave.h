@@ -18,6 +18,12 @@ class SimulationSave : public Identifiable, public IdentifiableObjectsStorage
 {
 public:
     SimulationSave();
+    QSet<QString> archivedProfiles;
+    QVector<Jumper *> availableJumpers() const;
+    QVector<Hill *> availableHills() const;
+    // Keep retired objects alive for already open statistics and calendar views.
+    QVector<Jumper *> retiredJumpers;
+    QVector<Hill *> retiredHills;
     AutoForm::Session &formEngine() { return automaticForm; }
     const AutoForm::Session &formEngine() const { return automaticForm; }
     ~SimulationSave();

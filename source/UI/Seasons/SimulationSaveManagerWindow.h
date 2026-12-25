@@ -51,6 +51,7 @@ public:
     void reject() override;
 
     void showJumperAndHillsEditingHelp();
+    Q_INVOKABLE void manageSeasonProfile(bool hill,const QString &action,const QString &id);
     Q_INVOKABLE void selectSeasonProfile(const QString &id,bool hill);
     QString selectedSeasonProfileId(bool hill) const;
     Q_INVOKABLE QVariantMap seasonLibraryState(bool hill) const;
@@ -178,6 +179,7 @@ private:
     DatabaseItemsListView * rulesListView;
     CompetitionRulesEditorWidget * rulesEditor;
 
+    QVector<Hill *> selectableHills;
     CalendarEditorTableModel * calendarTableModel;
     CalendarEditorWidget * calendarEditor;
     QLabel * calendarEmptyStateLabel;

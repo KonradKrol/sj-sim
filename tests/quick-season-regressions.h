@@ -7,6 +7,20 @@ static void quickSeasonRegressions(MainWindow &main){
     auto *calendar=new SeasonCalendar("Quick calendar");auto *first=new CompetitionInfo(hill),*second=new CompetitionInfo(hill);first->setRules(rules);second->setRules(rules);first->setScheduledDate(QDate(2026,11,1));second->setScheduledDate(QDate(2026,11,2));calendar->setCompetitions({first,second});
     Season season;season.setSeasonNumber(2026);season.setCalendars({calendar});season.setActualCalendar(calendar);season.setDatesEnabled(true);save.setSeasons({season});save.setActualSeason(&save.getSeasonsReference().first());save.updateNextCompetitionIndex();save.fixJumpersFormInstabilities();
     SimulationSaveManagerWindow window(&save,&main);window.fillNextCompetitionInformations();window.show();QTest::qWait(100);
+    for(bool isHill:{false,true}){
+        window.manageSeasonProfile(isHill,"add",{});
+        const auto id=window.selectedSeasonProfileId(isHill);
+        check(!id.isEmpty() && (isHill?save.availableHills().size()==2:save.availableJumpers().size()==5),"add a new profile and focus it");
+        window.manageSeasonProfile(isHill,"archive",id);
+        check(save.archivedProfiles.contains(id) && (isHill?save.availableHills().size()==1:save.availableJumpers().size()==4),"archived profiles leave selection");
+        std::unique_ptr<SimulationSave> restored(SimulationSave::getFromJson(SimulationSave::getJsonObject(save),nullptr));
+        check(restored && restored->archivedProfiles.contains(id),"archiving survives reopening");
+        window.manageSeasonProfile(isHill,"restore",id);
+        check(!save.archivedProfiles.contains(id),"restore profile");
+        QTimer::singleShot(50,[]{if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))box->button(QMessageBox::Yes)->click();});
+        window.manageSeasonProfile(isHill,"delete",id);
+        check(isHill?save.getHillsReference().size()==1:save.getJumpersReference().size()==4,"remove an unused profile");
+    }
     const auto originalAuto=QSettings().value("quickUi/raceAutomaticGate");
     QTimer timeout;timeout.setSingleShot(true);QObject::connect(&timeout,&QTimer::timeout,[]{check(false,"quick season simulation must not wait for modal dialogs");});timeout.start(20000);
     auto *button=window.findChild<QPushButton *>("quickSimulateNextCompetition");check(button,"quick season action exists");button->click();timeout.stop();

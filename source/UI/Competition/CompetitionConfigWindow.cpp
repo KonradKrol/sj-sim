@@ -271,6 +271,9 @@ CompetitionConfigWindow::CompetitionConfigWindow(short type, QWidget *parent, Si
                     }
                 }
             }
+            for(int i=seasonCompetitionJumpers.size()-1;i>=0;--i)
+                if(!seasonCompetitionJumpers[i] || simulationSave->archivedProfiles.contains(seasonCompetitionJumpers[i]->getIDStr()))
+                    seasonCompetitionJumpers.removeAt(i);
             if(seasonCompetition->getRules().getCompetitionType()==CompetitionRules::Individual) {
 
             const auto source=StartListOrder::resolve(simulationSave->getActualSeason()->getActualCalendar(),comp,CompetitionRules::Individual);
@@ -707,7 +710,7 @@ Hill CompetitionConfigWindow::configuredHill() const
 QVector<Jumper *> CompetitionConfigWindow::availableJumpers() const
 {
     if(usesCanonicalCatalog())return sourceJumpers+importedJumpers;
-    if(getType()==SeasonCompetition)return simulationSave?simulationSave->getJumpers():QVector<Jumper *>();
+    if(getType()==SeasonCompetition)return simulationSave?simulationSave->availableJumpers():QVector<Jumper *>();
     QVector<Jumper *> values;for(auto &athlete:GlobalDatabase::get()->getEditableGlobalJumpers())values.append(&athlete);return values;
 }
 

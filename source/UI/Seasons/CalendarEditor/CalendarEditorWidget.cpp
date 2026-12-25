@@ -1411,7 +1411,7 @@ return;
     {
         SeasonCalendarPreset * preset = &GlobalDatabase::get()->getEditableGlobalCalendarPresets()[presetsNames.indexOf(itemText)];
         const auto &presetEvents=preset->getCalendarReference().getCompetitionsReference();
-        const auto &availableHills=save->getHillsReference();
+        const auto availableHills=save->availableHills();
         QVector<Hill *> selectedHills(presetEvents.size(),nullptr);
         struct MissingHill { QString name; double hs; QVector<int> events; };
         QVector<MissingHill> missing;

@@ -9,6 +9,8 @@
 #include "../../seasons/CalendarDateValidation.h"
 #include "../Quick/QuickRoster.h"
 #include "../DatabaseEditor/ListModels/JumpersListsListModel.h"
+#include "../DatabaseEditor/ListModels/SeasonJumpersListModel.h"
+#include "../DatabaseEditor/ListModels/SeasonHillsListModel.h"
 #include <QObject>
 #include "SimulationSaveManagerWindow.h"
 #include <QSettings>
@@ -385,7 +387,8 @@ SimulationSaveManagerWindow::SimulationSaveManagerWindow(SimulationSave *save, Q
     if(actualCalendar != nullptr && !simulationSave->getHillsReference().isEmpty())
         actualCalendar->fixCompetitionsHills(&simulationSave->getHillsReference(), simulationSave->getHillsReference().first());
     editingCalendar=actualCalendar;
-    calendarTableModel = new CalendarEditorTableModel(actualCalendar, &simulationSave->getHillsReference(), &simulationSave->getCompetitionRulesReference(), simulationSave->getNextCompetitionIndex(), this);
+    selectableHills=simulationSave->availableHills();
+    calendarTableModel = new CalendarEditorTableModel(actualCalendar, &selectableHills, &simulationSave->getCompetitionRulesReference(), simulationSave->getNextCompetitionIndex(), this);
     QVector<Classification *> *activeClassifications = actualCalendar != nullptr
         ? &actualCalendar->getClassificationsReference()
         : &emptyClassifications;
@@ -1860,6 +1863,75 @@ void SimulationSaveManagerWindow::on_pushButton_formGenerator_clicked()
         refreshProfileDrafts();
         markSeasonChanged();
     }
+}
+
+void SimulationSaveManagerWindow::manageSeasonProfile(bool hill,const QString &action,const QString &id)
+{
+    auto *save=simulationSave;
+    auto *list=hill?hillsListView:jumpersListView;
+    if(!save || !list || !list->getListModel())return;
+    auto *model=list->getListModel();
+    auto &hills=save->getHillsReference();
+    auto &athletes=save->getJumpersReference();
+    const auto idAt=[&](int i){return hill?hills[i]->getIDStr():athletes[i]->getIDStr();};
+    int row=-1;
+    for(int i=0;i<model->rowCount();++i)if(idAt(i)==id){row=i;break;}
+    QString select=id;
+    if(action=="add"){
+        QString error;
+        if(hill){
+            auto profile=HillProfile::create();profile.name=tr("Nowa skocznia");
+            auto item=std::make_unique<Hill>();
+            if(!item->setSimulationProfile(profile,error)){QMessageBox::warning(this,tr("Skocznia"),error);return;}
+            select=item->getIDStr();
+            auto *rows=dynamic_cast<SeasonHillsListModel *>(model);
+            if(!rows || !rows->insertItem(rows->rowCount(),item.get()))return;
+            save->add(item.release());
+        }else{
+            auto profile=AthleteProfile::create();profile.name=tr("Nowy");profile.surname=tr("Zawodnik");
+            auto item=std::make_unique<Jumper>();
+            if(!item->setSimulationProfile(profile,error)){QMessageBox::warning(this,tr("Skoczek"),error);return;}
+            select=item->getIDStr();
+            auto *rows=dynamic_cast<SeasonJumpersListModel *>(model);
+            if(!rows || !rows->insertItem(rows->rowCount(),item.get()))return;
+            save->add(item.release());
+        }
+    }else if(row<0)return;
+    else if(action=="restore")save->archivedProfiles.remove(id);
+    else if(action=="archive" || action=="delete"){
+        const bool archived=save->archivedProfiles.contains(id);
+        if(!archived && (hill?save->availableHills().size():save->availableJumpers().size())<=1){
+            QMessageBox::information(this,tr("Baza sezonu"),hill?tr("Zostaw przynajmniej jedną aktywną skocznię."):tr("Zostaw przynajmniej jednego aktywnego skoczka."));return;
+        }
+        if(action=="archive")save->archivedProfiles.insert(id);
+        else{
+            // The persisted graph includes every season, nested training, suspended events and lists.
+            auto graph=SimulationSave::getJsonObject(*save);
+            for(const auto *k:{"jumpers","hills","automatic-form","jumpers-form-instabilities","archived-profiles"})graph.remove(k);
+            if(QJsonDocument(graph).toJson(QJsonDocument::Compact).contains(id.toUtf8())){
+                QMessageBox::information(this,tr("Nie można usunąć"),tr("Ten wpis jest używany w sezonie, wynikach lub na liście. Możesz go zarchiwizować."));return;
+            }
+            const auto name=hill?hills[row]->getName()+" HS"+QString::number(hills[row]->getHSPoint()):athletes[row]->getNameAndSurname();
+            if(QMessageBox::question(this,tr("Usuń na stałe"),tr("Usunąć „%1” z tej symulacji? Tej operacji nie można cofnąć.").arg(name),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
+            if(row>=model->rowCount() || idAt(row)!=id)return;
+            auto *h=hill?hills[row]:nullptr;
+            auto *j=hill?nullptr:athletes[row];
+            if(!model->removeRow(row))return;
+            save->archivedProfiles.remove(id);
+            if(h){save->remove(h->getID());save->retiredHills.append(h);}
+            if(j){
+                save->remove(j->getID());save->retiredJumpers.append(j);
+                save->formEngine().states.remove(id);
+                save->getJumpersFormInstabilitiesReference().remove(j);
+            }
+            select=idAt(qMin(row,model->rowCount()-1));
+        }
+    }else return;
+    if(hill)selectableHills=save->availableHills();
+    model=list->getListModel();
+    emit model->dataChanged(model->index(0,0),model->index(model->rowCount()-1,0));
+    selectSeasonProfile(select,hill);
+    markSeasonChanged();
 }
 
 void SimulationSaveManagerWindow::selectSeasonProfile(const QString &id,bool hill)

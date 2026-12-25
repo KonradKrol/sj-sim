@@ -150,6 +150,7 @@ SimulationSave::SimulationSave() :
 
 SimulationSave::~SimulationSave()
 {
+    qDeleteAll(retiredJumpers);qDeleteAll(retiredHills);
     for(auto & hill : hills)
         delete hill;
     for(auto & jumper : jumpers)
@@ -181,6 +182,8 @@ SimulationSave * SimulationSave::getFromJson(QJsonObject obj, IdentifiableObject
     {
         storage = save;
     }
+    for(const auto &value:obj["archived-profiles"].toArray())
+        if(value.isString())save->archivedProfiles.insert(value.toString());
     save->setID(sole::rebuild(obj.value("id").toString().toStdString()));
 
     qDebug()<<"id: "<<save->getIDStr();
@@ -293,6 +296,7 @@ QJsonObject SimulationSave::getJsonObject(SimulationSave &save)
 {
     QJsonObject object;
     object.insert("engine-version",save.getEngineVersion());
+    object.insert("archived-profiles",QJsonArray::fromStringList(save.archivedProfiles.values()));
     auto form=save.formEngine();QSet<QString> athleteIds;for(auto *athlete:save.getJumpersReference())athleteIds.insert(athlete->getIDStr());
     for(auto it=form.states.begin();it!=form.states.end();)if(!athleteIds.contains(it.key()))it=form.states.erase(it);else ++it;
     object.insert("automatic-form",form.toJson());
@@ -430,7 +434,7 @@ SimulationSave *SimulationSave::loadFromFile(QString filePath)
         return nullptr;
 
     QJsonParseError parseError;
-    const auto bytes=file.read(maximumFileBytes+1);
+    const auto bytes=file.readAll();
     if(bytes.size()>maximumFileBytes || file.error()!=QFile::NoError)return nullptr;
     const QJsonDocument document = QJsonDocument::fromJson(bytes, &parseError);
     file.close();
@@ -589,9 +593,26 @@ QString SimulationSave::activeJumpersListId() const
     const auto *list=activeJumpersList();return list?list->getId():QString();
 }
 
+QVector<Jumper *> SimulationSave::availableJumpers() const
+{
+    QVector<Jumper *> rows;
+    for(auto *j:jumpers)if(j && !archivedProfiles.contains(j->getIDStr()))rows.append(j);
+    return rows;
+}
+QVector<Hill *> SimulationSave::availableHills() const
+{
+    QVector<Hill *> rows;
+    for(auto *h:hills)if(h && !archivedProfiles.contains(h->getIDStr()))rows.append(h);
+    return rows;
+}
+
 QVector<Jumper *> SimulationSave::activeJumpers() const
 {
-    const auto *list=activeJumpersList();return list && !list->getJumpers().isEmpty()?list->getJumpers():jumpers;
+    const auto *list=activeJumpersList();
+    if(!list || list->getJumpers().isEmpty())return availableJumpers();
+    auto rows=list->getJumpers();
+    for(int i=rows.size()-1;i>=0;--i)if(!rows[i] || archivedProfiles.contains(rows[i]->getIDStr()))rows.removeAt(i);
+    return rows;
 }
 
 bool SimulationSave::setActiveJumpersListId(const QString &id)

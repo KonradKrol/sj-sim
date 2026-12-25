@@ -1426,10 +1426,10 @@ void QuickBridge::compose(QuickNode *base) {
                 if(container->getType()==DatabaseItemsListView::SeasonJumpersItems){
                     for(auto *actor:save->getJumpersReference()){
                         const auto profile=actor->getSimulationProfile();
-                        cached.rows.append(QVariantMap{{"id",actor->getIDStr()},{"index",index++},{"label",actor->getNameAndSurname()},{"country",actor->getCountryCode()},{"flag",flag(actor->getCountryCode())},{"overall",profile?profile->overall:0}});
+                        cached.rows.append(QVariantMap{{"id",actor->getIDStr()},{"index",index++},{"archived",save->archivedProfiles.contains(actor->getIDStr())},{"label",actor->getNameAndSurname()},{"country",actor->getCountryCode()},{"flag",flag(actor->getCountryCode())},{"overall",profile?profile->overall:0}});
                     }
                 }else{
-                    for(auto *hill:save->getHillsReference())cached.rows.append(QVariantMap{{"id",hill->getIDStr()},{"index",index++},{"label",hill->getName()},{"country",hill->getCountryCode()},{"flag",flag(hill->getCountryCode())},{"hs",hill->getHSPoint()}});
+                    for(auto *hill:save->getHillsReference())cached.rows.append(QVariantMap{{"id",hill->getIDStr()},{"index",index++},{"archived",save->archivedProfiles.contains(hill->getIDStr())},{"label",hill->getName()},{"country",hill->getCountryCode()},{"flag",flag(hill->getCountryCode())},{"hs",hill->getHSPoint()}});
                 }
                 cached.revision=++m_seasonProfileRevision;
             }
