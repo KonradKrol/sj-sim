@@ -128,6 +128,28 @@ CompetitionManagerWindow::CompetitionManagerWindow(AbstractCompetitionManager *m
     publishJump->setEnabled(DiscordWebhook::isValidUrl(GlobalAppSettings::get()->getDiscordWebhookUrl()));
     connect(publishJump,&QPushButton::clicked,this,[this]{publishLatestJump();});
 
+    auto *configureDiscord=new QPushButton(tr("Ustaw webhook…"),publish->parentWidget());
+    configureDiscord->setObjectName("pushButton_configureDiscord");
+    configureDiscord->hide();
+    connect(configureDiscord,&QPushButton::clicked,this,[this,publish,publishJump]{
+        auto *settings=GlobalAppSettings::get();
+        const auto previous=settings->getDiscordWebhookUrl();
+        bool accepted=false;
+        const auto url=QInputDialog::getText(this,tr("Discord"),
+            tr("Adres webhooka dla całej gry. Wyczyść pole, aby go usunąć."),
+            QLineEdit::Password,previous,&accepted).trimmed();
+        if(!accepted || url==previous)return;
+        if(!url.isEmpty() && !DiscordWebhook::isValidUrl(url)){
+            QMessageBox::warning(this,tr("Discord"),tr("Nieprawidłowy adres webhooka. Zachowano poprzednie ustawienie."));
+            return;
+        }
+        settings->setDiscordWebhookUrl(url);
+        settings->writeToJson();
+        setProperty("liveDiscordUrl",QString());
+        publish->setEnabled(!url.isEmpty());
+        publishJump->setEnabled(!url.isEmpty());
+    });
+
     auto *later=new QPushButton(tr("Zapisz i wróć później"),ui->pushButton_sendResultsWebhook->parentWidget());
     later->setObjectName("pushButton_putAside");later->hide();
     connect(later,&QPushButton::clicked,this,&CompetitionManagerWindow::putAside);
