@@ -33,6 +33,12 @@ ColumnLayout {
         property bool archived: false
         readonly property var profiles: (catalog.fields.seasonProfiles || []).filter(function(p){return !!p.archived===archived})
         readonly property int archivedCount: (catalog.fields.seasonProfiles || []).length - (catalog.fields.seasonProfiles || []).filter(function(p){return !p.archived}).length
+        function showArchive(value) {
+            catalog.forceActiveFocus()
+            catalog.editing=false
+            if (seasonList.item) seasonList.item.query=""
+            archived=value
+        }
         function manage(action) {
             catalog.forceActiveFocus()
             var id=catalog.fields.seasonSelectedId || ""
@@ -40,7 +46,7 @@ ColumnLayout {
             if(catalog.seasonBackend)catalog.seasonBackend.manageSeasonProfile(hill,action,id)
         }
         onProfilesChanged: {
-            if(archived && !archivedCount)archived=false
+            if(archived && !archivedCount)showArchive(false)
             Qt.callLater(function(){
                 if(!available)return
                 if(selectedIndex<0 && profiles.length)select(profiles[0].index)
@@ -109,13 +115,18 @@ ColumnLayout {
             primary: true; dense: true
             onClicked: seasonLibrary.manage("add")
         }
-        SButton {
-            visible: seasonLibrary.archivedCount>0
-            text: seasonLibrary.archived ? qsTr("Wróć do aktywnych") : qsTr("Archiwum (%1)").arg(seasonLibrary.archivedCount)
+        SectionTabs {
+            visible: seasonLibrary.archived || seasonLibrary.archivedCount>0
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
             dense: true
-            onClicked: { catalog.editing=false; seasonLibrary.archived=!seasonLibrary.archived }
+            optionNamePrefix: "season-profile-view-"
+            options: [seasonLibrary.hill ? qsTr("Aktywne skocznie") : qsTr("Aktywni skoczkowie"),
+                      qsTr("Archiwum (%1)").arg(seasonLibrary.archivedCount)]
+            currentIndex: seasonLibrary.archived ? 1 : 0
+            onSelected: seasonLibrary.showArchive(index===1)
         }
-        Item { Layout.fillWidth: true }
+        Item { visible: !seasonLibrary.archived && !seasonLibrary.archivedCount; Layout.fillWidth: true }
         SToolButton {
             enabled: seasonLibrary.selectedIndex>=0
             text: seasonLibrary.archived ? qsTr("Przywróć") : qsTr("Archiwizuj")
@@ -154,6 +165,7 @@ ColumnLayout {
             singleClickOpen: !!catalog.fields.singleClickEdit
         }
         Loader {
+            id: seasonList
             visible: active && (catalog.parallel || !catalog.editing)
             active: !!catalog.fields.seasonLibrary
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumWidth: 0; Layout.minimumHeight: 0; Layout.preferredWidth: 380
