@@ -424,7 +424,7 @@ Popup {
                 }
             }
             Jump3DButton { id: settingsButton; objectName: "jump3DSettings"; opacity: cameras.opacity; visible: !popup.panelOpen && opacity>0; anchors.right: closeButton.left; anchors.rightMargin: Theme.dp(8); text: qsTr("Ustawienia"); hint: popup.competition ? qsTr("Automatyczne skoki, pogoda, pora dnia i jakość obrazu") : qsTr("Jakość obrazu, pora dnia, wiatr i skok próbny"); background: GlassBack { control: settingsButton } onClicked: popup.panelOpen=true }
-            Jump3DButton { id: closeButton; objectName: "jump3DClose"; opacity: cameras.opacity; visible: opacity>0; anchors.right: parent.right; text: qsTr("Zamknij"); hint: popup.jumping ? qsTr("Wróć do konkursu. Wynik skoku jest już zapisany.") : ""; background: GlassBack { control: closeButton } onClicked: popup.close() }
+            Jump3DButton { id: closeButton; objectName: "jump3DClose"; opacity: cameras.opacity; visible: opacity>0; anchors.right: parent.right; text: popup.competition ? qsTr("Wróć do trybu tekstowego") : qsTr("Zamknij"); hint: popup.jumping ? qsTr("Wróć do konkursu. Wynik skoku jest już zapisany.") : ""; background: GlassBack { control: closeButton } onClicked: popup.close() }
 
             // One camera for the inrun, one for the rest of the jump: below the title on narrow
             // screens, in the middle otherwise.
