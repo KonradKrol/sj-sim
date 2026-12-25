@@ -290,8 +290,25 @@ static void raceOptionsRegressions(MainWindow &main,CompetitionManagerWindow *wi
         if(menu){
             inside(menu->property("contentItem").value<QQuickItem *>(),"contest menu");check(before!=view->grabFramebuffer(),"opening the contest menu changes the rendered frame");
             const auto entries=menu->property("entries").value<QJSValue>().toVariant().toList();check(entries.size()>=5 && !entries.first().toMap()["danger"].toBool() && entries.last().toMap()["danger"].toBool(),"cancelling stands last and is marked as dangerous");
+            const auto *action=window->findChild<QPushButton *>("pushButton_configureDiscord");
+            auto *bridge=window->findChild<QuickBridge *>();
+            check(action && bridge && bridge->find(action->objectName()),"webhook setup is reachable before configuring Discord");
+            const int id=bridge->find(action->objectName())->property("values").toMap().value("id").toInt();
+            check(id>0 && std::any_of(entries.cbegin(),entries.cend(),[id](const QVariant &entry){
+                const auto row=entry.toMap();
+                return row["sourceId"].toInt()==id && row["enabled"].toBool();
+            }),"contest menu includes the enabled webhook setup action");
         }
         main.grab().save(output+QString("/race-contest-menu-%1.png").arg(size.width()));QTest::keyClick(view,Qt::Key_Escape);QTest::qWait(300);check(menu && !menu->property("visible").toBool(),"Escape closes the menu of the contest");
+        bool opened=false;
+        QTimer::singleShot(0,window,[&opened]{
+            if(auto *dialog=qobject_cast<QInputDialog *>(QApplication::activeModalWidget())){
+                opened=dialog->textEchoMode()==QLineEdit::Password;
+                dialog->reject();
+            }
+        });
+        window->findChild<QPushButton *>("pushButton_configureDiscord")->click();
+        check(opened,"webhook address opens masked and can be cancelled");
     }
     qInfo()<<"PASS: live settings and contest menu open visibly and close at desktop and narrow widths";
 }

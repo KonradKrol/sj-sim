@@ -100,8 +100,9 @@ QT_CHARTS_USE_NAMESPACE
 QString quickPicture(const QPixmap &pixmap);
 QString quickDecoration(const QVariant &value);
 namespace {
-bool webhookControl(const QObject *object) {
-    if(!object)return false;
+bool legacyWebhookControl(const QObject *object) {
+    // The contest menu exposes this action even before a webhook has been set.
+    if(!object || object->objectName()=="pushButton_configureDiscord")return false;
     if(object->objectName().contains("webhook",Qt::CaseInsensitive))return true;
     if(auto *button=qobject_cast<const QAbstractButton *>(object))return button->text().contains("webhook",Qt::CaseInsensitive);
     if(auto *action=qobject_cast<const QAction *>(object))return action->text().contains("webhook",Qt::CaseInsensitive);
@@ -404,7 +405,7 @@ QVariantList QuickBridge::widgetChildren(QWidget *widget) {
     return children;
 }
 QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
-    if(webhookControl(widget))return nullptr;
+    if(legacyWebhookControl(widget))return nullptr;
     if(!widget || (widget->isHidden() && !force) || qobject_cast<QQuickWidget *>(widget)) return nullptr;
     if(!force && widget->property("quickMenuOnly").toBool()) return nullptr;
     if(widget->property("simulationDraft").isValid()) {
@@ -583,7 +584,7 @@ QuickNode *QuickBridge::node(QWidget *widget,bool force,bool includeTabPage) {
         data["primary"]=data.value("primary").toBool() || name.contains("submit") || name=="pushbutton_generate" || name=="pushbutton_jump" || name=="pushbutton_gotonext" || name=="pushbutton_ok" || name=="pushbutton_competitionconfig";
         if(menu) {
             QVariantList actions;
-            for(auto *action:menu->actions())if(!webhookControl(action)) actions.append(QVariantMap{{"id",idFor(action)},{"text",action->text().remove('&')},{"enabled",action->isEnabled()},{"separator",action->isSeparator()}});
+            for(auto *action:menu->actions())if(!legacyWebhookControl(action)) actions.append(QVariantMap{{"id",idFor(action)},{"text",action->text().remove('&')},{"enabled",action->isEnabled()},{"separator",action->isSeparator()}});
             data["actions"]=actions;
         }
     } else if(auto *spin=qobject_cast<QSpinBox *>(widget)) {
