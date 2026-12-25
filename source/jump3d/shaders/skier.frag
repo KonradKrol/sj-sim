@@ -61,7 +61,7 @@ void main() {
         float panelFront=above(p.x,0.);
         vec3 upper=mix(sleeveBackColour,sleeveColour,panelFront);
         vec3 lower=mix(legBackColour,legColour,panelFront);
-        vec3 cloth_=mix(upper,lower,smoothstep(.42,.58,leg)*(1.-arm)),dark=cloth_*.39;
+        vec3 cloth_=mix(upper,lower,smoothstep(.42,.58,leg)*(1.-arm)),dark=cloth_*.79;
         float outer=side-.095,seam=atan(p.x,outer),hand=p.z<0.?-1.:1.;
         float along=dot(vec3(0.,p.y-1.435,side-.185),vec3(0.,-.766,.643));
         float around=atan(p.x,dot(vec2(p.y-1.435,side-.185),vec2(.643,.766))); // of the arm: 0 outside, 90 degrees in front
@@ -82,7 +82,7 @@ void main() {
         vec2 cloth=vec2(turned*.16+arm*.37,down*1.1+(p.z<0.?.43:0.));
         // Long soft folds drift with the air, short ones tremble, the weave itself stays.
         vec4 a=texture(noiseMap,cloth*vec2(1.7,.75)-vec2(0.,time*.35*flutter.x)),b=texture(noiseMap,cloth*vec2(3.1,1.9)-vec2(0.,time*.9*flutter.x)),c=texture(noiseMap,cloth*vec2(31.,27.));
-        vec2 slope=(a.bg-.5)*vec2(.42,.70)*(.75+.6*flutter.y)+(b.bg-.5)*vec2(.14,.20)+(c.bg-.5)*.07;
+        vec2 slope=(a.bg-.5)*vec2(.28,.44)*(.75+.6*flutter.y)+(b.bg-.5)*vec2(.14,.20)+(c.bg-.5)*.07;
         float wild=(a.r-.5)*.030+turned*.0035;
         // Knees and elbows gather the fabric behind the joint, the hips in front, the cuffs always.
         float knee=p.y-.552,hip=p.y-.925+.30*max(0.,side-.05),cloak=1.-arm;
@@ -97,16 +97,17 @@ void main() {
         // sharper at one edge than at the other, as thick foam cloth falls.
         vec4 hang=texture(noiseMap,vec2(turned*.21+down*.34+(p.z<0.?.37:0.)+arm*.19,down*.62-turned*.10));
         float loose=(arm*smoothstep(.05,.14,along)*(1.-smoothstep(.40,.50,along))+cloak*leg*(1.-.6*smoothstep(.10,.02,abs(knee)))+cloak*(1.-leg)*.55*(1.-vBent.y));
-        float ply=smoothstep(.50,.60,hang.r)-smoothstep(.60,.80,hang.r);slope+=((hang.bg-.5)*vec2(1.25,1.75)+vec2(0.,(ply-.4)*.24))*loose;
+        float ply=smoothstep(.50,.60,hang.r)-smoothstep(.60,.80,hang.r);slope+=((hang.bg-.5)*vec2(.66,.88)+vec2(0.,(ply-.4)*.24))*loose;
         // Over a bent knee and a bent back the suit is stretched smooth.
         float tight=cloak*(smoothstep(.12,.02,abs(knee))*front*vBent.x+smoothstep(.16,.04,abs(p.y-.93))*back*vBent.y);
         slope*=1.-.75*tight;
         slope=clamp(slope,-.95,.95);
         normal=normalize(normal+t1*slope.x+t2*slope.y);
-        open=(.80+.40*a.r)*(1.-.30*min(1.,abs(slope.x)))*(1.-loose*.58*smoothstep(.58,.36,hang.r));
+        // Shade the folds without painting large patches of grey on light fabric.
+        open=(.97+.06*a.r)*(1.-.12*abs(slope.x))*(1.-loose*.12*(1.-smoothstep(.36,.58,hang.r)));
         // From very close: the weave of the cloth and the stitches along the seams.
         float knitted=smoothstep(.0011,.0004,span(down));
-        if(knitted>0.){vec2 k=vec2(turned*(arm>.5?.058:.085),down)*620.;open*=1.-.20*knitted*(1.-abs(sin(k.x+.5*step(.5,fract(k.y*.1592))*3.14)*sin(k.y)));}
+        if(knitted>0.){vec2 k=vec2(turned*(arm>.5?.058:.085),down)*620.;open*=1.-.09*knitted*(1.-abs(sin(k.x+.5*step(.5,fract(k.y*.1592))*3.14)*sin(k.y)));}
         // Panels are sewn together: a groove along the inner side of the legs and under the arms.
         float groove=leg*cloak*band(abs(abs(seam)-2.20-.35*smoothstep(.75,.95,p.y)),-.02,.022);
         groove=max(groove,arm*band(abs(abs(around)-2.35),-.02,.03));
@@ -220,8 +221,8 @@ void main() {
 
     // Things in use: washed-out fabric where it bends, scratches and dull spots on everything hard.
     vec4 spots=texture(noiseMap,p.xy*1.7+p.z*vec2(1.3,.9)),dots=texture(noiseMap,p.yz*6.1+p.x*vec2(3.7,5.3));
-    if(part==0||part==8) {
-        float used=smoothstep(.44,.66,spots.r*.7+dots.r*.3)*(part==0?1.:.5);
+    if(part==8) {
+        float used=smoothstep(.44,.66,spots.r*.7+dots.r*.3)*.5;
         base=mix(base,vec3(dot(base,vec3(.3,.6,.1)))*1.5+.006,used*.30);
     } else if(part==1||part==3||part==6) {
         float scratch=part==6?smoothstep(.60,.74,texture(noiseMap,vec2(p.x*.55,p.z*9.)).r*.7+dots.r*.3):smoothstep(.58,.74,dots.r*.6+spots.g*.4);
