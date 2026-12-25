@@ -52,7 +52,7 @@ struct Renderer::Uniforms {
     float lightPosition[16][4],lightDirection[16][4],lightColour[16][4],lightMatrix[16][16];
     float skierMatrix[4][16],skierLight[4],skier[4],occluder[6][4],wind[32][4],windGrid[4],marks[4],hill[4],hillEnds[4];
     float sunMatrix[16],sunDirection[4],sunColour[4],skyZenith[4],skyHorizon[4],skyGlow[4],ambientAbove[4],ambientBelow[4];
-    float track[4],trackSide[4][4],nature[4],air[4],lightsAt[8][4];
+    float track[4],trackSide[64][4],nature[4],air[4],lightsAt[8][4];
     float bounceArea[4],lens[4],skierRange[4][4],shift[4],cameraBefore[4],backwards[16],storm[4],weather[4],sea[4],bolt[4],valley[4],snowLie[4];
 };
 
@@ -863,17 +863,24 @@ void Renderer::setAnimation(const JumpAnimation *animation)
     const double end=animation->standstill();
     double lo=animation->landing();
     const float first=animation->groundPosition(lo).x();
-    const float step=std::max(1.f,(animation->groundPosition(end).x()-first)/15);
+    const float step=std::max(.01f,(animation->groundPosition(end).x()-first)/63);
+    const float scale=float(animation->script().style.bodyHeight/FlightStyle::usualHeight);
     u.track[0]=first;
     u.track[1]=1/step;
-    for(int i=0;i<16;++i){
+    for(int i=0;i<64;++i){
         double hi=end;
         for(int n=0;n<13;++n){
             const double mid=(lo+hi)*.5;
             if(animation->groundPosition(mid).x()<first+step*i)lo=mid;
             else hi=mid;
         }
-        u.trackSide[i/4][i%4]=animation->groundPosition(hi).z();
+        const auto frame=animation->at(hi);
+        const float turn=frame.pose.heading*.017453293f;
+        const float offset=frame.pose.spacing*scale*std::cos(turn)-.5f*frame.pose.stagger*std::sin(turn);
+        u.trackSide[i][0]=frame.position.z();
+        u.trackSide[i][1]=std::abs(offset);
+        u.trackSide[i][2]=std::sin(turn);
+        u.trackSide[i][3]=std::min(1.f,float(frame.speed)/4.f);
     }
     m_fallStart=animation->bodyDown()>0?animation->groundPosition(animation->bodyDown()).x():0;
 }
@@ -1078,7 +1085,7 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     // Grooves left by the skis since the landing.
     u.track[3]=0;
     if(m_animation && scene.frame.time>m_animation->landing()) {
-        u.track[2]=scene.frame.pose.spacing;u.track[3]=scene.frame.position.x();
+        u.track[2]=u.trackSide[0][1];u.track[3]=scene.frame.position.x();
     }
     const float floods=m_scenery.floodlights;
     for(int i=0;i<int(u.windGrid[3]);++i)store(u.lightColour[i],m_hill->lights[i].colour*floods,m_hill->lights[i].cosInner);
@@ -1158,7 +1165,7 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
     if(frame.spray>.02f && frame.phase==Phase::Landed && dt>0) {
         const float turn=frame.pose.heading/57.3f,amount=frame.spray*float(std::min(1.,frame.speed/8.));
         // Snow, or only water shaken off the wet mats.
-        const int count=std::min(90,int(amount*(40+std::abs(std::sin(turn))*70)*dt*60*(m_environment.plastic?frame.position.x()<m_geometry.xU()+14?.30f:.04f:1.f)));
+        const int count=std::min(55,int(amount*(22+std::abs(std::sin(turn))*35)*dt*60*(m_environment.plastic?frame.position.x()<m_geometry.xU()+14?.30f:.04f:1.f)));
         for(int i=0;i<count && m_spray.size()<sprayLimit;++i) {
             const auto &ski=scene.skier.bones[random()<.5f?Bone::SkiL:Bone::SkiR];
             QVector3D at=ski.map(QVector3D(-1.f+2.2f*random()*(.45f+.55f*std::abs(std::sin(turn))),.01f,.05f*(random()*2-1)));
@@ -1168,10 +1175,11 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
                 at.setY(float(m_geometry.landingY(std::max(0.f,at.x())))+.04f);
             }
             const QVector3D along(std::cos(frame.pathAngle),-std::sin(frame.pathAngle),0);
-            const float side=std::abs(turn)>.3f?(turn>0?-.2f:.2f):random()*2-1;
+            const float skid=std::sin(turn);
+            const float side=(random()*2-1)*(1-.65f*std::abs(skid))-skid*(.48f+.45f*random());
             const QVector3D velocity=along*float(frame.speed)*(.40f+.45f*random())+QVector3D(random()-.5f,.5f+2.8f*random()*amount+std::abs(std::sin(turn))*1.6f,side*2.4f+(random()-.5f)*1.6f);
             if(m_environment.plastic)m_spray.append({at,velocity*.8f,0,.22f+.30f*random(),.004f+.008f*random()}); // fine drops
-            else m_spray.append({at,velocity,0,.5f+.9f*random(),.010f+.035f*random()*random()});
+            else m_spray.append({at,velocity,0,.28f+.50f*random(),.007f+.023f*random()*random()});
         }
     }
     // The moment a ski falls flat: the snow below it bursts out on both sides along its whole length.

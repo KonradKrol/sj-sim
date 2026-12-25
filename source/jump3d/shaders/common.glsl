@@ -27,7 +27,7 @@ layout(std140) uniform Frame {
     vec4 ambientAbove;      // w: light of the hill floodlights thrown upwards
     vec4 ambientBelow;      // w: haze in the beams
     vec4 track;             // first x, 1/step, half spacing, last x (tracks of the skis)
-    vec4 trackSide[4];
+    vec4 trackSide[64]; // centre, half width, sideways skid, speed factor
     vec4 nature;            // snow around the hill 0..1, summer mats 0/1, season 0..3 from winter, wetness
     vec4 air;               // density of the air nearby, further away, of the mist on the outrun, height of the outrun
     vec4 lightsAt[8];       // lamps reaching each of 32 sections along the hill, one bit each

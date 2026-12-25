@@ -6,17 +6,25 @@ float hash(vec2 p) {p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fra
 
 uniform sampler2D trackMap; // traces of the earlier jumpers and of the people who prepared the hill
 uniform vec4 trackArea;     // 1/width, 1/length
+vec4 skiPath(float x) {
+    float f=clamp((x-track.x)*track.y,0.,62.9999);
+    int i=int(f);
+    return mix(trackSide[i],trackSide[i+1],fract(f));
+}
 // Trough of the skis with the snow pushed out to its sides; tilt: slope of the walls.
 float trackDepth(vec3 p,out float tilt) {
     tilt=0.;
     if(track.w<=track.x||p.x<track.x||p.x>track.w)return 0.;
-    float f=clamp((p.x-track.x)*track.y,0.,14.999);int i=int(f);
-    float a=trackSide[i/4][i%4],b=trackSide[(i+1)/4][(i+1)%4],z=mix(a,b,f-float(i));
-    float w=max(span(p.z),.004),left=p.z-z-track.z,right=p.z-z+track.z,e=abs(left)<abs(right)?left:right,d=abs(e);
-    float shown=min(1.,.12/w)*smoothstep(0.,1.5,p.x-track.x); // the skis come down on the snow gradually
+    vec4 path=skiPath(p.x);
+    float w=max(span(p.z),.004),across=p.z-path.x;
+    float e=across-sign(across)*path.y,d=abs(e);
+    float slide=smoothstep(.08,.72,abs(path.z));
+    float shown=min(1.,.11/w)*smoothstep(0.,2.,p.x-track.x)*(1.-.91*slide);
     float wall=(smoothstep(.030,.055,d)-smoothstep(.055,.085,d))*1.1-(smoothstep(.085,.105,d)-smoothstep(.105,.16,d))*.55;
     tilt=-sign(e)*wall*shown*(1.-smoothstep(.02,.08,w));
-    return clamp((.062+w-d)/w,0.,1.)*shown;
+    // A skier braking across the slope brushes a broad, shallow fan into the snow.
+    float brush=1.-smoothstep(.15,.35+.86*abs(path.z),abs(across));
+    return clamp((.05+w-d)/w,0.,1.)*shown*.66+brush*slide*(.12+.22*path.w);
 }
 
 uniform sampler2D coverMap; // what covers the land of a hill with a map: r road, g forest, b water
@@ -27,8 +35,7 @@ uniform vec4 torn; // strength of the blow at the landing, x where a fallen body
 // Where the skis struck the snow and where a fallen body ploughed it. x: pressed, y: dug out, z: crumbs thrown around, w: slope of the edges.
 vec4 broken(vec3 p,float coarse,float fine) {
     if(torn.x<=0.||p.x<track.x-2.5||p.x>torn.z+1.||track.w<=track.x)return vec4(0.);
-    float f=clamp((p.x-track.x)*track.y,0.,14.999);int i=int(f);
-    float a=p.z-mix(trackSide[i/4][i%4],trackSide[(i+1)/4][(i+1)%4],f-float(i)),s=p.x-track.x,w=max(span(p.z),.02),side=abs(a);
+    float a=p.z-skiPath(p.x).x,s=p.x-track.x,w=max(span(p.z),.02),side=abs(a);
     if(side>2.6)return vec4(0.);
     float hit=torn.x*exp(-pow((s-.5)/(s<.5?.9:2.1),2.)),ragged=(coarse-.5)*.34+(fine-.5)*.20;
     float dent=hit*(1.-smoothstep(track.z+.02,track.z+.16+w,side+ragged)),crumbs=hit*(1.-smoothstep(.35,1.5,side));
