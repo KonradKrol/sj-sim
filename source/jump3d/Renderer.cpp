@@ -850,12 +850,40 @@ void Renderer::renderSkierShadows(const Scene &scene)
     glEnable(GL_DEPTH_TEST);
 }
 
+void Renderer::setAnimation(const JumpAnimation *animation)
+{
+    m_animation=animation;
+    m_spray.clear();
+    m_spray.reserve(sprayLimit);
+    m_sprayTime=0;
+    if(!animation)return;
+
+    // Cache the grooves before playback. The landing frame only reveals their length.
+    auto &u=*m_uniforms;
+    const double end=animation->standstill();
+    double lo=animation->landing();
+    const float first=animation->groundPosition(lo).x();
+    const float step=std::max(1.f,(animation->groundPosition(end).x()-first)/15);
+    u.track[0]=first;
+    u.track[1]=1/step;
+    for(int i=0;i<16;++i){
+        double hi=end;
+        for(int n=0;n<13;++n){
+            const double mid=(lo+hi)*.5;
+            if(animation->groundPosition(mid).x()<first+step*i)lo=mid;
+            else hi=mid;
+        }
+        u.trackSide[i/4][i%4]=animation->groundPosition(hi).z();
+    }
+    m_fallStart=animation->bodyDown()>0?animation->groundPosition(animation->bodyDown()).x():0;
+}
+
 // Where the skis struck the snow and where a fallen body ploughs it: strength of the blow, where the furrow begins, where it ends.
 QVector4D Renderer::tornSnow(const Scene &scene) const
 {
     if(!m_animation || scene.frame.time<=m_animation->landing() || m_environment.plastic)return {};
     const double down=m_animation->bodyDown();float from=1e6f;
-    if(down>0 && scene.frame.time>down)from=m_animation->at(down).position.x();
+    if(down>0 && scene.frame.time>down)from=m_fallStart;
     return {float(std::clamp(m_animation->impact()/3.4,.5,1.4)),from,scene.frame.position.x()+.35f,0};
 }
 
@@ -1047,15 +1075,7 @@ void Renderer::updateUniforms(const Scene &scene,float aspect,double seconds)
     // Grooves left by the skis since the landing.
     u.track[3]=0;
     if(m_animation && scene.frame.time>m_animation->landing()) {
-        const float first=m_animation->at(m_animation->landing()).position.x(),last=m_animation->at(m_animation->standstill()).position.x(),step=std::max(1.f,(last-first)/15);
-        if(!m_trackStarted) { // sampled once per jump
-            m_trackStarted=true;double t=m_animation->landing();
-            for(int i=0;i<16;++i) {
-                while(t<m_animation->standstill() && m_animation->at(t).position.x()<first+step*i)t+=.03;
-                u.trackSide[i/4][i%4]=m_animation->at(t).position.z();
-            }
-        }
-        u.track[0]=first;u.track[1]=1/step;u.track[2]=scene.frame.pose.spacing;u.track[3]=scene.frame.position.x();
+        u.track[2]=scene.frame.pose.spacing;u.track[3]=scene.frame.position.x();
     }
     const float floods=m_scenery.floodlights;
     for(int i=0;i<int(u.windGrid[3]);++i)store(u.lightColour[i],m_hill->lights[i].colour*floods,m_hill->lights[i].cosInner);
@@ -1159,15 +1179,19 @@ void Renderer::updateParticles(const Scene &scene,double seconds)
         const bool wet=m_environment.plastic;
         for(int ski=0;ski<2;++ski)if(const double touched=m_animation->touchdown(ski==1);touched>sprayBefore && touched<=frame.time) {
             const auto &bone=scene.skier.bones[ski?Bone::SkiR:Bone::SkiL];
-            for(int i=int((wet?150:430)*hard);i>0 && m_spray.size()<sprayLimit;--i) {
+            // Fewer, slightly larger grains when the spray occupies only a few pixels.
+            const float detail=std::clamp(5.f/((frame.position-eye).length()*std::tan(scene.view.fieldOfView*.00872665f)+.01f),.25f,1.f);
+            const float budget=detail*(m_detail==0?.34f:m_detail==1?.55f:.78f);
+            const float sizeScale=1.f+.42f*(1.f-budget);
+            for(int i=int((wet?150:430)*hard*budget);i>0 && m_spray.size()<sprayLimit;--i) {
                 const float side=random()<.5f?-1.f:1.f,place=random(),strong=random()*random(); // most of it stays low, some is thrown high
                 const QVector3D out(0,0,side);
                 const QVector3D velocity=along*float(frame.speed)*(.42f+.55f*random())+out*(.7f+4.6f*strong+1.5f*random())*hard+above*(.3f+4.9f*strong*random()+1.5f*random())*hard;
                 if(wet)m_spray.append({bone.map(QVector3D(-1.05f+2.3f*place,.02f,side*.055f)),velocity*.85f,0,.20f+.40f*random(),.004f+.009f*random(),2.2f,.50f});
-                else m_spray.append({bone.map(QVector3D(-1.05f+2.3f*place,.02f,side*.055f)),velocity,0,.35f+.9f*random(),.005f+.034f*random()*random()*random(),2.2f,.50f,8.5f});
+                else m_spray.append({bone.map(QVector3D(-1.05f+2.3f*place,.02f,side*.055f)),velocity,0,.35f+.9f*random(),sizeScale*(.005f+.034f*random()*random()*random()),2.2f,.50f,8.5f});
             }
             // The finest part becomes a cloud that stays behind.
-            for(int i=int((wet?16:64)*hard);i>0 && m_spray.size()<sprayLimit;--i) {
+            for(int i=int((wet?16:64)*hard*budget);i>0 && m_spray.size()<sprayLimit;--i) {
                 const float side=random()*2-1;
                 m_spray.append({bone.map(QVector3D(-1.1f+2.2f*random(),.04f,side*.10f)),along*float(frame.speed)*(.18f+.50f*random())+QVector3D(0,0,side*2.3f*hard)+above*(.35f+1.7f*random())*hard,0,
                     wet?.35f+.35f*random():.8f+1.3f*random(),.06f+.09f*random(),wet?2.6f:5.f,wet?.035f:.055f+.05f*random(),.7f});

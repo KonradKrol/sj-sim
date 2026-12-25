@@ -85,6 +85,8 @@ public:
     JumpAnimation()=default;
     JumpAnimation(const JumpScript &script,const HillGeometry &hill);
     Frame at(double time) const;
+    // Ground position without reconstructing the athlete's full pose.
+    QVector3D groundPosition(double time) const;
     // The athlete sits on the beam as long as needed: breathes, looks around and slides the skis.
     Frame waiting(double seconds) const;
     SkierTransforms skier(const Frame &frame) const; // the whole body at the moment of the frame

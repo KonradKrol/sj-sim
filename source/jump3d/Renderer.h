@@ -84,7 +84,7 @@ public:
     void setHill(const HillGeometry &hill,int stands=0);
     int spectators() const {return m_present;} // on the stands now
     const HillScene *hillScene() const {return m_hill.get();}
-    void setAnimation(const JumpAnimation *animation) {m_animation=animation;m_trackStarted=false;m_spray.clear();}
+    void setAnimation(const JumpAnimation *animation);
     // The podium of a finished competition on the hill that is shown now; nothing removes it.
     void setCelebration(const Celebration *celebration);
     const Ceremony *ceremony() const {return m_ceremony.get();}
@@ -242,7 +242,7 @@ private:
     QVector<TreeInstance> m_chosenTrees[6],m_trodden; // m_trodden: the fall line after the jumper
     QVector<std::pair<int,const TreeInstance *>> m_treeOrder[4]; // step of distance
     QVector3D m_lastEye;double m_drift=0;
-    bool m_trackStarted=false;
+    float m_fallStart=0;
     quint32 m_random=1;
     float random() {m_random=m_random*1664525u+1013904223u;return float(m_random>>8)/float(1<<24);}
 };

@@ -1454,6 +1454,12 @@ Frame JumpAnimation::waiting(double seconds) const
     return f;
 }
 
+QVector3D JumpAnimation::groundPosition(double time) const
+{
+    const auto s=sample(time);
+    return {s.x,s.y,s.z};
+}
+
 Frame JumpAnimation::at(double time) const
 {
     const Sample s=sample(time);Frame f;
