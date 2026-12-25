@@ -17,8 +17,6 @@ Popup {
     exit: PopupFade { leaving: true }
     readonly property var liveControl: ui.find("checkBox_liveCompetition")
     readonly property bool progressive: !!liveControl && !!liveControl.values.value
-    readonly property var waits: [1,3,5,10,15,30]
-    readonly property var flights: [3,5,7,10]
     onAboutToShow: ui.setLiveConfigurationOpen(true)
     onClosed: ui.setLiveConfigurationOpen(false)
     background: Surface { fillColor: Theme.surface; edgeColor: Theme.outline; strokeWidth: 1 }
@@ -39,14 +37,7 @@ Popup {
                 onClicked: ui.activate(popup.liveControl.values.id)
             }
             Label { text: qsTr("Czas relacji"); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true }
-            SChoice {
-                objectName: "raceFlightDuration"; Layout.fillWidth: true
-                enabled: popup.progressive
-                model: popup.flights.map(function(value){return qsTr("%1 s").arg(value)})
-                displayText: qsTr("%1 s").arg(ui.context.liveFlightSeconds || 7)
-                currentIndex: popup.flights.indexOf(Number(ui.context.liveFlightSeconds || 7))
-                Accessible.name: qsTr("Czas całej relacji")
-                onActivated: ui.setLivePreference("flightSeconds",popup.flights[index])
+            LiveDuration { controlName: "raceFlightDuration"; Layout.fillWidth: true; flight: true; enabled: popup.progressive
             }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
             CheckHelp {
@@ -58,13 +49,7 @@ Popup {
                 onClicked: ui.setAutomaticPlayback(value)
             }
             Label { text: qsTr("Przerwa przed następnym skokiem"); color: Theme.muted; font.pointSize: Theme.caption; Layout.fillWidth: true }
-            SChoice {
-                objectName: "raceWaitDuration"; Layout.fillWidth: true
-                model: popup.waits.map(function(value){return qsTr("%1 s").arg(value)})
-                displayText: qsTr("%1 s").arg(ui.context.liveWaitSeconds || 5)
-                currentIndex: popup.waits.indexOf(Number(ui.context.liveWaitSeconds || 5))
-                Accessible.name: qsTr("Przerwa przed następnym skokiem")
-                onActivated: ui.setLivePreference("waitSeconds",popup.waits[index])
+            LiveDuration { controlName: "raceWaitDuration"; Layout.fillWidth: true; 
             }
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.divider }
             CheckHelp {

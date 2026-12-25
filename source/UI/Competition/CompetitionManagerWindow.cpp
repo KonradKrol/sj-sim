@@ -1809,7 +1809,7 @@ void CompetitionManagerWindow::scheduleAutomaticJump()
        || (dynamic_cast<TeamCompetitionManager *>(manager) && static_cast<TeamCompetitionManager *>(manager)->checkGroupEnd())) {
         setAutomaticPlayback(false);return;
     }
-    if(!jumpInProgress)automaticJumpTimer->start(qBound(1,QSettings().value("quickUi/liveWaitSeconds",5).toInt(),60)*1000);
+    if(!jumpInProgress)automaticJumpTimer->start(qBound(1,QSettings().value("quickUi/liveWaitSeconds",5).toInt(),3600)*1000);
 }
 
 void CompetitionManagerWindow::executeLiveCompetitionEffects()
@@ -1878,7 +1878,7 @@ void CompetitionManagerWindow::executeLiveCompetitionEffects()
         intermediateWind=simulationMeasurement->measure(*field,partial,start);
     }
     setProperty("liveIntermediateWind",intermediateWind);
-    const int durationMs=qBound(3,QSettings().value("quickUi/liveFlightSeconds",7).toInt(),60)*1000;
+    const int durationMs=qBound(3,QSettings().value("quickUi/liveFlightSeconds",7).toInt(),3600)*1000;
     const int scalableMs=durationMs-1000;
     const int firstWindMs=qRound(scalableMs*2.5/9.);
     const int landingMs=qRound(scalableMs*5./9.);

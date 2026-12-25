@@ -211,6 +211,7 @@
 <file>Jump3DWindow.qml</file>
 <file>icons/tools/jump3d.svg</file>
 <file>RaceControls.qml</file>
+<file>LiveDuration.qml</file>
 <file>RaceLiveSettings.qml</file>
 <file>RaceToolGroup.qml</file>
 <file>SToolButton.qml</file>

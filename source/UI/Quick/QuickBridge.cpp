@@ -2211,8 +2211,8 @@ void QuickBridge::suggestRaceGate(bool undo){if(auto *window=qobject_cast<Compet
 void QuickBridge::lowerCoachGate(){if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window.data())){window->lowerCoachGateOne();refresh();}}
 
 void QuickBridge::setLivePreference(const QString &name,int value) {
-    if(name=="waitSeconds")QSettings().setValue("quickUi/liveWaitSeconds",qBound(1,value,60));
-    else if(name=="flightSeconds")QSettings().setValue("quickUi/liveFlightSeconds",qBound(1,value,20));
+    if(name=="waitSeconds")QSettings().setValue("quickUi/liveWaitSeconds",qBound(1,value,3600));
+    else if(name=="flightSeconds")QSettings().setValue("quickUi/liveFlightSeconds",qBound(3,value,3600));
     else return;
     if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window))window->scheduleAutomaticJump();
     deferRefresh();
