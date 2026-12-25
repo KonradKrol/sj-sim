@@ -2625,6 +2625,7 @@ int main(int argc,char **argv) {
     if(app.arguments().contains("--live-presentation-only")){livePresentationRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-viewer-only")){const JumpsAtOnce plain;jump3DRolesRegressions(main);return 0;}
     if(app.arguments().contains("--jump3d-knockout-only")){const JumpsAtOnce plain;jump3DKnockoutRegressions(main);return 0;}
+    if(app.arguments().contains("--jump3d-playback-only") || app.arguments().contains("--jump3d-only"))jump3DCalendarLightRegressions();
     if(app.arguments().contains("--jump3d-playback-only")){const JumpsAtOnce plain;jump3DTrialRegressions();jump3DCompetitionRegressions(main);return 0;}
     if(app.arguments().contains("--paused-single-only")){pausedSingleRegressions(main);return 0;}
     if(app.arguments().contains("--paused-competition-only")){pausedCompetitionRegressions(main);return 0;}

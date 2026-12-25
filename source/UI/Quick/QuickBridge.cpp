@@ -100,6 +100,7 @@ QT_CHARTS_USE_NAMESPACE
 QString quickPicture(const QPixmap &pixmap);
 QString quickDecoration(const QVariant &value);
 namespace {
+std::optional<Jump3D::HillCertificate> raceHillShape(const Hill *hill);
 bool legacyWebhookControl(const QObject *object) {
     // The contest menu exposes this action even before a webhook has been set.
     if(!object || object->objectName()=="pushButton_configureDiscord")return false;
@@ -1212,7 +1213,10 @@ void QuickBridge::startCompetition(int id) {
     });
 }
 void QuickBridge::prepareLook(const QString &key,const QVariant &value) {
-    if(key=="scenery")QSettings().setValue("quickUi/jump3d/scenery",Jump3D::Scenery::byId(value.toString()).id);
+    if(key=="scenery"){
+        QSettings().remove("quickUi/jump3d/clockMinute");
+        QSettings().setValue("quickUi/jump3d/scenery",Jump3D::Scenery::byId(value.toString()).id);
+    }else if(key=="clockMinute")QSettings().setValue("quickUi/jump3d/clockMinute",qBound(0,value.toInt(),1439));
     else if(key=="weather")m_window->setProperty("look3D",qBound(0,value.toInt(),int(Jump3D::Environment::WeatherCount)-1));
     deferRefresh();
 }
@@ -1865,11 +1869,14 @@ void QuickBridge::compose(QuickNode *base) {
             const QSettings settings;auto *event=season?configuration->getSeasonCompetition():nullptr;const QDate date=event?event->getScheduledDate():QDate();
             const auto stored=settings.value("quickUi/jump3d/environment").toStringList();
             int look=stored.size()==4?stored[1].toInt():int(Jump3D::Environment().weather);
-            if(settings.value("quickUi/jump3d/environmentByDate",true).toBool() && date.isValid())look=Jump3D::Environment::at(date.month(),date.day()).weather;
+            if(settings.value("quickUi/jump3d/environmentByDate",true).toBool() && date.isValid()){
+                const auto site=raceHillShape(event->getHill());
+                look=Jump3D::Environment::at(date,site?&*site:nullptr).weather;
+            }
             if(const auto chosen=m_window->property("look3D");chosen.isValid())look=chosen.toInt();
             int place=-1;for(const auto &name:{tr("Warunki"),tr("Wiatr")})if(place<0)place=labels.indexOf(name);
             start->update({{"kind","competitionStart"},{"in3D",preparedIn3D(configuration)},{"weather",configuration->getWeatherSetup()?m_window->property("weatherSetup"):QVariant()},{"weatherTab",place},
-                {"sceneries",Jump3D::Scenery::ofTheDay()},{"scenery",Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id},{"look",look},
+                {"clockMinute",settings.value("quickUi/jump3d/clockMinute",-1).toInt()},{"sceneries",Jump3D::Scenery::ofTheDay()},{"scenery",Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id},{"look",look},
                 {"saved",configuration->savedCompetition()},{"savedRounds",configuration->savedRounds()},
                 {"resume",QVariant::fromValue(node(m_window->findChild<QPushButton *>("resumeSavedCompetition"),true))},{"forget",QVariant::fromValue(node(m_window->findChild<QPushButton *>("deleteSavedCompetition"),true))}});
             overview.prepend(QVariant::fromValue(start));
@@ -2032,7 +2039,10 @@ void QuickBridge::openJump3D(QObject *object)
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
     if(!view || !window || !window->getManager())return;
     disconnect(window,&CompetitionManagerWindow::jump3DStarted,view,nullptr);disconnect(window,&CompetitionManagerWindow::jump3DNotice,this,nullptr);disconnect(view,nullptr,window,nullptr);
-    m_jump3DView=view;view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());
+    m_jump3DView=view;
+    auto *eventInfo=window->getManager()->getCompetitionInfo();
+    const auto site=raceHillShape(eventInfo->getHill());
+    view->setDate(eventInfo->getScheduledDate(),site?&*site:nullptr);
     const int event=window->getManager()->getCompetitionInfo()->getSerieType(); // trainings are watched by few
     view->setImportance(event==CompetitionInfo::Competition?1:event==CompetitionInfo::Qualifications?.72:event==CompetitionInfo::TrialRound?.62:.36);
     connect(window,&CompetitionManagerWindow::jump3DNotice,this,&QuickBridge::raceNotice);
@@ -2121,7 +2131,9 @@ bool QuickBridge::replayJump3D(QObject *object)
 {
     auto *view=qobject_cast<Jump3DView *>(object);auto *window=qobject_cast<CompetitionManagerWindow *>(m_window);
     if(!view || !window || !window->getManager() || window->getLiveStage()>0)return false;
-    view->setDate(window->getManager()->getCompetitionInfo()->getScheduledDate());view->setImportance(1);
+    auto *eventInfo=window->getManager()->getCompetitionInfo();
+    const auto site=raceHillShape(eventInfo->getHill());
+    view->setDate(eventInfo->getScheduledDate(),site?&*site:nullptr);view->setImportance(1);
     return playJump3D(*window,*view);
 }
 void QuickBridge::setJudgeSeat(int seat) {if(auto *window=qobject_cast<CompetitionManagerWindow *>(m_window)){window->setJudgeSeat(seat);deferRefresh();}}

@@ -625,7 +625,7 @@ void Renderer::renderSunShadow()
 {
     // One large map over the whole hill, drawn again only when the time of day changes.
     const QVector3D centre(float(m_geometry.xEnd()*.5-40),float(m_geometry.yU()*.45),0),direction=m_scenery.sunDirection;
-    QMatrix4x4 view,projection;view.lookAt(centre+direction*430,centre,{0,1,0});
+    QMatrix4x4 view,projection;view.lookAt(centre+direction*430,centre,std::abs(direction.y())>.9999f?QVector3D(0,0,1):QVector3D(0,1,0));
     const float extent=float(m_geometry.xEnd()+140)*.5f;projection.ortho(-extent,extent,-extent*.62f,extent*.62f,10,1000);
     store(m_uniforms->sunMatrix,projection*view);m_sunReady=true;
     if(!m_scenery.sunShadows)return;
@@ -1489,8 +1489,16 @@ void Renderer::draw(const Scene &scene,QSize size,double seconds,Target &output)
     if(hour || scene.environment!=m_environment) {
         m_environment=scene.environment;m_scenery=wanted.in(m_environment);m_bounceReady=false;
         const auto &where=m_geometry.certificate();
-        if(m_hill && m_hill->real)m_scenery.sunDirection=m_hill->real->sun(m_scenery.id,int(m_environment.season),m_scenery.sunDirection);
-        else if(where.latitude)m_scenery.sunDirection=Surroundings::sunAt(*where.latitude,where.bearing,m_scenery.id,int(m_environment.season),m_scenery.sunDirection);
+        if(m_hill && m_hill->real)m_scenery.sunDirection=m_hill->real->sun(m_scenery.id,int(m_environment.season),m_scenery.sunDirection,m_environment.date,m_environment.solarMinute);
+        else if(where.latitude)m_scenery.sunDirection=Surroundings::sunAt(*where.latitude,where.bearing,m_scenery.id,int(m_environment.season),m_scenery.sunDirection,m_environment.date,m_environment.solarMinute);
+        else if(m_environment.solarMinute>=0)m_scenery.sunDirection=Surroundings::sunAt(47,where.bearing,wanted.id,m_environment.season,m_scenery.sunDirection,m_environment.date,m_environment.solarMinute);
+        if(m_scenery.sunDirection.y()<=0 && wanted.id!="night"){
+            // Polar night: keep the selected preset ID for the renderer cache.
+            const auto below=m_scenery.sunDirection;
+            m_scenery=Scenery::byId(below.y()<-.10f?"night":"dusk").in(m_environment);
+            m_scenery.id=wanted.id;
+            m_scenery.sunDirection=below;
+        }
         shadeValley();
         if(hour || sun!=m_scenery.sunDirection){renderSunShadow();m_first=true;}
     }

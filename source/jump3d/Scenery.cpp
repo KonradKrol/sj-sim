@@ -1,4 +1,8 @@
 #include "Scenery.h"
+#include "HillCertificate.h"
+#include <QTimeZone>
+#include <QDateTime>
+#include <QHash>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -71,6 +75,64 @@ Environment Environment::at(int month,int day)
     return e;
 }
 
+// IANA zones for the venues in the hill pack. Multi-zone countries use the
+// regions of their jumping hills. Elsewhere estimate the time zone by longitude.
+static QByteArray venueZone(const QString &country,double lon)
+{
+    static const QHash<QString,QByteArray> zones{
+        {"AUT","Europe/Vienna"},{"CHN","Asia/Shanghai"},{"CZE","Europe/Prague"},
+        {"EST","Europe/Tallinn"},{"FIN","Europe/Helsinki"},{"FRA","Europe/Paris"},
+        {"DEU","Europe/Berlin"},{"CHE","Europe/Zurich"},{"GER","Europe/Berlin"},{"ISL","Atlantic/Reykjavik"},{"ITA","Europe/Rome"},
+        {"JPN","Asia/Tokyo"},{"KAZ","Asia/Almaty"},{"KOR","Asia/Seoul"},
+        {"NOR","Europe/Oslo"},{"POL","Europe/Warsaw"},{"ROU","Europe/Bucharest"},
+        {"SLO","Europe/Ljubljana"},{"SUI","Europe/Zurich"},{"SVK","Europe/Bratislava"},
+        {"SWE","Europe/Stockholm"},{"TUR","Europe/Istanbul"}
+    };
+    if(country=="USA")return lon < -115?"America/Los_Angeles":lon < -102?"America/Denver":lon < -85?"America/Chicago":"America/New_York";
+    if(country=="CAN")return lon < -117?"America/Vancouver":lon < -105?"America/Edmonton":"America/Toronto";
+    if(country=="RUS")return lon<50?"Europe/Moscow":"Asia/Yekaterinburg";
+    return zones.value(country);
+}
+
+int Environment::localToSolar(int minute,const HillCertificate &site) const
+{
+    if(minute<0 || !date.isValid())return -1;
+    const auto id=venueZone(site.country,site.longitude.value_or(0));
+    const QTimeZone zone=id.isEmpty()?QTimeZone():QTimeZone(id);
+    const int offset=zone.isValid()?QDateTime(date,QTime(minute/60,minute%60),zone).offsetFromUtc()/60:
+        qRound(site.longitude.value_or(0)/15.)*60;
+    const double g=6.283185307*(date.dayOfYear()-1+(minute-720)/1440.)/date.daysInYear();
+    const double equation=229.18*(.000075+.001868*std::cos(g)-.032077*std::sin(g)
+        -.014615*std::cos(2*g)-.040849*std::sin(2*g));
+    const int correction=site.longitude?qRound(4*site.longitude.value())-offset:0;
+    return (minute+correction+qRound(equation)+2880)%1440;
+}
+
+Environment Environment::at(const QDate &date,const HillCertificate *site)
+{
+    if(!date.isValid())return {};
+    const auto local=site && site->latitude && *site->latitude<0?date.addMonths(6):date;
+    Environment e=at(local.month(),local.day());
+    e.date=date;
+    if(!site || !site->latitude)return e;
+
+    // Synthetic regional weather, independent of the RNG used for the competition.
+    // Nearby venues see the same broad fronts. Elevation changes the rain/snow boundary.
+    const double lat=*site->latitude,lon=site->longitude.value_or(0),height=site->altitude.value_or(0);
+    const double t=date.toJulianDay()-2451545.;
+    const double winter=std::cos(6.283185307*(local.dayOfYear()-20)/local.daysInYear());
+    const double mean=29.-.40*std::abs(lat)-.006*height-(.23*std::abs(lat))*winter;
+    const double air=mean+3.8*std::sin(.63*t-.14*lon+.19*lat)+2.3*std::cos(.83*t+.31*lat+.10*lon);
+    const double front=.52*std::sin(.91*t-.24*lon-.13*lat)+.31*std::cos(1.57*t+.38*lat)+.17*std::sin(2.42*t+.43*lon);
+    // Keep the calendar surface for the competition. Surrounding slopes can be bare.
+    e.snow=e.plastic?0.f:float(std::clamp((6.-.75*mean-.25*air)/9.,0.,1.));
+    if(front>.35)e.weather=!e.plastic && air<1.5?(front>.77?HeavySnow:LightSnow):Rain;
+    else if(front>.09)e.weather=Overcast;
+    else if(front>-.27)e.weather=Clouds;
+    else e.weather=Dry;
+    return e;
+}
+
 const Environment::Air &Environment::air(int weather)
 {
     static const std::array<Air,WeatherCount> all=[] {
@@ -106,7 +168,7 @@ Environment Environment::suited() const
     Environment e=*this;
     if(weather==Heat && season!=Summer)e=at(7,20);
     else if((weather==Drifting || weather==Frost || weather==Blizzard) && season!=Winter && (plastic || snow<.5f))e=at(1,15);
-    e.weather=weather;e.gale=gale;e.fog=fog;return e;
+    e.date=date;e.weather=weather;e.gale=gale;e.fog=fog;return e;
 }
 
 Lightning Lightning::last(double second)

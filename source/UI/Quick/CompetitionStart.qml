@@ -164,7 +164,7 @@ GridLayout {
                             sceneries: start.values.sceneries || []
                             scene: QtObject {
                                 readonly property string scenery: start.values.scenery || ""
-                                readonly property var environment: ({weather:start.values.look})
+                                readonly property var environment: ({weather:start.values.look,clockMinute:start.values.clockMinute})
                                 readonly property bool reducedMotion: appearance.reducedMotion
                                 function setEnvironment(key,value) { ui.prepareLook(key,value) }
                             }

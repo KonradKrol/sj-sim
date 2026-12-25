@@ -1,10 +1,12 @@
 #pragma once
 #include <QString>
+#include <QDate>
 #include <QStringList>
 #include <QVector3D>
 #include <QVector>
 
 namespace Jump3D {
+struct HillCertificate;
 
 // What surrounds the hill. It can change at any moment, also during a competition.
 struct Environment {
@@ -31,8 +33,12 @@ struct Environment {
     // Chosen by the viewer over every weather, 0..1: wind in the surroundings and thicker air.
     // Only the picture and the sound; the wind of the competition stays as it is.
     float gale=0,fog=0;
+    int solarMinute=-1; // apparent solar time, -1 selects a preset
+    int localToSolar(int minute,const HillCertificate &site) const;
+    QDate date; // valid for a dated event, empty for hand-picked seasons
+    static Environment at(const QDate &date,const HillCertificate *site);
     static Environment at(int month,int day); // what a hill usually looks like on this day
-    bool operator==(const Environment &o) const {return season==o.season && weather==o.weather && snow==o.snow && plastic==o.plastic && gale==o.gale && fog==o.fog;}
+    bool operator==(const Environment &o) const {return solarMinute==o.solarMinute && date==o.date && season==o.season && weather==o.weather && snow==o.snow && plastic==o.plastic && gale==o.gale && fog==o.fog;}
     bool operator!=(const Environment &o) const {return !(*this==o);}
 };
 

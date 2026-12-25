@@ -401,26 +401,34 @@ QPointF Surroundings::noonAt(float latitude,float bearing)
     return {south*std::cos(bearing),-south*std::sin(bearing)};
 }
 
-QVector3D Surroundings::sun(const QString &hour,int season,const QVector3D &chosen) const {return sunAt(m_latitude,bearing(),hour,season,chosen);}
+QVector3D Surroundings::sun(const QString &hour,int season,const QVector3D &chosen,const QDate &date,int solarMinute) const {return sunAt(m_latitude,bearing(),hour,season,chosen,date,solarMinute);}
 
-QVector3D Surroundings::sunAt(float latitudeDegrees,std::optional<float> bearing,const QString &hour,int season,const QVector3D &chosen)
+QVector3D Surroundings::sunAt(float latitudeDegrees,std::optional<float> bearing,const QString &hour,int season,const QVector3D &chosen,const QDate &date,int solarMinute)
 {
-    // The sun of the place: how high and from where it shines follows from the latitude, the season and the
-    // hour of the sun. Winter stands for its usual months, from December to March.
-    const double declination=(season==0?-15.:season==2?20.:2.)*.0174533,latitude=double(latitudeDegrees)*.0174533;
-    const double day=std::acos(std::clamp(-std::tan(latitude)*std::tan(declination),-1.,1.))/.261799; // hours from noon to sunset
+    constexpr double pi=3.141592653589793;
+    const double latitude=latitudeDegrees*pi/180.;
+    double declination=(season==0?-15.:season==2?20.:2.)*pi/180.;
+    if(date.isValid()){
+        // NOAA fractional-year approximation at local solar noon. The camera presets
+        // use solar hours, so no civil time zone or longitude offset is required.
+        const double g=2*pi*(date.dayOfYear()-1)/date.daysInYear();
+        declination=.006918-.399912*std::cos(g)+.070257*std::sin(g)
+            -.006758*std::cos(2*g)+.000907*std::sin(2*g)
+            -.002697*std::cos(3*g)+.00148*std::sin(3*g);
+    }
+    const double day=std::acos(std::clamp(-std::tan(latitude)*std::tan(declination),-1.,1.))*12/pi;
     struct Hour {const char *id;double hours;int from;}; // from: 0 noon, -1 sunrise, 1 sunset
     // Late in the afternoon is later in summer than in winter: five eighths of the way from noon to sunset. So is the morning.
     const Hour hours[]{{"dawn",.7,-1},{"morning",-std::max(2.9,day*.60),0},{"day",-1.6,0},{"noon",0,0},{"early",2,0},{"afternoon",std::max(2.6,day*.625),0},{"golden",-1.1,1},{"dusk",-.1,1}};
     const Hour *h=nullptr;for(const auto &one:hours)if(hour==QLatin1String(one.id))h=&one;
-    if(!h)return chosen; // by night the moon stays where the scenery put it
-    double at=h->from<0?-day+h->hours:h->from>0?day+h->hours:std::clamp(h->hours,-day+1.1,day-1.4); // short winter days: the afternoon is not after sunset
-    const double angle=at*.261799;
-    const double rise=std::asin(std::sin(latitude)*std::sin(declination)+std::cos(latitude)*std::cos(declination)*std::cos(angle));
-    const double azimuth=std::atan2(std::sin(angle),std::cos(angle)*std::sin(latitude)-std::tan(declination)*std::cos(latitude))+3.14159265; // from the north
-    // Low enough for long shadows, but by day never so low that the whole valley is in the dark.
-    const float least=h->id==QLatin1String("dawn") || h->id==QLatin1String("golden")?.07f:h->id==QLatin1String("dusk")?.02f:.14f;
-    const float up=std::max(least,float(std::sin(rise))),flat=std::sqrt(std::max(0.f,1-up*up));
+    if(!h && solarMinute<0)return chosen; // by night the moon stays where the scenery put it
+    // Compress the presets on very short days without moving noon away from noon.
+    const double at=solarMinute>=0?(solarMinute-720)/60.:h->from<0?-day+std::min(h->hours,.25*day):
+        h->from>0?day+std::max(h->hours,-.25*day):std::clamp(h->hours,-.72*day,.72*day);
+    const double angle=at*pi/12;
+    const double vertical=std::sin(latitude)*std::sin(declination)+std::cos(latitude)*std::cos(declination)*std::cos(angle);
+    const double azimuth=std::atan2(std::sin(angle),std::cos(angle)*std::sin(latitude)-std::tan(declination)*std::cos(latitude))+pi;
+    const float up=float(std::clamp(vertical,-1.,1.)),flat=std::sqrt(std::max(0.f,1-up*up));
     // A location without the direction of the inrun only fixes the sun's altitude.
     const float turn=bearing?float(azimuth)-*bearing:std::atan2(chosen.z(),chosen.x());
     // x runs down the hill, z to its right: clockwise from x when seen from above.

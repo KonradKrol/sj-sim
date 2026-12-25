@@ -320,6 +320,7 @@ Jump3DView::Jump3DView(QQuickItem *parent):QQuickItem(parent)
 {
     setFlag(ItemHasContents);
     const QSettings settings;
+    m_clockMinute=qBound(-1,settings.value("quickUi/jump3d/clockMinute",-1).toInt(),1439);
     m_playback.scenery=Jump3D::Scenery::byId(settings.value("quickUi/jump3d/scenery","night").toString()).id;
     loadCameras({});
     m_playback.quality=qBound(0,settings.value("quickUi/jump3d/quality",int(Clear)).toInt(),3);
@@ -470,7 +471,7 @@ void Jump3DView::resetStyleView()
 void Jump3DView::play(const Jump3D::JumpScript &script,const Jump3D::HillCertificate &hill,const QString &number,double toBeat,double toAdvance,const QVariantList &windSections,double windForecast,const std::optional<PairPartner> &partner)
 {
     m_windSections=windSections;m_windForecast=windForecast;restoreSavedViews();
-    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){loadCameras(hill.id);m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
+    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){loadCameras(hill.id);m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);updateClock();emit settingsChanged();} // the panel names where its surroundings come from
     const bool sat=m_playback.waiting;m_playback.waiting=false;m_playback.plan.reset();
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;m_replay=false;m_called=true;m_jump={};
     m_playback.celebration.reset();
@@ -500,7 +501,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
     if(playing())return;
     m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
     const bool another=!m_playback.waiting || number!=m_playback.number;if(another)restoreSavedViews();
-    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){loadCameras(hill.id);m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
+    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){loadCameras(hill.id);m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);updateClock();emit settingsChanged();} // the panel names where its surroundings come from
     m_windSections=windSections;m_windForecast=windForecast;
     m_playback.number=number;m_playback.toBeat=toBeat;m_playback.toAdvance=toAdvance;
     // The same athlete on the same beam goes on sitting when only the wind or the lines have changed.
@@ -518,7 +519,7 @@ void Jump3DView::await(const Jump3D::JumpScript &script,const Jump3D::HillCertif
 void Jump3DView::showHill(const Jump3D::HillCertificate &hill)
 {
     m_windSections.clear();m_playback.toBeat=m_playback.toAdvance=-1;m_playback.celebration.reset();m_playback.plan.reset();m_playback.meeting.reset();
-    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){loadCameras(hill.id);m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);emit settingsChanged();} // the panel names where its surroundings come from
+    if(!m_playback.hill || !m_playback.hill->certificate().sameViewAs(hill)){loadCameras(hill.id);m_playback.hill=std::make_shared<Jump3D::HillGeometry>(hill);updateClock();emit settingsChanged();} // the panel names where its surroundings come from
     m_playback.animation.reset();m_jump={};m_playback.running=m_playback.waiting=false;m_finished=false;m_called=false;++m_playback.revision;
     m_timer.stop();syncSegment();publish();emit stateChanged();
 }
@@ -1170,28 +1171,58 @@ void Jump3DView::setMirrored(bool mirrored)
 }
 void Jump3DView::resetView() {m_controls[slot()]=usualControl(slot());controlChanged();}
 bool Jump3DView::viewChanged() const {return !same(control(),usualControl(slot()));}
+void Jump3DView::updateClock()
+{
+    auto &e=m_playback.environment;
+    e.solarMinute=-1;
+    if(m_clockMinute<0 || !m_playback.hill)return;
+    const auto &site=m_playback.hill->certificate();
+    if(!e.date.isValid()){
+        // An undated trial represents the middle of the chosen season.
+        e.date=QDate(QDate::currentDate().year(),1+3*int(e.season),15);
+        if(site.latitude.value_or(47)<0)e.date=e.date.addMonths(6);
+    }
+    e.solarMinute=e.localToSolar(m_clockMinute,site);
+    const auto sun=Jump3D::Surroundings::sunAt(site.latitude.value_or(47),site.bearing,"noon",e.season,{},e.date,e.solarMinute);
+    const float h=sun.y();
+    const bool am=e.solarMinute<720;
+    m_playback.scenery=h<-.10f?"night":h<=0?"dusk":h<.15f?(am?"dawn":"golden"):
+        e.solarMinute<540?"morning":e.solarMinute<660?"day":e.solarMinute<780?"noon":
+        e.solarMinute<930?"early":"afternoon";
+}
+
 void Jump3DView::setScenery(const QString &scenery)
 {
-    const QString id=Jump3D::Scenery::byId(scenery).id;if(id==m_playback.scenery)return;
+    const QString id=Jump3D::Scenery::byId(scenery).id;if(id==m_playback.scenery && m_clockMinute<0)return;
+    m_clockMinute=-1;
+    QSettings().remove("quickUi/jump3d/clockMinute");
+    m_playback.environment.solarMinute=-1;
+    m_playback.environment.date=m_byDate?m_date:QDate();
     m_playback.scenery=id;QSettings().setValue("quickUi/jump3d/scenery",id);publish();emit settingsChanged();
 }
 QVariantMap Jump3DView::environment() const
 {
     const auto &e=m_playback.environment;
-    return {{"mapped",m_playback.hill && Jump3D::Surroundings::available(m_playback.hill->certificate().mapId())},
+    return {{"clockMinute",m_clockMinute},{"mapped",m_playback.hill && Jump3D::Surroundings::available(m_playback.hill->certificate().mapId())},
             {"scan",m_playback.hill?Jump3D::Surroundings::scanCredit(m_playback.hill->certificate().mapId()):QString()},
             {"photo",m_playback.hill?Jump3D::Surroundings::photoCredit(m_playback.hill->certificate().mapId()):QString()},{"season",e.season},{"weather",e.weather},{"snow",qRound(e.snow*100)},{"plastic",e.plastic},{"gale",qRound(e.gale*100)},{"fog",qRound(e.fog*100)},{"byDate",m_byDate && m_date.isValid()},{"dated",m_date.isValid()},{"date",m_date}};
 }
 void Jump3DView::setEnvironment(const QString &key,const QVariant &value)
 {
     QSettings settings;
+    if(key=="clockMinute"){
+        m_clockMinute=qBound(0,value.toInt(),1439);
+        settings.setValue("quickUi/jump3d/clockMinute",m_clockMinute);
+        updateClock();publish();emit settingsChanged();return;
+    }
     if(key=="gale" || key=="fog") { // over every weather, also the one of the calendar
         const float share=float(qBound(0,value.toInt(),100))/100;(key=="gale"?m_gale:m_fog)=share;settings.setValue("quickUi/jump3d/"+key,qRound(share*100));
         applyEnvironment();return;
     }
     if(key=="byDate") {
         m_byDate=value.toBool();settings.setValue("quickUi/jump3d/environmentByDate",m_byDate);
-        if(!m_byDate)m_chosenEnvironment=m_playback.environment; // go on from what is on the screen
+        if(!m_byDate)m_chosenEnvironment=m_playback.environment;
+        else if(m_date.isValid())m_chosenEnvironment.weather=m_datedEnvironment.weather; // go on from what is on the screen
     } else if(key=="weather")m_chosenEnvironment.weather=qBound(0,value.toInt(),int(Jump3D::Environment::WeatherCount)-1);
     else {
         // An own choice of the surroundings ends following the calendar.
@@ -1215,11 +1246,13 @@ void Jump3DView::applyPreparedLook()
     // Chosen on the screen before this competition; the next one begins with its own usual weather again.
     const auto look=qApp->property("look3D");if(look.isValid())m_chosenEnvironment.weather=qBound(0,look.toInt(),int(Jump3D::Environment::WeatherCount)-1);
 }
-void Jump3DView::setDate(const QDate &date)
+void Jump3DView::setDate(const QDate &date,const Jump3D::HillCertificate *site)
 {
-    if(date==m_date)return;
+    const auto local=Jump3D::Environment::at(date,site);
+    if(date==m_date && local==m_datedEnvironment)return;
+    m_datedEnvironment=local;
     // Every competition starts with the usual weather of its day.
-    m_date=date;if(m_byDate && date.isValid())m_chosenEnvironment.weather=Jump3D::Environment::at(date.month(),date.day()).weather;
+    m_date=date;if(m_byDate && date.isValid())m_chosenEnvironment.weather=local.weather;
     applyPreparedLook();
     applyEnvironment();
 }
@@ -1232,9 +1265,14 @@ void Jump3DView::setOutfit(const QVariantMap &colours)
 void Jump3DView::applyEnvironment()
 {
     auto wanted=m_chosenEnvironment;
-    if(m_byDate && m_date.isValid()){wanted=Jump3D::Environment::at(m_date.month(),m_date.day());wanted.weather=m_chosenEnvironment.weather;}
+    if(m_byDate && m_date.isValid()){wanted=m_datedEnvironment;wanted.weather=m_chosenEnvironment.weather;}
+    if(!m_byDate)wanted.date={};
+    wanted.solarMinute=-1;
     wanted.gale=m_gale;wanted.fog=m_fog;wanted=wanted.suited();
-    const bool changed=wanted!=m_playback.environment;m_playback.environment=wanted;
+    const auto previous=m_playback.environment;
+    m_playback.environment=wanted;
+    updateClock();
+    const bool changed=previous!=m_playback.environment;
     if(changed)publish();
     applyCrowd();emit settingsChanged();
 }

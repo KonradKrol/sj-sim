@@ -309,7 +309,7 @@ public:
     QVariantMap outfit() const {return m_outfit;}
     void setOutfit(const QVariantMap &colours);
     Q_INVOKABLE void setEnvironment(const QString &key,const QVariant &value);
-    void setDate(const QDate &date); // day of the competition, invalid outside of it
+    void setDate(const QDate &date,const Jump3D::HillCertificate *site=nullptr); // day of the competition, invalid outside of it
     bool windTrails() const {return m_playback.windTrails;}
     void setWindTrails(bool shown);
     int crowd() const {return m_playback.crowd;}
@@ -429,7 +429,9 @@ private:
     Jump3D::Frame m_frame;
     void applyEnvironment();
     void applyPreparedLook(); // the weather chosen before the competition
-    Jump3D::Environment m_chosenEnvironment;
+    Jump3D::Environment m_chosenEnvironment,m_datedEnvironment;
+    int m_clockMinute=-1;
+    void updateClock();
     QDate m_date;
     bool m_byDate=true;
     QVariantMap m_outfit;

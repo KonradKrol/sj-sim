@@ -1,5 +1,6 @@
 #pragma once
 #include <QImage>
+#include <QDate>
 #include <QVector4D>
 #include <QPointF>
 #include <QPolygonF>
@@ -36,12 +37,12 @@ public:
     float bearing() const; // where the hill points down, radians clockwise from the north
     // The sun of a place at this hour and season, as seen on a hill pointing down towards bearing; at night
     // the moon stays where the scenery put it. Noon: where the midday sun stands, x down the hill, y to its right.
-    static QVector3D sunAt(float latitude,std::optional<float> bearing,const QString &hour,int season,const QVector3D &chosen);
+    static QVector3D sunAt(float latitude,std::optional<float> bearing,const QString &hour,int season,const QVector3D &chosen,const QDate &date={},int solarMinute=-1);
     static QPointF noonAt(float latitude,float bearing);
     QPointF noon() const;  // x and z towards the sun at midday: south north of the equator
     // The sun of a scenery as it stands over this valley: its real direction at that hour and season,
     // with the height above the horizon that the scenery chose.
-    QVector3D sun(const QString &hour,int season,const QVector3D &chosen) const;
+    QVector3D sun(const QString &hour,int season,const QVector3D &chosen,const QDate &date={},int solarMinute=-1) const;
     // How much of the sun reaches each place of the valley past the real mountains, 0..255, and where the
     // picture lies: x and z of its corner, its length and width in metres.
     QImage mountainShade(const QVector3D &sun,QRectF &area) const;

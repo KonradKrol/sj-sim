@@ -118,6 +118,11 @@ void applyLocation(const QJsonObject &location,HillCertificate &certificate)
     const auto latitude=location.value(QStringLiteral("latitude")),direction=location.value(QStringLiteral("direction"));
     if(!latitude.isDouble() || !std::isfinite(latitude.toDouble()) || std::abs(latitude.toDouble())>90)return;
     certificate.latitude=float(latitude.toDouble());
+    const auto lon=location.value("longitude"),alt=location.value("altitude");
+    certificate.longitude.reset();
+    certificate.altitude.reset();
+    if(lon.isDouble() && std::abs(lon.toDouble())<=180)certificate.longitude=float(lon.toDouble());
+    if(alt.isDouble() && alt.toDouble()>=-500 && alt.toDouble()<=9000)certificate.altitude=float(alt.toDouble());
     certificate.bearing.reset();
     if(direction.isDouble() && direction.toDouble()>=0 && direction.toDouble()<=360)
         certificate.bearing=float(std::fmod(direction.toDouble(),360.)*3.141592653589793/180.);
@@ -135,14 +140,14 @@ void CertificateLibrary::locate(const QString &hillName,double k,double hs,const
     HillCertificate *target=nullptr;
     for(auto &c:m_certificates) {
         if(folded(c.place)!=name)continue;
-        if(!c.latitude)c.latitude=site.latitude;
+        if(!c.latitude){c.latitude=site.latitude;c.longitude=site.longitude;}
         if(c.k==k && c.hs==hs)target=&c;
     }
     if(!target) {
         if(const auto *found=find(hillName,k,hs))
             target=&m_certificates[int(found-m_certificates.constData())];
     }
-    if(target){target->latitude=site.latitude;target->bearing=site.bearing;}
+    if(target){target->latitude=site.latitude;target->longitude=site.longitude;target->altitude=site.altitude;target->bearing=site.bearing;}
 }
 
 QString HillCertificate::mapName(const QString &name,double hs)
@@ -218,7 +223,7 @@ std::optional<HillCertificate> CertificateLibrary::geometry(const HillProfile &p
         result.p=std::clamp(shape.distanceAt(shape.xP()),5.,320.);
     }
     result.place=profile.name;result.name=profile.name;result.country=profile.country;
-    if(reference){result.latitude=reference->latitude;result.bearing=reference->bearing;}
+    if(reference){result.latitude=reference->latitude;result.longitude=reference->longitude;result.altitude=reference->altitude;result.bearing=reference->bearing;}
     applyLocation(profile.location,result);
     result.number.clear();result.document.clear();result.validUntil.clear();result.matches.clear();
     const auto bytes=QJsonDocument(result.toJson()).toJson(QJsonDocument::Compact);

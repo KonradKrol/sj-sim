@@ -24,6 +24,7 @@ struct HillCertificate {
     double zU=0,p=0,outrunSlope=0,outrunRadius=0; // a rising outrun starts with this radius
     double b1=0,b2=0,bK=0,bU=0,d=0,q=0,v0=0;
     // Runtime lighting data from the profile, separate from the certificate document.
+    std::optional<float> longitude,altitude; // degrees east, metres above sea level
     std::optional<float> latitude; // degrees
     std::optional<float> bearing;  // radians clockwise from north, if surveyed
 
@@ -33,7 +34,7 @@ struct HillCertificate {
     QString mapId() const {return map.isEmpty()?id:map;}
     static QString mapName(const QString &name,double hs);
     bool sameViewAs(const HillCertificate &other) const {
-        return id==other.id && mapId()==other.mapId() && latitude==other.latitude && bearing==other.bearing;
+        return id==other.id && mapId()==other.mapId() && latitude==other.latitude && longitude==other.longitude && altitude==other.altitude && bearing==other.bearing;
     }
 
     QJsonObject toJson() const;

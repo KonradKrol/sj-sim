@@ -9,6 +9,7 @@
 #include "../source/jump3d/Mesh.h"
 #include "../source/jump3d/Programme.h"
 #include "../source/jump3d/Supporter.h"
+#include "../source/jump3d/Surroundings.h"
 #include "../source/jump3d/CrowdSound.h"
 #include "../source/simulator/JumpSimulator.h"
 #include <QOffscreenSurface>
@@ -525,6 +526,26 @@ static void jump3DGeometryRegressions() {
     qInfo()<<"PASS: 3D hill shape and exact landing";
 }
 
+static void jump3DCalendarLightRegressions()
+{
+    using E=Jump3D::Environment;
+    Jump3D::HillCertificate hill;
+    hill.latitude=49;hill.longitude=19;hill.altitude=500;hill.country="POL";
+    const auto winter=E::at(QDate(2026,12,21),&hill),summer=E::at(QDate(2026,6,21),&hill);
+    check(winter==E::at(winter.date,&hill),"local conditions repeat on replay");
+    check(std::abs(winter.localToSolar(720,hill)-738)<=3 && std::abs(summer.localToSolar(720,hill)-674)<=3,"local noon accounts for longitude and daylight saving");
+    const auto noon=[](float latitude,QDate date){return Jump3D::Surroundings::sunAt(latitude,0.f,"noon",0,{},date);};
+    const auto sun=noon(49,winter.date);
+    check(sun.x()<0 && std::abs(sun.y()-.302)<.01 && std::abs(sun.length()-1)<.001,"winter sun is due south at solar noon");
+    check(noon(49,QDate(2027,3,10)).y()>sun.y()+.25,"March and December have distinct sunlight within winter");
+    check(noon(70,winter.date).y()<0 && noon(70,summer.date).y()>0,"polar winter has no false midday sun");
+    hill.altitude=0;
+    const auto valley=E::at(QDate(2026,3,25),&hill);
+    hill.altitude=2000;
+    check(E::at(valley.date,&hill).snow>valley.snow,"colder high slopes retain more snow");
+    qInfo()<<"PASS: local climate and solar time";
+}
+
 static void jump3DEnvironmentRegressions() {
     using E=Jump3D::Environment;
     check(E::at(1,10).season==E::Winter && E::at(1,10).snow==1 && !E::at(1,10).plastic,"snow everywhere in January");
@@ -998,6 +1019,10 @@ static void jump3DCompetitionRegressions(MainWindow &main) {
     // A heat wave shows the summer for as long as it lasts, a blizzard the winter. Own choices are respected.
     {
         const auto shown=[&]{return view()->environment();};const int season=shown()["season"].toInt();const bool plastic=shown()["plastic"].toBool();
+        view()->setEnvironment("clockMinute",0);
+        check(shown()["clockMinute"].toInt()==0 && view()->scenery()=="night","midnight turns on floodlights");
+        view()->setScenery("day");
+        check(shown()["clockMinute"].toInt()==-1 && view()->scenery()=="day","preset exits clock mode");
         view()->setEnvironment("weather",Jump3D::Environment::Heat);check(shown()["season"].toInt()==Jump3D::Environment::Summer && shown()["plastic"].toBool(),"a heat wave is shown in summer");
         view()->setEnvironment("weather",Jump3D::Environment::Blizzard);check(shown()["snow"].toInt()>=50 && !shown()["plastic"].toBool(),"a blizzard is shown in winter");
         view()->setEnvironment("weather",Jump3D::Environment::Thunder);check(shown()["season"].toInt()==season && shown()["plastic"].toBool()==plastic,"and then the season is as before");
