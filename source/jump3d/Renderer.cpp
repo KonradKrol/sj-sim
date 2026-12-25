@@ -881,10 +881,13 @@ void Renderer::setAnimation(const JumpAnimation *animation)
 // Where the skis struck the snow and where a fallen body ploughs it: strength of the blow, where the furrow begins, where it ends.
 QVector4D Renderer::tornSnow(const Scene &scene) const
 {
-    if(!m_animation || scene.frame.time<=m_animation->landing() || m_environment.plastic)return {};
+    if(!m_animation || m_environment.plastic)return {};
+    const float settling=m_environment.weather==Environment::Blizzard?.28f:m_environment.weather==Environment::HeavySnow?.50f:1.f;
+    const float wear=settling*std::min(1.f,m_animation->script().jumpsSinceGrooming/32.f);
+    if(scene.frame.time<=m_animation->landing())return {0,0,0,wear};
     const double down=m_animation->bodyDown();float from=1e6f;
     if(down>0 && scene.frame.time>down)from=m_fallStart;
-    return {float(std::clamp(m_animation->impact()/3.4,.5,1.4)),from,scene.frame.position.x()+.35f,0};
+    return {float(std::clamp(m_animation->impact()/3.4,.5,1.4)),from,scene.frame.position.x()+.35f,wear};
 }
 
 void Renderer::bodyForces(GLuint program,const Scene &scene)

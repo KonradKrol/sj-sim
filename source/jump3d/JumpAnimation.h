@@ -54,6 +54,7 @@ struct JumpScript {
     quint64 seed=1;
     FlightStyle style;
     QVariantMap outfit;
+    int jumpsSinceGrooming=0;
     quint64 athleteSeed=0; // stable across attempts, for visual motion only
 };
 

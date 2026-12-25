@@ -2020,6 +2020,22 @@ bool QuickBridge::exportHillShape(const QVariantMap &values) const
 }
 
 // The last jump of the competition as an animation, exactly as it was simulated.
+// Use the athlete's slot rather than the bib or playback count so reruns see the same surface.
+static int snowAge(CompetitionManagerWindow &window,const Jumper *jumper)
+{
+    const auto &order=window.getManager()->getStartListStatusesReference();
+    const int count=int(order.size());
+    int slot=0;
+    for(const auto &entry:order){
+        if(entry.getJumper()==jumper)break;
+        ++slot;
+    }
+    if(slot==count)return 0;
+    if(count<=24)return slot;
+    const int interval=count<=35?count-10:count<=60?count-20:40;
+    return slot%interval;
+}
+
 static bool playJump3D(CompetitionManagerWindow &window,Jump3DView &view)
 {
     const auto &last=window.lastReplay();auto *info=window.getManager()?window.getManager()->getCompetitionInfo():nullptr;auto *hill=info?info->getHill():nullptr;
@@ -2027,6 +2043,7 @@ static bool playJump3D(CompetitionManagerWindow &window,Jump3DView &view)
     view.setAudience(startingCountries(window.getManager()),hill->getCountryCode());
     if(last.jump->getJumper())view.setFavourite(last.jump->getJumper()->getCountryCode());
     auto script=Jump3DScript::from(*last.jump,hill->getKPoint(),hill->getHSPoint(),last.field,window.jump3DModel());
+    script.jumpsSinceGrooming=snowAge(window,last.jump->getJumper());
     script.outfit["leaderBib"]=QuickBroadcast::leaderBib(window,last.jump->getJumper());
     const auto series=info->getSerieType();script.practice=series==CompetitionInfo::Training || series==CompetitionInfo::TrialRound;
     if(std::abs(c->k-script.k)>.04*c->k)script.k=c->k; // the shape of the hill decides what it looks like, also when its point K was entered differently
@@ -2076,6 +2093,7 @@ bool QuickBridge::awaitJump3D()
     const bool arrives=!view->waiting();
     Jump3D::JumpScript script;script.k=std::abs(certificate->k-hill->getKPoint())>.04*certificate->k?certificate->k:hill->getKPoint();script.hs=hill->getHSPoint();script.distance=script.k;script.gate=next.gate;script.seed=qHash(next.athlete->getIDStr())+1;
     Jump3DScript::applyAppearance(script,next.athlete);
+    script.jumpsSinceGrooming=snowAge(*window,next.athlete);
     script.outfit["leaderBib"]=QuickBroadcast::leaderBib(*window,next.athlete);
     const auto field=window->raceWeather();const double seconds=window->raceSeconds();
     if(field)script.wind=[field,seconds](double distance,double){const auto w=field->wind(std::max(0.,distance),seconds);return Jump3D::WindSample{w.head,w.cross};};

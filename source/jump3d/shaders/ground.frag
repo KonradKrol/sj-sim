@@ -125,7 +125,11 @@ void main() {
     float rake=0.,pressed=0.,sunken=0.,crumbs=0.,ice=0.;
     if(prepared&&snowy>0.) {
         vec4 worn=texture(trackMap,vec2(vUv.y*trackArea.x+.5,vUv.x*trackArea.y));
-        slope+=(worn.gr*2.-1.)*vec2(.75,1.)*snowy;pressed=worn.b*snowy;sunken=worn.a*snowy;
+        // Some tracks remain even just after grooming. Repeated passages pack the
+        // main corridor and leave narrower blue shadows in the ruts.
+        float traffic=mix(.22,1.,smoothstep(0.,1.,torn.w));
+        slope+=(worn.gr*2.-1.)*vec2(.75,1.)*snowy*traffic;
+        pressed=worn.b*snowy*traffic;sunken=worn.a*snowy*traffic;
         vec4 b=broken(vPosition,wide.r,fine.r);pressed=max(pressed,b.x*snowy);sunken=max(sunken,b.y*snowy);crumbs=b.z;slope.y+=b.w*snowy;
         // Ice where the skis and the wind have polished the snow, and soft places between.
         ice=smoothstep(.52,.70,texture(noiseMap,mat2(.81,.59,-.59,.81)*vPosition.xz*vec2(.029,.071)).r*.70+wide.b*.30)*snowy*(1.-crumbs);
@@ -283,7 +287,11 @@ void main() {
         facet=normalize(vec3(hash(cell+7.1)-.5,.40,hash(cell+3.7)-.5));finer=normalize(vec3(hash(other+1.9)-.5,.44,hash(other+6.3)-.5));
         float seen=.35+.65*hash(cell+8.8);facetShare=shine*step(.45,hash(cell))*3.4*seen;finerShare=shine*step(.72,hash(other+4.4))*4.2*seen;
     }
-    Light light=floodlights(vPosition,normal,view,mix(mix(mix(.55,.34,wet),.42,pressed),.27,ice*.8),mix(vec3(.08),vec3(.15,.21,.34),snowy),true);
+    float packedSnow=clamp(sunken*.65+pressed*.55,0.,1.);
+    albedo*=vec3(1.)-packedSnow*vec3(.068,.042,.016);
+    facetShare*=1.-.44*packedSnow;
+    finerShare*=1.-.52*packedSnow;
+    Light light=floodlights(vPosition,normal,view,mix(mix(mix(.55,.34,wet),.42-.10*wet,pressed),.27,ice*.8),mix(vec3(.08),vec3(.15,.21,.34),snowy),true);
     // The hollows between the lumps show in the sun and under the lamps; in the even light of the shade snow has hardly any marks.
     float hollows=hollow*shownLumps*mix(.22,1.,clamp(light.diffuse.g*2.5,0.,1.));albedo*=1.-vec3(.13,.10,.06)*hollows;
     vec3 fill=ambient(vPosition,normal)*open*(1.-.20*hollows);
