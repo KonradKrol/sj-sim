@@ -14,6 +14,7 @@ static void visualProfileRegressions()
     athlete.appearance.lean=6;
     athlete.appearance.entrySpeed=6;
     athlete.appearance.skiAsymmetry=-6;
+    athlete.appearance.armHeight=6;
     athlete.appearance.height=194;
     athlete.appearance.rightFoot=true;
     athlete.appearance.suit="#5a338c";
@@ -62,6 +63,16 @@ static void visualProfileRegressions()
           "deep V and flattest position extend to former levels -7 and +7.5");
     check(style.entrySpeed==1 && style.skiAsymmetry==-1 && neutral.entryTime(.3)==.3,
           "entry and ski opening map to independent visual controls");
+    check(style.armHeight==1 && neutral.armHeight==0,"arm height maps from the athlete profile");
+    const auto wrists=[&](double level){
+        auto variant=neutral;variant.armHeight=level;
+        return Jump3D::pointsOf(Jump3D::solvePose(Jump3D::flightPose(variant),{}));
+    };
+    const auto lowHands=wrists(-1),usualHands=wrists(0),highHands=wrists(1);
+    for(int i=0;i<2;++i)check(lowHands.wrist[i].y()<usualHands.wrist[i].y() &&
+        usualHands.wrist[i].y()<highHands.wrist[i].y(),"both hands rise behind the back");
+    check(std::abs(highHands.wrist[0].y()-highHands.wrist[1].y())<.001f,
+          "arm height keeps the neutral pose symmetric");
     const auto tucked=Jump3D::flightPose(style);
     const auto shortSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},150.f/177));
     const auto tallSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},205.f/177));

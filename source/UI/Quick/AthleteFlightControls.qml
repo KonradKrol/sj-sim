@@ -22,6 +22,7 @@ GridLayout {
             ["asymmetry", qsTr("Asymetria lotu"), qsTr("W lewo"), qsTr("W prawo")],
             ["entrySpeed", qsTr("Wejście w lot"), qsTr("Wolne"), qsTr("Szybkie")],
             ["skiAsymmetry", qsTr("Asymetria nart"), qsTr("Lewa szerzej"), qsTr("Prawa szerzej")],
+            ["armHeight", qsTr("Pozycja rąk"), qsTr("Niżej"), qsTr("Za plecami")],
             ["height", qsTr("Wzrost"), "", ""]
         ]
         delegate: Jump3DSlider {

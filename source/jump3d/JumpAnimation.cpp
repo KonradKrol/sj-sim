@@ -1048,7 +1048,13 @@ Pose flightPose(const FlightStyle &style)
     pose.head=-40-10*forward+4*upright;
     pose.armSwing=-9-7*forward+3*upright;
     pose.armOut=17-5*forward;
-    pose.elbow=6;
+    // A shared shoulder angle sets the habitual hand height. Keep the low end
+    // near the torso, leaving independent balance corrections free to act.
+    const float arms=float(std::clamp(style.armHeight,-1.,1.));
+    const float target=arms>0 ? -29.f : 2.f;
+    pose.armSwing+=std::abs(arms)*(target-pose.armSwing);
+    pose.armOut+=1.5f*arms;
+    pose.elbow=6-2.f*std::max(0.f,arms);
     pose.vHalf=4.5f+11.f*opening+spread*(1.2f+2.6f*opening);
     pose.skiEdge=3+5*opening;
     pose.heel=33;
