@@ -794,10 +794,14 @@ void JumpAnimation::buildEntry()
     struct Part {
         double onset,lag,frequency,damping,rest,last;
         double force=0,value=0,speed=0;
-        void move(double t) {
+        void move(double t,double disturbance,double haste) {
             // Most of the way with the swing of the push; for the rest the air has to carry first, and it is searched for.
             force+=((t>=onset?1-rest+rest*smooth((t-onset-.20)/last):0.)-force)*step/lag;
-            speed+=(frequency*frequency*(force-value)-2*damping*frequency*speed)*step;value+=speed*step;
+            // Fast limbs carry past the target when the jumper is already fighting rotation.
+            // As they slow, full control returns and the correction dies out.
+            const double effort=std::min(1.,std::abs(speed)/frequency*2.6);
+            const double control=std::max(.32,damping-(.22+.22*haste)*disturbance*effort);
+            speed+=(frequency*frequency*(force-value)-2*control*frequency*speed)*step;value+=speed*step;
         }
     };
     int number=0;const double tempo=.68+.27*unit(seed,97); // some press into the flight sooner, others take their time, but nobody is there at once
@@ -809,8 +813,17 @@ void JumpAnimation::buildEntry()
     Part lean=part(-.125,.050,8.8,.86,.6),reach=part(-.02,.050,9.0,.60),trunk=part(-.085,.050,9.0,.80,.8),arms=part(-.095,.060,8.0,.62),heel=part(-.075,.045,10.5,.85),
          left=part(-.005,.045,14.,.66,1,.4),right=part(-.005,.045,14.,.66,1,.4),raiseLeft=part(-.030,.055,9.2,.66,1.5),raiseRight=part(-.030,.055,9.2,.66,1.5);
     m_entry.clear();
+    const double haste=std::max(0.,m_script.style.entrySpeed);
+    double disturbance=0;
+    int i=std::max(0,leaving-int(entryBefore/step));
     for(double t=-entryBefore;t<entryLength;t+=step) {
-        for(Part *p:{&lean,&reach,&trunk,&arms,&heel,&left,&right,&raiseLeft,&raiseRight})p->move(t);
+        // Follow the actual rotation and gusts of this attempt, on the same clock as entry().
+        while(i+1<m_samples.size() && m_script.style.entryTime((i+1)*step-m_takeoff)<=t)++i;
+        const auto &now=m_samples[i], &prev=m_samples[std::max(0,i-1)];
+        const double rotation=std::hypot(now.pitch-prev.pitch,now.roll-prev.roll)/step;
+        const double load=(rotation+.32*now.turbulence)*(.85+.6*m_disorder+.55*haste);
+        disturbance+=(std::tanh(load)-disturbance)*step/.055;
+        for(Part *p:{&lean,&reach,&trunk,&arms,&heel,&left,&right,&raiseLeft,&raiseRight})p->move(t,disturbance,haste);
         Entry e;e.lean=float(lean.value);e.reach=float(reach.value);e.trunk=float(trunk.value);e.arms=float(arms.value);e.heel=float(heel.value);
         e.left=float(left.value);e.right=float(right.value);e.raiseLeft=float(raiseLeft.value);e.raiseRight=float(raiseRight.value);e.skis=.5f*(e.raiseLeft+e.raiseRight); // never both skis at the same instant
         // While the legs fall behind the body, the hips open and the trunk keeps its direction for
