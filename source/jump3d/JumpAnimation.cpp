@@ -1034,6 +1034,16 @@ void FlightStyle::openSkis(Pose &pose,float strength) const
     pose.openRight+=bias;
 }
 
+float FlightStyle::armMotion(double seconds,double phase,double wind) const
+{
+    if(armHeight<=0)return 0;
+    // Both arms follow the same uneven beat, with brief quieter stretches.
+    const double beat=seconds*(6.4+.8*std::sin(phase))+phase+.45*std::sin(2.1*seconds+phase);
+    const double amplitude=(7.+2.*wobble)*armHeight*(.72+.28*std::sin(2.7*seconds+phase))
+                           *(1.+.30*std::clamp(wind/3.,0.,1.));
+    return float(amplitude*std::sin(beat));
+}
+
 Pose flightPose(const FlightStyle &style)
 {
     const float spread=float(style.skiSpread-.5)*2;
@@ -1275,6 +1285,11 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         flying.vHalf+=-.8f*own(5)*early+1.5f*own(6)*opening-.9f*own(7)*end+2.4f*drift(70,.50);
         flying.skiEdge+=3.2f*drift(72,.75);flying.heel+=2.6f*drift(74,.6);
         flying.armOut+=6.5f*drift(76,.8)+2.5f*own(8)*end;flying.armSwing+=6.f*drift(78,.65);
+        if(style.armHeight>0){
+            const double wind=std::hypot(s.head,s.cross)+s.turbulence;
+            flying.armSwing+=float(between(t,.20,.75)*(1-between(u,.82,.98)))
+                *style.armMotion(t,6.283185*unit(seed,841),wind);
+        }
         // The jumper steers with the hands and the shoulders: each hand on its own, always a little.
         flying.armLeft+=8.f*drift(82,1.15);flying.armRight+=8.f*drift(84,1.05);flying.armSplit+=4.5f*drift(86,.9);flying.elbow+=7.f*std::max(0.f,drift(88,.8));
         flying.wristLeft+=16.f*drift(90,1.3);flying.wristRight+=16.f*drift(92,1.2);flying.twist+=2.6f*drift(94,.7);flying.look+=3.5f*drift(96,.5);

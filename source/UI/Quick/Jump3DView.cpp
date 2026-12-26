@@ -198,6 +198,7 @@ private:
                 pose.skiPitch=float(4*(style.flightHeight-.5)+motion*1.25*std::sin(at*1.8));
                 pose.skiLeft+=float(motion*1.65*std::sin(at*2.12));
                 pose.skiRight+=float(motion*1.65*std::sin(at*1.83+.8));
+                if(!p.reducedMotion)pose.armSwing+=opened*style.armMotion(at,0,0);
                 pose.armLeft=float(motion*4*std::sin(at*1.9));
                 pose.armRight=float(motion*4*std::sin(at*1.7+.7));
                 const QVector3D feet(32.f,58.f+float(2*(style.flightHeight-.5)),0);

@@ -33,6 +33,7 @@ struct FlightStyle {
     static constexpr double usualHeight=177;
     double entrySpeed=0, skiAsymmetry=0, armHeight=0;
     double entryTime(double secondsAfterTakeoff) const;
+    float armMotion(double seconds,double phase,double wind) const;
     void openSkis(Pose &pose,float strength) const;
 };
 
