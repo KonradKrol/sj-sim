@@ -180,6 +180,16 @@ private:
                 const double at=p.reducedMotion?0:steady/1000.;
                 const double motion=p.reducedMotion?0:.65+1.6*style.wobble;
                 const float side=float(style.asymmetry*(.66+.22*std::sin(at*1.15)+.12*std::sin(at*2.08)));
+                float opened=1.f;
+                if(!p.reducedMotion && p.portraitEntryStart>=0){
+                    const double elapsed=std::max(0.,(steady-p.portraitEntryStart)*.001);
+                    const float t=float(std::clamp(style.entryTime(elapsed)/.78,0.,1.));
+                    opened=t*t*(3-2*t);
+                    pose.lean+=15*(1-opened);
+                    pose.torso+=20*(1-opened);
+                    pose.vHalf*=.25f+.75f*opened;
+                }
+                style.openSkis(pose,opened*float(1+.10*std::sin(at*1.35)));
                 Jump3D::bendFlightPose(pose,side);
                 pose.bodyRoll=float(2.5*side+2.25*motion*std::sin(at*1.35));
                 pose.heading=float(1.7*side+motion*.65*std::sin(at*.9));
@@ -449,7 +459,10 @@ void Jump3DView::previewStyle(const QVariantMap &values)
         m_playback.environment.weather=Jump3D::Environment::Dry;
         m_soundTimer.stop();
     }
-    m_playback.portraitStyle=Jump3DScript::flightStyle(appearance);
+    const auto style=Jump3DScript::flightStyle(appearance);
+    if(m_playback.portraitStyle.entrySpeed!=style.entrySpeed)
+        m_playback.portraitEntryStart=clockExact();
+    m_playback.portraitStyle=style;
     m_playback.outfit=Jump3D::Outfit::from(Jump3DScript::outfit(appearance));
     publish();
 }

@@ -8,7 +8,8 @@
 QJsonObject AthleteAppearance::toJson(bool includeColours) const
 {
     QJsonObject result{{"skis",skis},{"spread",spread},{"lean",lean},{"flightHeight",flightHeight},
-                       {"stability",stability},{"asymmetry",asymmetry},{"height",height},{"rightFoot",rightFoot}};
+                       {"stability",stability},{"asymmetry",asymmetry},
+                       {"entrySpeed",entrySpeed},{"skiAsymmetry",skiAsymmetry},{"height",height},{"rightFoot",rightFoot}};
     if(includeColours) {
         result["suit"]=suit;
         result["legsBack"]=legsBack.isEmpty()?suit:legsBack;
@@ -33,7 +34,8 @@ bool AthleteAppearance::fromJson(const QJsonObject &json,AthleteAppearance &appe
         return true;
     };
     for(const auto &entry:{std::pair<const char *,int &>{"skis",candidate.skis},{"spread",candidate.spread},
-        {"lean",candidate.lean},{"flightHeight",candidate.flightHeight},{"stability",candidate.stability},{"asymmetry",candidate.asymmetry}})
+        {"lean",candidate.lean},{"flightHeight",candidate.flightHeight},{"stability",candidate.stability},{"asymmetry",candidate.asymmetry},
+        {"entrySpeed",candidate.entrySpeed},{"skiAsymmetry",candidate.skiAsymmetry}})
         if(!readInt(entry.first,entry.second,-6,6))return false;
     // Normalize the extremes saved by the first version of the appearance editor.
     if(!readInt("height",candidate.height,140,215))return false;

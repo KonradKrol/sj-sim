@@ -31,6 +31,9 @@ struct FlightStyle {
     // Centimetres. The skis grow with the athlete: the rules tie their length to the body height.
     double bodyHeight=usualHeight;
     static constexpr double usualHeight=177;
+    double entrySpeed=0, skiAsymmetry=0;
+    double entryTime(double secondsAfterTakeoff) const;
+    void openSkis(Pose &pose,float strength) const;
 };
 
 Pose flightPose(const FlightStyle &style);

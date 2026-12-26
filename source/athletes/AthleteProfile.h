@@ -6,6 +6,7 @@
 // Visual data is optional in older packs and never used by the scoring engine.
 struct AthleteAppearance {
     int skis=0, spread=0, lean=0, flightHeight=0, stability=0, asymmetry=0;
+    int entrySpeed=0, skiAsymmetry=0;
     static constexpr int minimumHeight=150, maximumHeight=205;
     int height=177;
     bool rightFoot=false;

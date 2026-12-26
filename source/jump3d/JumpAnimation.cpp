@@ -822,7 +822,7 @@ void JumpAnimation::buildEntry()
 
 JumpAnimation::Entry JumpAnimation::entry(double time) const
 {
-    const double position=(time-m_takeoff+entryBefore)/step;
+    const double position=(m_script.style.entryTime(time-m_takeoff)+entryBefore)/step;
     if(position<=0 || m_entry.isEmpty())return {};
     const int i=std::min(int(position),int(m_entry.size())-1),next=std::min(i+1,int(m_entry.size())-1);const float f=float(position-i);
     if(next==i)return m_entry[i];
@@ -1016,6 +1016,22 @@ void bendFlightPose(Pose &pose,float asymmetry)
     pose.raiseLeft+=.025f*asymmetry;
     pose.raiseRight-=.025f*asymmetry;
     pose.armSplit+=5*asymmetry;
+}
+
+double FlightStyle::entryTime(double elapsed) const
+{
+    // Keep the push intact. Ease into the individual tempo over the first 100 ms.
+    if(elapsed<=0 || entrySpeed==0)return elapsed;
+    const double ramp=elapsed<.1?5*elapsed*elapsed:elapsed-.05;
+    return elapsed+ramp*entrySpeed*(entrySpeed<0?.32:.48);
+}
+
+void FlightStyle::openSkis(Pose &pose,float strength) const
+{
+    // Redistribute the opening angle without changing the total V or steering the body.
+    const float bias=float(skiAsymmetry)*strength*std::clamp(.65f*pose.vHalf,0.f,5.5f);
+    pose.openLeft-=bias;
+    pose.openRight+=bias;
 }
 
 Pose flightPose(const FlightStyle &style)
@@ -1367,6 +1383,14 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
     p.bodyPitch+=float(idle*(.5*noise(m_script.seed,21,time*.9)+.35*noise(m_script.seed,22,time*7)*between(time,m_departure+1,m_departure+3)));
     if(time<m_departure)p.head+=float(7*noise(m_script.seed,24,time*.6));
 
+    if(style.skiAsymmetry!=0 && time>m_takeoff && time<m_landing){
+        const auto seed=m_script.seed;
+        const double elapsed=time-m_takeoff;
+        const double opened=between(style.entryTime(elapsed),.05,.48+.24*unit(seed,829));
+        const double release=1-between(time,m_landing-.65,m_landing-.08);
+        const double habit=.82+.25*unit(seed,830)+.14*noise(seed,831,elapsed*.85);
+        style.openSkis(p,float(opened*release*habit));
+    }
     if(style.asymmetry!=0 && time<m_landing) {
         const auto seed=m_script.seed;
         const double at=time-m_takeoff;

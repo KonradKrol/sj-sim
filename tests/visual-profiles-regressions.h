@@ -12,6 +12,8 @@ static void visualProfileRegressions()
           restored.appearance.helmet=="#ffffff","legacy athlete uses the default appearance");
     athlete.appearance.skis=-6;
     athlete.appearance.lean=6;
+    athlete.appearance.entrySpeed=6;
+    athlete.appearance.skiAsymmetry=-6;
     athlete.appearance.height=194;
     athlete.appearance.rightFoot=true;
     athlete.appearance.suit="#5a338c";
@@ -58,6 +60,8 @@ static void visualProfileRegressions()
     check(extreme.skiSpread==0 && std::abs(extreme.parallelSkis-(.5-7.*.55/6.))<1e-8 &&
           std::abs(extreme.forwardLean-.8125)<1e-8,
           "deep V and flattest position extend to former levels -7 and +7.5");
+    check(style.entrySpeed==1 && style.skiAsymmetry==-1 && neutral.entryTime(.3)==.3,
+          "entry and ski opening map to independent visual controls");
     const auto tucked=Jump3D::flightPose(style);
     const auto shortSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},150.f/177));
     const auto tallSkier=Jump3D::pointsOf(Jump3D::solvePose(tucked,{},205.f/177));
@@ -102,6 +106,21 @@ static void visualProfileRegressions()
     const auto *certificate=library.find("Engelberg",125,140);
     check(certificate,"lateral flight has a reference hill");
     const Jump3D::HillGeometry hill(*certificate);
+    {
+        Jump3D::JumpScript a;
+        a.k=125;a.hs=140;a.distance=135.5;a.gate=7;
+        a.style.entrySpeed=-1;a.style.skiAsymmetry=-1;
+        const Jump3D::JumpAnimation slow(a,hill);
+        a.style.entrySpeed=1;a.style.skiAsymmetry=1;
+        const Jump3D::JumpAnimation fast(a,hill);
+        const double off=slow.takeoff(),mid=(off+slow.landing())*.5;
+        check(std::abs(slow.at(off+.22).pose.lean-fast.at(off+.22).pose.lean)>.1,
+              "entry speed changes the early flight pose");
+        const auto l=slow.at(mid).pose,r=fast.at(mid).pose;
+        check(l.openLeft>r.openLeft && l.openRight<r.openRight,"ski asymmetry opens the requested side");
+        check(slow.landing()==fast.landing() && slow.at(slow.landing()).position==fast.at(fast.landing()).position,
+              "visual controls preserve landing time and position");
+    }
     double shortest=10,longest=0;
     for(quint64 seed:{2,13,49,1234})for(double side:{-1.,1.}) {
         Jump3D::JumpScript script;

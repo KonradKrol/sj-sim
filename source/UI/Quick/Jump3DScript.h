@@ -25,6 +25,8 @@ inline Jump3D::FlightStyle flightStyle(const AthleteAppearance &appearance)
     style.flightHeight=.5+appearance.flightHeight/12.;
     style.wobble=.5-appearance.stability*((appearance.stability<0?.65:.5)/6.);
     style.asymmetry=appearance.asymmetry/6.;
+    style.entrySpeed=appearance.entrySpeed/6.;
+    style.skiAsymmetry=appearance.skiAsymmetry/6.;
     style.bodyHeight=appearance.height;
     style.rightFootFirst=appearance.rightFoot;
     return style;

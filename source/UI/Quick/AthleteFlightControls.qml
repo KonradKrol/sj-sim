@@ -20,6 +20,8 @@ GridLayout {
             ["flightHeight", qsTr("Wysokość lotu"), qsTr("Nisko"), qsTr("Wysoko")],
             ["stability", qsTr("Stabilność lotu"), qsTr("Chwiejny"), qsTr("Spokojny")],
             ["asymmetry", qsTr("Asymetria lotu"), qsTr("W lewo"), qsTr("W prawo")],
+            ["entrySpeed", qsTr("Wejście w lot"), qsTr("Wolne"), qsTr("Szybkie")],
+            ["skiAsymmetry", qsTr("Asymetria nart"), qsTr("Lewa szerzej"), qsTr("Prawa szerzej")],
             ["height", qsTr("Wzrost"), "", ""]
         ]
         delegate: Jump3DSlider {
