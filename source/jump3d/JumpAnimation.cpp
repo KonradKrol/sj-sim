@@ -792,20 +792,18 @@ void JumpAnimation::buildEntry()
     const int leaving=std::clamp(int(std::lround(m_takeoff/step))-1,0,int(m_samples.size())-1);
     m_tablePitch=-m_samples[leaving].angle*degrees;
     struct Part {
-        double onset,lag,frequency,damping,rest,last,rise;
+        double onset,lag,frequency,damping,rest,last;
         double force=0,value=0,speed=0;
         void move(double t) {
             // Most of the way with the swing of the push; for the rest the air has to carry first, and it is searched for.
-            const double push=rise>0?smooth(.5+(t-onset)/rise):double(t>=onset);
-            force+=(push*(1-rest+rest*smooth((t-onset-.20)/last))-force)*step/lag;
+            force+=((t>=onset?1-rest+rest*smooth((t-onset-.20)/last):0.)-force)*step/lag;
             speed+=(frequency*frequency*(force-value)-2*damping*frequency*speed)*step;value+=speed*step;
         }
     };
-    const double fast=std::clamp(m_script.style.entrySpeed,0.,1.);
     int number=0;const double tempo=.68+.27*unit(seed,97); // some press into the flight sooner, others take their time, but nobody is there at once
     const auto part=[&](double onset,double lag,double frequency,double damping,double loose=1,double waits=1) {
         const int i=number++;const double d=m_disorder*loose;
-        return Part{onset+.045*d*unit(seed,40+i),lag,frequency*tempo*(1+.14*d*(2*unit(seed,50+i)-1)),std::clamp(damping-.18*d*unit(seed,60+i)+.09*fast,.40,.95),waits*(.13+.15*unit(seed,quint64(640+i))),.50+.50*unit(seed,quint64(650+i)),.085*fast};
+        return Part{onset+.045*d*unit(seed,40+i),lag,frequency*tempo*(1+.14*d*(2*unit(seed,50+i)-1)),std::clamp(damping-.18*d*unit(seed,60+i),.40,.95),waits*(.13+.15*unit(seed,quint64(640+i))),.50+.50*unit(seed,quint64(650+i))};
     };
     // The V is nearly there within half a second; only its last part waits for the air.
     Part lean=part(-.125,.050,8.8,.86,.6),reach=part(-.02,.050,9.0,.60),trunk=part(-.085,.050,9.0,.80,.8),arms=part(-.095,.060,8.0,.62),heel=part(-.075,.045,10.5,.85),
@@ -1022,11 +1020,9 @@ void bendFlightPose(Pose &pose,float asymmetry)
 
 double FlightStyle::entryTime(double elapsed) const
 {
-    // Ramp up speed with zero acceleration at both ends of the transition.
+    // Keep the push intact. Ease into the individual tempo over the first 100 ms.
     if(elapsed<=0 || entrySpeed==0)return elapsed;
-    const double duration=entrySpeed>0?.21:.10;
-    const double x=std::min(1.,elapsed/duration);
-    const double ramp=duration*x*x*x*(1.-.5*x)+std::max(0.,elapsed-duration);
+    const double ramp=elapsed<.1?5*elapsed*elapsed:elapsed-.05;
     return elapsed+ramp*entrySpeed*(entrySpeed<0?.32:.48);
 }
 

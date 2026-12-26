@@ -93,8 +93,7 @@ private:
         Jump3D::CameraDirector director;std::shared_ptr<const Jump3D::HillGeometry> hill;std::shared_ptr<const Jump3D::JumpAnimation> animation;
         Jump3D::Supporter supporter;int standing=-1;Jump3D::Programme programme;int programmeRevision=-1;
         int flyRevision=-1;Jump3D::View lastView;QVector3D flyEye,flyVelocity;double flyYaw=0,flyPitch=0; // the free camera
-        bool lastFan=false,full=false;int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double previewStart=-1;float lastOpening=1,initialOpening=1;
-        double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
+        bool lastFan=false,full=false;int revision=-1,stands=0,shot=-1;qint64 previous=clockMilliseconds(),adjusted=previous;static std::atomic<float> usual[4]{{.75f},{.75f},{.75f},{.75f}};static std::atomic<float> share[4]{{1.f},{1.f},{1.f},{1.f}};int level=-1;float scale=.75f,whole=1;double steady=clockExact(),clock=0;Jump3D::Pose held;double released=-10;bool sat=false;
         for(;;) {
             Jump3DPlayback p;
             {
@@ -184,19 +183,12 @@ private:
                 float opened=1.f;
                 if(!p.reducedMotion && p.portraitEntryStart>=0){
                     const double elapsed=std::max(0.,(steady-p.portraitEntryStart)*.001);
-                    if(previewStart!=p.portraitEntryStart){
-                        previewStart=p.portraitEntryStart;
-                        initialOpening=lastOpening;
-                    }
-                    // Return from the visible pose, even while dragging across several levels.
-                    const float back=float(std::min(1.,elapsed/.26));
-                    const float t=float(std::clamp(style.entryTime(elapsed-.26)/.78,0.,1.));
-                    opened=initialOpening*(1-back*back*(3-2*back))+t*t*(3-2*t);
+                    const float t=float(std::clamp(style.entryTime(elapsed)/.78,0.,1.));
+                    opened=t*t*(3-2*t);
                     pose.lean+=15*(1-opened);
                     pose.torso+=20*(1-opened);
                     pose.vHalf*=.25f+.75f*opened;
                 }
-                lastOpening=opened;
                 style.openSkis(pose,opened*float(1+.10*std::sin(at*1.35)));
                 Jump3D::bendFlightPose(pose,side);
                 pose.bodyRoll=float(2.5*side+2.25*motion*std::sin(at*1.35));
