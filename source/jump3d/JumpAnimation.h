@@ -32,6 +32,8 @@ struct FlightStyle {
     double bodyHeight=usualHeight;
     static constexpr double usualHeight=177;
     double entrySpeed=0, skiAsymmetry=0, armHeight=0;
+    // A lower trajectory already tilts the skis down. Limit the extra pitch from the pose.
+    static constexpr double poseLoft(double loft) { return loft<0 ? .4*loft : loft; }
     double entryTime(double secondsAfterTakeoff) const;
     float armMotion(double seconds,double phase,double wind) const;
     void openSkis(Pose &pose,float strength) const;

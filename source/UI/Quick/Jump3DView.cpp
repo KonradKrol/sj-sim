@@ -195,7 +195,7 @@ private:
                 pose.heading=float(1.7*side+motion*.65*std::sin(at*.9));
                 pose.lean+=float(motion*1.2*std::sin(at*1.73+.8));
                 pose.torso+=float(motion*1.5*std::sin(at*1.32));
-                pose.skiPitch=float(4*(style.flightHeight-.5)+motion*1.25*std::sin(at*1.8));
+                pose.skiPitch=float(4*style.poseLoft(style.flightHeight-.5)+motion*1.25*std::sin(at*1.8));
                 pose.skiLeft+=float(motion*1.65*std::sin(at*2.12));
                 pose.skiRight+=float(motion*1.65*std::sin(at*1.83+.8));
                 if(!p.reducedMotion)pose.armSwing+=opened*style.armMotion(at,0,0);

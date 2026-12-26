@@ -1262,7 +1262,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
     // the air, the body stays more open and sinks under raised skis towards the end. Low: the
     // jumper presses flat over skis that lie almost along the path.
     const double airborne=std::max(.5,m_landing-m_takeoff),u=std::clamp((time-m_takeoff)/airborne,0.,1.);
-    const float loft=float(m_loft),gust=float(std::clamp(double(s.head),-3.,3.));
+    const float loft=float(FlightStyle::poseLoft(m_loft)),gust=float(std::clamp(double(s.head),-3.,3.));
     const float late=float(between(u,.35,.95));
     const float yielding=1-.65f*forward; // who lies flat does so in a high flight too
     flying.lean+=yielding*((5.5f+2.5f*late)*std::max(0.f,loft)+3.5f*std::min(0.f,loft));
@@ -1380,7 +1380,7 @@ Pose JumpAnimation::aim(double time,const Sample &s) const
         const float steer=float((.33+.5*style.wobble+.5*std::min(1.,m_airLoss))*m_life*between(t,.3,1.2)*(2.6*noise(m_script.seed,80,t*.6)+1.3*noise(m_script.seed,81,t*1.4)));
         const float attack=float(27.5+3.5*(1-std::exp(-t/.5))+2.5*between(u,.15,.8)+loft*(6.5+4.5*late)+.9*gust+swing+steer);
         // They leave the table in its direction; the air lifts them while the body leans over them.
-        const Entry part=entry(time-.012*loft);const float rising=part.skis,leaving=float(m_tablePitch),way=ground+std::clamp(attack,4.f,46.f)-leaving;
+        const Entry part=entry(time-.012*m_loft);const float rising=part.skis,leaving=float(m_tablePitch),way=ground+std::clamp(attack,4.f,46.f)-leaving;
         // With the table gone the tips drop for a moment before the feet catch them, one after the other.
         const float dropped=float((1.6+3.0*unit(m_script.seed,78))*std::pow(std::sin(pi*std::clamp(t/.20,0.,1.)),2));
         const float attackPitch=leaving+way*rising-dropped;
