@@ -29,7 +29,7 @@ RowLayout {
         padding: Theme.dp(12)
         margins: Theme.dp(12)
         property bool exact: false
-        onOpened: exactValue.text=String(root.backend.profile.form)
+        onAboutToShow: exactValue.clear()
         onClosed: exact=false
         background: Rectangle { color: Theme.surface; radius: Theme.radius; border.color: Theme.outline }
         enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.motion } }
