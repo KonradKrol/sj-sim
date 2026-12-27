@@ -9,12 +9,17 @@
 #include <algorithm>
 #include <QStringList>
 #include <QSettings>
+#include <QJsonArray>
 
 namespace AutoForm {
 Session::Session():seed(QRandomGenerator::system()->generate64()),config(defaultConfig().withVariability(QSettings().value("simulation/simple/seasonFormVariability",2).toInt())){}
 QJsonObject Session::toJson() const {
     QJsonObject stored;for(auto it=states.cbegin();it!=states.cend();++it)stored[it.key()]=it.value().toJson();
-    return {{"version",version},{"enabled",enabled},{"anchorPending",anchorPending},{"seed",QString::number(seed)},{"config",config.toJson()},{"states",stored}};
+    QJsonArray scheduled;
+    for(auto it=plans.cbegin();it!=plans.cend();++it)
+        for(auto day=it->cbegin();day!=it->cend();++day)
+            scheduled.append(QJsonObject{{"id",it.key()},{"date",day.key().toString(Qt::ISODate)},{"action",day->action},{"value",day->value}});
+    return {{"plans",scheduled},{"version",version},{"enabled",enabled},{"anchorPending",anchorPending},{"seed",QString::number(seed)},{"config",config.toJson()},{"states",stored}};
 }
 bool Session::fromJson(const QJsonObject &json,Session &out,QString &error){
     if(json["version"].toDouble()!=version || !json["enabled"].isBool() || !json["anchorPending"].isBool() || !json["states"].isObject()){error=QObject::tr("Nieprawidłowe dane automatycznej formy.");return false;}
@@ -23,6 +28,16 @@ bool Session::fromJson(const QJsonObject &json,Session &out,QString &error){
     candidate.enabled=json["enabled"].toBool();candidate.anchorPending=json["anchorPending"].toBool();
     const auto states=json["states"].toObject();if(states.size()>10000){error=QObject::tr("Zbyt wiele stanów automatycznej formy.");return false;}
     for(auto it=states.begin();it!=states.end();++it){State state;if(it.key().isEmpty() || !it.value().isObject() || !State::fromJson(it.value().toObject(),state,error))return false;candidate.states.insert(it.key(),state);}
+    if(json.contains("plans") && !json["plans"].isArray())return false;
+    for(const auto &item:json["plans"].toArray()){
+        const auto row=item.toObject();
+        const auto id=row["id"].toString();
+        const auto date=QDate::fromString(row["date"].toString(),Qt::ISODate);
+        const int action=row["action"].toInt(-1),value=row["value"].toInt();
+        if(id.isEmpty() || !date.isValid() || action<0 || action>6 || (action==4 && (value<1 || value>100)) ||
+           candidate.plans.value(id).contains(date)){error=QObject::tr("Nieprawidłowy plan formy.");return false;}
+        candidate.plans[id].insert(date,{action,value});
+    }
     out=candidate;error.clear();return true;
 }
 bool Session::setEnabled(bool value,bool dates,QString &error){
@@ -36,59 +51,15 @@ State Session::initialState(const QString &id,const AthleteProfile &profile,QDat
     for(int i=0;i<8;++i)stream=(stream<<8)|quint8(bytes[i]);
     return initialize(profile.form,date,SimulationV2::deriveSeed(seed,stream),config,profile.perks[3]);
 }
-bool Session::update(QDate date,const QVector<Jumper *> &athletes,bool dates,QString &error){
-    if(!enabled || !dates){if(!dates)anchorPending=true;return true;}
-    if(!date.isValid()){error=QObject::tr("Ustaw datę wydarzenia przed przeliczeniem formy.");return false;}
-    auto candidate=states;QVector<QPair<Jumper *,int>> updates;QSet<QString> active;
-    try{
-        for(auto *athlete:athletes){
-            if(!athlete || !athlete->getSimulationProfile()){error=QObject::tr("Automatyczna forma wymaga nowych profili zawodników.");return false;}
-            const auto profile=athlete->getSimulationProfile();const auto key=athlete->getIDStr();active.insert(key);
-            if(!candidate.contains(key))candidate.insert(key,initialState(key,*profile,date));
-            auto &state=candidate[key];
-            if(anchorPending){state.date=date;if(state.displayed()!=profile->form)state.form=profile->form;}
-            // Switching calendars never rewinds an already processed form timeline.
-            if(date>state.date)advance(state,date,profile->perks.size()>3?profile->perks[3]:0,config);
-            updates.append(qMakePair(athlete,state.displayed()));
-        }
-    }catch(const std::exception &exception){error=QString::fromUtf8(exception.what());return false;}
-    for(auto it=candidate.begin();it!=candidate.end();)if(!active.contains(it.key()))it=candidate.erase(it);else ++it;
-    for(const auto &update:updates){auto profile=*update.first->getSimulationProfile();profile.form=update.second;if(!update.first->setSimulationProfile(profile,error))return false;}
-    states=std::move(candidate);anchorPending=false;error.clear();return true;
-}
-bool Session::steer(Jumper &athlete,int action,int value,QString &error,QDate upcomingDate){
-    error.clear();
-    if(!athlete.getSimulationProfile()){error=QObject::tr("Szybka zmiana formy wymaga nowego profilu zawodnika.");return false;}
-    if(action<0 || action>6){error=QObject::tr("Nieznana zmiana formy.");return false;}
-    if(action==4 && (value<1 || value>100)){error=QObject::tr("Podaj formę od 1 do 100.");return false;}
-    auto profile=*athlete.getSimulationProfile();
-    const int perk=std::clamp(profile.perks[3],-4,4);
-    const auto key=athlete.getIDStr();
-    const auto it=states.constFind(key);
-    const bool active=enabled && (it!=states.cend() || action!=4);
-    if(action!=4 && !enabled){error=QObject::tr("Włącz automatyczną formę, aby użyć tej akcji.");return false;}
-    State next;
-    if(active){
-        if(it!=states.cend())next=it.value();
-        else {
-            QDate date;
-            for(const auto &state:qAsConst(states))date=qMax(date,state.date);
-            if(!date.isValid())date=upcomingDate.isValid()?upcomingDate:QDate::currentDate();
-            next=initialState(key,profile,date);
-        }
-        if(anchorPending && next.displayed()!=profile.form)next.form=profile.form;
-    }
-    if((action==0 && next.regime==regimeCount-1) || (action==1 && next.regime==0)){error=QObject::tr("Ta zmiana nie jest teraz dostępna.");return false;}
+static void applyChange(State &next,int action,int value,int perk,const Config &config){
+    if((action==0 && next.regime==regimeCount-1) || (action==1 && next.regime==0))return;
     if(action==4){
-        profile.form=value;
-        if(active){
-            next.form=value;
-            int nearest=0;for(int r=1;r<regimeCount;++r)if(std::abs(value-config.centers[r])<std::abs(value-config.centers[nearest]))nearest=r;
-            if(nearest!=next.regime){
-                next.regime+=nearest>next.regime?1:-1;
-                next.base=config.entryInertia*next.base+(1-config.entryInertia)*config.centers[next.regime];
-                next.remainingDays=std::max(1.,meanRegimeDays(next.regime,perk,config));
-            }
+        next.form=value;
+        int nearest=0;for(int r=1;r<regimeCount;++r)if(std::abs(value-config.centers[r])<std::abs(value-config.centers[nearest]))nearest=r;
+        if(nearest!=next.regime){
+            next.regime+=nearest>next.regime?1:-1;
+            next.base=config.entryInertia*next.base+(1-config.entryInertia)*config.centers[next.regime];
+            next.remainingDays=std::max(1.,meanRegimeDays(next.regime,perk,config));
         }
     }else{
         if(action==0 || action==1){
@@ -114,9 +85,63 @@ bool Session::steer(Jumper &athlete,int action,int value,QString &error,QDate up
             // Keep μ: an immediate surge can settle back towards the existing base.
         }
         next.remainingDays=std::max(1.,meanRegimeDays(next.regime,perk,config));
-        profile.form=next.displayed();
     }
     next.visited|=1<<next.regime;
+}
+bool Session::update(QDate date,const QVector<Jumper *> &athletes,bool dates,QString &error){
+    if(!enabled || !dates){if(!dates)anchorPending=true;return true;}
+    if(!date.isValid()){error=QObject::tr("Ustaw datę wydarzenia przed przeliczeniem formy.");return false;}
+    auto remaining=plans;
+    auto candidate=states;QVector<QPair<Jumper *,int>> updates;QSet<QString> active;
+    try{
+        for(auto *athlete:athletes){
+            if(!athlete || !athlete->getSimulationProfile()){error=QObject::tr("Automatyczna forma wymaga nowych profili zawodników.");return false;}
+            const auto profile=athlete->getSimulationProfile();const auto key=athlete->getIDStr();active.insert(key);
+            const auto planned=plans.value(key);
+            const auto anchor=planned.isEmpty()?date:qMin(planned.firstKey(),date);
+            if(!candidate.contains(key))candidate.insert(key,initialState(key,*profile,anchor));
+            auto &state=candidate[key];
+            if(anchorPending){state.date=anchor;if(state.displayed()!=profile->form)state.form=profile->form;}
+            for(auto day=planned.cbegin();day!=planned.cend() && day.key()<=date;++day){
+                if(day.key()>state.date)advance(state,day.key(),profile->perks[3],config);
+                if(day.key()==state.date)applyChange(state,day->action,day->value,profile->perks[3],config);
+                remaining[key].remove(day.key());
+                if(remaining[key].isEmpty())remaining.remove(key);
+            }
+            // Switching calendars never rewinds an already processed form timeline.
+            if(date>state.date)advance(state,date,profile->perks.size()>3?profile->perks[3]:0,config);
+            updates.append(qMakePair(athlete,state.displayed()));
+        }
+    }catch(const std::exception &exception){error=QString::fromUtf8(exception.what());return false;}
+    for(auto it=candidate.begin();it!=candidate.end();)if(!active.contains(it.key()))it=candidate.erase(it);else ++it;
+    for(const auto &update:updates){auto profile=*update.first->getSimulationProfile();profile.form=update.second;if(!update.first->setSimulationProfile(profile,error))return false;}
+    plans=std::move(remaining);states=std::move(candidate);anchorPending=false;error.clear();return true;
+}
+bool Session::steer(Jumper &athlete,int action,int value,QString &error,QDate upcomingDate){
+    error.clear();
+    if(!athlete.getSimulationProfile()){error=QObject::tr("Szybka zmiana formy wymaga nowego profilu zawodnika.");return false;}
+    if(action<0 || action>6){error=QObject::tr("Nieznana zmiana formy.");return false;}
+    if(action==4 && (value<1 || value>100)){error=QObject::tr("Podaj formę od 1 do 100.");return false;}
+    auto profile=*athlete.getSimulationProfile();
+    const int perk=std::clamp(profile.perks[3],-4,4);
+    const auto key=athlete.getIDStr();
+    const auto it=states.constFind(key);
+    const bool active=enabled && (it!=states.cend() || action!=4);
+    if(action!=4 && !enabled){error=QObject::tr("Włącz automatyczną formę, aby użyć tej akcji.");return false;}
+    State next;
+    if(active){
+        if(it!=states.cend())next=it.value();
+        else {
+            QDate date;
+            for(const auto &state:qAsConst(states))date=qMax(date,state.date);
+            if(!date.isValid())date=upcomingDate.isValid()?upcomingDate:QDate::currentDate();
+            next=initialState(key,profile,date);
+        }
+        if(anchorPending && next.displayed()!=profile.form)next.form=profile.form;
+    }
+    if((action==0 && next.regime==regimeCount-1) || (action==1 && next.regime==0)){error=QObject::tr("Ta zmiana nie jest teraz dostępna.");return false;}
+    if(active)applyChange(next,action,value,perk,config);
+    profile.form=action==4?value:next.displayed();
     if(!athlete.setSimulationProfile(profile,error))return false;
     if(active){
         if(states.isEmpty())anchorPending=true;

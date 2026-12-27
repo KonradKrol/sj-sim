@@ -1,6 +1,7 @@
 #pragma once
 #include "FormEngine.h"
 #include <QHash>
+#include <QMap>
 #include <QVector>
 class Jumper;
 struct AthleteProfile;
@@ -11,6 +12,8 @@ struct Session {
     SimulationV2::Seed seed=0;
     Config config;
     QHash<QString,State> states;
+    struct Change { int action=0,value=0; };
+    QHash<QString,QMap<QDate,Change>> plans;
     Session();
     QJsonObject toJson() const;
     static bool fromJson(const QJsonObject &,Session &,QString &);

@@ -60,6 +60,19 @@ int main(int argc,char **argv){
  check(AutoForm::Session::fromJson(pending.toJson(),restored,error)
        && restored.update(initial.date.addDays(8),{&athlete},true,error) && athlete.getSimulationProfile()->form==12
        && restored.states[key].regime==0,"editing and saving before the first event preserves the change if the date moves");
+ session.states[key]=initial;
+ session.plans[key][initial.date.addDays(3)]={0,0};
+ session.plans[key][initial.date.addDays(6)]={4,72};
+ check(AutoForm::Session::fromJson(session.toJson(),restored,error),"scheduled actions persist");
+ check(restored.update(initial.date.addDays(5),{&athlete},true,error) && restored.states[key].regime==4 &&
+       restored.plans[key].size()==1,"a skipped day runs a gradual change once");
+ {
+   const QVector<Jumper *> participants{&athlete};
+   AutoForm::Checkpoint checkpoint(restored,participants);
+   check(restored.update(initial.date.addDays(6),{&athlete},true,error) &&
+         athlete.getSimulationProfile()->form==72 && restored.plans.isEmpty(),"exact action runs on the target date");
+ }
+ check(restored.plans.value(key).size()==1,"rollback restores the scheduled change");
  session.enabled=false;check(session.steer(athlete,4,1,error) && athlete.getSimulationProfile()->form==1,"exact works without automatic form");check(!session.steer(athlete,5,0,error),"dynamic action requires automatic form");
  std::cout<<"PASS: repeat form actions, pre-season initialization, legacy saves, exact bounds, and reduced upward shock\n";
 }
