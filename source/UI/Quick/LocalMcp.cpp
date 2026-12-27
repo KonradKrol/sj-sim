@@ -1,5 +1,8 @@
 #include "LocalMcp.h"
 #include "McpClients.h"
+#include "McpSeason.h"
+#include "QuickUi.h"
+#include "../EditorWidgets/KOSystem/KOGroupsListView.h"
 #include "QuickView.h"
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -25,10 +28,11 @@ QByteArray json(Object obj){return QJsonDocument(obj).toJson(QJsonDocument::Comp
 Object failure(QString message){return {{"error",message}};}
 Array tools(){
     Array list;
-    auto add=[&](QString name,QString description,Object properties={}){
+    auto add=[&](QString name,QString description,Object properties={},QStringList optional={}){
+        auto required=properties.keys();for(const auto &key:optional)required.removeAll(key);
         list.append(Object{{"name",name},{"description",description},{"inputSchema",Object{
             {"type","object"},{"properties",properties},{"additionalProperties",false},
-            {"required",Array::fromStringList(properties.keys())}}}});
+            {"required",Array::fromStringList(required)}}}});
     };
     Object revision{{"type","string"}};
     add("calendar_read","Read open calendar events and selection. sortMode: 0 default standings, 1 qualifying source, 2 specific event, 3 specific standings.");
@@ -38,6 +42,20 @@ Array tools(){
     add("start_list_read","Read open individual non-KO start list. Positions are 1-based.");
     add("start_list_preview","Propose ordering selected slots by original position. Include every selected position once, or all if none selected. Player confirms in game.",
         {{"revision",revision},{"positions",Object{{"type","array"},{"items",Object{{"type","integer"},{"minimum",1}}}}}});
+    const Object text{{"type","string"}},number{{"type","number"}},integer{{"type","integer"}};
+    const Object ids{{"type","array"},{"items",text}};
+    add("season_read","Read the open season, next date, athlete IDs, visible forms and scheduled changes.");
+    add("form_plan_preview","Schedule one action per athlete per day. Use date YYYY-MM-DD or days from next event. Same date replaces the existing entry. exact needs value 1..100. Use remove to cancel.",
+        {{"revision",revision},{"changes",Object{{"type","array"},{"items",Object{{"type","object"},
+            {"properties",Object{{"id",text},{"date",text},{"days",integer},{"value",integer},
+             {"action",Object{{"type","string"},{"enum",Array{"rise","fall","crisis","peak","exact","surge","slump","remove"}}}}}},
+             {"required",Array{"id","action"}},{"additionalProperties",false}}}}}});
+    add("athlete_compare","Compare individual results of 1-20 athletes from season_read. Defaults to competitions this season. type: competition, qualification, training, trial or all. Filter by calendar name or K. details adds results per event.",
+        {{"ids",ids},{"season",integer},{"calendar",text},{"minK",number},{"maxK",number},{"type",text},{"details",Object{{"type","boolean"}}}},
+        {"season","calendar","minK","maxK","type","details"});
+    add("ko_read","Read the open KO editor, group membership and countries.");
+    add("ko_preview","Replace the order in open KO groups. Send nested arrays of athlete IDs, preserving group sizes and all entrants exactly once.",
+        {{"revision",revision},{"groups",Object{{"type","array"},{"items",ids}}}});
     return list;
 }
 Object callGame(Object params){
@@ -71,7 +89,17 @@ Object respond(Object request){
     return response;
 }
 
+QuickBridge *activePage(){
+    for(auto *w:QApplication::topLevelWidgets())if(w->isVisible())
+        if(auto *nav=w->findChild<QuickUi *>())return nav->current();
+    return nullptr;
+}
 QObject *visibleEditor(QString name){
+    if(name=="season"){
+        auto *page=activePage();
+        auto *window=page?qobject_cast<SimulationSaveManagerWindow *>(page->parent()):nullptr;
+        return window && window->getSimulationSave() && window->getSimulationSave()->getActualSeason()?window:nullptr;
+    }
     QObject *found=nullptr;
     for(QWidget *widget:QApplication::allWidgets()){
         auto *view=qobject_cast<QQuickWidget *>(widget);
@@ -99,7 +127,7 @@ public:
         setAttribute(Qt::WA_DeleteOnClose);
         setWindowTitle("Sj.Sim");
     }
-    bool present(const QString &file,const QVariantList &changes={},bool calendar=false){
+    bool present(const QString &file,const QVariantList &changes={},bool calendar=false,QString title={},QString column={}){
         for(auto *w:QApplication::allWidgets()){
             auto *page=qobject_cast<QQuickWidget *>(w);
             if(!page || !page->isVisible() || page->objectName()!="sjQuickView")continue;
@@ -110,8 +138,8 @@ public:
             context->setContextProperty("mcpDialog",this);
             context->setContextProperty("changes",changes);
             context->setContextProperty("calendarChanges",calendar);
-            context->setContextProperty("reviewTitle",calendar?tr("Sortowanie list startowych"):tr("Kolejność startowa"));
-            context->setContextProperty("firstColumn",calendar?tr("Wydarzenie"):tr("Pozycja"));
+            context->setContextProperty("reviewTitle",!title.isEmpty()?title:calendar?tr("Sortowanie list startowych"):tr("Kolejność startowa"));
+            context->setContextProperty("firstColumn",!column.isEmpty()?column:calendar?tr("Wydarzenie"):tr("Pozycja"));
             QuickView::load(view,QUrl("qrc:/ui/"+file+".qml"));
             auto *item=view->rootObject();
             if(!item)break;
@@ -195,6 +223,21 @@ Object snapshot(QObject *editor){
     }else if(auto *list=qobject_cast<QuickRoster *>(editor)){
         data["rows"]=Array::fromVariantList(list->mcpRows());
     }
+    else if(auto *season=qobject_cast<SimulationSaveManagerWindow *>(editor)){
+        data=McpSeason::read(*season->getSimulationSave());
+    }else if(auto *ko=qobject_cast<KOGroupsListView *>(editor)){
+        if(!ko->isEnabled() || !ko->getKOGroups())return {};
+        Array groups;
+        for(const auto &g:*ko->getKOGroups()){
+            Array group;
+            for(auto *j:g.getJumpers()){
+                if(!j)return {};
+                group.append(Object{{"id",j->getIDStr()},{"name",j->getNameAndSurname()},{"country",j->getCountryCode()}});
+            }
+            groups.append(group);
+        }
+        data["groups"]=groups;
+    }
     data["revision"]=QString::fromLatin1(QCryptographicHash::hash(json(data),QCryptographicHash::Sha256).toHex());
     return data;
 }
@@ -202,12 +245,16 @@ Object handle(Object params){
     const QString name=params["name"].toString();
     const auto args=params["arguments"].toObject();
     const bool calendar=name.startsWith("calendar_");
-    const QString panel=calendar?"calendarWorkspace":"rosterWorkspace";
+    const bool season=name=="season_read" || name=="form_plan_preview" || name=="athlete_compare";
+    const bool ko=name.startsWith("ko_");
+    const QString panel=calendar?"calendarWorkspace":season?"season":ko?"koGroupsWorkspace":"rosterWorkspace";
     auto *editor=visibleEditor(panel);
-    if(!editor)return failure(calendar?"Otwórz edytor kalendarza.":"Otwórz indywidualną listę startową.");
+    if(!editor)return failure(calendar?"Otwórz edytor kalendarza.":season?"Otwórz przegląd sezonu.":ko?"Otwórz edytor grup KO.":"Otwórz indywidualną listę startową.");
     const auto data=snapshot(editor);
-    if(!calendar && data["rows"].toArray().isEmpty())return failure("Potrzebna jest edytowalna lista indywidualna bez KO.");
-    if(name=="calendar_read" || name=="start_list_read")return data;
+    if(ko && data["groups"].toArray().isEmpty())return failure("Brak edytowalnych grup KO.");
+    if(!season && !ko && !calendar && data["rows"].toArray().isEmpty())return failure("Potrzebna jest edytowalna lista indywidualna bez KO.");
+    if(name=="calendar_read" || name=="start_list_read" || name=="season_read" || name=="ko_read")return data;
+    if(name=="athlete_compare")return McpSeason::compare(*static_cast<SimulationSaveManagerWindow *>(editor)->getSimulationSave(),args);
     if(name=="calendar_check"){
         auto *c=qobject_cast<QuickCalendar *>(editor);
         if(!c)return failure("Brak kalendarza.");
@@ -217,7 +264,47 @@ Object handle(Object params){
     if(args["revision"]!=data["revision"])return failure("Odczytaj ponownie dane i zaznaczenie.");
     QVariantList preview;
     std::function<void()> apply;
-    if(name=="calendar_sort_preview"){
+    QString title,column;
+    if(name=="form_plan_preview"){
+        auto *manager=static_cast<SimulationSaveManagerWindow *>(editor);
+        auto plans=manager->getSimulationSave()->formEngine().plans;
+        const auto error=McpSeason::plan(data,args["changes"].toArray(),plans,preview);
+        if(!error.isEmpty())return failure(error);
+        title=McpDialog::tr("Plan zmian formy");column=McpDialog::tr("Skoczek i data");
+        apply=[manager,plans]{manager->getSimulationSave()->formEngine().plans=plans;};
+    }else if(name=="ko_preview"){
+        auto *list=static_cast<KOGroupsListView *>(editor);
+        auto &groups=*list->getKOGroups();
+        const auto proposed=args["groups"].toArray();
+        if(groups.size()!=proposed.size())return failure("Nieprawidłowa liczba grup.");
+        QHash<QString,Jumper *> pool;
+        for(const auto &g:groups)for(auto *j:g.getJumpers())pool.insert(j->getIDStr(),j);
+        QVector<QVector<QString>> order;
+        for(int i=0;i<groups.size();++i){
+            const auto group=proposed.at(i).toArray();
+            const auto current=groups[i].getJumpers();
+            if(group.size()!=current.size())return failure("Nieprawidłowa wielkość grupy.");
+            QVector<QString> ids;
+            for(int j=0;j<current.size();++j){
+                const auto id=group.at(j).toString();auto *athlete=pool.take(id);
+                if(!athlete)return failure("Powtórzony lub nieznany zawodnik.");
+                ids<<id;
+                if(current[j]!=athlete)preview<<QVariantMap{{"label",McpDialog::tr("Grupa %1 · %2").arg(i+1).arg(j+1)},
+                    {"before",current[j]->getNameAndSurname()},{"after",athlete->getNameAndSurname()}};
+            }
+            order<<ids;
+        }
+        title=McpDialog::tr("Grupy KO");column=McpDialog::tr("Miejsce");
+        apply=[list,order]{
+            auto &groups=*list->getKOGroups();
+            QHash<QString,Jumper *> athletes;
+            for(const auto &g:groups)for(auto *j:g.getJumpers())athletes.insert(j->getIDStr(),j);
+            for(int i=0;i<order.size();++i)for(int j=0;j<order[i].size();++j)
+                groups[i].getJumpersReference()[j]=athletes.value(order[i][j]);
+            for(auto *card:list->findChildren<KOGroupInfoWidget *>())card->updateWidget();
+            if(auto *page=activePage())page->refresh();
+        };
+    }else if(name=="calendar_sort_preview"){
         auto *c=qobject_cast<QuickCalendar *>(editor);
         const auto source=args["source"].toString();
         const int mode=source=="qualification"?1:0;
@@ -254,7 +341,7 @@ Object handle(Object params){
     }else return failure("Nieznane narzędzie.");
     if(preview.isEmpty())return failure("Brak zmian. Sprawdź zaznaczenie.");
     auto *dlg=new McpDialog(QApplication::activeWindow());
-    if(!dlg->present("McpReview",preview,calendar))return failure("Nie udało się otworzyć podglądu.");
+    if(!dlg->present("McpReview",preview,calendar || ko || season,title,column))return failure("Nie udało się otworzyć podglądu.");
     pending=dlg;
     QObject::connect(editor,&QObject::destroyed,dlg,&QDialog::reject);
     QObject::connect(dlg,&QDialog::accepted,editor,[=]{

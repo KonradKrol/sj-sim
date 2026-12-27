@@ -8,6 +8,7 @@ ColumnLayout {
     objectName: "koGroupsWorkspace"
     property var node
     readonly property var fields: node ? node.values : ({})
+    readonly property var backend: fields.backend
     property real savedY: 0
     spacing: Theme.dp(12)
     function generate(index) {

@@ -1384,7 +1384,7 @@ QuickNode *QuickBridge::koGroupsNode(KOGroupsListView *koList) {
         methods.append(choice->itemText(index));
         methodChoices.append(index);
     }
-    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"locked",!koList->isEnabled()},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",methodIndex},{"methodChoices",methodChoices}});
+    auto *ko=identity(koList);ko->update({{"kind","koGroups"},{"backend",QVariant::fromValue(static_cast<QObject *>(koList))},{"locked",!koList->isEnabled()},{"id",idFor(koList)},{"groups",groups},{"athletes",athletes},{"names",names},{"flags",flags},{"largest",largest},{"methods",methods},{"methodId",choice?idFor(choice):-1},{"methodIndex",methodIndex},{"methodChoices",methodChoices}});
     return ko;
 }
 
