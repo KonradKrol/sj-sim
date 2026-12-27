@@ -68,6 +68,8 @@ struct PrecipitationParameters {
 class ContinuousWeather final : public WeatherField {
 public:
     ContinuousWeather(Seed, WindParameters = {}, PrecipitationParameters = {});
+    Seed windSeed() const { return seed; }
+    const WindParameters &windParameters() const { return config; }
     Wind wind(double distance, double seconds) const override;
     double precipitation(double seconds) const override;
     PrecipitationKind precipitationKind() const override { return precip.kind; }

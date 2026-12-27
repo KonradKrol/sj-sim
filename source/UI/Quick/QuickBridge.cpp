@@ -2187,10 +2187,11 @@ bool QuickBridge::replayJump3D(QObject *object)
         const auto model=Playground::engineParameters(event->simulationBalance.value_or(QJsonObject{}));
         auto script=Jump3DScript::from(jump,hill->getKPoint(),hill->getHSPoint(),nullptr,model);
         script.practice=event->getSerieType()==CompetitionInfo::Training || event->getSerieType()==CompetitionInfo::TrialRound;
-        if(std::abs(site->k-script.k)>.04*script.k)script.k=site->k;
+        if(std::abs(site->k-script.k)>.04*site->k)script.k=site->k;
         view->setDate(event->getScheduledDate(),&*site);
         view->setImportance(script.practice?.4:1.);
-        view->play(script,*site,QString(),0,0);
+        const int number=jump.getSimulationV2Data()["replay"].toObject()["number"].toInt();
+        view->play(script,*site,number>0?QString::number(number):QString(),0,0);
         return true;
     }
     if(!view || !window || !window->getManager() || window->getLiveStage()>0)return false;

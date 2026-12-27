@@ -118,6 +118,33 @@ static void visualProfileRegressions()
     check(certificate,"lateral flight has a reference hill");
     const Jump3D::HillGeometry hill(*certificate);
     {
+        Jumper who;
+        athlete.appearance=outfit;
+        athlete.appearance.lean=4;
+        check(who.setSimulationProfile(athlete,error),"set athlete for replay");
+        Hill venue("Engelberg","SUI",125,140);
+        JumpData jump(&who,&venue);
+        jump.setDistance(132.5);jump.setGate(9);jump.setJudges({17,18,18,18,17.5});
+        jump.setSimulationV2Data({{"seed","45892"},{"startSeconds",234.25}});
+        auto field=std::make_shared<SimulationV2::ContinuousWeather>(914);
+        SimulationV2::EngineParameters model;
+        const auto live=Jump3DScript::from(jump,125,140,field,model);
+        Jump3DScript::remember(jump,field,model,18,"#ffff00");
+        const auto bytes=QJsonDocument(jump.getSimulationV2Data()).toJson(QJsonDocument::Compact);
+        jump.setSimulationV2Data(QJsonDocument::fromJson(bytes).object());
+        athlete.appearance=AthleteAppearance{};
+        check(who.setSimulationProfile(athlete,error),"change athlete after competition");
+        const auto replay=Jump3DScript::from(jump,125,140,nullptr,model);
+        check(replay.outfit.value("legs")==outfit.suit && replay.outfit.value("leaderBib")=="#ffff00",
+              "replay preserves the original suit and leader bib");
+        const Jump3D::JumpAnimation left(live,hill),right(replay,hill);
+        for(double t=left.takeoff();t<left.landing();t+=.1){
+            const auto x=left.at(t),y=right.at(t);
+            check(x.position==y.position && x.pose.lean==y.pose.lean && x.wind.head==y.wind.head &&
+                  x.wind.cross==y.wind.cross,"replay reproduces flight and gusts after a profile edit");
+        }
+    }
+    {
         Jump3D::JumpScript a;
         a.k=125;a.hs=140;a.distance=135.5;a.gate=7;
         a.style.entrySpeed=-1;a.style.skiAsymmetry=-1;

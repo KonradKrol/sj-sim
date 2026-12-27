@@ -1,7 +1,7 @@
 #pragma once
 #include "../../jump3d/JumpAnimation.h"
 #include "../../simulation-v2/Engine.h"
-#include "../../simulation-v2/Weather.h"
+#include "../../simulation-v2/ReplayWind.h"
 #include "../../simulator/JumpData.h"
 #include "../../simulator/Jumper.h"
 #include <QLocale>
@@ -98,8 +98,38 @@ inline Jump3D::JumpScript from(const JumpData &jump,double k,double hs,std::shar
     script.startSeconds=std::max(0.,data.value("startSeconds").toDouble());script.secondsPerK=model.flight.secondsPerK;
     script.seed=data.contains("seed")?quint64(qHash(data.value("seed").toString()))+1:quint64(jump.getDistance()*10)*7919+quint64(jump.getGate());
     script.resigned=data.value("gaveUp").toBool();
+    const auto saved=data["replay"].toObject();
+    if(!saved.isEmpty()){
+        AthleteAppearance appearance;
+        if(AthleteAppearance::fromJson(saved["appearance"].toObject(),appearance)){
+            script.style=flightStyle(appearance);
+            script.outfit=outfit(appearance);
+        }
+        script.outfit["leaderBib"]=saved["bib"].toString();
+        script.athleteSeed=saved["athleteSeed"].toString().toULongLong();
+        script.seed=saved["motionSeed"].toString().toULongLong();
+        script.secondsPerK=saved["secondsPerK"].toDouble(script.secondsPerK);
+        script.deduction=saved["deduction"].toDouble(script.deduction);
+        if(auto recorded=ReplayWind::load(saved["wind"].toObject()))field=std::move(recorded);
+    }
     script.wind=wind(jump,std::move(field),k);
     return script;
 }
 
+
+inline void remember(JumpData &jump,const std::shared_ptr<const SimulationV2::WeatherField> &field,
+                     const SimulationV2::EngineParameters &model,int number,const QString &bib)
+{
+    const auto profile=jump.getJumper()->getSimulationProfile();
+    const auto &hill=*jump.getHill();
+    const auto script=from(jump,hill.getKPoint(),hill.getHSPoint(),field,model);
+    QJsonObject saved{{"appearance",profile?profile->appearance.toJson():AthleteAppearance{}.toJson()},
+                      {"athleteSeed",QString::number(script.athleteSeed)},{"motionSeed",QString::number(script.seed)},
+                      {"secondsPerK",script.secondsPerK},{"deduction",script.deduction},{"number",number},{"bib",bib}};
+    if(auto *continuous=dynamic_cast<const SimulationV2::ContinuousWeather *>(field.get()))
+        saved["wind"]=ReplayWind::save(*continuous);
+    auto data=jump.getSimulationV2Data();
+    data["replay"]=saved;
+    jump.setSimulationV2Data(data);
+}
 }

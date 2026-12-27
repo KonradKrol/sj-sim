@@ -1,3 +1,4 @@
+#include "ReplayWind.h"
 #include "../global/AppPaths.h"
 #include "../balance/BalanceRuntime.h"
 #include "../balance/BalanceLabModel.h"
@@ -65,18 +66,7 @@ void SimulationWeatherSetup::rebuild() {
     weather=std::make_shared<SimulationV2::ContinuousWeather>(seed,wind,precipitation);
     error.clear();emit changed();emit previewChanged();
 }
-namespace {
-struct WindField { const char *name; double SimulationV2::WindParameters::*value; };
-constexpr WindField windFields[]{
-    {"temporal-amplitude",&SimulationV2::WindParameters::temporalAmplitude},{"spatial-amplitude",&SimulationV2::WindParameters::spatialAmplitude},
-    {"correlation-seconds",&SimulationV2::WindParameters::correlationSeconds},{"correlation-metres",&SimulationV2::WindParameters::correlationMetres},
-    {"gust-amplitude",&SimulationV2::WindParameters::gustAmplitude},{"gust-probability",&SimulationV2::WindParameters::gustProbability},
-    {"gust-period",&SimulationV2::WindParameters::gustPeriodSeconds},{"gust-width",&SimulationV2::WindParameters::gustWidthMetres},
-    {"gust-travel",&SimulationV2::WindParameters::gustTravelMetresPerSecond},{"maximum-strength",&SimulationV2::WindParameters::maximumStrength},
-    {"trend-amplitude",&SimulationV2::WindParameters::trendAmplitude},{"trend-period",&SimulationV2::WindParameters::trendPeriodSeconds},
-    {"trend-transition",&SimulationV2::WindParameters::trendTransitionSeconds},{"activity-variation",&SimulationV2::WindParameters::activityVariation},
-    {"activity-correlation",&SimulationV2::WindParameters::activityCorrelationSeconds},{"fast-correlation",&SimulationV2::WindParameters::fastCorrelationSeconds}};
-}
+using ReplayWind::windFields;
 QJsonObject SimulationWeatherSetup::saved() const {
     QJsonArray points,zeroes;QJsonObject parameters;
     for(const auto &point:wind.references)points.append(QJsonArray{point.distance,point.value.head,point.value.cross});

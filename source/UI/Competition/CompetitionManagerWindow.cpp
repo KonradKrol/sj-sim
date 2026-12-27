@@ -1,3 +1,7 @@
+#ifdef SJ_QUICK_UI
+#include "../Quick/Jump3DScript.h"
+#include "../Quick/QuickBroadcast.h"
+#endif
 #include <functional>
 #include "../../simulation-v2/JumperPotential.h"
 #include "../../competitions/PausedCompetition.h"
@@ -2206,6 +2210,13 @@ JumpData CompetitionManagerWindow::simulateCurrentJump(bool skip)
     setupSimulator();simulator.setSimulationSkip(skip);simulator.simulateJump();simulator.setSimulationSkip(false);
     if(simulationWeather)simulationSeconds+=30;
     auto jump=simulator.getJumpData();
+#ifdef SJ_QUICK_UI
+    if(!jump.getDNS() && !jump.getDSQ() && jump.getJumper() && jump.getHill()){
+        auto field=currentInputJumpManipulator.getExactSimulationWind();
+        if(!field && currentInputJumpManipulator.getExactWinds().isEmpty())field=simulationWeather;
+        Jump3DScript::remember(jump,field,jump3DModel(),actualStartNumber(),QuickBroadcast::leaderBib(*this,jump.getJumper()));
+    }
+#endif
     auto *seasonWindow=qobject_cast<SimulationSaveManagerWindow *>(parentWidget());
     auto *save=seasonWindow ? seasonWindow->getSimulationSave() : nullptr;
     if(save && save->getActualSeason() && save->getActualSeason()->getDatesEnabled()
