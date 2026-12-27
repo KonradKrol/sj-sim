@@ -113,7 +113,7 @@ AppSettingsWindow::AppSettingsWindow(QWidget *parent) :
     });
     ui->verticalLayout_6->insertWidget(1,discord);
 #ifdef SJ_QUICK_UI
-    auto *ai=new QPushButton(tr("Połącz z AI (MCP)…"),this);ai->setObjectName("openMcp");ui->verticalLayout_6->insertWidget(0,ai);
+    auto *ai=new QPushButton(tr("Połączenia z aplikacjami…"),this);ai->setObjectName("openMcp");ui->verticalLayout_6->insertWidget(0,ai);
     connect(ai,&QPushButton::clicked,this,[]{LocalMcp::setup(QApplication::activeWindow());});
 #endif
     auto *lab=new QPushButton(tr("Laboratorium balansu"),this);lab->setObjectName("openBalanceLab");ui->verticalLayout_6->insertWidget(0,lab);

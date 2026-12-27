@@ -165,6 +165,8 @@
 <file>icons/linkedin-dark.svg</file>
 <file>Home.qml</file>
 <file>HomeWelcome.qml</file>
+<file>McpSetup.qml</file>
+<file>McpReview.qml</file>
 <file>HomeCard.qml</file>
 <file>HomeHero.qml</file>
         <file>HomeTools.qml</file>

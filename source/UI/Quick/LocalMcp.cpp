@@ -1,4 +1,8 @@
 #include "LocalMcp.h"
+#include "McpClients.h"
+#include "QuickView.h"
+#include <QQmlContext>
+#include <QQmlEngine>
 #include "QuickRoster.h"
 #include "QuickCalendar.h"
 #include <QtWidgets>
@@ -39,7 +43,7 @@ Array tools(){
 Object callGame(Object params){
     QLocalSocket socket;
     socket.connectToServer(endpoint());
-    if(!socket.waitForConnected(1500))return failure("Włącz MCP w ustawieniach Sj.Sima.");
+    if(!socket.waitForConnected(1500))return failure("W ustawieniach Sj.Sima otwórz „Połączenia z aplikacjami” i udostępnij edytor.");
     socket.write(json(params)+"\n");
     if(!socket.waitForBytesWritten(2000))return failure(socket.errorString());
     while(!socket.canReadLine()){
@@ -85,6 +89,96 @@ QObject *visibleEditor(QString name){
 }
 QLocalServer *server=nullptr;
 QPointer<QDialog> pending;
+bool start();
+
+class McpDialog final : public QDialog {
+    Q_OBJECT
+public:
+    explicit McpDialog(QWidget *parent):QDialog(parent){
+        setProperty("sjQuickUtility",true);
+        setAttribute(Qt::WA_DeleteOnClose);
+        setWindowTitle("Sj.Sim");
+    }
+    bool present(const QString &file,const QVariantList &changes={},bool calendar=false){
+        for(auto *w:QApplication::allWidgets()){
+            auto *page=qobject_cast<QQuickWidget *>(w);
+            if(!page || !page->isVisible() || page->objectName()!="sjQuickView")continue;
+            auto *view=new QQuickWidget(page->engine(),this);
+            view->setResizeMode(QQuickWidget::SizeRootObjectToView);
+            auto *context=new QQmlContext(page->engine()->rootContext(),view);
+            context->setObjectName("quickViewContext");
+            context->setContextProperty("mcpDialog",this);
+            context->setContextProperty("changes",changes);
+            context->setContextProperty("calendarChanges",calendar);
+            context->setContextProperty("reviewTitle",calendar?tr("Sortowanie list startowych"):tr("Kolejność startowa"));
+            context->setContextProperty("firstColumn",calendar?tr("Wydarzenie"):tr("Pozycja"));
+            QuickView::load(view,QUrl("qrc:/ui/"+file+".qml"));
+            auto *item=view->rootObject();
+            if(!item)break;
+            auto *layout=new QVBoxLayout(this);
+            layout->setContentsMargins(0,0,0,0);
+            layout->addWidget(view);
+            const auto bounds=parentWidget()?parentWidget()->size():QSize(840,720);
+            resize(QSize(qCeil(item->implicitWidth()),qCeil(item->implicitHeight())).boundedTo(bounds));
+            open();
+            return true;
+        }
+        deleteLater();
+        return false;
+    }
+    Q_INVOKABLE bool sharing() const { return server!=nullptr; }
+    Q_INVOKABLE bool share(bool on){
+        if(on)return start();
+        if(pending)pending->reject();
+        delete server;server=nullptr;
+        return false;
+    }
+    Q_INVOKABLE void copyConfig(){
+        QApplication::clipboard()->setText(QString::fromUtf8(QJsonDocument(Clients::config()).toJson()));
+    }
+    Q_INVOKABLE bool installed(bool codex) const {
+        return Clients::configure(codex?Clients::codexFolder():Clients::claudeFolder(),codex,false)==Clients::Ready;
+    }
+    Q_INVOKABLE void install(const QString &client){
+        if(client=="desktop" || client=="codex"){
+            const bool codex=client=="codex";
+            const auto result=Clients::configure(codex?Clients::codexFolder():Clients::claudeFolder(),codex,true);
+            if(result==Clients::Ready){emit configured(client,{});return;}
+            if(result!=Clients::Missing || !codex || QStandardPaths::findExecutable("codex").isEmpty()){
+                QString error;
+                switch(result){
+                case Clients::Missing:error=tr("Otwórz najpierw aplikację na tym komputerze i spróbuj ponownie.");break;
+                case Clients::Conflict:error=tr("Wpis sj-sim już istnieje. Sprawdź jego ścieżkę w ustawieniach aplikacji.");break;
+                case Clients::Invalid:error=tr("Nie można odczytać ustawień aplikacji. Plik pozostał bez zmian.");break;
+                default:error=tr("Nie udało się zapisać ustawień. Sprawdź uprawnienia do pliku.");break;
+                }
+                emit configured(client,error);
+                return;
+            }
+        }
+        QStringList args{"mcp","add"};
+        if(client=="code")args<<"--scope"<<"user"<<"--transport"<<"stdio";
+        if(client=="gemini")args<<"--scope"<<"user"<<"sj-sim"<<Clients::command()<<"--"<<"--mcp";
+        else args<<"sj-sim"<<"--"<<Clients::command()<<"--mcp";
+        auto *proc=new QProcess(this);
+        connect(proc,&QProcess::errorOccurred,this,[=](QProcess::ProcessError error){
+            if(error==QProcess::FailedToStart){
+                emit configured(client,tr("Nie znaleziono programu. Zainstaluj go lub skopiuj konfigurację ręczną."));
+                proc->deleteLater();
+            }
+        });
+        connect(proc,qOverload<int,QProcess::ExitStatus>(&QProcess::finished),this,[=](int code,QProcess::ExitStatus status){
+            const auto detail=QString::fromUtf8(proc->readAllStandardError()).trimmed().left(200);
+            emit configured(client,code==0 && status==QProcess::NormalExit?QString():
+                (detail.isEmpty()?tr("Nie udało się dodać gry. Sprawdź ustawienia programu."):detail));
+            proc->deleteLater();
+        });
+        proc->start(client=="gemini"?"gemini":client=="code"?"claude":"codex",args);
+    }
+signals:
+    void configured(QString client,QString error);
+};
+
 Object snapshot(QObject *editor){
     Object data;
     if(auto *calendar=qobject_cast<QuickCalendar *>(editor)){
@@ -121,7 +215,7 @@ Object handle(Object params){
     }
     if(pending || QApplication::activeModalWidget())return failure("Zamknij bieżące okno dialogowe.");
     if(args["revision"]!=data["revision"])return failure("Odczytaj ponownie dane i zaznaczenie.");
-    QStringList preview;
+    QVariantList preview;
     std::function<void()> apply;
     if(name=="calendar_sort_preview"){
         auto *c=qobject_cast<QuickCalendar *>(editor);
@@ -133,8 +227,11 @@ Object handle(Object params){
             auto e=v.toObject();
             if(!e["selected"].toBool())continue;
             if(e["locked"].toBool())return failure("Wybrano zablokowane wydarzenie.");
-            if(e["sortMode"].toInt()!=mode)preview<<QString("%1. %2  %3  →  %4").arg(e["number"].toInt())
-                .arg(e["title"].toString(),e["date"].toString(),mode?"Źródło kwalifikacji":"Pierwsza pasująca klasyfikacja");
+            const QStringList sources{McpDialog::tr("Pierwsza pasująca klasyfikacja"),McpDialog::tr("Źródło kwalifikacji"),
+                                      McpDialog::tr("Wybrany konkurs"),McpDialog::tr("Wybrana klasyfikacja")};
+            const int previous=e["sortMode"].toInt();
+            if(previous!=mode)preview<<QVariantMap{{"label",QString("%1. %2  %3").arg(e["number"].toInt()).arg(e["title"].toString(),e["date"].toString())},
+                                                   {"before",sources.value(previous)},{"after",sources.at(mode)}};
         }
         apply=[c,mode]{c->update({{"sortMode",mode}});};
     }else if(name=="start_list_preview"){
@@ -150,29 +247,23 @@ Object handle(Object params){
             const int dest=chosen[i],src=positions[i].toInt(0)>0?positions[i].toInt()-1:-1;
             if(!allowed.remove(src))return failure("Powtórzona lub niedostępna pozycja.");
             order[dest]=src;
-            if(src!=dest)preview<<QString("%1. %2  →  %3").arg(dest+1).arg(rows[dest].toObject()["name"].toString(),rows[src].toObject()["name"].toString());
+            if(src!=dest)preview<<QVariantMap{{"label",QString::number(dest+1)+"."},
+                {"before",rows[dest].toObject()["name"].toString()},{"after",rows[src].toObject()["name"].toString()}};
         }
         apply=[r,order]{r->mcpOrder(order);};
     }else return failure("Nieznane narzędzie.");
     if(preview.isEmpty())return failure("Brak zmian. Sprawdź zaznaczenie.");
-    auto *dlg=new QDialog(QApplication::activeWindow());pending=dlg;
-    dlg->setAttribute(Qt::WA_DeleteOnClose);dlg->setWindowTitle("Sj.Sim · Propozycja AI");
-    auto *layout=new QVBoxLayout(dlg);
-    layout->addWidget(new QLabel(calendar?"Sortowanie list startowych":"Kolejność startowa",dlg));
-    auto *details=new QPlainTextEdit(dlg);details->setReadOnly(true);details->setPlainText(preview.join("\n"));layout->addWidget(details);
-    auto *buttons=new QDialogButtonBox(dlg);layout->addWidget(buttons);
-    auto *accept=buttons->addButton("Zastosuj",QDialogButtonBox::AcceptRole);
-    auto *cancel=buttons->addButton("Odrzuć",QDialogButtonBox::RejectRole);cancel->setDefault(true);
-    QObject::connect(cancel,&QPushButton::clicked,dlg,&QDialog::reject);
+    auto *dlg=new McpDialog(QApplication::activeWindow());
+    if(!dlg->present("McpReview",preview,calendar))return failure("Nie udało się otworzyć podglądu.");
+    pending=dlg;
     QObject::connect(editor,&QObject::destroyed,dlg,&QDialog::reject);
-    QObject::connect(accept,&QPushButton::clicked,dlg,[=]{
-        dlg->accept();
+    QObject::connect(dlg,&QDialog::accepted,editor,[=]{
         if(visibleEditor(panel)!=editor || snapshot(editor)!=data){
             QMessageBox::information(nullptr,"Sj.Sim","Dane zmieniły się. Poproś o nowy podgląd.");return;
         }
         apply();
     });
-    dlg->resize(520,360);dlg->open();
+
     return {{"status","pending_player_confirmation"},{"changes",preview.size()}};
 }
 bool start(){
@@ -215,46 +306,9 @@ int run(int argc,char **argv){
     return 0;
 }
 void setup(QWidget *parent){
-    auto *dlg=new QDialog(parent);
-    dlg->setAttribute(Qt::WA_DeleteOnClose);dlg->setWindowTitle("Sj.Sim · MCP");
-    auto *layout=new QVBoxLayout(dlg);
-    auto *allow=new QCheckBox("Udostępniaj otwarty edytor do zamknięcia gry",dlg);
-    allow->setChecked(server);layout->addWidget(allow);
-    auto *note=new QLabel("Lokalne aplikacje mogą odczytać kalendarz i listę startową. Klient AI może wysłać te dane do swojego dostawcy. Każdą zmianę zatwierdzasz w grze.",dlg);
-    note->setWordWrap(true);layout->addWidget(note);
-    auto *row=new QHBoxLayout;layout->addLayout(row);
-    auto *status=new QLabel("Wybierz zainstalowany program. Połączenie dodajesz raz.",dlg);
-    status->setTextFormat(Qt::PlainText);status->setWordWrap(true);layout->addWidget(status);
-    QObject::connect(allow,&QCheckBox::toggled,dlg,[=](bool on){
-        if(!on){if(pending)pending->reject();delete server;server=nullptr;}
-        else if(!start()){allow->setChecked(false);status->setText("Nie udało się uruchomić MCP. Sprawdź, czy działa druga kopia gry.");}
-    });
-    const auto exe=QCoreApplication::applicationFilePath();
-    for(bool codex:{true,false}){
-        auto *button=new QPushButton(codex?"Dodaj do Codexa":"Dodaj do Claude Code",dlg);row->addWidget(button);
-        QObject::connect(button,&QPushButton::clicked,dlg,[=]{
-            allow->setChecked(true);if(!server)return;
-            auto *proc=new QProcess(dlg);
-            QStringList args{"mcp","add"};
-            if(!codex)args<<"--scope"<<"user"<<"--transport"<<"stdio";
-            args<<"sj-sim"<<"--"<<exe<<"--mcp";
-            button->setEnabled(false);status->setText("Łączenie…");
-            QObject::connect(proc,&QProcess::errorOccurred,dlg,[=](QProcess::ProcessError){
-                button->setEnabled(true);status->setText("Nie udało się uruchomić klienta. Skopiuj konfigurację MCP.");
-            });
-            QObject::connect(proc,qOverload<int,QProcess::ExitStatus>(&QProcess::finished),dlg,[=](int code,QProcess::ExitStatus){
-                button->setEnabled(true);
-                status->setText(code==0?"Gotowe. Uruchom klienta ponownie i otwórz kalendarz lub listę startową.":QString::fromUtf8(proc->readAllStandardError()).left(240));
-                proc->deleteLater();
-            });
-            proc->start(codex?"codex":"claude",args);
-        });
-    }
-    auto *copy=new QPushButton("Kopiuj konfigurację MCP (JSON)",dlg);layout->addWidget(copy);
-    QObject::connect(copy,&QPushButton::clicked,dlg,[=]{
-        QApplication::clipboard()->setText(QString::fromUtf8(json({{"mcpServers",Object{{"sj-sim",Object{{"command",exe},{"args",Array{"--mcp"}}}}}}})));
-        status->setText("Skopiowano. Wklej wpis w konfiguracji klienta MCP i włącz udostępnianie.");
-    });
-    dlg->resize(480,220);dlg->open();
+    auto *dlg=new McpDialog(parent);
+    if(!dlg->present("McpSetup"))QMessageBox::warning(parent,"Sj.Sim",McpDialog::tr("Nie można otworzyć ustawień połączenia."));
 }
 }
+
+#include "LocalMcp.moc"
