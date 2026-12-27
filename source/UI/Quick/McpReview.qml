@@ -4,7 +4,10 @@ import QtQuick.Layouts 1.15
 
 Rectangle {
     implicitWidth: Math.max(680,Theme.dp(880))
-    implicitHeight: Math.min(Theme.dp(710), Theme.dp(236) + Math.max(56,Theme.dp(68))*changes.length)
+    readonly property bool additionsOnly: changes.every(function(row){return row.add===true})
+    implicitHeight: Math.min(Math.max(405,Theme.dp(660)), Theme.dp(190) + changes.reduce(function(h,row){
+        return h + (row.add ? 60 + row.after.split("\n").length * Theme.body * 1.8 : Math.max(58,Theme.dp(68)))
+    },0))
     color: Theme.surface
     ColumnLayout {
         anchors.fill: parent
@@ -30,6 +33,7 @@ Rectangle {
         }
         RowLayout {
             Layout.fillWidth: true
+            visible: !additionsOnly
             Layout.leftMargin: 10
             Layout.rightMargin: 16
             spacing: 10
@@ -57,19 +61,54 @@ Rectangle {
             delegate: Rectangle {
                 id: row
                 width: rows.width
-                height: cells.implicitHeight+24
+                property bool added: modelData.add===true
+                height: (added ? addition.height : cells.height) + 22
                 color: index%2 ? Theme.surface : Theme.background
                 readonly property var values: [modelData.label,modelData.before,modelData.after]
-                RowLayout {
+                Column {
+                    id: addition
+                    x: 14; y: 11
+                    visible: row.added
+                    width: row.width - 34
+                    spacing: 5
+                    Text {
+                        width: parent.width
+                        text: row.added ? qsTr("Dodaj na pozycji %1").arg(modelData.position) : ""
+                        color: Theme.success
+                        font.family: Theme.bodyFamily
+                        font.pointSize: Theme.caption
+                        font.bold: true
+                    }
+                    Text {
+                        width: parent.width
+                        text: row.values[0]
+                        color: Theme.ink
+                        font.family: Theme.displayFamily
+                        font.weight: Theme.displayWeight
+                        font.pointSize: Theme.section
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        width: parent.width
+                        text: row.values[2]
+                        color: Theme.muted
+                        font.family: Theme.bodyFamily
+                        font.pointSize: Theme.body
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+                }
+                Row {
                     id: cells
-                    x: 10; y: 12
-                    width: parent.width-26
+                    visible: !row.added
+                    x: 10; y: 11
+                    width: row.width-26
                     spacing: 10
                     Repeater {
                         model: row.values
                         Text {
-                            Layout.preferredWidth: index===0 && !calendarChanges ? 48 : 1
-                            Layout.fillWidth: index!==0 || calendarChanges
+                            width: calendarChanges ? (cells.width-20)/3 : index===0 ? 48 : (cells.width-68)/2
                             text: modelData
                             textFormat: Text.PlainText
                             wrapMode: Text.Wrap

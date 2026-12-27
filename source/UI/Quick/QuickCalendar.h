@@ -18,6 +18,7 @@ class ClassificationEditorWidget;
 class SimulationSave;
 class QuickCalendarEvents;
 class QuickCalendar : public QObject {
+    friend struct McpCalendar;
     Q_OBJECT
     Q_PROPERTY(QVariantList ruleDefaults READ ruleDefaults NOTIFY changed)
     Q_PROPERTY(bool newCalendar READ newCalendar NOTIFY changed)

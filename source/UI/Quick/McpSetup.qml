@@ -5,7 +5,7 @@ import QtQuick.Layouts 1.15
 Rectangle {
     id: root
     implicitWidth: Math.max(490, Theme.dp(620))
-    implicitHeight: Math.max(446, Theme.dp(600))
+    implicitHeight: Math.max(446, Theme.dp(504))
     color: Theme.surface
     property bool sharing: mcpDialog && mcpDialog.sharing()
     property bool guide: false
@@ -89,7 +89,7 @@ Rectangle {
                         objectName: "mcpAccess"
                         Layout.fillWidth: true
                         checked: root.sharing
-                        text: qsTr("Udostępnij edytor do zamknięcia gry")
+                        text: qsTr("Udostępnij dane do zamknięcia gry")
                         padding: 0
                         indicator: Rectangle {
                             width: 40; height: 22; radius: 11
@@ -123,7 +123,7 @@ Rectangle {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Lokalne aplikacje mogą odczytać otwarty kalendarz i listę startową oraz przesłać dane swojemu dostawcy.")
+                        text: qsTr("Aplikacje mogą odczytać dane sezonu, kalendarz, listę startową i grupy KO oraz przesłać je dostawcy usługi.")
                         color: Theme.muted
                         font.family: Theme.bodyFamily
                         font.pointSize: Theme.body
@@ -240,7 +240,7 @@ Rectangle {
             Repeater {
                 model: [
                     [qsTr("Dodaj grę raz"),qsTr("Wybierz aplikację na tym komputerze i kliknij „Dodaj”. Uruchom ją ponownie. W ChatGPT przejdź do Codexa.")],
-                    [qsTr("Włącz dostęp w Sj.Simie"),qsTr("Włącz udostępnianie i otwórz kalendarz albo listę startową. Po zamknięciu gry dostęp wygaśnie.")],
+                    [qsTr("Włącz dostęp w Sj.Simie"),qsTr("Włącz udostępnianie i otwórz przegląd sezonu, kalendarz, listę startową lub grupy KO. Po zamknięciu gry dostęp wygaśnie.")],
                     [qsTr("Napisz w czacie"),qsTr("„Ułóż zaznaczonych skoczków alfabetycznie”. W grze sprawdź nową kolejność i wybierz „Zastosuj” lub „Odrzuć”.")]
                 ]
                 RowLayout {

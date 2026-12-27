@@ -1,6 +1,7 @@
 #include "LocalMcp.h"
 #include "McpClients.h"
 #include "McpSeason.h"
+#include "McpCalendar.h"
 #include "QuickUi.h"
 #include "../EditorWidgets/KOSystem/KOGroupsListView.h"
 #include "QuickView.h"
@@ -44,6 +45,20 @@ Array tools(){
         {{"revision",revision},{"positions",Object{{"type","array"},{"items",Object{{"type","integer"},{"minimum",1}}}}}});
     const Object text{{"type","string"}},number{{"type","number"}},integer{{"type","integer"}};
     const Object ids{{"type","array"},{"items",text}};
+    const Object boolean{{"type","boolean"}};
+    Object fields{{"op",Object{{"type","string"},{"enum",Array{"add","edit","move","remove","rename","roster","defaultRule","bib","priority"}}}},
+        {"id",text},{"before",text},{"name",text},{"color",text},{"classes",ids},{"hill",integer},{"rules",integer},{"type",text},
+        {"date",text},{"trainings",integer},{"trainingDates",ids},{"trial",boolean},{"trialDate",text},{"trainingRules",integer},
+        {"trialRules",integer},{"source",text},{"sortMode",integer},{"sortId",text}};
+    add("edit_calendar","Preview one undoable batch for the open calendar. Use calendar_read revision and IDs. "
+        "add: unique id starting new, zero-based hill, 1-based rules, ISO date, optional before event ID (else append). "
+        "edit by id. type competition/qualification. trainings 0..30, trial boolean. source is earlier event or classification ID (empty clears). "
+        "sortMode 0 default, 1 qualification source, 2 event, 3 classification (2/3 need sortId). classes replaces linked classification IDs. "
+        "move id before another ID or to end. remove by id. rename calendar (omit id) or class (id). roster id or empty. "
+        "priority: classes in priority order. bib: classification id and color #RRGGBB or empty. "
+        "defaultRule: id competition, teamCompetition, qualifications, trial, training or teamTrial and rules index (0 reset).",
+        {{"revision",revision},{"operations",Object{{"type","array"},{"items",Object{{"type","object"},{"properties",fields},
+          {"required",Array{"op"}},{"additionalProperties",false}}}}}});
     add("season_read","Read the open season, next date, athlete IDs, visible forms and scheduled changes.");
     add("form_plan_preview","Schedule one action per athlete per day. Use date YYYY-MM-DD or days from next event. Same date replaces the existing entry. exact needs value 1..100. Use remove to cancel.",
         {{"revision",revision},{"changes",Object{{"type","array"},{"items",Object{{"type","object"},
@@ -211,15 +226,7 @@ Object snapshot(QObject *editor){
     Object data;
     if(auto *calendar=qobject_cast<QuickCalendar *>(editor)){
         calendar->sync();
-        Array events;
-        for(const auto &row:calendar->events()){
-            const auto map=row.toMap();Object event;
-            for(auto key:{"id","number","title","date","team","type","selected","played","locked","sortMode","trainings","trial"})
-                event[key]=QJsonValue::fromVariant(map.value(key));
-            events.append(event);
-        }
-        data["events"]=events;
-        data["hasSource"]=calendar->selection().value("hasQualificationSource").toBool();
+        data=McpCalendar(*calendar).read();
     }else if(auto *list=qobject_cast<QuickRoster *>(editor)){
         data["rows"]=Array::fromVariantList(list->mcpRows());
     }
@@ -244,7 +251,7 @@ Object snapshot(QObject *editor){
 Object handle(Object params){
     const QString name=params["name"].toString();
     const auto args=params["arguments"].toObject();
-    const bool calendar=name.startsWith("calendar_");
+    const bool calendar=name.startsWith("calendar_") || name=="edit_calendar";
     const bool season=name=="season_read" || name=="form_plan_preview" || name=="athlete_compare";
     const bool ko=name.startsWith("ko_");
     const QString panel=calendar?"calendarWorkspace":season?"season":ko?"koGroupsWorkspace":"rosterWorkspace";
@@ -265,7 +272,15 @@ Object handle(Object params){
     QVariantList preview;
     std::function<void()> apply;
     QString title,column;
-    if(name=="form_plan_preview"){
+    if(name=="edit_calendar"){
+        auto *c=static_cast<QuickCalendar *>(editor);
+        auto draft=std::make_shared<McpCalendar>(*c);
+        draft->read();
+        const auto error=draft->stage(args["operations"].toArray(),preview);
+        if(!error.isEmpty())return failure(error);
+        title=McpDialog::tr("Zmiany w kalendarzu");column=McpDialog::tr("Ustawienie");
+        apply=[draft]{draft->apply();};
+    }else if(name=="form_plan_preview"){
         auto *manager=static_cast<SimulationSaveManagerWindow *>(editor);
         auto plans=manager->getSimulationSave()->formEngine().plans;
         const auto error=McpSeason::plan(data,args["changes"].toArray(),plans,preview);
